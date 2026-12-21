@@ -431,17 +431,24 @@ ol.steps{margin:0 0 10px;padding-left:20px;line-height:1.45}ol.steps li{margin:4
 .rcsl .mrow.on{background:var(--acc2)}.rcsl.busy .mrow:not(.on){opacity:.45}
 .rcsload{height:4px;border-radius:4px;background:linear-gradient(90deg,var(--acc2),var(--acc),var(--acc2));background-size:200% 100%;animation:rcsl 1.1s linear infinite;margin:8px 0}@keyframes rcsl{to{background-position:-200% 0}}
 .rcsrc{margin-top:14px}
+/* Einkaufen für Rezepte */
+.shop-rc .mrow{align-items:center}.shop-rc small{display:block;color:var(--ink3);font-weight:600}
+.pstep{display:flex;align-items:center;gap:6px;margin-left:auto;flex:none}.pstep button{width:34px;height:34px;border-radius:50%;background:var(--bg2);font-size:20px;font-weight:800;line-height:1}.pstep b{min-width:26px;text-align:center;font-size:17px}
+.shop-all{gap:8px;flex-wrap:wrap;margin:6px 0 4px}.shop-cat{margin:14px 4px 6px;font-size:15px;color:var(--ink2)}
+.shop-it small{display:block;color:var(--ink3);font-weight:600;line-height:1.35;margin-top:2px}.shop-q{color:var(--acc);font-weight:800;white-space:nowrap}
+.shop-it.there{opacity:.55}.shop-st{margin:4px 2px}.lnk{color:var(--acc);font-weight:700;text-decoration:underline}
+.rcings .mrow{min-height:0;padding-top:9px;padding-bottom:9px}
 </style>
 </head>
 <body>
-<!-- Familienplaner · Version 1.7.0 · Stand 21.12.2026 16:53 -->
+<!-- Familienplaner · Version 1.7.1 · Stand 21.12.2026 17:10 -->
 <div class="app"><nav id="rail"></nav><div id="main"><header id="top"></header><section id="view"></section><nav id="tabs"></nav></div></div>
 <button id="fab" aria-label="Neu" style="display:none"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
 <div id="sheets"></div><div id="toasts"></div>
 <script>
 'use strict';
 /* ===== Familienplaner · Kern ===== */
-const APP_V = '1.7.0', APP_STAND = '21.12.2026 16:53', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
+const APP_V = '1.7.1', APP_STAND = '21.12.2026 17:10', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -2297,7 +2304,7 @@ V.essen = {
   },
   tools() {
     return (UI.wide ? esSeg() : '') +
-      (UI.p.tab === 'rez' ? '<button class="btn pri" data-act="rcNew">' + ic('plus') + (UI.wide ? ' Rezept' : '') + '</button>' : '<button class="btn pri" data-act="esShop">' + ic('cart') + (UI.wide ? ' Zutaten → Einkaufsliste' : '') + '</button>');
+      (UI.p.tab === 'rez' ? '<button class="btn ghost" data-act="rcShopPick">' + ic('cart') + (UI.wide ? ' Einkaufen' : '') + '</button><button class="btn pri" data-act="rcNew">' + ic('plus') + (UI.wide ? ' Rezept' : '') + '</button>' : '<button class="btn pri" data-act="esShop">' + ic('cart') + (UI.wide ? ' Was fehlt? → Einkaufsliste' : '') + '</button>');
   },
   render() { return (UI.wide ? '' : '<div class="subbar">' + esSeg() + '</div>') + this.body(); },
   body() {
@@ -2328,25 +2335,144 @@ ACT.mlPick = a => Lock.need('ls', () => {
   const c = $('#mlclr', sh.el); if (c) c.onclick = () => { Store.del('ml/' + d + '/' + sk); sh.close(); };
   sh.el.addEventListener('click', e => { const b = e.target.closest('[data-r]'); if (b && b.classList.contains('pick')) { Store.set('ml/' + d + '/' + sk, { r: b.dataset.r }); Act.log('ml', 'hat „' + Meal.label({ r: b.dataset.r }) + '“ für ' + relLow(d) + ' eingeplant'); sh.close(); } if (e.target.closest('[data-act="rcNew"]')) sh.close(); });
 });
-ACT.esShop = () => {
-  const a = esWeek(), from = a < Dt.today() ? Dt.today() : a, rows = [];
-  for (let d = from; d <= Dt.add(a, 6); d = Dt.add(d, 1)) for (const [k] of SLOTS) { const v = Meal.get(d, k); if (v && v.r) { const r = Rc.get(v.r); if (r) for (const ing of Rc.ings(r)) rows.push({ ing, r: r.t, d }); } }
-  if (!rows.length) { toast('Für diese Woche sind keine Rezepte mit Zutaten geplant'); return; }
-  const seen = new Map(); for (const x of rows) { const k = norm(splitQty(x.ing).t); if (seen.has(k)) seen.get(k).rs.add(x.r); else seen.set(k, { ...x, rs: new Set([x.r]) }); }
+/* ===== Einkaufen für Rezepte: Zutaten zusammenrechnen, ankreuzen was fehlt, auf die Einkaufsliste ===== */
+const QWORD = { '½': .5, '¼': .25, '¾': .75, '⅓': 1 / 3, '⅔': 2 / 3, '⅛': .125, ein: 1, eine: 1, einen: 1, zwei: 2, drei: 3, vier: 4 };
+const QUNIT = [[/^(g|gr|gramm)$/, 'g', 1], [/^(kg|kilo|kilogramm)$/, 'g', 1000], [/^(ml)$/, 'ml', 1], [/^(l|liter)$/, 'ml', 1000], [/^(cl)$/, 'ml', 10], [/^(dl)$/, 'ml', 100],
+  [/^(el|essl\w*)$/, 'EL', 1], [/^(tl|teel\w*)$/, 'TL', 1], [/^(prisen?)$/, 'Prise', 1], [/^(dosen?)$/, 'Dose', 1], [/^(bund)$/, 'Bund', 1], [/^(pck|packung(en)?|pkg|packchen)$/, 'Pck.', 1],
+  [/^(becher)$/, 'Becher', 1], [/^(zehen?)$/, 'Zehe', 1], [/^(scheiben?)$/, 'Scheibe', 1], [/^(glas|glaser)$/, 'Glas', 1], [/^(beutel)$/, 'Beutel', 1], [/^(flaschen?)$/, 'Flasche', 1],
+  [/^(kopf|kopfe)$/, 'Kopf', 1], [/^(tuten?)$/, 'Tüte', 1], [/^(netz)$/, 'Netz', 1], [/^(stk|stuck|x|×)?$/, '', 1]];
+const PACK = new Set(['', 'Dose', 'Bund', 'Pck.', 'Becher', 'Zehe', 'Glas', 'Beutel', 'Flasche', 'Kopf', 'Tüte', 'Netz', 'Scheibe']);
+function qNum(x) {
+  x = String(x || '').trim().toLowerCase(); if (x in QWORD) return QWORD[x];
+  let m = x.match(/^(\d+)\s*([½¼¾])$/); if (m) return +m[1] + QWORD[m[2]];
+  m = x.match(/^(\d+)\s*\/\s*(\d+)$/); if (m) return +m[2] ? +m[1] / +m[2] : 0;
+  return parseFloat(x.replace(',', '.')) || 0;
+}
+/* „500 g Mehl (Type 405)“ → { n: 500, u: 'g', t: 'Mehl' } · „Salz“ → { n: 0, u: null, t: 'Salz' } */
+function qParse(line) {
+  const sp = splitQty(String(line || '').replace(/^(ca\.?|etwa)\s+/i, '')), t = sp.t.replace(/\(.*?\)/g, ' ').split(',')[0].replace(/\s+/g, ' ').trim() || sp.t;
+  if (!sp.q) return { n: 0, u: null, t };
+  const m = sp.q.match(/^(.+?)(?:\s*[-–]\s*([\d.,]+))?\s*([a-zA-ZäöüÄÖÜß.×]*)$/), num = m ? qNum(m[2] || m[1]) : 0, uw = norm((m ? m[3] : '') || '').replace(/\.$/, '');
+  for (const [re, u, k] of QUNIT) if (re.test(uw)) return { n: num * k, u, t };
+  return { n: num, u: uw, t };
+}
+const qKey = t => norm(String(t).replace(/\(.*?\)/g, '').split(',')[0]).replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim().split(' ').map(w => w === 'ei' ? 'eier' : w.length > 4 ? w.replace(/(en|er|n|e|s)$/, '') : w).join(' ');
+const qDe = n => String(Math.round(n * 10) / 10).replace('.', ',');
+function qFmt(units) {
+  return [...units].map(([u, n]) => {
+    if (u === 'g') return n >= 1000 ? qDe(n / 1000) + ' kg' : Math.round(n) + ' g';
+    if (u === 'ml') return n >= 1000 ? qDe(n / 1000) + ' l' : Math.round(n) + ' ml';
+    return (PACK.has(u) ? Math.ceil(n - 1e-9) : qDe(n)) + (u ? ' ' + u : '');
+  }).join(' + ');
+}
+/* entries: [{ r: Rezept-ID, d: [Tage], p: gewünschte Portionen }] → Zutaten zusammengerechnet */
+function shopNeed(entries) {
+  const map = new Map();
+  for (const e of entries) {
+    const r = Rc.get(e.r); if (!r) continue; const f = r.por && e.p ? e.p / r.por : 1;
+    for (const line of Rc.ings(r)) {
+      const x = qParse(line), k = qKey(x.t); if (!k) continue;
+      const it = map.get(k) || { k, t: x.t, units: new Map(), rs: new Set(), plain: false };
+      if (x.u === null || !x.n) it.plain = true; else it.units.set(x.u, (it.units.get(x.u) || 0) + x.n * f);
+      it.rs.add(r.t); map.set(k, it);
+    }
+  }
+  return [...map.values()].map(it => ({ ...it, q: qFmt(it.units), c: guessCat(it.t) }));
+}
+/* Einkaufen: welche Rezepte (Woche oder Auswahl), Portionen, was fehlt */
+function shopSheet(entries) {
+  entries = entries.map(e => { const r = Rc.get(e.r); return r ? { ...e, p: e.p || r.por || 4 } : null; }).filter(Boolean);
+  if (!entries.length) { toast('Keine Rezepte mit Zutaten ausgewählt'); return; }
   const shops = Ls.shop(); if (!shops.length) { toast('Lege zuerst eine Einkaufsliste an'); return; }
-  const sh = Sheet.open({ title: 'Zutaten auf die Einkaufsliste', html: '<p class="hint">Was ihr schon im Haus habt, einfach abwählen.</p><div class="card list">' + [...seen.values()].map((x, i) => '<label class="mrow"><input type="checkbox" data-i="' + i + '" checked><div class="mrow-t"><b>' + esc(x.ing) + '</b><small>' + esc([...x.rs].join(', ')) + '</small></div></label>').join('') + '</div>' + (shops.length > 1 ? '<label class="lbl">Auf welche Liste?<select class="inp" id="tl">' + shops.map(l => '<option value="' + l.id + '">' + esc(l.t) + '</option>').join('') + '</select></label>' : '') + '<div class="row end sticky"><button class="btn pri" data-x="1">Hinzufügen</button></div>' });
-  $('[data-x="1"]', sh.el).onclick = () => Lock.need('ls', () => { const vals = [...seen.values()], lid = ($('#tl', sh.el) || {}).value || shops[0].id; let n = 0; for (const cb of $$('input:checked', sh.el)) { Ls.add(lid, vals[+cb.dataset.i].ing); n++; } sh.close(); Snd.ok(); toast(plural(n, 'Zutat', 'Zutaten') + ' auf „' + esc(Ls.get(lid).t) + '“'); });
+  let lid = shops[0].id, picked = new Set(), hints = {};
+  const s = Sheet.open({ title: '🛒 Was fehlt dir?', cls: 'shopsheet', wide: UI.wide, html: '<div class="shop-body"></div><div class="row end sticky"><button class="btn ghost" data-x="0">Abbrechen</button><button class="btn pri" data-x="1" disabled>Auf die Einkaufsliste</button></div>' });
+  const body = $('.shop-body', s.el), ok = $('[data-x="1"]', s.el);
+  /* was steht schon auf der Liste (mit Menge)? → nur die fehlende Menge anbieten */
+  const onList = () => {
+    const l = Ls.get(lid), m = new Map(); if (!l) return m;
+    for (const i of Ls.items(l)) { if (i.x) continue; const k = qKey(i.t), h = m.get(k) || { q: [], units: new Map(), plain: false };
+      if (i.q) h.q.push(i.q); const parts = String(i.q || '').split('+').map(x => x.trim()).filter(Boolean);
+      if (!parts.length) h.plain = true; for (const pq of parts) { const x = qParse(pq + ' ' + i.t); if (x.u === null || !x.n) h.plain = true; else h.units.set(x.u, (h.units.get(x.u) || 0) + x.n); }
+      m.set(k, h); }
+    return m;
+  };
+  const rows = () => {
+    const have = onList();
+    return shopNeed(entries).map(it => {
+      const h = have.get(it.k); if (!h) return { ...it, add: it.q, there: '' };
+      const miss = new Map(); for (const [u, n] of it.units) { const r = n - (h.units.get(u) || 0); if (r > 1e-6) miss.set(u, r); }
+      const full = !miss.size || (!it.units.size);
+      return { ...it, there: h.q.join(' + ') || 'ja', full, add: full ? '' : qFmt(miss) };
+    });
+  };
+  const draw = () => {
+    const need = rows(), by = {};
+    for (const it of need) (by[it.c] = by[it.c] || []).push(it);
+    let h = '<div class="card list shop-rc">' + entries.map((e, i) => { const r = Rc.get(e.r); return '<div class="mrow"><span class="te sm">' + esc(r.ic || '🍽️') + '</span><div class="mrow-t"><b>' + esc(r.t) + '</b><small>' + (e.d && e.d.length ? e.d.map(d => Dt.fmt(d, 'day')).join(', ') : 'ausgewählt') + (r.por ? '' : ' · Rezept ohne Portionsangabe') + '</small></div>' +
+      (r.por ? '<span class="pstep"><button type="button" data-pm="-1" data-e="' + i + '">−</button><b>' + e.p + '</b><button type="button" data-pm="1" data-e="' + i + '">+</button></span>' : '') + '</div>'; }).join('') + '</div>';
+    h += '<p class="hint">Tipp an, was dir fehlt.' + (entries.some(e => Rc.get(e.r).por) ? ' Die Mengen passen sich an die Portionen an.' : '') + '</p><div class="row shop-all"><button type="button" class="btn ghost sm" data-all="1">Alle</button><button type="button" class="btn ghost sm" data-all="0">Keine</button>' +
+      (typeof AI !== 'undefined' && AI.on() ? '<button type="button" class="btn ghost sm" data-x="laden">🏪 Wo gibt’s das?</button>' : '') + '</div>' +
+      (typeof AI !== 'undefined' && AI.on() ? '<p class="hint shop-st">Eure Läden: ' + esc(Shop.stores().join(', ')) + ' · <button type="button" class="lnk" data-act="shopStores">ändern</button></p>' : '');
+    for (const [c, name, emo] of CATS) {
+      const l = by[c]; if (!l) continue;
+      h += '<h5 class="shop-cat">' + emo + ' ' + name + '</h5><div class="card list">' + l.map(it => {
+        const done = it.there && it.full, hi = hints[it.k] || Shop.hint(it.k);
+        return '<label class="mrow shop-it' + (done ? ' there' : '') + '"><input type="checkbox" data-k="' + esc(it.k) + '"' + (picked.has(it.k) && !done ? ' checked' : '') + (done ? ' disabled' : '') + '><div class="mrow-t"><b>' + esc(it.t) + (it.q ? ' <span class="shop-q">' + esc(it.q) + (it.plain ? ' + etwas' : '') + '</span>' : '') + '</b><small>' +
+          esc([...it.rs].join(', ')) + (done ? ' · steht schon auf der Liste ✓' : it.there ? ' · auf der Liste: ' + esc(it.there) + ' – es fehlen noch ' + esc(it.add) : '') + (hi ? '<br>🏪 ' + esc(hi) : '') + '</small></div></label>';
+      }).join('') + '</div>';
+    }
+    if (shops.length > 1) h += '<label class="lbl">Auf welche Liste?<select class="inp" id="shopl">' + shops.map(l => '<option value="' + l.id + '"' + (l.id === lid ? ' selected' : '') + '>' + esc(l.t) + '</option>').join('') + '</select></label>';
+    body.innerHTML = h; count();
+  };
+  const count = () => { const n = [...picked].length; ok.disabled = !n; ok.textContent = n ? plural(n, 'Sache', 'Sachen') + ' auf die Einkaufsliste' : 'Auf die Einkaufsliste'; };
+  s.el.addEventListener('click', async e => {
+    const pm = e.target.closest('[data-pm]'); if (pm) { const en = entries[+pm.dataset.e]; en.p = clamp(en.p + +pm.dataset.pm, 1, 40); draw(); return; }
+    const al = e.target.closest('[data-all]'); if (al) { picked = new Set(al.dataset.all === '1' ? rows().filter(it => !(it.there && it.full)).map(it => it.k) : []); draw(); return; }
+    const b = e.target.closest('[data-x]'); if (!b) return;
+    if (b.dataset.x === '0') return s.close();
+    if (b.dataset.x === 'laden') { b.disabled = true; b.textContent = '🏪 Claude schaut …'; try { hints = await Shop.where(rows()); } catch (x) { toast(esc(x.message), { ms: 6000 }); } draw(); return; }
+    if (b.dataset.x === '1') Lock.need('ls', () => {
+      const need = rows().filter(it => picked.has(it.k) && !(it.there && it.full)); let n = 0;
+      for (const it of need) { const hi = hints[it.k] || Shop.hint(it.k); Ls.add(lid, (it.add ? it.add + ' ' : '') + it.t, { n: 'für ' + [...it.rs].join(', ') + (hi ? ' · ' + hi : ''), _nolog: 1 }); n++; }
+      const l = Ls.get(lid); if (n && typeof Act !== 'undefined') Act.log('ls', 'hat ' + plural(n, 'Zutat', 'Zutaten') + ' für ' + joinDe(entries.map(e => Rc.get(e.r).t)) + ' ' + Ls.onText(l) + ' gesetzt');
+      s.close(); Snd.ok(); toast(plural(n, 'Zutat', 'Zutaten') + ' ' + esc(Ls.onText(l)));
+    });
+  });
+  s.el.addEventListener('change', e => {
+    const cb = e.target.closest('input[data-k]'); if (cb) { cb.checked ? picked.add(cb.dataset.k) : picked.delete(cb.dataset.k); count(); return; }
+    if (e.target.id === 'shopl') { lid = e.target.value; draw(); }
+  });
+  draw();
+}
+/* Einkaufen für die Woche: alle eingeplanten Rezepte ab heute */
+ACT.esShop = () => {
+  const a = esWeek(), from = a < Dt.today() ? Dt.today() : a, m = new Map();
+  for (let d = from; d <= Dt.add(a, 6); d = Dt.add(d, 1)) for (const [k] of SLOTS) { const v = Meal.get(d, k); if (v && v.r && Rc.get(v.r)) { const e = m.get(v.r) || { r: v.r, d: [] }; e.d.push(d); m.set(v.r, e); } }
+  if (!m.size) { toast('Für diese Woche sind noch keine Rezepte eingeplant'); return; }
+  shopSheet([...m.values()]);
+};
+/* Einkaufen für frei gewählte Rezepte (die eingeplanten sind schon angehakt) */
+ACT.rcShopPick = () => {
+  const rs = Rc.all().filter(r => Rc.ings(r).length); if (!rs.length) { toast('Noch keine Rezepte mit Zutaten'); return; }
+  const a = esWeek(), plan = new Set(); for (let d = Dt.today(); d <= Dt.add(Dt.today(), 7); d = Dt.add(d, 1)) for (const [k] of SLOTS) { const v = Meal.get(d, k); if (v && v.r) plan.add(v.r); } void a;
+  const s = Sheet.open({ title: '🛒 Für welche Rezepte einkaufen?', html: '<div class="card list">' + rs.map(r => '<label class="mrow"><input type="checkbox" data-r="' + r.id + '"' + (plan.has(r.id) ? ' checked' : '') + '><span class="te sm">' + esc(r.ic || '🍽️') + '</span><div class="mrow-t"><b>' + esc(r.t) + '</b>' + (plan.has(r.id) ? '<small>eingeplant</small>' : '') + '</div></label>').join('') + '</div>' +
+    '<div class="row end sticky"><button class="btn ghost" data-x="0">Abbrechen</button><button class="btn pri" data-x="1">Weiter</button></div>' });
+  s.el.addEventListener('click', e => {
+    const b = e.target.closest('[data-x]'); if (!b) return; if (b.dataset.x === '0') return s.close();
+    const ids = $$('input[data-r]:checked', s.el).map(x => x.dataset.r); if (!ids.length) { toast('Bitte mindestens ein Rezept wählen'); return; }
+    s.close(); shopSheet(ids.map(r => ({ r })));
+  });
 };
 ACT.rcOpen = a => {
   const r = Rc.get(a.dataset.r); if (!r) return; const ings = Rc.ings(r);
   const sh = Sheet.open({ title: '', cls: 'rcsheet', wide: UI.wide, html: (r.img ? '<div class="rchero"><img data-blob="' + r.img + '" alt=""></div>' : '<div class="rchero emo">' + esc(r.ic || '🍽️') + '</div>') + '<h2>' + esc(r.t) + '</h2><p class="hint">' + (r.min ? '⏱ ' + r.min + ' Min. ' : '') + (r.por ? '· 👥 ' + r.por + ' Portionen' : '') + '</p>' +
-    (ings.length ? '<h4>Zutaten</h4><div class="card list">' + ings.map((x, i) => '<label class="mrow"><input type="checkbox" data-i="' + i + '" checked><div class="mrow-t"><b>' + esc(x) + '</b></div></label>').join('') + '</div><button class="btn ghost wide" data-x="shop">' + ic('cart') + ' Ausgewählte auf die Einkaufsliste</button>' : '') +
+    (ings.length ? '<h4>Zutaten</h4><div class="card list rcings">' + ings.map(x => '<div class="mrow"><div class="mrow-t"><b>' + esc(x) + '</b></div></div>').join('') + '</div><button class="btn ghost wide" data-x="shop">' + ic('cart') + ' Was fehlt mir? → Einkaufsliste</button>' : '') +
     (r.st ? '<h4>Zubereitung</h4><div class="steps">' + esc(r.st).replace(/\n/g, '<br>') + '</div>' : '') +
     (r.src ? '<p class="hint rcsrc">Quelle: <a href="' + esc(r.src) + '" target="_blank" rel="noopener noreferrer">' + esc(srcHost(r.src)) + '</a></p>' : '') +
     '<div class="row end sticky"><button class="btn ghost" data-x="del">' + ic('trash') + '</button><button class="btn ghost" data-x="edit">' + ic('edit') + ' Bearbeiten</button><button class="btn pri" data-x="plan">' + ic('cal') + ' Einplanen</button></div>' });
   sh.el.addEventListener('click', async e => {
     const b = e.target.closest('[data-x]'); if (!b) return;
-    if (b.dataset.x === 'shop') Lock.need('ls', () => { const l = Ls.shop()[0]; if (!l) { toast('Keine Einkaufsliste vorhanden'); return; } let n = 0; for (const cb of $$('input:checked', sh.el)) { Ls.add(l.id, ings[+cb.dataset.i]); n++; } Snd.ok(); toast(plural(n, 'Zutat', 'Zutaten') + ' auf „' + esc(l.t) + '“'); });
+    if (b.dataset.x === 'shop') shopSheet([{ r: r.id }]);
     if (b.dataset.x === 'edit') Lock.need('x', () => { sh.close(); rcForm(r.id); });
     if (b.dataset.x === 'del') Lock.need('x', async () => { if (await UI.confirm('Rezept „' + esc(r.t) + '“ löschen?', { ok: 'Löschen', danger: true })) { Store.del('rc/' + r.id); if (r.img) Blobs.del(r.img); sh.close(); } });
     if (b.dataset.x === 'plan') {
@@ -4887,6 +5013,39 @@ function rcFromText(f) {
   });
   setTimeout(() => ta.focus(), 250);
 }
+
+/* --- Wo gibt's das? Claude sagt, in welchem eurer Läden man eine Zutat meist bekommt (allgemeines Wissen, kein Live-Bestand).
+   Ergebnisse werden 90 Tage für die ganze Familie gemerkt. --- */
+const STORES = ['REWE', 'Edeka', 'Aldi', 'Lidl', 'Kaufland', 'Netto', 'Penny', 'Globus', 'Marktkauf', 'tegut', 'dm', 'Rossmann', 'Asia-Markt', 'Türkischer Supermarkt', 'Bioladen', 'Metzger', 'Bäcker', 'Wochenmarkt'];
+const Shop = {
+  stores() { const s = setting('stores', null); return Array.isArray(s) && s.length ? s : ['REWE', 'Edeka', 'Aldi', 'Lidl', 'Kaufland']; },
+  key(k) { return String(k).replace(/[.#$\[\]\/\s]+/g, '_').slice(0, 80); },
+  fmt(h) { return h ? (/^(überall|ueberall)$/i.test(h.w) ? 'gibt’s überall' : 'meist bei ' + h.w) + (h.t ? ' · ' + h.t : '') : ''; },
+  hint(k) { const h = getP(S(), 'lw/' + this.key(k)); return h && h.w && h.at > Date.now() - 90 * 864e5 ? this.fmt(h) : ''; },
+  async where(need) {
+    const out = {}, todo = [];
+    for (const it of need) { const h = this.hint(it.k); if (h) out[it.k] = h; else todo.push(it); }
+    if (!todo.length) return out;
+    const j = await AI.call({ a: 'laden', i: todo.slice(0, 40).map(it => it.t), s: this.stores() }, 45000), u = {};
+    for (const x of j.x || []) {
+      const it = todo[+x.i]; if (!it || !x.w) continue;
+      const h = { w: String(x.w).slice(0, 60), t: String(x.t || '').slice(0, 80), at: Date.now() };
+      u['lw/' + this.key(it.k)] = h; out[it.k] = this.fmt(h);
+    }
+    if (Object.keys(u).length) Store.upd('', u);
+    return out;
+  },
+  pick() {
+    const cur = new Set(this.stores());
+    const s = Sheet.open({ title: '🏪 Eure Läden', small: true, html: '<p class="hint">Wo kauft ihr meistens ein? Claude nennt dann vor allem diese Läden.</p><div class="chips" data-f="st" data-multi="1">' + STORES.map(x => '<button type="button" class="chip" data-v="' + esc(x) + '" aria-pressed="' + cur.has(x) + '">' + esc(x) + '</button>').join('') + '</div>' +
+      '<div class="row end"><button class="btn ghost" data-x="0">Abbrechen</button><button class="btn pri" data-x="1">Speichern</button></div>' });
+    s.el.addEventListener('click', e => {
+      const b = e.target.closest('[data-x]'); if (!b) return; if (b.dataset.x === '0') return s.close();
+      const v = F.read(s.el).st || []; Lock.need('x', () => { Store.set('set/stores', v.length ? v : null); s.close(); toast('Gespeichert'); });
+    });
+  }
+};
+ACT.shopStores = () => Shop.pick();
 
 /* ===== Erinnerungen & Wecker auf dem Gerät (Ton + Fenster) ===== */
 const Alerts = {
