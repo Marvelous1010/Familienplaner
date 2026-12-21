@@ -251,17 +251,80 @@ body:not(.wide) .tcol{min-width:0;max-width:none;border-radius:20px}
 @media (min-width:760px) and (min-height:500px){.su-card{padding:36px 40px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 #netpill{position:fixed;top:calc(8px + var(--safe-t));left:50%;transform:translateX(-50%);z-index:60;background:#24272D;color:#fff;font-size:13px;font-weight:650;padding:6px 12px;border-radius:99px;box-shadow:var(--sh)}#netpill.bad{background:var(--bad)}
+/* ===== 1.1: Kameras, Neuigkeiten, Erinnerungen auf Heute, iPhone-Anleitung ===== */
+.hlnk{margin-left:auto;font-size:13.5px;padding:0}
+.ul{margin:8px 0;padding-left:20px;line-height:1.5;font-size:14.5px;color:var(--ink2)}
+.toast.acttoast{background:var(--card);color:var(--ink);border:1px solid var(--line);font-weight:500;align-items:center;padding:10px 12px 10px 14px;justify-content:space-between}.toast.acttoast:not(.in){pointer-events:none}
+.toast.acttoast .av{margin:0;box-shadow:none}.toast.acttoast>span{display:flex;align-items:center;gap:10px}.actt b{font-weight:700}.actt small{color:var(--ink3);margin-left:4px}
+.toast.acttoast button{color:var(--acc)}
+body.wide .toast.acttoast{font-size:16px;max-width:720px}
+.actrow{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:8px 2px;border-bottom:1px solid var(--line)}.actrow:last-child{border-bottom:0}
+.actrow .av{margin:0;box-shadow:none}.actrow>span{display:flex;flex-direction:column;min-width:0;font-size:14.5px;line-height:1.35;overflow-wrap:anywhere}.actrow small{color:var(--ink3);font-size:12.5px}
+.card.list .actrow{padding:10px 4px}
+.rmcard .rmrow{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--line)}.rmcard .rmrow:last-of-type{border-bottom:0}
+.rmrow .rmchk{flex:none}.rmrow .rmt{flex:1;display:flex;flex-direction:column;min-width:0}.rmrow .rmt b{font-weight:650;font-size:15px;overflow-wrap:anywhere}.rmrow small{color:var(--ink3);font-size:12.5px}.rmrow.due small{color:var(--bad);font-weight:650}
+.rmcard>.lnk{margin-top:2px}
+.steps ol{margin:0;padding-left:22px}.steps li{margin:9px 0;line-height:1.5}.steps li::marker{font-weight:700;color:var(--acc)}
+table.kv{border-collapse:collapse;margin:8px 0;font-size:14px;width:100%;max-width:460px}table.kv td{padding:6px 9px;border:1px solid var(--line)}table.kv td:first-child{width:42px;font-weight:700;font-family:ui-monospace,Menlo,monospace;text-align:center;background:var(--bg2)}
+code{font-family:ui-monospace,Menlo,monospace;background:var(--bg2);padding:1px 6px;border-radius:6px;font-size:.92em}
+.note{background:var(--acc2);border-radius:12px;padding:10px 13px;margin:10px 0;font-size:14.5px;line-height:1.45}
+.camsetup{max-width:780px;margin:0 auto}.camsetup h3{display:flex;align-items:center;gap:9px;font-size:18px;margin-bottom:8px}.camsetup .card>p{line-height:1.5}
+.camgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px}
+.camgrid.one{grid-template-columns:minmax(0,860px);justify-content:center}
+.camtile{display:flex;flex-direction:column;background:var(--card);border-radius:var(--r);box-shadow:var(--sh);overflow:hidden;text-align:left;min-width:0}
+.camtile:active{transform:scale(.99)}
+.cam-img{position:relative;aspect-ratio:16/9;background:#15181d;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.cam-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cam-ph .ic{width:56px;height:56px;color:#4b515c}
+.cam-st{position:absolute;left:10px;top:10px;font-size:12px;font-weight:700;padding:4px 10px;border-radius:99px;background:rgba(0,0,0,.55);color:#fff}
+.cam-st.ok::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:#3ddc84;margin-right:6px;vertical-align:1px}
+.cam-st.no{background:rgba(210,63,54,.88)}
+.cam-go{position:absolute;right:12px;bottom:12px;width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.93);color:#111;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+.cam-go .ic{width:22px;height:22px;margin-left:3px;fill:currentColor}
+.camtile.off .cam-img img{filter:grayscale(1) brightness(.55)}.camtile.off .cam-go{opacity:.6}
+.cam-n{display:flex;flex-direction:column;gap:2px;padding:12px 14px}.cam-n b{font-size:16.5px}.cam-n small{color:var(--ink3);font-size:13px}
+.camrow{padding:10px 0;border-bottom:1px solid var(--line)}.camrow .row{margin:6px 0;align-items:center}.camrow .sw{flex:none}
+#camlive{display:none;flex:1;min-height:0;flex-direction:column;gap:10px;padding:4px 14px calc(12px + 0px)}
+body.camon #camlive{display:flex}body.camon #view{display:none}body.camon #fab{display:none!important}
+body.wide #camlive{padding:2px 20px 18px}
+.cl-stage{position:relative;flex:1;min-height:180px;background:#000;border-radius:var(--r);overflow:hidden}
+.cl-frame{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000}
+.cl-ov{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;text-align:center;color:#fff;background:rgba(0,0,0,.74)}
+.cl-ov[hidden]{display:none!important}
+.cl-msg{margin:0;font-size:17px;font-weight:600;max-width:560px;line-height:1.45}
+.cl-prog{width:min(260px,60%);height:5px;border-radius:3px;background:rgba(255,255,255,.2);overflow:hidden}.cl-prog i{display:block;height:100%;width:0;background:var(--acc);transition:width .4s}
+.cl-spin{width:34px;height:34px;border-radius:50%;border:3px solid rgba(255,255,255,.25);border-top-color:#fff;animation:clspin 1s linear infinite}
+@keyframes clspin{to{transform:rotate(360deg)}}
+.cl-ov.err .cl-spin,.cl-ov.err .cl-prog,.cl-ov.paused .cl-spin,.cl-ov.paused .cl-prog{display:none}
+.cl-btns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}.cl-btns .btn:not(.pri){background:rgba(255,255,255,.14);color:#fff;border-color:transparent}
+.cl-bar{display:flex;align-items:center;gap:6px;flex:none}
+.cl-n{display:flex;flex-direction:column;min-width:0;padding:0 4px}.cl-n b{font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cl-n small{color:var(--ink3);font-size:13px;white-space:nowrap}.cl-n .live{color:var(--bad);font-weight:700}
+.cl-bar .sp{flex:1}
+#camlive.max{position:fixed;inset:0;z-index:70;padding:0;background:#000;gap:0}
+#camlive.max .cl-stage{border-radius:0}
+#camlive.max .cl-bar{position:absolute;left:0;right:0;bottom:0;z-index:3;padding:16px 16px calc(14px + var(--safe-b));background:linear-gradient(transparent,rgba(0,0,0,.78));color:#fff}
+#camlive.max .cl-bar .ib,#camlive.max .cl-bar .btn{color:#fff;background:rgba(255,255,255,.14);border-color:transparent}
+#camlive.max .cl-n small{color:#ddd}
+@media (max-width:520px){.cl-bar .btn span{display:none}.cl-bar .btn{padding:0 11px}}
+.cl-more{display:none}
+body:not(.wide) .cl-stage{flex:none;aspect-ratio:16/9;min-height:0;max-height:calc(100% - 64px)}
+body:not(.wide) .cl-more{display:grid;grid-template-columns:1fr 1fr;gap:10px;overflow-y:auto;align-content:start;padding:2px 0 10px;min-height:0}
+.cl-mt{position:relative;border-radius:14px;overflow:hidden;background:#15181d;aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;color:#5a606b}
+.cl-mt img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.cl-mt .ic{width:34px;height:34px}
+.cl-mt b{position:absolute;left:9px;bottom:7px;color:#fff;font-size:13.5px;text-shadow:0 1px 4px rgba(0,0,0,.8)}
+#camlive.max .cl-more{display:none!important}#camlive.max .cl-stage{flex:1;aspect-ratio:auto;max-height:none}
+.actrow>span>span{display:block}
 </style>
 </head>
 <body>
-<!-- Familienplaner · Version 1.0.0 · Stand 21.12.2026 03:52 -->
+<!-- Familienplaner · Version 1.1.0 · Stand 21.12.2026 07:13 -->
 <div class="app"><nav id="rail"></nav><div id="main"><header id="top"></header><section id="view"></section><nav id="tabs"></nav></div></div>
 <button id="fab" aria-label="Neu" style="display:none"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
 <div id="sheets"></div><div id="toasts"></div>
 <script>
 'use strict';
 /* ===== Familienplaner · Kern ===== */
-const APP_V = '1.0.0', APP_STAND = '21.12.2026 03:52', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
+const APP_V = '1.1.0', APP_STAND = '21.12.2026 07:13', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -360,7 +423,7 @@ const IDB = (() => {
 /* ===== Hinweise unten (Toast) ===== */
 function toast(msg, o = {}) {
   const box = $('#toasts'); if (!box) return;
-  const el = document.createElement('div'); el.className = 'toast' + (o.bad ? ' bad' : '');
+  const el = document.createElement('div'); el.className = 'toast' + (o.bad ? ' bad' : '') + (o.cls ? ' ' + o.cls : '');
   el.innerHTML = '<span>' + msg + '</span>' + (o.act ? '<button>' + esc(o.act) + '</button>' : '');
   if (o.act) el.querySelector('button').onclick = () => { o.fn && o.fn(); el.remove(); };
   box.appendChild(el); requestAnimationFrame(() => el.classList.add('in'));
@@ -831,11 +894,15 @@ const Ls = {
     const { q, t } = splitQty(raw); if (!t) return;
     const ex = this.items(l).find(i => !i.x && norm(i.t) === norm(t));
     if (ex) { Store.upd('ls/' + lid + '/i/' + ex.id, { q: ex.q && q ? ex.q + ' + ' + q : (q || ex.q || '') }); return ex.id; }
-    const id = uid(), it = { t, q, at: Date.now(), by: D.m || '', o: -Date.now(), ...extra };
+    const id = uid(), it = { t, q, at: Date.now(), by: D.m || '', o: -Date.now(), ...extra }; delete it._nolog;
     if (l.k === 'shop') it.c = extra.c || guessCat(t);
     const u = {}; u['i/' + id] = it; u['h/' + norm(t).replace(/[.#$\[\]\/]/g, '_')] = { t, n: ((getP(l, 'h/' + norm(t).replace(/[.#$\[\]\/]/g, '_')) || {}).n || 0) + 1, c: it.c || '' };
-    Store.upd('ls/' + lid, u); return id;
+    Store.upd('ls/' + lid, u);
+    if (typeof Act !== 'undefined' && !extra._nolog) Act.listAdd(l, t);
+    return id;
   },
+  /* „auf die Einkaufsliste“ bzw. „auf „Baumarkt““ */
+  onText(l) { return /liste$/i.test(l.t || '') ? 'auf die ' + l.t : 'auf „' + (l.t || 'Liste') + '“'; },
   frequent(l, n = 10) {
     const open = new Set(this.items(l).filter(i => !i.x).map(i => norm(i.t)));
     return Object.values(l.h || {}).filter(h => !open.has(norm(h.t))).sort((a, b) => b.n - a.n).slice(0, n);
@@ -1051,7 +1118,7 @@ const Ext = {
   url(u) { return String(u || '').trim().replace(/^webcal:\/\//i, 'https://'); },
   async fetchText(u) {
     const w = Push.worker(), url = this.url(u);
-    if (w) { const r = await fetch(w + '/ics?u=' + encodeURIComponent(url)); if (!r.ok) throw new Error((await r.text().catch(() => '')) || ('Fehler ' + r.status)); return r.text(); }
+    if (w) { const r = await fetch(w + '/ics?u=' + encodeURIComponent(url), { cache: 'no-store' }); if (!r.ok) throw new Error((await r.text().catch(() => '')) || ('Fehler ' + r.status)); return r.text(); }
     try { const r = await fetch(url); if (r.ok) return r.text(); } catch (e) { }
     throw new Error('Der Kalender lässt sich ohne Zwischenstation nicht abrufen');
   },
@@ -1062,7 +1129,7 @@ const Ext = {
       for (const c of this.cals()) {
         if (c.on === false || !c.u) continue;
         const ch = this.cache[c.id];
-        if (!force && ch && ch.u === c.u && Date.now() - ch.at < (isWall() ? 15 : 10) * 60000) continue;
+        if (!force && ch && ch.u === c.u && Date.now() - ch.at < 4.5 * 60000) continue;
         try {
           const txt = await this.fetchText(c.u);
           if (!/BEGIN:VCALENDAR/i.test(txt)) throw new Error('Das ist kein Kalender-Link (ICS)');
@@ -1166,6 +1233,8 @@ const IC = {
   book: '<path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v17H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 19.5V4.5"/>', qr: '<rect x="3.5" y="3.5" width="6" height="6" rx="1"/><rect x="14.5" y="3.5" width="6" height="6" rx="1"/><rect x="3.5" y="14.5" width="6" height="6" rx="1"/><path d="M14.5 14.5h2v2h-2zM18.5 18.5h2v2h-2zM18.5 14.5h2M14.5 18.5v2"/>',
   help: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17.5v.01"/>', refresh: '<path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/>',
   dl: '<path d="M12 3v12M7.5 10.5 12 15l4.5-4.5M5 20h14"/>', up: '<path d="M12 21V9M7.5 13.5 12 9l4.5 4.5M5 4h14"/>', timetable: '<rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 9h18M9 9v11M15 9v11M3 14.5h18"/>',
+  cam: '<rect x="2.5" y="6" width="13.5" height="12" rx="2.8"/><path d="m16 10.4 5.5-3.2v9.6L16 13.6"/>', spark: '<path d="M12 3.5 13.8 9l5.7 1.5-5.7 1.6L12 17.5l-1.8-5.4-5.7-1.6L10.2 9z"/><path d="M19 3v3M17.5 4.5h3M5 17v3M3.5 18.5h3"/>',
+  max: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>', stop: '<rect x="6.5" y="6.5" width="11" height="11" rx="2.2"/>', apple: '<path d="M9 4.5h6M9 9.5h9M9 14.5h9M9 19.5h6"/><path d="m3.5 4.5 1 1 2-2M3.5 9.5l1 1 2-2"/><circle cx="4.8" cy="14.6" r="1.3"/><circle cx="4.8" cy="19.6" r="1.3"/>',
   moon: '<path d="M20 14.5A8.5 8.5 0 1 1 9.5 4 7 7 0 0 0 20 14.5z"/>', copy: '<rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V5.5A2.5 2.5 0 0 0 13.5 3h-8A2.5 2.5 0 0 0 3 5.5v8A2.5 2.5 0 0 0 5.5 16H8"/>'
 };
 const ic = (n, c = '') => '<svg class="ic ' + c + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (IC[n] || '') + '</svg>';
@@ -1182,7 +1251,7 @@ const avs = (ids, size = 22) => '<span class="avs">' + (ids || []).map(id => av(
 /* ===== Navigation ===== */
 const NAV = [
   ['heute', 'Heute', 'home'], ['kalender', 'Kalender', 'cal'], ['aufgaben', 'Aufgaben', 'check'], ['punkte', 'Punkte', 'star'],
-  ['essen', 'Essen', 'food'], ['listen', 'Listen', 'list'], ['fotos', 'Fotos', 'photo'], ['mehr', 'Mehr', 'grid']
+  ['essen', 'Essen', 'food'], ['listen', 'Listen', 'list'], ['fotos', 'Fotos', 'photo'], ['kameras', 'Kameras', 'cam'], ['mehr', 'Mehr', 'grid']
 ];
 const PHONE_NAV = ['heute', 'kalender', 'aufgaben', 'listen', 'mehr'];
 const V = {};      // Ansichten
@@ -1204,6 +1273,7 @@ const UI = {
   },
   go(name, p = {}) {
     if (!V[name]) name = 'heute';
+    if (name !== 'kameras' && typeof Cam !== 'undefined' && Cam.live) Cam.stop(true);
     if (this.cur !== name) { this.p = p; this.cur = name; this._scroll = 0; }
     else this.p = Object.assign(this.p, p);
     D.lastView = name; saveDev();
@@ -1472,9 +1542,18 @@ function ttCard() {
   return rows ? '<div class="card" data-act="go" data-v="stundenplan"><h4>' + ic('timetable') + ' Stundenplan heute</h4>' + rows + '</div>' : '';
 }
 function nextAlarmCard() {
-  const l = Sched.compute(Date.now(), Date.now() + 864e5).filter(x => x.kind === 'al' || x.kind === 'rm').slice(0, 3);
+  const l = Sched.compute(Date.now(), Date.now() + 864e5).filter(x => x.kind === 'al').slice(0, 3);
   if (!l.length) return '';
-  return '<div class="card" data-act="go" data-v="wecker"><h4>' + ic('alarm') + ' Als Nächstes</h4>' + l.map(x => '<div class="meal"><span>' + Dt.hm(new Date(x.at)) + (Dt.ymd(new Date(x.at)) !== Dt.today() ? ' (morgen)' : '') + '</span><b>' + esc(x.t) + '</b></div>').join('') + '</div>';
+  return '<div class="card" data-act="go" data-v="wecker"><h4>' + ic('alarm') + ' Wecker</h4>' + l.map(x => '<div class="meal"><span>' + Dt.hm(new Date(x.at)) + (Dt.ymd(new Date(x.at)) !== Dt.today() ? ' (morgen)' : '') + '</span><b>' + esc(x.t) + '</b></div>').join('') + '</div>';
+}
+/* Offene Erinnerungen: fällige zuerst, dann die nächsten 7 Tage – abhaken direkt hier */
+function rmCard(always) {
+  const l = Rm.all().filter(r => !r.dn && r.at), lim = Dt.add(Dt.today(), 7) + 'T23:59';
+  const show = l.filter(r => r.at <= lim).slice(0, 5);
+  if (!show.length && !always) return '';
+  return '<div class="card rmcard"><h4>' + ic('bell') + ' Erinnerungen' + (l.length ? ' <span class="cnt">' + l.length + '</span>' : '') + '<button class="lnk hlnk" data-act="go" data-v="erinnerungen">alle ›</button></h4>' +
+    (show.length ? show.map(r => '<div class="rmrow' + (r.at < Dt.now() ? ' due' : '') + '"><button class="rmchk" data-act="rmTog" data-id="' + r.id + '" aria-label="erledigt">' + ic('check') + '</button><span class="rmt"><b>' + esc(r.t) + '</b><small>' + esc(rmWhen(r.at)) + (r.src === 'apple' ? ' · vom iPhone' : '') + '</small></span>' + avs(r.m || [], 22) + '</div>').join('') : '<div class="empty sm">Keine offenen Erinnerungen</div>') +
+    '<button class="lnk" data-act="rmNew">+ Erinnerung</button></div>';
 }
 
 V.heute = {
@@ -1489,11 +1568,11 @@ V.heute = {
     const agTom = '<div class="card"><h4>Morgen <small>' + Dt.fmt(tm, 'day') + '</small>' + (hol(tm) ? '<span class="holtag ' + hol(tm).t + '">' + esc(hol(tm).n) + '</span>' : '') + '</h4>' + agList(tomItems, tm, 'Morgen ist noch frei') + '</div>';
     if (UI.wide) {
       return '<div class="heute">' +
-        '<div class="hcol"><div class="card clockcard"><div id="bigclock" class="big">' + Dt.hm(new Date()) + '</div><div class="bdate">' + Dt.fmt(d, 'dayLong') + '</div>' + (h ? '<div class="holtag ' + h.t + '">' + esc(h.n) + '</div>' : '') + '</div>' + wxCard() + cdCard() + '</div>' +
+        '<div class="hcol"><div class="card clockcard"><div id="bigclock" class="big">' + Dt.hm(new Date()) + '</div><div class="bdate">' + Dt.fmt(d, 'dayLong') + '</div>' + (h ? '<div class="holtag ' + h.t + '">' + esc(h.n) + '</div>' : '') + '</div>' + wxCard() + rmCard(true) + newsCard(3) + cdCard() + '</div>' +
         '<div class="hcol">' + agToday + agTom + '</div>' +
         '<div class="hcol">' + taskSummary() + mealCard() + shopCard() + ttCard() + nextAlarmCard() + '</div></div>';
     }
-    return '<div class="pstack">' + wxCard(true) + agToday + taskSummary() + mealCard() + shopCard() + cdCard() + ttCard() + agTom + nextAlarmCard() + '</div>';
+    return '<div class="pstack">' + wxCard(true) + agToday + rmCard() + taskSummary() + mealCard() + shopCard() + newsCard(3) + cdCard() + ttCard() + agTom + nextAlarmCard() + '</div>';
   }
 };
 ACT.quickAdd = () => { const i = $('[data-k="hq"]'); if (!i || !i.value.trim()) return; Lock.need('ls', () => { Ls.add(i.dataset.l, i.value.trim()); i.value = ''; Snd.ok(); toast('Auf der Liste ✓'); }); };
@@ -1732,12 +1811,12 @@ async function evDelete(ev, d) {
   if (ev.rep && ev.rep.f) {
     const c = await UI.choose('Termin löschen', [{ t: 'Nur diesen Termin (' + Dt.fmt(d, 'dm') + ')', v: 'one' }, { t: 'Diesen und alle folgenden', v: 'next' }, { t: 'Alle Termine der Serie', v: 'all', danger: true }]);
     if (!c) return false;
-    if (c === 'one') Store.set('ev/' + ev.id + '/ex/' + d, 1);
-    else if (c === 'next' && d > ev.s.slice(0, 10)) Store.set('ev/' + ev.id + '/rep/u', Dt.add(d, -1));
-    else Store.del('ev/' + ev.id);
+    if (c === 'one') { Store.set('ev/' + ev.id + '/ex/' + d, 1); Act.log('ev', 'hat „' + ev.t + '“ am ' + Dt.fmt(d, 'day') + ' gestrichen'); }
+    else if (c === 'next' && d > ev.s.slice(0, 10)) { Store.set('ev/' + ev.id + '/rep/u', Dt.add(d, -1)); Act.log('ev', 'hat „' + ev.t + '“ ab ' + Dt.fmt(d, 'day') + ' gestrichen'); }
+    else { Store.del('ev/' + ev.id); Act.log('ev', 'hat die Terminserie „' + ev.t + '“ gelöscht'); }
   } else {
     if (!await UI.confirm('„' + esc(ev.t) + '“ wirklich löschen?', { ok: 'Löschen', danger: true })) return false;
-    Store.del('ev/' + ev.id);
+    Store.del('ev/' + ev.id); Act.log('ev', 'hat „' + ev.t + '“ (' + Dt.fmt(ev.s, 'day') + ') gelöscht');
   }
   toast('Gelöscht', { act: 'Rückgängig', fn: () => Store.set('ev/' + ev.id, old) });
   return true;
@@ -1808,9 +1887,10 @@ function evForm(o = {}) {
       if (ev && ev.ex) out.ex = ev.ex;
     }
     const clean = JSON.parse(JSON.stringify(out, (k, x) => x === '' || x === false ? undefined : x));
-    if (one) { const nid = uid(); clean.of = ev.id; const u = {}; u['ev/' + ev.id + '/ex/' + o.occ] = 1; u['ev/' + nid] = clean; Store.upd('', u); }
-    else if (ev) Store.set('ev/' + ev.id, clean);
-    else { const nid = uid(); Store.set('ev/' + nid, clean); if (v.nt) Push.notifyNew(clean); }
+    const when = Dt.fmt(clean.s, 'day') + (clean.ad ? '' : ', ' + clean.s.slice(11, 16) + ' Uhr');
+    if (one) { const nid = uid(); clean.of = ev.id; const u = {}; u['ev/' + ev.id + '/ex/' + o.occ] = 1; u['ev/' + nid] = clean; Store.upd('', u); Act.log('ev', 'hat „' + clean.t + '“ geändert (' + when + ')'); }
+    else if (ev) { Store.set('ev/' + ev.id, clean); Act.log('ev', 'hat „' + clean.t + '“ geändert (' + when + ')'); }
+    else { const nid = uid(); Store.set('ev/' + nid, clean); if (v.nt) Push.notifyNew(clean); Act.log('ev', 'hat „' + clean.t + '“ eingetragen (' + when + (clean.rep ? ', wiederholt sich' : '') + ')'); }
     sh.close(); Snd.ok(); toast(ev ? 'Gespeichert' : 'Eingetragen ✓');
   });
 }
@@ -1911,6 +1991,7 @@ function tkForm(id) {
     if (v.rt) out.rt = v.rt;
     if (t && t.x && out.k === 'o') out.x = t.x;
     Store.set('tk/' + (id || uid()), JSON.parse(JSON.stringify(out))); sh.close(); Snd.ok(); toast(t ? 'Gespeichert' : 'Aufgabe angelegt ✓');
+    if (!t) Act.log('tk', 'hat die Aufgabe „' + out.t + '“ angelegt' + ((out.m || []).length ? ' (für ' + joinDe(out.m.map(x => M.name(x)).filter(Boolean)) + ')' : ''));
   });
 }
 ACT.tkTpl = () => Lock.need('x', () => {
@@ -2016,10 +2097,10 @@ ACT.mlPick = a => Lock.need('ls', () => {
   const list = q => Rc.all().filter(r => !q || norm(r.t).includes(norm(q))).map(r => '<button class="mrow pick" data-r="' + r.id + '"><span class="te sm">' + esc(r.ic || '🍽️') + '</span><div class="mrow-t"><b>' + esc(r.t) + '</b></div></button>').join('') || '<div class="empty sm">Keine passenden Rezepte</div>';
   const sh = Sheet.open({ title: slot[2] + ' ' + slot[1] + ' · ' + Dt.fmt(d, 'day'), html: '<label class="lbl">Freitext</label><div class="row"><input class="inp" id="mlx" placeholder="z. B. Pizza bestellen, Reste" value="' + esc(cur && cur.x || '') + '"><button class="btn pri" id="mlok">OK</button></div><label class="lbl">Oder ein Rezept</label><input class="inp" id="mlq" placeholder="Rezepte durchsuchen …"><div class="card list" id="mll">' + list('') + '</div><div class="row end">' + (cur ? '<button class="btn ghost" id="mlclr">' + ic('trash') + ' Leeren</button>' : '') + '<button class="btn ghost" data-act="rcNew">' + ic('plus') + ' Neues Rezept</button></div>' });
   $('#mlq', sh.el).addEventListener('input', e => { $('#mll', sh.el).innerHTML = list(e.target.value); });
-  $('#mlok', sh.el).onclick = () => { const x = $('#mlx', sh.el).value.trim(); if (x) Store.set('ml/' + d + '/' + sk, { x }); sh.close(); };
+  $('#mlok', sh.el).onclick = () => { const x = $('#mlx', sh.el).value.trim(); if (x) { Store.set('ml/' + d + '/' + sk, { x }); Act.log('ml', 'hat „' + x + '“ für ' + relLow(d) + ' eingeplant'); } sh.close(); };
   $('#mlx', sh.el).addEventListener('keydown', e => { if (e.key === 'Enter') $('#mlok', sh.el).click(); });
   const c = $('#mlclr', sh.el); if (c) c.onclick = () => { Store.del('ml/' + d + '/' + sk); sh.close(); };
-  sh.el.addEventListener('click', e => { const b = e.target.closest('[data-r]'); if (b && b.classList.contains('pick')) { Store.set('ml/' + d + '/' + sk, { r: b.dataset.r }); sh.close(); } if (e.target.closest('[data-act="rcNew"]')) sh.close(); });
+  sh.el.addEventListener('click', e => { const b = e.target.closest('[data-r]'); if (b && b.classList.contains('pick')) { Store.set('ml/' + d + '/' + sk, { r: b.dataset.r }); Act.log('ml', 'hat „' + Meal.label({ r: b.dataset.r }) + '“ für ' + relLow(d) + ' eingeplant'); sh.close(); } if (e.target.closest('[data-act="rcNew"]')) sh.close(); });
 });
 ACT.esShop = () => {
   const a = esWeek(), from = a < Dt.today() ? Dt.today() : a, rows = [];
@@ -2043,7 +2124,7 @@ ACT.rcOpen = a => {
     if (b.dataset.x === 'del') Lock.need('x', async () => { if (await UI.confirm('Rezept „' + esc(r.t) + '“ löschen?', { ok: 'Löschen', danger: true })) { Store.del('rc/' + r.id); if (r.img) Blobs.del(r.img); sh.close(); } });
     if (b.dataset.x === 'plan') {
       const p = Sheet.open({ title: 'Einplanen', small: true, html: '<form class="frm"><label class="lbl">Tag<input class="inp" type="date" name="d" value="' + Dt.today() + '"></label>' + F.seg('s', Meal.slots().map(([k, t, e]) => [k, e + ' ' + t]), Meal.slots().find(x => x[0] === 'd') ? 'd' : Meal.slots()[0][0]) + '<div class="row end"><button class="btn pri">Einplanen</button></div></form>' });
-      $('form', p.el).addEventListener('submit', ev => { ev.preventDefault(); const v = F.read(p.el); Lock.need('ls', () => { Store.set('ml/' + v.d + '/' + v.s, { r: r.id }); p.close(); sh.close(); toast('Eingeplant für ' + Dt.fmt(v.d, 'day')); }); });
+      $('form', p.el).addEventListener('submit', ev => { ev.preventDefault(); const v = F.read(p.el); Lock.need('ls', () => { Store.set('ml/' + v.d + '/' + v.s, { r: r.id }); Act.log('ml', 'hat „' + r.t + '“ für ' + relLow(v.d) + ' eingeplant'); p.close(); sh.close(); toast('Eingeplant für ' + Dt.fmt(v.d, 'day')); }); });
     }
   });
 };
@@ -2194,8 +2275,8 @@ V.fotos = {
     const set = '<div class="card frset"><h4>' + ic('photo') + ' Bilderrahmen</h4>' +
       '<div class="row wrap"><label class="lbl">Bild wechseln alle<select class="inp" data-set="frame.iv">' + [[8, '8 Sek.'], [15, '15 Sek.'], [30, '30 Sek.'], [60, '1 Min.'], [300, '5 Min.']].map(([v, t]) => '<option value="' + v + '"' + ((fr.iv || 15) === v ? ' selected' : '') + '>' + t + '</option>').join('') + '</select></label>' +
       '<label class="lbl">Anzeigen<select class="inp" data-set="frame.info">' + [['all', 'Uhr, Wetter & Termine'], ['clock', 'Nur Uhr'], ['none', 'Nur Fotos']].map(([v, t]) => '<option value="' + v + '"' + ((fr.info || 'all') === v ? ' selected' : '') + '>' + t + '</option>').join('') + '</select></label>' +
-      (isWall() ? '<label class="lbl">Automatisch starten nach<select class="inp" data-dev="idle">' + [[0, 'Nie'], [2, '2 Min.'], [5, '5 Min.'], [10, '10 Min.'], [20, '20 Min.'], [60, '1 Std.']].map(([v, t]) => '<option value="' + v + '"' + ((D.idle ?? 5) === v ? ' selected' : '') + '>' + t + ' ohne Berührung</option>').join('') + '</select></label>' : '') + '</div>' +
-      (isWall() ? '<p class="hint">Nachtruhe und Bildschirm stellst du unter Mehr → Einstellungen ein.</p>' : '<p class="hint">Fotos, die du hier hochlädst, erscheinen sofort im Bilderrahmen am Tablet.</p>') + '</div>';
+      (isWall() ? '<label class="lbl">Automatisch starten nach<select class="inp" data-dev="idle">' + [[0, 'Nie'], [2, '2 Min.'], [5, '5 Min.'], [10, '10 Min.'], [20, '20 Min.'], [60, '1 Std.']].map(([v, t]) => '<option value="' + v + '"' + ((D.idle ?? 0) === v ? ' selected' : '') + '>' + t + ' ohne Berührung</option>').join('') + '</select></label>' : '') + '</div>' +
+      (isWall() ? '<p class="hint">Steht auf „Nie“, startet der Bilderrahmen nur, wenn du oben auf „Bilderrahmen“ tippst. Nachtruhe und Bildschirm stellst du unter Mehr → Einstellungen ein.</p>' : '<p class="hint">Fotos, die du hier hochlädst, erscheinen sofort im Bilderrahmen am Tablet.</p>') + '</div>';
     if (!l.length) return set + '<div class="empty big">' + ic('photo') + '<p>Noch keine Fotos. Lade Fotos vom Handy hoch – sie erscheinen im Bilderrahmen am Tablet.</p><label class="btn pri">' + ic('plus') + ' Fotos auswählen<input type="file" accept="image/*" multiple hidden data-upl="1"></label></div>';
     return set + '<div class="phgrid">' + l.map(p => '<button class="ph" data-act="phOpen" data-id="' + p.id + '"><img data-blob="' + p.th + '" alt="" loading="lazy">' + (p.by && M.get(p.by) ? av(M.get(p.by), 22, 'phby') : '') + '</button>').join('') + '</div><p class="hint c">' + plural(l.length, 'Foto', 'Fotos') + '</p>';
   }
@@ -2217,6 +2298,7 @@ async function phUpload(files) {
     } catch (x) { toast('Ein Foto ließ sich nicht lesen', { bad: true }); Log.add('Foto: ' + x.message); }
   }
   toast(plural(n, 'Foto', 'Fotos') + ' hinzugefügt ✓ – ' + (navigator.onLine ? 'wird übertragen' : 'wird übertragen, sobald Internet da ist'));
+  if (n) Act.log('ph', 'hat ' + (n === 1 ? 'ein Foto' : n + ' Fotos') + ' hochgeladen');
 }
 ACT.phOpen = async a => {
   const p = (S().ph || {})[a.dataset.id]; if (!p) return;
@@ -2230,6 +2312,7 @@ const Frame = {
   on: false, el: null, t: null, ti: null, i: 0, order: [], layer: 0,
   start(manual) {
     if (this.on) return; this.on = true; this.manual = manual;
+    if (typeof Cam !== 'undefined' && Cam.live) Cam.stop(true);
     const el = this.el = document.createElement('div'); el.id = 'frame';
     el.innerHTML = '<div class="fr-l"></div><div class="fr-l"></div><div class="fr-info"></div><div class="fr-ev"></div>';
     document.body.appendChild(el); requestAnimationFrame(() => el.classList.add('in'));
@@ -2264,19 +2347,26 @@ const Frame = {
   }
 };
 
-/* Leerlauf → Bilderrahmen (nur Wand-Tablet) */
+/* Leerlauf (nur Wand-Tablet): zurück zur Startseite; Bilderrahmen nur, wenn ausdrücklich eingestellt */
 const Idle = {
-  last: Date.now(),
+  last: Date.now(), homed: false,
   init() {
-    for (const ev of ['pointerdown', 'keydown', 'wheel']) addEventListener(ev, () => { this.last = Date.now(); }, { passive: true, capture: true });
+    for (const ev of ['pointerdown', 'keydown', 'wheel']) addEventListener(ev, () => { this.last = Date.now(); this.homed = false; Wake.poke(); }, { passive: true, capture: true });
     setInterval(() => this.check(), 15000);
   },
   check() {
     if (!isWall() || !D.fk) return;
-    Night.check();
-    const mins = D.idle ?? 5;
-    if (!mins || Frame.on || Night.on || Sheet.stack.length || $('#setup') || Alerts.open) return;
-    if (Date.now() - this.last > mins * 60000) { Frame.start(false); }
+    Night.check(); Wake.sync();
+    if (Frame.on || Night.on || Sheet.stack.length || $('#setup') || Alerts.open) return;
+    const idle = Date.now() - this.last, camLive = typeof Cam !== 'undefined' && Cam.live && !Cam.live.paused && !Cam.live.failed;
+    const home = D.home ?? 10, start = V[D.start] ? D.start : 'heute';
+    if (home && !this.homed && !camLive && idle > home * 60000) {
+      this.homed = true;
+      if (typeof Cam !== 'undefined' && Cam.live) Cam.stop(true, '', true);
+      if (UI.cur !== start) UI.go(start); else { const vw = $('#view'); if (vw) vw.scrollTop = 0; }
+    }
+    const mins = D.idle ?? 0;
+    if (mins && !camLive && idle > mins * 60000) Frame.start(false);
   }
 };
 
@@ -2295,7 +2385,7 @@ const Night = {
     Wake.sync();
   },
   show() {
-    this.on = true; Frame.stop(); const el = this.el = document.createElement('div'); el.id = 'night'; el.innerHTML = '<div class="nclock"></div>'; document.body.appendChild(el);
+    this.on = true; Frame.stop(); if (typeof Cam !== 'undefined' && Cam.live) Cam.stop(true, '', true); const el = this.el = document.createElement('div'); el.id = 'night'; el.innerHTML = '<div class="nclock"></div>'; document.body.appendChild(el);
     el.addEventListener('pointerdown', e => { e.preventDefault(); this.wakeUntil = Date.now() + 2 * 60000; this.hide(); Idle.last = Date.now(); });
     this.draw();
   },
@@ -2304,22 +2394,36 @@ const Night = {
 };
 setInterval(() => Night.on && Night.draw(), 30000);
 
-/* Bildschirm anlassen (Wand-Tablet) */
+/* Bildschirm anlassen (Wand-Tablet) – Android gibt die Sperre manchmal frei (z. B. nach dem Entsperren);
+   deshalb regelmäßig und bei jeder Berührung nachfassen */
 const Wake = {
-  lock: null,
+  lock: null, err: '', since: 0, asking: false,
+  want() { return isWall() && D.keep !== false && document.visibilityState === 'visible' && !(Night.on && (D.night || {}).off); },
   async sync() {
-    const want = isWall() && D.keep !== false && document.visibilityState === 'visible' && !(Night.on && (D.night || {}).off);
-    if (want && !this.lock && 'wakeLock' in navigator) { try { this.lock = await navigator.wakeLock.request('screen'); this.lock.addEventListener('release', () => { this.lock = null; }); } catch (e) { } }
-    if (!want && this.lock) { try { await this.lock.release(); } catch (e) { } this.lock = null; }
-  }
+    const want = this.want();
+    if (want && !this.lock && !this.asking) {
+      if (!('wakeLock' in navigator)) { this.err = 'Dieser Browser kann den Bildschirm nicht anlassen'; return; }
+      this.asking = true;
+      try {
+        const l = await navigator.wakeLock.request('screen'); this.lock = l; this.err = ''; this.since = Date.now();
+        l.addEventListener('release', () => { if (this.lock === l) this.lock = null; setTimeout(() => this.sync(), 1500); });
+      } catch (e) { this.err = e.name === 'NotAllowedError' ? 'vom System abgelehnt (Energiesparmodus an?)' : (e.message || String(e)); }
+      finally { this.asking = false; }
+    }
+    if (!want && this.lock) { const l = this.lock; this.lock = null; try { await l.release(); } catch (e) { } }
+  },
+  poke() { if (!this.lock && this.want()) this.sync(); },
+  text() { return !isWall() ? 'nur am Wand-Tablet' : D.keep === false ? 'aus' : this.lock ? '✓ Bildschirm bleibt an' : '✗ gerade nicht aktiv' + (this.err ? ' – ' + this.err : ''); }
 };
 document.addEventListener('visibilitychange', () => Wake.sync());
+addEventListener('focus', () => Wake.sync()); addEventListener('pageshow', () => Wake.sync()); document.addEventListener('fullscreenchange', () => Wake.sync());
+setInterval(() => Wake.sync(), 30000);
 
 /* ===== Mehr: Stundenplan, Wecker, Erinnerungen, Familie, Kalender verbinden, Handys verbinden, Einstellungen, Hilfe ===== */
 const MORE = [
-  ['essen', 'Essen & Rezepte', 'food', 1], ['punkte', 'Punkte & Belohnungen', 'star', 1], ['fotos', 'Fotos & Bilderrahmen', 'photo', 1],
-  ['stundenplan', 'Stundenplan', 'timetable'], ['wecker', 'Wecker', 'alarm'], ['erinnerungen', 'Erinnerungen', 'bell'], ['familie', 'Familie & Profile', 'users'],
-  ['kalverb', 'Kalender verbinden', 'link'], ['handy', 'Handys verbinden', 'qr'], ['einstellungen', 'Einstellungen', 'gear'], ['hilfe', 'Hilfe & Anleitung', 'help']
+  ['essen', 'Essen & Rezepte', 'food', 1], ['punkte', 'Punkte & Belohnungen', 'star', 1], ['fotos', 'Fotos & Bilderrahmen', 'photo', 1], ['kameras', 'Kameras', 'cam', 1],
+  ['erinnerungen', 'Erinnerungen', 'bell'], ['neu', 'Was ist neu', 'spark'], ['stundenplan', 'Stundenplan', 'timetable'], ['wecker', 'Wecker', 'alarm'], ['familie', 'Familie & Profile', 'users'],
+  ['kalverb', 'Kalender verbinden', 'link'], ['apple', 'iPhone-Erinnerungen', 'apple'], ['handy', 'Handys verbinden', 'qr'], ['einstellungen', 'Einstellungen', 'gear'], ['hilfe', 'Hilfe & Anleitung', 'help']
 ];
 V.mehr = {
   title() { return '<h2>Mehr</h2>'; },
@@ -2411,7 +2515,7 @@ ACT.rmNew = () => {
   const n = new Date(Date.now() + 3600e3);
   const sh = Sheet.open({ title: 'Neue Erinnerung', small: true, html: '<form class="frm"><input class="inp big" name="t" placeholder="Woran erinnern?" maxlength="100"><div class="row"><input class="inp" type="date" name="d" value="' + Dt.ymd(n) + '"><input class="inp" type="time" name="h" value="' + pad(n.getHours()) + ':00"></div><label class="lbl">Für wen?</label>' + F.members(D.m && !isWall() ? [D.m] : []) + '<p class="hint">Ton am Tablet; Mitteilung auf die Handys (mit Zwischenstation).</p><div class="row end"><button class="btn pri">Erinnern</button></div></form>' });
   const f = $('form', sh.el); setTimeout(() => f.t.focus(), 60);
-  f.addEventListener('submit', e => { e.preventDefault(); const v = F.read(f); if (!v.t.trim()) return; Store.set('rm/' + uid(), { t: v.t.trim(), at: v.d + 'T' + v.h, m: (v.m || []).filter(x => x !== '_all'), by: D.m || '' }); sh.close(); toast('Erinnerung gespeichert ✓'); });
+  f.addEventListener('submit', e => { e.preventDefault(); const v = F.read(f); if (!v.t.trim()) return; Store.set('rm/' + uid(), { t: v.t.trim(), at: v.d + 'T' + v.h, m: (v.m || []).filter(x => x !== '_all'), by: D.m || '' }); sh.close(); toast('Erinnerung gespeichert ✓'); Act.log('rm', 'hat die Erinnerung „' + v.t.trim() + '“ für ' + rmWhen(v.d + 'T' + v.h).replace(' · fällig', '') + ' angelegt'); });
 };
 ACT.rmTog = a => { const r = (S().rm || {})[a.dataset.id]; if (r) Store.set('rm/' + a.dataset.id + '/dn', r.dn ? null : Date.now()); };
 ACT.rmDel = a => Store.del('rm/' + a.dataset.id);
@@ -2460,8 +2564,8 @@ V.kalverb = {
     let h = l.length ? '<div class="card list">' + l.map(c => { const ch = Ext.cache[c.id]; const st = !ch ? 'wird geladen …' : ch.err ? '⚠️ ' + ch.err : plural(ch.items.length, 'Termin', 'Termine') + ' · aktualisiert ' + new Date(ch.at).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }); return '<div class="mrow"><span class="cdot big" style="background:' + (c.c || M.c(c.m)) + '"></span><div class="mrow-t"><b>' + esc(c.n) + '</b><small>' + (c.m ? esc(M.name(c.m)) + ' · ' : '') + esc(st) + '</small></div><label class="sw"><input type="checkbox" data-act-change="calOn" data-id="' + c.id + '"' + (c.on !== false ? ' checked' : '') + '><i></i></label><button class="ib" data-act="calDel" data-id="' + c.id + '">' + ic('trash') + '</button></div>'; }).join('') + '</div><button class="btn ghost" data-act="calRefresh">' + ic('refresh') + ' Jetzt aktualisieren</button>'
       : '<div class="empty">Noch keine Kalender verbunden. Termine aus Google, iCloud oder Outlook erscheinen dann automatisch hier – auf allen Geräten.</div>';
     if (!w) h += '<div class="card warn">Zum Abrufen von Google-, Apple- und Outlook-Kalendern brauchst du einmal die <b>Zwischenstation</b> (Mehr → Einstellungen → Zwischenstation).</div>';
-    h += '<h4>So bekommst du den Link</h4><details class="card help"><summary><b>Google Kalender</b></summary><ol><li>Am Computer <b>calendar.google.com</b> öffnen.</li><li>Links beim Kalender auf ⋮ → <b>Einstellungen und Freigabe</b>.</li><li>Ganz unten <b>„Privatadresse im iCal-Format“</b> kopieren.</li><li>Hier „+ Kalender“ tippen und einfügen.</li></ol></details>' +
-      '<details class="card help"><summary><b>Apple / iCloud (iPhone-Kalender)</b></summary><ol><li>iPhone: App <b>Kalender</b> → unten <b>Kalender</b>.</li><li>Beim Kalender auf <b>ⓘ</b> → <b>Öffentlicher Kalender</b> einschalten.</li><li><b>Link teilen</b> → <b>Kopieren</b>.</li><li>Hier „+ Kalender“ tippen und einfügen (beginnt mit webcal://).</li></ol></details>' +
+    h += '<div class="card"><p>' + ic('apple') + ' <b>Erinnerungen und Einkaufsliste vom iPhone</b> (auch per Siri) kommen über einen Kurzbefehl in den Familienplaner.</p><button class="btn ghost sm" data-act="go" data-v="apple">So geht’s</button></div>';
+    h += '<h4>So bekommst du den Link</h4><details class="card help" open><summary><b>Apple / iCloud (iPhone-Kalender)</b></summary><ol><li>iPhone: App <b>Kalender</b> → unten <b>Kalender</b>.</li><li>Beim gewünschten iCloud-Kalender auf <b>ⓘ</b> tippen → ganz unten <b>Öffentlicher Kalender</b> einschalten.</li><li><b>Link teilen …</b> → <b>Kopieren</b>.</li><li>Hier oben „+ Kalender“ tippen und den Link einfügen (beginnt mit webcal://).</li></ol><p class="hint">Neue oder geänderte Termine vom iPhone erscheinen dann nach wenigen Minuten bei allen. Der Link ist geheim – nur an die Familie geben.</p></details><details class="card help"><summary><b>Google Kalender</b></summary><ol><li>Am Computer <b>calendar.google.com</b> öffnen.</li><li>Links beim Kalender auf ⋮ → <b>Einstellungen und Freigabe</b>.</li><li>Ganz unten <b>„Privatadresse im iCal-Format“</b> kopieren.</li><li>Hier „+ Kalender“ tippen und einfügen.</li></ol></details>' +
       '<details class="card help"><summary><b>Outlook / Microsoft 365</b></summary><ol><li><b>outlook.com</b> → Einstellungen ⚙️ → <b>Kalender</b> → <b>Freigegebene Kalender</b>.</li><li>Unter „Kalender veröffentlichen“ Kalender und <b>„Kann alle Details anzeigen“</b> wählen → <b>Veröffentlichen</b>.</li><li>Den <b>ICS-Link</b> kopieren und hier einfügen.</li></ol></details>' +
       '<p class="hint">Verbundene Kalender werden hier angezeigt, aber nur in Google/Apple/Outlook geändert.</p>';
     if (w && D.fk) { const feed = w + '/feed/' + D.fk + '.ics'; h += '<h4>Andersherum: Familienkalender aufs iPhone</h4><div class="card"><p>Damit eure Familientermine auch in der normalen Kalender-App auf dem iPhone erscheinen:</p><a class="btn pri" href="' + esc(feed.replace(/^https:/, 'webcal:')) + '">' + ic('cal') + ' Im iPhone-Kalender abonnieren</a><p class="hint">Oder: Einstellungen → Kalender → Accounts → Account hinzufügen → Andere → Kalenderabo hinzufügen und diesen Link einfügen:</p><input class="inp" readonly value="' + esc(feed) + '" onclick="this.select()"></div>'; }
@@ -2513,6 +2617,10 @@ V.einstellungen = {
       sec(ic('bell') + ' Mitteilungen auf diesem Gerät', Push.panel());
     if (isWall()) h += sec(ic('moon') + ' Tablet an der Wand',
       F.sw('keep', D.keep !== false, 'Bildschirm anlassen', 'Damit Kalender, Wecker und Erinnerungen immer laufen') +
+      '<p class="hint wakest">Status: ' + esc(Wake.text()) + '</p>' +
+      '<label class="lbl">Ohne Berührung zurück zur Startseite nach<select class="inp" data-dev="home">' + [[0, 'nie'], [2, '2 Min.'], [5, '5 Min.'], [10, '10 Min.'], [30, '30 Min.']].map(([v, t]) => '<option value="' + v + '"' + ((D.home ?? 10) === v ? ' selected' : '') + '>' + t + '</option>').join('') + '</select></label>' +
+      '<p class="hint">Einen Bildschirmschoner gibt es nicht mehr von selbst – der Bilderrahmen startet nur, wenn ihr ihn unter Fotos antippt.</p>' +
+      '<button class="btn ghost" data-act="go" data-v="hilfe" data-p=\'{"open":"kiosk"}\'>' + ic('tablet') + ' So bleibt die App immer vorne</button>' +
       F.sw('non', !!n.on, 'Nachtruhe', 'Bildschirm nachts schwarz mit kleiner Uhr') +
       '<div class="row nightrow"' + (n.on ? '' : ' hidden') + '><label class="lbl">von<input class="inp" type="time" data-night="a" value="' + (n.a || '22:00') + '"></label><label class="lbl">bis<input class="inp" type="time" data-night="b" value="' + (n.b || '06:00') + '"></label></div>' +
       '<div class="nightrow"' + (n.on ? '' : ' hidden') + '>' + F.sw('nblack', !!n.black, 'Ganz schwarz (ohne Uhr)') + F.sw('noff', !!n.off, 'Bildschirm nachts ausgehen lassen', 'Spart Strom – Wecker am Tablet klingelt dann nachts nicht') + '</div>' +
@@ -2592,9 +2700,18 @@ ACT.leave = async () => { if (!await UI.confirm('Dieses Gerät abmelden? Du kann
 V.hilfe = {
   title() { return backBtn() + '<h2>Hilfe & Anleitung</h2>'; },
   render() {
-    const q = (t, b) => '<details class="card help"><summary><b>' + t + '</b></summary>' + b + '</details>';
+    const op = UI.p.open || '', q = (t, b, k) => '<details class="card help"' + (k && k === op ? ' open' : '') + '><summary><b>' + t + '</b></summary>' + b + '</details>';
     return '<div class="helpl">' +
-      q('Tablet als Wandkalender einrichten (Android)', '<ol><li>In Chrome die Adresse der App öffnen.</li><li>Menü ⋮ → <b>App installieren</b> (oder „Zum Startbildschirm hinzufügen“).</li><li>App über das neue Symbol starten – sie läuft im Vollbild.</li><li>Unter Mehr → Einstellungen: <b>Tablet an der Wand</b> wählen, „Bildschirm anlassen“ und Nachtruhe einstellen.</li><li>Android-Einstellungen → Anzeige → Bildschirm-Timeout auf das Maximum. Tipp: Tablet dauerhaft am Ladekabel lassen.</li><li>Optional: Einstellungen → Sicherheit → <b>App anheften</b>, dann bleibt nur der Familienplaner offen.</li></ol>') +
+      q('Tablet als Wandkalender einrichten (Android)', '<ol><li>In Chrome die Adresse der App öffnen.</li><li>Menü ⋮ → <b>App installieren</b> (oder „Zum Startbildschirm hinzufügen“).</li><li>App über das neue Symbol starten – sie läuft im Vollbild.</li><li>Unter Mehr → Einstellungen: <b>Tablet an der Wand</b> wählen, „Bildschirm anlassen“ und Nachtruhe einstellen.</li><li>Tablet dauerhaft am Ladekabel lassen und die Schritte unter „So bleibt die App immer vorne“ machen.</li></ol>') +
+      q('So bleibt die App immer vorne (kein Bildschirmschoner)', '<ol><li>Im Familienplaner: Mehr → Einstellungen → Gerät ist <b>Tablet an der Wand</b>, <b>Bildschirm anlassen</b> ist an. Dort steht auch, ob es gerade klappt („✓ Bildschirm bleibt an“).</li>' +
+        '<li>Android-Bildschirmschoner aus: Einstellungen → Anzeige → <b>Bildschirmschoner</b> → <b>Ohne</b>. (Samsung zeigt ihn sonst beim Laden.)</li>' +
+        '<li>Einstellungen → Anzeige → <b>Bildschirm-Timeout</b> auf das Maximum.</li>' +
+        '<li>Ganz sicher: Entwickleroptionen freischalten (Einstellungen → Tablet-Info → Softwareinformationen → 7× auf <b>Buildnummer</b> tippen). Dann unter Entwickleroptionen <b>„Aktiv lassen“</b> (manchmal „Wach bleiben“) einschalten – am Ladekabel geht der Bildschirm dann nie aus.</li>' +
+        '<li>App anheften: Einstellungen → Sicherheit und Datenschutz → Weitere Sicherheitseinstellungen → <b>App anheften</b> an. Danach „Zuletzt verwendet“ öffnen, oben auf das Familienplaner-Symbol tippen → <b>Diese App anheften</b>. Lösen: Zurück und Übersicht gleichzeitig gedrückt halten.</li>' +
+        '<li>Damit Android die App nicht schlafen legt: Einstellungen → Apps → Chrome → Akku → <b>Nicht eingeschränkt</b>.</li>' +
+        '<li>Nach einem Stromausfall startet Android keine Apps von selbst. Wer das möchte, braucht eine Kiosk-App (z. B. „Fully Kiosk Browser“), die beim Hochfahren den Familienplaner öffnet.</li></ol><p class="hint">Die Namen der Menüs können je nach Tablet etwas anders heißen.</p>', 'kiosk') +
+      q('Kameras (EZVIZ)', '<p>Links im Menü unter <b>Kameras</b>. Einmal AppKey und AppSecret von der EZVIZ-Entwicklerplattform eintragen (Anleitung steht dort), dann erscheinen alle Kameras mit Standbild. Antippen = Live-Bild, es endet von selbst nach ein paar Minuten (einstellbar).</p><p>Verschlüsselte Kameras brauchen ihren Verifizierungscode (6 Großbuchstaben auf dem Aufkleber). <b>Achtung:</b> EZVIZ gibt den Entwickler-Zugang nur 120 Tage kostenlos.</p>', 'cam') +
+      q('Termine & Erinnerungen vom iPhone', '<p>Alles, was ihr im Familienplaner eintragt, sehen sofort alle – auf dem Tablet erscheint unten kurz, wer was eingetragen hat. Unter Mehr → <b>Was ist neu</b> steht die Liste.</p><p><b>iPhone-Kalender:</b> Mehr → Kalender verbinden → Apple. <b>iPhone-Erinnerungen und Siri:</b> Mehr → iPhone-Erinnerungen (Kurzbefehl einrichten).</p>', 'apple') +
       q('iPhones verbinden', '<ol><li>Am Tablet: Mehr → <b>Handys verbinden</b>.</li><li>Mit der iPhone-Kamera den QR-Code scannen und öffnen.</li><li>In Safari unten auf <b>Teilen</b> → <b>Zum Home-Bildschirm</b> → Hinzufügen.</li><li>App vom Home-Bildschirm öffnen und auswählen, wer du bist.</li></ol><p>Ohne QR-Code: Adresse in Safari öffnen, „Mit Familie verbinden“ und den Familiencode eintippen.</p>') +
       q('Mitteilungen aufs Handy', '<p>Wecker, Erinnerungen und „neuer Termin“ kommen als Mitteilung aufs Handy, wenn die <b>Zwischenstation</b> eingerichtet ist. Auf dem iPhone geht das nur in der App vom Home-Bildschirm (nicht in Safari) und ab iOS 16.4.</p><p>Dann: Mehr → Einstellungen → Mitteilungen → <b>Einschalten</b>.</p>') +
       q('Aufgaben, Routinen & Punkte', '<p>Routinen wiederholen sich an den gewählten Tagen (z. B. Zähne putzen morgens und abends). Kinder haken am Tablet selbst ab und sammeln Sterne ⭐. Unter „Punkte“ tauschen sie Sterne gegen Belohnungen, die ihr festlegt.</p>') +
@@ -2603,6 +2720,545 @@ V.hilfe = {
       q('Wenn etwas nicht klappt', '<p>Mehr → Einstellungen → Daten → <b>Fehlerprotokoll</b> → Kopieren, und an Claude schicken.</p>') + '</div>';
   }
 };
+
+/* ===== Neuigkeiten: wer hat was eingetragen – erscheint kurz auf allen anderen Geräten ===== */
+const ACT_VIEW = { ev: 'kalender', ls: 'listen', rm: 'erinnerungen', tk: 'aufgaben', ph: 'fotos', ml: 'essen', ap: 'listen' };
+const Act = {
+  seen: 0, last: null, _init: false,
+  init() {
+    if (this._init) return; this._init = true;
+    this.seen = LS.get('fp_actseen_' + D.fk, 0) || 0;
+    if (!this.seen) { this.seen = Date.now(); LS.set('fp_actseen_' + D.fk, this.seen); }
+    Store.on(p => { if (p === '/' || /^act/.test(p)) this.check(); });
+  },
+  who(a) { const m = a.m && M.get(a.m); return m ? m.n : (a.dn || 'Jemand'); },
+  avatar(a) { return av(M.get(a.m) || { n: this.who(a), c: '#8D929B' }, 26); },
+  /* k: ev, ls, rm, tk, ph, ml, ap · t: Text ohne Namen („hat … eingetragen“) */
+  log(k, t, o = {}) {
+    if (!D.fk || !t) return null;
+    const now = Date.now(), id = o.id || now.toString(36) + Math.random().toString(36).slice(2, 5);
+    const e = { k, t: String(t).slice(0, 240), m: o.m != null ? o.m : (D.m || ''), d: o.d || D.id, at: now };
+    if (!e.m) e.dn = o.dn || D.nm || (isWall() ? 'Tablet' : 'Handy');
+    if (o.v) e.v = o.v;
+    Store.set('act/' + id, e);
+    return id;
+  },
+  /* Listeneinträge vom selben Gerät innerhalb von 2 Minuten zu einer Meldung zusammenfassen */
+  listAdd(l, t) {
+    const now = Date.now(), L = this.last;
+    if (L && L.l === l.id && now - L.at < 120000) { L.items.push(t); L.at = now; }
+    else this.last = { l: l.id, at: now, items: [t], id: now.toString(36) + Math.random().toString(36).slice(2, 5) };
+    const it = this.last.items, names = it.slice(0, 3).map(x => '„' + x + '“');
+    this.log('ls', 'hat ' + (it.length <= 3 ? joinDe(names) : names.join(', ') + ' und ' + (it.length - 3) + ' weitere') + ' ' + Ls.onText(l) + ' gesetzt', { id: this.last.id, v: l.id });
+  },
+  list() { return Object.entries(S().act || {}).map(([id, v]) => ({ id, ...v })).filter(a => a && a.at && a.t).sort((a, b) => b.at - a.at); },
+  check() {
+    const fresh = this.list().filter(a => a.d !== D.id && a.at > this.seen);
+    if (!fresh.length) return;
+    this.seen = fresh[0].at; LS.set('fp_actseen_' + D.fk, this.seen);
+    const show = fresh.filter(a => Date.now() - a.at < 3 * 60000);
+    if (!show.length || $('#setup') || Night.on) return;
+    this.note(show[0], show.length - 1);
+  },
+  /* immer nur EIN Hinweis: Neues ersetzt ihn, statt dass sich Meldungen stapeln */
+  note(a, more) {
+    const box = $('#toasts'); if (!box) return;
+    let el = $('#acttoast');
+    if (!el) {
+      el = document.createElement('div'); el.id = 'acttoast'; el.className = 'toast acttoast'; box.prepend(el);
+      el.addEventListener('click', e => { if (!e.target.closest('button')) return; const x = Act.list().find(y => y.id === el.dataset.id); el.classList.remove('in'); if (x) Act.open(x); });
+    }
+    const same = el.dataset.id === a.id && el.classList.contains('in');
+    el.dataset.id = a.id; if (!same) this._more = 0; this._more = Math.max(this._more || 0, more || 0);
+    el.innerHTML = '<span>' + this.avatar(a) + '<span class="actt"><b>' + esc(this.who(a)) + '</b> ' + esc(a.t) + (this._more ? ' <small>+' + this._more + ' weitere</small>' : '') + '</span></span><button type="button">Ansehen</button>';
+    requestAnimationFrame(() => el.classList.add('in'));
+    clearTimeout(this._tt); this._tt = setTimeout(() => el.classList.remove('in'), isWall() ? 9000 : 5500);
+  },
+  open(a) {
+    const v = ACT_VIEW[a.k]; Sheet.closeAll();
+    if (v && V[v]) UI.go(v, a.v && (a.k === 'ls' || a.k === 'ap') && Ls.get(a.v) ? { l: a.v } : {}); else UI.go('neu');
+  }
+};
+const relLow = d => { const s = Dt.fmt(d, 'rel'); return /^(Heute|Morgen|Gestern)$/.test(s) ? s.toLowerCase() : s; };
+function joinDe(a) { return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' und ' + a[a.length - 1]; }
+function agoText(ms) {
+  const s = (Date.now() - ms) / 1000; if (s < 60) return 'gerade eben'; if (s < 3600) return 'vor ' + Math.round(s / 60) + ' Min.';
+  const d = new Date(ms), td = Dt.today(), dd = Dt.ymd(d);
+  return (dd === td ? 'heute ' : dd === Dt.add(td, -1) ? 'gestern ' : Dt.fmt(dd, 'day') + ', ') + Dt.hm(d) + ' Uhr';
+}
+function actRow(a) { return '<button class="actrow" data-act="actOpen" data-id="' + a.id + '">' + Act.avatar(a) + '<span><span><b>' + esc(Act.who(a)) + '</b> ' + esc(a.t) + '</span><small>' + agoText(a.at) + '</small></span></button>'; }
+/* Karte „Neu“ auf der Startseite */
+function newsCard(max = 4) {
+  const l = Act.list().filter(a => Date.now() - a.at < 24 * 3600e3 && (isWall() || a.d !== D.id)).slice(0, max);
+  if (!l.length) return '';
+  return '<div class="card"><h4>' + ic('spark') + ' Neu <button class="lnk hlnk" data-act="go" data-v="neu">alle ›</button></h4>' + l.map(actRow).join('') + '</div>';
+}
+V.neu = {
+  title() { return backBtn() + '<h2>Was ist neu</h2>'; },
+  render() {
+    const l = Act.list().slice(0, 200);
+    if (!l.length) return '<div class="empty big">' + ic('spark') + '<p>Hier steht, wer was eingetragen hat – Termine, Listen, Erinnerungen, Aufgaben und Fotos. Neues erscheint außerdem kurz unten auf allen anderen Geräten.</p></div>';
+    let h = '', day = '';
+    for (const a of l) {
+      const d = Dt.ymd(new Date(a.at));
+      if (d !== day) { if (day) h += '</div>'; day = d; h += '<h4>' + Dt.fmt(d, 'rel') + '</h4><div class="card list">'; }
+      h += actRow(a);
+    }
+    return h + '</div><p class="hint c">Die letzten 7 Tage</p>';
+  }
+};
+ACT.actOpen = a => { const x = Act.list().find(y => y.id === a.dataset.id); if (x) Act.open(x); };
+
+/* ===== iPhone-Erinnerungen → Familienplaner =====
+   Ein Kurzbefehl am iPhone schickt offene Erinnerungen an die Zwischenstation (/in/<Link>).
+   Die landen im Eingang „in“; ein Gerät (am liebsten das Wand-Tablet) sortiert sie ein.
+   Jede Erinnerung wird genau einmal übernommen (Merkliste „ind“), auch wenn sie doppelt ankommt. */
+const DE_MON = { jan: 1, feb: 2, mar: 3, maer: 3, mrz: 3, apr: 4, mai: 5, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, okt: 10, oct: 10, nov: 11, dez: 12, dec: 12 };
+/* Datum aus dem Kurzbefehl lesen: ISO 8601, „22.12.2026, 17:00“, „22. Dez. 2026 um 17:00“, „Dec 22, 2026 at 5:00 PM“, „morgen 17:00“ */
+function parseLooseDate(s) {
+  s = String(s || '').trim(); if (!s) return null;
+  let m = s.match(/^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{1,2}):(\d{2}))?/);
+  if (m) {
+    if (m[4] != null && /(Z|[+-]\d{2}:?\d{2})$/.test(s)) { const d = new Date(s.replace(' ', 'T')); if (!isNaN(d)) return Dt.dt(d); }
+    return m[1] + '-' + m[2] + '-' + m[3] + 'T' + (m[4] != null ? pad(+m[4]) + ':' + m[5] : '09:00');
+  }
+  const low = norm(s);
+  let hh = null, mi = 0;
+  const tms = [...low.matchAll(/(\d{1,2})[:.](\d{2})(?![.\d])\s*(a\.?m\.?|p\.?m\.?)?/g)];
+  if (tms.length) { const t = tms[tms.length - 1]; hh = +t[1]; mi = +t[2]; const ap = (t[3] || '').replace(/\./g, ''); if (ap === 'pm' && hh < 12) hh += 12; if (ap === 'am' && hh === 12) hh = 0; }
+  let y = null, mo = null, d = null;
+  if ((m = low.match(/(\d{1,2})\.(\d{1,2})\.(\d{2,4})/))) { d = +m[1]; mo = +m[2]; y = +m[3]; }
+  else if ((m = low.match(/(\d{1,2})\.?\s+([a-z]{3,})\.?\s+(\d{4})/)) && DE_MON[m[2].slice(0, 3)]) { d = +m[1]; mo = DE_MON[m[2].slice(0, 3)]; y = +m[3]; }
+  else if ((m = low.match(/([a-z]{3,})\.?\s+(\d{1,2}),?\s+(\d{4})/)) && DE_MON[m[1].slice(0, 3)]) { mo = DE_MON[m[1].slice(0, 3)]; d = +m[2]; y = +m[3]; }
+  else if ((m = low.match(/(\d{1,2})\/(\d{1,2})\/(\d{2,4})/))) { mo = +m[1]; d = +m[2]; y = +m[3]; }
+  else if (/ubermorgen/.test(low)) { const x = Dt.add(Dt.today(), 2); y = +x.slice(0, 4); mo = +x.slice(5, 7); d = +x.slice(8, 10); }
+  else if (/morgen|tomorrow/.test(low)) { const x = Dt.add(Dt.today(), 1); y = +x.slice(0, 4); mo = +x.slice(5, 7); d = +x.slice(8, 10); }
+  else if (/heute|today/.test(low)) { const x = Dt.today(); y = +x.slice(0, 4); mo = +x.slice(5, 7); d = +x.slice(8, 10); }
+  if (y == null || !mo || !d || mo > 12 || d > 31) return null;
+  if (y < 100) y += 2000;
+  if (hh == null || hh > 23 || mi > 59) { hh = 9; mi = 0; }
+  return y + '-' + pad(mo) + '-' + pad(d) + 'T' + pad(hh) + ':' + pad(mi);
+}
+/* „heute 17:00“, „morgen 08:00“, „Mi, 23. Dez. 09:00“ */
+function rmWhen(at) {
+  const d = at.slice(0, 10), t = at.slice(11, 16), td = Dt.today();
+  const s = d === td ? 'heute ' + t : d === Dt.add(td, 1) ? 'morgen ' + t : d === Dt.add(td, -1) ? 'gestern ' + t : Dt.fmt(d, 'day') + ' ' + t;
+  return s + (at < Dt.now() ? ' · fällig' : '');
+}
+
+const AppleIn = {
+  busy: false, _err: {},
+  init() {
+    Store.on(p => { if (p === '/' || /^in(\/|$)/.test(p)) setTimeout(() => this.run(), 50); });
+    setInterval(() => this.run(), 60000); setTimeout(() => this.run(), 3000);
+  },
+  /* Wer sortiert ein? Das Wand-Tablet. Ohne aktives Tablet das Handy des Absenders, sonst nach einer Minute jedes Gerät.
+     Doppelt ist harmlos: alle schreiben dieselben Einträge mit denselben Kennungen. */
+  mine(entries) {
+    if (isWall()) return true;
+    const walls = Object.entries(S().dev || {}).filter(([id, d]) => id !== D.id && d && d.ro === 'wall' && Date.now() - (d.seen || 0) < 10 * 60000);
+    const age = e => Date.now() - (e.at || 0);
+    if (walls.length) return entries.some(e => age(e) > 90000);
+    return entries.some(e => (D.m && e.m === D.m) || age(e) > 60000);
+  },
+  run() {
+    if (this.busy || !D.fk || !Store.ready) return;
+    const inbox = S().in || {}, entries = Object.entries(inbox).map(([id, v]) => ({ id, ...(v || {}) }));
+    if (!entries.length || !this.mine(entries)) return;
+    this.busy = true;
+    try { for (const e of entries.sort((a, b) => (a.at || 0) - (b.at || 0))) { try { this.one(e); } catch (x) { Log.add('iPhone-Erinnerung: ' + x.message); Store.upd('', { ['in/' + e.id]: null }); } } }
+    finally { this.busy = false; }
+  },
+  one(e) {
+    const u = { ['in/' + e.id]: null, ['ind/' + e.id]: Date.now() };
+    const t = String(e.t || '').replace(/\s+/g, ' ').trim().slice(0, 200);
+    if (!t || getP(S(), 'ind/' + e.id)) { Store.upd('', u); return; }
+    const ln = String(e.l || '').replace(/\s+/g, ' ').trim().slice(0, 40), lists = Ls.all(), who = e.m && M.get(e.m) ? e.m : '';
+    let l = ln ? lists.find(x => norm(x.t) === norm(ln)) : null;
+    if (!l && /einkauf|shopping|grocer|lebensmittel|supermarkt/i.test(ln)) l = lists.find(x => x.k === 'shop' && !x.sec);
+    const due = parseLooseDate(e.d);
+    let msg, target;
+    if (l) {
+      const { q, t: tt } = splitQty(t), key = norm(tt).replace(/[.#$\[\]\/]/g, '_');
+      target = l.id;
+      if (Ls.items(l).some(i => !i.x && norm(i.t) === norm(tt))) msg = 'hat „' + tt + '“ geschickt – stand schon ' + Ls.onText(l);
+      else {
+        const it = { t: tt, at: Date.now(), by: who, o: -Date.now(), src: 'apple' }; if (q) it.q = q; if (l.k === 'shop') it.c = guessCat(tt);
+        u['ls/' + l.id + '/i/ap' + e.id] = it; u['ls/' + l.id + '/h/' + key] = { t: tt, n: ((getP(l, 'h/' + key) || {}).n || 0) + 1, c: it.c || '' };
+        msg = 'hat „' + tt + '“ ' + Ls.onText(l) + ' gesetzt';
+      }
+    } else if (due) {
+      const nt = e.n && String(e.n).length <= 80 ? t + ' – ' + String(e.n).trim() : t;
+      u['rm/ap' + e.id] = { t: nt, at: due, m: who ? [who] : [], by: who, src: 'apple' };
+      msg = 'hat die Erinnerung „' + t + '“ für ' + rmWhen(due).replace(' · fällig', '') + ' angelegt';
+    } else {
+      const name = ln || 'Erinnerungen', lid = 'ap_' + norm(name).replace(/[^a-z0-9]+/g, '_').slice(0, 30);
+      const ex = lists.find(x => x.id === lid);
+      if (!ex) { u['ls/' + lid + '/t'] = name; u['ls/' + lid + '/ic'] = '📝'; u['ls/' + lid + '/k'] = 'list'; u['ls/' + lid + '/o'] = lists.length; }
+      target = lid;
+      if (ex && Ls.items(ex).some(i => !i.x && norm(i.t) === norm(t))) msg = 'hat „' + t + '“ geschickt – stand schon auf „' + name + '“';
+      else { u['ls/' + lid + '/i/ap' + e.id] = { t, at: Date.now(), by: who, o: -Date.now(), src: 'apple' }; msg = 'hat „' + t + '“ auf ' + (ex ? '' : 'die neue Liste ') + '„' + name + '“ gesetzt'; }
+    }
+    Store.upd('', u);
+    Act.log('ap', msg + ' (vom iPhone)', { id: 'ap' + e.id, m: who, d: 'apple', dn: 'iPhone', v: target });
+  },
+  /* persönlicher Link je Person – bleibt gleich, bis jemand „Neuen Link erzeugen“ tippt */
+  cache() { return LS.get('fp_inl_' + D.fk, {}) || {}; },
+  cached(mid) { const c = this.cache()[mid || '_'], n = setting('inv', null); return c && (n == null || c.n === n || Date.now() - (c.at || 0) < 15000) ? c.u : null; },
+  async link(mid, renew) {
+    const w = Push.worker(); if (!w) throw new Error('Zwischenstation fehlt');
+    const r = await fetch(w + '/intok', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ f: D.fk, m: mid || '', renew: !!renew }) });
+    const j = await r.json().catch(() => ({})); if (!j.u) throw new Error(j.err || 'Zwischenstation antwortet nicht (' + r.status + ')');
+    const n = await this.nonce(), c = renew ? {} : this.cache(); c[mid || '_'] = { u: j.u, n, at: Date.now() }; LS.set('fp_inl_' + D.fk, c);
+    return j.u;
+  },
+  async nonce() { try { const r = await fetch(DB_URL + '/k/' + D.fk + '/set/inv.json', { cache: 'no-store' }); return await r.json(); } catch (e) { return null; } }
+};
+
+V.apple = {
+  title() { return backBtn() + '<h2>iPhone-Erinnerungen</h2>'; },
+  render() {
+    const w = Push.worker();
+    let h = '<div class="card"><p><b>Was du am iPhone in „Erinnerungen“ einträgst – auch per Siri –, landet automatisch im Familienplaner. Bei allen.</b> Dafür richtest du einmal einen Kurzbefehl ein (ca. 5 Minuten).</p>' +
+      '<ul class="ul"><li>Die Apple-Liste heißt wie eine Liste hier (z. B. „Einkaufsliste“) → der Eintrag kommt auf diese Liste.</li><li>Erinnerung mit Datum/Uhrzeit → wird eine Familienplaner-Erinnerung (Ton am Tablet, Mitteilung aufs Handy).</li><li>Sonst → auf eine Liste mit dem Namen der Apple-Liste.</li><li>Am iPhone wird sie danach abgehakt – sie steht jetzt im Familienplaner.</li></ul>' +
+      '<p class="hint">Termine aus dem iPhone-Kalender holst du dir über <button class="lnk" data-act="go" data-v="kalverb">Kalender verbinden → Apple</button>.</p></div>';
+    if (!w) return h + '<div class="card warn">Zuerst die <b>Zwischenstation</b> einrichten (Mehr → Einstellungen → Zwischenstation).</div>';
+    const ppl = M.people(); let mid = UI.p.am && M.get(UI.p.am) ? UI.p.am : (D.m && M.get(D.m) ? D.m : (ppl[0] || {}).id || '');
+    UI.p.am = mid;
+    const link = AppleIn.cached(mid);
+    h += '<h4>1 · Dein persönlicher Link</h4><div class="card">' +
+      (ppl.length > 1 ? '<div class="mselect">' + ppl.map(m => '<button class="msel' + (m.id === mid ? ' on' : '') + '" data-act="apPick" data-m="' + m.id + '" style="--c:' + m.c + '">' + av(m, 30) + '<span>' + esc(m.n) + '</span></button>').join('') + '</div>' : '') +
+      '<p class="hint">Einträge über diesen Link erscheinen bei allen mit <b>' + esc(M.name(mid) || 'deinem Namen') + '</b>.</p>' +
+      '<div class="row"><input class="inp" id="aplink" readonly value="' + esc(link || (AppleIn._err[mid] ? 'Fehler: ' + AppleIn._err[mid].m : 'wird erzeugt …')) + '" onclick="this.select()"><button class="btn pri" data-act="apCopy"' + (link ? '' : ' disabled') + '>' + ic('copy') + ' Kopieren</button></div>' +
+      '<div class="row wrap"><button class="btn ghost sm" data-act="apTest"' + (link ? '' : ' disabled') + '>Link testen</button><button class="btn ghost sm" data-act="apRenew">Neuen Link erzeugen</button></div></div>';
+    h += '<h4>2 · Kurzbefehl anlegen (am iPhone)</h4><div class="card steps"><ol>' +
+      '<li>App <b>Kurzbefehle</b> öffnen → oben rechts <b>+</b>. Oben als Namen <b>Familienplaner</b> eingeben.</li>' +
+      '<li><b>Aktion hinzufügen</b> → im Suchfeld <i>Erinnerungen</i> → „<b>Erinnerungen suchen</b>“.<br>Darin <b>Filter hinzufügen</b>: „<b>Liste</b>“ ist „<b>Einkaufsliste</b>“ (deine Apple-Liste).<br>Nochmal <b>Filter hinzufügen</b>: „<b>Ist erledigt</b>“ auf <b>nicht erledigt</b> stellen. Oben muss „<b>Alle</b>“ (Bedingungen) stehen.</li>' +
+      '<li>Darunter die Aktion „<b>Mit jedem wiederholen</b>“ (Suchwort <i>wiederholen</i>). Sie nimmt die gefundenen Erinnerungen von selbst.</li>' +
+      '<li>In die Wiederholung (zwischen „Mit jedem …“ und „Ende“): „<b>Inhalte von URL abrufen</b>“ (Suchwort <i>URL</i>). Als URL deinen <b>Link von oben</b> einfügen. Dann den kleinen Pfeil antippen: <b>Methode POST</b>, <b>Anfragetext JSON</b>. Vier Mal <b>Neues Feld → Text</b>:' +
+      '<table class="kv"><tr><td>t</td><td><b>Wiederholungsobjekt</b></td></tr><tr><td>l</td><td>Wiederholungsobjekt antippen → <b>Liste</b></td></tr><tr><td>c</td><td>Wiederholungsobjekt antippen → <b>Erstellungsdatum</b></td></tr><tr><td>d</td><td>Wiederholungsobjekt antippen → <b>Fälligkeitsdatum</b></td></tr></table>' +
+      '<small class="hint">„Wiederholungsobjekt“ steht über der Tastatur, sobald du ins Wert-Feld tippst. Das Datumsformat ist egal.</small></li>' +
+      '<li>Darunter, noch in der Wiederholung: „<b>Wenn</b>“ → <b>Inhalte von URL</b> · <b>ist</b> · <code>ok</code></li>' +
+      '<li>In das „Wenn“ (vor „Sonst“): „<b>Erinnerung bearbeiten</b>“ → „<b>Ist erledigt</b>“ festlegen auf <b>an</b>, als Erinnerung das <b>Wiederholungsobjekt</b> wählen. „Sonst“ bleibt leer.</li>' +
+      '<li>Einmal unten ▶ tippen und den Zugriff auf Erinnerungen erlauben. Der Eintrag erscheint sofort hier.</li></ol></div>' +
+      '<h4>3 · Automatisch laufen lassen</h4><div class="card steps"><ol start="8">' +
+      '<li>In Kurzbefehle unten auf <b>Automation</b> → <b>+</b> → <b>App</b> → <b>Erinnerungen</b> wählen → <b>Wird geschlossen</b> → <b>Sofort ausführen</b> → <b>Weiter</b> → Kurzbefehl <b>Familienplaner</b>.</li>' +
+      '<li>Noch eine Automation: <b>Ladegerät</b> → <b>Ist verbunden</b> → <b>Sofort ausführen</b> → gleicher Kurzbefehl. So kommt auch alles an, was du per Siri gesagt hast („Setz Milch auf die Einkaufsliste“).</li></ol>' +
+      '<p class="hint">Noch eine Apple-Liste dazu (z. B. „Familie“)? Kurzbefehl duplizieren und im ersten Schritt die andere Liste wählen.</p></div>' +
+      '<details class="card help"><summary><b>Extra: per Siri direkt auf die Familien-Einkaufsliste</b></summary><ol><li>Neuer Kurzbefehl mit dem Namen <b>Familieneinkauf</b>.</li><li>„<b>Nach Eingabe fragen</b>“ → Frage: <i>Was soll auf die Liste?</i></li><li>„<b>Inhalte von URL abrufen</b>“ → dein Link, POST, JSON: <b>t</b> = Bereitgestellte Eingabe, <b>l</b> = <code>Einkaufsliste</code></li><li>Dann einfach: „<b>Hey Siri, Familieneinkauf</b>“.</li></ol></details>';
+    const got = Act.list().filter(a => a.k === 'ap').slice(0, 8);
+    h += '<h4>Zuletzt vom iPhone übernommen</h4>' + (got.length ? '<div class="card list">' + got.map(actRow).join('') + '</div>' : '<div class="empty sm">Noch nichts – nach dem ersten Kurzbefehl steht es hier.</div>');
+    return h;
+  },
+  after() {
+    const mid = UI.p.am; if (!Push.worker() || AppleIn.cached(mid) || AppleIn._busy) return;
+    const er = AppleIn._err[mid]; if (er && Date.now() - er.at < 60000) return;
+    AppleIn._busy = true;
+    AppleIn.link(mid).then(() => { delete AppleIn._err[mid]; }).catch(e => { AppleIn._err[mid] = { at: Date.now(), m: e.message }; }).finally(() => { AppleIn._busy = false; if (UI.cur === 'apple') UI.render(); });
+  }
+};
+ACT.apPick = a => { UI.p.am = a.dataset.m; UI.render(); };
+ACT.apCopy = () => { const u = AppleIn.cached(UI.p.am); if (!u) return; (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(() => toast('Link kopiert – jetzt im Kurzbefehl einfügen')).catch(() => { const i = $('#aplink'); if (i) { i.select(); toast('Link markiert – jetzt kopieren'); } }); };
+ACT.apTest = async () => {
+  const u = AppleIn.cached(UI.p.am); if (!u) return;
+  try { const r = await fetch(u + '?test=1', { cache: 'no-store' }), t = (await r.text()).trim(); if (t === 'ok') toast('Link funktioniert ✓'); else toast(esc(t), { bad: true, ms: 6000 }); }
+  catch (e) { toast('Zwischenstation nicht erreichbar', { bad: true }); }
+};
+ACT.apRenew = () => Lock.need('x', async () => {
+  if (!await UI.confirm('Neuen Link erzeugen? <b>Alle bisherigen Links (auch von den anderen) gehen dann nicht mehr</b> – im Kurzbefehl muss der neue Link eingesetzt werden.', { ok: 'Neuer Link', danger: true })) return;
+  try { LS.set('fp_inl_' + D.fk, {}); await AppleIn.link(UI.p.am, true); toast('Neuer Link erzeugt'); } catch (e) { toast(esc(e.message), { bad: true }); }
+  UI.render();
+});
+
+/* ===== Kameras (EZVIZ) =====
+   Kameraliste, Standbilder und Zugang laufen über die Zwischenstation (dort liegt der AppSecret verschlüsselt).
+   Das Live-Bild spielt der offizielle EZVIZ-Webplayer (ezuikit-js) in einem eigenen Rahmen – auch verschlüsselt
+   mit dem Verifizierungscode. Rahmen weg = Speicher frei, wichtig fürs Tablet, das Tag und Nacht läuft. */
+const EZ_VER = '9.0.23', EZ_CDN = ['https://cdn.jsdelivr.net/npm/ezuikit-js@' + EZ_VER, 'https://unpkg.com/ezuikit-js@' + EZ_VER];
+const CAM_ERR = [
+  [/5411|no permission|permission to view|not authori[sz]ed|unauthori[sz]ed|forbidden/i, 'EZVIZ gibt das Live-Bild nicht frei. Meist ist der kostenlose EZVIZ-Entwicklerzugang abgelaufen (120 Tage) – in der EZVIZ-App geht es weiterhin.', 'plan'],
+  [/verif|validate ?code|password|decrypt|secret key|密码|验证码/i, 'Der Verifizierungscode passt nicht. Es sind 6 Großbuchstaben vom Aufkleber an der Kamera (oder dein eigenes Verschlüsselungspasswort aus der EZVIZ-App).', 'code'],
+  [/offline|not online|does not exist|not exist/i, 'Die Kamera ist offline.', ''],
+  [/simultaneous|viewers|number of view|limit/i, 'Gerade schauen zu viele gleichzeitig zu – gleich nochmal versuchen.', ''],
+  [/network|timeout|time out|disconnect|connection|socket/i, 'Die Verbindung zur Kamera ist gerade schwach – nochmal versuchen.', ''],
+  [/abnormal|channel error|device error/i, 'Die Kamera meldet eine Störung – bitte in der EZVIZ-App nachsehen.', ''],
+  [/service exception|stream retrieval|stream fetch|server/i, 'EZVIZ hat gerade ein Problem – gleich nochmal versuchen.', '']
+];
+const camId = (s, ch) => (String(s) + '_' + (ch || 1)).replace(/[^A-Za-z0-9_-]/g, '_');
+function camDoc(o) {
+  const O = JSON.stringify(o).replace(/</g, '\\u003c'), C = JSON.stringify(EZ_CDN);
+  return '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>html,body{margin:0;height:100%;background:#000;overflow:hidden}#v{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0}#v canvas,#v video{width:100%!important;height:100%!important}#snd{position:absolute;left:12px;bottom:12px;z-index:9;border:0;border-radius:12px;background:rgba(0,0,0,.6);color:#fff;font:600 14px -apple-system,Roboto,sans-serif;padding:9px 13px;display:none}</style></head><body><div id="v"></div><button id="snd" type="button">🔇 Ton an</button><script>' +
+    'var O=' + O + ',C=' + C + ',P=null,mute=true;' +
+    'function send(m){try{parent.postMessage({fpCam:m},"*")}catch(e){}}' +
+    'function fit(){var k=Math.min(innerWidth/1280,innerHeight/720),v=document.getElementById("v");v.style.transform="translate("+((innerWidth-1280*k)/2)+"px,"+((innerHeight-720*k)/2)+"px) scale("+k+")"}' +
+    'function load(i){if(i>=C.length){send({err:"Der EZVIZ-Player ließ sich nicht laden (Internet?)",k:"load"});return}var s=document.createElement("script");s.src=C[i]+"/ezuikit.js";s.onload=function(){start(C[i])};s.onerror=function(){s.remove();load(i+1)};document.head.appendChild(s)}' +
+    'function start(base){if(!window.EZUIKit||!EZUIKit.EZUIKitPlayer){send({err:"Der EZVIZ-Player fehlt",k:"load"});return}send({st:"Kamera wird geweckt …",p:35});fit();addEventListener("resize",fit);' +
+    'try{var E=EZUIKit.EZUIKitPlayer.EVENTS||{};P=new EZUIKit.EZUIKitPlayer(Object.assign({id:"v",width:1280,height:720,staticPath:base+"/ezuikit_static",language:"en",loggerOptions:{level:"ERROR"},handleError:function(e){send({err:String((e&&(e.msg||(e.data&&e.data.msg)||e.type))||"Fehler")})}},O));' +
+    'var on=function(n,f){try{if(n&&P.eventEmitter)P.eventEmitter.on(n,f)}catch(e){}};' +
+    'on(E.decoderLoaded,function(){send({st:"Verbindung zur Kamera …",p:60})});on(E.videoInfo,function(){send({st:"Bild kommt …",p:85})});' +
+    'on(E.firstFrameDisplay,function(){send({ok:1});try{P.closeSound()}catch(e){}document.getElementById("snd").style.display="block"});' +
+    'on("message",function(m,t){var s=String(m&&m.msg||m);try{console.info("[EZVIZ]",t,s)}catch(e){}if(/^(fetch|socket|play|validateCode|reload)Error$/.test(t))send({err:s,t:t})})}catch(e){send({err:String(e&&e.message||e)})}}' +
+    'document.getElementById("snd").onclick=function(){if(!P)return;mute=!mute;try{mute?P.closeSound():P.openSound()}catch(e){}this.textContent=mute?"🔇 Ton an":"🔊 Ton aus"};' +
+    'addEventListener("message",function(e){if(e.data==="stop"&&P){try{P.stop()}catch(x){}try{P.destroy()}catch(x){}P=null}});' +
+    'load(0);<\/script></body></html>';
+}
+
+const Cam = {
+  live: null, el: null, busy: new Set(), _init: false, _snapping: false, _listing: false,
+  init() {
+    if (this._init) return; this._init = true;
+    addEventListener('message', ev => this.onMsg(ev));
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState !== 'visible' && this.live && this.live.frame) this.stop(false, 'Pausiert'); });
+    document.addEventListener('error', e => { const im = e.target; if (im && im.dataset && im.dataset.camimg) { const id = im.dataset.camimg; im.remove(); if (getP(S(), 'cam/c/' + id + '/sn/u')) Store.set('cam/c/' + id + '/sn/bad', true); } }, true);
+  },
+  cfg() { return setting('ezviz', null); },
+  opt() { return Object.assign({ max: 5, hd: true }, getP(S(), 'cam/opt') || {}); },
+  list(all) { return Object.entries(getP(S(), 'cam/c') || {}).map(([id, v]) => ({ id, ...v })).filter(c => c.s && (all || !c.hide)).sort((a, b) => (a.o ?? 99) - (b.o ?? 99) || String(a.n).localeCompare(b.n)); },
+  get(id) { const v = getP(S(), 'cam/c/' + id); return v ? { id, ...v } : null; },
+  async call(a, extra = {}) {
+    const w = Push.worker(); if (!w) throw new Error('Zuerst die Zwischenstation einrichten (Mehr → Einstellungen)');
+    let r; try { r = await fetch(w + '/cam', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ f: D.fk, a, ...extra }) }); }
+    catch (e) { throw new Error(navigator.onLine ? 'Zwischenstation nicht erreichbar' : 'Kein Internet'); }
+    let j = null; try { j = await r.json(); } catch (e) { }
+    if (!j) throw new Error('Die Zwischenstation antwortet nicht richtig (' + r.status + ') – ist sie auf dem neuesten Stand?');
+    if (j.err) { const e = new Error(j.err); e.code = j.code; throw e; }
+    return j;
+  },
+  async token(force) { const t = getP(S(), 'cam/tok'); if (!force && t && t.t && t.dom && t.exp - Date.now() > 3600e3) return t; return this.call('tok', { force: !!force }); },
+  async setup(k, s) { const j = await this.call('setup', { k, s }); this.merge(j.cams || []); return j; },
+  async refresh() { const j = await this.call('list'); this.merge(j.cams || []); return j.cams || []; },
+  merge(cams) {
+    const cur = getP(S(), 'cam/c') || {}, u = {}, seen = new Set(); let o = Object.keys(cur).length;
+    for (const c of cams) {
+      const id = camId(c.s, c.ch), ex = cur[id]; seen.add(id);
+      if (ex) { u['cam/c/' + id + '/on'] = c.on; u['cam/c/' + id + '/enc'] = !!c.enc; u['cam/c/' + id + '/gone'] = null; if (!ex.nn) u['cam/c/' + id + '/n'] = c.n; }
+      else u['cam/c/' + id] = JSON.parse(JSON.stringify({ s: c.s, ch: c.ch || 1, n: c.n || c.s, on: c.on, enc: !!c.enc || undefined, o: o++ }));
+    }
+    for (const id of Object.keys(cur)) if (!seen.has(id)) u['cam/c/' + id + '/gone'] = true;
+    u['cam/at'] = Date.now(); Store.upd('', u);
+  },
+  /* Standbilder: höchstens alle 10 Minuten je Kamera (Akku-Kameras werden dafür kurz geweckt) */
+  snapOk(c) { const sn = c.sn; return !!(sn && sn.u && !sn.bad && Date.now() - sn.at < 110 * 60000); },
+  async snap(id, force) {
+    const c = this.get(id); if (!c || this.busy.has(id)) return;
+    const sn = c.sn || {};
+    if (!force && sn.at && Date.now() - sn.at < (sn.bad || sn.err ? 6 * 3600e3 : 10 * 60000)) return;
+    if (!force && (c.on === 0 || c.gone)) return;
+    this.busy.add(id); UI.refresh();
+    try { const j = await this.call('snap', { s: c.s, ch: c.ch || 1 }); Store.set('cam/c/' + id + '/sn', { u: j.u, at: Date.now() }); }
+    catch (e) { Store.set('cam/c/' + id + '/sn', { at: Date.now(), err: String(e.message).slice(0, 120) }); if (force) toast(esc(c.n) + ': ' + esc(e.message), { bad: true }); }
+    finally { this.busy.delete(id); UI.refresh(); }
+  },
+  async autoSnaps(force) {
+    if (this._snapping || !this.cfg()) return; this._snapping = true;
+    try { for (const c of this.list()) { if (UI.cur !== 'kameras') break; await this.snap(c.id, force); } } finally { this._snapping = false; }
+  },
+  tile(c) {
+    const sn = c.sn || {}, ok = this.snapOk(c);
+    const st = c.gone ? 'nicht mehr im Konto' : c.on === 0 ? 'offline' : c.on === 1 ? 'online' : '';
+    const sub = [this.busy.has(c.id) ? 'neues Bild …' : ok ? 'Bild von ' + Dt.hm(new Date(sn.at)) + ' Uhr' : '', c.enc && !c.code ? '🔒 Code fehlt' : ''].filter(Boolean).join(' · ');
+    return '<button class="camtile' + (c.on === 0 || c.gone ? ' off' : '') + '" data-act="camPlay" data-id="' + c.id + '"><div class="cam-img">' +
+      (ok ? '<img data-camimg="' + c.id + '" src="' + esc(sn.u) + '" alt="" referrerpolicy="no-referrer">' : '<span class="cam-ph">' + ic('cam') + '</span>') +
+      (st ? '<span class="cam-st ' + (c.on === 1 && !c.gone ? 'ok' : 'no') + '">' + st + '</span>' : '') + '<span class="cam-go">' + ic('play') + '</span></div>' +
+      '<div class="cam-n"><b>' + esc(c.n) + '</b>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</div></button>';
+  },
+
+  /* ----- Live-Bild ----- */
+  ensure() {
+    if (this.el) return this.el;
+    const el = this.el = document.createElement('div'); el.id = 'camlive';
+    el.innerHTML = '<div class="cl-stage"><div class="cl-ov"><div class="cl-spin"></div><p class="cl-msg"></p><div class="cl-prog"><i></i></div><div class="cl-btns"></div></div></div>' +
+      '<div class="cl-bar"><button class="ib" data-act="camPrev" aria-label="vorherige Kamera">' + ic('l') + '</button><div class="cl-n"></div><button class="ib" data-act="camNext" aria-label="nächste Kamera">' + ic('r') + '</button><span class="sp"></span>' +
+      '<button class="btn ghost sm" data-act="camMax">' + ic('max') + '<span>Vollbild</span></button><button class="btn sm" data-act="camClose">' + ic('x') + '<span>Schließen</span></button></div><div class="cl-more"></div>';
+    $('#main').insertBefore(el, $('#view'));
+    return el;
+  },
+  async play(id, retry) {
+    const c = this.get(id); if (!c) return;
+    if (c.enc && !c.code && !retry) { const code = await this.askCode(id); if (code === null) return; }
+    this.stop(true, '', true);
+    const L = this.live = { id, t0: Date.now(), retry: retry || '', ok: false };
+    this.ensure(); document.body.classList.add('camon'); Idle.last = Date.now();
+    this.status('Verbinde mit EZVIZ …', 10); this.bar();
+    const o = this.opt(), cc = this.get(id) || c, code = String(cc.code || '').trim();
+    const url = 'ezopen://' + (code ? encodeURIComponent(code) + '@' : '') + 'open.ezviz.com/' + c.s + '/' + (c.ch || 1) + (o.hd ? '.hd' : '') + '.live';
+    let tok;
+    try { tok = await this.call('live', { u: url, force: retry === 'tok' }); }
+    catch (e) {
+      if (this.live !== L) return;
+      const k = e.code === 'nocfg' ? 'cfg' : e.code === '60019' ? 'code' : e.code === '10031' ? 'plan' : '';
+      if (/^(net|http\d*)$/.test(e.code || '') || /Zwischenstation nicht erreichbar/.test(e.message)) { try { tok = await this.token(); } catch (x) { } }
+      if (!tok) return this.fail(e.message, k);
+    }
+    if (this.live !== L) return;
+    this.status('Player wird geladen …', 22);
+    const fr = document.createElement('iframe'); fr.className = 'cl-frame'; fr.title = 'Live-Bild ' + c.n; fr.setAttribute('allow', 'autoplay; fullscreen');
+    fr.srcdoc = camDoc({ accessToken: tok.t, url, env: { domain: tok.dom } });
+    $('.cl-stage', this.el).appendChild(fr); L.frame = fr;
+    L.wd = setTimeout(() => { if (this.live === L && !L.ok) this.fail('Die Kamera hat nicht rechtzeitig geantwortet. Ist sie online? Akku-Kameras brauchen manchmal etwas länger – einfach nochmal versuchen.'); }, 45000);
+    const max = +o.max || 0; if (max) L.to = setTimeout(() => { if (this.live === L) this.stop(false, 'Live-Bild nach ' + max + ' Min. beendet'); }, max * 60000);
+    L.ti = setInterval(() => this.bar(), 15000);
+    this.more();
+  },
+  /* am Handy unter dem Bild: die anderen Kameras zum Umschalten */
+  more() {
+    if (!this.el || !this.live) return;
+    $('.cl-more', this.el).innerHTML = this.list().filter(c => c.id !== this.live.id).map(c => '<button class="cl-mt" data-act="camPlay" data-id="' + c.id + '">' + (this.snapOk(c) ? '<img data-camimg="' + c.id + '" src="' + esc(c.sn.u) + '" alt="">' : ic('cam')) + '<b>' + esc(c.n) + '</b></button>').join('');
+  },
+  onMsg(ev) {
+    const L = this.live; if (!L || !L.frame || ev.source !== L.frame.contentWindow) return;
+    const m = ev.data && ev.data.fpCam; if (!m) return;
+    if (m.ok) { L.ok = true; clearTimeout(L.wd); this.status(null); this.bar(); }
+    else if (m.err) this.playerErr(String(m.err), m.k, m.t);
+    else if (m.st && !L.ok) this.status(m.st, m.p);
+  },
+  playerErr(msg, k, t) {
+    const L = this.live; if (!L || L.failed || L.paused) return;
+    if (k === 'load') return this.fail(msg);
+    if (t === 'validateCodeError') return this.fail(CAM_ERR[1][1], 'code');
+    if (/token|10002|expired/i.test(msg) && L.retry !== 'tok') { const id = L.id; return this.play(id, 'tok'); }
+    if (L.ok && /network|disconnect|socket/i.test(msg)) return this.fail('Die Verbindung ist abgerissen.');
+    for (const [re, de, kind] of CAM_ERR) if (re.test(msg)) return this.fail(de, kind);
+    this.fail('Das Live-Bild ging nicht: ' + msg);
+  },
+  status(msg, p) {
+    if (!this.el) return; const ov = $('.cl-ov', this.el);
+    if (!msg) { ov.hidden = true; return; }
+    ov.hidden = false; ov.className = 'cl-ov'; $('.cl-msg', ov).textContent = msg; $('.cl-btns', ov).innerHTML = '';
+    if (p != null) $('.cl-prog i', ov).style.width = clamp(p, 0, 100) + '%';
+  },
+  bar() {
+    if (!this.el || !this.live) return; const L = this.live, c = this.get(L.id) || {}, o = this.opt();
+    const left = o.max && L.ok && !L.failed && !L.paused ? Math.max(1, Math.ceil((L.t0 + o.max * 60000 - Date.now()) / 60000)) : 0;
+    $('.cl-n', this.el).innerHTML = '<b>' + esc(c.n || 'Kamera') + '</b><small>' + (L.failed ? 'gestoppt' : L.paused ? 'pausiert' : L.ok ? '<span class="live">● Live</span>' + (o.hd ? ' · HD' : '') + (left ? ' · noch ' + left + ' Min.' : '') : 'verbinde …') + '</small>';
+    const n = this.list().length; for (const b of $$('[data-act="camPrev"],[data-act="camNext"]', this.el)) b.style.visibility = n > 1 ? '' : 'hidden';
+  },
+  kill() { const L = this.live; if (!L) return; clearTimeout(L.wd); clearTimeout(L.to); clearInterval(L.ti); if (L.frame) { try { L.frame.contentWindow.postMessage('stop', '*'); } catch (e) { } L.frame.remove(); L.frame = null; } },
+  fail(msg, kind) {
+    const L = this.live; if (!L) return; this.kill(); L.failed = true; L.ok = false;
+    this.status(msg); const ov = $('.cl-ov', this.el); ov.classList.add('err');
+    $('.cl-btns', ov).innerHTML = (kind === 'cfg' ? '' : '<button class="btn pri" data-act="camRetry">' + ic('refresh') + ' Nochmal</button>') +
+      (kind === 'code' || (this.get(L.id) || {}).enc ? '<button class="btn" data-act="camCode">Code eintragen</button>' : '') +
+      (kind === 'plan' ? '<button class="btn" data-act="camApp">EZVIZ-App</button>' : '') +
+      (kind === 'cfg' ? '<button class="btn pri" data-act="camClose">Zur Einrichtung</button>' : '');
+    this.bar();
+  },
+  /* hard: Bereich schließen · sonst: Bild aus, Fenster bleibt mit „Weiter“ */
+  stop(hard, msg, quiet) {
+    const L = this.live; if (!L && !hard) return;
+    this.kill();
+    if (hard) { this.live = null; if (this.el) { this.el.classList.remove('max'); $('.cl-ov', this.el).hidden = false; } document.body.classList.remove('camon'); if (!quiet && UI.cur === 'kameras') UI.render(); return; }
+    L.paused = true; L.ok = false; this.status(msg || 'Live-Bild beendet');
+    const ov = $('.cl-ov', this.el); ov.classList.add('paused'); $('.cl-btns', ov).innerHTML = '<button class="btn pri" data-act="camRetry">' + ic('play') + ' Weiter ansehen</button>';
+    this.bar();
+  },
+  step(n) { const l = this.list(); if (!this.live || l.length < 2) return; const i = l.findIndex(c => c.id === this.live.id); this.play(l[(i + n + l.length) % l.length].id); },
+  askCode(id) {
+    return new Promise(res => {
+      const c = this.get(id); let done = false;
+      const sh = Sheet.open({ title: 'Verifizierungscode', small: true, onClose: () => { if (!done) res(null); }, html: '<p class="cmsg">„' + esc(c.n) + '“ ist verschlüsselt. Bitte den <b>Verifizierungscode</b> eintragen: 6 Großbuchstaben auf dem Aufkleber der Kamera bzw. der Verpackung – oder dein eigenes Verschlüsselungspasswort aus der EZVIZ-App.</p><input class="inp big code c" id="cc" maxlength="32" autocomplete="off" autocapitalize="characters" spellcheck="false" value="' + esc(c.code || '') + '"><p class="hint">Der Code wird nur in eurem Familienplaner gespeichert.</p><div class="row end"><button class="btn ghost" data-x="0">Ohne Code versuchen</button><button class="btn pri" data-x="1">Speichern & ansehen</button></div>' });
+      const inp = $('#cc', sh.el); setTimeout(() => inp.focus(), 60);
+      const fin = ok => {
+        done = true; let v = inp.value.trim(); if (/^[a-z]{6}$/i.test(v)) v = v.toUpperCase();
+        if (ok && v) Store.set('cam/c/' + id + '/code', v); sh.close(); res(ok ? v : '');
+      };
+      inp.addEventListener('keydown', e => { if (e.key === 'Enter') fin(true); });
+      sh.el.addEventListener('click', e => { const b = e.target.closest('[data-x]'); if (b) fin(b.dataset.x === '1'); });
+    });
+  },
+  setupHtml() {
+    const w = Push.worker();
+    return '<div class="camsetup"><div class="card"><h3>' + ic('cam') + ' Eure EZVIZ-Kameras hier live sehen</h3>' +
+      '<p>Der Familienplaner holt das Live-Bild direkt bei EZVIZ – auch von Akku-Kameras und mit Verschlüsselung. Dafür braucht er einmal einen Zugang zur <b>EZVIZ-Entwicklerplattform</b> (AppKey und AppSecret).</p>' +
+      '<div class="note">⚠️ <b>Gut zu wissen:</b> EZVIZ gibt diesen Entwickler-Zugang <b>120 Tage kostenlos</b>. Danach läuft das Live-Bild hier nur mit einem kostenpflichtigen EZVIZ-Paket. In der EZVIZ-App selbst bleibt alles wie gewohnt.</div>' +
+      '<button class="btn ghost" data-act="camApp">' + ic('cam') + ' In der EZVIZ-App ansehen</button></div>' +
+      (w ? '' : '<div class="card warn">Zuerst die <b>Zwischenstation</b> einrichten (Mehr → Einstellungen → Zwischenstation). Über sie laufen Zugang und Kameraliste.</div>') +
+      '<h4>So bekommst du AppKey und AppSecret</h4><div class="card steps"><ol>' +
+      '<li>Am besten am Computer <b>ieuopen.ezviz.com</b> öffnen (EZVIZ-Entwicklerplattform Europa) und mit <b>demselben Konto wie in der EZVIZ-App</b> anmelden – oder mit derselben E-Mail registrieren.</li>' +
+      '<li>Den Bedingungen für Entwickler zustimmen.</li>' +
+      '<li>Oben beim Konto: <b>Account Settings → Appkey management</b>.</li>' +
+      '<li><b>AppKey</b> kopieren. Beim <b>AppSecret</b> auf <b>Check</b> klicken und ihn ebenfalls kopieren.</li>' +
+      '<li>Beides unten einfügen und <b>Verbinden</b> tippen. Die Kameras erscheinen dann von selbst.</li></ol>' +
+      '<p class="hint">Verschlüsselte Kameras brauchen ihren <b>Verifizierungscode</b> (6 Großbuchstaben auf dem Aufkleber). Der Familienplaner fragt danach, wenn es so weit ist.</p></div>' +
+      '<form class="card frm" id="camform"><label class="lbl">AppKey<input class="inp" name="k" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="z. B. 9b2f…"></label><label class="lbl">AppSecret<input class="inp" name="s" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="••••••••"></label>' +
+      '<p class="hint">Der AppSecret wird verschlüsselt bei der Zwischenstation abgelegt – auf den Geräten ist er nicht lesbar.</p><div class="row end"><button class="btn pri"' + (w ? '' : ' disabled') + '>Verbinden</button></div></form></div>';
+  }
+};
+
+V.kameras = {
+  title() { return (UI.wide ? '' : backBtn()) + '<h2>Kameras</h2>'; },
+  tools() { return Cam.cfg() && Cam.list().length ? '<button class="btn ghost" data-act="camRefresh">' + ic('refresh') + (UI.wide ? ' Neue Bilder' : '') + '</button><button class="btn ghost" data-act="camSet">' + ic('gear') + (UI.wide ? ' Einstellen' : '') + '</button>' : ''; },
+  render() {
+    if (!Cam.cfg()) return Cam.setupHtml();
+    const l = Cam.list(), o = Cam.opt();
+    if (!l.length) return '<div class="empty big">' + ic('cam') + '<p>' + (Cam._listing ? 'Kameras werden geladen …' : 'Keine Kameras gefunden. Sind sie im selben EZVIZ-Konto wie der Entwicklerzugang?') + '</p><div class="row"><button class="btn pri" data-act="camList">' + ic('refresh') + ' Kameraliste laden</button><button class="btn ghost" data-act="camSet">' + ic('gear') + ' Einstellen</button></div></div>';
+    return '<div class="camgrid' + (l.length === 1 ? ' one' : '') + '">' + l.map(c => Cam.tile(c)).join('') + '</div>' +
+      '<p class="hint c">Antippen = Live-Bild' + (o.max ? ' · endet von selbst nach ' + o.max + ' Min.' : '') + ' · <button class="lnk" data-act="camApp">EZVIZ-App öffnen</button></p>';
+  },
+  after(vw) {
+    const f = $('#camform', vw);
+    if (f) {
+      f.addEventListener('submit', e => {
+        e.preventDefault();
+        Lock.need('x', async () => {
+          const v = F.read(f), btn = $('button.pri', f);
+          if (!v.k.trim() || !v.s.trim()) { toast('Bitte AppKey und AppSecret einfügen', { bad: true }); return; }
+          btn.disabled = true; btn.textContent = 'Verbinde …';
+          try { const j = await Cam.setup(v.k.trim(), v.s.trim()); toast('EZVIZ verbunden ✓ – ' + plural((j.cams || []).length, 'Kamera', 'Kameras') + ' gefunden', { ms: 4000 }); UI.render(); }
+          catch (x) { btn.disabled = false; btn.textContent = 'Verbinden'; toast(esc(x.message), { bad: true, ms: 7000 }); }
+        });
+      });
+      return;
+    }
+    if (!Cam.cfg()) return;
+    const at = getP(S(), 'cam/at');
+    if ((!at || Date.now() - at > 6 * 3600e3) && !Cam._listing && !Cam._listFail) {
+      Cam._listing = true;
+      Cam.refresh().then(() => Cam.autoSnaps()).catch(e => { Cam._listFail = Date.now(); toast(esc(e.message), { bad: true, ms: 6000 }); setTimeout(() => { Cam._listFail = 0; }, 120000); }).finally(() => { Cam._listing = false; UI.refresh(); });
+    } else Cam.autoSnaps();
+  }
+};
+ACT.camPlay = a => Cam.play(a.dataset.id);
+ACT.camRetry = () => { const L = Cam.live; if (L) Cam.play(L.id, 'again'); };
+ACT.camClose = () => Cam.stop(true);
+ACT.camPrev = () => Cam.step(-1);
+ACT.camNext = () => Cam.step(1);
+ACT.camMax = () => { if (!Cam.el) return; const on = Cam.el.classList.toggle('max'); const b = $('[data-act="camMax"] span', Cam.el); if (b) b.textContent = on ? 'Verkleinern' : 'Vollbild'; };
+ACT.camCode = async () => { const L = Cam.live; if (!L) return; const v = await Cam.askCode(L.id); if (v !== null) Cam.play(L.id, 'code'); };
+ACT.camRefresh = async () => { toast('Neue Bilder werden geholt …'); await Cam.autoSnaps(true); };
+ACT.camList = async () => { if (Cam._listing) return; Cam._listing = true; UI.render(); try { const l = await Cam.refresh(); toast(plural(l.length, 'Kamera', 'Kameras') + ' gefunden'); Cam.autoSnaps(); } catch (e) { toast(esc(e.message), { bad: true, ms: 6000 }); } finally { Cam._listing = false; UI.render(); } };
+ACT.camApp = () => {
+  if (isIOS) location.href = 'https://apps.apple.com/app/id886947564';
+  else if (/Android/i.test(navigator.userAgent)) location.href = 'intent://#Intent;package=com.ezviz;end';
+  else toast('Die EZVIZ-App gibt es für Android und iPhone');
+};
+ACT.camSet = () => Lock.need('x', () => {
+  const o = Cam.opt(), l = Cam.list(true);
+  const row = (c, i) => '<div class="camrow" data-id="' + c.id + '"><div class="row"><input class="inp" data-f="n" value="' + esc(c.n) + '" maxlength="30" aria-label="Name"><label class="sw" title="anzeigen"><input type="checkbox" data-f="show"' + (c.hide ? '' : ' checked') + '><i></i></label></div>' +
+    '<div class="row"><input class="inp code" data-f="code" value="' + esc(c.code || '') + '" placeholder="' + (c.enc ? 'Verifizierungscode (nötig)' : 'Verifizierungscode (nur falls verschlüsselt)') + '" maxlength="32" autocapitalize="characters" autocomplete="off" spellcheck="false"><button type="button" class="ib" data-x="up"' + (i ? '' : ' disabled') + '>↑</button><button type="button" class="ib" data-x="dn"' + (i < l.length - 1 ? '' : ' disabled') + '>↓</button></div>' +
+    '<small class="hint">' + esc(c.s) + ((c.ch || 1) > 1 ? ' · Kanal ' + c.ch : '') + (c.enc ? ' · verschlüsselt' : '') + (c.gone ? ' · nicht mehr im EZVIZ-Konto' : '') + '</small></div>';
+  const sh = Sheet.open({ title: 'Kameras einstellen', html: '<div class="frm"><label class="lbl">Live-Bild automatisch beenden nach</label>' + F.seg('max', [[2, '2 Min.'], [5, '5 Min.'], [10, '10 Min.'], [30, '30 Min.'], [0, 'nie']], o.max) +
+    '<label class="lbl">Bildqualität</label>' + F.seg('hd', [['1', 'HD'], ['0', 'Normal (lädt schneller)']], o.hd ? '1' : '0') +
+    '<h4>Kameras</h4><div class="camrows">' + l.map(row).join('') + '</div>' +
+    '<div class="row wrap"><button type="button" class="btn ghost" data-x="reload">' + ic('refresh') + ' Kameraliste neu laden</button><button type="button" class="btn ghost" data-x="off">EZVIZ trennen</button></div>' +
+    '<div class="row end"><button type="button" class="btn pri" data-x="save">Speichern</button></div></div>' });
+  sh.el.addEventListener('click', async e => {
+    const b = e.target.closest('[data-x]'); if (!b) return;
+    if (b.dataset.x === 'up' || b.dataset.x === 'dn') { const r = b.closest('.camrow'), box = r.parentElement; if (b.dataset.x === 'up' && r.previousElementSibling) box.insertBefore(r, r.previousElementSibling); if (b.dataset.x === 'dn' && r.nextElementSibling) box.insertBefore(r.nextElementSibling, r); $$('.camrow', box).forEach((x, i, all) => { $('[data-x="up"]', x).disabled = !i; $('[data-x="dn"]', x).disabled = i === all.length - 1; }); return; }
+    if (b.dataset.x === 'reload') { sh.close(); ACT.camList(); return; }
+    if (b.dataset.x === 'off') { if (await UI.confirm('EZVIZ-Verbindung trennen? Kameras und Codes werden aus dem Familienplaner entfernt (in EZVIZ bleibt alles).', { ok: 'Trennen', danger: true })) { Cam.stop(true); Store.upd('', { 'set/ezviz': null, cam: null }); sh.close(); toast('EZVIZ getrennt'); } return; }
+    if (b.dataset.x === 'save') {
+      const v = F.read(sh.el), u = { 'cam/opt': { max: +v.max || 0, hd: v.hd !== '0' } };
+      $$('.camrow', sh.el).forEach((r, i) => {
+        const id = r.dataset.id, c = Cam.get(id); if (!c) return;
+        const n = $('[data-f="n"]', r).value.trim() || c.n; let code = $('[data-f="code"]', r).value.trim(); if (/^[a-z]{6}$/i.test(code)) code = code.toUpperCase();
+        if (n !== c.n) { u['cam/c/' + id + '/n'] = n; u['cam/c/' + id + '/nn'] = true; }
+        u['cam/c/' + id + '/code'] = code || null; u['cam/c/' + id + '/hide'] = $('[data-f="show"]', r).checked ? null : true; u['cam/c/' + id + '/o'] = i;
+      });
+      Store.upd('', u); sh.close(); toast('Gespeichert');
+    }
+  });
+});
 
 /* ===== Erinnerungen & Wecker auf dem Gerät (Ton + Fenster) ===== */
 const Alerts = {
@@ -2793,6 +3449,9 @@ const Pflege = {
     for (const d of Object.keys(S().dn || {})) if (d < cutDn) u['dn/' + d] = null;
     for (const d of Object.keys(S().ml || {})) if (d < cutMl) u['ml/' + d] = null;
     for (const [id, r] of Object.entries(S().rm || {})) if (r.dn && Date.now() - r.dn > 30 * 864e5) u['rm/' + id] = null;
+    for (const [id, a] of Object.entries(S().act || {})) if (!a || Date.now() - (a.at || 0) > 7 * 864e5) u['act/' + id] = null;
+    for (const [id, t] of Object.entries(S().ind || {})) if (Date.now() - (+t || 0) > 90 * 864e5) u['ind/' + id] = null;
+    for (const [id, e] of Object.entries(S().in || {})) if (!e || Date.now() - (e.at || 0) > 30 * 864e5) u['in/' + id] = null;
     for (const [id, t] of Object.entries(S().tk || {})) if (t.k === 'o' && t.x && Object.keys(t.x).length && Object.values(t.x).every(ts => Date.now() - ts > 60 * 864e5)) u['tk/' + id] = null;
     const sums = {};
     for (const [id, l] of Object.entries(S().lg || {})) if (l.at < cutLg && l.ty !== 'c') { sums[l.m] = (sums[l.m] || 0) + (+l.p || 0); u['lg/' + id] = null; }
@@ -2939,6 +3598,8 @@ let _started = false, _day = Dt.today();
 function start() {
   if (_started) return; _started = true;
   Store.init(); applyTheme(); UI.init();
+  if (!D.v11) { D.v11 = 1; D.idle = 0; saveDev(); }   // ab 1.1: kein automatischer Bildschirmschoner mehr
+  Act.init(); AppleIn.init(); Cam.init();
   const v = D.start || 'heute'; UI.go(V[v] ? v : 'heute');
   Store.connect(); Store.watch(); Alerts.init(); Idle.init(); Wake.sync();
   Store.on(p => { if (p && p[0] !== '#') { Push.sync(); if (p === '/' || /^cal/.test(p)) Ext.refresh(); } });
