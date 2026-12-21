@@ -346,17 +346,18 @@ a.btn{text-decoration:none}
 body:not(.wide) #camdash.full .cd-grid{grid-template-columns:1fr}
 .camgrid.sm{gap:8px}.camcard .camgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
 .chkl{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;font-weight:600;margin-right:10px}
+.privbox{margin:4px 0 2px;padding:8px 10px;border-radius:var(--r2);background:var(--card2);border:1px solid var(--line)}.privbox .pvwho{margin-top:6px}
 </style>
 </head>
 <body>
-<!-- Familienplaner · Version 1.4.2 · Stand 21.12.2026 14:56 -->
+<!-- Familienplaner · Version 1.5.0 · Stand 21.12.2026 15:12 -->
 <div class="app"><nav id="rail"></nav><div id="main"><header id="top"></header><section id="view"></section><nav id="tabs"></nav></div></div>
 <button id="fab" aria-label="Neu" style="display:none"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
 <div id="sheets"></div><div id="toasts"></div>
 <script>
 'use strict';
 /* ===== Familienplaner · Kern ===== */
-const APP_V = '1.4.2', APP_STAND = '21.12.2026 14:56', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
+const APP_V = '1.5.0', APP_STAND = '21.12.2026 15:12', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -736,8 +737,17 @@ const hol = d => holidays(+d.slice(0, 4))[d] || null;
 
 /* --- Termine (eigene) mit Wiederholungen --- */
 const REP_TXT = { d: 'Täglich', w: 'Wöchentlich', m: 'Monatlich', y: 'Jährlich' };
+/* Private Termine/Einträge: vis = Personen, die sie sehen dürfen. Am Wand-Tablet nie, am Handy nur diese Personen. */
+const visOf = v => (v && typeof v === 'object' ? Object.values(v) : []).filter(x => typeof x === 'string' && x);
+const Priv = {
+  on(v) { return visOf(v).length > 0; },
+  ok(v) { const l = visOf(v); if (!l.length) return true; if (isWall()) return false; return !!(D.m && l.includes(D.m)); },
+  names(v) { return joinDe(visOf(v).map(x => M.name(x)).filter(Boolean)); }
+};
 const Ev = {
   all() { return Object.entries(S().ev || {}).map(([id, v]) => ({ id, ...v })); },
+  /* nur die Termine, die dieses Gerät zeigen darf */
+  seen() { return this.all().filter(e => Priv.ok(e.vis)); },
   get(id) { const v = S().ev && S().ev[id]; return v ? { id, ...v } : null; },
   /* Liefert alle Vorkommen, die den Bereich [from,to] (Tage, inkl.) berühren */
   occ(ev, from, to) {
@@ -801,7 +811,7 @@ const Cal = {
   items(from, to, opt = {}) {
     const hid = opt.all ? new Set() : this.hidden(), res = [];
     const visible = ms => !ms || !ms.length ? !hid.has('_all') : ms.some(m => !hid.has(m));
-    for (const ev of Ev.all()) {
+    for (const ev of Ev.seen()) {
       if (!ev.s) continue;
       if (!visible(ev.m)) continue;
       for (const o of Ev.occ(ev, from, to)) res.push({ key: ev.id + '|' + o.d, src: 'fam', id: ev.id, ev, t: ev.t, s: o.s, e: o.e, ad: o.ad, d: o.d, m: ev.m || [], loc: ev.loc, no: ev.no, cd: ev.cd });
@@ -922,7 +932,7 @@ const Ls = {
   visible() { return this.all().filter(l => this.canSee(l)); },
   shop() { return this.visible().filter(l => l.k === 'shop'); },
   items(l) { return Object.entries(l.i || {}).map(([id, v]) => ({ id, ...v })); },
-  open(l) { return this.items(l).filter(i => !i.x).length; },
+  open(l) { return this.items(l).filter(i => !i.x && Priv.ok(i.vis)).length; },
   add(lid, raw, extra = {}) {
     const l = this.get(lid); if (!l) return;
     const { q, t } = splitQty(raw); if (!t) return;
@@ -982,7 +992,7 @@ const Sched = {
       for (const o of Ev.occ(ev, fromD, toD)) {
         const st = Dt.ms(o.ad ? o.d + 'T08:00' : o.s), at = o.ad ? st - (ev.rem >= 1440 ? ev.rem * 60000 : 0) : st - ev.rem * 60000;
         if (at < fromMs || at > toMs) continue;
-        out.push({ id: 'ev_' + ev.id + '_' + o.d, at, kind: 'ev', t: '📅 ' + ev.t, b: (o.ad ? Dt.fmt(o.d, 'rel') + ' · ganztägig' : Dt.fmt(o.d, 'rel') + ' · ' + o.s.slice(11) + ' Uhr') + (ev.loc ? ' · ' + ev.loc : ''), to: ev.m && ev.m.length ? ev.m : '*', snd: 'chime' });
+        out.push({ id: 'ev_' + ev.id + '_' + o.d, at, kind: 'ev', t: '📅 ' + ev.t, b: (o.ad ? Dt.fmt(o.d, 'rel') + ' · ganztägig' : Dt.fmt(o.d, 'rel') + ' · ' + o.s.slice(11) + ' Uhr') + (ev.loc ? ' · ' + ev.loc : ''), to: Priv.on(ev.vis) ? ((ev.m || []).filter(x => visOf(ev.vis).includes(x)).length ? (ev.m || []).filter(x => visOf(ev.vis).includes(x)) : visOf(ev.vis)) : ev.m && ev.m.length ? ev.m : '*', snd: 'chime', ...(Priv.on(ev.vis) ? { priv: 1 } : {}) });
       }
     }
     for (const t of Tk.all()) {
@@ -1834,6 +1844,7 @@ function evDetail(it) {
   const w = !it.ad ? Wx.hour(it.s) : Wx.day(it.s.slice(0, 10));
   let h = '<div class="evhead" style="background:' + Cal.bg(it) + '"><h2>' + esc(it.t) + '</h2><span>' + esc(when) + '</span></div><div class="evinfo">';
   if (ev && ev.rep && ev.rep.f) h += '<div class="irow">' + ic('refresh') + '<span>' + esc(Ev.repText(ev)) + '</span></div>';
+  if (ev && Priv.on(ev.vis)) h += '<div class="irow">🔒<span>Privat – nur für ' + esc(Priv.names(ev.vis)) + ' sichtbar</span></div>';
   if (it.m && it.m.length) h += '<div class="irow">' + ic('users') + '<span class="chipsline">' + it.m.map(id => M.get(id)).filter(Boolean).map(m => '<span class="pill">' + av(m, 20) + ' ' + esc(m.n) + '</span>').join('') + '</span></div>';
   if (it.loc) h += '<div class="irow">📍<span>' + esc(it.loc) + ' <a class="lnk" target="_blank" rel="noopener" href="https://maps.google.com/?q=' + encodeURIComponent(it.loc) + '">Karte</a></span></div>';
   h += '<div class="irow" id="evwx">' + (w ? Wx.icon(w.c) + '<span>' + esc(Wx.text(w.c)) + ', ' + (w.t != null ? w.t : w.hi) + '°' + (w.pp != null ? ' · Regen ' + w.pp + '%' : '') + (setting('city') ? ' <small>(' + esc(setting('city').n) + ')</small>' : '') + '</span>' : '') + '</div>';
@@ -1869,12 +1880,12 @@ async function evDelete(ev, d) {
   if (ev.rep && ev.rep.f) {
     const c = await UI.choose('Termin löschen', [{ t: 'Nur diesen Termin (' + Dt.fmt(d, 'dm') + ')', v: 'one' }, { t: 'Diesen und alle folgenden', v: 'next' }, { t: 'Alle Termine der Serie', v: 'all', danger: true }]);
     if (!c) return false;
-    if (c === 'one') { Store.set('ev/' + ev.id + '/ex/' + d, 1); Act.log('ev', 'hat „' + ev.t + '“ am ' + Dt.fmt(d, 'day') + ' gestrichen'); }
-    else if (c === 'next' && d > ev.s.slice(0, 10)) { Store.set('ev/' + ev.id + '/rep/u', Dt.add(d, -1)); Act.log('ev', 'hat „' + ev.t + '“ ab ' + Dt.fmt(d, 'day') + ' gestrichen'); }
-    else { Store.del('ev/' + ev.id); Act.log('ev', 'hat die Terminserie „' + ev.t + '“ gelöscht'); }
+    if (c === 'one') { Store.set('ev/' + ev.id + '/ex/' + d, 1); Act.log('ev', 'hat „' + ev.t + '“ am ' + Dt.fmt(d, 'day') + ' gestrichen', { vis: ev.vis }); }
+    else if (c === 'next' && d > ev.s.slice(0, 10)) { Store.set('ev/' + ev.id + '/rep/u', Dt.add(d, -1)); Act.log('ev', 'hat „' + ev.t + '“ ab ' + Dt.fmt(d, 'day') + ' gestrichen', { vis: ev.vis }); }
+    else { Store.del('ev/' + ev.id); Act.log('ev', 'hat die Terminserie „' + ev.t + '“ gelöscht', { vis: ev.vis }); }
   } else {
     if (!await UI.confirm('„' + esc(ev.t) + '“ wirklich löschen?', { ok: 'Löschen', danger: true })) return false;
-    Store.del('ev/' + ev.id); Act.log('ev', 'hat „' + ev.t + '“ (' + Dt.fmt(ev.s, 'day') + ') gelöscht');
+    Store.del('ev/' + ev.id); Act.log('ev', 'hat „' + ev.t + '“ (' + Dt.fmt(ev.s, 'day') + ') gelöscht', { vis: ev.vis });
   }
   toast('Gelöscht', { act: 'Rückgängig', fn: () => Store.set('ev/' + ev.id, old) });
   return true;
@@ -1956,6 +1967,8 @@ function evForm(o = {}) {
   const html = '<form class="frm" autocomplete="off">' +
     '<input class="inp big" name="t" placeholder="Was steht an?" value="' + esc(src.t || '') + '" maxlength="120" required>' +
     '<label class="lbl">Für wen?</label>' + F.members(src.m || p.m || []) +
+    '<div class="privbox">' + F.sw('pv', Priv.on(src.vis), '🔒 Privat', 'Nur diese Personen sehen den Termin – am Tablet und bei allen anderen ist er unsichtbar') +
+    '<div class="pvwho">' + F.members(Priv.on(src.vis) ? visOf(src.vis) : (D.m ? [D.m] : []), { people: true, name: 'vis' }) + '</div></div>' +
     F.sw('ad', ad, 'Ganztägig') +
     '<div class="grid2"><label class="lbl">Beginn<span class="row"><input class="inp" type="date" name="sd" value="' + s.slice(0, 10) + '"><input class="inp tm" type="time" name="st" value="' + s.slice(11) + '"></span></label>' +
     '<label class="lbl">Ende<span class="row"><input class="inp" type="date" name="ed" value="' + e.slice(0, 10) + '"><input class="inp tm" type="time" name="et" value="' + e.slice(11) + '"></span></label></div>' +
@@ -1974,7 +1987,7 @@ function evForm(o = {}) {
   const f = $('form', sh.el);
   const sync = () => {
     const v = F.read(f), adOn = v.ad;
-    $$('.tm', f).forEach(x => x.hidden = adOn);
+    $$('.tm', f).forEach(x => x.hidden = adOn); $('.pvwho', f).hidden = !v.pv;
     if (!one) {
       const cus = v.rp === 'c';
       $('.rp-c', f).hidden = !cus; $('.rp-w', f).hidden = !(v.rp === 'w' || v.rp === 'w2' || (cus && v.ru === 'w'));
@@ -1993,6 +2006,8 @@ function evForm(o = {}) {
     let ns = v.ad ? v.sd : v.sd + 'T' + (v.st || '00:00'), ne = v.ad ? v.ed : v.ed + 'T' + (v.et || '00:00');
     if (ne < ns) { if (v.ad) ne = ns; else { toast('Das Ende liegt vor dem Beginn', { bad: true }); return; } }
     const out = { t: v.t.trim(), s: ns, e: ne, ad: !!v.ad, m: (v.m || []).filter(x => x !== '_all'), rem: +v.rem, loc: v.loc.trim(), no: v.no.trim(), cd: !!v.cd, by: (ev && ev.by) || D.m || '', at: (ev && ev.at) || Date.now() };
+    if (v.pv) { const vs = (v.vis || []).filter(x => x && x !== '_all'); if (vs.length) out.vis = vs; else if (D.m) out.vis = [D.m]; else { toast('Bitte auswählen, wer den privaten Termin sehen darf', { bad: true }); return; } }
+    if (ev && ev.src) out.src = ev.src;
     if (!one) {
       const map = { d: ['d', 1], w: ['w', 1], w2: ['w', 2], m: ['m', 1], mn: ['m', 1], y: ['y', 1] };
       if (v.rp !== 'none') {
@@ -2007,11 +2022,19 @@ function evForm(o = {}) {
     }
     const clean = JSON.parse(JSON.stringify(out, (k, x) => x === '' || x === false ? undefined : x));
     const when = Dt.fmt(clean.s, 'day') + (clean.ad ? '' : ', ' + clean.s.slice(11, 16) + ' Uhr');
-    if (one) { const nid = uid(); clean.of = ev.id; const u = {}; u['ev/' + ev.id + '/ex/' + o.occ] = 1; u['ev/' + nid] = clean; Store.upd('', u); Act.log('ev', 'hat „' + clean.t + '“ geändert (' + when + ')'); }
-    else if (ev) { Store.set('ev/' + ev.id, clean); Act.log('ev', 'hat „' + clean.t + '“ geändert (' + when + ')'); }
-    else { const nid = uid(); Store.set('ev/' + nid, clean); if (v.nt) Push.notifyNew(clean); Act.log('ev', 'hat „' + clean.t + '“ eingetragen (' + when + (clean.rep ? ', wiederholt sich' : '') + ')'); }
-    sh.close(); Snd.ok(); toast(ev ? 'Gespeichert' : 'Eingetragen ✓');
+    const pvo = { vis: clean.vis };
+    if (one) { const nid = uid(); clean.of = ev.id; const u = {}; u['ev/' + ev.id + '/ex/' + o.occ] = 1; u['ev/' + nid] = clean; Store.upd('', u); Act.log('ev', 'hat „' + clean.t + '“ geändert (' + when + ')', pvo); }
+    else if (ev) { Store.set('ev/' + ev.id, clean); evLinkVis(ev.id, clean.vis); if (JSON.stringify(visOf(ev.vis)) !== JSON.stringify(visOf(clean.vis))) { Act.hide(ev.t, clean.vis); if (clean.t !== ev.t) Act.hide(clean.t, clean.vis); } Act.log('ev', 'hat „' + clean.t + '“ geändert (' + when + ')', pvo); }
+    else { const nid = uid(); Store.set('ev/' + nid, clean); if (v.nt) Push.notifyNew(clean); Act.log('ev', 'hat „' + clean.t + '“ eingetragen (' + when + (clean.rep ? ', wiederholt sich' : '') + ')', pvo); }
+    sh.close(); Snd.ok(); toast(clean.vis && !Priv.ok(clean.vis) ? 'Privat gespeichert – hier nicht sichtbar' : ev ? 'Gespeichert' : 'Eingetragen ✓');
   });
+}
+
+/* Privat-Einstellung des Termins auch für den verknüpften Eintrag in der Liste „… Termine“ */
+function evLinkVis(eid, vis) {
+  const u = {}, v = Priv.on(vis) ? visOf(vis) : null;
+  for (const l of Ls.all()) for (const i of Ls.items(l)) if (i.ev === eid && JSON.stringify(visOf(i.vis)) !== JSON.stringify(v || [])) u['ls/' + l.id + '/i/' + i.id + '/vis'] = v;
+  if (Object.keys(u).length) Store.upd('', u);
 }
 
 /* ===== Ansicht: Aufgaben & Routinen ===== */
@@ -2284,13 +2307,13 @@ function liDue(i) {
 const liLate = i => !i.x && /^\d{4}-\d{2}-\d{2}$/.test(i.due || '') && (i.due < Dt.today() || (i.due === Dt.today() && i.tm && i.tm < Dt.now().slice(11, 16)));
 function itemRow(l, i, sortMan) {
   const by = i.by && M.get(i.by), dt = liDue(i);
-  return '<div class="li' + (i.x ? ' x' : '') + '" data-i="' + i.id + '"><button class="lchk" data-act="liTog" data-l="' + l.id + '" data-i="' + i.id + '" aria-label="abhaken">' + ic('check') + '</button><button class="ltx" data-act="liEdit" data-l="' + l.id + '" data-i="' + i.id + '"><b>' + esc(i.t) + '</b>' + (dt ? '<span class="ldue' + (liLate(i) ? ' late' : '') + '">📅 ' + esc(dt) + '</span>' : '') + (i.q ? '<small>' + esc(i.q) + '</small>' : '') + (i.n ? '<em>' + esc(i.n) + '</em>' : '') + '</button>' + (by && !UI.wide ? '' : by ? av(by, 22, 'lby') : '') + (sortMan && !i.x ? '<span class="ldrag" data-drag="' + i.id + '">' + ic('drag') + '</span>' : '') + '</div>';
+  return '<div class="li' + (i.x ? ' x' : '') + '" data-i="' + i.id + '"><button class="lchk" data-act="liTog" data-l="' + l.id + '" data-i="' + i.id + '" aria-label="abhaken">' + ic('check') + '</button><button class="ltx" data-act="liEdit" data-l="' + l.id + '" data-i="' + i.id + '"><b>' + (Priv.on(i.vis) ? '🔒 ' : '') + esc(i.t) + '</b>' + (dt ? '<span class="ldue' + (liLate(i) ? ' late' : '') + '">📅 ' + esc(dt) + '</span>' : '') + (i.q ? '<small>' + esc(i.q) + '</small>' : '') + (i.n ? '<em>' + esc(i.n) + '</em>' : '') + '</button>' + (by && !UI.wide ? '' : by ? av(by, 22, 'lby') : '') + (sortMan && !i.x ? '<span class="ldrag" data-drag="' + i.id + '">' + ic('drag') + '</span>' : '') + '</div>';
 }
 /* Sortierung „nach Datum“: früheste zuerst, ohne Datum ans Ende (dort in eigener Reihenfolge) */
 const liByDue = (a, b) => ((a.due || '9999') + (a.tm || '99:99')).localeCompare((b.due || '9999') + (b.tm || '99:99')) || (a.o ?? 0) - (b.o ?? 0);
 const LSORT = [['abc', 'A–Z'], ['due', 'nach Datum'], ['man', 'eigene Reihenfolge']];
 function listPage(l) {
-  const items = Ls.items(l), open = items.filter(i => !i.x), done = items.filter(i => i.x).sort((a, b) => (b.xt || 0) - (a.xt || 0));
+  const items = Ls.items(l).filter(i => Priv.ok(i.vis)), open = items.filter(i => !i.x), done = items.filter(i => i.x).sort((a, b) => (b.xt || 0) - (a.xt || 0));
   const so = l.so || (l.k === 'shop' ? 'cat' : 'man');
   let body = '';
   if (so === 'cat' && l.k === 'shop') {
@@ -2366,13 +2389,23 @@ ACT.liEdit = a => Lock.need('ls', () => {
   const sh = Sheet.open({ title: 'Eintrag bearbeiten', small: true, html: '<form class="frm"><input class="inp big" name="t" value="' + esc(it.t) + '" maxlength="100"><label class="lbl">Menge<input class="inp" name="q" value="' + esc(it.q || '') + '" placeholder="z. B. 2 Stück"></label><label class="lbl">Notiz<input class="inp" name="n" value="' + esc(it.n || '') + '" placeholder="z. B. die günstige Marke"></label>' +
     '<label class="lbl">Datum (optional)<span class="row"><input class="inp" type="date" name="due" value="' + esc(it.due || '') + '"><input class="inp tm" type="time" name="tm" value="' + esc(it.tm || '') + '"></span></label>' +
     (it.due ? '<button type="button" class="btn ghost sm" data-x="cal">📅 Im Kalender zeigen</button>' : '') +
+    '<div class="privbox">' + F.sw('pv', Priv.on(it.vis), '🔒 Privat', 'Nur diese Personen sehen den Eintrag' + (it.ev ? ' und den Termin' : '') + ' – am Tablet und bei allen anderen unsichtbar') +
+    '<div class="pvwho">' + F.members(Priv.on(it.vis) ? visOf(it.vis) : (D.m ? [D.m] : []), { people: true, name: 'vis' }) + '</div></div>' +
     (l.k === 'shop' ? '<label class="lbl">Regal<select class="inp" name="c">' + CATS.map(([c, n, e]) => '<option value="' + c + '"' + ((it.c || 'sonst') === c ? ' selected' : '') + '>' + e + ' ' + n + '</option>').join('') + '</select></label>' : '') +
     (Ls.all().length > 1 ? '<label class="lbl">Verschieben nach<select class="inp" name="mv"><option value="">– bleibt hier –</option>' + Ls.visible().filter(x => x.id !== lid).map(x => '<option value="' + x.id + '">' + esc(x.ic || '') + ' ' + esc(x.t) + '</option>').join('') + '</select></label>' : '') +
     '<p class="hint">' + (it.by && M.get(it.by) ? 'Eingetragen von ' + esc(M.name(it.by)) + ' · ' : '') + (it.at ? new Date(it.at).toLocaleString('de-DE', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '') + '</p>' +
     '<div class="row end"><button type="button" class="btn ghost" data-x="del">' + ic('trash') + ' Löschen</button><button class="btn pri">Speichern</button></div></form>' });
-  const f = $('form', sh.el);
+  const f = $('form', sh.el), pvSync = () => { $('.pvwho', f).hidden = !F.read(f).pv; };
+  f.addEventListener('change', pvSync); pvSync();
   f.addEventListener('submit', e => { e.preventDefault(); const v = F.read(f); if (!v.t.trim()) return; const upd = { t: v.t.trim(), q: v.q.trim() || null, n: v.n.trim() || null }; if (v.c) upd.c = v.c; if (l.ext) upd.pg = 1;
     upd.due = /^\d{4}-\d{2}-\d{2}$/.test(v.due || '') ? v.due : null; upd.tm = upd.due && /^\d{2}:\d{2}$/.test(v.tm || '') ? v.tm : null;
+    if (v.pv) { const vs = (v.vis || []).filter(x => x && x !== '_all'); upd.vis = vs.length ? vs : (D.m ? [D.m] : null); if (!upd.vis) { toast('Bitte auswählen, wer den Eintrag sehen darf', { bad: true }); return; } } else upd.vis = null;
+    if (JSON.stringify(visOf(upd.vis)) !== JSON.stringify(visOf(it.vis))) {
+      if (it.ev && getP(S(), 'ev/' + it.ev)) Store.upd('ev/' + it.ev, { vis: upd.vis });
+      Act.hide(it.t, upd.vis); if (upd.t !== it.t) Act.hide(upd.t, upd.vis);
+      if (upd.vis) Store.upd('ls/' + lid + '/h', { [norm(it.t).replace(/[.#$\[\]\/]/g, '_')]: null });
+      if (upd.vis && !Priv.ok(upd.vis)) toast('Privat gespeichert – hier nicht sichtbar');
+    }
     liEvSync(it, upd);
     if (v.mv) { const mv = { ...it, ...upd }; for (const k of ['x', 'xt', 'xb', 'c', 'gid', 'pg', 'o']) delete mv[k]; if (Ls.get(v.mv).ext) mv.pg = 1; if (Ls.get(v.mv).k === 'shop') mv.c = upd.c || guessCat(upd.t); for (const k of Object.keys(mv)) if (mv[k] == null) delete mv[k]; const u = {}; u['ls/' + lid + '/i/' + a.dataset.i] = null; if (l.ext && it.gid) u['ls/' + lid + '/dx/' + it.gid] = 1; u['ls/' + v.mv + '/i/' + a.dataset.i] = mv; Store.upd('', u); gxSoon(l); gxSoon(Ls.get(v.mv)); toast('Verschoben'); } else { Store.upd(p, upd); gxSoon(l); } sh.close(); });
   const cb = $('[data-x="cal"]', f); if (cb) cb.onclick = () => { sh.close(); UI.go('kalender', { d: it.due }); };
@@ -2399,7 +2432,7 @@ ACT.lsMenu = a => {
   UI.choose(esc(l.t), (UI.wide ? [] : sorts.map(([v, t]) => ({ t: (so === v ? '✓ ' : '') + 'Sortieren: ' + t, v: 'so:' + v }))).concat([{ t: ic('edit') + ' Bearbeiten / teilen', v: 'edit' }, { t: ic('share') + ' Als Text teilen', v: 'share' }]).concat(l.ext ? [{ t: ic('g') + ' Kommt aus Google Aufgaben (Konten verbinden)', v: 'acc' }] : [{ t: ic('trash') + ' Liste löschen', v: 'del', danger: true }])).then(c => {
     if (c && c.startsWith('so:')) Store.set('ls/' + l.id + '/so', c.slice(3));
     if (c === 'edit') Lock.need('x', () => lsForm(l.id));
-    if (c === 'share') { const txt = l.t + ':\n' + Ls.items(l).filter(i => !i.x).sort(so === 'due' ? liByDue : (a, b) => (a.o ?? 0) - (b.o ?? 0)).map(i => '• ' + i.t + (liDue(i) ? ' – ' + liDue(i) : '') + (i.q ? ' (' + i.q + ')' : '')).join('\n'); if (navigator.share) navigator.share({ title: l.t, text: txt }).catch(() => { }); else navigator.clipboard.writeText(txt).then(() => toast('Kopiert')); }
+    if (c === 'share') { const txt = l.t + ':\n' + Ls.items(l).filter(i => !i.x && Priv.ok(i.vis)).sort(so === 'due' ? liByDue : (a, b) => (a.o ?? 0) - (b.o ?? 0)).map(i => '• ' + i.t + (liDue(i) ? ' – ' + liDue(i) : '') + (i.q ? ' (' + i.q + ')' : '')).join('\n'); if (navigator.share) navigator.share({ title: l.t, text: txt }).catch(() => { }); else navigator.clipboard.writeText(txt).then(() => toast('Kopiert')); }
     if (c === 'acc') UI.go('konten', { km: l.ext.m });
     if (c === 'del') Lock.need('x', async () => { if (await UI.confirm('Liste „' + esc(l.t) + '“ mit allen Einträgen löschen?', { ok: 'Löschen', danger: true })) { const old = S().ls[l.id]; Store.del('ls/' + l.id); UI.p.l = null; toast('Gelöscht', { act: 'Rückgängig', fn: () => Store.set('ls/' + l.id, old) }); } });
   });
@@ -2917,6 +2950,7 @@ const Act = {
     const e = { k, t: String(t).slice(0, 240), m: o.m != null ? o.m : (D.m || ''), d: o.d || D.id, at: now };
     if (!e.m) e.dn = o.dn || D.nm || (isWall() ? 'Tablet' : 'Handy');
     if (o.v) e.v = o.v;
+    if (Priv.on(o.vis)) e.vis = visOf(o.vis);
     Store.set('act/' + id, e);
     return id;
   },
@@ -2928,7 +2962,13 @@ const Act = {
     const it = this.last.items, names = it.slice(0, 3).map(x => '„' + x + '“');
     this.log('ls', 'hat ' + (it.length <= 3 ? joinDe(names) : names.join(', ') + ' und ' + (it.length - 3) + ' weitere') + ' ' + Ls.onText(l) + ' gesetzt', { id: this.last.id, v: l.id });
   },
-  list() { return Object.entries(S().act || {}).map(([id, v]) => ({ id, ...v })).filter(a => a && a.at && a.t).sort((a, b) => b.at - a.at); },
+  /* wird etwas privat, gelten auch die Meldungen dazu (Titel in „…“) nur noch für diese Personen */
+  hide(title, vis) {
+    if (!title) return; const q = '„' + title + '“', v = Priv.on(vis) ? visOf(vis) : null, u = {};
+    for (const [id, a] of Object.entries(S().act || {})) if (a && String(a.t || '').includes(q) && JSON.stringify(visOf(a.vis)) !== JSON.stringify(v || [])) u['act/' + id + '/vis'] = v;
+    if (Object.keys(u).length) Store.upd('', u);
+  },
+  list() { return Object.entries(S().act || {}).map(([id, v]) => ({ id, ...v })).filter(a => a && a.at && a.t && Priv.ok(a.vis)).sort((a, b) => b.at - a.at); },
   check() {
     const fresh = this.list().filter(a => a.d !== D.id && a.at > this.seen);
     if (!fresh.length) return;
@@ -3067,7 +3107,7 @@ const AppleIn = {
     if (!l && !isEv && !isTk && /einkauf|shopping|grocer|lebensmittel|supermarkt/i.test(ln)) l = lists.find(x => x.k === 'shop' && !x.sec);
     const due = parseLooseDate(e.d), dd = due ? due.slice(0, 10) : '', tm = due && looseHasTime(e.d) && due.slice(11, 16) !== '00:00' ? due.slice(11, 16) : '';
     const when = dd ? Dt.fmt(dd, 'day') + (tm ? ', ' + tm + ' Uhr' : '') : '';
-    let msg = '', target = '', evId = '';
+    let msg = '', target = '', evId = '', pv = null;
     /* Eintrag in Liste l: gibt es ihn offen schon, bekommt er nur Datum (und Termin-Verweis) */
     const put = (l, plain) => {
       const sq = splitQty(t), tt = plain ? t : sq.t, q = plain ? '' : sq.q;
@@ -3078,7 +3118,7 @@ const AppleIn = {
         if (evId && ex.ev !== evId) ch.ev = evId;
         if (l.ext && ch.due) ch.pg = 1;
         for (const [k, v] of Object.entries(ch)) u['ls/' + l.id + '/i/' + ex.id + '/' + k] = v;
-        return { ex: true, dated: !!ch.due, tt };
+        return { ex: true, dated: !!ch.due, tt, vis: ex.vis };
       }
       const it = { t: tt, at: Date.now(), by: who, o: -Date.now(), src: 'apple' };
       if (q) it.q = q; if (dd) it.due = dd; if (tm) it.tm = tm; if (evId) it.ev = evId;
@@ -3091,7 +3131,7 @@ const AppleIn = {
     if (isEv) {
       if (dd) {
         const st = tm ? dd + 'T' + tm : dd, same = Object.entries(S().ev || {}).find(([, v]) => v && v.s === st && norm(v.t) === norm(t));
-        if (same) evId = same[0];
+        if (same) { evId = same[0]; if (Priv.on(same[1].vis)) pv = same[1].vis; }
         else {
           const ev = { t, s: st, e: tm ? Dt.addMin(st, 60) : st, m: [], by: who, at: Date.now(), src: 'apple' };
           if (tm) ev.rem = 0; else ev.ad = true;
@@ -3106,7 +3146,7 @@ const AppleIn = {
       }
       if (!l.nw && !l.so) u['ls/' + l.id + '/so'] = 'due';
       if (!l.nw && /^ap_/.test(l.id) && (l.ic || '📝') === '📝') u['ls/' + l.id + '/ic'] = '📅';
-      const r = put(l, true), on = Ls.onText(l);
+      const r = put(l, true), on = Ls.onText(l); if (Priv.on(r.vis)) pv = r.vis;
       target = dd ? 'ev:' + dd : l.id;
       if (!dd) msg = r.ex ? 'hat „' + t + '“ geschickt – stand schon ' + on : 'hat „' + t + '“ ' + on + ' gesetzt (ohne Datum)';
       else if (u['ev/' + evId]) msg = 'hat „' + t + '“ in den Kalender eingetragen (' + when + ')' + (r.ex ? (r.dated ? ' – Datum ' + on + ' ergänzt' : '') : ' und ' + on + ' gesetzt');
@@ -3122,7 +3162,7 @@ const AppleIn = {
       }
     } else if (l) {
       const r = put(l, false);
-      target = l.id;
+      target = l.id; if (Priv.on(r.vis)) pv = r.vis;
       msg = r.ex ? 'hat „' + r.tt + '“ geschickt – stand schon ' + Ls.onText(l) + (r.dated ? ' (Datum ergänzt)' : '') : 'hat „' + r.tt + '“ ' + Ls.onText(l) + ' gesetzt' + (dd ? ' (' + when + ')' : '');
     } else if (due) {
       const nt = e.n && String(e.n).length <= 80 ? t + ' – ' + String(e.n).trim() : t;
@@ -3137,7 +3177,7 @@ const AppleIn = {
       else { u['ls/' + lid + '/i/ap' + e.id] = { t, at: Date.now(), by: who, o: -Date.now(), src: 'apple' }; msg = 'hat „' + t + '“ auf ' + (ex ? '' : 'die neue Liste ') + '„' + name + '“ gesetzt'; }
     }
     Store.upd('', u);
-    Act.log('ap', msg + ' (vom iPhone)', { id: 'ap' + e.id, m: who, d: 'apple', dn: 'iPhone', v: target });
+    Act.log('ap', msg + ' (vom iPhone)', { id: 'ap' + e.id, m: who, d: 'apple', dn: 'iPhone', v: target, vis: pv });
   },
   /* persönlicher Link je Person – bleibt gleich, bis jemand „Neuen Link erzeugen“ tippt */
   cache() { return LS.get('fp_inl_' + D.fk, {}) || {}; },
@@ -3924,7 +3964,7 @@ const Alerts = {
   fired: LS.get('fp_fired', {}), open: null, rep: null,
   init() { setInterval(() => this.tick(), 10000); setTimeout(() => this.tick(), 3000); },
   mine(x) {
-    if (isWall()) return true;                      // Tablet: alles
+    if (isWall()) return !x.priv;                   // Tablet: alles außer private Termine
     if (x.to === 'wall') return false;
     if (Push.active()) return false;               // Handy mit Push: kommt als Mitteilung
     if (x.to === '*') return true;
@@ -3998,7 +4038,7 @@ const Push = {
     if (!setting('notify', true)) return;
     const who = D.m ? M.name(D.m) : (isWall() ? 'Tablet' : 'Jemand');
     const when = ev.ad ? Dt.fmt(ev.s, 'day') + ' (ganztägig)' : Dt.fmt(ev.s, 'day') + ' · ' + ev.s.slice(11) + ' Uhr';
-    this.send(M.parents().map(m => m.id).filter(id => id !== D.m), '📅 Neuer Termin', who + ': ' + ev.t + ' – ' + when, { tag: 'new' });
+    this.send((Priv.on(ev.vis) ? visOf(ev.vis) : M.parents().map(m => m.id)).filter(id => id !== D.m), '📅 Neuer Termin', who + ': ' + ev.t + ' – ' + when, { tag: 'new' });
   },
   /* Zeitplan für die nächsten 7 Tage in die Datenbank, die Zwischenstation verschickt pünktlich */
   sync: debounce(function (force) {
