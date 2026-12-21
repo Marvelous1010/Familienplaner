@@ -314,17 +314,29 @@ body:not(.wide) .cl-more{display:grid;grid-template-columns:1fr 1fr;gap:10px;ove
 .cl-mt b{position:absolute;left:9px;bottom:7px;color:#fff;font-size:13.5px;text-shadow:0 1px 4px rgba(0,0,0,.8)}
 #camlive.max .cl-more{display:none!important}#camlive.max .cl-stage{flex:1;aspect-ratio:auto;max-height:none}
 .actrow>span>span{display:block}
+/* ===== 1.2: Konten verbinden ===== */
+.card.acc{padding:16px 16px 12px}.acchead{display:flex;align-items:center;gap:12px;margin-bottom:12px}.accic{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;flex:none;background:var(--bg2);color:var(--ink)}
+.accic.g{background:#E8F0FE;color:#1A73E8}.accic.cloud{background:#E5F3FF;color:#147EFB}.accic.bell{background:#FFF4D6;color:#B7791F}[data-theme=dark] .accic.g{background:#1d2a40;color:#8AB4F8}[data-theme=dark] .accic.cloud{background:#16293d;color:#6CB5FF}[data-theme=dark] .accic.bell{background:#3a3016;color:#F2C14E}
+.acct{flex:1;display:flex;flex-direction:column;min-width:0}.acct b{font-size:17px}.acct small{color:var(--ink3);font-size:13px}.pill.okp{background:#E3F4EA;color:var(--ok)}[data-theme=dark] .pill.okp{background:#183326}.pill.sm{font-size:12px;padding:3px 8px}
+.accmail{font-weight:650;color:var(--ink2);margin:-4px 0 6px;overflow-wrap:anywhere}.accline{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}.accline span{flex:1}.accline.off{color:var(--ink3)}
+.card.acc .sw{border-bottom:1px solid var(--line)}.card.acc .row.wrap{margin-top:10px;align-items:center}.card.acc .row.wrap .hint{margin:0}.card.acc>.hint{margin-top:9px}
+.note{background:var(--bg2);border-radius:12px;padding:9px 12px;margin:6px 0 10px;font-size:14px}.note.bad{background:#FBE5E3;color:#9B2C24}[data-theme=dark] .note.bad{background:#3a1d1b;color:#F2A29B}
+.acch5{margin:14px 0 4px;font-size:14px;color:var(--ink2)}.accnudge{border:2px solid var(--acc2)}.accnudge p{margin:0 0 10px}.accwarn{border:2px solid #F3C7C2}.accwarn p{margin:0 0 10px}
+.sgrow{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}.sgrow:last-child{border-bottom:0}.sgt{flex:1;display:flex;flex-direction:column;min-width:0}.sgt b{font-weight:650;font-size:15px;overflow-wrap:anywhere}.sgt small{color:var(--ink3);font-size:12.5px}
+.cprow{display:flex;align-items:center;gap:6px;margin:5px 0 7px;background:var(--bg2);border-radius:10px;padding:3px 4px 3px 10px}.cprow code{flex:1;font-size:13px;overflow-wrap:anywhere;background:none;padding:0}.gsteps li{margin:12px 0}
+.phtip{margin:2px 0 12px}.empty .phtip{margin-top:14px}
+a.btn{text-decoration:none}
 </style>
 </head>
 <body>
-<!-- Familienplaner · Version 1.1.0 · Stand 21.12.2026 07:13 -->
+<!-- Familienplaner · Version 1.2.0 · Stand 21.12.2026 08:32 -->
 <div class="app"><nav id="rail"></nav><div id="main"><header id="top"></header><section id="view"></section><nav id="tabs"></nav></div></div>
 <button id="fab" aria-label="Neu" style="display:none"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
 <div id="sheets"></div><div id="toasts"></div>
 <script>
 'use strict';
 /* ===== Familienplaner · Kern ===== */
-const APP_V = '1.1.0', APP_STAND = '21.12.2026 07:13', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
+const APP_V = '1.2.0', APP_STAND = '21.12.2026 08:32', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -876,6 +888,8 @@ function splitQty(s) {
   if (m) return { q: (m[2] + (m[3] ? (/^(x|×)$/i.test(m[3]) ? '×' : ' ' + m[3]) : '')).trim(), t: m[1].trim() };
   return { q: '', t: s };
 }
+/* Google-Aufgabenlisten: Änderung vormerken und bald abgleichen */
+function gxSoon(l) { if (l && l.ext && l.ext.k === 'g' && typeof Acc !== 'undefined') Acc.soon('tasks', l.ext.m, 1500); }
 const Ls = {
   all() { return Object.entries(S().ls || {}).map(([id, v]) => ({ id, ...v })).sort((a, b) => (a.o ?? 0) - (b.o ?? 0) || String(a.t).localeCompare(b.t)); },
   get(id) { const v = S().ls && S().ls[id]; return v ? { id, ...v } : null; },
@@ -893,11 +907,12 @@ const Ls = {
     const l = this.get(lid); if (!l) return;
     const { q, t } = splitQty(raw); if (!t) return;
     const ex = this.items(l).find(i => !i.x && norm(i.t) === norm(t));
-    if (ex) { Store.upd('ls/' + lid + '/i/' + ex.id, { q: ex.q && q ? ex.q + ' + ' + q : (q || ex.q || '') }); return ex.id; }
+    if (ex) { Store.upd('ls/' + lid + '/i/' + ex.id, { q: ex.q && q ? ex.q + ' + ' + q : (q || ex.q || ''), ...(l.ext ? { pg: 1 } : {}) }); gxSoon(l); return ex.id; }
     const id = uid(), it = { t, q, at: Date.now(), by: D.m || '', o: -Date.now(), ...extra }; delete it._nolog;
     if (l.k === 'shop') it.c = extra.c || guessCat(t);
+    if (l.ext) it.pg = 1;
     const u = {}; u['i/' + id] = it; u['h/' + norm(t).replace(/[.#$\[\]\/]/g, '_')] = { t, n: ((getP(l, 'h/' + norm(t).replace(/[.#$\[\]\/]/g, '_')) || {}).n || 0) + 1, c: it.c || '' };
-    Store.upd('ls/' + lid, u);
+    Store.upd('ls/' + lid, u); gxSoon(l);
     if (typeof Act !== 'undefined' && !extra._nolog) Act.listAdd(l, t);
     return id;
   },
@@ -1072,7 +1087,7 @@ const ICS = {
     const evs = this.parse(text), res = [], over = {};
     for (const e of evs) if (e.rid && e.uid) { const r = this.val(e.rid.v, e.rid.p); if (r) (over[e.uid] = over[e.uid] || new Set()).add(r.date + (r.time ? 'T' + r.time : '')); }
     for (const e of evs) {
-      if (!e.ds || e.status === 'CANCELLED') continue;
+      if (!e.ds || e.status === 'CANCELLED' || /@familienplaner$/i.test(e.uid || '')) continue;
       const s = this.val(e.ds.v, e.ds.p); if (!s) continue;
       const ad = !s.time; let durMs = 0, spanDays = 0;
       if (ad) { const en = e.de ? this.val(e.de.v, e.de.p) : null; spanDays = en ? Math.max(0, Dt.diff(s.date, en.date) - 1) : Math.max(0, Math.round(this.durMs(e.dur) / 864e5) - 1); }
@@ -1125,17 +1140,27 @@ const Ext = {
   async refresh(force) {
     if (this.busy || !navigator.onLine) return; this.busy = true;
     try {
-      const from = Dt.add(Dt.today(), -62), to = Dt.add(Dt.today(), 400);
+      const from = Dt.add(Dt.today(), -62), to = Dt.add(Dt.today(), 400), grp = {};
       for (const c of this.cals()) {
         if (c.on === false || !c.u) continue;
         const ch = this.cache[c.id];
         if (!force && ch && ch.u === c.u && Date.now() - ch.at < 4.5 * 60000) continue;
+        if (/^acc:/.test(c.u)) { if (c.rid && c.m) (grp[c.src + '|' + c.m] = grp[c.src + '|' + c.m] || []).push(c); continue; }
         try {
           const txt = await this.fetchText(c.u);
           if (!/BEGIN:VCALENDAR/i.test(txt)) throw new Error('Das ist kein Kalender-Link (ICS)');
           const items = ICS.occurrences(txt, from, to).slice(0, 4000);
           this.cache[c.id] = { u: c.u, at: Date.now(), items, err: '' };
         } catch (e) { this.cache[c.id] = { ...(ch && ch.u === c.u ? ch : { items: [] }), u: c.u, at: Date.now(), err: e.message }; Log.add('Kalender „' + c.n + '“: ' + e.message); }
+      }
+      for (const [key, cs] of Object.entries(grp)) {
+        const [k, m] = key.split('|'); let res = {}, gerr = '';
+        try { res = await Acc.calData(k, m, cs); } catch (e) { gerr = e.message; }
+        for (const c of cs) {
+          const ch = this.cache[c.id], r = res[c.rid] || { err: gerr || 'keine Antwort' };
+          if (r.err) { this.cache[c.id] = { ...(ch && ch.u === c.u ? ch : { items: [] }), u: c.u, at: Date.now(), err: r.err }; continue; }
+          this.cache[c.id] = { u: c.u, at: Date.now(), items: ICS.occurrences(r.ics, from, to).slice(0, 4000), err: '' };
+        }
       }
       for (const k of Object.keys(this.cache)) if (!S().cal || !S().cal[k]) delete this.cache[k];
       LS.set('fp_ext', this.cache); Store.emit('#ext');
@@ -1234,7 +1259,7 @@ const IC = {
   help: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17.5v.01"/>', refresh: '<path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/>',
   dl: '<path d="M12 3v12M7.5 10.5 12 15l4.5-4.5M5 20h14"/>', up: '<path d="M12 21V9M7.5 13.5 12 9l4.5 4.5M5 4h14"/>', timetable: '<rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 9h18M9 9v11M15 9v11M3 14.5h18"/>',
   cam: '<rect x="2.5" y="6" width="13.5" height="12" rx="2.8"/><path d="m16 10.4 5.5-3.2v9.6L16 13.6"/>', spark: '<path d="M12 3.5 13.8 9l5.7 1.5-5.7 1.6L12 17.5l-1.8-5.4-5.7-1.6L10.2 9z"/><path d="M19 3v3M17.5 4.5h3M5 17v3M3.5 18.5h3"/>',
-  max: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>', stop: '<rect x="6.5" y="6.5" width="11" height="11" rx="2.2"/>', apple: '<path d="M9 4.5h6M9 9.5h9M9 14.5h9M9 19.5h6"/><path d="m3.5 4.5 1 1 2-2M3.5 9.5l1 1 2-2"/><circle cx="4.8" cy="14.6" r="1.3"/><circle cx="4.8" cy="19.6" r="1.3"/>',
+  max: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>', stop: '<rect x="6.5" y="6.5" width="11" height="11" rx="2.2"/>', g: '<path d="M20.5 12.2a8.5 8.5 0 1 1-2.5-6"/><path d="M12.5 12.2h8"/>', cloud: '<path d="M7 18.5h10.2a4.1 4.1 0 0 0 .5-8.2 6 6 0 0 0-11.5 1.2A3.6 3.6 0 0 0 7 18.5z"/>', mail: '<rect x="3" y="5.5" width="18" height="13" rx="2.6"/><path d="m3.6 7.2 8.4 6 8.4-6"/>', plug: '<path d="M9 3v5M15 3v5M6.5 8h11v3.2a5.5 5.5 0 0 1-11 0zM12 16.7V21"/>', apple: '<path d="M9 4.5h6M9 9.5h9M9 14.5h9M9 19.5h6"/><path d="m3.5 4.5 1 1 2-2M3.5 9.5l1 1 2-2"/><circle cx="4.8" cy="14.6" r="1.3"/><circle cx="4.8" cy="19.6" r="1.3"/>',
   moon: '<path d="M20 14.5A8.5 8.5 0 1 1 9.5 4 7 7 0 0 0 20 14.5z"/>', copy: '<rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V5.5A2.5 2.5 0 0 0 13.5 3h-8A2.5 2.5 0 0 0 3 5.5v8A2.5 2.5 0 0 0 5.5 16H8"/>'
 };
 const ic = (n, c = '') => '<svg class="ic ' + c + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (IC[n] || '') + '</svg>';
@@ -1572,7 +1597,7 @@ V.heute = {
         '<div class="hcol">' + agToday + agTom + '</div>' +
         '<div class="hcol">' + taskSummary() + mealCard() + shopCard() + ttCard() + nextAlarmCard() + '</div></div>';
     }
-    return '<div class="pstack">' + wxCard(true) + agToday + rmCard() + taskSummary() + mealCard() + shopCard() + newsCard(3) + cdCard() + ttCard() + agTom + nextAlarmCard() + '</div>';
+    return '<div class="pstack">' + accCard() + wxCard(true) + agToday + sgCard() + rmCard() + taskSummary() + mealCard() + shopCard() + newsCard(3) + cdCard() + ttCard() + agTom + nextAlarmCard() + '</div>';
   }
 };
 ACT.quickAdd = () => { const i = $('[data-k="hq"]'); if (!i || !i.value.trim()) return; Lock.need('ls', () => { Ls.add(i.dataset.l, i.value.trim()); i.value = ''; Snd.ok(); toast('Auf der Liste ✓'); }); };
@@ -2153,7 +2178,7 @@ function curList() { const vis = Ls.visible(); const id = UI.p.l && vis.find(l =
 function listCards(sel) {
   const vis = Ls.visible();
   const hiddenN = Ls.all().length - vis.length;
-  return '<div class="lcards">' + vis.map(l => { const n = Ls.open(l); return '<button class="lcard' + (sel && sel.id === l.id ? ' on' : '') + '" data-act="lsOpen" data-l="' + l.id + '"><span class="le">' + esc(l.ic || '📝') + '</span><span class="lt"><b>' + esc(l.t) + (l.sec ? ' ' + ic('lock', 'xs') : '') + '</b><small>' + (n ? n + ' offen' : 'alles erledigt') + '</small></span>' + (n ? '<span class="cnt">' + n + '</span>' : '') + '</button>'; }).join('') +
+  return '<div class="lcards">' + vis.map(l => { const n = Ls.open(l); return '<button class="lcard' + (sel && sel.id === l.id ? ' on' : '') + '" data-act="lsOpen" data-l="' + l.id + '"><span class="le">' + esc(l.ic || '📝') + '</span><span class="lt"><b>' + esc(l.t) + (l.sec ? ' ' + ic('lock', 'xs') : '') + '</b><small>' + (l.ext ? 'Google · ' + esc(M.name(l.ext.m)) + ' · ' : '') + (n ? n + ' offen' : 'alles erledigt') + '</small></span>' + (n ? '<span class="cnt">' + n + '</span>' : '') + '</button>'; }).join('') +
     '<button class="lcard add" data-act="lsNew">' + ic('plus') + '<span>Neue Liste</span></button>' + (hiddenN && isWall() ? '<p class="hint">' + ic('lock', 'xs') + ' ' + plural(hiddenN, 'geheime Liste', 'geheime Listen') + ' – nur mit Eltern-PIN bzw. auf dem eigenen Handy sichtbar.</p>' : '') + '</div>';
 }
 function itemRow(l, i, sortMan) {
@@ -2204,8 +2229,9 @@ ACT.liAdd = a => {
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.dataset && e.target.dataset.k === 'ladd') { e.preventDefault(); ACT.liAdd({ dataset: { l: e.target.dataset.l } }); } });
 ACT.liSug = a => Lock.need('ls', () => { Ls.add(a.dataset.l, a.dataset.t); Snd.ok(); });
 ACT.liTog = a => Lock.need('ls', () => {
-  const p = 'ls/' + a.dataset.l + '/i/' + a.dataset.i, it = Store.get(p); if (!it) return;
-  if (it.x) Store.upd(p, { x: null, xt: null, xb: null }); else { Store.upd(p, { x: true, xt: Date.now(), xb: D.m || '' }); Snd.tone(1100, 0, .08, 'sine', .15); }
+  const p = 'ls/' + a.dataset.l + '/i/' + a.dataset.i, it = Store.get(p), l = Ls.get(a.dataset.l), gx = l && l.ext ? { pg: 1 } : {}; if (!it) return;
+  if (it.x) Store.upd(p, { x: null, xt: null, xb: null, ...gx }); else { Store.upd(p, { x: true, xt: Date.now(), xb: D.m || '', ...gx }); Snd.tone(1100, 0, .08, 'sine', .15); }
+  gxSoon(l);
 });
 ACT.liEdit = a => Lock.need('ls', () => {
   const lid = a.dataset.l, p = 'ls/' + lid + '/i/' + a.dataset.i, it = Store.get(p), l = Ls.get(lid); if (!it) return;
@@ -2215,18 +2241,19 @@ ACT.liEdit = a => Lock.need('ls', () => {
     '<p class="hint">' + (it.by && M.get(it.by) ? 'Eingetragen von ' + esc(M.name(it.by)) + ' · ' : '') + (it.at ? new Date(it.at).toLocaleString('de-DE', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '') + '</p>' +
     '<div class="row end"><button type="button" class="btn ghost" data-x="del">' + ic('trash') + ' Löschen</button><button class="btn pri">Speichern</button></div></form>' });
   const f = $('form', sh.el);
-  f.addEventListener('submit', e => { e.preventDefault(); const v = F.read(f); if (!v.t.trim()) return; const upd = { t: v.t.trim(), q: v.q.trim() || null, n: v.n.trim() || null }; if (v.c) upd.c = v.c; if (v.mv) { const mv = { ...it, ...upd }; for (const k of ['x', 'xt', 'xb', 'c']) delete mv[k]; if (Ls.get(v.mv).k === 'shop') mv.c = upd.c || guessCat(upd.t); for (const k of Object.keys(mv)) if (mv[k] == null) delete mv[k]; const u = {}; u['ls/' + lid + '/i/' + a.dataset.i] = null; u['ls/' + v.mv + '/i/' + a.dataset.i] = mv; Store.upd('', u); toast('Verschoben'); } else Store.upd(p, upd); sh.close(); });
-  $('[data-x="del"]', f).onclick = () => { Store.del(p); sh.close(); toast('Gelöscht', { act: 'Rückgängig', fn: () => Store.set(p, it) }); };
+  f.addEventListener('submit', e => { e.preventDefault(); const v = F.read(f); if (!v.t.trim()) return; const upd = { t: v.t.trim(), q: v.q.trim() || null, n: v.n.trim() || null }; if (v.c) upd.c = v.c; if (l.ext) upd.pg = 1; if (v.mv) { const mv = { ...it, ...upd }; for (const k of ['x', 'xt', 'xb', 'c', 'gid', 'pg', 'due', 'o']) delete mv[k]; if (Ls.get(v.mv).ext) mv.pg = 1; if (Ls.get(v.mv).k === 'shop') mv.c = upd.c || guessCat(upd.t); for (const k of Object.keys(mv)) if (mv[k] == null) delete mv[k]; const u = {}; u['ls/' + lid + '/i/' + a.dataset.i] = null; if (l.ext && it.gid) u['ls/' + lid + '/dx/' + it.gid] = 1; u['ls/' + v.mv + '/i/' + a.dataset.i] = mv; Store.upd('', u); gxSoon(l); gxSoon(Ls.get(v.mv)); toast('Verschoben'); } else { Store.upd(p, upd); gxSoon(l); } sh.close(); });
+  $('[data-x="del"]', f).onclick = () => { if (l.ext && it.gid) { Store.upd('', { [p]: null, ['ls/' + lid + '/dx/' + it.gid]: 1 }); gxSoon(l); sh.close(); toast('Gelöscht – auch in Google'); return; } Store.del(p); sh.close(); toast('Gelöscht', { act: 'Rückgängig', fn: () => Store.set(p, it) }); };
 });
-ACT.liClear = a => Lock.need('ls', async () => { const l = Ls.get(a.dataset.l), u = {}; for (const i of Ls.items(l).filter(i => i.x)) u['i/' + i.id] = null; if (!Object.keys(u).length) return; if (await UI.confirm('Alle erledigten Einträge löschen?', { ok: 'Löschen', danger: true })) Store.upd('ls/' + l.id, u); });
+ACT.liClear = a => Lock.need('ls', async () => { const l = Ls.get(a.dataset.l), u = {}; for (const i of Ls.items(l).filter(i => i.x)) { u['i/' + i.id] = null; if (l.ext && i.gid) u['dx/' + i.gid] = 1; } if (!Object.keys(u).length) return; if (await UI.confirm('Alle erledigten Einträge löschen?' + (l.ext ? ' (Auch in Google Aufgaben.)' : ''), { ok: 'Löschen', danger: true })) { Store.upd('ls/' + l.id, u); gxSoon(l); } });
 ACT.lsNew = () => Lock.need('x', () => lsForm());
 ACT.lsMenu = a => {
   const l = Ls.get(a.dataset.l);
   const so = l.so || (l.k === 'shop' ? 'cat' : 'man'), sorts = (l.k === 'shop' ? [['cat', 'nach Regal']] : []).concat([['abc', 'A–Z'], ['man', 'eigene Reihenfolge']]);
-  UI.choose(esc(l.t), (UI.wide ? [] : sorts.map(([v, t]) => ({ t: (so === v ? '✓ ' : '') + 'Sortieren: ' + t, v: 'so:' + v }))).concat([{ t: ic('edit') + ' Bearbeiten / teilen', v: 'edit' }, { t: ic('share') + ' Als Text teilen', v: 'share' }, { t: ic('trash') + ' Liste löschen', v: 'del', danger: true }])).then(c => {
+  UI.choose(esc(l.t), (UI.wide ? [] : sorts.map(([v, t]) => ({ t: (so === v ? '✓ ' : '') + 'Sortieren: ' + t, v: 'so:' + v }))).concat([{ t: ic('edit') + ' Bearbeiten / teilen', v: 'edit' }, { t: ic('share') + ' Als Text teilen', v: 'share' }]).concat(l.ext ? [{ t: ic('g') + ' Kommt aus Google Aufgaben (Konten verbinden)', v: 'acc' }] : [{ t: ic('trash') + ' Liste löschen', v: 'del', danger: true }])).then(c => {
     if (c && c.startsWith('so:')) Store.set('ls/' + l.id + '/so', c.slice(3));
     if (c === 'edit') Lock.need('x', () => lsForm(l.id));
     if (c === 'share') { const txt = l.t + ':\n' + Ls.items(l).filter(i => !i.x).map(i => '• ' + i.t + (i.q ? ' (' + i.q + ')' : '')).join('\n'); if (navigator.share) navigator.share({ title: l.t, text: txt }).catch(() => { }); else navigator.clipboard.writeText(txt).then(() => toast('Kopiert')); }
+    if (c === 'acc') UI.go('konten', { km: l.ext.m });
     if (c === 'del') Lock.need('x', async () => { if (await UI.confirm('Liste „' + esc(l.t) + '“ mit allen Einträgen löschen?', { ok: 'Löschen', danger: true })) { const old = S().ls[l.id]; Store.del('ls/' + l.id); UI.p.l = null; toast('Gelöscht', { act: 'Rückgängig', fn: () => Store.set('ls/' + l.id, old) }); } });
   });
 };
@@ -2241,6 +2268,7 @@ function lsForm(id) {
     e.preventDefault(); const v = F.read(f); if (!v.t.trim()) { f.t.focus(); return; }
     const out = { t: v.t.trim(), ic: v.ic || '📝', k: v.k || 'list' };
     if (out.k === 'gift') { out.sec = true; out.vis = (v.vis !== undefined ? v.vis : v.m || []).filter(x => x !== '_all'); if (!out.vis.length && D.m) out.vis = [D.m]; out.wall = !!v.wall; } else { out.sec = null; out.vis = null; out.wall = null; }
+    if (l && l.ext && out.t !== l.t) out.tn = 1;
     if (l) Store.upd('ls/' + id, out); else { const nid = uid(); Store.set('ls/' + nid, JSON.parse(JSON.stringify({ ...out, o: Date.now() % 1e7 }, (k2, x) => x === null ? undefined : x))); UI.p.l = nid; }
     sh.close(); if (out.sec && isWall() && !out.wall) toast('Geheime Liste – am Tablet nicht sichtbar');
   });
@@ -2277,8 +2305,9 @@ V.fotos = {
       '<label class="lbl">Anzeigen<select class="inp" data-set="frame.info">' + [['all', 'Uhr, Wetter & Termine'], ['clock', 'Nur Uhr'], ['none', 'Nur Fotos']].map(([v, t]) => '<option value="' + v + '"' + ((fr.info || 'all') === v ? ' selected' : '') + '>' + t + '</option>').join('') + '</select></label>' +
       (isWall() ? '<label class="lbl">Automatisch starten nach<select class="inp" data-dev="idle">' + [[0, 'Nie'], [2, '2 Min.'], [5, '5 Min.'], [10, '10 Min.'], [20, '20 Min.'], [60, '1 Std.']].map(([v, t]) => '<option value="' + v + '"' + ((D.idle ?? 0) === v ? ' selected' : '') + '>' + t + ' ohne Berührung</option>').join('') + '</select></label>' : '') + '</div>' +
       (isWall() ? '<p class="hint">Steht auf „Nie“, startet der Bilderrahmen nur, wenn du oben auf „Bilderrahmen“ tippst. Nachtruhe und Bildschirm stellst du unter Mehr → Einstellungen ein.</p>' : '<p class="hint">Fotos, die du hier hochlädst, erscheinen sofort im Bilderrahmen am Tablet.</p>') + '</div>';
-    if (!l.length) return set + '<div class="empty big">' + ic('photo') + '<p>Noch keine Fotos. Lade Fotos vom Handy hoch – sie erscheinen im Bilderrahmen am Tablet.</p><label class="btn pri">' + ic('plus') + ' Fotos auswählen<input type="file" accept="image/*" multiple hidden data-upl="1"></label></div>';
-    return set + '<div class="phgrid">' + l.map(p => '<button class="ph" data-act="phOpen" data-id="' + p.id + '"><img data-blob="' + p.th + '" alt="" loading="lazy">' + (p.by && M.get(p.by) ? av(M.get(p.by), 22, 'phby') : '') + '</button>').join('') + '</div><p class="hint c">' + plural(l.length, 'Foto', 'Fotos') + '</p>';
+    const tip = '<p class="hint phtip">' + ic('photo', 'xs') + ' <b>Mehrere auf einmal:</b> ' + (/Android/i.test(navigator.userAgent) ? 'im Auswahlfenster das erste Foto <b>lange drücken</b>, dann weitere antippen → <b>Auswählen</b>. Nicht „Kamera“ wählen.' : /iPhone|iPad/i.test(navigator.userAgent) ? '„Fotomediathek“ → mehrere antippen (oder mit dem Finger drüberwischen) → <b>Hinzufügen</b>.' : 'im Auswahlfenster mit Strg bzw. ⌘ mehrere anklicken.') + '</p>';
+    if (!l.length) return set + '<div class="empty big">' + ic('photo') + '<p>Noch keine Fotos. Lade Fotos vom Handy hoch – sie erscheinen im Bilderrahmen am Tablet.</p><label class="btn pri">' + ic('plus') + ' Fotos auswählen<input type="file" accept="image/*" multiple hidden data-upl="1"></label>' + tip + '</div>';
+    return set + tip + '<div class="phgrid">' + l.map(p => '<button class="ph" data-act="phOpen" data-id="' + p.id + '"><img data-blob="' + p.th + '" alt="" loading="lazy">' + (p.by && M.get(p.by) ? av(M.get(p.by), 22, 'phby') : '') + '</button>').join('') + '</div><p class="hint c">' + plural(l.length, 'Foto', 'Fotos') + '</p>';
   }
 };
 document.addEventListener('change', async e => {
@@ -2421,7 +2450,7 @@ setInterval(() => Wake.sync(), 30000);
 
 /* ===== Mehr: Stundenplan, Wecker, Erinnerungen, Familie, Kalender verbinden, Handys verbinden, Einstellungen, Hilfe ===== */
 const MORE = [
-  ['essen', 'Essen & Rezepte', 'food', 1], ['punkte', 'Punkte & Belohnungen', 'star', 1], ['fotos', 'Fotos & Bilderrahmen', 'photo', 1], ['kameras', 'Kameras', 'cam', 1],
+  ['essen', 'Essen & Rezepte', 'food', 1], ['punkte', 'Punkte & Belohnungen', 'star', 1], ['fotos', 'Fotos & Bilderrahmen', 'photo', 1], ['kameras', 'Kameras', 'cam', 1], ['konten', 'Konten verbinden', 'plug'],
   ['erinnerungen', 'Erinnerungen', 'bell'], ['neu', 'Was ist neu', 'spark'], ['stundenplan', 'Stundenplan', 'timetable'], ['wecker', 'Wecker', 'alarm'], ['familie', 'Familie & Profile', 'users'],
   ['kalverb', 'Kalender verbinden', 'link'], ['apple', 'iPhone-Erinnerungen', 'apple'], ['handy', 'Handys verbinden', 'qr'], ['einstellungen', 'Einstellungen', 'gear'], ['hilfe', 'Hilfe & Anleitung', 'help']
 ];
@@ -2561,7 +2590,8 @@ V.kalverb = {
   tools() { return '<button class="btn pri" data-act="calAdd">' + ic('plus') + (UI.wide ? ' Kalender' : '') + '</button>'; },
   render() {
     const l = Ext.cals(), w = Push.worker();
-    let h = l.length ? '<div class="card list">' + l.map(c => { const ch = Ext.cache[c.id]; const st = !ch ? 'wird geladen …' : ch.err ? '⚠️ ' + ch.err : plural(ch.items.length, 'Termin', 'Termine') + ' · aktualisiert ' + new Date(ch.at).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }); return '<div class="mrow"><span class="cdot big" style="background:' + (c.c || M.c(c.m)) + '"></span><div class="mrow-t"><b>' + esc(c.n) + '</b><small>' + (c.m ? esc(M.name(c.m)) + ' · ' : '') + esc(st) + '</small></div><label class="sw"><input type="checkbox" data-act-change="calOn" data-id="' + c.id + '"' + (c.on !== false ? ' checked' : '') + '><i></i></label><button class="ib" data-act="calDel" data-id="' + c.id + '">' + ic('trash') + '</button></div>'; }).join('') + '</div><button class="btn ghost" data-act="calRefresh">' + ic('refresh') + ' Jetzt aktualisieren</button>'
+    let h = '<div class="card accnudge"><p>' + ic('plug') + ' <b>Am einfachsten:</b> Google- und iPhone-Kalender mit einem Tipp verbinden – ganz ohne Links.</p><button class="btn pri" data-act="go" data-v="konten">Konten verbinden</button></div>';
+    h += l.length ? '<div class="card list">' + l.map(c => { const ch = Ext.cache[c.id]; const st = !ch ? 'wird geladen …' : ch.err ? '⚠️ ' + ch.err : plural(ch.items.length, 'Termin', 'Termine') + ' · aktualisiert ' + new Date(ch.at).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }); return '<div class="mrow"><span class="cdot big" style="background:' + (c.c || M.c(c.m)) + '"></span><div class="mrow-t"><b>' + esc(c.n) + '</b><small>' + (c.m ? esc(M.name(c.m)) + ' · ' : '') + esc(st) + '</small></div><label class="sw"><input type="checkbox" data-act-change="calOn" data-id="' + c.id + '"' + (c.on !== false ? ' checked' : '') + '><i></i></label>' + (c.src ? '<span class="pill sm">' + (c.src === 'g' ? 'Google' : 'iCloud') + '</span>' : '<button class="ib" data-act="calDel" data-id="' + c.id + '">' + ic('trash') + '</button>') + '</div>'; }).join('') + '</div><button class="btn ghost" data-act="calRefresh">' + ic('refresh') + ' Jetzt aktualisieren</button>'
       : '<div class="empty">Noch keine Kalender verbunden. Termine aus Google, iCloud oder Outlook erscheinen dann automatisch hier – auf allen Geräten.</div>';
     if (!w) h += '<div class="card warn">Zum Abrufen von Google-, Apple- und Outlook-Kalendern brauchst du einmal die <b>Zwischenstation</b> (Mehr → Einstellungen → Zwischenstation).</div>';
     h += '<div class="card"><p>' + ic('apple') + ' <b>Erinnerungen und Einkaufsliste vom iPhone</b> (auch per Siri) kommen über einen Kurzbefehl in den Familienplaner.</p><button class="btn ghost sm" data-act="go" data-v="apple">So geht’s</button></div>';
@@ -3260,6 +3290,255 @@ ACT.camSet = () => Lock.need('x', () => {
   });
 });
 
+/* ===== Konten verbinden: Google (Kalender, Aufgaben, Termine aus E-Mails) & iCloud – je ein Knopf pro Person ===== */
+const Acc = {
+  t: {}, busy: {}, last: {},
+  all() { return S().acc || {}; },
+  g(m) { return getP(S(), 'acc/' + m + '/g') || null; },
+  i(m) { return getP(S(), 'acc/' + m + '/i') || null; },
+  gReady() { const g = getP(S(), 'set/google'); return !!(g && g.id); },
+  async call(a, extra = {}) {
+    const w = Push.worker(); if (!w) throw new Error('Zuerst die Zwischenstation einrichten (Mehr → Einstellungen)');
+    let r; try { r = await fetch(w + '/acc', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ f: D.fk, a, ...extra }) }); }
+    catch (e) { throw new Error(navigator.onLine ? 'Zwischenstation nicht erreichbar' : 'Kein Internet'); }
+    let j = null; try { j = await r.json(); } catch (e) { }
+    if (!j) throw new Error(r.status === 404 ? 'Die Zwischenstation ist noch nicht auf Version 1.2 – bitte den neuen Code einsetzen' : 'Die Zwischenstation antwortet nicht richtig (' + r.status + ')');
+    if (j.err) { const e = new Error(j.err); e.code = j.code; throw e; }
+    return j;
+  },
+  startUrl(m) { return Push.worker() + '/g#f=' + encodeURIComponent(D.fk || '') + '&m=' + encodeURIComponent(m || ''); },
+  /* Wer gleicht regelmäßig ab? Das Wand-Tablet – ohne aktives Tablet jedes Handy. Doppelt ist harmlos. */
+  lead() { if (isWall()) return true; return !Object.entries(S().dev || {}).some(([id, d]) => id !== D.id && d && d.ro === 'wall' && Date.now() - (d.seen || 0) < 10 * 60000); },
+  hasPush() { return Object.values(this.all()).some(a => a && ((a.g && (a.g.push || a.g.pm)) || (a.i && (a.i.push || a.i.pm)))); },
+  soon(what, m = '', ms = 1500) { const k = what + '|' + m; clearTimeout(this.t[k]); this.t[k] = setTimeout(() => this.run(what, m), ms); },
+  async run(what, m = '') {
+    const k = what + '|' + m; if (this.busy[k] || !navigator.onLine || !Push.worker() || !D.fk) return; this.busy[k] = 1;
+    try {
+      for (let i = 0; i < 12; i++) { const j = await this.call(what, m ? { m } : {}); this.last[k] = { at: Date.now(), err: '' }; if (!j.more) break; await new Promise(r => setTimeout(r, 900)); }
+    } catch (e) { this.last[k] = { at: Date.now(), err: e.message }; if (!['exp', 'nog', 'noi', 'nocfg', 'auth'].includes(e.code)) Log.add('Konten (' + what + '): ' + e.message); }
+    finally { delete this.busy[k]; if (UI.cur === 'konten') UI.refresh(); }
+  },
+  tick() {
+    if (!this.lead() || !Push.worker() || !D.fk) return;
+    const now = Date.now();
+    for (const [m, a] of Object.entries(this.all())) {
+      const g = a && a.g; if (!g || g.err || !g.sc) continue;
+      if (g.sc.tasks && g.tk !== 0) this.run('tasks', m);
+      if (g.sc.mail && g.ml !== 0 && now - ((this.last['mail|' + m] || {}).at || 0) > 14 * 60000) this.run('mail', m);
+    }
+    if (this.hasPush() && now - ((this.last['push|'] || {}).at || 0) > 9 * 60000) this.run('push');
+  },
+  init() {
+    const seen = {};
+    Store.on(p => {
+      if (!p || p[0] === '#') return;
+      if (/^ev(\/|$)/.test(p) && this.hasPush() && this.lead()) this.soon('push', '', 5000);
+      if (p === '/' || /^acc(\/|$)/.test(p)) for (const [m, a] of Object.entries(this.all())) {
+        const at = a && a.g && a.g.at; if (!at || seen[m] === at) continue;
+        const fresh = seen[m] !== undefined || Date.now() - at < 120000; seen[m] = at;
+        if (fresh && (this.lead() || D.m === m)) { this.soon('tasks', m, 1200); this.soon('mail', m, 2500); this.soon('push', '', 4000); }
+      }
+    });
+    setInterval(() => this.tick(), 5 * 60000); setTimeout(() => this.tick(), 8000);
+  },
+  /* Kalenderdaten für die Anzeige (Ext): ein Abruf pro Konto */
+  async calData(k, m, cals) {
+    const j = await this.call(k === 'g' ? 'gcal' : 'ical', { m, c: cals.map(c => c.rid) }), out = {};
+    for (const c of cals) { const r = (j.cals || {})[c.rid]; out[c.rid] = !r ? { err: 'keine Antwort' } : r.err ? { err: r.err } : { ics: k === 'g' ? gIcs(r) : r.ics || '' }; }
+    return out;
+  },
+  /* Vorschläge aus E-Mails – nur für die eigene Person, ohne schon Eingetragenes */
+  sug(id) { const v = getP(S(), 'sg/' + id); return v ? { id, ...v } : null; },
+  sugs(m) {
+    const today = Dt.today();
+    return Object.entries(S().sg || {}).map(([id, v]) => ({ id, ...v })).filter(s => s.m === m && s.d >= today && !this.dupe(s)).sort((a, b) => (a.d + (a.s || '')).localeCompare(b.d + (b.s || '')));
+  },
+  dupe(s) { const n = norm(s.t); if (!n) return false; return Cal.day(s.d).some(it => { const t = norm(it.t || ''); return t && (t.includes(n) || n.includes(t)) && (!s.s || it.ad || String(it.s).slice(11, 16) === s.s); }); }
+};
+
+/* Google-Termine (JSON) → ICS-Text, damit die vorhandene Kalender-Logik (Serien, Ausnahmen, Zeitzonen) greift */
+function gIcs(d) {
+  const L = ['BEGIN:VCALENDAR', 'VERSION:2.0'], ctz = ICS.tzName(d.tz) || 'Europe/Berlin';
+  const utc = s => { const t = Date.parse(s); return isNaN(t) ? '' : new Date(t).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, ''); };
+  const wall = (s, tz) => { const t = Date.parse(s); return isNaN(t) ? '' : new Date(t + ICS.off(t, tz) * 60000).toISOString().replace(/[-:]/g, '').slice(0, 15); };
+  const e1 = s => String(s || '').replace(/\\/g, '\\\\').replace(/\r?\n/g, '\\n').replace(/[,;]/g, '\\$&');
+  for (const e of d.items || []) {
+    if (e.extendedProperties && e.extendedProperties.private && e.extendedProperties.private.fp) continue;
+    const rec = e.recurrence && e.recurrence.length && !e.recurringEventId, V = ['BEGIN:VEVENT', 'UID:' + (e.iCalUID || e.id)];
+    if (e.status === 'cancelled') { if (!e.recurringEventId || !e.originalStartTime) continue; V.push('STATUS:CANCELLED'); }
+    if (e.recurringEventId && e.originalStartTime) V.push(e.originalStartTime.date ? 'RECURRENCE-ID;VALUE=DATE:' + e.originalStartTime.date.replace(/-/g, '') : 'RECURRENCE-ID:' + utc(e.originalStartTime.dateTime));
+    if (e.start && e.start.date) { V.push('DTSTART;VALUE=DATE:' + e.start.date.replace(/-/g, '')); if (e.end && e.end.date) V.push('DTEND;VALUE=DATE:' + e.end.date.replace(/-/g, '')); }
+    else if (e.start && e.start.dateTime) {
+      if (rec) { const tz = ICS.tzName(e.start.timeZone) || ctz; V.push('DTSTART;TZID=' + tz + ':' + wall(e.start.dateTime, tz)); if (e.end && e.end.dateTime) V.push('DTEND;TZID=' + tz + ':' + wall(e.end.dateTime, tz)); }
+      else { V.push('DTSTART:' + utc(e.start.dateTime)); if (e.end && e.end.dateTime) V.push('DTEND:' + utc(e.end.dateTime)); }
+    }
+    if (rec) for (const r of e.recurrence) if (/^(RRULE|EXDATE)/i.test(r)) V.push(r);
+    V.push('SUMMARY:' + e1(e.summary || '(ohne Titel)'));
+    if (e.location) V.push('LOCATION:' + e1(e.location));
+    if (e.description) V.push('DESCRIPTION:' + e1(String(e.description).replace(/<br\s*\/?>/gi, '\n').replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').slice(0, 400)));
+    V.push('END:VEVENT'); L.push(...V);
+  }
+  L.push('END:VCALENDAR'); return L.join('\r\n');
+}
+
+/* ---------- Heute: Hinweis-Karte und Vorschläge aus E-Mails (nur auf dem eigenen Handy) ---------- */
+const sgWhen = s => Dt.fmt(s.d, 'day') + (s.s ? ', ' + s.s + (s.e ? '–' + s.e : '') + ' Uhr' : ' · ganztägig');
+const sgRow = s => '<div class="sgrow"><span class="sgt"><b>' + esc(s.t) + '</b><small>' + esc(sgWhen(s)) + (s.fr ? ' · ' + esc(s.fr) : '') + (s.loc ? ' · ' + esc(s.loc) : '') + '</small></span><button class="btn pri sm" data-act="sgOk" data-id="' + s.id + '">Eintragen</button><button class="ib" data-act="sgNo" data-id="' + s.id + '" aria-label="Nicht eintragen">' + ic('x') + '</button></div>';
+function sgCard() {
+  if (isWall() || !D.m) return '';
+  const l = Acc.sugs(D.m); if (!l.length) return '';
+  return '<div class="card sgcard"><h4>' + ic('mail') + ' Termine aus deinen E-Mails <span class="cnt">' + l.length + '</span>' + (l.length > 3 ? '<button class="lnk hlnk" data-act="go" data-v="konten">alle ›</button>' : '') + '</h4>' + l.slice(0, 3).map(sgRow).join('') + '</div>';
+}
+function accCard() {
+  if (isWall() || !D.m || !Push.worker() || !D.fk) return '';
+  const g = Acc.g(D.m), i = Acc.i(D.m);
+  if (g && g.err === 'exp') return '<div class="card accwarn"><h4>' + ic('g') + ' Google kurz bestätigen</h4><p>Google möchte die Verbindung einmal bestätigt haben – dann laufen Kalender, Aufgaben und E-Mail-Termine weiter.</p><a class="btn pri" href="' + esc(Acc.startUrl(D.m)) + '" target="_blank">' + ic('g') + ' Google neu verbinden</a></div>';
+  if (i && i.err === 'auth') return '<div class="card accwarn"><h4>' + ic('cloud') + ' iCloud neu verbinden</h4><p>Das App-Passwort gilt nicht mehr (z. B. nach einer Passwort-Änderung bei Apple).</p><button class="btn pri" data-act="go" data-v="konten">Neu verbinden</button></div>';
+  if (!g && !i && !LS.get('fp_accnudge_' + D.fk, 0)) return '<div class="card accnudge"><h4>' + ic('plug') + ' Dein Handy verbinden</h4><p>Ein Tipp – dann sind deine Google- und iPhone-Kalender, Google Aufgaben und Termine aus E-Mails hier mit drin. Und Familientermine landen in deinem Handy-Kalender.</p><div class="row wrap"><button class="btn pri" data-act="go" data-v="konten">Jetzt verbinden</button><button class="btn ghost" data-act="accLater">Später</button></div></div>';
+  return '';
+}
+ACT.accLater = () => { LS.set('fp_accnudge_' + D.fk, Date.now()); toast('Findest du jederzeit unter Mehr → Konten verbinden'); UI.render(); };
+ACT.sgOk = a => {
+  const s = Acc.sug(a.dataset.id); if (!s) return;
+  const ad = !s.s, st = ad ? s.d : s.d + 'T' + s.s; let en = ad ? s.d : s.d + 'T' + (s.e || '');
+  if (!ad && (!s.e || en <= st)) en = Dt.addMin(st, 60);
+  const ev = JSON.parse(JSON.stringify({ t: s.t, s: st, e: en, ad: ad || undefined, m: s.m ? [s.m] : [], loc: s.loc || undefined, no: s.fr ? 'Aus der E-Mail von ' + s.fr : undefined }));
+  const id = uid(); Store.upd('', { ['ev/' + id]: ev, ['sg/' + s.id]: null });
+  Act.log('ev', 'hat „' + s.t + '“ eingetragen (' + Dt.fmt(s.d, 'day') + (ad ? '' : ', ' + s.s + ' Uhr') + ')');
+  Snd.ok(); toast('Im Kalender ✓', { act: 'Ändern', fn: () => evForm({ id }) });
+};
+ACT.sgNo = a => { const s = Acc.sug(a.dataset.id); if (!s) return; const { id, ...v } = s; Store.del('sg/' + id); toast('Nicht eingetragen', { act: 'Rückgängig', fn: () => Store.set('sg/' + id, v) }); };
+
+/* ---------- Ansicht: Konten verbinden ---------- */
+const accSw = (k, f, on, label, sub) => '<label class="sw"><input type="checkbox" data-accsw="' + k + '/' + f + '"' + (on ? ' checked' : '') + '><i></i><span>' + label + (sub ? '<small>' + sub + '</small>' : '') + '</span></label>';
+const accHead = (icn, t, sub, ok) => '<div class="acchead"><span class="accic ' + icn + '">' + ic(icn) + '</span><span class="acct"><b>' + t + '</b><small>' + sub + '</small></span>' + (ok ? '<span class="pill okp">' + ic('check', 'xs') + ' verbunden</span>' : '') + '</div>';
+const accWhen = t => t ? new Date(t).toLocaleString('de-DE', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
+const calsOf = (k, m) => Ext.cals().filter(c => c.src === k && c.m === m && c.on !== false);
+V.konten = {
+  title() { return backBtn() + '<h2>Konten verbinden</h2>'; },
+  render() {
+    if (!Push.worker()) return '<div class="card warn">Zuerst einmal die <b>Zwischenstation</b> einrichten (Mehr → Einstellungen → Zwischenstation).</div>';
+    const ppl = M.people(), mid = UI.p.km && M.get(UI.p.km) ? UI.p.km : (D.m && M.get(D.m) ? D.m : (ppl[0] || {}).id || ''); UI.p.km = mid;
+    const nm = esc(M.name(mid)), g = Acc.g(mid), i = Acc.i(mid), mine = D.m === mid;
+    let h = (ppl.length > 1 ? '<div class="mselect">' + ppl.map(m => '<button class="msel' + (m.id === mid ? ' on' : '') + '" data-act="kmPick" data-m="' + m.id + '" style="--c:' + m.c + '">' + av(m, 30) + '<span>' + esc(m.n) + '</span></button>').join('') + '</div>' : '') +
+      '<p class="hint">' + (isWall() ? 'Am besten verbindet jeder <b>am eigenen Handy</b> – dort ist man bei Google und Apple schon angemeldet.' : 'Einmal tippen – danach läuft alles von selbst, auf allen Geräten.') + '</p>';
+    /* Google */
+    h += '<div class="card acc">' + accHead('g', 'Google', 'Kalender · Aufgaben · Termine aus E-Mails', g && !g.err);
+    if (!Acc.gReady()) h += '<p>Google muss <b>einmal für die ganze Familie</b> eingerichtet werden (ca. 10 Minuten, am besten am PC). Danach reicht hier ein Tipp pro Person.</p><button class="btn pri" data-act="gSetup">' + ic('gear') + ' Google einmalig einrichten</button>';
+    else if (!g) h += '<a class="btn pri big wide" href="' + esc(Acc.startUrl(mid)) + '" target="_blank" data-ext="1">' + ic('g') + ' Mit Google verbinden</a><p class="hint">Google zeigt „App nicht überprüft“ – das ist eure eigene App: <b>Erweitert</b> → <b>Weiter zu Familienplaner</b>, alle Häkchen setzen, <b>Weiter</b>. Danach das Fenster schließen.</p>';
+    else {
+      if (g.err === 'exp') h += '<div class="note bad">Google möchte die Verbindung einmal bestätigen.</div><a class="btn pri wide" href="' + esc(Acc.startUrl(mid)) + '" target="_blank" data-ext="1">' + ic('g') + ' Google neu verbinden</a>';
+      const sc = g.sc || {}, nc = calsOf('g', mid).length, nl = Ls.all().filter(l => l.ext && l.ext.k === 'g' && l.ext.m === mid).length;
+      h += '<p class="accmail">' + esc(g.e || '') + '</p>';
+      h += sc.cal ? '<div class="accline">' + ic('cal') + '<span>' + plural(nc, 'Kalender', 'Kalender') + ' werden angezeigt</span><button class="lnk" data-act="go" data-v="kalverb">auswählen ›</button></div>' + accSw('g', 'push', g.push, 'Familientermine in den Google Kalender', 'eigener Kalender „Familienplaner“ – erscheint auch auf dem Handy') : '<div class="accline off">' + ic('cal') + '<span>Kalender nicht erlaubt</span></div>';
+      h += sc.tasks ? accSw('g', 'tk', g.tk !== 0, 'Google Aufgaben als Listen', g.tk !== 0 ? plural(nl, 'Liste', 'Listen') + ' · abhaken geht in beide Richtungen' : '') : '<div class="accline off">' + ic('list') + '<span>Aufgaben nicht erlaubt</span></div>';
+      h += sc.mail ? accSw('g', 'ml', g.ml !== 0, 'Termine aus E-Mails vorschlagen', 'nur Vorschläge – nur du siehst sie, eingetragen wird erst mit einem Tipp') : '<div class="accline off">' + ic('mail') + '<span>E-Mails nicht erlaubt</span></div>';
+      if (!sc.cal || !sc.tasks || !sc.mail) h += '<p class="hint">Etwas fehlt? <a class="lnk" href="' + esc(Acc.startUrl(mid)) + '" target="_blank" data-ext="1">Nochmal verbinden</a> und alle Häkchen setzen.</p>';
+      const le = ['tasks|' + mid, 'mail|' + mid, 'push|'].map(k => Acc.last[k]).filter(x => x && x.err).map(x => x.err)[0];
+      if (le && g.err !== 'exp') h += '<div class="note bad">' + esc(le) + '</div>';
+      h += '<div class="row wrap"><button class="btn ghost sm" data-act="accSync" data-m="' + mid + '">' + ic('refresh') + ' Jetzt abgleichen</button><button class="btn ghost sm" data-act="accOff" data-k="g" data-m="' + mid + '">Trennen</button>' + (g.ts ? '<small class="hint">abgeglichen ' + accWhen(g.ts) + '</small>' : '') + '</div>';
+      if (mine && sc.mail && g.ml !== 0) { const l = Acc.sugs(mid); if (l.length) h += '<h5 class="acch5">Termine aus deinen E-Mails</h5><div class="sglist">' + l.map(sgRow).join('') + '</div>'; }
+    }
+    h += '</div>';
+    /* iCloud */
+    h += '<div class="card acc">' + accHead('cloud', 'iCloud (Apple)', 'iPhone-Kalender – in beide Richtungen', i && !i.err);
+    if (!i) h += '<button class="btn pri big wide" data-act="iGo">' + ic('cloud') + ' Mit iCloud verbinden</button><p class="hint">Du brauchst dafür einmal ein App-Passwort von Apple – die App zeigt dir, wie (1 Minute).</p>';
+    else {
+      if (i.err === 'auth') h += '<div class="note bad">Das App-Passwort gilt nicht mehr.</div><button class="btn pri wide" data-act="iGo">' + ic('cloud') + ' iCloud neu verbinden</button>';
+      h += '<p class="accmail">' + esc(i.e || '') + '</p><div class="accline">' + ic('cal') + '<span>' + plural(calsOf('i', mid).length, 'Kalender', 'Kalender') + ' werden angezeigt</span><button class="lnk" data-act="go" data-v="kalverb">auswählen ›</button></div>' +
+        accSw('i', 'push', i.push, 'Familientermine in den iPhone-Kalender', 'eigener Kalender „Familienplaner“ in iCloud');
+      if (i.pe && i.push) h += '<div class="note">' + esc(i.pe) + '</div>';
+      h += '<div class="row wrap"><button class="btn ghost sm" data-act="accSync" data-m="' + mid + '">' + ic('refresh') + ' Jetzt abgleichen</button><button class="btn ghost sm" data-act="accOff" data-k="i" data-m="' + mid + '">Trennen</button></div>';
+    }
+    h += '</div>';
+    /* iPhone-Erinnerungen (Kurzbefehl) */
+    const scl = setting('scl', '');
+    h += '<div class="card acc">' + accHead('bell', 'iPhone-Erinnerungen', 'auch per Siri – über einen Kurzbefehl', false);
+    if (scl) h += '<div class="steps"><ol><li><a class="btn pri" href="' + esc(scl) + '" target="_blank" data-ext="1">' + ic('dl') + ' Kurzbefehl laden</a><br><small class="hint">→ „Kurzbefehl hinzufügen“. Fragt das iPhone nach einem Link: <button class="lnk" data-act="kmCopy" data-m="' + mid + '">deinen Link kopieren</button> und einfügen.</small></li>' +
+      '<li>Einmal die Automatik einschalten: <b>Kurzbefehle</b> → <b>Automation</b> → <b>+</b> → <b>App</b> → <b>Erinnerungen</b> → „<b>Wird geschlossen</b>“ → <b>Sofort ausführen</b> → Kurzbefehl <b>Familienplaner</b>.</li></ol></div>' +
+      '<p class="hint">Fertig. Was du in „Erinnerungen“ einträgst (auch per Siri), steht danach hier – bei allen. <button class="lnk" data-act="go" data-v="apple">Mehr dazu</button></p>';
+    else h += '<p>Der Kurzbefehl wird <b>einmal</b> gebaut (<button class="lnk" data-act="go" data-v="apple">Anleitung</button>) und dann geteilt: in Kurzbefehle lange auf <b>Familienplaner</b> drücken → <b>Teilen</b> → <b>iCloud-Link kopieren</b> und hier einfügen. Danach braucht jeder andere nur noch einen Tipp.</p><div class="row"><input class="inp" id="scl" placeholder="https://www.icloud.com/shortcuts/…" autocomplete="off"><button class="btn pri" data-act="sclSave">Speichern</button></div>';
+    if (scl && !isWall()) h += '<p class="hint"><button class="lnk" data-act="sclEdit">Kurzbefehl-Link ändern</button></p>';
+    h += '</div>';
+    return h;
+  },
+  after() { const mid = UI.p.km; if (Push.worker() && mid && setting('scl', '') && !AppleIn.cached(mid) && !AppleIn._busy) { AppleIn._busy = true; AppleIn.link(mid).catch(() => { }).finally(() => { AppleIn._busy = false; }); } }
+};
+ACT.kmPick = a => { UI.p.km = a.dataset.m; UI.render(); };
+ACT.kmCopy = async a => {
+  try { const u = AppleIn.cached(a.dataset.m) || await AppleIn.link(a.dataset.m); await navigator.clipboard.writeText(u); toast('Link kopiert – jetzt im Kurzbefehl einfügen'); }
+  catch (e) { toast(esc(e.message || 'Kopieren ging nicht'), { bad: true }); }
+};
+ACT.sclSave = () => Lock.need('x', () => {
+  const i = $('#scl'), v = i ? i.value.trim() : '';
+  if (!/^https:\/\/(www\.)?icloud\.com\/shortcuts\/[A-Za-z0-9]+/.test(v)) { toast('Bitte den iCloud-Link des Kurzbefehls einfügen (https://www.icloud.com/shortcuts/…)', { bad: true, ms: 5000 }); return; }
+  Store.set('set/scl', v); toast('Gespeichert ✓ – jetzt hat jeder den Knopf „Kurzbefehl laden“');
+});
+ACT.sclEdit = () => Lock.need('x', async () => { if (await UI.confirm('Den gespeicherten Kurzbefehl-Link entfernen, um einen neuen einzutragen?', { ok: 'Entfernen' })) Store.del('set/scl'); });
+document.addEventListener('change', e => {
+  const el = e.target; if (!el.dataset || !el.dataset.accsw) return;
+  const [k, f] = el.dataset.accsw.split('/'), m = UI.p.km, on = el.checked;
+  Lock.need('x', () => {
+    Store.set('acc/' + m + '/' + k + '/' + f, on ? 1 : 0);
+    if (f === 'push') Acc.soon('push', '', 800);
+    if (f === 'tk') { if (on) Acc.soon('tasks', m, 500); else { const u = {}; for (const l of Ls.all()) if (l.ext && l.ext.k === 'g' && l.ext.m === m) u['ls/' + l.id] = null; Store.upd('', u); } }
+    if (f === 'ml') { if (on) Acc.soon('mail', m, 500); else { const u = {}; for (const [id, s] of Object.entries(S().sg || {})) if (s && s.m === m) u['sg/' + id] = null; Store.upd('', u); } }
+  });
+});
+ACT.accSync = async a => {
+  const m = a.dataset.m, g = Acc.g(m); toast('Wird abgeglichen …');
+  const jobs = [Acc.run('push'), Ext.refresh(true)];
+  if (g && g.sc && g.sc.tasks && g.tk !== 0) jobs.push(Acc.run('tasks', m));
+  if (g && g.sc && g.sc.mail && g.ml !== 0) { delete Acc.last['mail|' + m]; jobs.push(Acc.run('mail', m)); }
+  await Promise.all(jobs); const er = ['tasks|' + m, 'mail|' + m, 'push|'].map(k => Acc.last[k]).find(x => x && x.err && Date.now() - x.at < 30000);
+  toast(er ? esc(er.err) : 'Abgeglichen ✓', er ? { bad: true, ms: 6000 } : {}); UI.render();
+};
+ACT.accOff = a => Lock.need('x', async () => {
+  const k = a.dataset.k, m = a.dataset.m, what = k === 'g' ? 'Google' : 'iCloud';
+  if (!await UI.confirm(what + ' für ' + esc(M.name(m)) + ' trennen? Die Termine daraus verschwinden hier, ' + (k === 'g' ? 'die übernommenen Aufgabenlisten auch. ' : '') + 'Im Original bei ' + what + ' bleibt alles – nur der Kalender „Familienplaner“ wird dort entfernt.', { ok: 'Trennen', danger: true })) return;
+  try { await Acc.call('off', { m, k }); toast(what + ' getrennt'); } catch (e) { toast(esc(e.message), { bad: true }); }
+});
+ACT.iGo = () => {
+  const m = UI.p.km, i = Acc.i(m) || {};
+  const sh = Sheet.open({ title: 'Mit iCloud verbinden', html: '<form class="frm"><p class="hint">Dann zeigt der Familienplaner die Kalender von <b>' + esc(M.name(m)) + '</b> und trägt Familientermine in den iPhone-Kalender ein.</p>' +
+    '<div class="steps"><ol><li><a class="lnk" href="https://account.apple.com/account/manage" target="_blank" rel="noopener">account.apple.com</a> öffnen und anmelden.</li><li><b>Anmelden und Sicherheit</b> → <b>App-spezifische Passwörter</b> → <b>+</b> → Name „Familienplaner“.</li><li>Das angezeigte Passwort kopieren und unten einfügen.</li></ol></div>' +
+    '<label class="lbl">Apple-ID (E-Mail)<input class="inp" name="e" type="email" autocomplete="username" value="' + esc(i.e || '') + '" required></label>' +
+    '<label class="lbl">App-spezifisches Passwort<input class="inp" name="p" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="abcd-efgh-ijkl-mnop" required></label>' +
+    '<p class="hint">Nicht dein normales Apple-Passwort. Es wird verschlüsselt gespeichert und kann bei Apple jederzeit widerrufen werden.</p><div class="row end"><button class="btn pri">Verbinden</button></div></form>' });
+  const f = $('form', sh.el), btn = $('button.pri', f);
+  f.addEventListener('submit', async e => {
+    e.preventDefault(); const v = F.read(f); btn.disabled = true; btn.textContent = 'Verbinde …';
+    try { const j = await Acc.call('icloud', { m, e: v.e, p: v.p }); sh.close(); toast('iCloud verbunden ✓ – ' + plural(j.n, 'Kalender', 'Kalender') + (j.pe ? '' : ', Familientermine kommen gleich aufs iPhone'), { ms: 4500 }); setTimeout(() => { Ext.refresh(true); Acc.soon('push', '', 1500); }, 600); }
+    catch (x) { btn.disabled = false; btn.textContent = 'Verbinden'; toast(esc(x.message), { bad: true, ms: 7000 }); }
+  });
+};
+function gDom(host) { const p = host.split('.'); return p.slice(/\.(workers\.dev|pages\.dev|github\.io)$/.test(host) ? -3 : -2).join('.'); }
+ACT.gSetup = () => Lock.need('x', () => {
+  const w = Push.worker(), host = new URL(w).host, cp = v => '<span class="cprow"><code>' + esc(v) + '</code><button type="button" class="ib" data-copy="' + esc(v) + '" aria-label="kopieren">' + ic('copy') + '</button></span>', lk = (u, t) => '<a class="lnk" href="' + u + '" target="_blank" rel="noopener">' + t + '</a>';
+  const sh = Sheet.open({ title: 'Google einmalig einrichten', html: '<form class="frm"><p>Einmal für die ganze Familie, ca. 10 Minuten – am besten am PC (die Familienplaner-Seite kannst du dort im Browser öffnen). Danach verbindet jeder mit einem Tipp.</p><div class="steps gsteps"><ol>' +
+    '<li>' + lk('https://console.cloud.google.com/projectcreate', 'console.cloud.google.com') + ' mit deinem Google-Konto öffnen → <b>Neues Projekt</b>, Name „Familienplaner“ → <b>Erstellen</b>.</li>' +
+    '<li>Diese drei Schnittstellen einschalten (öffnen → <b>Aktivieren</b>): ' + lk('https://console.cloud.google.com/apis/library/calendar-json.googleapis.com', 'Google Calendar API') + ' · ' + lk('https://console.cloud.google.com/apis/library/tasks.googleapis.com', 'Google Tasks API') + ' · ' + lk('https://console.cloud.google.com/apis/library/gmail.googleapis.com', 'Gmail API') + '</li>' +
+    '<li>' + lk('https://console.cloud.google.com/auth/overview', 'Google Auth Platform') + ' → <b>Jetzt starten</b>: App-Name „Familienplaner“, deine E-Mail → Zielgruppe <b>Extern</b> → Kontakt-E-Mail → zustimmen → <b>Erstellen</b>.</li>' +
+    '<li>' + lk('https://console.cloud.google.com/auth/branding', 'Branding') + ': Startseite ' + cp(w + '/') + ' Datenschutzerklärung ' + cp(w + '/datenschutz') + ' Nutzungsbedingungen ' + cp(w + '/nutzung') + ' Autorisierte Domain ' + cp(gDom(host)) + ' → <b>Speichern</b>.</li>' +
+    '<li>' + lk('https://console.cloud.google.com/auth/audience', 'Zielgruppe') + ': unter <b>Testnutzer</b> die Gmail-Adressen aller eintragen, die verbinden sollen. Dann oben <b>App veröffentlichen</b> → <b>Bestätigen</b>.<br><small class="hint">Ist der Knopf grau, geht es trotzdem – Google fragt dann nur alle 7 Tage einmal nach, die App zeigt dafür einen Knopf.</small></li>' +
+    '<li>' + lk('https://console.cloud.google.com/auth/clients', 'Clients') + ' → <b>Client erstellen</b> → Typ <b>Webanwendung</b>, Name „Familienplaner“ → bei <b>Autorisierte Weiterleitungs-URIs</b> → <b>URI hinzufügen</b>: ' + cp(w + '/oauth/google') + ' → <b>Erstellen</b>.</li>' +
+    '<li><b>Client-ID</b> und <b>Clientschlüssel</b> sofort kopieren (der Schlüssel wird nur einmal gezeigt) und hier einfügen:</li></ol></div>' +
+    '<label class="lbl">Client-ID<input class="inp" name="id" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="….apps.googleusercontent.com" required></label>' +
+    '<label class="lbl">Clientschlüssel<input class="inp" name="sec" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="GOCSPX-…" required></label>' +
+    '<div class="row end"><button class="btn pri">Speichern</button></div></form>' });
+  const f = $('form', sh.el), btn = $('button.pri', f);
+  f.addEventListener('submit', async e => {
+    e.preventDefault(); const v = F.read(f); btn.disabled = true; btn.textContent = 'Prüfe …';
+    try { await Acc.call('gset', { id: v.id, sec: v.sec }); sh.close(); toast('Google eingerichtet ✓ – jetzt „Mit Google verbinden“ tippen', { ms: 5000 }); UI.render(); }
+    catch (x) { btn.disabled = false; btn.textContent = 'Speichern'; toast(esc(x.message), { bad: true, ms: 7000 }); }
+  });
+});
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('[data-copy]'); if (!b) return;
+  e.preventDefault(); const v = b.dataset.copy;
+  (navigator.clipboard ? navigator.clipboard.writeText(v) : Promise.reject()).then(() => toast('Kopiert')).catch(() => { const c = b.previousElementSibling; if (c) { const r = document.createRange(); r.selectNodeContents(c); const s = getSelection(); s.removeAllRanges(); s.addRange(r); } });
+});
+
 /* ===== Erinnerungen & Wecker auf dem Gerät (Ton + Fenster) ===== */
 const Alerts = {
   fired: LS.get('fp_fired', {}), open: null, rep: null,
@@ -3452,6 +3731,7 @@ const Pflege = {
     for (const [id, a] of Object.entries(S().act || {})) if (!a || Date.now() - (a.at || 0) > 7 * 864e5) u['act/' + id] = null;
     for (const [id, t] of Object.entries(S().ind || {})) if (Date.now() - (+t || 0) > 90 * 864e5) u['ind/' + id] = null;
     for (const [id, e] of Object.entries(S().in || {})) if (!e || Date.now() - (e.at || 0) > 30 * 864e5) u['in/' + id] = null;
+    for (const [id, s] of Object.entries(S().sg || {})) if (!s || !s.d || s.d < Dt.add(Dt.today(), -1)) u['sg/' + id] = null;
     for (const [id, t] of Object.entries(S().tk || {})) if (t.k === 'o' && t.x && Object.keys(t.x).length && Object.values(t.x).every(ts => Date.now() - ts > 60 * 864e5)) u['tk/' + id] = null;
     const sums = {};
     for (const [id, l] of Object.entries(S().lg || {})) if (l.at < cutLg && l.ty !== 'c') { sums[l.m] = (sums[l.m] || 0) + (+l.p || 0); u['lg/' + id] = null; }
@@ -3599,7 +3879,7 @@ function start() {
   if (_started) return; _started = true;
   Store.init(); applyTheme(); UI.init();
   if (!D.v11) { D.v11 = 1; D.idle = 0; saveDev(); }   // ab 1.1: kein automatischer Bildschirmschoner mehr
-  Act.init(); AppleIn.init(); Cam.init();
+  Act.init(); AppleIn.init(); Cam.init(); Acc.init();
   const v = D.start || 'heute'; UI.go(V[v] ? v : 'heute');
   Store.connect(); Store.watch(); Alerts.init(); Idle.init(); Wake.sync();
   Store.on(p => { if (p && p[0] !== '#') { Push.sync(); if (p === '/' || /^cal/.test(p)) Ext.refresh(); } });
