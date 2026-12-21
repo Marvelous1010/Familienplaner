@@ -349,14 +349,14 @@ body:not(.wide) #camdash.full .cd-grid{grid-template-columns:1fr}
 </style>
 </head>
 <body>
-<!-- Familienplaner · Version 1.4.1 · Stand 21.12.2026 14:45 -->
+<!-- Familienplaner · Version 1.4.2 · Stand 21.12.2026 14:56 -->
 <div class="app"><nav id="rail"></nav><div id="main"><header id="top"></header><section id="view"></section><nav id="tabs"></nav></div></div>
 <button id="fab" aria-label="Neu" style="display:none"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
 <div id="sheets"></div><div id="toasts"></div>
 <script>
 'use strict';
 /* ===== Familienplaner · Kern ===== */
-const APP_V = '1.4.1', APP_STAND = '21.12.2026 14:45', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
+const APP_V = '1.4.2', APP_STAND = '21.12.2026 14:56', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -2335,9 +2335,32 @@ document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.da
 ACT.liSug = a => Lock.need('ls', () => { Ls.add(a.dataset.l, a.dataset.t); Snd.ok(); });
 ACT.liTog = a => Lock.need('ls', () => {
   const p = 'ls/' + a.dataset.l + '/i/' + a.dataset.i, it = Store.get(p), l = Ls.get(a.dataset.l), gx = l && l.ext ? { pg: 1 } : {}; if (!it) return;
-  if (it.x) Store.upd(p, { x: null, xt: null, xb: null, ...gx }); else { Store.upd(p, { x: true, xt: Date.now(), xb: D.m || '', ...gx }); Snd.tone(1100, 0, .08, 'sine', .15); }
+  if (it.x) {
+    /* wieder offen: der Kalender-Termin kommt zurück */
+    const back = it.ev && it.evb && !getP(S(), 'ev/' + it.ev) ? it.evb : null;
+    Store.upd(p, { x: null, xt: null, xb: null, evb: null, ...(it.ev && !back && !getP(S(), 'ev/' + it.ev) ? { ev: null } : {}), ...gx });
+    if (back) { Store.set('ev/' + it.ev, back); toast('Termin steht wieder im Kalender'); }
+  } else {
+    /* abgehakt: verknüpfter Kalender-Termin wird gelöscht („muss bei beiden raus“) */
+    const ev = it.ev && getP(S(), 'ev/' + it.ev);
+    Store.upd(p, { x: true, xt: Date.now(), xb: D.m || '', ...(ev ? { evb: ev } : {}), ...gx }); Snd.tone(1100, 0, .08, 'sine', .15);
+    if (ev) { Store.del('ev/' + it.ev); toast('Abgehakt – auch aus dem Kalender genommen', { act: 'Rückgängig', fn: () => ACT.liTog(a) }); }
+  }
   gxSoon(l);
 });
+/* Termin im Kalender gelöscht (in der App, bei Google oder am iPhone) → Listeneintrag ist abgehakt */
+const LsEv = {
+  t: 0,
+  soon() { clearTimeout(this.t); this.t = setTimeout(() => this.sweep(), 1500); },
+  sweep() {
+    if (!D.fk || !Store.ready || Store.status !== 'live' || (typeof _newVer !== 'undefined' && _newVer)) return;
+    if (!isWall() && Object.entries(S().dev || {}).some(([id, d]) => id !== D.id && d && d.ro === 'wall' && Date.now() - (d.seen || 0) < 10 * 60000)) return;
+    const evs = S().ev || {}, u = {};
+    for (const l of Ls.all()) for (const i of Ls.items(l)) if (i.ev && !i.x && !evs[i.ev]) { const b = 'ls/' + l.id + '/i/' + i.id + '/'; u[b + 'x'] = true; u[b + 'xt'] = Date.now(); u[b + 'ev'] = null; if (l.ext) u[b + 'pg'] = 1; }
+    if (Object.keys(u).length) Store.upd('', u);
+  }
+};
+Store.on(p => { if (p === '/' || /^(ev|ls)(\/|$)/.test(p || '')) LsEv.soon(); });
 ACT.liEdit = a => Lock.need('ls', () => {
   const lid = a.dataset.l, p = 'ls/' + lid + '/i/' + a.dataset.i, it = Store.get(p), l = Ls.get(lid); if (!it) return;
   const sh = Sheet.open({ title: 'Eintrag bearbeiten', small: true, html: '<form class="frm"><input class="inp big" name="t" value="' + esc(it.t) + '" maxlength="100"><label class="lbl">Menge<input class="inp" name="q" value="' + esc(it.q || '') + '" placeholder="z. B. 2 Stück"></label><label class="lbl">Notiz<input class="inp" name="n" value="' + esc(it.n || '') + '" placeholder="z. B. die günstige Marke"></label>' +
@@ -2353,7 +2376,11 @@ ACT.liEdit = a => Lock.need('ls', () => {
     liEvSync(it, upd);
     if (v.mv) { const mv = { ...it, ...upd }; for (const k of ['x', 'xt', 'xb', 'c', 'gid', 'pg', 'o']) delete mv[k]; if (Ls.get(v.mv).ext) mv.pg = 1; if (Ls.get(v.mv).k === 'shop') mv.c = upd.c || guessCat(upd.t); for (const k of Object.keys(mv)) if (mv[k] == null) delete mv[k]; const u = {}; u['ls/' + lid + '/i/' + a.dataset.i] = null; if (l.ext && it.gid) u['ls/' + lid + '/dx/' + it.gid] = 1; u['ls/' + v.mv + '/i/' + a.dataset.i] = mv; Store.upd('', u); gxSoon(l); gxSoon(Ls.get(v.mv)); toast('Verschoben'); } else { Store.upd(p, upd); gxSoon(l); } sh.close(); });
   const cb = $('[data-x="cal"]', f); if (cb) cb.onclick = () => { sh.close(); UI.go('kalender', { d: it.due }); };
-  $('[data-x="del"]', f).onclick = () => { if (l.ext && it.gid) { Store.upd('', { [p]: null, ['ls/' + lid + '/dx/' + it.gid]: 1 }); gxSoon(l); sh.close(); toast('Gelöscht – auch in Google'); return; } Store.del(p); sh.close(); toast('Gelöscht', { act: 'Rückgängig', fn: () => Store.set(p, it) }); };
+  $('[data-x="del"]', f).onclick = () => {
+    const ev = it.ev && getP(S(), 'ev/' + it.ev); if (ev) Store.del('ev/' + it.ev);
+    if (l.ext && it.gid) { Store.upd('', { [p]: null, ['ls/' + lid + '/dx/' + it.gid]: 1 }); gxSoon(l); sh.close(); toast('Gelöscht – auch in Google'); return; }
+    Store.del(p); sh.close(); toast(ev ? 'Gelöscht – auch im Kalender' : 'Gelöscht', { act: 'Rückgängig', fn: () => { if (ev) Store.set('ev/' + it.ev, ev); Store.set(p, it); } });
+  };
 });
 /* Kam der Eintrag mit einem Kalender-Termin (iPhone-Liste „… Termine“), zieht der Termin bei neuem Datum/Titel mit */
 function liEvSync(it, upd) {
@@ -2364,7 +2391,7 @@ function liEvSync(it, upd) {
   else { u.s = upd.due; u.e = upd.due; u.ad = true; }
   Store.upd('ev/' + it.ev, u);
 }
-ACT.liClear = a => Lock.need('ls', async () => { const l = Ls.get(a.dataset.l), u = {}; for (const i of Ls.items(l).filter(i => i.x)) { u['i/' + i.id] = null; if (l.ext && i.gid) u['dx/' + i.gid] = 1; } if (!Object.keys(u).length) return; if (await UI.confirm('Alle erledigten Einträge löschen?' + (l.ext ? ' (Auch in Google Aufgaben.)' : ''), { ok: 'Löschen', danger: true })) { Store.upd('ls/' + l.id, u); gxSoon(l); } });
+ACT.liClear = a => Lock.need('ls', async () => { const l = Ls.get(a.dataset.l), u = {}, evs = []; for (const i of Ls.items(l).filter(i => i.x)) { u['i/' + i.id] = null; if (l.ext && i.gid) u['dx/' + i.gid] = 1; if (i.ev && getP(S(), 'ev/' + i.ev)) evs.push(i.ev); } if (!Object.keys(u).length) return; if (await UI.confirm('Alle erledigten Einträge löschen?' + (l.ext ? ' (Auch in Google Aufgaben.)' : ''), { ok: 'Löschen', danger: true })) { Store.upd('ls/' + l.id, u); for (const id of evs) Store.del('ev/' + id); gxSoon(l); } });
 ACT.lsNew = () => Lock.need('x', () => lsForm());
 ACT.lsMenu = a => {
   const l = Ls.get(a.dataset.l);
@@ -3034,7 +3061,7 @@ const AppleIn = {
     if (!t || getP(S(), 'ind/' + e.id)) { Store.upd('', u); return; }
     const ln = String(e.l || '').replace(/\s+/g, ' ').trim().slice(0, 40), lists = Ls.all(), who = e.m && M.get(e.m) ? e.m : '';
     /* Apple-Listen „… Termine“ → gleichnamige Liste mit Datum (wird angelegt), mit Datum zusätzlich in den Kalender;
-       „… Aufgaben“ / To-do → Aufgaben (und in die gleichnamige Liste, falls es sie hier gibt); alle anderen wie bisher */
+       „… Aufgaben“ / To-do → nur in den Reiter Aufgaben (Dennis' Wunsch, keine Liste); alle anderen wie bisher */
     const nl = norm(ln), isEv = /termin|kalender|calendar|appointment/.test(nl), isTk = !isEv && /aufgabe|to-?do|task|erledig/.test(nl);
     let l = ln ? lists.find(x => norm(x.t) === norm(ln)) : null;
     if (!l && !isEv && !isTk && /einkauf|shopping|grocer|lebensmittel|supermarkt/i.test(ln)) l = lists.find(x => x.k === 'shop' && !x.sec);
@@ -3093,7 +3120,6 @@ const AppleIn = {
         u['tk/ap' + e.id] = tk;
         msg = 'hat die Aufgabe „' + t + '“' + (dd ? ' bis ' + Dt.fmt(dd, 'day') : '') + ' angelegt';
       }
-      if (l) { const r = put(l, true); if (!r.ex) msg += ' und ' + Ls.onText(l) + ' gesetzt'; }
     } else if (l) {
       const r = put(l, false);
       target = l.id;
