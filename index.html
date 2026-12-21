@@ -438,17 +438,85 @@ ol.steps{margin:0 0 10px;padding-left:20px;line-height:1.45}ol.steps li{margin:4
 .shop-it small{display:block;color:var(--ink3);font-weight:600;line-height:1.35;margin-top:2px}.shop-q{color:var(--acc);font-weight:800;white-space:nowrap}
 .shop-it.there{opacity:.55}.shop-st{margin:4px 2px}.lnk{color:var(--acc);font-weight:700;text-decoration:underline}
 .rcings .mrow{min-height:0;padding-top:9px;padding-bottom:9px}
+
+/* ===== 1.8: Essen mit Claude, Sprachbefehle, Haustier, Müll, Klingel ===== */
+.mp-ai{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 12px}.mp-ai small{color:var(--ink3);font-size:13px}
+.new{display:inline-block;font-size:10.5px;font-weight:900;background:#8B5CF6;color:#fff;border-radius:7px;padding:1px 6px;margin-left:4px;vertical-align:2px;letter-spacing:.02em}
+.plansheet .chips{margin-bottom:4px}
+.pl-body{display:flex;flex-direction:column;gap:7px}
+.pl-row{display:flex;align-items:center;gap:9px;border-radius:16px;padding:7px 8px 7px 10px;background:var(--card2);border:1px solid var(--line);transition:opacity .2s}
+.pl-row.off{opacity:.45}.pl-row.off .pl-t b{text-decoration:line-through}
+.pl-d{width:46px;flex:none;display:flex;flex-direction:column;font-weight:900;font-size:15px;color:var(--ink2)}.pl-d small{font-size:11px;font-weight:700;color:var(--ink3)}
+.pl-t{flex:1;min-width:0;text-align:left}.pl-t b{font-size:15.5px;font-weight:800}.pl-t small{color:var(--ink3);font-size:12.5px;font-weight:600}
+.pl-note{margin-top:4px}
+.ib.spin{animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+.fr-card{padding:12px 14px;margin-bottom:10px}.fr-h{display:flex;gap:10px;align-items:center}.fr-h b{display:block;font-size:16px}.fr-h small{color:var(--ink3);font-size:12.5px}
+.fr-miss{margin:8px 0;font-size:13.5px;color:var(--ink2)}.fr-miss.ok{color:var(--ok);font-weight:700}
+.aiwhat{margin:6px 0 8px 18px;display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--ink2)}
+
+/* Sprachbefehle */
+.micbtn .ic{color:var(--acc)}
+.vc-mic{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:6px 0 10px}
+.vc-btn{width:92px;height:92px;border-radius:50%;background:var(--acc2);color:var(--acc);display:grid;place-items:center;transition:transform .15s}
+.vc-btn .ic{width:40px;height:40px}
+.vc-btn.on{background:var(--acc);color:#fff;animation:vcp 1.4s ease-out infinite}
+@keyframes vcp{0%{box-shadow:0 0 0 0 rgba(224,96,63,.45)}100%{box-shadow:0 0 0 26px rgba(224,96,63,0)}}
+.vc-txt{font-size:18px;font-weight:750;min-height:26px;max-width:520px}
+.vc-res .card{margin-bottom:10px}.vc-say{font-size:16px;font-weight:650;margin:4px 2px 10px}
+.vc-type{display:flex;gap:8px;margin-top:10px}.vc-type .inp{flex:1}
+.vc-ex{margin-top:10px;font-size:14px;color:var(--ink2)}.vc-ex summary{cursor:pointer;font-weight:700}.vc-ex ul{margin:6px 0 4px 18px}
+
+/* Sternen-Haustier */
+.kd-pet{display:flex;align-items:center;gap:10px;width:100%;text-align:left;flex:none;border-radius:20px;padding:6px 12px 6px 8px;margin:0 0 10px;background:linear-gradient(120deg,#FFF7E5,#FFEFF6);border:2px solid #FFE3B3}
+.kd-pet .pe{position:relative;font-size:calc(46px * var(--s,1));line-height:1;width:64px;height:58px;display:grid;place-items:center;flex:none}
+.kd-pet .pe i,.ps-pet i,.pp-pet i{position:absolute;font-style:normal;font-size:.5em;top:-.18em;right:-.05em;transform:rotate(14deg)}
+.kd-pet .pi{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.kd-pet .pi b{font-size:19px;font-weight:900}.kd-pet .pi small{font-size:14px;font-weight:800;color:#8E6A1F}
+.kd-pet .bar,.ps-top .bar{display:block;height:10px;border-radius:9px;background:#F3E3C3;overflow:hidden}.kd-pet .bar i,.ps-top .bar i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#F2A93B,#F06E9A)}
+.kd-pet .mood{display:flex;flex-direction:column;align-items:center;font-size:26px;flex:none}.kd-pet .mood small{font-size:12px;font-weight:800;color:#7A6A55;white-space:nowrap}
+.kd-pet.new{justify-content:flex-start;border-style:dashed}.kd-pet.new .pe{animation:wob 2.4s ease-in-out infinite}
+.kd-pet.sleep .pe{filter:saturate(.6) brightness(.95)}
+.kd-pet.hop .pe{animation:hop .7s cubic-bezier(.3,1.6,.5,1) 2}
+@keyframes hop{0%,100%{transform:translateY(0) scale(1)}40%{transform:translateY(-16px) scale(1.12,.92)}70%{transform:translateY(0) scale(.95,1.06)}}
+@keyframes wob{0%,100%{transform:rotate(0)}25%{transform:rotate(-8deg)}75%{transform:rotate(8deg)}}
+.pet-party{position:fixed;inset:0;z-index:80;display:grid;place-items:center;background:rgba(20,15,5,.35);animation:fadein .3s}.pet-party.out{opacity:0;transition:opacity .35s}
+.pp-card{background:#fff;color:#1D1F24;border-radius:32px;padding:26px 34px;display:flex;flex-direction:column;align-items:center;gap:10px;border:6px solid var(--c);box-shadow:0 20px 60px rgba(0,0,0,.3);animation:pop .5s cubic-bezier(.3,1.6,.5,1)}
+.pp-card b{font-size:30px;font-weight:900;text-align:center;max-width:520px}
+.pp-pet{position:relative;font-size:120px;line-height:1;animation:hop .8s cubic-bezier(.3,1.6,.5,1) 3}
+@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}@keyframes fadein{from{opacity:0}}
+.pet-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin-bottom:12px}
+.pet-o{display:flex;flex-direction:column;align-items:center;gap:2px;border-radius:18px;padding:10px 4px;background:var(--card2);border:2px solid var(--line)}.pet-o span{font-size:44px;line-height:1.1}.pet-o small{font-weight:700;color:var(--ink2)}
+.pet-o[aria-pressed=true]{border-color:var(--acc);background:var(--acc2)}
+.pet-names{margin:6px 0 4px}
+.ps-top{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding:4px 0 8px}.ps-top .bar{width:100%;max-width:340px}
+.ps-pet{position:relative;font-size:96px;line-height:1.05}.ps-top b{font-size:22px;font-weight:900}.ps-top small{color:var(--ink2);font-weight:650}
+.ps-streak{background:#FFEBDD;color:#B4471F;border-radius:99px;padding:4px 12px;font-weight:800;font-size:14px}
+.ps-badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin-bottom:12px}
+.ps-b{display:flex;flex-direction:column;align-items:center;text-align:center;border-radius:16px;padding:10px 8px;background:var(--bg2);opacity:.5;filter:grayscale(1)}
+.ps-b.on{opacity:1;filter:none;background:#FFF3D6}.ps-b span{font-size:30px}.ps-b b{font-size:14px}.ps-b small{font-size:11.5px;color:var(--ink3)}
+
+/* Müllkalender */
+.mu-list .mrow{min-height:52px}.mu-list .mrow.soon{background:#FFF7E5}
+.mu-d{width:120px;flex:none;display:flex;flex-direction:column}.mu-d b{font-weight:800}.mu-d small{color:var(--ink3);font-size:12.5px}
+.mu-f{display:flex;flex-wrap:wrap;gap:6px}.mu-f .pill{border-left:5px solid var(--c)}
+.mu-pick{max-height:52vh;overflow:auto;border:1px solid var(--line);border-radius:14px;margin-top:8px}.mu-pick .mrow{min-height:46px}.mu-pick .mrow.on{background:var(--acc2)}
+.mu-fr{border:1px solid var(--line);border-radius:14px;margin-bottom:8px}
+.musheet h4{margin:4px 0 6px}
+
+/* Klingel */
+.cl-bell{position:absolute;top:calc(14px + var(--safe-t,0px));left:50%;z-index:4;transform:translate(-50%,-140%);display:flex;align-items:center;gap:10px;background:rgba(224,96,63,.95);color:#fff;border-radius:99px;padding:10px 22px 10px 14px;box-shadow:0 10px 30px rgba(0,0,0,.35);transition:transform .35s cubic-bezier(.3,1.4,.5,1)}
+.cl-bell.in{transform:translate(-50%,0)}.cl-bell span{font-size:30px;animation:wob 1s ease-in-out 4}.cl-bell b{font-size:20px;font-weight:900}.cl-bell small{font-size:14px;opacity:.9}
+#camlive:not(.max) .cl-bell{display:none}
 </style>
 </head>
 <body>
-<!-- Familienplaner · Version 1.7.1 · Stand 21.12.2026 17:10 -->
+<!-- Familienplaner · Version 1.8.0 · Stand 21.12.2026 20:05 -->
 <div class="app"><nav id="rail"></nav><div id="main"><header id="top"></header><section id="view"></section><nav id="tabs"></nav></div></div>
 <button id="fab" aria-label="Neu" style="display:none"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
 <div id="sheets"></div><div id="toasts"></div>
 <script>
 'use strict';
 /* ===== Familienplaner · Kern ===== */
-const APP_V = '1.7.1', APP_STAND = '21.12.2026 17:10', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
+const APP_V = '1.8.0', APP_STAND = '21.12.2026 20:05', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -914,6 +982,7 @@ const Cal = {
         if (d >= from && d <= to) { const age = y - +m.b.slice(0, 4); res.push({ key: 'bd|' + m.id + '|' + y, src: 'bday', t: '🎂 ' + m.n + (+m.b.slice(0, 4) > 1900 && age > 0 ? ' wird ' + age : ''), s: d, e: d, ad: true, d, m: [m.id] }); }
       }
     }
+    if (typeof Muell !== 'undefined' && !hid.has('_all') && !hid.has('_mu')) for (const it of Muell.items(from, to)) res.push(it);
     if (typeof Ext !== 'undefined') for (const it of Ext.items(from, to)) { if (it.m && it.m.length && !visible(it.m)) continue; if ((!it.m || !it.m.length) && hid.has('_all')) continue; res.push(it); }
     res.sort((a, b) => (a.s.slice(0, 10) < b.s.slice(0, 10) ? -1 : a.s.slice(0, 10) > b.s.slice(0, 10) ? 1 : (b.ad - a.ad) || (a.s < b.s ? -1 : a.s > b.s ? 1 : 0)));
     return res;
@@ -1107,6 +1176,10 @@ const Sched = {
         const at = Dt.ms(d + 'T' + a.h); if (at < fromMs || at > toMs) continue;
         out.push({ id: 'al_' + a.id + '_' + d, at, kind: 'al', t: '⏰ ' + (a.t || 'Wecker'), b: a.h + ' Uhr', to: a.to === 'wall' ? 'wall' : a.to === '*' || !a.to ? '*' : [a.to], snd: a.snd || 'chime', alarm: true, al: a.id });
       }
+    }
+    if (typeof Muell !== 'undefined') for (const x of Muell.sched(fromD, toD)) {
+      const at = Dt.ms(x.d + 'T' + x.t); if (at < fromMs || at > toMs) continue;
+      out.push({ id: x.id, at, kind: 'mu', t: x.title, b: x.b, to: x.to, snd: 'chime' });
     }
     for (const m of M.list()) {
       if (!m.b) continue;
@@ -1389,6 +1462,7 @@ const IC = {
   dl: '<path d="M12 3v12M7.5 10.5 12 15l4.5-4.5M5 20h14"/>', up: '<path d="M12 21V9M7.5 13.5 12 9l4.5 4.5M5 4h14"/>', timetable: '<rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 9h18M9 9v11M15 9v11M3 14.5h18"/>',
   cam: '<rect x="2.5" y="6" width="13.5" height="12" rx="2.8"/><path d="m16 10.4 5.5-3.2v9.6L16 13.6"/>', spark: '<path d="M12 3.5 13.8 9l5.7 1.5-5.7 1.6L12 17.5l-1.8-5.4-5.7-1.6L10.2 9z"/><path d="M19 3v3M17.5 4.5h3M5 17v3M3.5 18.5h3"/>',
   max: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>', stop: '<rect x="6.5" y="6.5" width="11" height="11" rx="2.2"/>', g: '<path d="M20.5 12.2a8.5 8.5 0 1 1-2.5-6"/><path d="M12.5 12.2h8"/>', cloud: '<path d="M7 18.5h10.2a4.1 4.1 0 0 0 .5-8.2 6 6 0 0 0-11.5 1.2A3.6 3.6 0 0 0 7 18.5z"/>', mail: '<rect x="3" y="5.5" width="18" height="13" rx="2.6"/><path d="m3.6 7.2 8.4 6 8.4-6"/>', plug: '<path d="M9 3v5M15 3v5M6.5 8h11v3.2a5.5 5.5 0 0 1-11 0zM12 16.7V21"/>', apple: '<path d="M9 4.5h6M9 9.5h9M9 14.5h9M9 19.5h6"/><path d="m3.5 4.5 1 1 2-2M3.5 9.5l1 1 2-2"/><circle cx="4.8" cy="14.6" r="1.3"/><circle cx="4.8" cy="19.6" r="1.3"/>',
+  mic: '<rect x="9" y="2.8" width="6" height="11.4" rx="3"/><path d="M5.6 11.2a6.4 6.4 0 0 0 12.8 0M12 17.6v3.4M8.6 21h6.8"/>',
   moon: '<path d="M20 14.5A8.5 8.5 0 1 1 9.5 4 7 7 0 0 0 20 14.5z"/>', kid: '<circle cx="12" cy="13" r="8.5"/><path d="M8.6 15.2c.9 1.3 2.1 1.9 3.4 1.9s2.5-.6 3.4-1.9"/><path d="M9 11.2h.01M15 11.2h.01"/><path d="M12 4.5c-1.2-1.6.3-3 1.6-2.2"/>', copy: '<rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V5.5A2.5 2.5 0 0 0 13.5 3h-8A2.5 2.5 0 0 0 3 5.5v8A2.5 2.5 0 0 0 5.5 16H8"/>'
 };
 const ic = (n, c = '') => '<svg class="ic ' + c + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (IC[n] || '') + '</svg>';
@@ -1419,7 +1493,7 @@ const UI = {
     set(); mq.addEventListener ? mq.addEventListener('change', () => { set(); this.render(); }) : mq.addListener(() => { set(); this.render(); });
     $('#rail').innerHTML = '<div class="logo" data-act="go" data-v="heute">' + LOGO + '</div>' +
       NAV.map(([k, t, i]) => '<button class="nv" data-act="go" data-v="' + k + '" data-nav="' + k + '">' + ic(i) + '<span>' + t + '</span></button>').join('') +
-      '<div class="rail-sp"></div><button class="nv kidsbtn" data-act="kidsOn" id="kidsbtn">' + ic('kid') + '<span>Kids</span></button><button class="nv lockbtn" data-act="lockToggle" id="lockbtn"></button><button class="nv" data-act="syncInfo" id="syncbtn"><span class="dot"></span><span class="st">Live</span></button>';
+      '<div class="rail-sp"></div><button class="nv micbtn" data-act="voice" id="micbtn" hidden>' + ic('mic') + '<span>Sprechen</span></button><button class="nv kidsbtn" data-act="kidsOn" id="kidsbtn">' + ic('kid') + '<span>Kids</span></button><button class="nv lockbtn" data-act="lockToggle" id="lockbtn"></button><button class="nv" data-act="syncInfo" id="syncbtn"><span class="dot"></span><span class="st">Live</span></button>';
     $('#tabs').innerHTML = PHONE_NAV.map(k => { const n = NAV.find(x => x[0] === k); return '<button class="tb" data-act="go" data-v="' + k + '" data-nav="' + k + '">' + ic(n[2]) + '<span>' + n[1] + '</span></button>'; }).join('');
     Store.on(p => this.onData(p));
     setInterval(() => this.tick(), 10000);
@@ -1713,7 +1787,7 @@ function rmCard(always) {
 V.heute = {
   fab: true,
   title() { return UI.wide ? '<h2>' + esc(getP(S(), 'meta/name') || 'Familienplaner') + '</h2>' : '<h2>' + greet() + (M.me() ? ', ' + esc(M.me().n) : '') + '</h2><small>' + Dt.fmt(Dt.today(), 'dayLong') + '</small>'; },
-  tools() { return ''; },
+  tools() { return !UI.wide && typeof Ear !== 'undefined' && Ear.ok() ? '<button class="ib" data-act="voice" aria-label="Sprechen">' + ic('mic') + '</button>' : ''; },
   render() {
     UI.items = {};
     const d = Dt.today(), tm = Dt.add(d, 1), h = hol(d);
@@ -1949,6 +2023,7 @@ function evDetail(it) {
   h += '</div>';
   if (ev) h += '<div class="row end"><button class="btn ghost" data-x="del">' + ic('trash') + ' Löschen</button><button class="btn ghost" data-x="copy">' + ic('copy') + ' Kopieren</button><button class="btn pri" data-x="edit">' + ic('edit') + ' Bearbeiten</button></div>';
   if (it.src === 'bday') h += '<div class="row end"><button class="btn ghost" data-x="prof">Profil öffnen</button></div>';
+  if (it.src === 'muell') h += '<div class="row end"><button class="btn ghost" data-x="muell">🗑️ Müllkalender</button></div>';
   if (xc && !xc.ro) h += '<div class="row end"><button class="btn ghost" data-x="xdel">' + ic('trash') + ' Löschen</button><button class="btn pri" data-x="xedit">' + ic('edit') + ' Bearbeiten</button></div>';
   const s = Sheet.open({ title: '', html: h, cls: 'evsheet' });
   if (!it.ad && it.loc && Dt.diff(Dt.today(), it.s) <= 15 && Dt.diff(Dt.today(), it.s) >= 0) Wx.atPlace(it.loc, it.s).then(x => { const el = $('#evwx', s.el); if (x && el) el.innerHTML = Wx.icon(x.c) + '<span>' + esc(Wx.text(x.c)) + ', ' + x.t + '°' + (x.pp != null ? ' · Regen ' + x.pp + '%' : '') + ' <small>(' + esc(x.place) + ')</small></span>'; }).catch(() => { });
@@ -1962,6 +2037,7 @@ function evDetail(it) {
     if (b.dataset.x === 'copy') Lock.need('ev', () => { s.close(); evForm({ copy: ev, preset: { s: it.s, e: it.e, ad: it.ad, m: ev.m } }); });
     if (b.dataset.x === 'del') Lock.need('ev', async () => { if (await evDelete(ev, it.d)) s.close(); });
     if (b.dataset.x === 'prof') { s.close(); UI.go('familie'); }
+    if (b.dataset.x === 'muell') { s.close(); UI.go('muell'); }
     if (b.dataset.x === 'xedit') Lock.need('ev', async () => { const mode = await xMode(it, 'edit'); if (!mode) return; s.close(); xForm(it, xc, mode); });
     if (b.dataset.x === 'xdel') Lock.need('ev', async () => { if (await xDel(it, xc)) s.close(); });
   });
@@ -2314,7 +2390,9 @@ V.essen = {
         (l.length ? '<div class="rcgrid">' + l.map(r => '<button class="rccard" data-act="rcOpen" data-r="' + r.id + '">' + (r.img ? '<span class="rcimg"><img data-blob="' + r.img + '" alt=""></span>' : '<span class="rcimg emo">' + esc(r.ic || '🍽️') + '</span>') + '<b>' + esc(r.t) + '</b><small>' + (r.min ? '⏱ ' + r.min + ' Min.' : '') + (r.por ? ' · 👥 ' + r.por : '') + '</small></button>').join('') + '</div>' : '<div class="empty">' + (q ? 'Nichts gefunden.' : 'Noch keine Rezepte. Speichere eure Lieblingsgerichte mit Zutaten – dann landen sie mit einem Tipp auf der Einkaufsliste.') + '</div>');
     }
     const a = esWeek(), sl = Meal.slots(), td = Dt.today();
-    let h = '<div class="mplan" style="--slots:' + sl.length + '"><div class="mp-h"><span></span>' + sl.map(([k, t, e]) => '<span>' + e + ' ' + t + '</span>').join('') + '</div>';
+    let h = '<div class="mp-ai"><button class="btn pri" data-act="esPlan">✨ Woche planen</button><button class="btn ghost" data-act="esFridge">📷 Was koche ich?</button>' +
+      (AI.on() ? '' : '<small>mit Claude · <button class="lnk" data-act="go" data-v="claude">verbinden</button></small>') + '</div>';
+    h += '<div class="mplan" style="--slots:' + sl.length + '"><div class="mp-h"><span></span>' + sl.map(([k, t, e]) => '<span>' + e + ' ' + t + '</span>').join('') + '</div>';
     for (let i = 0; i < 7; i++) {
       const d = Dt.add(a, i);
       h += '<div class="mp-r' + (d === td ? ' today' : '') + (d < td ? ' past' : '') + '"><span class="mp-d"><b>' + Dt.WDS[i] + '</b><small>' + Dt.fmt(d, 'dm') + '</small></span>' + sl.map(([k]) => { const v = Meal.get(d, k); return '<button class="mp-c' + (v ? ' set' : '') + '" data-act="mlPick" data-d="' + d + '" data-s="' + k + '">' + (v ? '<i>' + Meal.icon(v) + '</i><span>' + esc(Meal.label(v)) + '</span>' : '<span class="plus">+</span>') + '</button>'; }).join('') + '</div>';
@@ -2851,7 +2929,7 @@ setInterval(() => Wake.sync(), 30000);
 /* ===== Mehr: Stundenplan, Wecker, Erinnerungen, Familie, Kalender verbinden, Handys verbinden, Einstellungen, Hilfe ===== */
 const MORE = [
   ['essen', 'Essen & Rezepte', 'food', 1], ['punkte', 'Punkte & Belohnungen', 'star', 1], ['fotos', 'Fotos & Bilderrahmen', 'photo', 1], ['kameras', 'Kameras', 'cam', 1], ['konten', 'Konten verbinden', 'plug'],
-  ['kids', 'Kids-Modus', 'kid'], ['erinnerungen', 'Erinnerungen', 'bell'], ['neu', 'Was ist neu', 'spark'], ['stundenplan', 'Stundenplan', 'timetable'], ['wecker', 'Wecker', 'alarm'], ['familie', 'Familie & Profile', 'users'],
+  ['kids', 'Kids-Modus', 'kid'], ['claude', 'Claude (KI)', 'spark'], ['erinnerungen', 'Erinnerungen', 'bell'], ['muell', 'Müllkalender', 'trash'], ['neu', 'Was ist neu', 'spark'], ['stundenplan', 'Stundenplan', 'timetable'], ['wecker', 'Wecker', 'alarm'], ['familie', 'Familie & Profile', 'users'],
   ['kalverb', 'Kalender verbinden', 'link'], ['apple', 'iPhone-Erinnerungen', 'apple'], ['handy', 'Handys verbinden', 'qr'], ['einstellungen', 'Einstellungen', 'gear'], ['hilfe', 'Hilfe & Anleitung', 'help']
 ];
 V.mehr = {
@@ -3148,6 +3226,11 @@ V.hilfe = {
       q('Mitteilungen aufs Handy', '<p>Wecker, Erinnerungen und „neuer Termin“ kommen als Mitteilung aufs Handy, wenn die <b>Zwischenstation</b> eingerichtet ist. Auf dem iPhone geht das nur in der App vom Home-Bildschirm (nicht in Safari) und ab iOS 16.4.</p><p>Dann: Mehr → Einstellungen → Mitteilungen → <b>Einschalten</b>.</p>') +
       q('Aufgaben, Routinen & Punkte', '<p>Routinen wiederholen sich an den gewählten Tagen (z. B. Zähne putzen morgens und abends). Kinder haken am Tablet selbst ab und sammeln Sterne ⭐. Unter „Punkte“ tauschen sie Sterne gegen Belohnungen, die ihr festlegt.</p>') +
       q('Kids-Modus', '<p>Mehr → <b>Kids-Modus</b> (am Tablet auch links unten „Kids“). Dann sehen die Kinder ihre Aufgaben groß zum Abhaken, was als Nächstes kommt und was es zu essen gibt. <b>Vorlesen</b> liest den Tag vor, bei <b>Frag mich!</b> fragen sie per Stimme, zum Beispiel „Wann ist Fußball?“ oder „Wie oft muss ich noch schlafen bis Weihnachten?“. Die Antworten kommen aus eurem Familienplaner, ohne KI und ohne Kosten.</p><p>Ausschalten: unten rechts auf „Eltern“ tippen. Mit Eltern-PIN geht das nur mit der PIN. Damit die Kinder auch nicht aus der App herauskommen: App anheften (siehe „So bleibt die App immer vorne“).</p>', 'kids') +
+      q('Sternen-Haustier', '<p>Im Kids-Modus hat jedes Kind ein eigenes Tier (Drache, Hund, Einhorn …). Es schlüpft nach 5 Sternen aus dem Ei und wächst mit allen Sternen, die das Kind je verdient – Einlösen macht es nicht kleiner. Ab Level 4, 6, 10 und 15 gibt es etwas zum Anziehen. Abzeichen: 7-Tage-Serie, Zahnputz-Profi, Frühaufsteher, Ordnungs-Held, Leseratte, 50/100/500 Sterne. Ausschalten: Mehr → Kids-Modus.</p>') +
+      q('Sprachbefehle', '<p>Am Tablet links auf <b>Sprechen</b> tippen (am Handy auf „Heute“ oben das Mikrofon). „Milch und Eier auf die Einkaufsliste“, „Schrauben auf die Baumarkt-Liste“ und Fragen wie „Was gibt es heute zu essen?“ versteht die App selbst. Termine, Aufgaben und Essen („Trag Freitag 15 Uhr Zahnarzt mit Mia ein“) versteht Claude, wenn unter Mehr → Claude „Sprachbefehle mit Claude verstehen“ an ist. Alles lässt sich mit <b>Rückgängig</b> zurücknehmen.</p>') +
+      q('Woche planen & Was koche ich?', '<p>Essen → Wochenplan → <b>✨ Woche planen</b>: Wünsche wählen (gesund, kalorienarm, vegetarisch, schnell …), Claude füllt die freien Mahlzeiten mit euren Rezepten und neuen Ideen. Einzelne Gerichte mit 🔄 tauschen oder weglassen, dann übernehmen und „Was fehlt?“ auf die Einkaufsliste. <b>📷 Was koche ich?</b>: Foto vom Kühlschrank – Claude schlägt passende Gerichte vor.</p>') +
+      q('Müllkalender', '<p>Mehr → <b>Müllkalender</b> → Ort, Straße und Hausnummer wählen. Die Abfuhrtermine kommen vom Bergischen Abfallwirtschaftsverband (AbfallNavi) und stehen im Kalender. Am Vorabend erinnert das Tablet und schickt eine Mitteilung aufs Handy. Frag auch „Welcher Müll kommt morgen?“.</p>') +
+      q('Klingel → Kamera', '<p>Kameras → <b>🔔 Klingel</b> → die Klingel-Kamera ankreuzen. Klingelt es, zeigt das Tablet sofort das Live-Bild im Vollbild (auch nachts und im Kids-Modus) und schließt es von selbst wieder. Mit „Probe-Klingeln“ testen, mit „Letzte Meldungen ansehen“ prüfen, was EZVIZ meldet.</p>') +
       q('Geheime Geschenklisten', '<p>Liste anlegen → Art „Geschenkliste“ → auswählen, wer sie sehen darf. Sie erscheint nur auf diesen Handys, am Tablet bleibt sie versteckt (außer ihr erlaubt sie mit Eltern-PIN).</p>') +
       q('Offline', '<p>Alles bleibt ohne Internet sichtbar. Änderungen werden gemerkt und automatisch übertragen, sobald wieder Internet da ist (oben/links steht dann „x warten“).</p>') +
       q('Wenn etwas nicht klappt', '<p>Mehr → Einstellungen → Daten → <b>Fehlerprotokoll</b> → Kopieren, und an Claude schicken.</p>') + '</div>';
@@ -3692,7 +3775,7 @@ const Cam = {
 
 V.kameras = {
   title() { return (UI.wide ? '' : backBtn()) + '<h2>Kameras</h2>'; },
-  tools() { return Cam.cfg() && Cam.list().length ? '<button class="btn pri" data-act="camAll">' + ic('grid') + (UI.wide ? ' Alle live' : '') + '</button><button class="btn ghost" data-act="camRefresh">' + ic('refresh') + (UI.wide ? ' Neue Bilder' : '') + '</button><button class="btn ghost" data-act="camSet">' + ic('gear') + (UI.wide ? ' Einstellen' : '') + '</button>' : ''; },
+  tools() { return Cam.cfg() && Cam.list().length ? '<button class="btn pri" data-act="camAll">' + ic('grid') + (UI.wide ? ' Alle live' : '') + '</button><button class="btn ghost" data-act="camRefresh">' + ic('refresh') + (UI.wide ? ' Neue Bilder' : '') + '</button><button class="btn ghost" data-act="bellSet">🔔' + (UI.wide ? ' Klingel' : '') + '</button><button class="btn ghost" data-act="camSet">' + ic('gear') + (UI.wide ? ' Einstellen' : '') + '</button>' : ''; },
   render() {
     if (!Cam.cfg()) return Cam.setupHtml();
     const l = Cam.list(), o = Cam.opt();
@@ -4396,6 +4479,7 @@ const KQ = {
     if (has(/\b(danke|dankeschon|vielen dank)\b/)) return 'Gern geschehen! 😊';
     if (has(/\bwitz\w*\b/)) return KJOKES[Math.floor(Math.random() * KJOKES.length)];
     if (/^ (hallo|hi|hey|huhu|moin|servus|guten morgen|guten tag|guten abend)( [a-z]+)? $/.test(qn)) return 'Hallo' + (who ? ' ' + who.n : '') + '! Was möchtest du wissen? 👋';
+    if (has(/(mull|tonne|abfall|abholung)/) && typeof Muell !== 'undefined' && Muell.on()) return Muell.answer(qn);
     if (has(/\b(wie spat|wie viel uhr|wieviel uhr|uhrzeit)\b/)) return 'Es ist ' + timeWords(Dt.hm(now)) + '. 🕒';
     const s = this.subj(qn, who), day = this.day(qn);
     if (has(/\b(welcher tag|welches datum|der wievielte|den wievielten|welcher wochentag|was fur ein tag|welchen tag haben wir|datum)\b/)) {
@@ -4664,7 +4748,7 @@ const Kids = {
   kidHtml(k, d) {
     const ts = this.tasks(k.id, d), open = ts.filter(t => !Tk.isDone(t, d, k.id)).length;
     return '<div class="kd-kid" style="--c:' + k.c + '"><button class="kd-kh" data-act="kidsSayKid" data-m="' + k.id + '">' + av(k, 58) + '<span class="kd-kn"><b>' + esc(k.n) + '</b><small>' +
-      (ts.length ? (open ? 'Noch ' + open + (open === 1 ? ' Aufgabe' : ' Aufgaben') + ' · 🔊' : 'Alles geschafft! 🎉') : 'Heute frei 🎈') + '</small></span><span class="kd-stars">⭐ ' + Pts.bal(k.id) + '</span></button>' +
+      (ts.length ? (open ? 'Noch ' + open + (open === 1 ? ' Aufgabe' : ' Aufgaben') + ' · 🔊' : 'Alles geschafft! 🎉') : 'Heute frei 🎈') + '</small></span><span class="kd-stars">⭐ ' + Pts.bal(k.id) + '</span></button>' + (typeof Pet !== 'undefined' && setting('pets', true) ? Pet.card(k) : '') +
       '<div class="kd-tasks">' + (ts.length ? ts.map(t => this.taskHtml(t, d, k.id)).join('') : '<div class="kd-free">Keine Aufgaben – Zeit zum Spielen! 🎈</div>') + '</div></div>';
   },
   taskHtml(t, d, mid) {
@@ -4781,8 +4865,15 @@ ACT.kidsTest = () => { if (!Say.say('Hallo! So klinge ich im Kids-Modus. Frag mi
 {
   const tick0 = ACT.tick;
   ACT.tick = (a, e) => {
+    const inK = Kids.el && a.closest && a.closest('#kids'), t0 = inK && Tk.get(a.dataset.t), was = t0 && Tk.isDone(t0, a.dataset.d, a.dataset.m);
+    if (t0 && !was) Kids._hop = { k: a.dataset.m, at: Date.now() };
     tick0(a, e);
-    if (Kids.el && a.closest && a.closest('#kids')) { const t = Tk.get(a.dataset.t); if (t && Tk.isDone(t, a.dataset.d, a.dataset.m)) Kids.praise(t, a.dataset.d, a.dataset.m); }
+    if (inK) {
+      const t = Tk.get(a.dataset.t); if (!t || !Tk.isDone(t, a.dataset.d, a.dataset.m)) return;
+      Kids.praise(t, a.dataset.d, a.dataset.m);
+      const pe = $('#kids .kd-pet[data-m="' + a.dataset.m + '"]'); if (pe) { pe.classList.remove('hop'); void pe.offsetWidth; pe.classList.add('hop'); }
+      if (typeof Pet !== 'undefined' && setting('pets', true)) setTimeout(() => Pet.after(a.dataset.m), 3000);
+    }
   };
 }
 
@@ -4793,7 +4884,8 @@ V.kids = {
     const rate = +D.kRate || .95;
     return '<div class="settings"><div class="card set"><h4>🧒 Kids-Modus</h4><p>Große Ansicht für die Kinder: Aufgaben abhaken, Sterne sammeln, <b>Vorlesen</b> und <b>„Frag mich!“</b>. Der Rest der App ist so lange gesperrt.</p>' +
       '<button class="btn pri" data-act="kidsOn">🧒 Kids-Modus einschalten</button>' +
-      '<p class="hint">Einschalten kann jeder. ' + (Lock.on() ? 'Ausschalten geht nur mit der Eltern-PIN.' : 'Beim Einschalten kannst du eine Eltern-PIN festlegen, dann können nur Eltern ihn wieder ausschalten.') + '</p></div>' +
+      '<p class="hint">Einschalten kann jeder. ' + (Lock.on() ? 'Ausschalten geht nur mit der Eltern-PIN.' : 'Beim Einschalten kannst du eine Eltern-PIN festlegen, dann können nur Eltern ihn wieder ausschalten.') + '</p>' +
+      F.sw('pets', setting('pets', true), '🐉 Sternen-Haustier', 'Jedes Kind hat ein Tier, das mit den Sternen wächst – mit Levels und Abzeichen') + '</div>' +
       '<div class="card set"><h4>🔊 Stimme</h4><label class="lbl">Sprechtempo<select class="inp" data-dev="kRate">' + [[.8, 'Langsam'], [.95, 'Normal'], [1.1, 'Schnell']].map(([v, t]) => '<option value="' + v + '"' + (Math.abs(rate - v) < .01 ? ' selected' : '') + '>' + t + '</option>').join('') + '</select></label>' +
       '<label class="lbl">Stimme<select class="inp" id="kvoice">' + Kids.voiceOpts() + '</select></label>' +
       F.sw('ksay', D.ksay !== false, 'Erinnerungen und Lob ansagen', 'Im Kids-Modus sagt das Gerät Erinnerungen an und lobt beim Abhaken') +
@@ -4811,6 +4903,7 @@ V.kids = {
       const t = e.target;
       if (t.name === 'ksay') { D.ksay = t.checked; saveDev(); }
       if (t.name === 'ktalk') { D.kTalk = t.checked; saveDev(); }
+      if (t.name === 'pets') { const v = t.checked; Lock.need('x', () => Store.set('set/pets', v)).then(() => { t.checked = !!setting('pets', true); }); }
       if (t.id === 'kvoice') { D.kVoice = t.value || null; saveDev(); Say.say('Hallo! So klinge ich jetzt.'); }
     });
     /* Stimmen kommen auf manchen Geräten erst nach einem Moment */
@@ -4857,11 +4950,11 @@ const AI = {
 function aiCard() {
   const on = AI.on(), w = Push.worker(), t = AI.stText();
   return '<div class="card set aicard"><h4>✨ Claude (freiwillig)</h4>' +
-    (on ? '<p><b>Verbunden.</b> Bei „Frag mich!“ beantwortet Claude kindgerecht alles, was nicht im Familienplaner steht, zum Beispiel „Warum ist der Himmel blau?“. Rezeptfotos liest Claude aus.</p>' + (t ? '<p class="hint aist">' + esc(t) + '</p>' : '') +
+    (on ? '<p><b>Verbunden.</b> Claude beantwortet den Kindern bei „Frag mich!“ alles, was nicht im Familienplaner steht, liest Rezepte aus Kochbuch-Fotos, plant auf Wunsch die Essenswoche und macht Vorschläge aus einem Kühlschrank-Foto.</p>' + (t ? '<p class="hint aist">' + esc(t) + '</p>' : '') +
       '<div class="row"><button class="btn ghost" data-act="aiSetup">Schlüssel ändern</button><button class="btn ghost" data-act="aiOff">Trennen</button></div>'
-      : '<p>Mit deinem Max-Abo ist jeden Monat API-Guthaben dabei. Damit beantwortet Claude den Kindern auch allgemeine Fragen kindgerecht und liest Rezepte aus Kochbuch-Fotos aus.</p>' +
+      : '<p>Mit deinem Max-Abo ist jeden Monat API-Guthaben dabei. Damit beantwortet Claude den Kindern auch allgemeine Fragen, liest Rezepte aus Kochbuch-Fotos, plant die Essenswoche und versteht Sprachbefehle am Tablet.</p>' +
       (w ? '<button class="btn pri" data-act="aiSetup">Claude verbinden</button>' : '<p class="hint">Dafür muss zuerst die Zwischenstation eingerichtet sein (Mehr → Einstellungen).</p>')) +
-    '<p class="hint">Ohne Guthaben oder Schlüssel läuft alles ohne KI weiter, gekauft wird nie etwas. An Claude gehen nur die Frage und das ungefähre Alter, keine Termine und keine anderen Familiendaten.</p></div>';
+    '<p class="hint">Ohne Guthaben oder Schlüssel läuft alles ohne KI weiter, gekauft wird nie etwas. Was jeweils an Claude geht, steht unter „Was geht an Claude?“.</p></div>';
 }
 ACT.aiSetup = () => Lock.need('x', () => {
   const s = Sheet.open({ title: '✨ Claude verbinden', small: true, html: '<ol class="steps"><li>Auf <b>claude.ai</b> im Browser: Einstellungen → Abrechnung → bei <b>API credits</b> eine Organisation verknüpfen.</li>' +
@@ -5047,6 +5140,656 @@ const Shop = {
 };
 ACT.shopStores = () => Shop.pick();
 
+/* ===== Essen mit Claude: Woche planen (einstellbar: gesund, kalorienarm, vegetarisch …) und „Was koche ich?“ aus einem Kühlschrank-Foto.
+   An Claude gehen nur Wünsche, Rezeptnamen mit Zutaten, Anzahl der Personen und das Alter der Kinder – keine Namen, keine Termine. ===== */
+const GOALS = [['gesund', 'Gesund'], ['leicht', 'Kalorienarm'], ['vegi', 'Vegetarisch'], ['vegan', 'Vegan'], ['lowcarb', 'Low Carb'], ['eiweiss', 'Viel Eiweiß'],
+  ['kinder', 'Kinderfreundlich'], ['schnell', 'Schnell unter der Woche'], ['guenstig', 'Günstig'], ['fisch', '1× Fisch'], ['saison', 'Saisonal']];
+const SLOT_N = { f: 'Frühstück', l: 'Mittag', d: 'Abend' };
+const MealAI = {
+  pref() { return { g: ['gesund', 'kinder', 'schnell'], no: '', sl: ['d'], neu: true, keep: true, ...(setting('mealpref', null) || {}) }; },
+  fam() {
+    const td = Dt.today(), ages = M.kids().filter(k => k.b && +k.b.slice(0, 4) > 1900).map(k => { let a = +td.slice(0, 4) - +k.b.slice(0, 4); if (td.slice(5) < k.b.slice(5)) a--; return a; });
+    return { n: M.people().length || 4, k: ages };
+  },
+  ctx() { const rs = Rc.all(); return { rs, rc: rs.map(r => ({ t: r.t, min: +r.min || null, ing: Rc.ings(r).map(x => qParse(x).t).slice(0, 12).join(', ') })) }; },
+  /* wie viel ist an dem Tag am Nachmittag/Abend los? (nur eine Zahl geht an Claude) */
+  busy(d) { return Math.min(3, Cal.day(d, { all: true }).filter(it => !it.ad && it.src !== 'bday' && it.s.slice(11, 16) >= '15:00' && it.s.slice(11, 16) <= '19:30').length); },
+  saveNew(n) {
+    const id = uid();
+    Store.set('rc/' + id, JSON.parse(JSON.stringify({ t: n.t, ic: n.ic || rcEmoji(n.t) || '🍽️', min: n.min || undefined, por: n.por || undefined, ing: (n.ing || []).join('\n'), st: (n.st || []).join('\n'), kcal: n.kcal || undefined, ai: 1, at: Date.now() })));
+    return id;
+  },
+  /* kleines Rezept-Fenster für neue Ideen */
+  show(n) {
+    Sheet.open({ title: (n.ic || '🍽️') + ' ' + esc(n.t), html: '<p class="hint">' + [n.min ? n.min + ' Min' : '', n.por ? n.por + ' Portionen' : '', n.kcal ? 'ca. ' + n.kcal + ' kcal pro Portion' : ''].filter(Boolean).join(' · ') + ' · Idee von Claude</p>' +
+      '<h4>Zutaten</h4><div class="card list rcings">' + n.ing.map(x => '<div class="mrow"><div class="mrow-t"><b>' + esc(x) + '</b></div></div>').join('') + '</div>' +
+      '<h4>Zubereitung</h4><ol class="steps">' + n.st.map(x => '<li>' + esc(x) + '</li>').join('') + '</ol>' });
+  }
+};
+const chipsHtml = (name, opts, sel) => '<div class="chips" data-f="' + name + '" data-multi="1">' + opts.map(([v, t]) => '<button type="button" class="chip" data-v="' + v + '" aria-pressed="' + sel.includes(v) + '">' + t + '</button>').join('') + '</div>';
+
+/* --- Woche planen --- */
+ACT.esPlan = () => Lock.need('ls', () => {
+  if (!AI.on()) { { toast('Dafür zuerst Claude verbinden'); UI.go('claude'); return; } }
+  const p = MealAI.pref(), a = esWeek(), from = a < Dt.today() ? Dt.today() : a;
+  if (from > Dt.add(a, 6)) { toast('Diese Woche ist schon vorbei'); return; }
+  const s = Sheet.open({ title: '✨ Woche planen', cls: 'plansheet', html: '<form class="frm">' +
+    '<label class="lbl">Wie soll es sein?</label>' + chipsHtml('g', GOALS, p.g) +
+    '<label class="lbl">Was gar nicht?<input class="inp" name="no" maxlength="200" value="' + esc(p.no) + '" placeholder="z. B. keine Pilze, keine Nüsse"></label>' +
+    '<label class="lbl">Welche Mahlzeiten?</label>' + chipsHtml('sl', SLOTS.map(([k]) => [k, SLOT_N[k]]), p.sl) +
+    F.sw('neu', p.neu, 'Auch neue Ideen', 'Claude darf neue Gerichte mit Rezept vorschlagen') + F.sw('keep', p.keep, 'Schon Geplantes behalten', 'Nur freie Mahlzeiten werden gefüllt') +
+    '<p class="hint">Plant KW ' + Dt.kw(a) + ' ab ' + (from === Dt.today() ? 'heute' : Dt.fmt(from, 'day')) + '. An Claude gehen nur eure Wünsche, Rezeptnamen mit Zutaten, die Anzahl der Personen und das Alter der Kinder.</p>' +
+    '<div class="row end"><button type="button" class="btn ghost" data-x="0">Abbrechen</button><button class="btn pri">✨ Plan machen</button></div></form>' });
+  const f = $('form', s.el), btn = $('button.pri', f);
+  $('[data-x="0"]', f).onclick = () => s.close();
+  f.addEventListener('submit', async e => {
+    e.preventDefault(); const v = F.read(f);
+    const pref = { g: v.g || [], no: String(v.no || '').trim(), sl: (v.sl && v.sl.length ? v.sl : ['d']), neu: f.neu.checked, keep: f.keep.checked };
+    Store.set('set/mealpref', pref);
+    const days = [];
+    for (let d = from; d <= Dt.add(a, 6); d = Dt.add(d, 1)) for (const [k] of SLOTS) if (pref.sl.includes(k) && !(pref.keep && Meal.get(d, k))) days.push({ d, s: k, busy: MealAI.busy(d) });
+    if (!days.length) { toast('In dieser Woche ist schon alles geplant'); return; }
+    btn.disabled = true; btn.textContent = '✨ Claude plant …';
+    const c = MealAI.ctx();
+    try { const j = await AI.call({ a: 'plan', pref, fam: MealAI.fam(), rc: c.rc, days }, 90000); s.close(); planResult(j, { a, rs: c.rs, pref, days, rc: c.rc }); }
+    catch (x) { toast(esc(x.message), { ms: 6000, bad: true }); btn.disabled = false; btn.textContent = '✨ Plan machen'; }
+  });
+});
+function planResult(res, ctx) {
+  const order = { f: 0, l: 1, d: 2 };
+  const rows = res.p.map(x => ({ ...x, rid: x.r !== null && ctx.rs[x.r] ? ctx.rs[x.r].id : null, on: true })).sort((x, y) => x.d.localeCompare(y.d) || order[x.s] - order[y.s]);
+  const title = x => x.rid ? (Rc.get(x.rid) || {}).t || '?' : x.n.t, icon = x => x.rid ? (Rc.get(x.rid) || {}).ic || '🍽️' : x.n.ic || rcEmoji(x.n.t) || '🍽️';
+  const mins = x => x.rid ? +(Rc.get(x.rid) || {}).min || 0 : +x.n.min || 0;
+  const s = Sheet.open({ title: '✨ Euer Plan · KW ' + Dt.kw(ctx.a), cls: 'planres', html: '<div class="pl-body"></div><div class="row end sticky"><button class="btn ghost" data-x="0">Verwerfen</button><button class="btn pri" data-x="1">Übernehmen</button></div>' });
+  const body = $('.pl-body', s.el), ok = $('[data-x="1"]', s.el);
+  const draw = () => {
+    body.innerHTML = rows.map((x, i) => '<div class="pl-row' + (x.on ? '' : ' off') + (x.busy ? ' busy' : '') + '"><span class="pl-d">' + Dt.WDS[Dt.dow(x.d) - 1] + '<small>' + SLOT_N[x.s] + '</small></span><span class="te sm">' + esc(icon(x)) + '</span>' +
+      '<button type="button" class="mrow-t pl-t" data-v="' + i + '"><b>' + esc(title(x)) + (x.n ? ' <span class="new">NEU</span>' : '') + '</b><small>' + esc([mins(x) ? mins(x) + ' Min' : '', x.kcal ? 'ca. ' + x.kcal + ' kcal' : '', x.w].filter(Boolean).join(' · ')) + '</small></button>' +
+      '<button type="button" class="ib" data-sw="' + i + '" aria-label="Anderes Gericht">🔄</button><button type="button" class="ib" data-rm="' + i + '" aria-label="' + (x.on ? 'Weglassen' : 'Doch nehmen') + '">' + (x.on ? '✕' : '↩') + '</button></div>').join('') +
+      (res.note ? '<p class="hint pl-note">✨ ' + esc(res.note) + '</p>' : '') + '<p class="hint">Neue Ideen werden beim Übernehmen als Rezept gespeichert.</p>';
+    const n = rows.filter(x => x.on).length; ok.disabled = !n; ok.textContent = n ? plural(n, 'Gericht', 'Gerichte') + ' übernehmen' : 'Übernehmen';
+  };
+  s.el.addEventListener('click', async e => {
+    const t = e.target.closest('[data-v]'); if (t) { const x = rows[+t.dataset.v]; if (x.rid) ACT.rcOpen({ dataset: { r: x.rid } }); else MealAI.show(x.n); return; }
+    const rm = e.target.closest('[data-rm]'); if (rm) { const x = rows[+rm.dataset.rm]; x.on = !x.on; draw(); return; }
+    const sw = e.target.closest('[data-sw]');
+    if (sw) {
+      const i = +sw.dataset.sw, x = rows[i]; sw.disabled = true; sw.classList.add('spin');
+      try {
+        const j = await AI.call({ a: 'plan', pref: ctx.pref, fam: MealAI.fam(), rc: ctx.rc, days: [{ d: x.d, s: x.s, busy: MealAI.busy(x.d) }], not: rows.map(title) }, 60000);
+        const y = j.p[0]; rows[i] = { ...y, rid: y.r !== null && ctx.rs[y.r] ? ctx.rs[y.r].id : null, on: true }; draw();
+      } catch (er) { toast(esc(er.message), { bad: true }); sw.disabled = false; sw.classList.remove('spin'); }
+      return;
+    }
+    const b = e.target.closest('[data-x]'); if (!b) return;
+    if (b.dataset.x === '0') return s.close();
+    Lock.need('ls', () => {
+      let n = 0, neu = 0;
+      for (const x of rows) { if (!x.on) continue; const id = x.rid || (neu++, MealAI.saveNew(x.n)); Store.set('ml/' + x.d + '/' + x.s, { r: id }); n++; }
+      Act.log('ml', 'hat mit Claude ' + plural(n, 'Gericht', 'Gerichte') + ' für die Woche eingeplant');
+      s.close(); Snd.ok();
+      toast('✓ ' + plural(n, 'Gericht', 'Gerichte') + ' eingeplant' + (neu ? ', ' + plural(neu, 'neues Rezept', 'neue Rezepte') + ' gespeichert' : ''), { ms: 8000, act: 'Was fehlt?', fn: () => ACT.esShop() });
+    });
+  });
+  draw();
+}
+
+/* --- Was koche ich? Kühlschrank-Foto → Vorschläge --- */
+ACT.esFridge = () => {
+  if (!AI.on()) { { toast('Dafür zuerst Claude verbinden'); UI.go('claude'); return; } }
+  const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*'; inp.multiple = true; inp.setAttribute('capture', 'environment');
+  inp.onchange = () => { const fl = [...inp.files].slice(0, 3); if (fl.length) fridgeRun(fl); };
+  inp.click();
+};
+async function fridgeRun(files) {
+  const s = Sheet.open({ title: '📷 Was koche ich?', cls: 'fridgesheet', html: '<p class="hint fr-st">✨ Claude schaut in euren Kühlschrank … das dauert ein paar Sekunden.</p><div class="rcsload"></div><div class="fr-body"></div>' });
+  const st = $('.fr-st', s.el), body = $('.fr-body', s.el), c = MealAI.ctx();
+  try {
+    const img = []; for (const f of files) img.push(shrink(await loadImg(f), 1600, .82).url);
+    const j = await AI.call({ a: 'kuehl', img, pref: MealAI.pref(), fam: MealAI.fam(), rc: c.rc }, 90000);
+    $('.rcsload', s.el).remove();
+    st.innerHTML = j.seen && j.seen.length ? '<b>Ich sehe:</b> ' + esc(j.seen.join(', ')) : 'Hier sind ein paar Ideen:';
+    const vs = j.v.map(x => ({ ...x, rid: x.r !== null && c.rs[x.r] ? c.rs[x.r].id : null }));
+    body.innerHTML = vs.map((x, i) => { const r = x.rid ? Rc.get(x.rid) : null, t = r ? r.t : x.n.t, ic0 = r ? r.ic || '🍽️' : x.n.ic || rcEmoji(x.n.t) || '🍽️', min = r ? r.min : x.n.min;
+      return '<div class="card fr-card"><div class="fr-h"><span class="te">' + esc(ic0) + '</span><div><b>' + esc(t) + (x.n ? ' <span class="new">NEU</span>' : '') + '</b><small>' + esc([r ? 'aus euren Rezepten' : 'Idee von Claude', min ? min + ' Min' : '', x.n && x.n.kcal ? 'ca. ' + x.n.kcal + ' kcal' : '', x.w].filter(Boolean).join(' · ')) + '</small></div></div>' +
+        (x.fehlt && x.fehlt.length ? '<p class="fr-miss">Es fehlt noch: ' + esc(x.fehlt.join(', ')) + '</p>' : '<p class="fr-miss ok">Alles da ✓</p>') +
+        '<div class="row"><button type="button" class="btn ghost sm" data-o="' + i + '">Rezept ansehen</button><button type="button" class="btn pri sm" data-p="' + i + '">Heute einplanen</button></div></div>'; }).join('');
+    body.addEventListener('click', e => {
+      const o = e.target.closest('[data-o]'); if (o) { const x = vs[+o.dataset.o]; if (x.rid) ACT.rcOpen({ dataset: { r: x.rid } }); else MealAI.show(x.n); return; }
+      const p = e.target.closest('[data-p]'); if (!p) return; const x = vs[+p.dataset.p];
+      Lock.need('ls', async () => {
+        /* nächste freie Mahlzeit heute – ist alles belegt, kurz fragen, was ersetzt wird */
+        const hr = new Date().getHours(), td = Dt.today(), cand = Meal.slots().map(([k]) => k).filter(k => k === 'd' || (k === 'l' && hr < 14) || (k === 'f' && hr < 10));
+        let sl = cand.find(k => !Meal.get(td, k));
+        if (!sl) sl = await UI.choose('Heute statt …', cand.map(k => ({ t: SLOT_N[k] + ' – statt „' + Meal.label(Meal.get(td, k)) + '“', v: k, pri: k === 'd' })));
+        if (!sl) return;
+        const id = x.rid || (x.rid = MealAI.saveNew(x.n));
+        Store.set('ml/' + td + '/' + sl, { r: id }); Act.log('ml', 'hat „' + Meal.label({ r: id }) + '“ für heute eingeplant');
+        s.close(); Snd.ok(); toast('✓ Für heute ' + SLOT_N[sl] + ' eingeplant', x.fehlt && x.fehlt.length ? { ms: 8000, act: 'Was fehlt?', fn: () => shopSheet([{ r: id }]) } : { ms: 4000 });
+      });
+    });
+  } catch (x) { const l = $('.rcsload', s.el); if (l) l.remove(); st.textContent = x.message; }
+}
+
+/* ===== Sprachbefehle (Mikrofon-Knopf am Tablet, am Handy auf „Heute“).
+   Einfache Sachen versteht die App selbst („Milch und Eier auf die Einkaufsliste“, „Was gibt es heute zu essen?“).
+   Alles andere („Trag Freitag 15 Uhr Zahnarzt mit Mia ein“) versteht Claude – nur wenn das eigens eingeschaltet ist. ===== */
+const VC_EX = ['Milch und Eier auf die Einkaufsliste', 'Trag Freitag um 15 Uhr Zahnarzt mit Mia ein', 'Erinnere mich morgen um 7 an den Müll', 'Mittwoch Abend gibt es Spaghetti', 'Was steht morgen an?'];
+const Cmd = {
+  init() { const b = $('#micbtn'); if (b) b.hidden = !Ear.ok(); },
+  ai() { return AI.on() && !!setting('vcai', false); },
+  /* --- Hilfen --- */
+  cap(s) { s = String(s || '').trim(); return s ? s[0].toUpperCase() + s.slice(1) : s; },
+  key(s) { return norm(s).replace(/[^a-z0-9äöüß]+/g, ''); },
+  list(name) {
+    const ls = Ls.visible(), shop = Ls.shop()[0] || ls[0] || null, k = this.key(name || '');
+    if (!k || /^(die|der|den|unsere?|meine?)?(einkaufs?(liste|zettel)|liste|zettel|einkauf)$/.test(k)) return shop;
+    const short = k.replace(/^liste/, '').replace(/(liste|zettel)$/, '');
+    return ls.find(l => this.key(l.t) === k) || ls.find(l => short && this.key(l.t) === short) || ls.find(l => short && short.length > 2 && this.key(l.t).includes(short)) || null;
+  },
+  items(s) {
+    return String(s).split(/\s*,\s*|\s+(?:und|sowie|plus)\s+|\s*&\s*/i)
+      .map(x => x.replace(/^(?:(?:der|die|das|den|dem|noch|etwas|bitte|auch|mal|neue?n?|frische?n?)\s+)+/i, '').trim()).filter(x => x && x.length < 80).map(x => this.cap(x)).slice(0, 20);
+  },
+  who(name) {
+    const n = this.key(name); if (!n) return null;
+    if (/^(ich|mich|mir|mein|meine)$/.test(n)) return D.m || null;
+    const ms = M.list();
+    const m = ms.find(x => this.key(x.n) === n) || ms.find(x => x.ka && this.key(x.ka) === n) || ms.find(x => this.key(String(x.n).split(/\s+/)[0]) === n) ||
+      (n === 'mama' || n === 'mami' ? ms.find(x => x.r === 'p' && /mama|mami|mutter/i.test(x.ka || '')) : null) || (n === 'papa' || n === 'papi' ? ms.find(x => x.r === 'p' && /papa|papi|vater/i.test(x.ka || '')) : null);
+    return m ? m.id : null;
+  },
+  /* --- was die App ohne Claude versteht --- */
+  local(raw) {
+    let t = String(raw || '').trim().replace(/[.!]+$/, '').replace(/^(?:hey|hallo|ok|okay)\s+/i, '').replace(/^(?:familien)?planer[,\s]+/i, '').replace(/^(?:bitte|kannst du|könntest du|koenntest du|würdest du|wuerdest du)\s+/i, '').replace(/^bitte\s+/i, '').trim();
+    if (/\?$/.test(t) || /^(was|wann|wer|wie|wo|welche[rsmn]?|wieso|warum|weshalb|gibt es|gibts|haben wir|steht|stehen|muss|müssen|hat|habe|ist|sind|kommt|kommen|darf|dürfen)\b/i.test(t)) {
+      const r = KQ.reply(t, M.me()); return r.fb ? { q: true, fb: /\bwann\b/i.test(t) ? 'Das finde ich nicht im Kalender.' : 'Das weiß ich leider nicht.' } : { say: r.a, q: true };
+    }
+    let m = t.match(/^(?:(?:setz|schreib|pack|tu|trag|füg|fueg|nimm|leg|notier)e?\s+)?(.+)\s+(?:auf|in|zu|zur)\s+(?:die\s+|der\s+|den\s+|unsere\s+|unserer\s+|unseren\s+|meine\s+|meiner\s+|meinen\s+)?(.+?)(?:\s+(?:hinzu|drauf|rauf|setzen|schreiben|packen|tun|ein|eintragen|aufschreiben|notieren|hinzufügen|bitte))*$/i);
+    if (m && /liste|zettel/i.test(m[2])) { const l = this.list(m[2]); return { acts: [{ t: 'liste', lid: (l || this.list('')||{}).id, miss: l ? null : m[2], i: this.items(m[1]) }] }; }
+    m = t.match(/^(?:wir brauchen|ich brauche|uns fehlt|uns fehlen|es fehlt|es fehlen|kauf(?:e|en)?)\s+(?:noch\s+)?(.+)$/i) || t.match(/^(.+?)\s+(?:kaufen|besorgen|ist alle|sind alle|ist leer|sind leer|ist aus|sind aus)$/i);
+    if (m) return { acts: [{ t: 'liste', lid: (this.list('') || {}).id, i: this.items(m[1]) }] };
+    return null;
+  },
+  /* --- Aktionen ausführen (mit Rückgängig) --- */
+  exec(acts) {
+    const done = [];
+    for (const a of acts) {
+      if (a.t === 'liste') {
+        const l = Ls.get(a.lid) || this.list(a.l || ''); if (!l || !a.i || !a.i.length) continue;
+        const un = [], names = [];
+        for (const raw of a.i) {
+          const { t } = splitQty(raw), ex = Ls.items(l).find(i => !i.x && norm(i.t) === norm(t)), old = ex ? { ...ex } : null;
+          const id = Ls.add(l.id, raw); if (!id) continue; names.push(t);
+          un.push(old ? () => Store.upd('ls/' + l.id + '/i/' + id, { q: old.q || '' }) : () => Store.del('ls/' + l.id + '/i/' + id));
+        }
+        if (names.length) done.push({ ic: '🛒', t: esc(joinDe(names)) + ' → ' + esc(l.t) + (a.miss ? ' <small>(„' + esc(a.miss) + '“ gibt es nicht)</small>' : ''), say: joinDe(names) + (names.length > 1 ? ' stehen ' : ' steht ') + Ls.onText(l).replace(/^auf die /, 'auf der ').replace(/^auf „/, 'auf „'), undo: () => un.forEach(f => f()) });
+      } else if (a.t === 'termin') {
+        const m = [...new Set((a.m || []).map(x => this.who(x)).filter(Boolean))], ad = !a.s;
+        const s = ad ? a.d : a.d + 'T' + a.s, e = ad ? a.d : a.d + 'T' + (a.e || Dt.dt(new Date(Dt.ms(s) + 3600e3)).slice(11, 16));
+        const ev = JSON.parse(JSON.stringify({ t: a.ti, s, e: e < s ? s : e, ad, m, rem: a.r != null ? a.r : -1, loc: a.o || '', by: D.m || '', at: Date.now() }, (k, x) => x === '' || x === false ? undefined : x));
+        const id = uid(); Store.set('ev/' + id, ev);
+        const when = Dt.fmt(a.d, 'day') + (ad ? '' : ', ' + a.s + ' Uhr');
+        Act.log('ev', 'hat „' + ev.t + '“ per Sprache eingetragen (' + when + ')');
+        done.push({ ic: '📅', t: esc(ev.t) + ' · ' + when + (m.length ? ' · ' + esc(joinDe(m.map(x => M.name(x)))) : ''), say: ev.t + ' am ' + Dt.fmt(a.d, 'dayLong') + (ad ? '' : ' um ' + timeWords(a.s)) + ' steht im Kalender', undo: () => Store.del('ev/' + id) });
+      } else if (a.t === 'aufgabe') {
+        const m = [...new Set((a.m || []).map(x => this.who(x)).filter(Boolean))];
+        const tk = JSON.parse(JSON.stringify({ t: a.ti, ic: kEmoji(a.ti) || '✅', m, p: 0, k: 'o', d: a.d || undefined, rt: a.rt || undefined, o: Date.now() % 1e7 }));
+        const id = uid(); Store.set('tk/' + id, tk); Act.log('tk', 'hat die Aufgabe „' + tk.t + '“ per Sprache angelegt');
+        done.push({ ic: tk.ic, t: 'Aufgabe: ' + esc(tk.t) + (a.d ? ' · ' + Dt.fmt(a.d, 'day') : '') + (a.rt ? ' · Erinnerung ' + a.rt : '') + (m.length ? ' · ' + esc(joinDe(m.map(x => M.name(x)))) : ''), say: (a.rt ? 'Ich erinnere ' + (m.length === 1 && m[0] === D.m ? 'dich' : m.length ? joinDe(m.map(x => M.name(x))) : 'euch') + (a.d ? ' ' + dayWord(a.d) : '') + ' um ' + timeWords(a.rt) + ' an: ' : 'Neue Aufgabe: ') + tk.t, undo: () => Store.del('tk/' + id) });
+      } else if (a.t === 'essen') {
+        const r = Rc.all().find(x => norm(x.t) === norm(a.x)) || Rc.all().find(x => norm(x.t).includes(norm(a.x)) || norm(a.x).includes(norm(x.t)));
+        const p = 'ml/' + a.d + '/' + a.s, old = Meal.get(a.d, a.s), v = r ? { r: r.id } : { x: this.cap(a.x) };
+        Store.set(p, v); Act.log('ml', 'hat „' + Meal.label(v) + '“ für ' + Dt.fmt(a.d, 'day') + ' eingeplant');
+        done.push({ ic: Meal.icon(v) || '🍽️', t: esc(Meal.label(v)) + ' · ' + Dt.fmt(a.d, 'day') + ' ' + (SLOTS.find(x => x[0] === a.s) || [0, ''])[1], say: Meal.label(v) + ' ist für ' + dayWord(a.d) + ' eingeplant', undo: () => old ? Store.set(p, old) : Store.del(p) });
+      }
+    }
+    return done;
+  },
+  perm(acts) { return acts.some(a => a.t === 'aufgabe') ? 'x' : acts.some(a => a.t === 'termin') ? 'ev' : 'ls'; },
+  payload(t) {
+    const now = new Date();
+    return { a: 'befehl', t, now: Dt.today() + 'T' + Dt.hm(now), me: M.me() ? M.me().n : '', fam: M.list().map(m => ({ n: m.n, a: m.ka || '' })), ls: Ls.visible().map(l => l.t) };
+  }
+};
+function kEmoji(t) { const n = KQ.n(t); for (const [re, e] of KEMO) if (re.test(n)) return e; return /müll|tonne/i.test(t) ? '🗑️' : ''; }
+
+/* --- das Fenster zum Sprechen --- */
+ACT.voice = () => {
+  Say.stop();
+  const s = Sheet.open({ title: '🎙️ Sag es mir', cls: 'vcsheet', small: true, onClose: () => { Ear.stop(); clearTimeout(s._t); },
+    html: '<div class="vc-mic"><button type="button" class="vc-btn" aria-label="Sprechen"><span>' + ic('mic') + '</span></button><p class="vc-txt">Ich höre zu …</p><p class="hint vc-st"></p></div>' +
+      '<div class="vc-res"></div><form class="vc-type"><input class="inp" name="t" placeholder="… oder hier schreiben" autocomplete="off"><button class="btn ghost">OK</button></form>' +
+      '<details class="vc-ex"><summary>Was kann ich sagen?</summary><ul>' + VC_EX.map(x => '<li>„' + esc(x) + '“</li>').join('') + '</ul><p class="hint">' + (Cmd.ai() ? 'Termine, Aufgaben und Essen versteht Claude.' : AI.on() ? 'Termine, Aufgaben und Essen gehen, wenn „Sprachbefehle mit Claude“ eingeschaltet ist (Mehr → Claude).' : 'Listen und Fragen gehen immer. Termine, Aufgaben und Essen gehen mit Claude (Mehr → Claude).') + '</p></details>' });
+  const btn = $('.vc-btn', s.el), txt = $('.vc-txt', s.el), st = $('.vc-st', s.el), res = $('.vc-res', s.el);
+  let busy = false;
+  const listen = () => {
+    if (busy) return; res.innerHTML = ''; clearTimeout(s._t);
+    if (!Ear.ok()) { txt.textContent = 'Spracheingabe geht in diesem Browser nicht – bitte unten schreiben.'; btn.hidden = true; return; }
+    btn.classList.add('on'); txt.textContent = 'Ich höre zu …'; st.textContent = '';
+    Ear.start({ part: t => { txt.textContent = t; }, done: t => { btn.classList.remove('on'); if (t) run(t); else txt.textContent = 'Ich habe nichts gehört. Tipp aufs Mikrofon und sprich noch einmal.'; },
+      err: e => { btn.classList.remove('on'); txt.textContent = e === 'not-allowed' || e === 'service-not-allowed' ? 'Das Mikrofon ist nicht erlaubt. Bitte in den Browser-Einstellungen erlauben.' : 'Ich habe nichts verstanden. Tipp aufs Mikrofon und versuch es noch einmal.'; } });
+  };
+  const show = (done, say, extra = '') => {
+    res.innerHTML = (done.length ? '<div class="card list vc-done">' + done.map(d => '<div class="mrow"><span class="te sm">' + esc(d.ic) + '</span><div class="mrow-t"><b>' + d.t + '</b></div></div>').join('') + '</div>' : '') +
+      (say ? '<p class="vc-say">' + esc(say) + '</p>' : '') + extra +
+      '<div class="row end">' + (done.length ? '<button type="button" class="btn ghost" data-x="undo">Rückgängig</button>' : '') + '<button type="button" class="btn ghost" data-x="again">' + ic('mic') + ' Nochmal</button><button type="button" class="btn pri" data-x="ok">Fertig</button></div>';
+    if (say && D.vcSay !== false) Say.say(say);
+    s._done = done; s._t = setTimeout(() => s.close(), done.length ? 20000 : 30000);
+  };
+  const run = async t => {
+    busy = true; txt.textContent = '„' + t + '“'; st.textContent = '';
+    try {
+      const loc = Cmd.local(t);
+      if (loc && loc.acts) { if (!await Lock.need(Cmd.perm(loc.acts), () => true)) { show([], 'Abgebrochen.'); return; } const done = Cmd.exec(loc.acts); Snd.ok(); show(done, done.map(d => d.say).join('. ') + (done.length ? '.' : 'Das habe ich nicht verstanden.')); return; }
+      if (loc && loc.say) { show([], loc.say); return; }
+      if (Cmd.ai()) {
+        st.textContent = '✨ Claude denkt nach …';
+        const j = await AI.call(Cmd.payload(t), 30000); st.textContent = '';
+        if (j.a && j.a.length) { if (!await Lock.need(Cmd.perm(j.a), () => true)) { show([], 'Abgebrochen.'); return; } const done = Cmd.exec(j.a); Snd.ok(); show(done, done.length ? done.map(d => d.say).join('. ') + '.' : (j.say || 'Das konnte ich nicht eintragen.')); }
+        else show([], j.say || (loc && loc.fb) || 'Das habe ich leider nicht verstanden.');
+        return;
+      }
+      show([], loc && loc.fb ? loc.fb : 'Das habe ich nicht verstanden.', AI.on() ? '<p class="hint">Termine, Aufgaben und Essen kann Claude für dich eintragen. Dafür geht der Satz mit den Vornamen der Familie an Claude.</p><button type="button" class="btn ghost wide" data-x="aion">✨ Sprachbefehle mit Claude einschalten</button>'
+        : '<p class="hint">Einfache Sachen wie „Milch auf die Einkaufsliste“ gehen immer. Für Termine, Aufgaben und Essen bitte Claude verbinden (Mehr → Claude).</p>');
+    } catch (e) { show([], e.message || 'Das hat nicht geklappt.'); }
+    finally { busy = false; }
+  };
+  btn.onclick = () => { if (btn.classList.contains('on')) { Ear.stop(); btn.classList.remove('on'); txt.textContent = 'Tipp aufs Mikrofon zum Sprechen.'; } else listen(); };
+  $('.vc-type', s.el).addEventListener('submit', e => { e.preventDefault(); const t = e.target.t.value.trim(); if (!t) return; e.target.t.value = ''; Ear.stop(); btn.classList.remove('on'); run(t); });
+  res.addEventListener('click', e => {
+    const b = e.target.closest('[data-x]'); if (!b) return; clearTimeout(s._t);
+    if (b.dataset.x === 'ok') return s.close();
+    if (b.dataset.x === 'again') return listen();
+    if (b.dataset.x === 'undo') { (s._done || []).forEach(d => d.undo()); s._done = []; Say.stop(); show([], 'Rückgängig gemacht.'); return; }
+    if (b.dataset.x === 'aion') Lock.need('x', () => { Store.set('set/vcai', true); toast('Sprachbefehle mit Claude sind an'); const last = txt.textContent.replace(/^„|“$/g, ''); if (last) run(last); });
+  });
+  if (Ear.ok()) listen(); else { btn.hidden = true; txt.textContent = 'Spracheingabe geht in diesem Browser nicht – bitte unten schreiben.'; }
+};
+
+/* --- Seite „Claude (KI)“ unter Mehr --- */
+V.claude = {
+  title() { return backBtn() + '<h2>Claude (KI)</h2>'; },
+  render() {
+    const on = AI.on();
+    return '<div class="settings">' + aiCard() +
+      (on ? '<div class="card set"><h4>Einstellungen</h4><form class="frm" id="aiset">' +
+        F.sw('vcai', !!setting('vcai', false), 'Sprachbefehle mit Claude verstehen', 'Für „Trag Freitag 15 Uhr Zahnarzt mit Mia ein“. Dafür gehen der Satz, die Vornamen der Familie und die Namen der Listen an Claude.') +
+        F.sw('vcsay', D.vcSay !== false, 'Antworten vorlesen', 'Nur auf diesem Gerät') + '</form></div>' : '') +
+      '<div class="card set"><h4>Was geht an Claude?</h4><ul class="aiwhat">' +
+      '<li><b>Frag mich!</b> (Kids-Modus): die Frage und das ungefähre Alter des Kindes.</li>' +
+      '<li><b>Rezepte</b>: das Kochbuch-Foto, der eingefügte Text oder das Suchwort; bei „Wo gibt’s das?“ die Zutaten und eure Läden.</li>' +
+      '<li><b>Woche planen</b> und <b>Was koche ich?</b>: eure Wünsche, eure Rezeptnamen mit Zutaten, die Zahl der Personen und das Alter der Kinder, je Tag eine Zahl, wie viel los ist, und das Kühlschrank-Foto.</li>' +
+      '<li><b>Sprachbefehle</b> (nur wenn oben eingeschaltet): der gesprochene Satz, die Vornamen und die Listennamen.</li></ul>' +
+      '<p class="hint">Termine, Aufgaben und eure Google- oder iCloud-Daten gehen nie an Claude.</p></div>' +
+      (Ear.ok() ? '<div class="card set"><h4>🎙️ Sprachbefehle</h4><p>Am Tablet links auf <b>Sprechen</b> tippen, am Handy auf „Heute“ oben auf das Mikrofon.</p><button class="btn ghost" data-act="voice">' + ic('mic') + ' Jetzt ausprobieren</button></div>' : '') + '</div>';
+  }
+};
+document.addEventListener('change', e => {
+  const f = e.target.closest && e.target.closest('#aiset'); if (!f) return;
+  if (e.target.name === 'vcsay') { D.vcSay = e.target.checked; saveDev(); return; }
+  if (e.target.name === 'vcai') { const v = e.target.checked; Lock.need('x', () => Store.set('set/vcai', v)).then(() => { if (setting('vcai', false) !== v) e.target.checked = !v; }); }
+});
+
+/* ===== Sternen-Haustier im Kids-Modus: jedes Kind hat ein Tier, das mit den gesammelten Sternen wächst.
+   Level hängt an allen je verdienten Sternen (Einlösen macht es nicht kleiner). Abzeichen bleiben für immer. ===== */
+const PET_ANIMALS = [['🐉', 'Drache'], ['🐶', 'Hund'], ['🐱', 'Katze'], ['🐰', 'Hase'], ['🦄', 'Einhorn'], ['🐼', 'Panda'], ['🦊', 'Fuchs'], ['🐢', 'Schildkröte'], ['🐧', 'Pinguin'], ['🦖', 'Dino']];
+const PET_NAMES = ['Funkel', 'Flocke', 'Krümel', 'Pünktchen', 'Wuschel', 'Blitz', 'Bommel', 'Sternchen', 'Kiki', 'Tapsi', 'Momo', 'Fips'];
+const PET_BADGES = [
+  ['serie7', '🔥', '7-Tage-Serie', '7 Tage hintereinander etwas geschafft'], ['zahn', '🪥', 'Zahnputz-Profi', '20× Zähne geputzt'],
+  ['frueh', '🌅', 'Frühaufsteher', '10× vor halb acht etwas geschafft'], ['ordnung', '🧹', 'Ordnungs-Held', '20× aufgeräumt'], ['lesen', '📚', 'Leseratte', '20× gelesen'],
+  ['s50', '⭐', '50 Sterne', '50 Sterne gesammelt'], ['s100', '🌟', '100 Sterne', '100 Sterne gesammelt'], ['s500', '💫', '500 Sterne', '500 Sterne gesammelt']
+];
+const Pet = {
+  get(kid) { return getP(S(), 'pet/' + kid) || null; },
+  kind(e) { return (PET_ANIMALS.find(a => a[0] === e) || [e, 'Tier'])[1]; },
+  earned(kid) {
+    let e = 0;
+    for (const v of Object.values(S().lg || {})) if (v && v.m === kid) { if (v.ty === 'c') e += v.e != null ? +v.e || 0 : Math.max(0, +v.p || 0); else if (+v.p > 0) e += +v.p; }
+    return e;
+  },
+  need(L) { return 5 * (L - 1) * L / 2; },
+  level(e) { let L = 1; while (L < 60 && e >= this.need(L + 1)) L++; return L; },
+  info(kid) {
+    const p = this.get(kid), e = this.earned(kid), L = this.level(e), a = this.need(L), b = this.need(L + 1);
+    return { p, e, L, pct: Math.max(4, Math.round((e - a) / (b - a) * 100)), rest: b - e, egg: L < 2, acc: L >= 15 ? '👑' : L >= 10 ? '🎩' : L >= 6 ? '🧢' : L >= 4 ? '🎀' : '', size: Math.min(1.35, 0.85 + L * 0.03) };
+  },
+  face(i) { return i.egg ? '🥚' : (i.p && i.p.e) || '🥚'; },
+  mood(kid, now = new Date()) {
+    const h = now.getHours() + now.getMinutes() / 60;
+    if (h >= 20.5 || h < 6) return ['😴', 'schläft'];
+    const d = Dt.today(), ts = Kids.tasks(kid, d);
+    if (!ts.length) return ['😊', 'spielt'];
+    const n = ts.filter(t => Tk.isDone(t, d, kid)).length;
+    if (n === ts.length) return ['🥰', 'ist glücklich'];
+    if (n) return ['🙂', 'freut sich'];
+    return h >= 17 ? ['🥺', 'hat Hunger'] : ['👀', 'wartet auf dich'];
+  },
+  stats(kid) {
+    const days = new Set(); let zahn = 0, frueh = 0, ordnung = 0, lesen = 0;
+    for (const v of Object.values(S().lg || {})) {
+      if (!v || v.m !== kid || !(+v.p > 0) || v.ty === 'c') continue;
+      const dt = new Date(v.at), n = KQ.n(v.r || ''); days.add(Dt.dt(dt).slice(0, 10));
+      if (/zahn/.test(n)) zahn++;
+      if (v.ty === 't' && dt.getHours() * 60 + dt.getMinutes() < 450) frueh++;
+      if (/aufraum|zimmer|ordnung/.test(n)) ordnung++;
+      if (/lesen|buch/.test(n)) lesen++;
+    }
+    let streak = 0, d = Dt.today(); if (!days.has(d)) d = Dt.add(d, -1);
+    while (days.has(d)) { streak++; d = Dt.add(d, -1); }
+    return { streak, zahn, frueh, ordnung, lesen };
+  },
+  /* welche Abzeichen sind jetzt erreicht, aber noch nicht gespeichert? */
+  fresh(kid) {
+    const p = this.get(kid); if (!p) return [];
+    const st = this.stats(kid), e = this.earned(kid), have = p.b || {};
+    const ok = { serie7: st.streak >= 7, zahn: st.zahn >= 20, frueh: st.frueh >= 10, ordnung: st.ordnung >= 20, lesen: st.lesen >= 20, s50: e >= 50, s100: e >= 100, s500: e >= 500 };
+    return PET_BADGES.filter(b => ok[b[0]] && !have[b[0]]);
+  },
+  /* nach dem Abhaken: Level-Aufstieg oder neues Abzeichen feiern (nur einmal, gilt für alle Geräte) */
+  after(kid) {
+    const p = this.get(kid); if (!p) return;
+    const i = this.info(kid), lv = +p.lv || 1, nb = this.fresh(kid), u = {};
+    if (i.L > lv) u['pet/' + kid + '/lv'] = i.L;
+    for (const b of nb) u['pet/' + kid + '/b/' + b[0]] = Date.now();
+    if (!Object.keys(u).length) return;
+    Store.upd('', u);
+    const k = M.get(kid), n = p.n || 'Dein Tier';
+    if (i.L > lv) this.party(kid, lv < 2 ? '🐣 ' + n + ' ist geschlüpft!' : '🎉 ' + n + ' ist jetzt Level ' + i.L + '!', lv < 2 ? 'Juhu, ' + (k ? k.n : '') + '! Dein Ei ist geschlüpft. Das ist ' + n + ', ' + (p.e ? 'dein ' + this.kind(p.e) : 'dein Tier') + '!' : 'Juhu! ' + n + ' ist jetzt Level ' + i.L + '.' + ([4, 6, 10, 15].includes(i.L) ? ' Und ' + n + ' hat etwas Neues zum Anziehen!' : ''), i);
+    else this.party(kid, nb[0][1] + ' Neues Abzeichen: ' + nb[0][2], 'Super, ' + (k ? k.n : '') + '! Du hast ein neues Abzeichen: ' + nb[0][2] + '!', i, nb[0][1]);
+  },
+  party(kid, title, say, i, big) {
+    const el = Kids.el; if (!el) return;
+    const k = M.get(kid), x = document.createElement('div'); x.className = 'pet-party'; x.style.setProperty('--c', k ? k.c : '#F2A93B');
+    x.innerHTML = '<div class="pp-card"><div class="pp-pet">' + (big ? '<span>' + big + '</span>' : '<span>' + this.face(i) + '</span>' + (i.acc ? '<i>' + i.acc + '</i>' : '')) + '</div><b>' + esc(title) + '</b></div>';
+    document.body.appendChild(x); Snd.fanfare();
+    const r = x.querySelector('.pp-card').getBoundingClientRect(); confetti(r.left + r.width / 2, r.top + r.height / 3, k ? [k.c, '#F2A93B', '#ffffff'] : null);
+    if (Kids.talk()) setTimeout(() => Say.say(say), 600);
+    const off = () => { x.classList.add('out'); setTimeout(() => x.remove(), 400); };
+    x.onclick = off; setTimeout(off, 6000);
+  },
+  /* kleine Karte oben in der Spalte des Kindes */
+  card(k) {
+    const i = this.info(k.id);
+    if (!i.p) return '<button class="kd-pet new" data-act="petPick" data-m="' + k.id + '"><span class="pe">🥚</span><span class="pi"><b>Wähle dein Haustier!</b><small>Es wächst mit deinen Sternen</small></span></button>';
+    const [me, mt] = this.mood(k.id), hop = Kids._hop && Kids._hop.k === k.id && Date.now() - Kids._hop.at < 1200;
+    return '<button class="kd-pet' + (hop ? ' hop' : '') + (me === '😴' ? ' sleep' : '') + '" data-act="petOpen" data-m="' + k.id + '"><span class="pe" style="--s:' + i.size + '">' + this.face(i) + (i.acc && !i.egg ? '<i>' + i.acc + '</i>' : '') + '</span>' +
+      '<span class="pi"><b>' + esc(i.p.n || 'Mein Tier') + '</b><small>Level ' + i.L + (i.egg ? ' · Ei' : '') + '</small><span class="bar"><i style="width:' + i.pct + '%"></i></span></span><span class="mood">' + me + '<small>' + mt + '</small></span></button>';
+  }
+};
+
+ACT.petPick = a => {
+  const kid = a.dataset.m, k = M.get(kid); if (!k) return; const cur = Pet.get(kid);
+  const names = [...PET_NAMES].sort(() => Math.random() - .5).slice(0, 6);
+  const s = Sheet.open({ title: cur ? 'Anderes Tier für ' + esc(k.n) : 'Dein Haustier, ' + esc(k.n) + '!', cls: 'petpick', html: '<form class="frm"><div class="pet-grid">' +
+    PET_ANIMALS.map(([e, n]) => '<button type="button" class="pet-o" data-e="' + e + '" aria-pressed="' + (cur ? cur.e === e : false) + '"><span>' + e + '</span><small>' + n + '</small></button>').join('') + '</div>' +
+    '<label class="lbl">Wie soll es heißen?<input class="inp" name="n" maxlength="20" value="' + esc(cur ? cur.n || '' : '') + '" placeholder="Name"></label><div class="chips pet-names">' + names.map(n => '<button type="button" class="chip" data-n="' + esc(n) + '">' + esc(n) + '</button>').join('') + '</div>' +
+    '<p class="hint">' + (cur ? 'Level und Abzeichen bleiben erhalten.' : 'Mit jedem Stern wächst dein Tier. Erst ist es ein Ei – nach 5 Sternen schlüpft es!') + '</p>' +
+    '<div class="row end sticky"><button type="button" class="btn ghost" data-x="0">Abbrechen</button><button class="btn pri">' + (cur ? 'Speichern' : 'Los geht’s!') + '</button></div></form>' });
+  const f = $('form', s.el); let pick = cur ? cur.e : '';
+  f.addEventListener('click', e => {
+    const o = e.target.closest('.pet-o'); if (o) { pick = o.dataset.e; $$('.pet-o', f).forEach(x => x.setAttribute('aria-pressed', x === o)); if (Kids.talk()) Say.say(o.querySelector('small').textContent); return; }
+    const c = e.target.closest('[data-n]'); if (c) { f.n.value = c.dataset.n; return; }
+    if (e.target.closest('[data-x="0"]')) s.close();
+  });
+  f.addEventListener('submit', e => {
+    e.preventDefault(); if (!pick) { toast('Bitte zuerst ein Tier antippen'); return; }
+    const n = f.n.value.trim() || names[0];
+    if (cur) Store.upd('pet/' + kid, { e: pick, n });
+    else Store.set('pet/' + kid, { e: pick, n, lv: Pet.level(Pet.earned(kid)), at: Date.now() });
+    s.close(); Snd.ok();
+    if (!cur && Kids.talk()) { const i = Pet.info(kid); Say.say(i.egg ? 'Hallo ' + n + '! Noch ist ' + n + ' ein Ei. Mit ' + plural(i.rest, 'Stern', 'Sternen') + ' schlüpft es.' : 'Hallo ' + n + '! ' + n + ' ist schon Level ' + i.L + '!'); }
+  });
+};
+ACT.petOpen = a => {
+  const kid = a.dataset.m, k = M.get(kid), i = Pet.info(kid); if (!k || !i.p) return ACT.petPick(a);
+  const st = Pet.stats(kid), [me, mt] = Pet.mood(kid), have = i.p.b || {}, n = i.p.n || 'Mein Tier';
+  const s = Sheet.open({ title: esc(n), cls: 'petsheet', small: true, html: '<div class="ps-top" style="--c:' + k.c + '"><span class="ps-pet">' + Pet.face(i) + (i.acc && !i.egg ? '<i>' + i.acc + '</i>' : '') + '</span>' +
+    '<b>Level ' + i.L + '</b><small>' + (i.egg ? 'Ei · schlüpft bald' : esc(Pet.kind(i.p.e))) + ' · ' + me + ' ' + mt + '</small><span class="bar"><i style="width:' + i.pct + '%"></i></span><small>Noch ' + plural(i.rest, 'Stern', 'Sterne') + ' bis Level ' + (i.L + 1) + '</small>' +
+    (st.streak > 1 ? '<span class="ps-streak">🔥 ' + st.streak + ' Tage hintereinander</span>' : '') + '</div>' +
+    '<h4>Abzeichen</h4><div class="ps-badges">' + PET_BADGES.map(b => '<div class="ps-b' + (have[b[0]] ? ' on' : '') + '"><span>' + b[1] + '</span><b>' + b[2] + '</b><small>' + b[3] + '</small></div>').join('') + '</div>' +
+    '<div class="row"><button class="btn ghost" data-x="say">🔊 Vorlesen</button><button class="btn ghost" data-x="pick">Tier oder Name ändern</button></div>' });
+  s.el.addEventListener('click', e => {
+    const b = e.target.closest('[data-x]'); if (!b) return;
+    if (b.dataset.x === 'pick') { s.close(); ACT.petPick({ dataset: { m: kid } }); }
+    if (b.dataset.x === 'say') Say.say(n + ' ist ' + (i.egg ? 'noch ein Ei' : 'Level ' + i.L) + ' und ' + mt + '. Noch ' + plural(i.rest, 'Stern', 'Sterne') + ' bis Level ' + (i.L + 1) + '.' + (Object.keys(have).length ? ' Du hast schon ' + plural(Object.keys(have).length, 'Abzeichen', 'Abzeichen') + '.' : ''));
+  });
+};
+
+/* ===== Müllkalender: Abfuhrtermine automatisch vom Bergischen Abfallwirtschaftsverband (AbfallNavi) – Overath und Umgebung.
+   Termine stehen als ganztägige Einträge im Kalender, am Vorabend kommt eine Erinnerung (Tablet + Handys). ===== */
+const MU_STY = [[/rest/i, '⚫', '#4B5563', 'die Restmülltonne'], [/bio/i, '🟤', '#8B5E34', 'die Biotonne'], [/papier|pappe|\bppk\b/i, '🔵', '#2563EB', 'die Papiertonne'],
+  [/gelb|lvp|verpack|wertstoff/i, '🟡', '#CA8A04', 'die Gelbe Tonne'], [/baum|weihnacht|tanne/i, '🎄', '#15803D', 'den Weihnachtsbaum'], [/schadstoff|sonder/i, '☠️', '#B91C1C', 'Schadstoffe'],
+  [/sperr/i, '🛋️', '#7C3AED', 'den Sperrmüll'], [/grün|gruen|garten|strauch/i, '🌿', '#16A34A', 'den Grünschnitt'], [/glas/i, '🍾', '#0E7490', 'das Glas']];
+const Muell = {
+  cfg() { return setting('muell', null); },
+  dat() { return S().mt || null; },
+  on() { const c = this.cfg(); return !!(c && c.s && c.s.id); },
+  sty(f, n0) {
+    const fr = ((this.dat() || {}).fr || {})[f] || {}, n = n0 || fr.n || 'Müll', m = MU_STY.find(x => x[0].test(n));
+    return { n, ic: m ? m[1] : '🗑️', c: fr.c || (m ? m[2] : '#6B7280'), say: m ? m[3] : n };
+  },
+  days(from, to) {
+    const d = (this.dat() || {}).d || {};
+    return Object.keys(d).filter(x => x >= from && x <= to).sort().map(x => ({ d: x, f: String(d[x]).split(',').filter(Boolean) }));
+  },
+  /* für den Kalender: je Tonne ein ganztägiger Eintrag */
+  items(from, to) {
+    if (!this.on()) return [];
+    const out = [];
+    for (const x of this.days(from.slice(0, 10), to.slice(0, 10))) for (const f of x.f) { const s = this.sty(f); out.push({ key: 'mu|' + x.d + '|' + f, src: 'muell', t: s.ic + ' ' + s.n, s: x.d, e: x.d, ad: true, d: x.d, m: [], color: s.c }); }
+    return out;
+  },
+  /* Erinnerungen am Vorabend */
+  sched(fromD, toD) {
+    const c = this.cfg(); if (!this.on() || c.rem === false) return [];
+    return this.days(Dt.add(fromD, 1), Dt.add(toD, 1)).map(x => {
+      const ss = x.f.map(f => this.sty(f));
+      return { id: 'mu_' + x.d, d: Dt.add(x.d, -1), t: c.t || '18:00', title: '🗑️ Morgen: ' + joinDe(ss.map(s => s.n)), b: joinDe(ss.map(s => s.say)).replace(/^./, m => m.toUpperCase()) + ' heute Abend rausstellen · Abholung ' + Dt.fmt(x.d, 'day'), to: c.to && c.to.length ? c.to : '*' };
+    });
+  },
+  next(n = 8) { return this.days(Dt.today(), Dt.add(Dt.today(), 120)).slice(0, n); },
+  key(c) { return [c.s && c.s.id, c.h && c.h.id, (c.fr || []).join('.')].join('|'); },
+  async call(o) {
+    const w = Push.worker(); if (!w) throw new Error('Dafür muss zuerst die Zwischenstation eingerichtet sein (Mehr → Einstellungen)');
+    let r; try { r = await fetch(w + '/muell', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ f: D.fk, ...o }) }); }
+    catch (e) { throw new Error(navigator.onLine ? 'Zwischenstation nicht erreichbar' : 'Kein Internet'); }
+    let j = null; try { j = await r.json(); } catch (e) { }
+    if (!j) throw new Error('Die Zwischenstation kennt den Müllkalender noch nicht (' + r.status + ') – ist sie auf dem neuesten Stand?');
+    if (j.err) throw new Error(j.err);
+    return j;
+  },
+  /* Termine holen: wöchentlich, beim Ändern sofort */
+  async sync(force) {
+    const c = this.cfg(); if (!this.on()) return null;
+    const d = this.dat();
+    if (!force && d && d.at && Date.now() - d.at < 6 * 864e5 && d.key === this.key(c) && (d.to || '') >= Dt.add(Dt.today(), 21)) return d;
+    if (!force && LS.get('fp_muT', 0) > Date.now() - 3600e3) return d; LS.set('fp_muT', Date.now());
+    const [fr, tm] = await Promise.all([this.call({ a: 'fraktionen' }), this.call({ a: 'termine', h: c.h && c.h.id, s: c.s.id, fr: c.fr || [] })]);
+    const want = new Set((c.fr || []).map(String)), days = {}, from = Dt.add(Dt.today(), -14);
+    for (const x of tm.l || []) { if ((want.size && !want.has(x.f)) || x.d < from) continue; (days[x.d] = days[x.d] || new Set()).add(x.f); }
+    const out = { at: Date.now(), key: this.key(c), d: {}, fr: {} };
+    for (const [k, v] of Object.entries(days)) out.d[k] = [...v].join(',');
+    for (const f of fr.l || []) if (!want.size || want.has(f.id)) out.fr[f.id] = { n: f.n, c: f.c || '' };
+    out.to = Object.keys(out.d).sort().pop() || '';
+    Store.set('mt', out); Log.add('Müllkalender: ' + Object.keys(out.d).length + ' Abholtage geholt');
+    return out;
+  },
+  init() { const run = () => { if (this.on() && D.fk && Store.ready) this.sync().catch(e => Log.add('Müllkalender: ' + e.message)); }; setTimeout(run, 20000); setInterval(run, 6 * 3600e3); },
+  /* Antwort für „Frag mich“ und Sprachbefehle */
+  answer(qn) {
+    if (!this.on()) return 'Der Müllkalender ist noch nicht eingerichtet.';
+    const n = this.next(4); if (!n.length) return 'Ich habe gerade keine Abholtermine.';
+    const word = (d, w) => dayWord(d, w), line = x => joinDe(x.f.map(f => this.sty(f).say)) + ' ' + (Dt.diff(Dt.today(), x.d) <= 1 ? (x.f.length > 1 ? 'werden ' : 'wird ') + word(x.d) + ' abgeholt' : (x.f.length > 1 ? 'kommen ' : 'kommt ') + word(x.d, true));
+    const wv = x => x.f.length > 1 ? 'werden' : 'wird';
+    if (/morgen/.test(qn)) { const t = n.find(x => x.d === Dt.add(Dt.today(), 1)); return t ? 'Morgen ' + wv(t) + ' ' + joinDe(t.f.map(f => this.sty(f).say)) + ' abgeholt. Heute Abend rausstellen! 🗑️' : 'Morgen wird kein Müll abgeholt. Als Nächstes: ' + line(n[0]) + '.'; }
+    if (/heute/.test(qn)) { const t = n.find(x => x.d === Dt.today()); return t ? 'Heute ' + wv(t) + ' ' + joinDe(t.f.map(f => this.sty(f).say)) + ' abgeholt.' : 'Heute wird kein Müll abgeholt. Als Nächstes: ' + line(n[0]) + '.'; }
+    for (const [re, , , say] of MU_STY) if (re.test(qn.replace(/ +/g, ''))) { const t = n.concat(this.days(Dt.today(), Dt.add(Dt.today(), 90))).find(x => x.f.some(f => re.test(this.sty(f).n))); if (t) return say.replace(/^./, m => m.toUpperCase()) + ' ' + (Dt.diff(Dt.today(), t.d) <= 1 ? 'wird ' + word(t.d) + ' abgeholt' : 'kommt ' + word(t.d, true)) + '. 🗑️'; }
+    return 'Als Nächstes: ' + line(n[0]) + '. 🗑️';
+  }
+};
+
+/* --- Seite unter Mehr --- */
+V.muell = {
+  title() { return backBtn() + '<h2>Müllkalender</h2>'; },
+  tools() { return Muell.on() ? '<button class="btn ghost" data-act="muSync">' + ic('refresh') + (UI.wide ? ' Aktualisieren' : '') + '</button><button class="btn pri" data-act="muSetup">' + ic('edit') + (UI.wide ? ' Ändern' : '') + '</button>' : ''; },
+  render() {
+    const c = Muell.cfg();
+    if (!Muell.on()) return '<div class="settings"><div class="card set"><h4>🗑️ Müllkalender</h4><p>Die Abfuhrtermine für eure Straße kommen automatisch vom Bergischen Abfallwirtschaftsverband (AbfallNavi) – für Overath und die Nachbarorte. Sie stehen im Kalender, und am Abend vorher erinnert der Familienplaner ans Rausstellen.</p>' +
+      (Push.worker() ? '<button class="btn pri" data-act="muSetup">Einrichten</button>' : '<p class="hint">Dafür muss zuerst die Zwischenstation eingerichtet sein (Mehr → Einstellungen).</p>') + '</div></div>';
+    const n = Muell.next(10), d = Muell.dat();
+    return '<div class="settings"><div class="card set"><h4>🏠 ' + esc([c.s.n, c.h && c.h.n].filter(Boolean).join(' ')) + ' <small>' + esc(c.o ? c.o.n : '') + '</small></h4>' +
+      '<p>' + (c.rem === false ? 'Keine Erinnerung.' : 'Erinnerung am Vorabend um <b>' + esc(c.t || '18:00') + ' Uhr</b> für ' + esc(c.to && c.to.length ? joinDe(c.to.map(x => M.name(x))) : 'alle') + '.') + '</p>' +
+      (d && d.at ? '<p class="hint">Zuletzt geholt: ' + new Date(d.at).toLocaleDateString('de-DE') + (d.to ? ' · Termine bis ' + Dt.fmt(d.to, 'day') : '') + '</p>' : '<p class="hint">Termine werden geholt …</p>') + '</div>' +
+      '<div class="card set"><h4>Die nächsten Abholungen</h4>' + (n.length ? '<div class="list mu-list">' + n.map(x => { const r = Dt.fmt(x.d, 'rel'), dd = Dt.fmt(x.d, 'day'), k = Dt.diff(Dt.today(), x.d); return '<div class="mrow' + (k === 1 ? ' soon' : '') + '"><span class="mu-d"><b>' + esc(r) + '</b><small>' + esc(r !== dd ? dd : 'in ' + k + ' Tagen') + '</small></span><span class="mu-f">' +
+        x.f.map(f => { const s = Muell.sty(f); return '<span class="pill" style="--c:' + s.c + '">' + s.ic + ' ' + esc(s.n) + '</span>'; }).join('') + '</span></div>'; }).join('') + '</div>' : '<p class="hint">Noch keine Termine. Tipp oben auf „Aktualisieren“.</p>') + '</div></div>';
+  },
+  after() { if (Muell.on() && !Muell.dat()) Muell.sync(true).then(() => UI.refresh()).catch(e => toast(esc(e.message), { bad: true, ms: 6000 })); }
+};
+ACT.muSync = async () => { toast('Termine werden geholt …'); try { const d = await Muell.sync(true); toast('✓ ' + plural(Object.keys((d || {}).d || {}).length, 'Abholtag', 'Abholtage') + ' geholt'); UI.refresh(); } catch (e) { toast(esc(e.message), { bad: true, ms: 6000 }); } };
+
+/* --- Einrichten: Ort → Straße → Hausnummer → Tonnen → Erinnerung --- */
+ACT.muSetup = () => Lock.need('x', () => {
+  const c0 = Muell.cfg() || {}, st = { o: c0.o || null, s: c0.s || null, h: c0.h || null, fr: c0.fr || null, t: c0.t || '18:00', rem: c0.rem !== false, to: c0.to || [] };
+  const s = Sheet.open({ title: '🗑️ Müllkalender einrichten', cls: 'musheet', html: '<div class="mu-step"></div>' });
+  const box = $('.mu-step', s.el);
+  const busy = t => { box.innerHTML = '<p class="hint c">' + esc(t) + '</p><div class="rcsload"></div>'; };
+  const fail = (e, back) => { box.innerHTML = '<p class="bad">' + esc(e.message) + '</p><div class="row end"><button class="btn ghost" data-b="1">Zurück</button><button class="btn pri" data-r="1">Nochmal</button></div>'; box.onclick = ev => { if (ev.target.closest('[data-r]')) back(); if (ev.target.closest('[data-b]')) step1(); }; };
+  const pickList = (title, l, cur, onPick, opt = {}) => {
+    box.innerHTML = '<h4>' + title + '</h4>' + (opt.search ? '<input class="inp mu-q" placeholder="' + esc(opt.search) + '" autocomplete="off">' : '') + '<div class="list mu-pick"></div>' + (opt.back ? '<div class="row"><button class="btn ghost" data-back="1">Zurück</button></div>' : '');
+    const lb = $('.mu-pick', box), q = $('.mu-q', box);
+    const draw = () => { const n = q ? norm(q.value.trim()) : ''; const f = l.filter(x => !n || norm(x.n).includes(n)).slice(0, 60); lb.innerHTML = f.map(x => '<button class="mrow' + (cur && cur.id === x.id ? ' on' : '') + '" data-id="' + esc(x.id) + '"><b>' + esc(x.n) + '</b></button>').join('') || '<p class="hint">Nichts gefunden.</p>'; };
+    draw(); if (q) { q.addEventListener('input', draw); setTimeout(() => q.focus(), 60); }
+    box.onclick = e => { const b = e.target.closest('[data-id]'); if (b) onPick(l.find(x => x.id === b.dataset.id)); if (e.target.closest('[data-back]')) opt.back(); };
+  };
+  const step1 = async () => {
+    busy('Orte werden geladen …');
+    try { const j = await Muell.call({ a: 'orte' }); const l = j.l.sort((a, b) => a.n.localeCompare(b.n)); pickList('In welchem Ort wohnt ihr?', l, st.o || l.find(x => /overath/i.test(x.n)), o => { if (!st.o || st.o.id !== o.id) { st.s = null; st.h = null; } st.o = o; step2(); }); }
+    catch (e) { fail(e, step1); }
+  };
+  const step2 = async () => {
+    busy('Straßen in ' + st.o.n + ' werden geladen …');
+    try { const j = await Muell.call({ a: 'strassen', o: st.o.id }); pickList('Welche Straße? <small>' + esc(st.o.n) + '</small>', j.l.sort((a, b) => a.n.localeCompare(b.n)), st.s, x => { if (!st.s || st.s.id !== x.id) st.h = null; st.s = x; step3(); }, { search: 'Straße suchen …', back: step1 }); }
+    catch (e) { fail(e, step2); }
+  };
+  const step3 = async () => {
+    busy('Hausnummern werden geladen …');
+    try { const j = await Muell.call({ a: 'nummern', s: st.s.id }); if (!j.l.length) { st.h = null; return step4(); } pickList('Welche Hausnummer? <small>' + esc(st.s.n) + '</small>', j.l, st.h, x => { st.h = x; step4(); }, { search: 'Hausnummer …', back: step2 }); }
+    catch (e) { fail(e, step3); }
+  };
+  const step4 = async () => {
+    busy('Abfuhrtermine werden geladen …');
+    try {
+      const [fr, tm] = await Promise.all([Muell.call({ a: 'fraktionen' }), Muell.call({ a: 'termine', h: st.h && st.h.id, s: st.s.id, fr: [] })]);
+      const cnt = {}, nx = {}; for (const x of tm.l) if (x.d >= Dt.today()) { cnt[x.f] = (cnt[x.f] || 0) + 1; if (!nx[x.f] || x.d < nx[x.f]) nx[x.f] = x.d; }
+      const l = fr.l.filter(f => cnt[f.id]);
+      if (!l.length) { box.innerHTML = '<p>Für diese Adresse sind gerade keine Termine hinterlegt.</p><div class="row end"><button class="btn ghost" data-back="1">Zurück</button></div>'; box.onclick = e => { if (e.target.closest('[data-back]')) step2(); }; return; }
+      const sel = new Set(st.fr && st.fr.length ? st.fr : l.filter(f => !/schadstoff|sperr|sonder/i.test(f.n)).map(f => f.id));
+      box.innerHTML = '<h4>Welche Tonnen habt ihr?</h4><div class="list mu-fr">' + l.map(f => { const y = Muell.sty(f.id, f.n); return '<label class="mrow"><input type="checkbox" data-f="' + esc(f.id) + '"' + (sel.has(f.id) ? ' checked' : '') + '><span class="te sm">' + y.ic + '</span><span class="mrow-t"><b>' + esc(f.n) + '</b><small>nächste Abholung ' + esc(Dt.fmt(nx[f.id], 'rel')) + '</small></span></label>'; }).join('') + '</div>' +
+        '<h4>Erinnerung am Vorabend</h4><form class="frm mu-rem">' + F.sw('rem', st.rem, 'Erinnern', 'Am Tablet und als Mitteilung aufs Handy') + '<label class="lbl">Um<input class="inp" type="time" name="t" value="' + esc(st.t) + '"></label><label class="lbl">Wer bekommt die Mitteilung?</label>' + F.members(st.to.length ? st.to : ['_all'], { all: true }) + '</form>' +
+        '<div class="row end sticky"><button class="btn ghost" data-back="1">Zurück</button><button class="btn pri" data-save="1">Speichern</button></div>';
+      box.onclick = async e => {
+        if (e.target.closest('[data-back]')) return st.h ? step3() : step2();
+        if (!e.target.closest('[data-save]')) return;
+        const fr2 = $$('input[data-f]:checked', box).map(x => x.dataset.f); if (!fr2.length) { toast('Bitte mindestens eine Tonne wählen'); return; }
+        const v = F.read($('.mu-rem', box)), to = (v.m || []).filter(x => x !== '_all');
+        Store.set('set/muell', JSON.parse(JSON.stringify({ o: st.o, s: st.s, h: st.h || undefined, fr: fr2, t: v.t || '18:00', rem: $('input[name="rem"]', box).checked, to: to.length ? to : undefined })));
+        busy('Termine werden gespeichert …');
+        try { const d = await Muell.sync(true); s.close(); Snd.ok(); const n = Muell.next(1)[0]; toast('✓ Müllkalender eingerichtet' + (n ? ' · nächste Abholung ' + Dt.fmt(n.d, 'rel') : ''), { ms: 5000 }); void d; UI.go('muell'); }
+        catch (x) { fail(x, step4); }
+      };
+    } catch (e) { fail(e, step4); }
+  };
+  if (st.s) step4(); else step1();
+});
+
+/* ===== Klingel → Kamera: klingelt es an der EZVIZ-Türklingel, zeigt das Tablet sofort das Live-Bild im Vollbild.
+   Das Tablet fragt dafür alle paar Sekunden über die Zwischenstation bei EZVIZ nach neuen Meldungen. ===== */
+const Bell = {
+  since: 0, seen: new Set(), t: null, to: null, busy: false, err: '', okAt: 0, last: null, fails: 0,
+  cfg() { return Object.assign({ on: false, c: [], all: false, sec: 90 }, setting('bell', null) || {}); },
+  want() { const c = this.cfg(); return isWall() && !!D.fk && Store.ready && !!Push.worker() && typeof Cam !== 'undefined' && !!Cam.cfg() && c.on && c.c.length > 0 && document.visibilityState === 'visible'; },
+  init() {
+    this.since = Date.now();
+    const run = async () => { await this.poll(); this.t = setTimeout(run, this.gap()); };
+    this.t = setTimeout(run, 4000);
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { clearTimeout(this.t); this.t = setTimeout(run, 800); } });
+  },
+  gap() { if (!this.want()) return 30000; const h = new Date().getHours(); return Math.min(120000, (h >= 22 || h < 6 ? 20000 : 8000) * (1 + Math.min(this.fails, 6))); },
+  isRing(a) { return a.ty === 10016 || /klingel|ring|door ?bell|t(ü|ue)r|anruf|call|besuch/i.test(a.n || ''); },
+  async poll() {
+    if (!this.want() || this.busy) return;
+    this.busy = true;
+    try {
+      const j = await Cam.call('alarms', { since: this.since });
+      this.err = ''; this.okAt = Date.now(); this.fails = 0;
+      const c = this.cfg(), mine = new Set(c.c), al = j.al || [];
+      const fresh = al.filter(a => !this.seen.has(a.id) && a.at >= this.since - 5000 && mine.has(camId(a.s, a.ch)) && (c.all || this.isRing(a)));
+      al.forEach(a => this.seen.add(a.id)); if (this.seen.size > 500) this.seen = new Set([...this.seen].slice(-200));
+      const hit = fresh.sort((x, y) => y.at - x.at)[0];
+      if (hit && Math.abs((j.now || Date.now()) - hit.at) < 5 * 60000) this.ring(hit);
+    } catch (e) { this.err = e.message; this.fails++; if (this.fails === 1 || this.fails % 20 === 0) Log.add('Klingel: ' + e.message); }
+    finally { this.busy = false; }
+  },
+  async ring(a, test) {
+    const id = camId(a.s, a.ch), c = Cam.get(id); if (!c) return;
+    this.last = { ...a, seen: Date.now() };
+    if (typeof Night !== 'undefined' && Night.on) { Night.wakeUntil = Date.now() + 5 * 60000; Night.hide(); }
+    if (typeof Frame !== 'undefined' && Frame.on) Frame.stop();
+    Idle.last = Date.now(); Wake.poke();
+    const ring = this.isRing(a);
+    Snd.chime(); setTimeout(() => Snd.chime(), 1600);
+    if (D.snd !== false && typeof Say !== 'undefined') setTimeout(() => Say.say(ring ? 'Es hat an der Tür geklingelt.' : 'Bewegung bei ' + c.n + '.'), 2600);
+    if (!(Cam.live && Cam.live.id === id && !Cam.live.paused && !Cam.live.failed)) await Cam.play(id);
+    const el = Cam.el; if (!el) return;
+    el.classList.add('max'); const mb = $('[data-act="camMax"] span', el); if (mb) mb.textContent = 'Klein';
+    let b = $('.cl-bell', el); if (!b) { b = document.createElement('div'); b.className = 'cl-bell'; el.appendChild(b); }
+    b.innerHTML = '<span>' + (ring ? '🔔' : '👀') + '</span><b>' + (ring ? 'Es klingelt' : 'Bewegung') + (test ? ' (Probe)' : '') + '</b><small>' + esc(c.n) + ' · ' + Dt.hm(new Date(a.at || Date.now())) + '</small>';
+    b.classList.remove('in'); void b.offsetWidth; b.classList.add('in');
+    clearTimeout(this.to);
+    const sec = +this.cfg().sec || 90, t0 = Date.now();
+    const close = () => { if (Date.now() - Idle.last < 20000 && Idle.last > t0 + 1000) { this.to = setTimeout(close, 20000); return; } b.classList.remove('in'); if (Cam.live && Cam.live.id === id) Cam.stop(true); };
+    this.to = setTimeout(close, sec * 1000);
+  }
+};
+
+/* --- Einstellungen (Kameras → 🔔 Klingel) --- */
+ACT.bellSet = () => Lock.need('x', () => {
+  const c = Bell.cfg(), l = Cam.list(true);
+  if (!l.length) { toast('Zuerst die Kameras laden'); return; }
+  const sh = Sheet.open({ title: '🔔 Klingel → Kamera', html: '<form class="frm">' +
+    F.sw('on', c.on, 'Bei Klingeln das Live-Bild zeigen', 'Am Tablet sofort im Vollbild, mit Gong') +
+    '<label class="lbl">Welche Kamera ist die Klingel?</label><div class="list">' + l.map(x => '<label class="mrow"><input type="checkbox" data-c="' + esc(x.id) + '"' + (c.c.includes(x.id) ? ' checked' : '') + '><span class="mrow-t"><b>' + esc(x.n) + '</b><small>' + esc(x.s) + '</small></span></label>').join('') + '</div>' +
+    '<label class="lbl">Wann?</label>' + F.seg('all', [['0', 'Nur beim Klingeln'], ['1', 'Auch bei Bewegung']], c.all ? '1' : '0') +
+    '<label class="lbl">Wie lange zeigen?</label>' + F.seg('sec', [[30, '30 Sek.'], [90, '1½ Min.'], [180, '3 Min.'], [300, '5 Min.']], c.sec) +
+    '<p class="hint">Das Tablet fragt alle paar Sekunden bei EZVIZ nach, solange der Familienplaner offen ist. Bis das Bild kommt, können ein paar Sekunden vergehen – je nachdem, wie schnell EZVIZ die Meldung weitergibt.</p>' +
+    '<div class="bell-st hint"></div>' +
+    '<div class="row wrap"><button type="button" class="btn ghost" data-x="log">Letzte Meldungen ansehen</button><button type="button" class="btn ghost" data-x="test">Probe-Klingeln</button></div>' +
+    '<div class="row end sticky"><button type="button" class="btn ghost" data-x="0">Abbrechen</button><button class="btn pri">Speichern</button></div></form>' });
+  const f = $('form', sh.el), st = $('.bell-st', f);
+  st.textContent = !isWall() ? 'Hinweis: Dieses Gerät ist kein Tablet an der Wand – das Live-Bild erscheint nur am Wand-Tablet.' : Bell.err ? 'Letzter Fehler: ' + Bell.err : Bell.okAt ? 'Läuft · zuletzt nachgesehen um ' + Dt.hm(new Date(Bell.okAt)) : '';
+  const read = () => { const v = F.read(f); return { on: f.on.checked, c: $$('input[data-c]:checked', f).map(x => x.dataset.c), all: v.all === '1', sec: +v.sec || 90 }; };
+  f.addEventListener('click', async e => {
+    const b = e.target.closest('[data-x]'); if (!b) return;
+    if (b.dataset.x === '0') return sh.close();
+    if (b.dataset.x === 'test') { const v = read(); const id = v.c[0] || (l[0] || {}).id, cam = Cam.get(id); if (!cam) return; sh.close(); Bell.ring({ s: cam.s, ch: cam.ch || 1, ty: 10016, n: 'Probe', at: Date.now() }, true); return; }
+    if (b.dataset.x === 'log') {
+      b.disabled = true; st.textContent = 'Meldungen werden geholt …';
+      try {
+        const j = await Cam.call('alarms', { since: Date.now() - 15 * 60000 }), al = (j.al || []).sort((x, y) => y.at - x.at).slice(0, 8);
+        st.innerHTML = al.length ? '<b>Letzte 15 Minuten:</b><br>' + al.map(a => { const cam = Cam.get(camId(a.s, a.ch)); return Dt.hm(new Date(a.at)) + ' · ' + esc(cam ? cam.n : a.s) + ' · ' + esc(a.n || 'Meldung') + ' (' + a.ty + ')' + (Bell.isRing(a) ? ' 🔔' : ''); }).join('<br>') : 'In den letzten 15 Minuten gab es keine Meldungen. Klingel einmal und schau dann hier nach.';
+      } catch (x) { st.textContent = x.message; }
+      b.disabled = false;
+    }
+  });
+  f.addEventListener('submit', e => {
+    e.preventDefault(); const v = read();
+    if (v.on && !v.c.length) { toast('Bitte die Klingel-Kamera ankreuzen'); return; }
+    Store.set('set/bell', v); sh.close(); toast(v.on ? '🔔 Klingel → Kamera ist an' : 'Klingel → Kamera ist aus');
+    Bell.since = Math.min(Bell.since, Date.now());
+  });
+});
+
 /* ===== Erinnerungen & Wecker auf dem Gerät (Ton + Fenster) ===== */
 const Alerts = {
   fired: LS.get('fp_fired', {}), open: null, rep: null,
@@ -5072,7 +5815,7 @@ const Alerts = {
     const t1 = x.task && Tk.get(x.task), single = t1 && Tk.members(t1).length === 1 && Tk.members(t1)[0] !== '_all';
     if (x.kind === 'tk' && !single) x = { ...x, kind: 'tk1' };
     const el = document.createElement('div'); el.className = 'alert-wrap' + (x.alarm ? ' alarm' : '');
-    el.innerHTML = '<div class="alert"><div class="al-ic">' + (x.alarm ? '⏰' : x.kind === 'bd' ? '🎂' : x.kind === 'tk' ? '✅' : '🔔') + '</div><div class="al-time">' + Dt.hm(new Date(x.at)) + '</div><h2>' + esc(x.t.replace(/^\S+\s/, '')) + '</h2><p>' + esc(x.b) + '</p><div class="row c">' + (x.alarm ? '<button class="btn ghost big" data-x="snooze">💤 5 Min.</button>' : '') + (x.kind === 'tk' ? '<button class="btn ghost big" data-x="done">Erledigt ✓</button>' : '') + (x.kind === 'rm' ? '<button class="btn ghost big" data-x="rmdone">Erledigt ✓</button>' : '') + '<button class="btn pri big" data-x="ok">' + (x.alarm ? 'Aus' : 'OK') + '</button></div></div>';
+    el.innerHTML = '<div class="alert"><div class="al-ic">' + (x.alarm ? '⏰' : x.kind === 'bd' ? '🎂' : x.kind === 'tk' ? '✅' : x.kind === 'mu' ? '🗑️' : '🔔') + '</div><div class="al-time">' + Dt.hm(new Date(x.at)) + '</div><h2>' + esc(x.t.replace(/^\S+\s/, '')) + '</h2><p>' + esc(x.b) + '</p><div class="row c">' + (x.alarm ? '<button class="btn ghost big" data-x="snooze">💤 5 Min.</button>' : '') + (x.kind === 'tk' ? '<button class="btn ghost big" data-x="done">Erledigt ✓</button>' : '') + (x.kind === 'rm' ? '<button class="btn ghost big" data-x="rmdone">Erledigt ✓</button>' : '') + '<button class="btn pri big" data-x="ok">' + (x.alarm ? 'Aus' : 'OK') + '</button></div></div>';
     document.body.appendChild(el); this.open = el; requestAnimationFrame(() => el.classList.add('in'));
     const ring = () => Snd.play(x.snd || 'chime'); ring();
     if (typeof Kids !== 'undefined') Kids.alert(x);
@@ -5242,9 +5985,10 @@ const Pflege = {
     for (const [id, e] of Object.entries(S().in || {})) if (!e || Date.now() - (e.at || 0) > 30 * 864e5) u['in/' + id] = null;
     for (const [id, s] of Object.entries(S().sg || {})) if (!s || !s.d || s.d < Dt.add(Dt.today(), -1)) u['sg/' + id] = null;
     for (const [id, t] of Object.entries(S().tk || {})) if (t.k === 'o' && t.x && Object.keys(t.x).length && Object.values(t.x).every(ts => Date.now() - ts > 60 * 864e5)) u['tk/' + id] = null;
-    const sums = {};
-    for (const [id, l] of Object.entries(S().lg || {})) if (l.at < cutLg && l.ty !== 'c') { sums[l.m] = (sums[l.m] || 0) + (+l.p || 0); u['lg/' + id] = null; }
-    for (const [m, p] of Object.entries(sums)) { const cur = getP(S(), 'lg/c_' + m); u['lg/c_' + m] = { m, p: p + (cur ? +cur.p || 0 : 0), r: 'Punkte aus früheren Monaten', ic: '📦', at: cutLg, ty: 'c' }; }
+    const sums = {}, earn = {};
+    for (const [id, l] of Object.entries(S().lg || {})) if (l.at < cutLg && l.ty !== 'c') { sums[l.m] = (sums[l.m] || 0) + (+l.p || 0); if (+l.p > 0) earn[l.m] = (earn[l.m] || 0) + +l.p; u['lg/' + id] = null; }
+    /* e = alle je verdienten Sterne (für das Haustier-Level), p = Kontostand */
+    for (const [m, p] of Object.entries(sums)) { const cur = getP(S(), 'lg/c_' + m), e0 = cur ? (cur.e != null ? +cur.e || 0 : Math.max(0, +cur.p || 0)) : 0; u['lg/c_' + m] = { m, p: p + (cur ? +cur.p || 0 : 0), e: e0 + (earn[m] || 0), r: 'Punkte aus früheren Monaten', ic: '📦', at: cutLg, ty: 'c' }; }
     if (Object.keys(u).length) { Store.upd('', u); Log.add('Aufgeräumt: ' + Object.keys(u).length + ' alte Einträge'); }
   }
 };
@@ -5392,7 +6136,7 @@ function start() {
   Act.init(); AppleIn.init(); Cam.init(); Acc.init(); CamDash.init();
   const v = D.start || 'heute'; UI.go(V[v] ? v : 'heute');
   Store.connect(); Store.watch(); Alerts.init(); Idle.init(); Wake.sync();
-  Kids.init();
+  Kids.init(); Cmd.init(); Muell.init(); Bell.init();
   Store.on(p => { if (p && p[0] !== '#') { Push.sync(); if (p === '/' || /^cal/.test(p)) Ext.refresh(); } });
   setTimeout(() => { Wx.refresh(); Ext.refresh(); devBeat(true); Push.sync(true); if (Push.worker() && D.pushOn) Push.reg(); }, 1500);
   setInterval(() => Wx.refresh(), 15 * 60000);
