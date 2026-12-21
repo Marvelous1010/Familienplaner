@@ -14,7 +14,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>:root{--bg:#F6F3EE;--bg2:#EEE9E1;--card:#FFFFFF;--card2:#FBF9F6;--ink:#1D1F24;--ink2:#575C66;--ink3:#8D929B;--line:#E6E0D6;--acc:#E0603F;--acc2:#FCE8E1;--accink:#fff;--ok:#2E9E5B;--warn:#D9961A;--bad:#D23F36;--sh:0 1px 2px rgba(40,30,15,.05),0 6px 20px rgba(40,30,15,.06);--sh2:0 12px 40px rgba(20,15,5,.22);--r:18px;--r2:12px;--f:-apple-system,BlinkMacSystemFont,"SF Pro Text",Roboto,"Segoe UI",Inter,system-ui,sans-serif;--safe-b:env(safe-area-inset-bottom,0px);--safe-t:env(safe-area-inset-top,0px);color-scheme:light}
-[data-theme=dark]{--bg:#111316;--bg2:#181B20;--card:#1C2026;--card2:#20252C;--ink:#ECEEF2;--ink2:#AAB0BB;--ink3:#737A86;--line:#2B3038;--acc:#FF7A59;--acc2:#3A241D;--sh:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.25);color-scheme:dark}
+[data-theme=dark]{--bg:#0A0E15;--bg2:#141A24;--card:#131925;--card2:#18202D;--ink:#F3F5F8;--ink2:#A7B0BE;--ink3:#6C7686;--line:#232C3A;--acc:#3DDC84;--acc2:#11301F;--accink:#062414;--ok:#3DDC84;--warn:#F5B544;--bad:#FF6B6B;--sh:0 1px 2px rgba(0,0,0,.4),0 10px 28px rgba(0,0,0,.35);--sh2:0 18px 50px rgba(0,0,0,.6);color-scheme:dark}
 *{box-sizing:border-box}[hidden]{display:none!important}html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.35 var(--f);-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-text-size-adjust:100%}
 input,textarea,select{-webkit-user-select:text;user-select:text}
@@ -518,17 +518,68 @@ ol.steps{margin:0 0 10px;padding-left:20px;line-height:1.45}ol.steps li{margin:4
 .ta-list .mrow small{white-space:normal}.tastesheet .ta-ing{margin-bottom:4px}.tastesheet .ta-ok{min-height:18px;font-weight:650;color:var(--ink)}
 .fr-card .row .ib{margin-left:auto}
 .rccard{position:relative}
+
+
+/* ===== 1.9: neue Aufteilung (Aufgaben & Listen, Mehr, Einstellungen) ===== */
+.mh{font-size:12.5px;font-weight:850;color:var(--ink3);text-transform:uppercase;letter-spacing:.09em;margin:14px 4px 8px;max-width:900px}
+.mehr{max-width:900px;margin:0 auto}.mehr .mh:first-child{margin-top:2px}
+.tile .tle{font-size:30px;line-height:1}
+.setbig{display:flex;align-items:center;gap:14px;width:100%;text-align:left;border-radius:20px;padding:16px;margin-bottom:12px;background:#1D1F24;color:#fff;box-shadow:var(--sh)}
+.setbig .sbe{font-size:30px}.setbig .sbt{flex:1;display:flex;flex-direction:column;gap:3px}.setbig b{font-size:18px}.setbig small{font-size:13px;opacity:.75;line-height:1.35}.setbig .ic{opacity:.7}
+.hube{width:36px;height:36px;border-radius:11px;background:var(--bg2);display:grid;place-items:center;font-size:19px;flex:none}
+.hub .mrow .ic,.mehr .mrow .ic{color:var(--ink3);width:18px;height:18px}.hubst{font-size:12.5px;font-weight:800;color:var(--ok);white-space:nowrap}
+.settings .mh:first-child{margin-top:2px}
+.alseg{flex:1}.alseg button{font-size:15px}
+.alsplit{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(300px,1fr);gap:18px;align-items:start;height:100%}
+.al-h{font-size:15px;font-weight:850;color:var(--ink2);margin:0 2px 10px;display:flex;gap:6px;align-items:center}
+.al-t .board{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;overflow:visible;min-height:0}.al-t .tcol{min-width:0;max-width:none}
+.al-l{position:sticky;top:0;display:flex;flex-direction:column;gap:10px}.al-l .lcards{gap:10px}
+.alq{background:var(--card);border-radius:16px;padding:6px;box-shadow:var(--sh)}.alq .inp{border:0;background:transparent}
+/* Reiter unten: aktiver Reiter mit Pille, Zahl als Abzeichen */
+.tb .tbi{position:relative;display:grid;place-items:center;width:56px;height:30px;border-radius:15px;transition:background .2s}
+.tb.on .tbi{background:var(--acc2)}
+.bdg{position:absolute;top:-6px;right:4px;min-width:19px;height:19px;padding:0 5px;border-radius:10px;background:var(--acc);color:var(--accink);font-size:11px;font-weight:900;font-style:normal;display:grid;place-items:center;border:2px solid var(--card)}
+.bdg[hidden]{display:none}
+
+/* ===== Dunkel: Optik wie im Beispiel ===== */
+[data-theme=dark] body,[data-theme=dark] #main{background:var(--bg)}
+[data-theme=dark] .card,[data-theme=dark] .tile,[data-theme=dark] .lcard,[data-theme=dark] .tcol,[data-theme=dark] .pcard,[data-theme=dark] .rccard{border:1px solid var(--line);box-shadow:none}
+[data-theme=dark] .tcol{border-top:6px solid var(--c)}[data-theme=dark] .pcard{border-left:6px solid var(--c)}
+[data-theme=dark] .card h4,[data-theme=dark] .al-h{text-transform:uppercase;letter-spacing:.1em;font-size:12.5px;font-weight:800;color:var(--ink2)}
+[data-theme=dark] .card h4 small{text-transform:none;letter-spacing:0}
+[data-theme=dark] .clockcard,[data-theme=dark] .pstack>.wxcard,[data-theme=dark] .setbig,[data-theme=dark] .ps-top,[data-theme=dark] .heute .hcol>.wxcard{background:linear-gradient(140deg,#16304A 0%,#1B4246 52%,#2A6A4E 100%);border:0;color:#fff;box-shadow:0 14px 40px rgba(0,0,0,.45)}
+[data-theme=dark] .clockcard .big{font-weight:800;letter-spacing:-.04em}[data-theme=dark] .clockcard .bdate{color:#CFE7DC}
+[data-theme=dark] .pstack>.wxcard .hint,[data-theme=dark] .pstack>.wxcard small,[data-theme=dark] .heute .hcol>.wxcard small{color:#CFE0D8}
+[data-theme=dark] .btn{border-color:var(--line);background:rgba(255,255,255,.05)}
+[data-theme=dark] .btn.pri{background:#fff;color:#0E3B26;font-weight:800;border-radius:999px}
+[data-theme=dark] .btn.ghost{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:999px}
+[data-theme=dark] .ib{background:rgba(255,255,255,.06);border:1px solid var(--line)}[data-theme=dark] .ib.pri{background:var(--acc);color:var(--accink);border:0}
+[data-theme=dark] .inp{background:#0E141E;border-color:#263142}
+[data-theme=dark] .chip{background:rgba(255,255,255,.04);border-color:#263142}
+[data-theme=dark] .chip[aria-pressed=true]{background:color-mix(in srgb,var(--c,var(--acc)) 18%,#0E141E);border-color:var(--c,var(--acc));color:#fff}
+[data-theme=dark] .segbar{background:#141A24;border:1px solid var(--line)}[data-theme=dark] .segbar button.on{background:#232C3A;color:#fff}
+[data-theme=dark] .sheet{background:#121824;border-top:1px solid var(--line)}
+[data-theme=dark] #tabs{background:#0D121A;border-top:1px solid #1C2431}
+[data-theme=dark] #rail{background:#0D121A;border-right:1px solid #1C2431}
+[data-theme=dark] .nv.on{background:var(--acc2);color:var(--acc)}
+[data-theme=dark] .tb.on{color:var(--acc)}
+[data-theme=dark] .setbig small{opacity:.8}
+[data-theme=dark] .hube{background:#1B2331}
+[data-theme=dark] .alq{background:var(--card);border:1px solid var(--line);box-shadow:none}
+[data-theme=dark] .toast{background:#1B2331;border:1px solid #2A3445;color:#fff}
+[data-theme=dark] .new{background:#3DDC84;color:#062414}
+[data-theme=dark] .mp-ai .btn.pri{background:#fff;color:#0E3B26}
 </style>
 </head>
 <body>
-<!-- Familienplaner · Version 1.8.1 · Stand 21.12.2026 20:20 -->
+<!-- Familienplaner · Version 1.9.0 · Stand 21.12.2026 20:45 -->
 <div class="app"><nav id="rail"></nav><div id="main"><header id="top"></header><section id="view"></section><nav id="tabs"></nav></div></div>
 <button id="fab" aria-label="Neu" style="display:none"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
 <div id="sheets"></div><div id="toasts"></div>
 <script>
 'use strict';
 /* ===== Familienplaner · Kern ===== */
-const APP_V = '1.8.1', APP_STAND = '21.12.2026 20:20', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
+const APP_V = '1.9.0', APP_STAND = '21.12.2026 20:45', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -1490,10 +1541,13 @@ const avs = (ids, size = 22) => '<span class="avs">' + (ids || []).map(id => av(
 
 /* ===== Navigation ===== */
 const NAV = [
-  ['heute', 'Heute', 'home'], ['kalender', 'Kalender', 'cal'], ['aufgaben', 'Aufgaben', 'check'], ['punkte', 'Punkte', 'star'],
-  ['essen', 'Essen', 'food'], ['listen', 'Listen', 'list'], ['fotos', 'Fotos', 'photo'], ['kameras', 'Kameras', 'cam'], ['mehr', 'Mehr', 'grid']
+  ['heute', 'Heute', 'home'], ['kalender', 'Kalender', 'cal'], ['aufgaben', 'Aufgaben & Listen', 'check'], ['essen', 'Essen', 'food'],
+  ['punkte', 'Punkte', 'star'], ['fotos', 'Fotos', 'photo'], ['kameras', 'Kameras', 'cam'], ['mehr', 'Mehr', 'grid']
 ];
-const PHONE_NAV = ['heute', 'kalender', 'aufgaben', 'listen', 'mehr'];
+const PHONE_NAV = ['heute', 'kalender', 'aufgaben', 'essen', 'mehr'];
+const NAV_SHORT = { aufgaben: 'Aufgaben' };
+/* Listen gehören zu „Aufgaben & Listen“ */
+const navKey = v => v === 'listen' ? 'aufgaben' : v;
 const V = {};      // Ansichten
 const ACT = {};    // Aktionen (data-act)
 
@@ -1506,10 +1560,17 @@ const UI = {
     $('#rail').innerHTML = '<div class="logo" data-act="go" data-v="heute">' + LOGO + '</div>' +
       NAV.map(([k, t, i]) => '<button class="nv" data-act="go" data-v="' + k + '" data-nav="' + k + '">' + ic(i) + '<span>' + t + '</span></button>').join('') +
       '<div class="rail-sp"></div><button class="nv micbtn" data-act="voice" id="micbtn" hidden>' + ic('mic') + '<span>Sprechen</span></button><button class="nv kidsbtn" data-act="kidsOn" id="kidsbtn">' + ic('kid') + '<span>Kids</span></button><button class="nv lockbtn" data-act="lockToggle" id="lockbtn"></button><button class="nv" data-act="syncInfo" id="syncbtn"><span class="dot"></span><span class="st">Live</span></button>';
-    $('#tabs').innerHTML = PHONE_NAV.map(k => { const n = NAV.find(x => x[0] === k); return '<button class="tb" data-act="go" data-v="' + k + '" data-nav="' + k + '">' + ic(n[2]) + '<span>' + n[1] + '</span></button>'; }).join('');
+    $('#tabs').innerHTML = PHONE_NAV.map(k => { const n = NAV.find(x => x[0] === k); return '<button class="tb" data-act="go" data-v="' + k + '" data-nav="' + k + '"><span class="tbi">' + ic(n[2]) + '<i class="bdg" hidden></i></span><span>' + (NAV_SHORT[k] || n[1]) + '</span></button>'; }).join('');
     Store.on(p => this.onData(p));
     setInterval(() => this.tick(), 10000);
     window.addEventListener('resize', debounce(() => { if (['kalender', 'aufgaben', 'heute'].includes(this.cur)) this.render(); }, 200));
+  },
+  /* Zahl am Reiter „Aufgaben“: offene Aufgaben heute (fürs eigene Handy nur die eigenen) */
+  badges() {
+    const b = $('#tabs [data-nav="aufgaben"] .bdg'); if (!b || !D.fk || typeof Tk === 'undefined') return;
+    let n = 0; const d = Dt.today();
+    try { for (const m of (D.m && M.get(D.m) ? [M.get(D.m)] : M.people())) n += Tk.forMember(m.id, d).filter(t => !Tk.isDone(t, d, m.id)).length; } catch (e) { }
+    b.hidden = !n; b.textContent = n > 9 ? '9+' : String(n);
   },
   go(name, p = {}) {
     if (!V[name]) name = 'heute';
@@ -1534,8 +1595,9 @@ const UI = {
     vw.scrollTop = top;
     for (const el of $$('[data-keep]', vw)) { const s = keep[el.dataset.keep]; if (s) { el.scrollTop = s[0]; el.scrollLeft = s[1]; } }
     if (fk) { const el = $('[data-k="' + fk.k + '"]', vw); if (el) { el.value = fk.v; el.focus(); try { el.setSelectionRange(fk.s, fk.e); } catch (e) { } } }
-    const tops = this.wide ? NAV.map(n => n[0]) : PHONE_NAV;
-    for (const b of $$('[data-nav]')) b.classList.toggle('on', b.dataset.nav === this.cur || (b.dataset.nav === 'mehr' && !tops.includes(this.cur)));
+    const tops = (this.wide ? NAV.map(n => n[0]) : PHONE_NAV).concat('listen'), nk = navKey(this.cur);
+    for (const b of $$('[data-nav]')) b.classList.toggle('on', b.dataset.nav === nk || (b.dataset.nav === 'mehr' && !tops.includes(this.cur)));
+    this.badges();
     this.status(); this.tick(); UI.blobs(document);
     $('#fab').style.display = v.fab ? '' : 'none';
   },
@@ -2242,6 +2304,9 @@ function taskColumn(m, d) {
     (ts.length ? '<div class="tprog"><i style="width:' + pct + '%"></i></div>' : '') + (h || '<div class="empty sm">Frei! 🎈</div>') + (ts.length && done === ts.length ? '<div class="alldone">🎉 Alles geschafft!</div>' : '') + '</div>';
 }
 
+const alSeg = v => '<div class="segbar alseg"><button class="' + (v === 'a' ? 'on' : '') + '" data-act="go" data-v="aufgaben">✅ Aufgaben</button><button class="' + (v === 'l' ? 'on' : '') + '" data-act="go" data-v="listen">🛒 Listen</button></div>';
+function alQuick() { const l = Ls.shop()[0]; return l ? '<div class="qadd alq"><input class="inp" data-k="hq" data-l="' + l.id + '" placeholder="Schnell ' + esc(Ls.onText(l)) + ' …" enterkeyhint="done"><button class="ib pri" data-act="quickAdd" aria-label="Hinzufügen">' + ic('plus') + '</button></div>' : ''; }
+ACT.alList = a => UI.go('listen', { l: a.dataset.l });
 const tkSeg = () => '<div class="segbar"><button class="' + (UI.p.mode !== 'verw' ? 'on' : '') + '" data-act="tkMode" data-v="">Heute</button><button class="' + (UI.p.mode === 'verw' ? 'on' : '') + '" data-act="tkMode" data-v="verw">Verwalten</button></div>';
 V.aufgaben = {
   fab: true,
@@ -2249,12 +2314,21 @@ V.aufgaben = {
     if (UI.p.mode === 'verw') return '<h2>Aufgaben verwalten</h2>';
     const d = tkDay(); return '<button class="ib" data-act="tkNav" data-n="-1">' + ic('l') + '</button><h2 class="calt">' + Dt.fmt(d, 'rel') + (Dt.fmt(d, 'rel').includes(',') ? '' : ' <small>' + Dt.fmt(d, 'day') + '</small>') + '</h2><button class="ib" data-act="tkNav" data-n="1">' + ic('r') + '</button>';
   },
-  tools() { return UI.wide ? tkSeg() + '<button class="btn pri" data-act="tkNew">' + ic('plus') + ' Aufgabe</button>' : ''; },
-  render() { return (UI.wide ? '' : '<div class="subbar">' + tkSeg() + '</div>') + this.body(); },
+  tools() {
+    if (UI.wide) return tkSeg() + '<button class="btn ghost" data-act="lsNew">' + ic('plus') + ' Liste</button><button class="btn pri" data-act="tkNew">' + ic('plus') + ' Aufgabe</button>';
+    return '<button class="ib" data-act="tkMode" data-v="' + (UI.p.mode === 'verw' ? '' : 'verw') + '" aria-label="' + (UI.p.mode === 'verw' ? 'Zurück zu heute' : 'Aufgaben verwalten') + '">' + ic(UI.p.mode === 'verw' ? 'check' : 'gear') + '</button>';
+  },
+  /* Handy: oben umschalten zwischen Aufgaben und Listen · Tablet: Aufgaben und Listen nebeneinander */
+  render() {
+    if (!UI.wide) return '<div class="subbar">' + alSeg('a') + '</div>' + this.body();
+    if (UI.p.mode === 'verw') return this.body();
+    return '<div class="alsplit"><div class="al-t" data-keep="alt"><h4 class="al-h">✅ Aufgaben ' + (tkDay() === Dt.today() ? 'heute' : Dt.fmt(tkDay(), 'day')) + '</h4>' + this.body() + '</div>' +
+      '<div class="al-l" data-keep="all"><h4 class="al-h">🛒 Listen</h4>' + alQuick() + listCards(null).replace(/data-act="lsOpen"/g, 'data-act="alList"') + '</div></div>';
+  },
   body() {
     if (UI.p.mode === 'verw') return tkManage();
     const d = tkDay(), ppl = M.people();
-    if (!ppl.length) return '<div class="empty">Lege zuerst unter „Mehr → Familie“ Personen an.</div>';
+    if (!ppl.length) return '<div class="empty">Lege zuerst unter „Mehr → Einstellungen → Familie“ Personen an.</div>';
     const cols = ppl.slice(); if (Tk.all().some(t => Tk.onDay(t, d) && Tk.members(t).includes('_all'))) cols.push({ id: '_all', n: 'Alle', c: '#8C919B' });
     if (!Tk.all().length) return '<div class="empty big">' + ic('check') + '<p>Noch keine Aufgaben.</p><div class="row c"><button class="btn pri" data-act="tkTpl">Vorlagen nutzen</button><button class="btn ghost" data-act="tkNew">Eigene Aufgabe</button></div></div>';
     if (UI.wide) return '<div class="board" data-keep="board">' + cols.map(m => taskColumn(m, d)).join('') + '</div>';
@@ -2652,7 +2726,7 @@ V.listen = {
   render() {
     const l = curList();
     if (UI.wide) return '<div class="lsplit"><div class="lleft" data-keep="ll">' + listCards(l) + '</div><div class="lright" data-keep="lr">' + (l ? listPage(l) : '<div class="empty">Lege eine Liste an.</div>') + '</div></div>';
-    return l ? listPage(l) : listCards(null);
+    return l ? listPage(l) : '<div class="subbar">' + alSeg('l') + '</div>' + alQuick() + listCards(null);
   },
   after(el) { const box = $('.litems', el); if (box) dragSort(box); }
 };
@@ -2943,18 +3017,30 @@ addEventListener('focus', () => Wake.sync()); addEventListener('pageshow', () =>
 setInterval(() => Wake.sync(), 30000);
 
 /* ===== Mehr: Stundenplan, Wecker, Erinnerungen, Familie, Kalender verbinden, Handys verbinden, Einstellungen, Hilfe ===== */
-const MORE = [
-  ['essen', 'Essen & Rezepte', 'food', 1], ['punkte', 'Punkte & Belohnungen', 'star', 1], ['fotos', 'Fotos & Bilderrahmen', 'photo', 1], ['kameras', 'Kameras', 'cam', 1], ['konten', 'Konten verbinden', 'plug'],
-  ['kids', 'Kids-Modus', 'kid'], ['claude', 'Claude (KI)', 'spark'], ['erinnerungen', 'Erinnerungen', 'bell'], ['muell', 'Müllkalender', 'trash'], ['neu', 'Was ist neu', 'spark'], ['stundenplan', 'Stundenplan', 'timetable'], ['wecker', 'Wecker', 'alarm'], ['familie', 'Familie & Profile', 'users'],
-  ['kalverb', 'Kalender verbinden', 'link'], ['apple', 'iPhone-Erinnerungen', 'apple'], ['handy', 'Handys verbinden', 'qr'], ['einstellungen', 'Einstellungen', 'gear'], ['hilfe', 'Hilfe & Anleitung', 'help']
-];
+/* Mehr: nur noch die Sachen für die Familie – alles zum Einrichten liegt unter Einstellungen */
+const MORE_FAM = [['punkte', 'Punkte & Belohnungen', '⭐', 1], ['fotos', 'Fotos & Bilderrahmen', '🖼️', 1], ['kameras', 'Kameras', '📷', 1], ['kids', 'Kids-Modus', '🧒'], ['muell', 'Müllkalender', '🗑️'],
+  ['stundenplan', 'Stundenplan', '🗓️'], ['wecker', 'Wecker', '⏰'], ['erinnerungen', 'Erinnerungen', '🔔'], ['neu', 'Was ist neu', '✨']];
+const SET_HUB = [['Familie', [['familie', '👨‍👩‍👧‍👦', 'Familie & Profile', 'Namen, Farben, Geburtstage'], ['kids', '🧒', 'Kids-Modus & Eltern-PIN', 'Was die Kinder dürfen']]],
+  ['Verbinden', [['handy', '📱', 'Handys verbinden', 'iPhone per QR-Code'], ['konten', '🔗', 'Konten verbinden', 'Google, iCloud, E-Mail'], ['kalverb', '📅', 'Kalender verbinden', 'Abos und Feiertage'],
+    ['apple', '🍎', 'iPhone-Erinnerungen', 'Kurzbefehl & Automation'], ['kameras', '📷', 'Kameras (EZVIZ)', 'Zugang & Klingel'], ['claude', '✨', 'Claude (KI)', 'Schlüssel & Sprachbefehle']]]];
+function hubState(k) {
+  try {
+    if (k === 'handy') { const n = Object.values(S().dev || {}).filter(x => x && x.ro !== 'wall').length; return n ? n + ' verbunden' : ''; }
+    if (k === 'claude') return AI.on() ? '✓' : '';
+    if (k === 'kameras') return Cam.cfg() ? '✓' : '';
+  } catch (e) { }
+  return '';
+}
 V.mehr = {
   title() { return '<h2>Mehr</h2>'; },
   render() {
-    return '<div class="tiles">' + MORE.filter(x => !(x[3] && UI.wide)).map(([k, t, i]) => '<button class="tile" data-act="go" data-v="' + k + '">' + ic(i) + '<span>' + t + '</span></button>').join('') + '</div>' +
-      '<p class="hint c">Familienplaner ' + APP_V + ' · Stand ' + APP_STAND + '</p>';
+    return '<div class="mehr"><h5 class="mh">Für die Familie</h5><div class="tiles">' + MORE_FAM.filter(x => !(x[3] && UI.wide)).map(([k, t, e]) => '<button class="tile" data-act="go" data-v="' + k + '"><span class="tle">' + e + '</span><span>' + t + '</span></button>').join('') + '</div>' +
+      '<h5 class="mh">Einstellungen</h5><button class="setbig" data-act="go" data-v="einstellungen"><span class="sbe">⚙️</span><span class="sbt"><b>Einstellungen</b><small>Familie & Profile · Handys · Konten · Kalender · Claude · Gerät</small></span>' + ic('r') + '</button>' +
+      '<div class="card list"><button class="mrow" data-act="go" data-v="hilfe"><span class="hube">❓</span><div class="mrow-t"><b>Hilfe & Anleitung</b></div>' + ic('r') + '</button></div>' +
+      '<p class="hint c">Familienplaner ' + APP_V + ' · Stand ' + APP_STAND + '</p></div>';
   }
 };
+const backSet = () => '<button class="ib" data-act="go" data-v="einstellungen" aria-label="zurück">' + ic('l') + '</button>';
 const backBtn = () => '<button class="ib" data-act="go" data-v="mehr" aria-label="zurück">' + ic('l') + '</button>';
 
 /* --- Stundenplan --- */
@@ -3045,7 +3131,7 @@ ACT.rmDel = a => Store.del('rm/' + a.dataset.id);
 
 /* --- Familie & Profile --- */
 V.familie = {
-  title() { return backBtn() + '<h2>Familie & Profile</h2>'; },
+  title() { return backSet() + '<h2>Familie & Profile</h2>'; },
   tools() { return '<button class="btn pri" data-act="memNew">' + ic('plus') + (UI.wide ? ' Person' : '') + '</button>'; },
   render() {
     const l = M.list();
@@ -3082,7 +3168,7 @@ function memForm(id, opts = {}) {
 
 /* --- Google, Apple, Outlook verbinden --- */
 V.kalverb = {
-  title() { return backBtn() + '<h2>Kalender verbinden</h2>'; },
+  title() { return backSet() + '<h2>Kalender verbinden</h2>'; },
   tools() { return '<button class="btn pri" data-act="calAdd">' + ic('plus') + (UI.wide ? ' Kalender' : '') + '</button>'; },
   render() {
     const l = Ext.cals(), w = Push.worker();
@@ -3116,7 +3202,7 @@ ACT.calAdd = () => Lock.need('x', () => {
 /* --- Handys verbinden --- */
 function joinUrl() { return location.origin + location.pathname.replace(/index\.html$/, '') + '?join=' + D.code; }
 V.handy = {
-  title() { return backBtn() + '<h2>Handys verbinden</h2>'; },
+  title() { return backSet() + '<h2>Handys verbinden</h2>'; },
   render() {
     const code = D.code || '', url = joinUrl(), devs = Object.entries(S().dev || {}).map(([id, v]) => ({ id, ...v })).sort((a, b) => (b.seen || 0) - (a.seen || 0));
     return '<div class="joinbox"><div class="qr">' + QR.svg(url) + '</div><div class="jtxt"><h3>Mit der Kamera scannen</h3><ol><li>iPhone-Kamera auf den Code richten und den Link antippen.</li><li>In Safari: <b>Teilen</b> ' + ic('share', 'xs') + ' → <b>Zum Home-Bildschirm</b>.</li><li>App öffnen, „Wer bist du?“ antippen – fertig. Alles ist automatisch verbunden.</li></ol><p>Oder in der App den Familiencode eingeben:</p><div class="fcode">' + esc(code.slice(0, 4) + '-' + code.slice(4)) + '</div><div class="row"><button class="btn ghost" data-act="shareJoin">' + ic('share') + ' Link senden</button></div></div></div>' +
@@ -3133,7 +3219,8 @@ V.einstellungen = {
   render() {
     const me = M.me(), city = setting('city', null), kids = setting('kids', {}), n = D.night || {}, w = Push.worker();
     const sec = (t, body) => '<div class="card set"><h4>' + t + '</h4>' + body + '</div>';
-    let h = sec(ic(isWall() ? 'tablet' : 'phone') + ' Dieses Gerät',
+    let h = SET_HUB.map(([g, rows]) => '<h5 class="mh">' + g + '</h5><div class="card list hub">' + rows.map(([k, e, t, sub]) => { const st = hubState(k); return '<button class="mrow" data-act="go" data-v="' + k + '"><span class="hube">' + e + '</span><div class="mrow-t"><b>' + t + '</b><small>' + sub + '</small></div>' + (st ? '<span class="hubst">' + st + '</span>' : '') + ic('r') + '</button>'; }).join('') + '</div>').join('') + '<h5 class="mh">Dieses Gerät & App</h5>';
+    h += sec(ic(isWall() ? 'tablet' : 'phone') + ' Dieses Gerät',
       '<label class="lbl">Gerät ist …</label>' + F.seg('ro', [['wall', '🖼️ Tablet an der Wand'], ['phone', '📱 Mein Handy']], D.ro || 'phone') +
       '<div class="who"' + (isWall() ? ' hidden' : '') + '><label class="lbl">Wer bist du?</label>' + F.members(D.m ? [D.m] : [], { multi: false, name: 'me', people: true }) + '</div>' +
       '<label class="lbl">Gerätename<input class="inp" data-devname="1" value="' + esc(D.nm || '') + '" placeholder="z. B. Küchen-Tablet" maxlength="30"></label>' +
@@ -3237,13 +3324,13 @@ V.hilfe = {
         '<li>Damit Android die App nicht schlafen legt: Einstellungen → Apps → Chrome → Akku → <b>Nicht eingeschränkt</b>.</li>' +
         '<li>Nach einem Stromausfall startet Android keine Apps von selbst. Wer das möchte, braucht eine Kiosk-App (z. B. „Fully Kiosk Browser“), die beim Hochfahren den Familienplaner öffnet.</li></ol><p class="hint">Die Namen der Menüs können je nach Tablet etwas anders heißen.</p>', 'kiosk') +
       q('Kameras (EZVIZ)', '<p>Links im Menü unter <b>Kameras</b>. Einmal AppKey und AppSecret von der EZVIZ-Entwicklerplattform eintragen (Anleitung steht dort), dann erscheinen alle Kameras mit Standbild. Antippen = Live-Bild, es endet von selbst nach ein paar Minuten (einstellbar).</p><p>Verschlüsselte Kameras brauchen ihren Verifizierungscode (6 Großbuchstaben auf dem Aufkleber). <b>Achtung:</b> EZVIZ gibt den Entwickler-Zugang nur 120 Tage kostenlos.</p>', 'cam') +
-      q('Termine & Erinnerungen vom iPhone', '<p>Alles, was ihr im Familienplaner eintragt, sehen sofort alle – auf dem Tablet erscheint unten kurz, wer was eingetragen hat. Unter Mehr → <b>Was ist neu</b> steht die Liste.</p><p><b>Kalender am Handy:</b> Mehr → Konten verbinden. Danach stehen alle Familientermine im Kalender „Familienplaner“ am Handy – was ihr dort ändert, löscht oder neu eintragt, kommt in ein paar Minuten zurück. Termine aus euren Google- und iCloud-Kalendern könnt ihr hier antippen und direkt ändern oder löschen. <b>iPhone-Erinnerungen und Siri:</b> Mehr → iPhone-Erinnerungen (Kurzbefehl einrichten).</p>', 'apple') +
-      q('iPhones verbinden', '<ol><li>Am Tablet: Mehr → <b>Handys verbinden</b>.</li><li>Mit der iPhone-Kamera den QR-Code scannen und öffnen.</li><li>In Safari unten auf <b>Teilen</b> → <b>Zum Home-Bildschirm</b> → Hinzufügen.</li><li>App vom Home-Bildschirm öffnen und auswählen, wer du bist.</li></ol><p>Ohne QR-Code: Adresse in Safari öffnen, „Mit Familie verbinden“ und den Familiencode eintippen.</p>') +
+      q('Termine & Erinnerungen vom iPhone', '<p>Alles, was ihr im Familienplaner eintragt, sehen sofort alle – auf dem Tablet erscheint unten kurz, wer was eingetragen hat. Unter Mehr → <b>Was ist neu</b> steht die Liste.</p><p><b>Kalender am Handy:</b> Mehr → Einstellungen → Konten verbinden. Danach stehen alle Familientermine im Kalender „Familienplaner“ am Handy – was ihr dort ändert, löscht oder neu eintragt, kommt in ein paar Minuten zurück. Termine aus euren Google- und iCloud-Kalendern könnt ihr hier antippen und direkt ändern oder löschen. <b>iPhone-Erinnerungen und Siri:</b> Mehr → Einstellungen → iPhone-Erinnerungen (Kurzbefehl einrichten).</p>', 'apple') +
+      q('iPhones verbinden', '<ol><li>Am Tablet: Mehr → Einstellungen → <b>Handys verbinden</b>.</li><li>Mit der iPhone-Kamera den QR-Code scannen und öffnen.</li><li>In Safari unten auf <b>Teilen</b> → <b>Zum Home-Bildschirm</b> → Hinzufügen.</li><li>App vom Home-Bildschirm öffnen und auswählen, wer du bist.</li></ol><p>Ohne QR-Code: Adresse in Safari öffnen, „Mit Familie verbinden“ und den Familiencode eintippen.</p>') +
       q('Mitteilungen aufs Handy', '<p>Wecker, Erinnerungen und „neuer Termin“ kommen als Mitteilung aufs Handy, wenn die <b>Zwischenstation</b> eingerichtet ist. Auf dem iPhone geht das nur in der App vom Home-Bildschirm (nicht in Safari) und ab iOS 16.4.</p><p>Dann: Mehr → Einstellungen → Mitteilungen → <b>Einschalten</b>.</p>') +
       q('Aufgaben, Routinen & Punkte', '<p>Routinen wiederholen sich an den gewählten Tagen (z. B. Zähne putzen morgens und abends). Kinder haken am Tablet selbst ab und sammeln Sterne ⭐. Unter „Punkte“ tauschen sie Sterne gegen Belohnungen, die ihr festlegt.</p>') +
       q('Kids-Modus', '<p>Mehr → <b>Kids-Modus</b> (am Tablet auch links unten „Kids“). Dann sehen die Kinder ihre Aufgaben groß zum Abhaken, was als Nächstes kommt und was es zu essen gibt. <b>Vorlesen</b> liest den Tag vor, bei <b>Frag mich!</b> fragen sie per Stimme, zum Beispiel „Wann ist Fußball?“ oder „Wie oft muss ich noch schlafen bis Weihnachten?“. Die Antworten kommen aus eurem Familienplaner, ohne KI und ohne Kosten.</p><p>Ausschalten: unten rechts auf „Eltern“ tippen. Mit Eltern-PIN geht das nur mit der PIN. Damit die Kinder auch nicht aus der App herauskommen: App anheften (siehe „So bleibt die App immer vorne“).</p>', 'kids') +
       q('Sternen-Haustier', '<p>Im Kids-Modus hat jedes Kind ein eigenes Tier (Drache, Hund, Einhorn …). Es schlüpft nach 5 Sternen aus dem Ei und wächst mit allen Sternen, die das Kind je verdient – Einlösen macht es nicht kleiner. Ab Level 4, 6, 10 und 15 gibt es etwas zum Anziehen. Abzeichen: 7-Tage-Serie, Zahnputz-Profi, Frühaufsteher, Ordnungs-Held, Leseratte, 50/100/500 Sterne. Ausschalten: Mehr → Kids-Modus.</p>') +
-      q('Sprachbefehle', '<p>Am Tablet links auf <b>Sprechen</b> tippen (am Handy auf „Heute“ oben das Mikrofon). „Milch und Eier auf die Einkaufsliste“, „Schrauben auf die Baumarkt-Liste“ und Fragen wie „Was gibt es heute zu essen?“ versteht die App selbst. Termine, Aufgaben und Essen („Trag Freitag 15 Uhr Zahnarzt mit Mia ein“) versteht Claude, wenn unter Mehr → Claude „Sprachbefehle mit Claude verstehen“ an ist. Alles lässt sich mit <b>Rückgängig</b> zurücknehmen.</p>') +
+      q('Sprachbefehle', '<p>Am Tablet links auf <b>Sprechen</b> tippen (am Handy auf „Heute“ oben das Mikrofon). „Milch und Eier auf die Einkaufsliste“, „Schrauben auf die Baumarkt-Liste“ und Fragen wie „Was gibt es heute zu essen?“ versteht die App selbst. Termine, Aufgaben und Essen („Trag Freitag 15 Uhr Zahnarzt mit Mia ein“) versteht Claude, wenn unter Mehr → Einstellungen → Claude „Sprachbefehle mit Claude verstehen“ an ist. Alles lässt sich mit <b>Rückgängig</b> zurücknehmen.</p>') +
       q('Woche planen & Was koche ich?', '<p>Essen → Wochenplan → <b>✨ Woche planen</b>: Wünsche wählen (gesund, kalorienarm, vegetarisch, schnell …), Claude füllt die freien Mahlzeiten mit euren Rezepten und neuen Ideen. Einzelne Gerichte mit 🔄 tauschen oder weglassen, dann übernehmen und „Was fehlt?“ auf die Einkaufsliste. <b>📷 Was koche ich?</b>: Foto vom Kühlschrank – Claude schlägt passende Gerichte vor.</p><p><b>👎 Was ihr nicht mögt</b> merkt sich der Familienplaner – genau mit der Form: „Tomaten nicht ganz und nicht in Stücken“ heißt, Tomatenmark und Tomatensoße bleiben okay. Gelernt wird beim Weglassen oder Tauschen im Plan („Warum? 👎 Mag ich nicht“), am Rezept mit 👎 oder per Sprache: „Ich mag keine ganzen Tomaten, aber Tomatenmark geht“. Rezepte damit bekommen ein 👎 und gehen nicht mehr in den Plan.</p>') +
       q('Müllkalender', '<p>Mehr → <b>Müllkalender</b> → Ort, Straße und Hausnummer wählen. Die Abfuhrtermine kommen vom Bergischen Abfallwirtschaftsverband (AbfallNavi) und stehen im Kalender. Am Vorabend erinnert das Tablet und schickt eine Mitteilung aufs Handy. Frag auch „Welcher Müll kommt morgen?“.</p>') +
       q('Klingel → Kamera', '<p>Kameras → <b>🔔 Klingel</b> → die Klingel-Kamera ankreuzen. Klingelt es, zeigt das Tablet sofort das Live-Bild im Vollbild (auch nachts und im Kids-Modus) und schließt es von selbst wieder. Mit „Probe-Klingeln“ testen, mit „Letzte Meldungen ansehen“ prüfen, was EZVIZ meldet.</p>') +
@@ -3515,7 +3602,7 @@ const AppleIn = {
 };
 
 V.apple = {
-  title() { return backBtn() + '<h2>iPhone-Erinnerungen</h2>'; },
+  title() { return backSet() + '<h2>iPhone-Erinnerungen</h2>'; },
   render() {
     const w = Push.worker();
     let h = '<div class="card"><p><b>Was du am iPhone in „Erinnerungen“ einträgst – auch per Siri –, landet automatisch im Familienplaner. Bei allen.</b> Dafür richtest du einmal einen Kurzbefehl ein (ca. 5 Minuten).</p>' +
@@ -3978,7 +4065,7 @@ function accCard() {
   if (!g && !i && !LS.get('fp_accnudge_' + D.fk, 0)) return '<div class="card accnudge"><h4>' + ic('plug') + ' Dein Handy verbinden</h4><p>Ein Tipp – dann sind deine Google- und iPhone-Kalender, Google Aufgaben und Termine aus E-Mails hier mit drin. Und Familientermine landen in deinem Handy-Kalender.</p><div class="row wrap"><button class="btn pri" data-act="go" data-v="konten">Jetzt verbinden</button><button class="btn ghost" data-act="accLater">Später</button></div></div>';
   return '';
 }
-ACT.accLater = () => { LS.set('fp_accnudge_' + D.fk, Date.now()); toast('Findest du jederzeit unter Mehr → Konten verbinden'); UI.render(); };
+ACT.accLater = () => { LS.set('fp_accnudge_' + D.fk, Date.now()); toast('Findest du jederzeit unter Mehr → Einstellungen → Konten verbinden'); UI.render(); };
 ACT.sgOk = a => {
   const s = Acc.sug(a.dataset.id); if (!s) return;
   const ad = !s.s, st = ad ? s.d : s.d + 'T' + s.s; let en = ad ? s.d : s.d + 'T' + (s.e || '');
@@ -3996,7 +4083,7 @@ const accHead = (icn, t, sub, ok) => '<div class="acchead"><span class="accic ' 
 const accWhen = t => t ? new Date(t).toLocaleString('de-DE', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
 const calsOf = (k, m) => Ext.cals().filter(c => c.src === k && c.m === m && c.on !== false);
 V.konten = {
-  title() { return backBtn() + '<h2>Konten verbinden</h2>'; },
+  title() { return backSet() + '<h2>Konten verbinden</h2>'; },
   render() {
     if (!Push.worker()) return '<div class="card warn">Zuerst einmal die <b>Zwischenstation</b> einrichten (Mehr → Einstellungen → Zwischenstation).</div>';
     const ppl = M.people(), mid = UI.p.km && M.get(UI.p.km) ? UI.p.km : (D.m && M.get(D.m) ? D.m : (ppl[0] || {}).id || ''); UI.p.km = mid;
@@ -4752,7 +4839,7 @@ const Kids = {
     let html = '<div class="kd-top"><div class="kd-hello"><div class="kd-hi">' + this.greet(now) + (names.length ? ' ' + joinDe(names) : '') + '! 👋</div>' +
       '<div class="kd-day">Heute ist ' + Dt.fmt(td, 'dayLong').replace(', ', ', der ') + (h ? ' · ' + esc(h.n) : '') + (w ? ' · ' + Wx.icon(w.c, !w.day) + ' ' + w.t + ' Grad' : '') + '</div></div>' +
       '<div class="kd-clock"><b>' + Dt.hm(now) + '</b>' + (c ? '<span>' + esc(this.cdLine(c)) + '</span>' : '') + '</div></div>';
-    if (!kids.length) html += '<div class="kd-grid kd-none"><div class="kd-kid"><div class="kd-free">Es ist noch kein Kind eingetragen.<br>Mama oder Papa können unter <b>Mehr → Familie & Profile</b> ein Kind anlegen.</div></div>' + this.nextHtml(now) + '</div>';
+    if (!kids.length) html += '<div class="kd-grid kd-none"><div class="kd-kid"><div class="kd-free">Es ist noch kein Kind eingetragen.<br>Mama oder Papa können unter <b>Mehr → Einstellungen → Familie & Profile</b> ein Kind anlegen.</div></div>' + this.nextHtml(now) + '</div>';
     else html += '<div class="kd-grid" style="--n:' + kids.length + '">' + kids.map(k => this.kidHtml(k, td)).join('') + this.nextHtml(now) + '</div>';
     html += '<div class="kd-bar"><button class="kd-b b1" data-act="kidsRead"><i>🔊</i>Vorlesen</button><button class="kd-b b2" data-act="kidsAsk"><i>🎤</i>Frag mich!</button>' +
       '<button class="kd-exit" data-act="kidsOff">' + ic('lock') + ' Eltern</button></div>';
@@ -5559,7 +5646,7 @@ ACT.voice = () => {
   const s = Sheet.open({ title: '🎙️ Sag es mir', cls: 'vcsheet', small: true, onClose: () => { Ear.stop(); clearTimeout(s._t); },
     html: '<div class="vc-mic"><button type="button" class="vc-btn" aria-label="Sprechen"><span>' + ic('mic') + '</span></button><p class="vc-txt">Ich höre zu …</p><p class="hint vc-st"></p></div>' +
       '<div class="vc-res"></div><form class="vc-type"><input class="inp" name="t" placeholder="… oder hier schreiben" autocomplete="off"><button class="btn ghost">OK</button></form>' +
-      '<details class="vc-ex"><summary>Was kann ich sagen?</summary><ul>' + VC_EX.map(x => '<li>„' + esc(x) + '“</li>').join('') + '</ul><p class="hint">' + (Cmd.ai() ? 'Termine, Aufgaben und Essen versteht Claude.' : AI.on() ? 'Termine, Aufgaben und Essen gehen, wenn „Sprachbefehle mit Claude“ eingeschaltet ist (Mehr → Claude).' : 'Listen und Fragen gehen immer. Termine, Aufgaben und Essen gehen mit Claude (Mehr → Claude).') + '</p></details>' });
+      '<details class="vc-ex"><summary>Was kann ich sagen?</summary><ul>' + VC_EX.map(x => '<li>„' + esc(x) + '“</li>').join('') + '</ul><p class="hint">' + (Cmd.ai() ? 'Termine, Aufgaben und Essen versteht Claude.' : AI.on() ? 'Termine, Aufgaben und Essen gehen, wenn „Sprachbefehle mit Claude“ eingeschaltet ist (Mehr → Einstellungen → Claude).' : 'Listen und Fragen gehen immer. Termine, Aufgaben und Essen gehen mit Claude (Mehr → Einstellungen → Claude).') + '</p></details>' });
   const btn = $('.vc-btn', s.el), txt = $('.vc-txt', s.el), st = $('.vc-st', s.el), res = $('.vc-res', s.el);
   let busy = false;
   const listen = () => {
@@ -5590,7 +5677,7 @@ ACT.voice = () => {
         return;
       }
       show([], loc && loc.fb ? loc.fb : 'Das habe ich nicht verstanden.', AI.on() ? '<p class="hint">Termine, Aufgaben und Essen kann Claude für dich eintragen. Dafür geht der Satz mit den Vornamen der Familie an Claude.</p><button type="button" class="btn ghost wide" data-x="aion">✨ Sprachbefehle mit Claude einschalten</button>'
-        : '<p class="hint">Einfache Sachen wie „Milch auf die Einkaufsliste“ gehen immer. Für Termine, Aufgaben und Essen bitte Claude verbinden (Mehr → Claude).</p>');
+        : '<p class="hint">Einfache Sachen wie „Milch auf die Einkaufsliste“ gehen immer. Für Termine, Aufgaben und Essen bitte Claude verbinden (Mehr → Einstellungen → Claude).</p>');
     } catch (e) { show([], e.message || 'Das hat nicht geklappt.'); }
     finally { busy = false; }
   };
@@ -5608,7 +5695,7 @@ ACT.voice = () => {
 
 /* --- Seite „Claude (KI)“ unter Mehr --- */
 V.claude = {
-  title() { return backBtn() + '<h2>Claude (KI)</h2>'; },
+  title() { return backSet() + '<h2>Claude (KI)</h2>'; },
   render() {
     const on = AI.on();
     return '<div class="settings">' + aiCard() +
@@ -6260,7 +6347,7 @@ const Setup = {
     this.done(true);
   },
   joinScreen(pre, err) {
-    const el = this.frame('<h2>Mit Familie verbinden</h2><p>Gib den Familiencode ein. Du findest ihn am Tablet unter <b>Mehr → Handys verbinden</b>.</p><input class="inp huge code" id="jc" maxlength="9" placeholder="ABCD-2345" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" value="' + esc(pre ? pre.slice(0, 4) + '-' + pre.slice(4) : '') + '">' + (err ? '<p class="err">' + esc(err) + '</p>' : '') + '<div class="row end"><button class="btn ghost" data-x="back">Zurück</button><button class="btn pri" data-x="go">Verbinden</button></div>');
+    const el = this.frame('<h2>Mit Familie verbinden</h2><p>Gib den Familiencode ein. Du findest ihn am Tablet unter <b>Mehr → Einstellungen → Handys verbinden</b>.</p><input class="inp huge code" id="jc" maxlength="9" placeholder="ABCD-2345" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" value="' + esc(pre ? pre.slice(0, 4) + '-' + pre.slice(4) : '') + '">' + (err ? '<p class="err">' + esc(err) + '</p>' : '') + '<div class="row end"><button class="btn ghost" data-x="back">Zurück</button><button class="btn pri" data-x="go">Verbinden</button></div>');
     const inp = $('#jc', el); setTimeout(() => inp.focus(), 100);
     inp.oninput = () => { const c = cleanCode(inp.value).slice(0, 8); inp.value = c.length > 4 ? c.slice(0, 4) + '-' + c.slice(4) : c; };
     inp.onkeydown = e => { if (e.key === 'Enter') $('[data-x="go"]', el).click(); };
@@ -6292,7 +6379,7 @@ const Setup = {
     this.close(); start(); toast('Willkommen! Alles ist verbunden ✓');
   },
   showCode() {
-    const el = this.frame('<div class="su-steps"><i class="on"></i><i class="on"></i><i class="on"></i></div><h2>Jetzt die Handys verbinden</h2><div class="joinbox"><div class="qr">' + QR.svg(location.origin + location.pathname.replace(/index\.html$/, '') + '?join=' + D.code) + '</div><div class="jtxt"><ol><li>iPhone-Kamera auf den Code richten, Link öffnen.</li><li>In Safari: <b>Teilen</b> → <b>Zum Home-Bildschirm</b>.</li><li>App öffnen, Namen antippen – fertig.</li></ol><p>Familiencode zum Eintippen:</p><div class="fcode">' + D.code.slice(0, 4) + '-' + D.code.slice(4) + '</div></div></div><p class="hint">Den Code findest du jederzeit unter Mehr → Handys verbinden.</p><div class="row end"><button class="btn pri big" data-x="ok">Los geht’s</button></div>');
+    const el = this.frame('<div class="su-steps"><i class="on"></i><i class="on"></i><i class="on"></i></div><h2>Jetzt die Handys verbinden</h2><div class="joinbox"><div class="qr">' + QR.svg(location.origin + location.pathname.replace(/index\.html$/, '') + '?join=' + D.code) + '</div><div class="jtxt"><ol><li>iPhone-Kamera auf den Code richten, Link öffnen.</li><li>In Safari: <b>Teilen</b> → <b>Zum Home-Bildschirm</b>.</li><li>App öffnen, Namen antippen – fertig.</li></ol><p>Familiencode zum Eintippen:</p><div class="fcode">' + D.code.slice(0, 4) + '-' + D.code.slice(4) + '</div></div></div><p class="hint">Den Code findest du jederzeit unter Mehr → Einstellungen → Handys verbinden.</p><div class="row end"><button class="btn pri big" data-x="ok">Los geht’s</button></div>');
     el.onclick = e => { if (e.target.closest('[data-x]')) { this.close(); start(); } };
   },
   a2hs() {
