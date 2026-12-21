@@ -506,17 +506,29 @@ ol.steps{margin:0 0 10px;padding-left:20px;line-height:1.45}ol.steps li{margin:4
 .cl-bell{position:absolute;top:calc(14px + var(--safe-t,0px));left:50%;z-index:4;transform:translate(-50%,-140%);display:flex;align-items:center;gap:10px;background:rgba(224,96,63,.95);color:#fff;border-radius:99px;padding:10px 22px 10px 14px;box-shadow:0 10px 30px rgba(0,0,0,.35);transition:transform .35s cubic-bezier(.3,1.4,.5,1)}
 .cl-bell.in{transform:translate(-50%,0)}.cl-bell span{font-size:30px;animation:wob 1s ease-in-out 4}.cl-bell b{font-size:20px;font-weight:900}.cl-bell small{font-size:14px;opacity:.9}
 #camlive:not(.max) .cl-bell{display:none}
+
+/* Geschmack: was ihr nicht mögt */
+.ta-sum{font-size:13.5px;color:var(--ink2);margin:-2px 0 8px}
+.pl-why{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:-2px 0 4px 10px;font-size:13.5px;color:var(--ink2)}.pl-why span{flex-basis:100%}
+.pl-warn{color:#B4471F!important;font-weight:750!important}
+.ta-flag{color:#B4471F;font-weight:700;font-size:12.5px}
+.ta-badge{position:absolute;top:8px;right:8px;font-style:normal;background:#fff;border-radius:99px;padding:2px 6px;font-size:14px;box-shadow:var(--sh);z-index:1}
+.rcings .mrow.bad{background:#FFF1EC}.rcings .mrow.bad small{color:#B4471F;font-weight:700}
+.ta-note{background:#FFF1EC;border-radius:12px;padding:8px 12px;font-size:14px;color:#8A3415;margin:6px 0}
+.ta-list .mrow small{white-space:normal}.tastesheet .ta-ing{margin-bottom:4px}.tastesheet .ta-ok{min-height:18px;font-weight:650;color:var(--ink)}
+.fr-card .row .ib{margin-left:auto}
+.rccard{position:relative}
 </style>
 </head>
 <body>
-<!-- Familienplaner · Version 1.8.0 · Stand 21.12.2026 20:05 -->
+<!-- Familienplaner · Version 1.8.1 · Stand 21.12.2026 20:20 -->
 <div class="app"><nav id="rail"></nav><div id="main"><header id="top"></header><section id="view"></section><nav id="tabs"></nav></div></div>
 <button id="fab" aria-label="Neu" style="display:none"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
 <div id="sheets"></div><div id="toasts"></div>
 <script>
 'use strict';
 /* ===== Familienplaner · Kern ===== */
-const APP_V = '1.8.0', APP_STAND = '21.12.2026 20:05', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
+const APP_V = '1.8.1', APP_STAND = '21.12.2026 20:20', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -2387,10 +2399,10 @@ V.essen = {
     if (UI.p.tab === 'rez') {
       const q = norm(UI.p.rq || ''), l = Rc.all().filter(r => !q || norm(r.t + ' ' + (r.ing || '')).includes(q));
       return '<div class="agsearch"><span>' + ic('search') + '</span><input class="inp" data-k="rq" placeholder="Rezept oder Zutat suchen …" value="' + esc(UI.p.rq || '') + '"></div>' +
-        (l.length ? '<div class="rcgrid">' + l.map(r => '<button class="rccard" data-act="rcOpen" data-r="' + r.id + '">' + (r.img ? '<span class="rcimg"><img data-blob="' + r.img + '" alt=""></span>' : '<span class="rcimg emo">' + esc(r.ic || '🍽️') + '</span>') + '<b>' + esc(r.t) + '</b><small>' + (r.min ? '⏱ ' + r.min + ' Min.' : '') + (r.por ? ' · 👥 ' + r.por : '') + '</small></button>').join('') + '</div>' : '<div class="empty">' + (q ? 'Nichts gefunden.' : 'Noch keine Rezepte. Speichere eure Lieblingsgerichte mit Zutaten – dann landen sie mit einem Tipp auf der Einkaufsliste.') + '</div>');
+        (l.length ? '<div class="rcgrid">' + l.map(r => '<button class="rccard" data-act="rcOpen" data-r="' + r.id + '">' + (Taste.bad(r) ? '<i class="ta-badge" title="mögt ihr nicht">👎</i>' : '') + (r.img ? '<span class="rcimg"><img data-blob="' + r.img + '" alt=""></span>' : '<span class="rcimg emo">' + esc(r.ic || '🍽️') + '</span>') + '<b>' + esc(r.t) + '</b><small>' + (r.min ? '⏱ ' + r.min + ' Min.' : '') + (r.por ? ' · 👥 ' + r.por : '') + '</small></button>').join('') + '</div>' : '<div class="empty">' + (q ? 'Nichts gefunden.' : 'Noch keine Rezepte. Speichere eure Lieblingsgerichte mit Zutaten – dann landen sie mit einem Tipp auf der Einkaufsliste.') + '</div>');
     }
     const a = esWeek(), sl = Meal.slots(), td = Dt.today();
-    let h = '<div class="mp-ai"><button class="btn pri" data-act="esPlan">✨ Woche planen</button><button class="btn ghost" data-act="esFridge">📷 Was koche ich?</button>' +
+    let h = '<div class="mp-ai"><button class="btn pri" data-act="esPlan">✨ Woche planen</button><button class="btn ghost" data-act="esFridge">📷 Was koche ich?</button><button class="btn ghost" data-act="tasteList">👎' + (Taste.count() ? ' ' + Taste.count() : '') + (UI.wide ? ' Mag ich nicht' : '') + '</button>' +
       (AI.on() ? '' : '<small>mit Claude · <button class="lnk" data-act="go" data-v="claude">verbinden</button></small>') + '</div>';
     h += '<div class="mplan" style="--slots:' + sl.length + '"><div class="mp-h"><span></span>' + sl.map(([k, t, e]) => '<span>' + e + ' ' + t + '</span>').join('') + '</div>';
     for (let i = 0; i < 7; i++) {
@@ -2405,7 +2417,7 @@ ACT.esTab = a => { UI.p.tab = a.dataset.v; UI.render(); };
 ACT.esNav = a => { UI.p.w = Dt.add(esWeek(), 7 * +a.dataset.n); UI.render(); };
 ACT.mlPick = a => Lock.need('ls', () => {
   const d = a.dataset.d, sk = a.dataset.s, cur = Meal.get(d, sk), slot = SLOTS.find(x => x[0] === sk);
-  const list = q => Rc.all().filter(r => !q || norm(r.t).includes(norm(q))).map(r => '<button class="mrow pick" data-r="' + r.id + '"><span class="te sm">' + esc(r.ic || '🍽️') + '</span><div class="mrow-t"><b>' + esc(r.t) + '</b></div></button>').join('') || '<div class="empty sm">Keine passenden Rezepte</div>';
+  const list = q => Rc.all().filter(r => !q || norm(r.t).includes(norm(q))).map(r => { const w = Taste.why(r); return '<button class="mrow pick" data-r="' + r.id + '"><span class="te sm">' + esc(r.ic || '🍽️') + '</span><div class="mrow-t"><b>' + esc(r.t) + '</b>' + (w ? '<small class="ta-flag">👎 ' + esc(w) + '</small>' : '') + '</div></button>'; }).join('') || '<div class="empty sm">Keine passenden Rezepte</div>';
   const sh = Sheet.open({ title: slot[2] + ' ' + slot[1] + ' · ' + Dt.fmt(d, 'day'), html: '<label class="lbl">Freitext</label><div class="row"><input class="inp" id="mlx" placeholder="z. B. Pizza bestellen, Reste" value="' + esc(cur && cur.x || '') + '"><button class="btn pri" id="mlok">OK</button></div><label class="lbl">Oder ein Rezept</label><input class="inp" id="mlq" placeholder="Rezepte durchsuchen …"><div class="card list" id="mll">' + list('') + '</div><div class="row end">' + (cur ? '<button class="btn ghost" id="mlclr">' + ic('trash') + ' Leeren</button>' : '') + '<button class="btn ghost" data-act="rcNew">' + ic('plus') + ' Neues Rezept</button></div>' });
   $('#mlq', sh.el).addEventListener('input', e => { $('#mll', sh.el).innerHTML = list(e.target.value); });
   $('#mlok', sh.el).onclick = () => { const x = $('#mlx', sh.el).value.trim(); if (x) { Store.set('ml/' + d + '/' + sk, { x }); Act.log('ml', 'hat „' + x + '“ für ' + relLow(d) + ' eingeplant'); } sh.close(); };
@@ -2542,15 +2554,19 @@ ACT.rcShopPick = () => {
   });
 };
 ACT.rcOpen = a => {
-  const r = Rc.get(a.dataset.r); if (!r) return; const ings = Rc.ings(r);
+  const r = Rc.get(a.dataset.r); if (!r) return; const ings = Rc.ings(r), bad = Taste.check(r), badG = Taste.dishBad(r.t);
+  const badOf = x => bad.find(b => b.l === norm(x));
   const sh = Sheet.open({ title: '', cls: 'rcsheet', wide: UI.wide, html: (r.img ? '<div class="rchero"><img data-blob="' + r.img + '" alt=""></div>' : '<div class="rchero emo">' + esc(r.ic || '🍽️') + '</div>') + '<h2>' + esc(r.t) + '</h2><p class="hint">' + (r.min ? '⏱ ' + r.min + ' Min. ' : '') + (r.por ? '· 👥 ' + r.por + ' Portionen' : '') + '</p>' +
-    (ings.length ? '<h4>Zutaten</h4><div class="card list rcings">' + ings.map(x => '<div class="mrow"><div class="mrow-t"><b>' + esc(x) + '</b></div></div>').join('') + '</div><button class="btn ghost wide" data-x="shop">' + ic('cart') + ' Was fehlt mir? → Einkaufsliste</button>' : '') +
+    (badG ? '<p class="ta-note">👎 Dieses Gericht mögt ihr nicht – Claude schlägt es nicht mehr vor. <button class="lnk" data-x="ok">Doch wieder okay</button></p>' : '') +
+    (ings.length ? '<h4>Zutaten</h4><div class="card list rcings">' + ings.map(x => { const b = badOf(x); return '<div class="mrow' + (b ? ' bad' : '') + '"><div class="mrow-t"><b>' + esc(x) + '</b>' + (b ? '<small>👎 ' + esc(b.d.x) + ' ' + esc(b.f ? tfLab(b.f) : '') + ' mag ' + esc(Taste.who(b.d) === 'alle' ? 'ihr nicht' : Taste.who(b.d) + ' nicht') + '</small>' : '') + '</div></div>'; }).join('') + '</div><button class="btn ghost wide" data-x="shop">' + ic('cart') + ' Was fehlt mir? → Einkaufsliste</button>' : '') +
     (r.st ? '<h4>Zubereitung</h4><div class="steps">' + esc(r.st).replace(/\n/g, '<br>') + '</div>' : '') +
     (r.src ? '<p class="hint rcsrc">Quelle: <a href="' + esc(r.src) + '" target="_blank" rel="noopener noreferrer">' + esc(srcHost(r.src)) + '</a></p>' : '') +
-    '<div class="row end sticky"><button class="btn ghost" data-x="del">' + ic('trash') + '</button><button class="btn ghost" data-x="edit">' + ic('edit') + ' Bearbeiten</button><button class="btn pri" data-x="plan">' + ic('cal') + ' Einplanen</button></div>' });
+    '<div class="row end sticky"><button class="btn ghost" data-x="del">' + ic('trash') + '</button><button class="btn ghost" data-x="nope" aria-label="Mag ich nicht">👎</button><button class="btn ghost" data-x="edit">' + ic('edit') + ' Bearbeiten</button><button class="btn pri" data-x="plan">' + ic('cal') + ' Einplanen</button></div>' });
   sh.el.addEventListener('click', async e => {
     const b = e.target.closest('[data-x]'); if (!b) return;
     if (b.dataset.x === 'shop') shopSheet([{ r: r.id }]);
+    if (b.dataset.x === 'nope') tasteSheet({ dish: r });
+    if (b.dataset.x === 'ok' && badG) { Taste.delDish(badG.k); b.closest('.ta-note').remove(); toast('„' + esc(r.t) + '“ darf wieder in den Plan'); }
     if (b.dataset.x === 'edit') Lock.need('x', () => { sh.close(); rcForm(r.id); });
     if (b.dataset.x === 'del') Lock.need('x', async () => { if (await UI.confirm('Rezept „' + esc(r.t) + '“ löschen?', { ok: 'Löschen', danger: true })) { Store.del('rc/' + r.id); if (r.img) Blobs.del(r.img); sh.close(); } });
     if (b.dataset.x === 'plan') {
@@ -3228,7 +3244,7 @@ V.hilfe = {
       q('Kids-Modus', '<p>Mehr → <b>Kids-Modus</b> (am Tablet auch links unten „Kids“). Dann sehen die Kinder ihre Aufgaben groß zum Abhaken, was als Nächstes kommt und was es zu essen gibt. <b>Vorlesen</b> liest den Tag vor, bei <b>Frag mich!</b> fragen sie per Stimme, zum Beispiel „Wann ist Fußball?“ oder „Wie oft muss ich noch schlafen bis Weihnachten?“. Die Antworten kommen aus eurem Familienplaner, ohne KI und ohne Kosten.</p><p>Ausschalten: unten rechts auf „Eltern“ tippen. Mit Eltern-PIN geht das nur mit der PIN. Damit die Kinder auch nicht aus der App herauskommen: App anheften (siehe „So bleibt die App immer vorne“).</p>', 'kids') +
       q('Sternen-Haustier', '<p>Im Kids-Modus hat jedes Kind ein eigenes Tier (Drache, Hund, Einhorn …). Es schlüpft nach 5 Sternen aus dem Ei und wächst mit allen Sternen, die das Kind je verdient – Einlösen macht es nicht kleiner. Ab Level 4, 6, 10 und 15 gibt es etwas zum Anziehen. Abzeichen: 7-Tage-Serie, Zahnputz-Profi, Frühaufsteher, Ordnungs-Held, Leseratte, 50/100/500 Sterne. Ausschalten: Mehr → Kids-Modus.</p>') +
       q('Sprachbefehle', '<p>Am Tablet links auf <b>Sprechen</b> tippen (am Handy auf „Heute“ oben das Mikrofon). „Milch und Eier auf die Einkaufsliste“, „Schrauben auf die Baumarkt-Liste“ und Fragen wie „Was gibt es heute zu essen?“ versteht die App selbst. Termine, Aufgaben und Essen („Trag Freitag 15 Uhr Zahnarzt mit Mia ein“) versteht Claude, wenn unter Mehr → Claude „Sprachbefehle mit Claude verstehen“ an ist. Alles lässt sich mit <b>Rückgängig</b> zurücknehmen.</p>') +
-      q('Woche planen & Was koche ich?', '<p>Essen → Wochenplan → <b>✨ Woche planen</b>: Wünsche wählen (gesund, kalorienarm, vegetarisch, schnell …), Claude füllt die freien Mahlzeiten mit euren Rezepten und neuen Ideen. Einzelne Gerichte mit 🔄 tauschen oder weglassen, dann übernehmen und „Was fehlt?“ auf die Einkaufsliste. <b>📷 Was koche ich?</b>: Foto vom Kühlschrank – Claude schlägt passende Gerichte vor.</p>') +
+      q('Woche planen & Was koche ich?', '<p>Essen → Wochenplan → <b>✨ Woche planen</b>: Wünsche wählen (gesund, kalorienarm, vegetarisch, schnell …), Claude füllt die freien Mahlzeiten mit euren Rezepten und neuen Ideen. Einzelne Gerichte mit 🔄 tauschen oder weglassen, dann übernehmen und „Was fehlt?“ auf die Einkaufsliste. <b>📷 Was koche ich?</b>: Foto vom Kühlschrank – Claude schlägt passende Gerichte vor.</p><p><b>👎 Was ihr nicht mögt</b> merkt sich der Familienplaner – genau mit der Form: „Tomaten nicht ganz und nicht in Stücken“ heißt, Tomatenmark und Tomatensoße bleiben okay. Gelernt wird beim Weglassen oder Tauschen im Plan („Warum? 👎 Mag ich nicht“), am Rezept mit 👎 oder per Sprache: „Ich mag keine ganzen Tomaten, aber Tomatenmark geht“. Rezepte damit bekommen ein 👎 und gehen nicht mehr in den Plan.</p>') +
       q('Müllkalender', '<p>Mehr → <b>Müllkalender</b> → Ort, Straße und Hausnummer wählen. Die Abfuhrtermine kommen vom Bergischen Abfallwirtschaftsverband (AbfallNavi) und stehen im Kalender. Am Vorabend erinnert das Tablet und schickt eine Mitteilung aufs Handy. Frag auch „Welcher Müll kommt morgen?“.</p>') +
       q('Klingel → Kamera', '<p>Kameras → <b>🔔 Klingel</b> → die Klingel-Kamera ankreuzen. Klingelt es, zeigt das Tablet sofort das Live-Bild im Vollbild (auch nachts und im Kids-Modus) und schließt es von selbst wieder. Mit „Probe-Klingeln“ testen, mit „Letzte Meldungen ansehen“ prüfen, was EZVIZ meldet.</p>') +
       q('Geheime Geschenklisten', '<p>Liste anlegen → Art „Geschenkliste“ → auswählen, wer sie sehen darf. Sie erscheint nur auf diesen Handys, am Tablet bleibt sie versteckt (außer ihr erlaubt sie mit Eltern-PIN).</p>') +
@@ -5151,7 +5167,8 @@ const MealAI = {
     const td = Dt.today(), ages = M.kids().filter(k => k.b && +k.b.slice(0, 4) > 1900).map(k => { let a = +td.slice(0, 4) - +k.b.slice(0, 4); if (td.slice(5) < k.b.slice(5)) a--; return a; });
     return { n: M.people().length || 4, k: ages };
   },
-  ctx() { const rs = Rc.all(); return { rs, rc: rs.map(r => ({ t: r.t, min: +r.min || null, ing: Rc.ings(r).map(x => qParse(x).t).slice(0, 12).join(', ') })) }; },
+  /* Rezepte mit Sachen, die ihr nicht mögt, gehen gar nicht erst an Claude */
+  ctx() { const rs = Rc.all().filter(r => !Taste.bad(r)); return { rs, dis: Taste.forAI(), rc: rs.map(r => ({ t: r.t, min: +r.min || null, ing: Rc.ings(r).map(x => qParse(x).t).slice(0, 12).join(', ') })) }; },
   /* wie viel ist an dem Tag am Nachmittag/Abend los? (nur eine Zahl geht an Claude) */
   busy(d) { return Math.min(3, Cal.day(d, { all: true }).filter(it => !it.ad && it.src !== 'bday' && it.s.slice(11, 16) >= '15:00' && it.s.slice(11, 16) <= '19:30').length); },
   saveNew(n) {
@@ -5175,13 +5192,14 @@ ACT.esPlan = () => Lock.need('ls', () => {
   if (from > Dt.add(a, 6)) { toast('Diese Woche ist schon vorbei'); return; }
   const s = Sheet.open({ title: '✨ Woche planen', cls: 'plansheet', html: '<form class="frm">' +
     '<label class="lbl">Wie soll es sein?</label>' + chipsHtml('g', GOALS, p.g) +
-    '<label class="lbl">Was gar nicht?<input class="inp" name="no" maxlength="200" value="' + esc(p.no) + '" placeholder="z. B. keine Pilze, keine Nüsse"></label>' +
+    '<label class="lbl">Was gar nicht?<input class="inp" name="no" maxlength="200" value="' + esc(p.no) + '" placeholder="z. B. keine Pilze, keine Nüsse"></label>' + tasteSum() +
     '<label class="lbl">Welche Mahlzeiten?</label>' + chipsHtml('sl', SLOTS.map(([k]) => [k, SLOT_N[k]]), p.sl) +
     F.sw('neu', p.neu, 'Auch neue Ideen', 'Claude darf neue Gerichte mit Rezept vorschlagen') + F.sw('keep', p.keep, 'Schon Geplantes behalten', 'Nur freie Mahlzeiten werden gefüllt') +
-    '<p class="hint">Plant KW ' + Dt.kw(a) + ' ab ' + (from === Dt.today() ? 'heute' : Dt.fmt(from, 'day')) + '. An Claude gehen nur eure Wünsche, Rezeptnamen mit Zutaten, die Anzahl der Personen und das Alter der Kinder.</p>' +
+    '<p class="hint">Plant KW ' + Dt.kw(a) + ' ab ' + (from === Dt.today() ? 'heute' : Dt.fmt(from, 'day')) + '. An Claude gehen nur eure Wünsche, was ihr nicht mögt (ohne Namen), Rezeptnamen mit Zutaten, die Anzahl der Personen und das Alter der Kinder.</p>' +
     '<div class="row end"><button type="button" class="btn ghost" data-x="0">Abbrechen</button><button class="btn pri">✨ Plan machen</button></div></form>' });
   const f = $('form', s.el), btn = $('button.pri', f);
   $('[data-x="0"]', f).onclick = () => s.close();
+  f.addEventListener('click', e => { if (e.target.closest('[data-x="taste"]')) ACT.tasteList(); });
   f.addEventListener('submit', async e => {
     e.preventDefault(); const v = F.read(f);
     const pref = { g: v.g || [], no: String(v.no || '').trim(), sl: (v.sl && v.sl.length ? v.sl : ['d']), neu: f.neu.checked, keep: f.keep.checked };
@@ -5191,7 +5209,7 @@ ACT.esPlan = () => Lock.need('ls', () => {
     if (!days.length) { toast('In dieser Woche ist schon alles geplant'); return; }
     btn.disabled = true; btn.textContent = '✨ Claude plant …';
     const c = MealAI.ctx();
-    try { const j = await AI.call({ a: 'plan', pref, fam: MealAI.fam(), rc: c.rc, days }, 90000); s.close(); planResult(j, { a, rs: c.rs, pref, days, rc: c.rc }); }
+    try { const j = await AI.call({ a: 'plan', pref, fam: MealAI.fam(), rc: c.rc, dis: c.dis, days }, 90000); s.close(); planResult(j, { a, rs: c.rs, pref, days, rc: c.rc, dis: c.dis }); }
     catch (x) { toast(esc(x.message), { ms: 6000, bad: true }); btn.disabled = false; btn.textContent = '✨ Plan machen'; }
   });
 });
@@ -5200,24 +5218,28 @@ function planResult(res, ctx) {
   const rows = res.p.map(x => ({ ...x, rid: x.r !== null && ctx.rs[x.r] ? ctx.rs[x.r].id : null, on: true })).sort((x, y) => x.d.localeCompare(y.d) || order[x.s] - order[y.s]);
   const title = x => x.rid ? (Rc.get(x.rid) || {}).t || '?' : x.n.t, icon = x => x.rid ? (Rc.get(x.rid) || {}).ic || '🍽️' : x.n.ic || rcEmoji(x.n.t) || '🍽️';
   const mins = x => x.rid ? +(Rc.get(x.rid) || {}).min || 0 : +x.n.min || 0;
+  const dishOf = x => x.rid ? Rc.get(x.rid) : x.n, warn = x => Taste.why(dishOf(x));
   const s = Sheet.open({ title: '✨ Euer Plan · KW ' + Dt.kw(ctx.a), cls: 'planres', html: '<div class="pl-body"></div><div class="row end sticky"><button class="btn ghost" data-x="0">Verwerfen</button><button class="btn pri" data-x="1">Übernehmen</button></div>' });
   const body = $('.pl-body', s.el), ok = $('[data-x="1"]', s.el);
   const draw = () => {
     body.innerHTML = rows.map((x, i) => '<div class="pl-row' + (x.on ? '' : ' off') + (x.busy ? ' busy' : '') + '"><span class="pl-d">' + Dt.WDS[Dt.dow(x.d) - 1] + '<small>' + SLOT_N[x.s] + '</small></span><span class="te sm">' + esc(icon(x)) + '</span>' +
-      '<button type="button" class="mrow-t pl-t" data-v="' + i + '"><b>' + esc(title(x)) + (x.n ? ' <span class="new">NEU</span>' : '') + '</b><small>' + esc([mins(x) ? mins(x) + ' Min' : '', x.kcal ? 'ca. ' + x.kcal + ' kcal' : '', x.w].filter(Boolean).join(' · ')) + '</small></button>' +
-      '<button type="button" class="ib" data-sw="' + i + '" aria-label="Anderes Gericht">🔄</button><button type="button" class="ib" data-rm="' + i + '" aria-label="' + (x.on ? 'Weglassen' : 'Doch nehmen') + '">' + (x.on ? '✕' : '↩') + '</button></div>').join('') +
+      '<button type="button" class="mrow-t pl-t" data-v="' + i + '"><b>' + esc(title(x)) + (x.n ? ' <span class="new">NEU</span>' : '') + '</b><small>' + esc([mins(x) ? mins(x) + ' Min' : '', x.kcal ? 'ca. ' + x.kcal + ' kcal' : '', x.w].filter(Boolean).join(' · ')) + '</small>' + (warn(x) ? '<small class="pl-warn">👎 ' + esc(warn(x)) + '</small>' : '') + '</button>' +
+      '<button type="button" class="ib" data-sw="' + i + '" aria-label="Anderes Gericht">🔄</button><button type="button" class="ib" data-rm="' + i + '" aria-label="' + (x.on ? 'Weglassen' : 'Doch nehmen') + '">' + (x.on ? '✕' : '↩') + '</button></div>' +
+      (x.ask ? '<div class="pl-why"><span>Warum nicht „' + esc(x.ask.t) + '“?</span><button type="button" class="btn ghost sm" data-nope="' + i + '">👎 Mag ich nicht</button><button type="button" class="btn ghost sm" data-once="' + i + '">Nur diesmal</button></div>' : '')).join('') +
       (res.note ? '<p class="hint pl-note">✨ ' + esc(res.note) + '</p>' : '') + '<p class="hint">Neue Ideen werden beim Übernehmen als Rezept gespeichert.</p>';
     const n = rows.filter(x => x.on).length; ok.disabled = !n; ok.textContent = n ? plural(n, 'Gericht', 'Gerichte') + ' übernehmen' : 'Übernehmen';
   };
   s.el.addEventListener('click', async e => {
     const t = e.target.closest('[data-v]'); if (t) { const x = rows[+t.dataset.v]; if (x.rid) ACT.rcOpen({ dataset: { r: x.rid } }); else MealAI.show(x.n); return; }
-    const rm = e.target.closest('[data-rm]'); if (rm) { const x = rows[+rm.dataset.rm]; x.on = !x.on; draw(); return; }
+    const no = e.target.closest('[data-nope]'); if (no) { const x = rows[+no.dataset.nope], d0 = x.ask; tasteSheet({ dish: { t: d0.t, ing: d0.ing, st: d0.st }, done: () => { x.ask = null; draw(); } }); return; }
+    const once = e.target.closest('[data-once]'); if (once) { rows[+once.dataset.once].ask = null; draw(); return; }
+    const rm = e.target.closest('[data-rm]'); if (rm) { const x = rows[+rm.dataset.rm]; x.on = !x.on; x.ask = x.on ? null : askOf(x); if (!x.on) learn(x.ask.t); draw(); return; }
     const sw = e.target.closest('[data-sw]');
     if (sw) {
       const i = +sw.dataset.sw, x = rows[i]; sw.disabled = true; sw.classList.add('spin');
       try {
-        const j = await AI.call({ a: 'plan', pref: ctx.pref, fam: MealAI.fam(), rc: ctx.rc, days: [{ d: x.d, s: x.s, busy: MealAI.busy(x.d) }], not: rows.map(title) }, 60000);
-        const y = j.p[0]; rows[i] = { ...y, rid: y.r !== null && ctx.rs[y.r] ? ctx.rs[y.r].id : null, on: true }; draw();
+        const j = await AI.call({ a: 'plan', pref: ctx.pref, fam: MealAI.fam(), rc: ctx.rc, dis: Taste.forAI(), days: [{ d: x.d, s: x.s, busy: MealAI.busy(x.d) }], not: rows.map(title) }, 60000);
+        const y = j.p[0], old = askOf(x); rows[i] = { ...y, rid: y.r !== null && ctx.rs[y.r] ? ctx.rs[y.r].id : null, on: true, ask: old }; learn(old.t); draw();
       } catch (er) { toast(esc(er.message), { bad: true }); sw.disabled = false; sw.classList.remove('spin'); }
       return;
     }
@@ -5231,7 +5253,14 @@ function planResult(res, ctx) {
       toast('✓ ' + plural(n, 'Gericht', 'Gerichte') + ' eingeplant' + (neu ? ', ' + plural(neu, 'neues Rezept', 'neue Rezepte') + ' gespeichert' : ''), { ms: 8000, act: 'Was fehlt?', fn: () => ACT.esShop() });
     });
   });
+  /* Lernen: was weggelassen oder getauscht wird, kann man mit 👎 begründen; zweimal dasselbe → nicht mehr vorschlagen? */
+  function askOf(x) { const d = dishOf(x) || {}; return { t: title(x), ing: d.ing || [], st: d.st || [] }; }
+  function learn(t) { if (Taste.dishBad(t)) return; const n = Taste.swapped(t); if (n >= 2) toast('„' + esc(t) + '“ schon ' + n + '× nicht gewollt', { ms: 8000, act: 'Nicht mehr vorschlagen', fn: () => { Taste.addDish(t); toast('👎 Kommt nicht mehr in den Plan'); } }); }
   draw();
+}
+function tasteSum() {
+  const l = Taste.all().map(d => d.x).concat(Taste.dishes().map(g => g.t)), n = l.length;
+  return '<div class="ta-sum">' + (n ? '👎 Gemerkt: ' + esc(l.slice(0, 4).join(', ')) + (n > 4 ? ' und ' + (n - 4) + ' mehr' : '') + ' · ' : '') + '<button type="button" class="lnk" data-x="taste">' + (n ? 'ansehen' : '👎 Was ihr nicht mögt') + '</button></div>';
 }
 
 /* --- Was koche ich? Kühlschrank-Foto → Vorschläge --- */
@@ -5246,16 +5275,17 @@ async function fridgeRun(files) {
   const st = $('.fr-st', s.el), body = $('.fr-body', s.el), c = MealAI.ctx();
   try {
     const img = []; for (const f of files) img.push(shrink(await loadImg(f), 1600, .82).url);
-    const j = await AI.call({ a: 'kuehl', img, pref: MealAI.pref(), fam: MealAI.fam(), rc: c.rc }, 90000);
+    const j = await AI.call({ a: 'kuehl', img, pref: MealAI.pref(), fam: MealAI.fam(), rc: c.rc, dis: c.dis }, 90000);
     $('.rcsload', s.el).remove();
     st.innerHTML = j.seen && j.seen.length ? '<b>Ich sehe:</b> ' + esc(j.seen.join(', ')) : 'Hier sind ein paar Ideen:';
     const vs = j.v.map(x => ({ ...x, rid: x.r !== null && c.rs[x.r] ? c.rs[x.r].id : null }));
     body.innerHTML = vs.map((x, i) => { const r = x.rid ? Rc.get(x.rid) : null, t = r ? r.t : x.n.t, ic0 = r ? r.ic || '🍽️' : x.n.ic || rcEmoji(x.n.t) || '🍽️', min = r ? r.min : x.n.min;
       return '<div class="card fr-card"><div class="fr-h"><span class="te">' + esc(ic0) + '</span><div><b>' + esc(t) + (x.n ? ' <span class="new">NEU</span>' : '') + '</b><small>' + esc([r ? 'aus euren Rezepten' : 'Idee von Claude', min ? min + ' Min' : '', x.n && x.n.kcal ? 'ca. ' + x.n.kcal + ' kcal' : '', x.w].filter(Boolean).join(' · ')) + '</small></div></div>' +
         (x.fehlt && x.fehlt.length ? '<p class="fr-miss">Es fehlt noch: ' + esc(x.fehlt.join(', ')) + '</p>' : '<p class="fr-miss ok">Alles da ✓</p>') +
-        '<div class="row"><button type="button" class="btn ghost sm" data-o="' + i + '">Rezept ansehen</button><button type="button" class="btn pri sm" data-p="' + i + '">Heute einplanen</button></div></div>'; }).join('');
+        '<div class="row"><button type="button" class="btn ghost sm" data-o="' + i + '">Rezept ansehen</button><button type="button" class="btn pri sm" data-p="' + i + '">Heute einplanen</button><button type="button" class="ib" data-no="' + i + '" aria-label="Mag ich nicht">👎</button></div></div>'; }).join('');
     body.addEventListener('click', e => {
       const o = e.target.closest('[data-o]'); if (o) { const x = vs[+o.dataset.o]; if (x.rid) ACT.rcOpen({ dataset: { r: x.rid } }); else MealAI.show(x.n); return; }
+      const no = e.target.closest('[data-no]'); if (no) { const x = vs[+no.dataset.no], r = x.rid ? Rc.get(x.rid) : x.n; tasteSheet({ dish: { t: r.t, ing: r.ing, st: r.st } }); return; }
       const p = e.target.closest('[data-p]'); if (!p) return; const x = vs[+p.dataset.p];
       Lock.need('ls', async () => {
         /* nächste freie Mahlzeit heute – ist alles belegt, kurz fragen, was ersetzt wird */
@@ -5270,6 +5300,146 @@ async function fridgeRun(files) {
     });
   } catch (x) { const l = $('.rcsload', s.el); if (l) l.remove(); st.textContent = x.message; }
 }
+
+/* ===== Geschmack: was die Familie nicht mag – genau mit der Form (ganz, in Stücken, roh, gekocht, als Soße, als Mark).
+   „Tomaten nicht ganz und nicht in Stücken“ heißt: Tomatenmark und Tomatensoße sind okay.
+   Gelernt wird beim Tauschen/Weglassen im Wochenplan, am Rezept (👎), bei „Was koche ich?“ und per Sprache („Ich mag keine ganzen Tomaten“). ===== */
+const TF = [['ganz', 'ganz'], ['stuecke', 'in Stücken'], ['roh', 'roh'], ['gekocht', 'gekocht'], ['sosse', 'als Soße'], ['mark', 'als Mark']];
+const TF_MAIN = ['ganz', 'stuecke', 'sosse', 'mark'];
+const tfLab = k => (TF.find(x => x[0] === k) || [k, k])[1];
+const Taste = {
+  raw() { return setting('taste', null) || {}; },
+  all() { return Object.entries(this.raw().d || {}).map(([k, v]) => ({ k, ...v })).sort((a, b) => (b.at || 0) - (a.at || 0)); },
+  dishes() { return Object.entries(this.raw().g || {}).map(([k, v]) => ({ k, ...v })).sort((a, b) => (b.at || 0) - (a.at || 0)); },
+  count() { return this.all().length + this.dishes().length; },
+  stem(x) {
+    const w = norm(x).replace(/[^a-z0-9]+/g, ' ').trim().split(' ').filter(y => y && !/^(frische?n?|rote?n?|gelbe?n?|grune?n?|kleine?n?|grosse?n?|ganze?n?|geschnittene?n?|rohe?n?|gekochte?n?)$/.test(y));
+    let s = w.pop() || '';
+    if (s.length > 4) s = s.replace(/(en|n|e|s)$/, '');
+    return s;
+  },
+  key(x) { return (this.stem(x) || norm(x)).replace(/[^a-z0-9]+/g, '_').slice(0, 50) || 'x'; },
+  dkey(t) { return 'g_' + norm(t).replace(/[^a-z0-9]+/g, '_').slice(0, 60); },
+  hits(stem, text) {
+    if (!stem) return false;
+    if (stem.length <= 4) return new RegExp('(^|[^a-z])' + stem + '(e|er|en|n|s|es)?([^a-z]|$)').test(text);
+    return text.includes(stem);
+  },
+  lines(v) { return (Array.isArray(v) ? v : String(v || '').split('\n')).map(x => norm(x)).filter(Boolean); },
+  /* in welcher Form steckt die Zutat im Rezept? */
+  form(line, steps, stem) {
+    if (/mark|paste|konzentrat/.test(line)) return 'mark';
+    if (/sosse|sauce|passiert|puriert|ketchup|passata|pesto|suppe|saft|pulver|bruhe|fond|creme|mus( |$)/.test(line)) return 'sosse';
+    if (/gehackt|gewurfelt|wurfel|stuck|geschnitten|scheibe|streifen|ringe|halbiert|geviertelt|gerieben|geraspelt/.test(line)) return 'stuecke';
+    const ss = steps.filter(x => this.hits(stem, x));
+    if (ss.some(x => /purier|passier|einkoch|kocheln|zu einer sosse|zur sosse|sosse/.test(x))) return 'sosse';
+    if (ss.some(x => /wurfel|schneid|hack|scheibe|halbier|viertel|reib|raspel|stuck/.test(x))) return 'stuecke';
+    if (/dose/.test(line)) return 'stuecke';
+    return 'ganz';
+  },
+  heat(title, steps) {
+    const all = norm(title) + ' ' + steps.join(' ');
+    if (/salat|rohkost|smoothie|carpaccio|tatar|( |^)roh/.test(all)) return 'roh';
+    if (/brat|koch|back|dunst|grill|schmor|ofen|dampf|frittier|kocheln|anbrat|garen/.test(all)) return 'gekocht';
+    return null;
+  },
+  /* passt ein Rezept nicht? → Liste der Gründe */
+  check(r) {
+    if (!r) return [];
+    const out = [], ings = this.lines(r.ing), st = this.lines(r.st), h = this.heat(r.t || '', st);
+    for (const d of this.all()) {
+      const stem = this.stem(d.x); if (!stem) continue;
+      for (const l of ings) {
+        if (!this.hits(stem, l)) continue;
+        const f = this.form(l, st, stem);
+        if (!d.f || !d.f.length || d.f.includes(f) || (h && d.f.includes(h))) { out.push({ d, f: d.f && d.f.length ? (d.f.includes(f) ? f : h) : '', l }); break; }
+      }
+    }
+    return out;
+  },
+  dishBad(t) { const k = norm(t); return this.dishes().find(g => norm(g.t) === k) || null; },
+  bad(r) { return !!(r && (this.dishBad(r.t) || this.check(r).length)); },
+  why(r) { const g = r && this.dishBad(r.t); if (g) return 'mögt ihr nicht'; const c = this.check(r); return c.length ? c.map(x => x.d.x + (x.f ? ' ' + tfLab(x.f) : '')).join(', ') : ''; },
+  text(d) {
+    if (!d.f || !d.f.length) return 'gar nicht';
+    const okMain = d.f.some(x => TF_MAIN.includes(x)) ? TF_MAIN.filter(x => !d.f.includes(x)) : [];
+    const okHeat = d.f.includes('roh') && !d.f.includes('gekocht') ? ['gekocht'] : d.f.includes('gekocht') && !d.f.includes('roh') ? ['roh'] : [];
+    const ok = okMain.concat(okHeat).map(tfLab);
+    return 'nicht ' + joinDe(d.f.map(tfLab)) + (ok.length ? ' · ' + joinDe(ok) + ' okay' : '');
+  },
+  who(d) { return d.w && d.w.length ? joinDe(d.w.map(x => M.name(x))) : 'alle'; },
+  /* für Claude: ohne Namen */
+  forAI() {
+    return this.all().map(d => { if (!d.f || !d.f.length) return d.x + ': gar nicht, in keiner Form'; const [no, ok] = this.text(d).split(' · '); return d.x + ': ' + no + (ok ? ' (' + ok.replace(/ okay$/, '') + ' geht)' : ''); })
+      .concat(this.dishes().map(g => 'das Gericht „' + g.t + '“: bitte nicht vorschlagen')).slice(0, 40);
+  },
+  add(o) {
+    const x = String(o.x || '').trim().replace(/^./, c => c.toUpperCase()); if (!x) return null;
+    const k = this.key(x), v = JSON.parse(JSON.stringify({ x, f: o.f && o.f.length && o.f.length < TF.length ? o.f : undefined, w: o.w && o.w.length ? o.w : undefined, at: Date.now() }));
+    Store.set('set/taste/d/' + k, v); return k;
+  },
+  addDish(t, w) { const k = this.dkey(t); Store.set('set/taste/g/' + k, JSON.parse(JSON.stringify({ t, w: w && w.length ? w : undefined, at: Date.now() }))); Store.del('set/taste/sw/' + k); return k; },
+  del(k) { Store.del('set/taste/d/' + k); },
+  delDish(k) { Store.del('set/taste/g/' + k); },
+  /* Lernen: wird dasselbe Gericht zweimal getauscht oder weggelassen, fragen wir, ob es nicht mehr kommen soll */
+  swapped(t) { const k = this.dkey(t), n = (+((this.raw().sw || {})[k]) || 0) + 1; Store.set('set/taste/sw/' + k, n); return n; }
+};
+
+/* --- Fenster „Was magst du nicht?“ (optional an einem Gericht: Zutaten zum Antippen) --- */
+function tasteSheet(o = {}) {
+  const dish = o.dish || null, raw = dish ? (Array.isArray(dish.ing) ? dish.ing : String(dish.ing || '').split('\n')) : [];
+  const ings = [...new Set(raw.map(l => qParse(l).t.replace(/,.*$/, '').replace(/\(.*?\)/g, '').trim()).filter(x => x && x.length < 30))].slice(0, 14);
+  const me = D.m && M.get(D.m) ? [D.m] : ['_all'];
+  const s = Sheet.open({ title: '👎 Was magst du nicht?', cls: 'tastesheet', small: true, html: '<form class="frm">' +
+    (dish ? '<label class="lbl">An „' + esc(dish.t) + '“</label><div class="chips ta-ing">' + ings.map(x => '<button type="button" class="chip" data-i="' + esc(x) + '">' + esc(x) + '</button>').join('') + '<button type="button" class="chip" data-dish="1">🍽️ Das ganze Gericht</button></div>' : '') +
+    '<label class="lbl">Zutat<input class="inp" name="x" maxlength="40" value="' + esc(o.x || '') + '" placeholder="z. B. Tomaten, Pilze, Koriander" autocomplete="off"></label>' +
+    '<label class="lbl">In welcher Form nicht?</label><div class="chips" data-f="tf" data-multi="1"><button type="button" class="chip" data-v="_all" aria-pressed="' + !(o.f && o.f.length) + '">In keiner Form</button>' +
+    TF.map(([k, t]) => '<button type="button" class="chip" data-v="' + k + '" aria-pressed="' + !!(o.f && o.f.includes(k)) + '">' + t + '</button>').join('') + '</div>' +
+    '<p class="hint ta-ok"></p><label class="lbl">Wer mag es nicht?</label>' + F.members(o.w && o.w.length ? o.w : me, { all: true, people: true }) +
+    '<p class="hint">Claude plant dann nichts mehr damit, und eure Rezepte damit bekommen ein 👎.</p>' +
+    '<div class="row end sticky"><button type="button" class="btn ghost" data-x="0">Abbrechen</button><button class="btn pri">Merken</button></div></form>' });
+  const f = $('form', s.el), okp = $('.ta-ok', f);
+  const sync = () => {
+    const g = $('.chips[data-f="tf"]', f); if (!$$('.chip[aria-pressed="true"]', g).length) $('.chip[data-v="_all"]', g).setAttribute('aria-pressed', 'true');
+    const v = F.read(f), fs = (v.tf || []).filter(x => x !== '_all'), x = f.x.value.trim() || 'Das';
+    okp.textContent = fs.length ? x + ': ' + Taste.text({ f: fs }) : x + ' in keiner Form – auch nicht als Soße oder Mark.';
+  };
+  f.addEventListener('chips', sync); f.x.addEventListener('input', sync); sync();
+  f.addEventListener('click', e => {
+    const i = e.target.closest('[data-i]'); if (i) { f.x.value = i.dataset.i; $$('.ta-ing .chip', f).forEach(c => c.setAttribute('aria-pressed', c === i)); sync(); return; }
+    const dd = e.target.closest('[data-dish]');
+    if (dd) { const v = F.read(f), w = (v.m || []).filter(x => x !== '_all'); Taste.addDish(dish.t, w); s.close(); toast('👎 „' + esc(dish.t) + '“ kommt nicht mehr in den Plan', { ms: 4000 }); o.done && o.done(); return; }
+    if (e.target.closest('[data-x="0"]')) s.close();
+  });
+  f.addEventListener('submit', e => {
+    e.preventDefault(); const v = F.read(f), x = f.x.value.trim(); if (!x) { f.x.focus(); return; }
+    const fs = (v.tf || []).filter(y => y !== '_all'), w = (v.m || []).filter(y => y !== '_all');
+    Taste.add({ x, f: fs, w }); s.close(); Snd.ok();
+    toast('👎 Gemerkt: ' + esc(x) + ' ' + esc(Taste.text({ f: fs })), { ms: 5000 }); o.done && o.done();
+  });
+  if (!dish) setTimeout(() => f.x.focus(), 80);
+  return s;
+}
+ACT.tasteAdd = () => tasteSheet();
+/* --- Liste „Was wir nicht mögen“ --- */
+ACT.tasteList = () => {
+  const draw = () => {
+    const l = Taste.all(), g = Taste.dishes();
+    return (l.length || g.length ? '<div class="card list ta-list">' + l.map(d => '<div class="mrow"><span class="te sm">👎</span><div class="mrow-t"><b>' + esc(d.x) + '</b><small>' + esc(Taste.text(d)) + ' · ' + esc(Taste.who(d)) + '</small></div><button class="ib" data-del="' + esc(d.k) + '" aria-label="Löschen">' + ic('x') + '</button></div>').join('') +
+      g.map(d => '<div class="mrow"><span class="te sm">🍽️</span><div class="mrow-t"><b>' + esc(d.t) + '</b><small>ganzes Gericht · ' + esc(Taste.who(d)) + '</small></div><button class="ib" data-deld="' + esc(d.k) + '" aria-label="Löschen">' + ic('x') + '</button></div>').join('') + '</div>'
+      : '<p class="hint">Noch nichts gemerkt. Beim Tauschen im Wochenplan, am Rezept (👎) oder per Sprache („Ich mag keine ganzen Tomaten“) lernt der Familienplaner dazu.</p>') +
+      '<button class="btn ghost wide" data-x="add">' + ic('plus') + ' Etwas hinzufügen</button>';
+  };
+  const s = Sheet.open({ title: '👎 Was wir nicht mögen', cls: 'tastelist', html: '<div class="ta-body">' + draw() + '</div>' });
+  const body = $('.ta-body', s.el), re = () => { body.innerHTML = draw(); };
+  const off = Store.on(() => { if (body.isConnected) re(); });
+  s.onClose = () => { if (typeof off === 'function') off(); };
+  body.addEventListener('click', e => {
+    const a = e.target.closest('[data-del]'); if (a) { Taste.del(a.dataset.del); re(); return; }
+    const b = e.target.closest('[data-deld]'); if (b) { Taste.delDish(b.dataset.deld); re(); return; }
+    if (e.target.closest('[data-x="add"]')) tasteSheet({ done: re });
+  });
+};
 
 /* ===== Sprachbefehle (Mikrofon-Knopf am Tablet, am Handy auf „Heute“).
    Einfache Sachen versteht die App selbst („Milch und Eier auf die Einkaufsliste“, „Was gibt es heute zu essen?“).
@@ -5305,11 +5475,30 @@ const Cmd = {
     if (/\?$/.test(t) || /^(was|wann|wer|wie|wo|welche[rsmn]?|wieso|warum|weshalb|gibt es|gibts|haben wir|steht|stehen|muss|müssen|hat|habe|ist|sind|kommt|kommen|darf|dürfen)\b/i.test(t)) {
       const r = KQ.reply(t, M.me()); return r.fb ? { q: true, fb: /\bwann\b/i.test(t) ? 'Das finde ich nicht im Kalender.' : 'Das weiß ich leider nicht.' } : { say: r.a, q: true };
     }
-    let m = t.match(/^(?:(?:setz|schreib|pack|tu|trag|füg|fueg|nimm|leg|notier)e?\s+)?(.+)\s+(?:auf|in|zu|zur)\s+(?:die\s+|der\s+|den\s+|unsere\s+|unserer\s+|unseren\s+|meine\s+|meiner\s+|meinen\s+)?(.+?)(?:\s+(?:hinzu|drauf|rauf|setzen|schreiben|packen|tun|ein|eintragen|aufschreiben|notieren|hinzufügen|bitte))*$/i);
+    let m = t.match(/^(?:(ich|wir|[a-zäöüß]+)\s+)?(?:mag|mögen|moegen|magst|isst|esse|essen|esst)\s+(?:überhaupt |ueberhaupt |gar |wirklich |echt |leider )?(?:kein(?:e|en|er|es)?|nicht)\s+(.+)$/i);
+    const okX = a => a.x.length >= 3 && !/^(mit|heute|morgen|hier|da|zuhause|zu hause|jetzt|so viel|viel|alles)$/i.test(a.x);
+    if (m && !/^(was|wer|wann)$/i.test(m[1] || '')) { const a = this.dislike(m[1], m[2]); if (okX(a)) return { acts: [a] }; }
+    m = t.match(/^(.+?)\s+(?:mag|mögen|moegen|esse|essen|isst|esst)\s+(ich|wir|[a-zäöüß]+)\s+(?:überhaupt |gar |wirklich |leider )?nicht(?:\s+so)?(?:\s+gerne?)?(?:\s+mehr)?$/i);
+    if (m) { const a = this.dislike(m[2], m[1]); if (okX(a)) return { acts: [a] }; }
+    m = t.match(/^(?:(ich|wir|[a-zäöüß]+)\s+)?(?:mag|mögen|moegen|esse|essen|isst)\s+(?:doch|wieder|jetzt doch|jetzt wieder|jetzt)\s+(.+)$/i);
+    if (m) return { acts: [{ t: 'magdoch', x: m[2] }] };
+    m = t.match(/^(.+?)\s+(?:ist|sind|geht|gehen)\s+(?:wieder|doch)\s+(?:okay|ok|gut|in ordnung)$/i);
+    if (m) return { acts: [{ t: 'magdoch', x: m[1] }] };
+    m = t.match(/^(?:(?:setz|schreib|pack|tu|trag|füg|fueg|nimm|leg|notier)e?\s+)?(.+)\s+(?:auf|in|zu|zur)\s+(?:die\s+|der\s+|den\s+|unsere\s+|unserer\s+|unseren\s+|meine\s+|meiner\s+|meinen\s+)?(.+?)(?:\s+(?:hinzu|drauf|rauf|setzen|schreiben|packen|tun|ein|eintragen|aufschreiben|notieren|hinzufügen|bitte))*$/i);
     if (m && /liste|zettel/i.test(m[2])) { const l = this.list(m[2]); return { acts: [{ t: 'liste', lid: (l || this.list('')||{}).id, miss: l ? null : m[2], i: this.items(m[1]) }] }; }
     m = t.match(/^(?:wir brauchen|ich brauche|uns fehlt|uns fehlen|es fehlt|es fehlen|kauf(?:e|en)?)\s+(?:noch\s+)?(.+)$/i) || t.match(/^(.+?)\s+(?:kaufen|besorgen|ist alle|sind alle|ist leer|sind leer|ist aus|sind aus)$/i);
     if (m) return { acts: [{ t: 'liste', lid: (this.list('') || {}).id, i: this.items(m[1]) }] };
     return null;
+  },
+  /* „ganze oder geschnittene Tomaten, aber Tomatenmark geht“ → Tomaten, nicht ganz und nicht in Stücken */
+  dislike(whoW, rest) {
+    const sp = String(rest).split(/,?\s+(?:aber|nur|außer|ausser)\s+/i), main = sp[0], ok = sp.slice(1).join(' ');
+    const fw = s => { const n = norm(s), f = []; if (/(^| )ganz/.test(n)) f.push('ganz'); if (/geschnitten|stuck|wurfel|gehackt|scheibe/.test(n)) f.push('stuecke'); if (/(^| )roh/.test(n)) f.push('roh'); if (/gekocht|gebraten|gedunstet/.test(n)) f.push('gekocht'); if (/sosse|sauce|puriert|passiert/.test(n)) f.push('sosse'); if (/mark|paste/.test(n)) f.push('mark'); return f; };
+    let f = fw(main); const okf = fw(ok);
+    if (!f.length && okf.length) f = okf.some(x => TF_MAIN.includes(x)) ? TF_MAIN.filter(x => !okf.includes(x)) : okf.includes('roh') ? ['gekocht'] : okf.includes('gekocht') ? ['roh'] : [];
+    const x = main.replace(/(^|\s)(ganze[nrsm]?|ganz|geschnittene[nrsm]?|geschnitten|gewürfelte[nrsm]?|gewürfelt|gehackte[nrsm]?|rohe[nrsm]?|roh|gekochte[nrsm]?|gekocht|gebratene[nrsm]?|gebraten|in stücken|stücke[n]?|als soße|als sauce|mehr|oder|und|so|gern|gerne)(?=\s|$)/gi, ' ').replace(/\s+/g, ' ').trim();
+    const w0 = norm(whoW || ''), w = !w0 || w0 === 'wir' ? [] : w0 === 'ich' ? (D.m ? [D.m] : []) : [this.who(whoW)].filter(Boolean);
+    return { t: 'magnicht', x: this.cap(x), f, w };
   },
   /* --- Aktionen ausführen (mit Rückgängig) --- */
   exec(acts) {
@@ -5337,6 +5526,16 @@ const Cmd = {
         const tk = JSON.parse(JSON.stringify({ t: a.ti, ic: kEmoji(a.ti) || '✅', m, p: 0, k: 'o', d: a.d || undefined, rt: a.rt || undefined, o: Date.now() % 1e7 }));
         const id = uid(); Store.set('tk/' + id, tk); Act.log('tk', 'hat die Aufgabe „' + tk.t + '“ per Sprache angelegt');
         done.push({ ic: tk.ic, t: 'Aufgabe: ' + esc(tk.t) + (a.d ? ' · ' + Dt.fmt(a.d, 'day') : '') + (a.rt ? ' · Erinnerung ' + a.rt : '') + (m.length ? ' · ' + esc(joinDe(m.map(x => M.name(x)))) : ''), say: (a.rt ? 'Ich erinnere ' + (m.length === 1 && m[0] === D.m ? 'dich' : m.length ? joinDe(m.map(x => M.name(x))) : 'euch') + (a.d ? ' ' + dayWord(a.d) : '') + ' um ' + timeWords(a.rt) + ' an: ' : 'Neue Aufgabe: ') + tk.t, undo: () => Store.del('tk/' + id) });
+      } else if (a.t === 'magnicht' && a.x) {
+        const w = a.w || [...new Set((a.m || []).map(x => this.who(x)).filter(Boolean))], f = (a.f || []).filter(x => TF.some(y => y[0] === x));
+        const k = Taste.key(a.x), old = (Taste.raw().d || {})[k];
+        Taste.add({ x: a.x, f, w });
+        const tx = Taste.text({ f });
+        done.push({ ic: '👎', t: esc(this.cap(a.x)) + ': ' + esc(tx) + ' · ' + esc(w.length ? joinDe(w.map(x => M.name(x))) : 'alle'), say: 'Gemerkt: ' + this.cap(a.x) + ' ' + tx.replace(' · ', ', ') + '. Das plane ich nicht mehr ein', undo: () => old ? Store.set('set/taste/d/' + k, old) : Taste.del(k) });
+      } else if (a.t === 'magdoch' && a.x) {
+        const st = Taste.stem(a.x), hit = Taste.all().filter(d => Taste.stem(d.x) === st || norm(d.x) === norm(a.x)), g = Taste.dishBad(a.x);
+        hit.forEach(d => Taste.del(d.k)); if (g) Taste.delDish(g.k);
+        if (hit.length || g) done.push({ ic: '👍', t: esc(this.cap(a.x)) + ' ist wieder okay', say: this.cap(a.x) + ' ist wieder okay', undo: () => { hit.forEach(d => { const { k, ...v } = d; Store.set('set/taste/d/' + k, v); }); if (g) { const { k, ...v } = g; Store.set('set/taste/g/' + k, v); } } });
       } else if (a.t === 'essen') {
         const r = Rc.all().find(x => norm(x.t) === norm(a.x)) || Rc.all().find(x => norm(x.t).includes(norm(a.x)) || norm(a.x).includes(norm(x.t)));
         const p = 'ml/' + a.d + '/' + a.s, old = Meal.get(a.d, a.s), v = r ? { r: r.id } : { x: this.cap(a.x) };
@@ -5419,7 +5618,7 @@ V.claude = {
       '<div class="card set"><h4>Was geht an Claude?</h4><ul class="aiwhat">' +
       '<li><b>Frag mich!</b> (Kids-Modus): die Frage und das ungefähre Alter des Kindes.</li>' +
       '<li><b>Rezepte</b>: das Kochbuch-Foto, der eingefügte Text oder das Suchwort; bei „Wo gibt’s das?“ die Zutaten und eure Läden.</li>' +
-      '<li><b>Woche planen</b> und <b>Was koche ich?</b>: eure Wünsche, eure Rezeptnamen mit Zutaten, die Zahl der Personen und das Alter der Kinder, je Tag eine Zahl, wie viel los ist, und das Kühlschrank-Foto.</li>' +
+      '<li><b>Woche planen</b> und <b>Was koche ich?</b>: eure Wünsche, was ihr nicht mögt (ohne Namen), eure Rezeptnamen mit Zutaten, die Zahl der Personen und das Alter der Kinder, je Tag eine Zahl, wie viel los ist, und das Kühlschrank-Foto.</li>' +
       '<li><b>Sprachbefehle</b> (nur wenn oben eingeschaltet): der gesprochene Satz, die Vornamen und die Listennamen.</li></ul>' +
       '<p class="hint">Termine, Aufgaben und eure Google- oder iCloud-Daten gehen nie an Claude.</p></div>' +
       (Ear.ok() ? '<div class="card set"><h4>🎙️ Sprachbefehle</h4><p>Am Tablet links auf <b>Sprechen</b> tippen, am Handy auf „Heute“ oben auf das Mikrofon.</p><button class="btn ghost" data-act="voice">' + ic('mic') + ' Jetzt ausprobieren</button></div>' : '') + '</div>';
@@ -5686,7 +5885,7 @@ ACT.muSetup = () => Lock.need('x', () => {
       if (!l.length) { box.innerHTML = '<p>Für diese Adresse sind gerade keine Termine hinterlegt.</p><div class="row end"><button class="btn ghost" data-back="1">Zurück</button></div>'; box.onclick = e => { if (e.target.closest('[data-back]')) step2(); }; return; }
       const sel = new Set(st.fr && st.fr.length ? st.fr : l.filter(f => !/schadstoff|sperr|sonder/i.test(f.n)).map(f => f.id));
       box.innerHTML = '<h4>Welche Tonnen habt ihr?</h4><div class="list mu-fr">' + l.map(f => { const y = Muell.sty(f.id, f.n); return '<label class="mrow"><input type="checkbox" data-f="' + esc(f.id) + '"' + (sel.has(f.id) ? ' checked' : '') + '><span class="te sm">' + y.ic + '</span><span class="mrow-t"><b>' + esc(f.n) + '</b><small>nächste Abholung ' + esc(Dt.fmt(nx[f.id], 'rel')) + '</small></span></label>'; }).join('') + '</div>' +
-        '<h4>Erinnerung am Vorabend</h4><form class="frm mu-rem">' + F.sw('rem', st.rem, 'Erinnern', 'Am Tablet und als Mitteilung aufs Handy') + '<label class="lbl">Um<input class="inp" type="time" name="t" value="' + esc(st.t) + '"></label><label class="lbl">Wer bekommt die Mitteilung?</label>' + F.members(st.to.length ? st.to : ['_all'], { all: true }) + '</form>' +
+        '<h4>Erinnerung am Vorabend</h4><form class="frm mu-rem">' + F.sw('rem', st.rem, 'Erinnern', 'Am Tablet und als Mitteilung aufs Handy') + '<label class="lbl">Um<input class="inp" type="time" name="t" value="' + esc(st.t) + '"></label><label class="lbl">Wer bekommt die Mitteilung?</label>' + F.members(st.to.length ? st.to : ['_all'], { all: true, people: true }) + '</form>' +
         '<div class="row end sticky"><button class="btn ghost" data-back="1">Zurück</button><button class="btn pri" data-save="1">Speichern</button></div>';
       box.onclick = async e => {
         if (e.target.closest('[data-back]')) return st.h ? step3() : step2();
