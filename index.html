@@ -206,7 +206,7 @@ body:not(.wide) .tcol{min-width:0;max-width:none;border-radius:20px}
 .lgrp h5{font-size:13px;color:var(--ink3);margin:14px 4px 4px;font-weight:700}
 .li{display:flex;align-items:center;gap:10px;padding:4px 2px;border-bottom:1px solid var(--line);min-height:52px;background:var(--card)}.li:last-child{border-bottom:0}
 .lchk{width:32px;height:32px;border-radius:50%;border:2.5px solid var(--line);display:flex;align-items:center;justify-content:center;color:transparent;flex:none}.lchk .ic{width:20px;height:20px}
-.ltx{flex:1;text-align:left;display:flex;flex-direction:column;min-width:0;padding:6px 0}.ltx b{font-weight:600;font-size:16.5px}.ltx small{color:var(--ink3);font-size:13px}.ltx em{font-style:normal;color:var(--ink3);font-size:12.5px}
+.ltx{flex:1;text-align:left;display:flex;flex-direction:column;min-width:0;padding:6px 0}.ltx b{font-weight:600;font-size:16.5px}.ltx small{color:var(--ink3);font-size:13px}.ltx em{font-style:normal;color:var(--ink3);font-size:12.5px}.ltx .ldue{color:var(--acc);font-size:13.5px;font-weight:650;margin-top:1px}.ltx .ldue.late{color:var(--bad)}.li.x .ldue{color:var(--ink3);font-weight:400}
 .li.x .lchk{background:var(--ok);border-color:var(--ok);color:#fff}.li.x b{text-decoration:line-through;color:var(--ink3)}
 .ldrag{padding:8px;color:var(--ink3);touch-action:none;cursor:grab}.li.dragging{box-shadow:var(--sh2);border-radius:12px;position:relative;z-index:5}
 .ldone{margin-top:12px}.ldone summary{font-weight:650;color:var(--ink3);padding:8px 2px;cursor:pointer}.ldone .btn{margin-top:8px}
@@ -349,14 +349,14 @@ body:not(.wide) #camdash.full .cd-grid{grid-template-columns:1fr}
 </style>
 </head>
 <body>
-<!-- Familienplaner · Version 1.3.0 · Stand 21.12.2026 10:30 -->
+<!-- Familienplaner · Version 1.4.0 · Stand 21.12.2026 14:14 -->
 <div class="app"><nav id="rail"></nav><div id="main"><header id="top"></header><section id="view"></section><nav id="tabs"></nav></div></div>
 <button id="fab" aria-label="Neu" style="display:none"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
 <div id="sheets"></div><div id="toasts"></div>
 <script>
 'use strict';
 /* ===== Familienplaner · Kern ===== */
-const APP_V = '1.3.0', APP_STAND = '21.12.2026 10:30', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
+const APP_V = '1.4.0', APP_STAND = '21.12.2026 14:14', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -2275,10 +2275,20 @@ function listCards(sel) {
   return '<div class="lcards">' + vis.map(l => { const n = Ls.open(l); return '<button class="lcard' + (sel && sel.id === l.id ? ' on' : '') + '" data-act="lsOpen" data-l="' + l.id + '"><span class="le">' + esc(l.ic || '📝') + '</span><span class="lt"><b>' + esc(l.t) + (l.sec ? ' ' + ic('lock', 'xs') : '') + '</b><small>' + (l.ext ? 'Google · ' + esc(M.name(l.ext.m)) + ' · ' : '') + (n ? n + ' offen' : 'alles erledigt') + '</small></span>' + (n ? '<span class="cnt">' + n + '</span>' : '') + '</button>'; }).join('') +
     '<button class="lcard add" data-act="lsNew">' + ic('plus') + '<span>Neue Liste</span></button>' + (hiddenN && isWall() ? '<p class="hint">' + ic('lock', 'xs') + ' ' + plural(hiddenN, 'geheime Liste', 'geheime Listen') + ' – nur mit Eltern-PIN bzw. auf dem eigenen Handy sichtbar.</p>' : '') + '</div>';
 }
-function itemRow(l, i, sortMan) {
-  const by = i.by && M.get(i.by);
-  return '<div class="li' + (i.x ? ' x' : '') + '" data-i="' + i.id + '"><button class="lchk" data-act="liTog" data-l="' + l.id + '" data-i="' + i.id + '" aria-label="abhaken">' + ic('check') + '</button><button class="ltx" data-act="liEdit" data-l="' + l.id + '" data-i="' + i.id + '"><b>' + esc(i.t) + '</b>' + (i.q ? '<small>' + esc(i.q) + '</small>' : '') + (i.n ? '<em>' + esc(i.n) + '</em>' : '') + '</button>' + (by && !UI.wide ? '' : by ? av(by, 22, 'lby') : '') + (sortMan && !i.x ? '<span class="ldrag" data-drag="' + i.id + '">' + ic('drag') + '</span>' : '') + '</div>';
+/* Datum eines Listeneintrags: „heute, 15:30 Uhr“ / „Mi, 23. Dez.“ (due = JJJJ-MM-TT, tm = HH:MM) */
+function liDue(i) {
+  if (!i || !/^\d{4}-\d{2}-\d{2}$/.test(i.due || '')) return '';
+  const td = Dt.today(), d = i.due;
+  return (d === td ? 'heute' : d === Dt.add(td, 1) ? 'morgen' : d === Dt.add(td, -1) ? 'gestern' : Dt.fmt(d, 'day')) + (i.tm ? ', ' + i.tm + ' Uhr' : '');
 }
+const liLate = i => !i.x && /^\d{4}-\d{2}-\d{2}$/.test(i.due || '') && (i.due < Dt.today() || (i.due === Dt.today() && i.tm && i.tm < Dt.now().slice(11, 16)));
+function itemRow(l, i, sortMan) {
+  const by = i.by && M.get(i.by), dt = liDue(i);
+  return '<div class="li' + (i.x ? ' x' : '') + '" data-i="' + i.id + '"><button class="lchk" data-act="liTog" data-l="' + l.id + '" data-i="' + i.id + '" aria-label="abhaken">' + ic('check') + '</button><button class="ltx" data-act="liEdit" data-l="' + l.id + '" data-i="' + i.id + '"><b>' + esc(i.t) + '</b>' + (dt ? '<span class="ldue' + (liLate(i) ? ' late' : '') + '">📅 ' + esc(dt) + '</span>' : '') + (i.q ? '<small>' + esc(i.q) + '</small>' : '') + (i.n ? '<em>' + esc(i.n) + '</em>' : '') + '</button>' + (by && !UI.wide ? '' : by ? av(by, 22, 'lby') : '') + (sortMan && !i.x ? '<span class="ldrag" data-drag="' + i.id + '">' + ic('drag') + '</span>' : '') + '</div>';
+}
+/* Sortierung „nach Datum“: früheste zuerst, ohne Datum ans Ende (dort in eigener Reihenfolge) */
+const liByDue = (a, b) => ((a.due || '9999') + (a.tm || '99:99')).localeCompare((b.due || '9999') + (b.tm || '99:99')) || (a.o ?? 0) - (b.o ?? 0);
+const LSORT = [['abc', 'A–Z'], ['due', 'nach Datum'], ['man', 'eigene Reihenfolge']];
 function listPage(l) {
   const items = Ls.items(l), open = items.filter(i => !i.x), done = items.filter(i => i.x).sort((a, b) => (b.xt || 0) - (a.xt || 0));
   const so = l.so || (l.k === 'shop' ? 'cat' : 'man');
@@ -2286,11 +2296,12 @@ function listPage(l) {
   if (so === 'cat' && l.k === 'shop') {
     for (const [c, n, e] of CATS) { const g = open.filter(i => (i.c || 'sonst') === c).sort((a, b) => a.t.localeCompare(b.t)); if (g.length) body += '<div class="lgrp"><h5>' + e + ' ' + n + '</h5>' + g.map(i => itemRow(l, i)).join('') + '</div>'; }
   } else if (so === 'abc') body = open.sort((a, b) => a.t.localeCompare(b.t)).map(i => itemRow(l, i)).join('');
+  else if (so === 'due') body = open.sort(liByDue).map(i => itemRow(l, i)).join('');
   else body = open.sort((a, b) => (a.o ?? 0) - (b.o ?? 0)).map(i => itemRow(l, i, true)).join('');
   const fr = Ls.frequent(l, UI.wide ? 14 : 10);
   return '<div class="lpage" style="--c:' + (l.k === 'gift' ? '#D45AAE' : 'var(--acc)') + '">' +
     '<div class="lhead">' + (!UI.wide ? '<button class="ib" data-act="lsBack">' + ic('l') + '</button>' : '') + '<span class="le">' + esc(l.ic || '📝') + '</span><h3>' + esc(l.t) + '</h3>' + (l.sec ? '<span class="pill">' + ic('lock', 'xs') + ' geheim</span>' : '') +
-    (UI.wide ? '<select class="inp sm" data-act-change="lsSort" data-l="' + l.id + '">' + (l.k === 'shop' ? '<option value="cat"' + (so === 'cat' ? ' selected' : '') + '>Nach Regal</option>' : '') + '<option value="abc"' + (so === 'abc' ? ' selected' : '') + '>A–Z</option><option value="man"' + (so === 'man' ? ' selected' : '') + '>Eigene Reihenfolge</option></select>' : '') +
+    (UI.wide ? '<select class="inp sm" data-act-change="lsSort" data-l="' + l.id + '">' + (l.k === 'shop' ? '<option value="cat"' + (so === 'cat' ? ' selected' : '') + '>Nach Regal</option>' : '') + LSORT.map(([v, t]) => '<option value="' + v + '"' + (so === v ? ' selected' : '') + '>' + t[0].toUpperCase() + t.slice(1) + '</option>').join('') + '</select>' : '') +
     '<button class="ib" data-act="lsMenu" data-l="' + l.id + '">' + ic('more') + '</button></div>' +
     '<div class="ladd"><input class="inp" data-k="ladd" data-l="' + l.id + '" placeholder="' + (l.k === 'shop' ? 'Was fehlt? z. B. 2 l Milch' : l.k === 'gift' ? 'Geschenkidee …' : 'Neuer Punkt …') + '" enterkeyhint="done" autocomplete="off"><button class="ib pri" data-act="liAdd" data-l="' + l.id + '">' + ic('plus') + '</button></div>' +
     (fr.length ? '<div class="lsug">' + fr.map(h => '<button class="pill" data-act="liSug" data-l="' + l.id + '" data-t="' + esc(h.t) + '">+ ' + esc(h.t) + '</button>').join('') + '</div>' : '') +
@@ -2330,23 +2341,38 @@ ACT.liTog = a => Lock.need('ls', () => {
 ACT.liEdit = a => Lock.need('ls', () => {
   const lid = a.dataset.l, p = 'ls/' + lid + '/i/' + a.dataset.i, it = Store.get(p), l = Ls.get(lid); if (!it) return;
   const sh = Sheet.open({ title: 'Eintrag bearbeiten', small: true, html: '<form class="frm"><input class="inp big" name="t" value="' + esc(it.t) + '" maxlength="100"><label class="lbl">Menge<input class="inp" name="q" value="' + esc(it.q || '') + '" placeholder="z. B. 2 Stück"></label><label class="lbl">Notiz<input class="inp" name="n" value="' + esc(it.n || '') + '" placeholder="z. B. die günstige Marke"></label>' +
+    '<label class="lbl">Datum (optional)<span class="row"><input class="inp" type="date" name="due" value="' + esc(it.due || '') + '"><input class="inp tm" type="time" name="tm" value="' + esc(it.tm || '') + '"></span></label>' +
+    (it.due ? '<button type="button" class="btn ghost sm" data-x="cal">📅 Im Kalender zeigen</button>' : '') +
     (l.k === 'shop' ? '<label class="lbl">Regal<select class="inp" name="c">' + CATS.map(([c, n, e]) => '<option value="' + c + '"' + ((it.c || 'sonst') === c ? ' selected' : '') + '>' + e + ' ' + n + '</option>').join('') + '</select></label>' : '') +
     (Ls.all().length > 1 ? '<label class="lbl">Verschieben nach<select class="inp" name="mv"><option value="">– bleibt hier –</option>' + Ls.visible().filter(x => x.id !== lid).map(x => '<option value="' + x.id + '">' + esc(x.ic || '') + ' ' + esc(x.t) + '</option>').join('') + '</select></label>' : '') +
     '<p class="hint">' + (it.by && M.get(it.by) ? 'Eingetragen von ' + esc(M.name(it.by)) + ' · ' : '') + (it.at ? new Date(it.at).toLocaleString('de-DE', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '') + '</p>' +
     '<div class="row end"><button type="button" class="btn ghost" data-x="del">' + ic('trash') + ' Löschen</button><button class="btn pri">Speichern</button></div></form>' });
   const f = $('form', sh.el);
-  f.addEventListener('submit', e => { e.preventDefault(); const v = F.read(f); if (!v.t.trim()) return; const upd = { t: v.t.trim(), q: v.q.trim() || null, n: v.n.trim() || null }; if (v.c) upd.c = v.c; if (l.ext) upd.pg = 1; if (v.mv) { const mv = { ...it, ...upd }; for (const k of ['x', 'xt', 'xb', 'c', 'gid', 'pg', 'due', 'o']) delete mv[k]; if (Ls.get(v.mv).ext) mv.pg = 1; if (Ls.get(v.mv).k === 'shop') mv.c = upd.c || guessCat(upd.t); for (const k of Object.keys(mv)) if (mv[k] == null) delete mv[k]; const u = {}; u['ls/' + lid + '/i/' + a.dataset.i] = null; if (l.ext && it.gid) u['ls/' + lid + '/dx/' + it.gid] = 1; u['ls/' + v.mv + '/i/' + a.dataset.i] = mv; Store.upd('', u); gxSoon(l); gxSoon(Ls.get(v.mv)); toast('Verschoben'); } else { Store.upd(p, upd); gxSoon(l); } sh.close(); });
+  f.addEventListener('submit', e => { e.preventDefault(); const v = F.read(f); if (!v.t.trim()) return; const upd = { t: v.t.trim(), q: v.q.trim() || null, n: v.n.trim() || null }; if (v.c) upd.c = v.c; if (l.ext) upd.pg = 1;
+    upd.due = /^\d{4}-\d{2}-\d{2}$/.test(v.due || '') ? v.due : null; upd.tm = upd.due && /^\d{2}:\d{2}$/.test(v.tm || '') ? v.tm : null;
+    liEvSync(it, upd);
+    if (v.mv) { const mv = { ...it, ...upd }; for (const k of ['x', 'xt', 'xb', 'c', 'gid', 'pg', 'o']) delete mv[k]; if (Ls.get(v.mv).ext) mv.pg = 1; if (Ls.get(v.mv).k === 'shop') mv.c = upd.c || guessCat(upd.t); for (const k of Object.keys(mv)) if (mv[k] == null) delete mv[k]; const u = {}; u['ls/' + lid + '/i/' + a.dataset.i] = null; if (l.ext && it.gid) u['ls/' + lid + '/dx/' + it.gid] = 1; u['ls/' + v.mv + '/i/' + a.dataset.i] = mv; Store.upd('', u); gxSoon(l); gxSoon(Ls.get(v.mv)); toast('Verschoben'); } else { Store.upd(p, upd); gxSoon(l); } sh.close(); });
+  const cb = $('[data-x="cal"]', f); if (cb) cb.onclick = () => { sh.close(); UI.go('kalender', { d: it.due }); };
   $('[data-x="del"]', f).onclick = () => { if (l.ext && it.gid) { Store.upd('', { [p]: null, ['ls/' + lid + '/dx/' + it.gid]: 1 }); gxSoon(l); sh.close(); toast('Gelöscht – auch in Google'); return; } Store.del(p); sh.close(); toast('Gelöscht', { act: 'Rückgängig', fn: () => Store.set(p, it) }); };
 });
+/* Kam der Eintrag mit einem Kalender-Termin (iPhone-Liste „… Termine“), zieht der Termin bei neuem Datum/Titel mit */
+function liEvSync(it, upd) {
+  const ev = it.ev && getP(S(), 'ev/' + it.ev); if (!ev || !upd.due) return;
+  if (upd.due === (it.due || null) && upd.tm === (it.tm || null) && upd.t === it.t) return;
+  const u = { t: upd.t };
+  if (upd.tm) { const s0 = upd.due + 'T' + upd.tm, old = !ev.ad && String(ev.s).length > 10 && String(ev.e || '').length > 10 ? Math.round((new Date(ev.e) - new Date(ev.s)) / 60000) : 60; u.s = s0; u.e = Dt.addMin(s0, old > 0 && old < 1440 ? old : 60); u.ad = null; }
+  else { u.s = upd.due; u.e = upd.due; u.ad = true; }
+  Store.upd('ev/' + it.ev, u);
+}
 ACT.liClear = a => Lock.need('ls', async () => { const l = Ls.get(a.dataset.l), u = {}; for (const i of Ls.items(l).filter(i => i.x)) { u['i/' + i.id] = null; if (l.ext && i.gid) u['dx/' + i.gid] = 1; } if (!Object.keys(u).length) return; if (await UI.confirm('Alle erledigten Einträge löschen?' + (l.ext ? ' (Auch in Google Aufgaben.)' : ''), { ok: 'Löschen', danger: true })) { Store.upd('ls/' + l.id, u); gxSoon(l); } });
 ACT.lsNew = () => Lock.need('x', () => lsForm());
 ACT.lsMenu = a => {
   const l = Ls.get(a.dataset.l);
-  const so = l.so || (l.k === 'shop' ? 'cat' : 'man'), sorts = (l.k === 'shop' ? [['cat', 'nach Regal']] : []).concat([['abc', 'A–Z'], ['man', 'eigene Reihenfolge']]);
+  const so = l.so || (l.k === 'shop' ? 'cat' : 'man'), sorts = (l.k === 'shop' ? [['cat', 'nach Regal']] : []).concat(LSORT);
   UI.choose(esc(l.t), (UI.wide ? [] : sorts.map(([v, t]) => ({ t: (so === v ? '✓ ' : '') + 'Sortieren: ' + t, v: 'so:' + v }))).concat([{ t: ic('edit') + ' Bearbeiten / teilen', v: 'edit' }, { t: ic('share') + ' Als Text teilen', v: 'share' }]).concat(l.ext ? [{ t: ic('g') + ' Kommt aus Google Aufgaben (Konten verbinden)', v: 'acc' }] : [{ t: ic('trash') + ' Liste löschen', v: 'del', danger: true }])).then(c => {
     if (c && c.startsWith('so:')) Store.set('ls/' + l.id + '/so', c.slice(3));
     if (c === 'edit') Lock.need('x', () => lsForm(l.id));
-    if (c === 'share') { const txt = l.t + ':\n' + Ls.items(l).filter(i => !i.x).map(i => '• ' + i.t + (i.q ? ' (' + i.q + ')' : '')).join('\n'); if (navigator.share) navigator.share({ title: l.t, text: txt }).catch(() => { }); else navigator.clipboard.writeText(txt).then(() => toast('Kopiert')); }
+    if (c === 'share') { const txt = l.t + ':\n' + Ls.items(l).filter(i => !i.x).sort(so === 'due' ? liByDue : (a, b) => (a.o ?? 0) - (b.o ?? 0)).map(i => '• ' + i.t + (liDue(i) ? ' – ' + liDue(i) : '') + (i.q ? ' (' + i.q + ')' : '')).join('\n'); if (navigator.share) navigator.share({ title: l.t, text: txt }).catch(() => { }); else navigator.clipboard.writeText(txt).then(() => toast('Kopiert')); }
     if (c === 'acc') UI.go('konten', { km: l.ext.m });
     if (c === 'del') Lock.need('x', async () => { if (await UI.confirm('Liste „' + esc(l.t) + '“ mit allen Einträgen löschen?', { ok: 'Löschen', danger: true })) { const old = S().ls[l.id]; Store.del('ls/' + l.id); UI.p.l = null; toast('Gelöscht', { act: 'Rückgängig', fn: () => Store.set('ls/' + l.id, old) }); } });
   });
@@ -3005,43 +3031,71 @@ const AppleIn = {
     const t = String(e.t || '').replace(/\s+/g, ' ').trim().slice(0, 200);
     if (!t || getP(S(), 'ind/' + e.id)) { Store.upd('', u); return; }
     const ln = String(e.l || '').replace(/\s+/g, ' ').trim().slice(0, 40), lists = Ls.all(), who = e.m && M.get(e.m) ? e.m : '';
+    /* Apple-Listen „… Termine“ → gleichnamige Liste mit Datum (wird angelegt), mit Datum zusätzlich in den Kalender;
+       „… Aufgaben“ / To-do → Aufgaben (und in die gleichnamige Liste, falls es sie hier gibt); alle anderen wie bisher */
+    const nl = norm(ln), isEv = /termin|kalender|calendar|appointment/.test(nl), isTk = !isEv && /aufgabe|to-?do|task|erledig/.test(nl);
     let l = ln ? lists.find(x => norm(x.t) === norm(ln)) : null;
-    if (!l && /einkauf|shopping|grocer|lebensmittel|supermarkt/i.test(ln)) l = lists.find(x => x.k === 'shop' && !x.sec);
-    const due = parseLooseDate(e.d);
-    /* Apple-Listen „… Termine“ → Kalender, „… Aufgaben“ / To-do → Aufgaben (wenn es hier keine Liste mit genau dem Namen gibt) */
-    const nl = norm(ln), isEv = !l && /termin|kalender|calendar|appointment/.test(nl), isTk = !l && !isEv && /aufgabe|to-?do|task|erledig/.test(nl);
-    let msg, target;
-    if (isEv && due) {
-      const ad = !looseHasTime(e.d) || due.slice(11, 16) === '00:00', st = ad ? due.slice(0, 10) : due;
-      const when = Dt.fmt(st.slice(0, 10), 'day') + (ad ? '' : ', ' + st.slice(11, 16) + ' Uhr');
-      target = 'ev:' + st.slice(0, 10);
-      if (Object.values(S().ev || {}).some(v => v && v.s === st && norm(v.t) === norm(t))) msg = 'hat „' + t + '“ geschickt – stand schon im Kalender (' + when + ')';
-      else {
-        const ev = { t, s: st, e: ad ? st : Dt.addMin(st, 60), m: [], by: who, at: Date.now(), src: 'apple' };
-        if (ad) ev.ad = true; else ev.rem = 0;
-        if (e.n) ev.no = String(e.n).trim().slice(0, 400);
-        u['ev/ap' + e.id] = ev;
-        msg = 'hat „' + t + '“ in den Kalender eingetragen (' + when + ')';
+    if (!l && !isEv && !isTk && /einkauf|shopping|grocer|lebensmittel|supermarkt/i.test(ln)) l = lists.find(x => x.k === 'shop' && !x.sec);
+    const due = parseLooseDate(e.d), dd = due ? due.slice(0, 10) : '', tm = due && looseHasTime(e.d) && due.slice(11, 16) !== '00:00' ? due.slice(11, 16) : '';
+    const when = dd ? Dt.fmt(dd, 'day') + (tm ? ', ' + tm + ' Uhr' : '') : '';
+    let msg = '', target = '', evId = '';
+    /* Eintrag in Liste l: gibt es ihn offen schon, bekommt er nur Datum (und Termin-Verweis) */
+    const put = (l, plain) => {
+      const sq = splitQty(t), tt = plain ? t : sq.t, q = plain ? '' : sq.q;
+      const ex = Ls.items(l).find(i => !i.x && (norm(i.t) === norm(tt) || norm(i.t) === norm(t) || (i.q && norm(i.t + ' ' + i.q) === norm(t))));
+      if (ex) {
+        const ch = {};
+        if (dd && (ex.due !== dd || (ex.tm || '') !== tm)) { ch.due = dd; ch.tm = tm || null; }
+        if (evId && ex.ev !== evId) ch.ev = evId;
+        if (l.ext && ch.due) ch.pg = 1;
+        for (const [k, v] of Object.entries(ch)) u['ls/' + l.id + '/i/' + ex.id + '/' + k] = v;
+        return { ex: true, dated: !!ch.due, tt };
       }
-    } else if (isEv || isTk) {
-      const dd = due ? due.slice(0, 10) : '', tm = due && looseHasTime(e.d) ? due.slice(11, 16) : '';
+      const it = { t: tt, at: Date.now(), by: who, o: -Date.now(), src: 'apple' };
+      if (q) it.q = q; if (dd) it.due = dd; if (tm) it.tm = tm; if (evId) it.ev = evId;
+      if (l.k === 'shop') it.c = guessCat(tt);
+      if (l.ext) it.pg = 1;
+      u['ls/' + l.id + '/i/ap' + e.id] = it;
+      if (!plain) { const key = norm(tt).replace(/[.#$\[\]\/]/g, '_'); u['ls/' + l.id + '/h/' + key] = { t: tt, n: ((getP(l, 'h/' + key) || {}).n || 0) + 1, c: it.c || '' }; }
+      return { ex: false, tt };
+    };
+    if (isEv) {
+      if (dd) {
+        const st = tm ? dd + 'T' + tm : dd, same = Object.entries(S().ev || {}).find(([, v]) => v && v.s === st && norm(v.t) === norm(t));
+        if (same) evId = same[0];
+        else {
+          const ev = { t, s: st, e: tm ? Dt.addMin(st, 60) : st, m: [], by: who, at: Date.now(), src: 'apple' };
+          if (tm) ev.rem = 0; else ev.ad = true;
+          if (e.n) ev.no = String(e.n).trim().slice(0, 400);
+          evId = 'ap' + e.id; u['ev/' + evId] = ev;
+        }
+      }
+      if (!l) {
+        const lid = 'ap_' + nl.replace(/[^a-z0-9]+/g, '_').slice(0, 30);
+        l = lists.find(x => x.id === lid) || null;
+        if (!l) { u['ls/' + lid + '/t'] = ln; u['ls/' + lid + '/ic'] = '📅'; u['ls/' + lid + '/k'] = 'list'; u['ls/' + lid + '/so'] = 'due'; u['ls/' + lid + '/o'] = lists.length; l = { id: lid, t: ln, k: 'list', so: 'due', i: {}, nw: 1 }; }
+      }
+      if (!l.nw && !l.so) u['ls/' + l.id + '/so'] = 'due';
+      if (!l.nw && /^ap_/.test(l.id) && (l.ic || '📝') === '📝') u['ls/' + l.id + '/ic'] = '📅';
+      const r = put(l, true), on = Ls.onText(l);
+      target = dd ? 'ev:' + dd : l.id;
+      if (!dd) msg = r.ex ? 'hat „' + t + '“ geschickt – stand schon ' + on : 'hat „' + t + '“ ' + on + ' gesetzt (ohne Datum)';
+      else if (u['ev/' + evId]) msg = 'hat „' + t + '“ in den Kalender eingetragen (' + when + ')' + (r.ex ? (r.dated ? ' – Datum ' + on + ' ergänzt' : '') : ' und ' + on + ' gesetzt');
+      else msg = 'hat „' + t + '“ geschickt – stand schon im Kalender (' + when + ')' + (r.ex ? (r.dated ? ', Datum ' + on + ' ergänzt' : '') : ', jetzt auch ' + on);
+    } else if (isTk) {
       target = 'tk:' + dd;
       if (Tk.all().some(x => x.k !== 'r' && norm(x.t) === norm(t) && !Tk.allDone(x))) msg = 'hat „' + t + '“ geschickt – stand schon bei den Aufgaben';
       else {
-        const tk = { t, ic: isEv ? '📅' : '✅', m: [], p: 0, k: 'o', o: Date.now() % 1e7, by: who, at: Date.now(), src: 'apple' };
+        const tk = { t, ic: '✅', m: [], p: 0, k: 'o', o: Date.now() % 1e7, by: who, at: Date.now(), src: 'apple' };
         if (dd) tk.d = dd; if (tm) tk.rt = tm;
         u['tk/ap' + e.id] = tk;
-        msg = 'hat die Aufgabe „' + t + '“' + (dd ? ' bis ' + Dt.fmt(dd, 'day') : '') + ' angelegt' + (isEv ? ' (Termin ohne Datum)' : '');
+        msg = 'hat die Aufgabe „' + t + '“' + (dd ? ' bis ' + Dt.fmt(dd, 'day') : '') + ' angelegt';
       }
+      if (l) { const r = put(l, true); if (!r.ex) msg += ' und ' + Ls.onText(l) + ' gesetzt'; }
     } else if (l) {
-      const { q, t: tt } = splitQty(t), key = norm(tt).replace(/[.#$\[\]\/]/g, '_');
+      const r = put(l, false);
       target = l.id;
-      if (Ls.items(l).some(i => !i.x && norm(i.t) === norm(tt))) msg = 'hat „' + tt + '“ geschickt – stand schon ' + Ls.onText(l);
-      else {
-        const it = { t: tt, at: Date.now(), by: who, o: -Date.now(), src: 'apple' }; if (q) it.q = q; if (l.k === 'shop') it.c = guessCat(tt);
-        u['ls/' + l.id + '/i/ap' + e.id] = it; u['ls/' + l.id + '/h/' + key] = { t: tt, n: ((getP(l, 'h/' + key) || {}).n || 0) + 1, c: it.c || '' };
-        msg = 'hat „' + tt + '“ ' + Ls.onText(l) + ' gesetzt';
-      }
+      msg = r.ex ? 'hat „' + r.tt + '“ geschickt – stand schon ' + Ls.onText(l) + (r.dated ? ' (Datum ergänzt)' : '') : 'hat „' + r.tt + '“ ' + Ls.onText(l) + ' gesetzt' + (dd ? ' (' + when + ')' : '');
     } else if (due) {
       const nt = e.n && String(e.n).length <= 80 ? t + ' – ' + String(e.n).trim() : t;
       u['rm/ap' + e.id] = { t: nt, at: due, m: who ? [who] : [], by: who, src: 'apple' };
@@ -3075,7 +3129,7 @@ V.apple = {
   render() {
     const w = Push.worker();
     let h = '<div class="card"><p><b>Was du am iPhone in „Erinnerungen“ einträgst – auch per Siri –, landet automatisch im Familienplaner. Bei allen.</b> Dafür richtest du einmal einen Kurzbefehl ein (ca. 5 Minuten).</p>' +
-      '<ul class="ul"><li>Die Apple-Liste heißt wie eine Liste hier (z. B. „Einkaufsliste“) → der Eintrag kommt auf diese Liste.</li><li>Name mit <b>„Einkauf“</b> → Einkaufsliste · mit <b>„Aufgaben“</b> → Aufgaben · mit <b>„Termine“</b> → Kalender (Datum/Uhrzeit aus der Erinnerung).</li><li>Andere Liste, Erinnerung mit Datum/Uhrzeit → wird eine Familienplaner-Erinnerung (Ton am Tablet, Mitteilung aufs Handy).</li><li>Sonst → auf eine Liste mit dem Namen der Apple-Liste.</li><li>Am iPhone wird sie danach abgehakt – sie steht jetzt im Familienplaner.</li></ul>' +
+      '<ul class="ul"><li>Die Apple-Liste heißt wie eine Liste hier (z. B. „Einkaufsliste“) → der Eintrag kommt auf diese Liste.</li><li>Name mit <b>„Einkauf“</b> → Einkaufsliste · mit <b>„Aufgaben“</b> → Aufgaben · mit <b>„Termine“</b> → gleichnamige Liste hier, mit Datum und nach Datum sortiert, und mit Datum zusätzlich in den Kalender.</li><li>Das Datum (Abgabetermin) steht in jeder Liste unter dem Eintrag.</li><li>Andere Liste, Erinnerung mit Datum/Uhrzeit → wird eine Familienplaner-Erinnerung (Ton am Tablet, Mitteilung aufs Handy).</li><li>Sonst → auf eine Liste mit dem Namen der Apple-Liste.</li><li>Am iPhone wird sie danach abgehakt – sie steht jetzt im Familienplaner.</li></ul>' +
       '<p class="hint">Termine aus dem iPhone-Kalender holst du dir über <button class="lnk" data-act="go" data-v="kalverb">Kalender verbinden → Apple</button>.</p></div>';
     if (!w) return h + '<div class="card warn">Zuerst die <b>Zwischenstation</b> einrichten (Mehr → Einstellungen → Zwischenstation).</div>';
     const ppl = M.people(); let mid = UI.p.am && M.get(UI.p.am) ? UI.p.am : (D.m && M.get(D.m) ? D.m : (ppl[0] || {}).id || '');
@@ -4163,12 +4217,13 @@ function devBeat(force) {
   const nm = D.nm || (isWall() ? 'Tablet' : (isIOS ? 'iPhone' : 'Handy') + (D.m && M.get(D.m) ? ' ' + M.name(D.m) : ''));
   Store.upd('dev/' + D.id, { nm, ro: D.ro || 'phone', m: D.m || null, seen: Date.now(), v: APP_V });
 }
-let _newVer = false;
+let _newVer = false, _newVerAt = 0;
 async function checkVersion() {
   try {
     const r = await fetch('version.json?t=' + Date.now(), { cache: 'no-store' }); if (!r.ok) return;
-    const j = await r.json(); if (!j.v || j.v === APP_V) return; _newVer = true;
-    if (isWall()) { if (!Sheet.stack.length && Date.now() - Idle.last > 60000 && !Alerts.open) location.reload(); }
+    const j = await r.json(); if (!j.v || j.v === APP_V) return; _newVer = true; _newVerAt = _newVerAt || Date.now();
+    /* Wand-Tablet: neue Version laden, sobald es ruhig ist – spätestens nach 2 Stunden (außer gerade klingelt ein Alarm) */
+    if (isWall()) { if (!Alerts.open && ((!Sheet.stack.length && Date.now() - Idle.last > 60000) || Date.now() - _newVerAt > 2 * 3600e3)) location.reload(); }
     else toast('Neue Version ist da', { act: 'Aktualisieren', fn: () => location.reload(), ms: 8000 });
   } catch (e) { }
 }
