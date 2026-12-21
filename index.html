@@ -426,17 +426,22 @@ body.wide .sheet.kdask{width:780px}
 .aicard .aist{color:var(--warn);font-weight:700}
 ol.steps{margin:0 0 10px;padding-left:20px;line-height:1.45}ol.steps li{margin:4px 0}
 .vhelp{margin:4px 0 10px}.vhelp summary{font-weight:700;color:var(--acc);cursor:pointer;padding:4px 0}.vhelp p{margin:6px 0;font-size:15px;line-height:1.4}
+.rcsq{gap:8px}.rcsq .inp{flex:1;min-width:0}.rcsst{margin:10px 2px}
+.rcsl{display:flex;flex-direction:column;gap:6px}.rcsl .mrow{text-align:left;width:100%;border-radius:14px}.rcsl .mrow small{display:block;color:var(--ink3);font-weight:600;margin-top:2px}
+.rcsl .mrow.on{background:var(--acc2)}.rcsl.busy .mrow:not(.on){opacity:.45}
+.rcsload{height:4px;border-radius:4px;background:linear-gradient(90deg,var(--acc2),var(--acc),var(--acc2));background-size:200% 100%;animation:rcsl 1.1s linear infinite;margin:8px 0}@keyframes rcsl{to{background-position:-200% 0}}
+.rcsrc{margin-top:14px}
 </style>
 </head>
 <body>
-<!-- Familienplaner · Version 1.6.2 · Stand 21.12.2026 16:41 -->
+<!-- Familienplaner · Version 1.7.0 · Stand 21.12.2026 16:53 -->
 <div class="app"><nav id="rail"></nav><div id="main"><header id="top"></header><section id="view"></section><nav id="tabs"></nav></div></div>
 <button id="fab" aria-label="Neu" style="display:none"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
 <div id="sheets"></div><div id="toasts"></div>
 <script>
 'use strict';
 /* ===== Familienplaner · Kern ===== */
-const APP_V = '1.6.2', APP_STAND = '21.12.2026 16:41', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
+const APP_V = '1.7.0', APP_STAND = '21.12.2026 16:53', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -2337,6 +2342,7 @@ ACT.rcOpen = a => {
   const sh = Sheet.open({ title: '', cls: 'rcsheet', wide: UI.wide, html: (r.img ? '<div class="rchero"><img data-blob="' + r.img + '" alt=""></div>' : '<div class="rchero emo">' + esc(r.ic || '🍽️') + '</div>') + '<h2>' + esc(r.t) + '</h2><p class="hint">' + (r.min ? '⏱ ' + r.min + ' Min. ' : '') + (r.por ? '· 👥 ' + r.por + ' Portionen' : '') + '</p>' +
     (ings.length ? '<h4>Zutaten</h4><div class="card list">' + ings.map((x, i) => '<label class="mrow"><input type="checkbox" data-i="' + i + '" checked><div class="mrow-t"><b>' + esc(x) + '</b></div></label>').join('') + '</div><button class="btn ghost wide" data-x="shop">' + ic('cart') + ' Ausgewählte auf die Einkaufsliste</button>' : '') +
     (r.st ? '<h4>Zubereitung</h4><div class="steps">' + esc(r.st).replace(/\n/g, '<br>') + '</div>' : '') +
+    (r.src ? '<p class="hint rcsrc">Quelle: <a href="' + esc(r.src) + '" target="_blank" rel="noopener noreferrer">' + esc(srcHost(r.src)) + '</a></p>' : '') +
     '<div class="row end sticky"><button class="btn ghost" data-x="del">' + ic('trash') + '</button><button class="btn ghost" data-x="edit">' + ic('edit') + ' Bearbeiten</button><button class="btn pri" data-x="plan">' + ic('cal') + ' Einplanen</button></div>' });
   sh.el.addEventListener('click', async e => {
     const b = e.target.closest('[data-x]'); if (!b) return;
@@ -2353,7 +2359,9 @@ ACT.rcNew = () => Lock.need('x', () => rcForm());
 function rcForm(id) {
   const r = id ? Rc.get(id) : null; let img = r ? r.img || '' : '', newImg = null;
   const sh = Sheet.open({ title: r ? 'Rezept bearbeiten' : 'Neues Rezept', wide: UI.wide, html: '<form class="frm">' +
-    (r ? '' : '<div class="rcimp">' + (typeof AI !== 'undefined' && AI.on() ? '<label class="btn ghost">📷 Aus dem Kochbuch<input type="file" accept="image/*" multiple hidden id="rcai"></label>' : '') + '<button type="button" class="btn ghost" data-x="txt">📋 Text einfügen</button></div><p class="hint rcmsg" hidden></p>') +
+    (r ? '' : '<div class="rcimp">' + (typeof AI !== 'undefined' && AI.on() ? '<label class="btn ghost">📷 Kochbuch-Foto<input type="file" accept="image/*" multiple hidden id="rcai"></label><button type="button" class="btn ghost" data-x="web">🔎 Online suchen</button>' : '') +
+      (Push.worker() ? '<button type="button" class="btn ghost" data-x="link">🔗 Link einfügen</button>' : '') + '<button type="button" class="btn ghost" data-x="txt">📋 Text einfügen</button></div><p class="hint rcmsg" hidden></p>') +
+    '<input type="hidden" name="src" value="' + esc(r && r.src || '') + '">' +
     '<div class="row">' + F.emoji(r ? r.ic : '🍝', 'essen') + '<input class="inp big" name="t" placeholder="Name, z. B. Spaghetti Bolognese" value="' + esc(r ? r.t : '') + '" maxlength="80"></div>' +
     '<div class="row"><label class="lbl">Minuten<input class="inp num" type="number" name="min" min="0" max="999" value="' + (r && r.min || '') + '"></label><label class="lbl">Portionen<input class="inp num" type="number" name="por" min="1" max="50" value="' + (r && r.por || 4) + '"></label></div>' +
     '<label class="lbl">Foto (optional)</label><div class="row"><span class="rcprev">' + (img ? '<img data-blob="' + img + '" alt="">' : '') + '</span><label class="btn ghost">' + ic('photo') + ' Foto wählen<input type="file" accept="image/*" hidden id="rcf"></label></div>' +
@@ -2363,11 +2371,14 @@ function rcForm(id) {
   const f = $('form', sh.el); $('[data-x="0"]', f).onclick = () => sh.close();
   const rai = $('#rcai', f); if (rai) rai.onchange = e => { const fl = [...e.target.files]; e.target.value = ''; rcFromPhotos(f, fl); };
   const rtx = $('[data-x="txt"]', f); if (rtx) rtx.onclick = () => rcFromText(f);
+  const rln = $('[data-x="link"]', f); if (rln) rln.onclick = () => rcFromLink(f);
+  const rwb = $('[data-x="web"]', f); if (rwb) rwb.onclick = () => rcSearch(f);
+  f._img = u => { newImg = u; $('.rcprev', f).innerHTML = '<img src="' + u + '" alt="">'; };
   $('#rcf', f).onchange = async e => { const file = e.target.files[0]; if (!file) return; try { const im = await loadImg(file); newImg = shrink(im, 1100, .8).url; $('.rcprev', f).innerHTML = '<img src="' + newImg + '" alt="">'; } catch (x) { toast(x.message, { bad: true }); } };
   f.addEventListener('submit', async e => {
     e.preventDefault(); const v = F.read(f); if (!v.t.trim()) { f.t.focus(); return; }
     if (newImg) { if (img) Blobs.del(img); img = 'r' + uid(); await Blobs.put(img, newImg); }
-    Store.set('rc/' + (id || uid()), JSON.parse(JSON.stringify({ t: v.t.trim(), ic: v.ic || '🍽️', min: +v.min || undefined, por: +v.por || undefined, ing: v.ing.trim(), st: v.st.trim(), img: img || undefined, at: r ? r.at : Date.now() })));
+    Store.set('rc/' + (id || uid()), JSON.parse(JSON.stringify({ t: v.t.trim(), ic: v.ic || '🍽️', min: +v.min || undefined, por: +v.por || undefined, ing: v.ing.trim(), st: v.st.trim(), img: img || undefined, src: /^https:\/\//.test(v.src || '') ? v.src : undefined, at: r ? r.at : Date.now() })));
     sh.close(); toast('Rezept gespeichert ✓');
   });
 }
@@ -4784,8 +4795,18 @@ function rcParse(raw) {
   }
   return out;
 }
+const srcHost = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return 'Link'; } };
+/* passendes Symbol zum Gericht, wenn keins mitkommt */
+const RC_EMO = [[/suppe|eintopf/, '🍲'], [/kuchen|torte/, '🍰'], [/pizza/, '🍕'], [/nudel|pasta|spaghetti|lasagne|penne|tortellini/, '🍝'], [/salat/, '🥗'], [/curry/, '🍛'], [/burger/, '🍔'],
+  [/fisch|lachs|forelle/, '🐟'], [/hahnchen|huhn|hendl|chicken/, '🍗'], [/reis|risotto/, '🍚'], [/brot|brotchen/, '🍞'], [/pfannkuchen|crepe|pancake/, '🥞'], [/waffel/, '🧇'],
+  [/kartoffel|pommes|puffer/, '🥔'], [/auflauf|gratin/, '🥘'], [/eis\b/, '🍨'], [/muffin|cupcake/, '🧁'], [/platzchen|keks|cookie/, '🍪'], [/taco|burrito/, '🌮'], [/wrap/, '🌯'],
+  [/ei\b|eier|omelett|ruhrei/, '🍳'], [/smoothie|shake/, '🥤'], [/apfel/, '🍎'], [/schnitzel|braten|steak|gulasch|fleisch/, '🥩'], [/gemuse|zucchini|brokkoli/, '🥦'], [/kurbis/, '🎃']];
+function rcEmoji(t) { const n = ' ' + norm(t).replace(/ae/g, 'a').replace(/oe/g, 'o').replace(/ue/g, 'u') + ' '; for (const [re, e] of RC_EMO) if (re.test(n)) return e; return ''; }
 function rcFill(f, r) {
   if (r.t) f.t.value = r.t;
+  if (!r.ic && r.t) r = { ...r, ic: rcEmoji(r.t) || null };
+  if (r.src && f.src) f.src.value = r.src;
+  if (r.img && f._img) { const im = new Image(); im.onload = () => { try { f._img(shrink(im, 1100, .8).url); } catch (e) { } }; im.src = r.img; }
   if (r.ic) { const i = $('input[name="ic"]', f), b = $('.emo-btn span', f); if (i) i.value = r.ic; if (b) b.textContent = r.ic; }
   if (r.min) f.min.value = r.min;
   if (r.por) f.por.value = r.por;
@@ -4804,6 +4825,51 @@ async function rcFromPhotos(f, files) {
   } catch (e) {
     msg.textContent = e.message + (e.st === 'leer' || e.st === 'key' || e.st === 'off' ? ' Du kannst den Text auch mit „Text einfügen“ übernehmen.' : '');
   } finally { busy(false); }
+}
+/* Rezept aus einem Link holen: erst die Rezeptdaten der Seite, sonst (mit Claude) den Seitentext auslesen */
+async function rcLoadLink(u) {
+  const w = Push.worker(); if (!w) throw new Error('Zuerst die Zwischenstation einrichten (Mehr → Einstellungen)');
+  let r, j = {};
+  try { r = await fetch(w + '/rezept', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ f: D.fk, u }) }); j = await r.json(); }
+  catch (e) { throw new Error('Die Zwischenstation antwortet gerade nicht.'); }
+  if (j.r) return j.r;
+  if (j.st === 'nodata' && j.text && AI.on()) { const k = await AI.call({ a: 'rezept', t: j.text, web: 1 }, 60000); return { ...k.r, src: j.src }; }
+  throw new Error((j.err || 'Rezept nicht gefunden.') + (j.st === 'nodata' ? (AI.on() ? '' : ' Tipp: Mit Claude kann die App auch solche Seiten lesen.') : ''));
+}
+function rcFromLink(f) {
+  const s = Sheet.open({ title: '🔗 Rezept aus dem Internet', small: true, html: '<p class="hint">Rezept im Browser öffnen, den Link kopieren (Teilen → Kopieren) und hier einfügen. Die App übernimmt nur das Rezept – ohne Werbung.</p>' +
+    '<form class="frm" novalidate><input class="inp" name="u" type="text" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off" placeholder="https://…"><p class="hint rlerr" hidden></p><div class="row end"><button type="button" class="btn ghost" data-x="0">Abbrechen</button><button class="btn pri">Übernehmen</button></div></form>' });
+  const fm = $('form', s.el), btn = $('button.pri', fm), er = $('.rlerr', fm);
+  $('[data-x="0"]', fm).onclick = () => s.close();
+  fm.addEventListener('submit', async e => {
+    e.preventDefault(); const m = String(fm.u.value || '').match(/https:\/\/\S+/); if (!m) { er.hidden = false; er.textContent = 'Bitte einen Link einfügen, der mit https:// beginnt.'; return; }
+    btn.disabled = true; btn.textContent = 'Lade …'; er.hidden = true;
+    try { const r = await rcLoadLink(m[0]); s.close(); rcFill(f, r); toast('Übernommen – bitte kurz prüfen und speichern'); }
+    catch (x) { er.hidden = false; er.textContent = x.message; btn.disabled = false; btn.textContent = 'Übernehmen'; }
+  });
+  setTimeout(() => fm.u.focus(), 250);
+}
+function rcSearch(f) {
+  const s = Sheet.open({ title: '🔎 Rezept online suchen', html: '<form class="row rcsq"><input class="inp" name="q" placeholder="z. B. Kürbissuppe, schnelle Nudeln" autocomplete="off" enterkeyhint="search"><button class="btn pri">Suchen</button></form>' +
+    '<p class="hint rcsst">Claude sucht im Internet. Du siehst nur die Rezepte, ohne Werbung.</p><div class="rcsl"></div>' });
+  const fm = $('form', s.el), st = $('.rcsst', s.el), box = $('.rcsl', s.el);
+  fm.addEventListener('submit', async e => {
+    e.preventDefault(); const q = fm.q.value.trim(); if (!q) return; fm.q.blur();
+    st.textContent = 'Claude sucht „' + q + '“ …'; box.innerHTML = '<div class="rcsload"></div>';
+    try {
+      const j = await AI.call({ a: 'suche', q }, 60000);
+      if (!j.r || !j.r.length) { st.textContent = 'Nichts Passendes gefunden. Versuch es mit anderen Wörtern.'; box.innerHTML = ''; return; }
+      st.textContent = 'Tipp ein Rezept an, dann übernehme ich es.';
+      box.innerHTML = j.r.map((x, i) => '<button class="mrow rcs" data-i="' + i + '"><span class="te sm">' + (rcEmoji(x.t) || '🍽️') + '</span><div class="mrow-t"><b>' + esc(x.t) + '</b><small>' + esc([x.host, x.info].filter(Boolean).join(' · ')) + '</small></div></button>').join('');
+      box.onclick = async ev => {
+        const b = ev.target.closest('[data-i]'); if (!b || box.classList.contains('busy')) return; const x = j.r[+b.dataset.i];
+        box.classList.add('busy'); b.classList.add('on'); st.textContent = 'Lade „' + x.t + '“ …';
+        try { const r = await rcLoadLink(x.url); s.close(); rcFill(f, r); toast('Übernommen – bitte kurz prüfen und speichern'); }
+        catch (er) { st.textContent = er.message + ' Nimm ein anderes Rezept.'; box.classList.remove('busy'); b.classList.remove('on'); }
+      };
+    } catch (x) { st.textContent = x.message; box.innerHTML = ''; }
+  });
+  setTimeout(() => fm.q.focus(), 250);
 }
 function rcFromText(f) {
   const s = Sheet.open({ title: '📋 Rezept-Text einfügen', small: true, html: '<p class="hint">Am iPhone: Kochbuchseite mit der Kamera anschauen oder fotografieren, auf das Text-Symbol tippen, <b>Alle kopieren</b> und hier einfügen.</p>' +
