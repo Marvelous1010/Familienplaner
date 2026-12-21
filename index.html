@@ -349,14 +349,14 @@ body:not(.wide) #camdash.full .cd-grid{grid-template-columns:1fr}
 </style>
 </head>
 <body>
-<!-- Familienplaner · Version 1.4.0 · Stand 21.12.2026 14:14 -->
+<!-- Familienplaner · Version 1.4.1 · Stand 21.12.2026 14:45 -->
 <div class="app"><nav id="rail"></nav><div id="main"><header id="top"></header><section id="view"></section><nav id="tabs"></nav></div></div>
 <button id="fab" aria-label="Neu" style="display:none"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
 <div id="sheets"></div><div id="toasts"></div>
 <script>
 'use strict';
 /* ===== Familienplaner · Kern ===== */
-const APP_V = '1.4.0', APP_STAND = '21.12.2026 14:14', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
+const APP_V = '1.4.1', APP_STAND = '21.12.2026 14:45', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -3020,6 +3020,8 @@ const AppleIn = {
   },
   run() {
     if (this.busy || !D.fk || !Store.ready) return;
+    /* Gibt es schon eine neuere App-Version, sortiert dieses Gerät nicht mehr ein (sonst sortiert ein vergessenes altes Fenster falsch) */
+    if (typeof _newVer !== 'undefined' && _newVer) return;
     const inbox = S().in || {}, entries = Object.entries(inbox).map(([id, v]) => ({ id, ...(v || {}) }));
     if (!entries.length || !this.mine(entries)) return;
     this.busy = true;
