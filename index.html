@@ -574,17 +574,75 @@ ol.steps{margin:0 0 10px;padding-left:20px;line-height:1.45}ol.steps li{margin:4
 .fi-top{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:4px 4px 12px}.fi-e{font-size:40px;letter-spacing:4px}.fi-top b{font-size:20px;font-weight:850}.fi-top p{color:var(--ink2);font-size:15px;line-height:1.45;max-width:420px}
 .fi-btns{display:flex;flex-direction:column;gap:8px}.fi-btns .btn{min-height:52px;font-size:16.5px}
 [data-theme=dark] .fridgeintro .fi-top{background:linear-gradient(140deg,#16304A 0%,#1B4246 52%,#2A6A4E 100%);border-radius:20px;padding:18px 14px;margin-bottom:12px;color:#fff}[data-theme=dark] .fridgeintro .fi-top p{color:#D3E6DE}
+
+/* ===== 1.10: Wunschzettel, Zettel ans Tablet, Abstimmung ===== */
+.kd-b.b3{background:#D45AAE}
+.who-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:12px;padding:6px 0}
+.who-b{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 8px;border-radius:22px;background:var(--card2);border:3px solid transparent;font-size:18px}.who-b:active{border-color:var(--c)}
+.mit-pop{position:fixed;inset:0;z-index:76;display:grid;place-items:center;background:rgba(15,12,8,.45);padding:20px;animation:fadein .25s}.mit-pop.out{opacity:0;transition:opacity .3s}
+.mp-card{background:var(--card);color:var(--ink);border-radius:30px;padding:24px;max-width:620px;width:100%;box-shadow:0 24px 70px rgba(0,0,0,.4);animation:pop .45s cubic-bezier(.3,1.5,.5,1)}
+.mp-btns{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:18px}.mp-btns .btn{min-height:52px;font-size:18px;padding:0 18px}
+/* Zettel */
+.nt{position:relative;background:var(--nc,#FFE58A);color:#2B2410;border-radius:6px 6px 18px 6px;padding:16px 16px 12px;transform:rotate(var(--r,0deg));box-shadow:0 10px 22px rgba(60,40,0,.18);display:flex;flex-direction:column;gap:8px}
+.nt::before{content:'';position:absolute;top:-9px;left:50%;width:70px;height:18px;margin-left:-35px;background:rgba(255,255,255,.55);border-radius:3px;transform:rotate(-2deg)}
+.nt p{font-size:19px;font-weight:750;line-height:1.3;font-family:"Comic Sans MS","Chalkboard SE","Marker Felt",var(--font,inherit);white-space:pre-wrap}
+.nt small{font-size:12.5px;font-weight:700;opacity:.7}.nt img{width:100%;border-radius:8px;background:#fff}
+.nt.big{transform:rotate(-1.5deg);padding:26px 24px 18px}.nt.big p{font-size:32px}.nt.big small{font-size:15px}
+.nt-rx{font-size:20px}.nt-re{display:flex;flex-wrap:wrap;gap:6px}.nt-re img{width:92px;border-radius:8px;cursor:pointer;background:#fff}.nt-re span{font-size:13px;font-weight:700;background:rgba(255,255,255,.55);border-radius:8px;padding:3px 7px}
+.nt-tools{position:absolute;right:6px;bottom:6px;display:flex;gap:4px}.nt-tools .ib{width:32px;height:32px;background:rgba(255,255,255,.6);border:0;color:#2B2410}
+.nt-wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:26px 20px;padding:14px 4px 30px;max-width:1100px}
+.ntcard h4{display:flex;justify-content:space-between;align-items:center}.ntcard h4 .lnk{text-transform:none;letter-spacing:0;font-size:14px}
+.nt-row{display:flex;gap:14px;overflow-x:auto;padding:12px 4px 8px;scrollbar-width:none}
+.nt-mini{flex:none;width:150px;min-height:110px;text-align:left;background:var(--nc);color:#2B2410;border-radius:5px 5px 14px 5px;padding:12px 10px 8px;transform:rotate(var(--r,0deg));box-shadow:0 6px 14px rgba(60,40,0,.16);display:flex;flex-direction:column;gap:6px}
+.nt-mini b{font-size:15px;line-height:1.25;font-family:"Comic Sans MS","Chalkboard SE","Marker Felt",inherit;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}.nt-mini small{font-size:11.5px;font-weight:700;opacity:.7;margin-top:auto}.nt-mini img{width:100%;border-radius:6px;background:#fff}
+.nt-in{font-size:18px;font-weight:650;resize:vertical;background:#FFF6C9;color:#2B2410}
+.nt-full{width:100%;border-radius:12px;background:#fff}
+.dr-c{width:100%;aspect-ratio:3/2;background:#fff;border-radius:16px;touch-action:none;box-shadow:inset 0 0 0 2px var(--line);cursor:crosshair}
+.dr-tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0}.dr-col{width:38px;height:38px;border-radius:50%;background:var(--cc);border:3px solid #fff;box-shadow:0 0 0 2px var(--line)}.dr-col.on{box-shadow:0 0 0 3px var(--acc)}
+/* Kids-Streifen */
+.kd-mit{display:flex;gap:16px;align-items:stretch;margin-top:14px;flex:none;max-height:190px}
+.kd-note{flex:0 1 230px;min-width:150px;text-align:left;background:var(--nc);color:#2B2410;border-radius:6px 6px 18px 6px;padding:14px 14px 10px;transform:rotate(var(--r,0deg));box-shadow:0 10px 20px rgba(0,0,0,.15);display:flex;flex-direction:column;gap:6px;overflow:hidden}
+.kd-note b{font-size:21px;line-height:1.25;font-family:"Comic Sans MS","Chalkboard SE","Marker Felt",inherit}.kd-note small{font-size:14px;font-weight:800;opacity:.7;margin-top:auto}.kd-note img{max-height:90px;object-fit:contain;background:#fff;border-radius:6px}
+.kd-poll{flex:1 1 auto;background:#fff;border-radius:24px;padding:12px 16px;box-shadow:0 10px 24px rgba(0,0,0,.12);display:flex;flex-direction:column;gap:10px;min-width:0}.kd-poll>b{font-size:22px;font-weight:900}
+.kp-o{display:flex;gap:10px;overflow-x:auto}.kp-b{flex:1 1 0;min-width:110px;display:flex;flex-direction:column;align-items:center;gap:2px;border-radius:18px;background:#FFF4E5;padding:8px 6px;border:3px solid #FFE0B8}
+.kp-b span{font-size:34px;line-height:1.1}.kp-b b{font-size:16px;font-weight:900}.kp-b i{display:flex;gap:2px;min-height:26px}
+/* Abstimmung */
+.pl-q{display:block;font-size:19px;font-weight:850;margin:2px 0 10px}
+.pl-o{display:flex;flex-direction:column;gap:8px}
+.pl-b{position:relative;display:flex;align-items:center;gap:10px;min-height:52px;border-radius:14px;padding:6px 12px;background:var(--bg2);border:2px solid transparent;overflow:hidden;text-align:left}
+.pl-b>i{position:absolute;left:0;top:0;bottom:0;background:var(--acc2);transition:width .4s}.pl-b>*:not(i){position:relative}
+.pl-b.my{border-color:var(--acc)}.pl-b.win{border-color:#F2A93B}.pl-e{font-size:24px}.pl-t{flex:1;font-weight:800;font-size:16px}.pl-av{display:flex;gap:2px}.pl-w{font-size:20px}
+.pl-s{display:block;margin-top:10px;color:var(--ink2);font-weight:700;font-size:13.5px}.pl-end{margin-top:6px;font-size:13.5px}
+.plcard.done .pl-b:not(.win){opacity:.7}
+.pl-party{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px}.pp-e{font-size:96px;line-height:1.1;animation:hop .8s cubic-bezier(.3,1.6,.5,1) 3}.pl-party b{font-size:34px;font-weight:900}.pl-party small{font-size:15px;font-weight:700;color:var(--ink2)}.pl-party p{font-size:16px;color:var(--ink2)}
+.pl-tpl{margin-bottom:6px}.pl-row{display:flex;gap:8px;margin-bottom:8px}.pl-ee{width:64px;text-align:center;font-size:22px;padding:0}.pl-tt{flex:1}
+/* Wunschzettel */
+.wi-mic{display:flex;flex-direction:column;align-items:center;gap:10px;padding:10px 0}.wi-txt{font-size:20px;font-weight:800;text-align:center;min-height:30px}.wi-ok{color:#B23C8F}
+.wi-type{display:flex;gap:8px}.wi-type .inp{flex:1}
+/* Neues Handy */
+.np-steps{margin:6px 0 10px 20px;display:flex;flex-direction:column;gap:7px;font-size:14.5px;line-height:1.4}.np-auto{margin:4px 0 8px;font-size:14.5px}.np-auto summary{cursor:pointer;font-weight:800}.np-auto p,.np-auto ul{margin:6px 0 4px 4px}.np-auto ul{margin-left:22px}
+[data-theme=dark] .kd-poll{color:#1D1F24}
+[data-theme=dark] .pl-b{background:#1A2230}
+
+/* Backen & Nachtisch */
+.rkf{margin:-2px 0 12px}.rkf .chip small{opacity:.6;font-weight:800;margin-left:2px}
+.mp-n{display:block;font-size:11.5px;font-weight:700;color:var(--ink2);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.mp-bk{display:block;width:100%;text-align:left;font-size:13px;font-weight:700;color:#8A4B12;background:#FFF1DF;padding:7px 12px;border-bottom:1px solid var(--line)}.mp-bk span{font-weight:850}
+.mp-more{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 2px 0}.mp-more .hint{font-size:13px}
+.mlseg{margin-bottom:12px}.bk-days{margin-bottom:6px}.bk-list{max-height:40vh;overflow:auto}
+.meal-n{font-weight:700;color:var(--ink2)}
+[data-theme=dark] .mp-bk{background:#2A2216;color:#F5C989}
 </style>
 </head>
 <body>
-<!-- Familienplaner · Version 1.9.1 · Stand 21.12.2026 20:50 -->
+<!-- Familienplaner · Version 1.10.0 · Stand 22.12.2026 00:33 -->
 <div class="app"><nav id="rail"></nav><div id="main"><header id="top"></header><section id="view"></section><nav id="tabs"></nav></div></div>
 <button id="fab" aria-label="Neu" style="display:none"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
 <div id="sheets"></div><div id="toasts"></div>
 <script>
 'use strict';
 /* ===== Familienplaner · Kern ===== */
-const APP_V = '1.9.1', APP_STAND = '21.12.2026 20:50', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
+const APP_V = '1.10.0', APP_STAND = '22.12.2026 00:33', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -1184,6 +1242,16 @@ const Ls = {
 
 /* --- Rezepte & Essensplan --- */
 const SLOTS = [['f', 'Frühstück', '🥐'], ['l', 'Mittag', '🍝'], ['d', 'Abend', '🥗']];
+/* Art eines Rezepts: Essen, Nachtisch oder Backen (Kuchen, Kekse, Brot) – ohne Angabe wird sie aus dem Namen erraten */
+const RK = [['h', 'Essen', '🍽️'], ['n', 'Nachtisch', '🍮'], ['b', 'Backen', '🧁']];
+function rcKind(r) {
+  if (!r) return 'h'; if (r.ka) return r.ka;
+  const t = norm(r.t || '');
+  if (/pfannkuchen|reibekuchen|kartoffelpuffer|flammkuchen|zwiebelkuchen|quiche|abendbrot|brotzeit/.test(t)) return 'h';
+  if (/brot$|kuchen|torte|keks|platzchen|muffin|cupcake|brownie|cookie|waffel|zimtstern|kipferl|lebkuchen|stollen|hefezopf|(^| )brot( |$)|brotchen|geback|gebaeck|tarte|strudel|schnecke|krapfen|berliner|donut|crumble|makrone|spritzgeb|baiser|scones|cantuccini|printen/.test(t)) return 'b';
+  if (/pudding|mousse|tiramisu|(^| )eis( |$)|eiscreme|creme brulee|dessert|nachtisch|quarkspeise|panna cotta|grutze|kompott|parfait|sorbet|milchreis|gries|obstsalat|trifle|schokofondue|zabaione/.test(t)) return 'n';
+  return 'h';
+}
 const Rc = {
   all() { return Object.entries(S().rc || {}).map(([id, v]) => ({ id, ...v })).sort((a, b) => String(a.t).localeCompare(b.t)); },
   get(id) { const v = S().rc && S().rc[id]; return v ? { id, ...v } : null; },
@@ -1193,7 +1261,9 @@ const Meal = {
   get(d, s) { return getP(S(), 'ml/' + d + '/' + s) || null; },
   label(v) { if (!v) return ''; if (v.r) { const r = Rc.get(v.r); return r ? r.t : '(Rezept gelöscht)'; } return v.x || ''; },
   icon(v) { if (v && v.r) { const r = Rc.get(v.r); return r && r.ic || '🍽️'; } return v && v.x ? '🍽️' : ''; },
-  slots() { return SLOTS.filter(s => s[0] !== 'f' || setting('fruh', false)); }
+  slots() { return SLOTS.filter(s => s[0] !== 'f' || setting('fruh', false)); },
+  dessert(d, s) { return getP(S(), 'mn/' + d + '/' + s) || null; },
+  bake(d) { return Object.entries(getP(S(), 'mb/' + d) || {}).map(([id, v]) => ({ id, ...v })).sort((a, b) => (a.at || 0) - (b.at || 0)); }
 };
 
 /* --- Stundenplan --- */
@@ -1833,7 +1903,8 @@ function taskSummary() {
   return '<div class="card"><h4>' + ic('check') + ' Aufgaben heute</h4>' + rows.map(r => '<button class="tsum" data-act="go" data-v="aufgaben" data-p=\'{"m":"' + r.m.id + '"}\'>' + av(r.m, 34) + '<span class="tsn"><b>' + esc(r.m.n) + '</b><span class="bar"><i style="width:' + Math.round(r.done / r.n * 100) + '%;background:' + r.m.c + '"></i></span></span><span class="tsc">' + (r.done === r.n ? '🎉' : r.done + '/' + r.n) + '</span><span class="pts">⭐ ' + Pts.bal(r.m.id) + '</span></button>').join('') + '</div>';
 }
 function mealCard() {
-  const d = Dt.today(), sl = Meal.slots(), rows = sl.map(([k, t, e]) => { const v = Meal.get(d, k); return v ? '<div class="meal"><span>' + e + ' ' + t + '</span><b>' + Meal.icon(v) + ' ' + esc(Meal.label(v)) + '</b></div>' : ''; }).join('');
+  const d = Dt.today(), sl = Meal.slots(), rows = sl.map(([k, t, e]) => { const v = Meal.get(d, k), n = Meal.dessert(d, k); return v || n ? '<div class="meal"><span>' + e + ' ' + t + '</span><b>' + (v ? Meal.icon(v) + ' ' + esc(Meal.label(v)) : '') + (n ? '<small class="meal-n">' + (v ? ' + ' : '') + '🍮 ' + esc(Meal.label(n)) + '</small>' : '') + '</b></div>' : ''; }).join('') +
+    Meal.bake(d).map(b => '<div class="meal"><span>🧁 Backen</span><b>' + esc(Meal.label(b)) + '</b></div>').join('');
   return '<div class="card" data-act="go" data-v="essen"><h4>' + ic('food') + ' Essen heute</h4>' + (rows || '<div class="empty sm">Noch nichts geplant</div>') + '</div>';
 }
 function shopCard() {
@@ -1866,7 +1937,7 @@ function rmCard(always) {
 V.heute = {
   fab: true,
   title() { return UI.wide ? '<h2>' + esc(getP(S(), 'meta/name') || 'Familienplaner') + '</h2>' : '<h2>' + greet() + (M.me() ? ', ' + esc(M.me().n) : '') + '</h2><small>' + Dt.fmt(Dt.today(), 'dayLong') + '</small>'; },
-  tools() { return !UI.wide && typeof Ear !== 'undefined' && Ear.ok() ? '<button class="ib" data-act="voice" aria-label="Sprechen">' + ic('mic') + '</button>' : ''; },
+  tools() { return UI.wide ? '' : '<button class="ib" data-act="ntNew" aria-label="Zettel ans Tablet">📝</button>' + (typeof Ear !== 'undefined' && Ear.ok() ? '<button class="ib" data-act="voice" aria-label="Sprechen">' + ic('mic') + '</button>' : ''); },
   render() {
     UI.items = {};
     const d = Dt.today(), tm = Dt.add(d, 1), h = hol(d);
@@ -1875,11 +1946,11 @@ V.heute = {
     const agTom = '<div class="card"><h4>Morgen <small>' + Dt.fmt(tm, 'day') + '</small>' + (hol(tm) ? '<span class="holtag ' + hol(tm).t + '">' + esc(hol(tm).n) + '</span>' : '') + '</h4>' + agList(tomItems, tm, 'Morgen ist noch frei') + '</div>';
     if (UI.wide) {
       return '<div class="heute">' +
-        '<div class="hcol"><div class="card clockcard"><div id="bigclock" class="big">' + Dt.hm(new Date()) + '</div><div class="bdate">' + Dt.fmt(d, 'dayLong') + '</div>' + (h ? '<div class="holtag ' + h.t + '">' + esc(h.n) + '</div>' : '') + '</div>' + wxCard() + rmCard(true) + newsCard(3) + cdCard() + '</div>' +
+        '<div class="hcol"><div class="card clockcard"><div id="bigclock" class="big">' + Dt.hm(new Date()) + '</div><div class="bdate">' + Dt.fmt(d, 'dayLong') + '</div>' + (h ? '<div class="holtag ' + h.t + '">' + esc(h.n) + '</div>' : '') + '</div>' + wxCard() + Mit.cards() + rmCard(true) + newsCard(3) + cdCard() + '</div>' +
         '<div class="hcol">' + agToday + agTom + '</div>' +
         '<div class="hcol">' + taskSummary() + mealCard() + shopCard() + ttCard() + nextAlarmCard() + '</div></div>';
     }
-    return '<div class="pstack">' + accCard() + wxCard(true) + agToday + sgCard() + rmCard() + taskSummary() + mealCard() + shopCard() + newsCard(3) + cdCard() + ttCard() + agTom + nextAlarmCard() + camCard() + '</div>';
+    return '<div class="pstack">' + accCard() + wxCard(true) + Mit.cards() + agToday + sgCard() + rmCard() + taskSummary() + mealCard() + shopCard() + newsCard(3) + cdCard() + ttCard() + agTom + nextAlarmCard() + camCard() + '</div>';
   }
 };
 ACT.quickAdd = () => { const i = $('[data-k="hq"]'); if (!i || !i.value.trim()) return; Lock.need('ls', () => { Ls.add(i.dataset.l, i.value.trim()); i.value = ''; Snd.ok(); toast('Auf der Liste ✓'); }); };
@@ -2476,8 +2547,9 @@ V.essen = {
   render() { return (UI.wide ? '' : '<div class="subbar">' + esSeg() + '</div>') + this.body(); },
   body() {
     if (UI.p.tab === 'rez') {
-      const q = norm(UI.p.rq || ''), l = Rc.all().filter(r => !q || norm(r.t + ' ' + (r.ing || '')).includes(q));
-      return '<div class="agsearch"><span>' + ic('search') + '</span><input class="inp" data-k="rq" placeholder="Rezept oder Zutat suchen …" value="' + esc(UI.p.rq || '') + '"></div>' +
+      const q = norm(UI.p.rq || ''), rk = UI.p.rk || 'all', all = Rc.all(), l = all.filter(r => (rk === 'all' || rcKind(r) === rk) && (!q || norm(r.t + ' ' + (r.ing || '')).includes(q)));
+      const kinds = '<div class="chips rkf">' + [['all', 'Alle', '📖']].concat(RK).map(([k, t, e]) => { const n = k === 'all' ? all.length : all.filter(r => rcKind(r) === k).length; return '<button type="button" class="chip" data-act="rcKindF" data-v="' + k + '" aria-pressed="' + (rk === k) + '">' + e + ' ' + t + ' <small>' + n + '</small></button>'; }).join('') + '</div>';
+      return '<div class="agsearch"><span>' + ic('search') + '</span><input class="inp" data-k="rq" placeholder="Rezept oder Zutat suchen …" value="' + esc(UI.p.rq || '') + '"></div>' + kinds +
         (l.length ? '<div class="rcgrid">' + l.map(r => '<button class="rccard" data-act="rcOpen" data-r="' + r.id + '">' + (Taste.bad(r) ? '<i class="ta-badge" title="mögt ihr nicht">👎</i>' : '') + (r.img ? '<span class="rcimg"><img data-blob="' + r.img + '" alt=""></span>' : '<span class="rcimg emo">' + esc(r.ic || '🍽️') + '</span>') + '<b>' + esc(r.t) + '</b><small>' + (r.min ? '⏱ ' + r.min + ' Min.' : '') + (r.por ? ' · 👥 ' + r.por : '') + '</small></button>').join('') + '</div>' : '<div class="empty">' + (q ? 'Nichts gefunden.' : 'Noch keine Rezepte. Speichere eure Lieblingsgerichte mit Zutaten – dann landen sie mit einem Tipp auf der Einkaufsliste.') + '</div>');
     }
     const a = esWeek(), sl = Meal.slots(), td = Dt.today();
@@ -2486,23 +2558,29 @@ V.essen = {
     h += '<div class="mplan" style="--slots:' + sl.length + '"><div class="mp-h"><span></span>' + sl.map(([k, t, e]) => '<span>' + e + ' ' + t + '</span>').join('') + '</div>';
     for (let i = 0; i < 7; i++) {
       const d = Dt.add(a, i);
-      h += '<div class="mp-r' + (d === td ? ' today' : '') + (d < td ? ' past' : '') + '"><span class="mp-d"><b>' + Dt.WDS[i] + '</b><small>' + Dt.fmt(d, 'dm') + '</small></span>' + sl.map(([k]) => { const v = Meal.get(d, k); return '<button class="mp-c' + (v ? ' set' : '') + '" data-act="mlPick" data-d="' + d + '" data-s="' + k + '">' + (v ? '<i>' + Meal.icon(v) + '</i><span>' + esc(Meal.label(v)) + '</span>' : '<span class="plus">+</span>') + '</button>'; }).join('') + '</div>';
+      h += '<div class="mp-r' + (d === td ? ' today' : '') + (d < td ? ' past' : '') + '"><span class="mp-d"><b>' + Dt.WDS[i] + '</b><small>' + Dt.fmt(d, 'dm') + '</small></span>' + sl.map(([k]) => { const v = Meal.get(d, k); return '<button class="mp-c' + (v ? ' set' : '') + '" data-act="mlPick" data-d="' + d + '" data-s="' + k + '">' + (v ? '<i>' + Meal.icon(v) + '</i><span>' + esc(Meal.label(v)) + '</span>' : '<span class="plus">+</span>') + (Meal.dessert(d, k) ? '<small class="mp-n">' + Meal.icon(Meal.dessert(d, k)) + ' ' + esc(Meal.label(Meal.dessert(d, k))) + '</small>' : '') + '</button>'; }).join('') + '</div>' +
+        (Meal.bake(d).length ? '<button class="mp-bk" data-act="bkPick" data-d="' + d + '"><span>🧁 ' + Dt.WDS[i] + ':</span> ' + Meal.bake(d).map(b => esc(Meal.label(b))).join(' · ') + '</button>' : '');
     }
-    return h + '</div><p class="hint c">Tipp: Rezepte mit Zutaten anlegen – „Zutaten → Einkaufsliste“ sammelt alles für die Woche.</p>';
+    return h + '</div><div class="mp-more"><button class="btn ghost" data-act="bkPick">🧁 Backen planen</button><span class="hint">Nachtisch: einfach auf eine Mahlzeit tippen → „🍮 Nachtisch“.</span></div><p class="hint c">Tipp: „Was fehlt?“ sammelt die Zutaten für Essen, Nachtisch und Backen der ganzen Woche.</p>';
   }
 };
 document.addEventListener('input', e => { if (e.target.dataset && e.target.dataset.k === 'rq') { UI.p.rq = e.target.value; debouncedCal(); } });
 ACT.esTab = a => { UI.p.tab = a.dataset.v; UI.render(); };
 ACT.esNav = a => { UI.p.w = Dt.add(esWeek(), 7 * +a.dataset.n); UI.render(); };
 ACT.mlPick = a => Lock.need('ls', () => {
-  const d = a.dataset.d, sk = a.dataset.s, cur = Meal.get(d, sk), slot = SLOTS.find(x => x[0] === sk);
-  const list = q => Rc.all().filter(r => !q || norm(r.t).includes(norm(q))).map(r => { const w = Taste.why(r); return '<button class="mrow pick" data-r="' + r.id + '"><span class="te sm">' + esc(r.ic || '🍽️') + '</span><div class="mrow-t"><b>' + esc(r.t) + '</b>' + (w ? '<small class="ta-flag">👎 ' + esc(w) + '</small>' : '') + '</div></button>'; }).join('') || '<div class="empty sm">Keine passenden Rezepte</div>';
-  const sh = Sheet.open({ title: slot[2] + ' ' + slot[1] + ' · ' + Dt.fmt(d, 'day'), html: '<label class="lbl">Freitext</label><div class="row"><input class="inp" id="mlx" placeholder="z. B. Pizza bestellen, Reste" value="' + esc(cur && cur.x || '') + '"><button class="btn pri" id="mlok">OK</button></div><label class="lbl">Oder ein Rezept</label><input class="inp" id="mlq" placeholder="Rezepte durchsuchen …"><div class="card list" id="mll">' + list('') + '</div><div class="row end">' + (cur ? '<button class="btn ghost" id="mlclr">' + ic('trash') + ' Leeren</button>' : '') + '<button class="btn ghost" data-act="rcNew">' + ic('plus') + ' Neues Rezept</button></div>' });
+  /* eine Mahlzeit planen – oben umschalten auf „🍮 Nachtisch“ dazu */
+  const d = a.dataset.d, sk = a.dataset.s, slot = SLOTS.find(x => x[0] === sk), nach = a.dataset.n === '1', cur = nach ? Meal.dessert(d, sk) : Meal.get(d, sk), path = (nach ? 'mn/' : 'ml/') + d + '/' + sk;
+  const list = q => Rc.all().filter(r => (!q || norm(r.t).includes(norm(q))) && (q || (nach ? rcKind(r) !== 'h' : rcKind(r) === 'h'))).map(r => { const w = Taste.why(r); return '<button class="mrow pick" data-r="' + r.id + '"><span class="te sm">' + esc(r.ic || '🍽️') + '</span><div class="mrow-t"><b>' + esc(r.t) + '</b>' + (w ? '<small class="ta-flag">👎 ' + esc(w) + '</small>' : '') + '</div></button>'; }).join('') || '<p class="hint">' + (nach ? 'Noch kein Nachtisch-Rezept. Unter Rezepte → 🍮 Nachtisch anlegen oder oben einfach eintippen.' : 'Noch keine Rezepte.') + '</p>';
+const sh = Sheet.open({ title: slot[2] + ' ' + slot[1] + ' · ' + Dt.fmt(d, 'day'), html: '<div class="segbar mlseg"><button type="button" class="' + (nach ? '' : 'on') + '" data-seg="0">🍽️ Essen</button><button type="button" class="' + (nach ? 'on' : '') + '" data-seg="1">🍮 Nachtisch</button></div><label class="lbl">Freitext</label><div class="row"><input class="inp" id="mlx" placeholder="' + (nach ? 'z. B. Eis, Obst, Pudding' : 'z. B. Pizza bestellen, Reste') + '" value="' + esc(cur && cur.x || '') + '"><button class="btn pri" id="mlok">OK</button></div><label class="lbl">Oder ein Rezept</label><input class="inp" id="mlq" placeholder="Rezepte durchsuchen …"><div class="card list" id="mll">' + list('') + '</div><div class="row end">' + (cur ? '<button class="btn ghost" id="mlclr">' + ic('trash') + ' Leeren</button>' : '') + '<button class="btn ghost" data-act="rcNew">' + ic('plus') + ' Neues Rezept</button></div>' });
   $('#mlq', sh.el).addEventListener('input', e => { $('#mll', sh.el).innerHTML = list(e.target.value); });
-  $('#mlok', sh.el).onclick = () => { const x = $('#mlx', sh.el).value.trim(); if (x) { Store.set('ml/' + d + '/' + sk, { x }); Act.log('ml', 'hat „' + x + '“ für ' + relLow(d) + ' eingeplant'); } sh.close(); };
+  $('#mlok', sh.el).onclick = () => { const x = $('#mlx', sh.el).value.trim(); if (x) { Store.set(path, { x }); Act.log('ml', 'hat ' + (nach ? 'als Nachtisch ' : '') + '„' + x + '“ für ' + relLow(d) + ' eingeplant'); } sh.close(); };
   $('#mlx', sh.el).addEventListener('keydown', e => { if (e.key === 'Enter') $('#mlok', sh.el).click(); });
-  const c = $('#mlclr', sh.el); if (c) c.onclick = () => { Store.del('ml/' + d + '/' + sk); sh.close(); };
-  sh.el.addEventListener('click', e => { const b = e.target.closest('[data-r]'); if (b && b.classList.contains('pick')) { Store.set('ml/' + d + '/' + sk, { r: b.dataset.r }); Act.log('ml', 'hat „' + Meal.label({ r: b.dataset.r }) + '“ für ' + relLow(d) + ' eingeplant'); sh.close(); } if (e.target.closest('[data-act="rcNew"]')) sh.close(); });
+  const c = $('#mlclr', sh.el); if (c) c.onclick = () => { Store.del(path); sh.close(); };
+  sh.el.addEventListener('click', e => {
+    const g = e.target.closest('[data-seg]'); if (g) { if ((g.dataset.seg === '1') !== nach) { sh.close(); setTimeout(() => ACT.mlPick({ dataset: { d, s: sk, n: g.dataset.seg } }), 60); } return; }
+    const b = e.target.closest('[data-r]'); if (b && b.classList.contains('pick')) { Store.set(path, { r: b.dataset.r }); Act.log('ml', 'hat ' + (nach ? 'als Nachtisch ' : '') + '„' + Meal.label({ r: b.dataset.r }) + '“ für ' + relLow(d) + ' eingeplant'); sh.close(); }
+    if (e.target.closest('[data-act="rcNew"]')) sh.close();
+  });
 });
 /* ===== Einkaufen für Rezepte: Zutaten zusammenrechnen, ankreuzen was fehlt, auf die Einkaufsliste ===== */
 const QWORD = { '½': .5, '¼': .25, '¾': .75, '⅓': 1 / 3, '⅔': 2 / 3, '⅛': .125, ein: 1, eine: 1, einen: 1, zwei: 2, drei: 3, vier: 4 };
@@ -2616,7 +2694,8 @@ function shopSheet(entries) {
 /* Einkaufen für die Woche: alle eingeplanten Rezepte ab heute */
 ACT.esShop = () => {
   const a = esWeek(), from = a < Dt.today() ? Dt.today() : a, m = new Map();
-  for (let d = from; d <= Dt.add(a, 6); d = Dt.add(d, 1)) for (const [k] of SLOTS) { const v = Meal.get(d, k); if (v && v.r && Rc.get(v.r)) { const e = m.get(v.r) || { r: v.r, d: [] }; e.d.push(d); m.set(v.r, e); } }
+  const take = (v, d) => { if (v && v.r && Rc.get(v.r)) { const e = m.get(v.r) || { r: v.r, d: [] }; e.d.push(d); m.set(v.r, e); } };
+  for (let d = from; d <= Dt.add(a, 6); d = Dt.add(d, 1)) { for (const [k] of SLOTS) { take(Meal.get(d, k), d); take(Meal.dessert(d, k), d); } for (const b of Meal.bake(d)) take(b, d); }
   if (!m.size) { toast('Für diese Woche sind noch keine Rezepte eingeplant'); return; }
   shopSheet([...m.values()]);
 };
@@ -2662,6 +2741,7 @@ function rcForm(id) {
       (Push.worker() ? '<button type="button" class="btn ghost" data-x="link">🔗 Link einfügen</button>' : '') + '<button type="button" class="btn ghost" data-x="txt">📋 Text einfügen</button></div><p class="hint rcmsg" hidden></p>') +
     '<input type="hidden" name="src" value="' + esc(r && r.src || '') + '">' +
     '<div class="row">' + F.emoji(r ? r.ic : '🍝', 'essen') + '<input class="inp big" name="t" placeholder="Name, z. B. Spaghetti Bolognese" value="' + esc(r ? r.t : '') + '" maxlength="80"></div>' +
+    '<label class="lbl">Art</label>' + F.seg('ka', RK.map(([k, t, e]) => [k, e + ' ' + t]), r ? rcKind(r) : (UI.p.rk && UI.p.rk !== 'all' ? UI.p.rk : 'h')) +
     '<div class="row"><label class="lbl">Minuten<input class="inp num" type="number" name="min" min="0" max="999" value="' + (r && r.min || '') + '"></label><label class="lbl">Portionen<input class="inp num" type="number" name="por" min="1" max="50" value="' + (r && r.por || 4) + '"></label></div>' +
     '<label class="lbl">Foto (optional)</label><div class="row"><span class="rcprev">' + (img ? '<img data-blob="' + img + '" alt="">' : '') + '</span><label class="btn ghost">' + ic('photo') + ' Foto wählen<input type="file" accept="image/*" hidden id="rcf"></label></div>' +
     '<label class="lbl">Zutaten (eine pro Zeile)<textarea class="inp" name="ing" rows="6" placeholder="500 g Hackfleisch\n1 Zwiebel\n400 g Spaghetti">' + esc(r ? r.ing || '' : '') + '</textarea></label>' +
@@ -2677,10 +2757,31 @@ function rcForm(id) {
   f.addEventListener('submit', async e => {
     e.preventDefault(); const v = F.read(f); if (!v.t.trim()) { f.t.focus(); return; }
     if (newImg) { if (img) Blobs.del(img); img = 'r' + uid(); await Blobs.put(img, newImg); }
-    Store.set('rc/' + (id || uid()), JSON.parse(JSON.stringify({ t: v.t.trim(), ic: v.ic || '🍽️', min: +v.min || undefined, por: +v.por || undefined, ing: v.ing.trim(), st: v.st.trim(), img: img || undefined, src: /^https:\/\//.test(v.src || '') ? v.src : undefined, at: r ? r.at : Date.now() })));
+    Store.set('rc/' + (id || uid()), JSON.parse(JSON.stringify({ t: v.t.trim(), ka: v.ka && v.ka !== 'h' ? v.ka : (rcKind({ t: v.t }) !== 'h' && !v.ka ? rcKind({ t: v.t }) : undefined), ic: v.ic || '🍽️', min: +v.min || undefined, por: +v.por || undefined, ing: v.ing.trim(), st: v.st.trim(), img: img || undefined, src: /^https:\/\//.test(v.src || '') ? v.src : undefined, at: r ? r.at : Date.now() })));
     sh.close(); toast('Rezept gespeichert ✓');
   });
 }
+
+ACT.rcKindF = a => { UI.p.rk = a.dataset.v; UI.refresh(); };
+/* 🧁 Backen planen: Tag wählen, Rezept aus „Backen“ oder frei eintippen */
+ACT.bkPick = a => Lock.need('ls', () => {
+  const wk = esWeek(), td = Dt.today(); let d = (a && a.dataset && a.dataset.d) || (td >= wk && td <= Dt.add(wk, 6) ? td : wk);
+  const days = Array.from({ length: 7 }, (_, i) => Dt.add(wk, i));
+  const rs = () => Rc.all().filter(r => rcKind(r) === 'b');
+  const sh = Sheet.open({ title: '🧁 Backen planen', cls: 'bksheet', html: '<label class="lbl">Wann?</label><div class="chips bk-days">' + days.map((x, i) => '<button type="button" class="chip" data-day="' + x + '" aria-pressed="' + (x === d) + '">' + Dt.WDS[i] + ' ' + Dt.fmt(x, 'dm') + '</button>').join('') + '</div>' +
+    '<div class="bk-cur"></div><label class="lbl">Was backen wir?</label><div class="row"><input class="inp" id="bkx" placeholder="z. B. Zimtsterne, Apfelkuchen"><button class="btn pri" id="bkok">OK</button></div>' +
+    '<div class="list bk-list">' + (rs().map(r => '<button class="mrow pick" data-r="' + r.id + '"><span class="te sm">' + esc(r.ic || '🧁') + '</span><div class="mrow-t"><b>' + esc(r.t) + '</b>' + (r.min ? '<small>' + r.min + ' Min.</small>' : '') + '</div></button>').join('') || '<p class="hint">Noch keine Back-Rezepte. Unter Rezepte → 🧁 Backen anlegen – per Kochbuch-Foto, Link oder Online-Suche.</p>') + '</div>' });
+  const cur = () => { const l = Meal.bake(d); $('.bk-cur', sh.el).innerHTML = l.length ? '<label class="lbl">Schon geplant</label><div class="list">' + l.map(b => '<div class="mrow"><span class="te sm">' + esc(Meal.icon(b) === '🍽️' ? '🧁' : Meal.icon(b)) + '</span><div class="mrow-t"><b>' + esc(Meal.label(b)) + '</b></div><button class="ib" data-del="' + b.id + '" aria-label="Entfernen">' + ic('x') + '</button></div>').join('') + '</div>' : ''; };
+  const add = v => { Store.set('mb/' + d + '/' + uid(), { ...v, at: Date.now() }); Act.log('ml', 'will ' + relLow(d) + ' „' + Meal.label(v) + '“ backen'); Snd.ok(); toast('🧁 ' + esc(Meal.label(v)) + ' – ' + esc(Dt.fmt(d, 'day')), { ms: 4000 }); sh.close(); };
+  cur();
+  $('#bkok', sh.el).onclick = () => { const x = $('#bkx', sh.el).value.trim(); if (x) add({ x }); };
+  $('#bkx', sh.el).addEventListener('keydown', e => { if (e.key === 'Enter') $('#bkok', sh.el).click(); });
+  sh.el.addEventListener('click', e => {
+    const dy = e.target.closest('[data-day]'); if (dy) { d = dy.dataset.day; $$('.bk-days .chip', sh.el).forEach(c => c.setAttribute('aria-pressed', c === dy)); cur(); return; }
+    const del = e.target.closest('[data-del]'); if (del) { Store.del('mb/' + d + '/' + del.dataset.del); setTimeout(cur, 50); return; }
+    const b = e.target.closest('[data-r]'); if (b) add({ r: b.dataset.r });
+  });
+});
 
 /* ===== Ansicht: Listen (Einkauf, Checklisten, geheime Geschenklisten) ===== */
 const LK = [['shop', '🛒 Einkauf'], ['list', '📝 Checkliste'], ['gift', '🎁 Geschenkliste (geheim)']];
@@ -3023,7 +3124,7 @@ setInterval(() => Wake.sync(), 30000);
 
 /* ===== Mehr: Stundenplan, Wecker, Erinnerungen, Familie, Kalender verbinden, Handys verbinden, Einstellungen, Hilfe ===== */
 /* Mehr: nur noch die Sachen für die Familie – alles zum Einrichten liegt unter Einstellungen */
-const MORE_FAM = [['punkte', 'Punkte & Belohnungen', '⭐', 1], ['fotos', 'Fotos & Bilderrahmen', '🖼️', 1], ['kameras', 'Kameras', '📷', 1], ['kids', 'Kids-Modus', '🧒'], ['muell', 'Müllkalender', '🗑️'],
+const MORE_FAM = [['punkte', 'Punkte & Belohnungen', '⭐', 1], ['fotos', 'Fotos & Bilderrahmen', '🖼️', 1], ['kameras', 'Kameras', '📷', 1], ['pinnwand', 'Pinnwand', '📝'], ['abstimmen', 'Abstimmungen', '🗳️'], ['kids', 'Kids-Modus', '🧒'], ['muell', 'Müllkalender', '🗑️'],
   ['stundenplan', 'Stundenplan', '🗓️'], ['wecker', 'Wecker', '⏰'], ['erinnerungen', 'Erinnerungen', '🔔'], ['neu', 'Was ist neu', '✨']];
 const SET_HUB = [['Familie', [['familie', '👨‍👩‍👧‍👦', 'Familie & Profile', 'Namen, Farben, Geburtstage'], ['kids', '🧒', 'Kids-Modus & Eltern-PIN', 'Was die Kinder dürfen']]],
   ['Verbinden', [['handy', '📱', 'Handys verbinden', 'iPhone per QR-Code'], ['konten', '🔗', 'Konten verbinden', 'Google, iCloud, E-Mail'], ['kalverb', '📅', 'Kalender verbinden', 'Abos und Feiertage'],
@@ -3337,6 +3438,7 @@ V.hilfe = {
       q('Sternen-Haustier', '<p>Im Kids-Modus hat jedes Kind ein eigenes Tier (Drache, Hund, Einhorn …). Es schlüpft nach 5 Sternen aus dem Ei und wächst mit allen Sternen, die das Kind je verdient – Einlösen macht es nicht kleiner. Ab Level 4, 6, 10 und 15 gibt es etwas zum Anziehen. Abzeichen: 7-Tage-Serie, Zahnputz-Profi, Frühaufsteher, Ordnungs-Held, Leseratte, 50/100/500 Sterne. Ausschalten: Mehr → Kids-Modus.</p>') +
       q('Sprachbefehle', '<p>Am Tablet links auf <b>Sprechen</b> tippen (am Handy auf „Heute“ oben das Mikrofon). „Milch und Eier auf die Einkaufsliste“, „Schrauben auf die Baumarkt-Liste“ und Fragen wie „Was gibt es heute zu essen?“ versteht die App selbst. Termine, Aufgaben und Essen („Trag Freitag 15 Uhr Zahnarzt mit Mia ein“) versteht Claude, wenn unter Mehr → Einstellungen → Claude „Sprachbefehle mit Claude verstehen“ an ist. Alles lässt sich mit <b>Rückgängig</b> zurücknehmen.</p>') +
       q('Woche planen & Was koche ich?', '<p>Essen → Wochenplan → <b>✨ Woche planen</b>: Wünsche wählen (gesund, kalorienarm, vegetarisch, schnell …), Claude füllt die freien Mahlzeiten mit euren Rezepten und neuen Ideen. Einzelne Gerichte mit 🔄 tauschen oder weglassen, dann übernehmen und „Was fehlt?“ auf die Einkaufsliste. <b>📷 Was koche ich?</b>: Foto vom Kühlschrank – Claude schlägt passende Gerichte vor.</p><p><b>👎 Was ihr nicht mögt</b> merkt sich der Familienplaner – genau mit der Form: „Tomaten nicht ganz und nicht in Stücken“ heißt, Tomatenmark und Tomatensoße bleiben okay. Gelernt wird beim Weglassen oder Tauschen im Plan („Warum? 👎 Mag ich nicht“), am Rezept mit 👎 oder per Sprache: „Ich mag keine ganzen Tomaten, aber Tomatenmark geht“. Rezepte damit bekommen ein 👎 und gehen nicht mehr in den Plan.</p>') +
+      q('Backen & Nachtisch', '<p>Rezepte haben eine Art: 🍽️ Essen, 🍮 Nachtisch oder 🧁 Backen (Kuchen, Kekse, Brot) – unter Essen → Rezepte oben filtern. Neue Rezepte bekommen die Art automatisch, wenn der Name es verrät („Zimtsterne“, „Vanillepudding“).</p><p><b>Nachtisch:</b> im Wochenplan auf eine Mahlzeit tippen → oben „🍮 Nachtisch“. <b>Backen:</b> unter dem Wochenplan „🧁 Backen planen“, Tag wählen, Rezept antippen. „Was fehlt?“ sammelt die Zutaten für alles zusammen.</p>') +
       q('Müllkalender', '<p>Mehr → <b>Müllkalender</b> → Ort, Straße und Hausnummer wählen. Die Abfuhrtermine kommen vom Bergischen Abfallwirtschaftsverband (AbfallNavi) und stehen im Kalender. Am Vorabend erinnert das Tablet und schickt eine Mitteilung aufs Handy. Frag auch „Welcher Müll kommt morgen?“.</p>') +
       q('Klingel → Kamera', '<p>Kameras → <b>🔔 Klingel</b> → die Klingel-Kamera ankreuzen. Klingelt es, zeigt das Tablet sofort das Live-Bild im Vollbild (auch nachts und im Kids-Modus) und schließt es von selbst wieder. Mit „Probe-Klingeln“ testen, mit „Letzte Meldungen ansehen“ prüfen, was EZVIZ meldet.</p>') +
       q('Geheime Geschenklisten', '<p>Liste anlegen → Art „Geschenkliste“ → auswählen, wer sie sehen darf. Sie erscheint nur auf diesen Handys, am Tablet bleibt sie versteckt (außer ihr erlaubt sie mit Eltern-PIN).</p>') +
@@ -4844,9 +4946,10 @@ const Kids = {
     let html = '<div class="kd-top"><div class="kd-hello"><div class="kd-hi">' + this.greet(now) + (names.length ? ' ' + joinDe(names) : '') + '! 👋</div>' +
       '<div class="kd-day">Heute ist ' + Dt.fmt(td, 'dayLong').replace(', ', ', der ') + (h ? ' · ' + esc(h.n) : '') + (w ? ' · ' + Wx.icon(w.c, !w.day) + ' ' + w.t + ' Grad' : '') + '</div></div>' +
       '<div class="kd-clock"><b>' + Dt.hm(now) + '</b>' + (c ? '<span>' + esc(this.cdLine(c)) + '</span>' : '') + '</div></div>';
+    if (typeof Mit !== 'undefined') html += Mit.kidsStrip();
     if (!kids.length) html += '<div class="kd-grid kd-none"><div class="kd-kid"><div class="kd-free">Es ist noch kein Kind eingetragen.<br>Mama oder Papa können unter <b>Mehr → Einstellungen → Familie & Profile</b> ein Kind anlegen.</div></div>' + this.nextHtml(now) + '</div>';
     else html += '<div class="kd-grid" style="--n:' + kids.length + '">' + kids.map(k => this.kidHtml(k, td)).join('') + this.nextHtml(now) + '</div>';
-    html += '<div class="kd-bar"><button class="kd-b b1" data-act="kidsRead"><i>🔊</i>Vorlesen</button><button class="kd-b b2" data-act="kidsAsk"><i>🎤</i>Frag mich!</button>' +
+    html += '<div class="kd-bar"><button class="kd-b b1" data-act="kidsRead"><i>🔊</i>Vorlesen</button><button class="kd-b b2" data-act="kidsAsk"><i>🎤</i>Frag mich!</button><button class="kd-b b3" data-act="wishAsk"><i>🎁</i>Wunsch</button>' +
       '<button class="kd-exit" data-act="kidsOff">' + ic('lock') + ' Eltern</button></div>';
     el.innerHTML = html; UI.blobs(el); this._drawn = Date.now();
     const lists = $$('.kd-tasks', el);
@@ -4934,6 +5037,8 @@ const Kids = {
       qb.hidden = false; qb.textContent = '„' + q + '“'; talk.quiet = 0;
       if (/^\s*(tschüss|tschuess|tschau|ciao|danke,? (das )?war'?s|ende|stopp|stop|aufhören|hör auf|nichts mehr|keine frage mehr)\s*[.!]?\s*$/i.test(q)) { talk.h = []; return show('Tschüss! Bis zum nächsten Mal! 👋', false); }
       const kid = this.curWho() ? M.get(this.curWho()) : null, my = ++this._q;
+      const wi = typeof Wish !== 'undefined' && Wish.parse(q);
+      if (wi) { const k = kid || (M.kids().length === 1 ? M.kids()[0] : null); if (!k) return show('Wer wünscht sich das? Tipp oben auf deinen Namen und sag es noch einmal.'); Wish.add(k.id, wi); Snd.fanfare(); return show(Wish.reply(k, wi)); }
       let r; try { r = KQ.reply(q, kid); } catch (e) { Log.add('Frag mich: ' + e.message); r = { a: 'Hoppla, da ist etwas schiefgegangen. Frag Mama oder Papa!', fb: true }; }
       if (!(r.fb && typeof AI !== 'undefined' && AI.on())) return show(r.a);
       ab.hidden = false; $('span', ab).textContent = 'Ich überlege … ✨'; ab.dataset.say = ''; status('Claude überlegt …'); ab.classList.add('think');
@@ -5131,6 +5236,7 @@ const RC_EMO = [[/suppe|eintopf/, '🍲'], [/kuchen|torte/, '🍰'], [/pizza/, '
 function rcEmoji(t) { const n = ' ' + norm(t).replace(/ae/g, 'a').replace(/oe/g, 'o').replace(/ue/g, 'u') + ' '; for (const [re, e] of RC_EMO) if (re.test(n)) return e; return ''; }
 function rcFill(f, r) {
   if (r.t) f.t.value = r.t;
+  if (r.t) { const kk = r.ka || rcKind({ t: r.t }), b = f.querySelector('.chips[data-f="ka"] .chip[data-v="' + kk + '"]'); if (b) { $$('.chips[data-f="ka"] .chip', f).forEach(c => c.setAttribute('aria-pressed', c === b)); } }
   if (!r.ic && r.t) r = { ...r, ic: rcEmoji(r.t) || null };
   if (r.src && f.src) f.src.value = r.src;
   if (r.img && f._img) { const im = new Image(); im.onload = () => { try { f._img(shrink(im, 1100, .8).url); } catch (e) { } }; im.src = r.img; }
@@ -5573,9 +5679,15 @@ const Cmd = {
   /* --- was die App ohne Claude versteht --- */
   local(raw) {
     let t = String(raw || '').trim().replace(/[.!]+$/, '').replace(/^(?:hey|hallo|ok|okay)\s+/i, '').replace(/^(?:familien)?planer[,\s]+/i, '').replace(/^(?:bitte|kannst du|könntest du|koenntest du|würdest du|wuerdest du)\s+/i, '').replace(/^bitte\s+/i, '').trim();
+    const ab = t.match(/^(?:starte\s+)?(?:eine\s+)?(?:neue\s+)?abstimmung:?\s*(.*)$/i);
+    if (ab) return { open: () => ACT.plNew({ q: this.cap(ab[1] || '') }) };
     if (/\?$/.test(t) || /^(was|wann|wer|wie|wo|welche[rsmn]?|wieso|warum|weshalb|gibt es|gibts|haben wir|steht|stehen|muss|müssen|hat|habe|ist|sind|kommt|kommen|darf|dürfen)\b/i.test(t)) {
       const r = KQ.reply(t, M.me()); return r.fb ? { q: true, fb: /\bwann\b/i.test(t) ? 'Das finde ich nicht im Kalender.' : 'Das weiß ich leider nicht.' } : { say: r.a, q: true };
     }
+    const wu = t.match(/^([a-zäöüß]+)\s+wünscht\s+sich\s+(.+)$/i);
+    if (wu) { const k = this.who(wu[1]); if (k && M.get(k).r === 'k') return { acts: [{ t: 'wunsch', k, x: wu[2] }] }; }
+    const ze = t.match(/^(?:schreib(?:e)?\s+)?(?:einen\s+)?zettel(?:\s+(?:an|für)\s+([a-zäöüß]+))?(?:\s+ans\s+tablet)?\s*:?\s+(.+)$/i);
+    if (ze) return { acts: [{ t: 'zettel', to: ze[1] || '', x: ze[2] }] };
     let m = t.match(/^(?:(ich|wir|[a-zäöüß]+)\s+)?(?:mag|mögen|moegen|magst|isst|esse|essen|esst)\s+(?:überhaupt |ueberhaupt |gar |wirklich |echt |leider )?(?:kein(?:e|en|er|es)?|nicht)\s+(.+)$/i);
     const okX = a => a.x.length >= 3 && !/^(mit|heute|morgen|hier|da|zuhause|zu hause|jetzt|so viel|viel|alles)$/i.test(a.x);
     if (m && !/^(was|wer|wann)$/i.test(m[1] || '')) { const a = this.dislike(m[1], m[2]); if (okX(a)) return { acts: [a] }; }
@@ -5627,6 +5739,13 @@ const Cmd = {
         const tk = JSON.parse(JSON.stringify({ t: a.ti, ic: kEmoji(a.ti) || '✅', m, p: 0, k: 'o', d: a.d || undefined, rt: a.rt || undefined, o: Date.now() % 1e7 }));
         const id = uid(); Store.set('tk/' + id, tk); Act.log('tk', 'hat die Aufgabe „' + tk.t + '“ per Sprache angelegt');
         done.push({ ic: tk.ic, t: 'Aufgabe: ' + esc(tk.t) + (a.d ? ' · ' + Dt.fmt(a.d, 'day') : '') + (a.rt ? ' · Erinnerung ' + a.rt : '') + (m.length ? ' · ' + esc(joinDe(m.map(x => M.name(x)))) : ''), say: (a.rt ? 'Ich erinnere ' + (m.length === 1 && m[0] === D.m ? 'dich' : m.length ? joinDe(m.map(x => M.name(x))) : 'euch') + (a.d ? ' ' + dayWord(a.d) : '') + ' um ' + timeWords(a.rt) + ' an: ' : 'Neue Aufgabe: ') + tk.t, undo: () => Store.del('tk/' + id) });
+      } else if (a.t === 'wunsch') {
+        const k = M.get(a.k), w = Wish.parse('ich wünsche mir ' + a.x); if (!k || !w) continue;
+        const r = Wish.add(k.id, w);
+        done.push({ ic: '🎁', t: esc(w.x) + ' → Wunschzettel ' + esc(k.n), say: w.x + ' steht auf ' + k.n + 's Wunschzettel', undo: () => r && r.id && Store.del('ls/' + r.lid + '/i/' + r.id) });
+      } else if (a.t === 'zettel') {
+        const to = a.to ? [this.who(a.to)].filter(Boolean) : [], id = Note.add({ t: this.cap(a.x), c: 'y', to, say: true, exp: new Date(new Date().setHours(23, 59, 0, 0)).getTime() });
+        done.push({ ic: '📝', t: 'Zettel' + (to.length ? ' für ' + esc(M.name(to[0])) : ' ans Tablet') + ': ' + esc(this.cap(a.x)), say: 'Der Zettel hängt am Tablet', undo: () => Store.del('nt/' + id) });
       } else if (a.t === 'magnicht' && a.x) {
         const w = a.w || [...new Set((a.m || []).map(x => this.who(x)).filter(Boolean))], f = (a.f || []).filter(x => TF.some(y => y[0] === x));
         const k = Taste.key(a.x), old = (Taste.raw().d || {})[k];
@@ -5681,6 +5800,7 @@ ACT.voice = () => {
     busy = true; txt.textContent = '„' + t + '“'; st.textContent = '';
     try {
       const loc = Cmd.local(t);
+      if (loc && loc.open) { s.close(); loc.open(); return; }
       if (loc && loc.acts) { if (!await Lock.need(Cmd.perm(loc.acts), () => true)) { show([], 'Abgebrochen.'); return; } const done = Cmd.exec(loc.acts); Snd.ok(); show(done, done.map(d => d.say).join('. ') + (done.length ? '.' : 'Das habe ich nicht verstanden.')); return; }
       if (loc && loc.say) { show([], loc.say); return; }
       if (Cmd.ai()) {
@@ -6090,6 +6210,344 @@ ACT.bellSet = () => Lock.need('x', () => {
   });
 });
 
+/* ===== Mitmachen: 🎁 Wunschzettel per Sprache · 📝 Zettel ans Tablet · 🗳️ Familien-Abstimmung ===== */
+
+/* Wer ist es? – große Gesichter zum Antippen (Tablet, Kids-Modus) */
+function pickWho(title, ids, sub) {
+  return new Promise(res => {
+    const ms = ids.map(id => M.get(id)).filter(Boolean); if (!ms.length) return res(null);
+    let done = false;
+    const s = Sheet.open({ title, cls: 'whosheet', small: true, onClose: () => { if (!done) res(null); },
+      html: (sub ? '<p class="hint c">' + sub + '</p>' : '') + '<div class="who-grid">' + ms.map(m => '<button type="button" class="who-b" data-m="' + m.id + '" style="--c:' + m.c + '">' + av(m, 64) + '<b>' + esc(m.n) + '</b></button>').join('') + '</div>' });
+    s.el.addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (!b) return; done = true; res(b.dataset.m); s.close(); });
+  });
+}
+const Mit = {
+  t0: Date.now(),
+  seen() { if (!this._seen) this._seen = new Set(LS.get('fp_mitseen', [])); return this._seen; },
+  see(id) { const s = this.seen(); s.add(id); LS.set('fp_mitseen', [...s].slice(-300)); },
+  fresh(at) { return at > this.t0 - 120000; },
+  /* großer Hinweis am Tablet (auch über dem Kids-Modus) */
+  pop(html, o = {}) {
+    $$('.mit-pop').forEach(x => x.remove());
+    const x = document.createElement('div'); x.className = 'mit-pop'; x.innerHTML = '<div class="mp-card">' + html + '</div>';
+    document.body.appendChild(x);
+    if (typeof Night !== 'undefined' && Night.on) { Night.wakeUntil = Date.now() + 3 * 60000; Night.hide(); }
+    if (typeof Frame !== 'undefined' && Frame.on) Frame.stop();
+    Idle.last = Date.now(); Wake.poke();
+    const off = () => { clearTimeout(x._t); x.classList.add('out'); setTimeout(() => x.remove(), 350); };
+    x._t = setTimeout(off, (o.sec || 60) * 1000);
+    x.addEventListener('click', e => { if (e.target === x || e.target.closest('[data-pop="x"]')) off(); else if (o.click) o.click(e, off); });
+    return x;
+  },
+  check() {
+    if (!D.fk || !Store.ready) return;
+    try {
+      /* neue Zettel: am Tablet groß zeigen */
+      if (isWall()) {
+        const n = Note.list().find(n => n.dv !== D.id && this.fresh(n.at) && !this.seen().has(n.id));
+        if (n) { Note.list().filter(x => !this.seen().has(x.id)).forEach(x => this.see(x.id)); Note.pop(n, true); }
+      }
+      /* Antworten auf eigene Zettel am Handy */
+      if (D.m && !isWall()) for (const r of Note.all().filter(x => x.re && x.dv !== D.id && this.fresh(x.at) && !this.seen().has(x.id))) {
+        const p = Note.get(r.re); this.see(r.id);
+        if (p && p.by === D.m) toast('✏️ ' + esc(Note.who(r)) + ' hat auf deinen Zettel geantwortet', { ms: 8000, act: 'Ansehen', fn: () => UI.go('pinnwand') });
+      }
+      /* Abstimmungen: fertig? Ergebnis am Tablet feiern */
+      for (const p of Vote.open()) Vote.finish(p);
+      if (isWall()) { const p = Vote.all().find(p => p.done && this.fresh(p.done) && !this.seen().has('r_' + p.id)); if (p) { this.see('r_' + p.id); Vote.party(p); } }
+    } catch (e) { Log.add('Mitmachen: ' + e.message); }
+  },
+  init() { Store.on(() => { clearTimeout(this._c); this._c = setTimeout(() => this.check(), 300); }); setInterval(() => this.check(), 60000); setTimeout(() => this.check(), 2500); },
+  /* Karten für „Heute“ */
+  cards() { return (Note.list().length ? Note.card() : '') + Vote.all().filter(p => !p.done || Date.now() - p.done < 864e5).slice(0, 2).map(p => Vote.card(p)).join(''); },
+  /* Streifen im Kids-Modus */
+  kidsStrip() {
+    const ns = Note.list().slice(0, 3), ps = Vote.open().slice(0, 1);
+    if (!ns.length && !ps.length) return '';
+    return '<div class="kd-mit">' + ps.map(p => Vote.kidsCard(p)).join('') + ns.map(n => '<button class="kd-note" data-act="ntOpen" data-n="' + n.id + '" style="--nc:' + Note.col(n) + ';--r:' + Note.rot(n) + 'deg">' + (n.d ? '<img src="' + n.d + '" alt="">' : '') + (n.t ? '<b>' + esc(n.t) + '</b>' : '') + '<small>' + esc(Note.who(n)) + (n.to && n.to.length ? ' → ' + esc(joinDe(n.to.map(x => M.name(x)))) : '') + '</small></button>').join('') + '</div>';
+  }
+};
+
+/* ---------- 🎁 Wunschzettel: Kinder sagen „Ich wünsche mir …“, es landet heimlich in ihrer Geschenkliste ---------- */
+const Wish = {
+  OCC: { 'zu weihnachten': 'Weihnachten', 'zum geburtstag': 'Geburtstag', 'zu ostern': 'Ostern', 'zum nikolaus': 'Nikolaus' },
+  parse(q, loose) {
+    let t = String(q || '').trim().replace(/[.!?]+$/, ''), occ = '';
+    const o = t.match(/(zu weihnachten|zum geburtstag|zu ostern|zum nikolaus)/i); if (o) occ = this.OCC[o[1].toLowerCase()];
+    t = t.replace(/(zu weihnachten|zum geburtstag|zu ostern|zum nikolaus)/ig, ' ').replace(/\s+/g, ' ').trim();
+    const m = t.match(/^(?:ich\s+)?wünsch(?:e)?\s+(?:ich\s+)?mir\s+(.+)$/i) || t.match(/^ich\s+hätte\s+gerne?\s+(.+)$/i) || t.match(/^(?:auf\s+)?mein(?:en)?\s+wunschzettel:?\s*(?:kommt\s+|soll\s+)?(.+)$/i)
+      || t.match(/^mein\s+wunsch\s+ist\s+(.+)$/i) || t.match(/^ich\s+(?:möchte|moechte|will)\s+(?:gerne?\s+)?(.+?)\s+haben$/i);
+    if (!m && !loose) return null;
+    let x = (m ? m[1] : t);
+    for (let i = 0; i < 2; i++) x = x.replace(/^(?:bitte|so|ganz|viele?|neue[nsrm]?|ein(?:e|en|em|er)?|den|die|das|einen?)\s+/i, '');
+    x = x.replace(/\s+(?:bitte|haben|gerne?|mehr)$/i, '').trim();
+    if (x.length < 2 || x.length > 80) return null;
+    return { x: x[0].toUpperCase() + x.slice(1), occ };
+  },
+  list(kid) { return Ls.all().find(l => l.wk === kid) || null; },
+  ensure(kid) {
+    const l = this.list(kid); if (l) return l.id;
+    const k = M.get(kid), id = uid(), par = M.parents().map(m => m.id);
+    Store.set('ls/' + id, { t: 'Wünsche ' + k.n, ic: '🎁', k: 'gift', sec: true, vis: par.length ? par : (D.m ? [D.m] : []), wk: kid, o: Date.now() % 1e7 });
+    return id;
+  },
+  add(kid, w) {
+    const k = M.get(kid); if (!k || !w) return null;
+    const lid = this.ensure(kid), id = Ls.add(lid, w.x, { n: (w.occ ? 'für ' + w.occ + ' · ' : '') + 'gewünscht am ' + Dt.fmt(Dt.today(), 'day'), _nolog: 1 });
+    Push.send(M.parents().map(m => m.id), '🎁 ' + k.n + ' wünscht sich etwas', '„' + w.x + '“' + (w.occ ? ' (' + w.occ + ')' : '') + ' steht jetzt auf ' + k.n + 's Wunschzettel.', { tag: 'wish' });
+    return { lid, id };
+  },
+  reply(k, w) { return 'Psst, ' + k.n + '! Ich habe „' + w.x + '“ auf deinen Wunschzettel geschrieben. Das bleibt unser Geheimnis! 🤫'; }
+};
+ACT.wishAsk = () => {
+  const kids = M.kids(); if (!kids.length) return;
+  let kid = kids.length === 1 ? kids[0].id : (Kids.curWho && Kids.curWho()) || null;
+  Say.stop();
+  const s = Sheet.open({ title: '🎁 Mein Wunschzettel', cls: 'wishsheet kdask', onClose: () => Ear.stop(), html:
+    (kids.length > 1 ? '<div class="ka-who"><span>Wer wünscht sich etwas?</span>' + kids.map(k => '<button type="button" class="ka-k' + (kid === k.id ? ' on' : '') + '" data-k="' + k.id + '" style="--c:' + k.c + '">' + av(k, 46) + '<b>' + esc(k.n) + '</b></button>').join('') + '</div>' : '') +
+    '<div class="wi-mic"><button type="button" class="vc-btn" aria-label="Sprechen">' + ic('mic') + '</button><p class="wi-txt">Tipp aufs Mikrofon und sag: „Ich wünsche mir …“</p></div>' +
+    '<form class="wi-type"><input class="inp" name="t" placeholder="… oder hier schreiben" autocomplete="off"><button class="btn pri">🎁</button></form>' +
+    '<p class="hint c">Psst! Der Wunsch geht heimlich an Mama und Papa. 🤫</p>' });
+  const txt = $('.wi-txt', s.el), mic = $('.vc-btn', s.el);
+  const take = q => {
+    if (!kid) { txt.textContent = 'Tipp zuerst oben auf deinen Namen!'; Say.say('Tipp zuerst auf deinen Namen.'); return; }
+    const w = Wish.parse(q, true), k = M.get(kid);
+    if (!w) { txt.textContent = 'Das habe ich nicht verstanden. Versuch es noch einmal!'; return; }
+    Wish.add(kid, w); Snd.fanfare();
+    txt.innerHTML = '<b class="wi-ok">🎉 Aufgeschrieben: „' + esc(w.x) + '“</b>';
+    const r = mic.getBoundingClientRect(); confetti(r.left + r.width / 2, r.top, [k.c, '#F2A93B', '#ffffff']);
+    Say.say(Wish.reply(k, w));
+  };
+  s.el.addEventListener('click', e => {
+    const b = e.target.closest('[data-k]'); if (b) { kid = b.dataset.k; $$('.ka-k', s.el).forEach(x => x.classList.toggle('on', x === b)); txt.textContent = 'Hallo ' + M.name(kid) + '! Tipp aufs Mikrofon und sag deinen Wunsch.'; return; }
+    if (e.target.closest('.vc-btn')) {
+      if (!kid) return take('');
+      if (!Ear.ok()) { txt.textContent = 'Sprechen geht hier nicht – schreib deinen Wunsch unten hin.'; return; }
+      mic.classList.add('on'); txt.textContent = 'Ich höre zu …';
+      Ear.start({ part: t => { txt.textContent = t; }, done: t => { mic.classList.remove('on'); if (t) take(t); else txt.textContent = 'Ich habe nichts gehört. Tipp noch einmal aufs Mikrofon!'; }, err: () => { mic.classList.remove('on'); txt.textContent = 'Das hat nicht geklappt. Tipp noch einmal aufs Mikrofon!'; } });
+    }
+  });
+  $('.wi-type', s.el).addEventListener('submit', e => { e.preventDefault(); const t = e.target.t.value.trim(); if (!t) return; e.target.t.value = ''; take(t); });
+};
+
+/* ---------- 📝 Zettel ans Tablet ---------- */
+const NT_COL = [['y', '#FFE58A', '🟨'], ['p', '#FFC4DC', '🩷'], ['b', '#BFE2FF', '🟦'], ['g', '#C9F0C4', '🟩']];
+const Note = {
+  all() { const now = Date.now(); return Object.entries(S().nt || {}).map(([id, v]) => ({ id, ...v })).filter(n => !n.exp || n.exp > now).sort((a, b) => b.at - a.at); },
+  get(id) { const v = getP(S(), 'nt/' + id); return v ? { id, ...v } : null; },
+  vis(n) { return isWall() || !n.to || !n.to.length || (D.m && (n.to.includes(D.m) || n.by === D.m)); },
+  list() { return this.all().filter(n => !n.re && this.vis(n)); },
+  replies(id) { return this.all().filter(n => n.re === id).sort((a, b) => a.at - b.at); },
+  col(n) { return (NT_COL.find(c => c[0] === n.c) || NT_COL[0])[1]; },
+  rot(n) { let h = 0; for (const ch of n.id) h = (h * 31 + ch.charCodeAt(0)) | 0; return (Math.abs(h) % 5) - 2; },
+  who(n) { return n.by && n.by !== 'wall' && M.get(n.by) ? M.name(n.by) : 'Tablet'; },
+  add(o) {
+    const id = uid(), n = JSON.parse(JSON.stringify({ t: o.t || undefined, d: o.d || undefined, c: o.c || 'y', to: o.to && o.to.length ? o.to : undefined, say: o.say ? 1 : undefined, re: o.re || undefined, exp: o.exp || undefined, by: o.by || D.m || 'wall', dv: D.id, at: Date.now() }));
+    Store.set('nt/' + id, n);
+    const par = M.parents().map(m => m.id), me = D.m;
+    const to = o.re ? [(this.get(o.re) || {}).by].filter(x => x && par.includes(x) && x !== me) : (o.to || []).filter(x => par.includes(x) && x !== me);
+    if (to.length) Push.send(to, o.re ? '✏️ Antwort auf deinen Zettel' : '📝 Zettel von ' + (me ? M.name(me) : 'Tablet'), o.re ? this.who(n) + (o.d ? ' hat dir etwas gemalt' : ': ' + (o.t || '')) : (o.t || 'Ein Bild'), { tag: 'nt' });
+    return id;
+  },
+  html(n, o = {}) {
+    const rs = this.replies(n.id), rx = Object.values(n.rx || {}), rd = Object.keys(n.rd || {}).length;
+    return '<div class="nt" style="--nc:' + this.col(n) + ';--r:' + this.rot(n) + 'deg" data-n="' + n.id + '">' + (n.d ? '<img src="' + n.d + '" alt="Bild">' : '') + (n.t ? '<p>' + esc(n.t) + '</p>' : '') +
+      '<small>' + esc(this.who(n)) + (n.to && n.to.length ? ' → ' + esc(joinDe(n.to.map(x => M.name(x)))) : '') + ' · ' + Dt.hm(new Date(n.at)) + (rd ? ' · gelesen ✓' : '') + '</small>' +
+      (rx.length ? '<span class="nt-rx">' + rx.slice(0, 6).join('') + '</span>' : '') +
+      (rs.length ? '<div class="nt-re">' + rs.map(r => r.d ? '<img src="' + r.d + '" alt="Antwort" data-act="ntImg" data-n="' + r.id + '">' : '<span>' + esc(this.who(r)) + ': ' + esc(r.t || '') + '</span>').join('') + '</div>' : '') +
+      (o.tools ? '<div class="nt-tools"><button class="ib" data-act="ntOpen" data-n="' + n.id + '" aria-label="Öffnen">' + ic('r') + '</button><button class="ib" data-act="ntDel" data-n="' + n.id + '" aria-label="Abnehmen">' + ic('x') + '</button></div>' : '') + '</div>';
+  },
+  card() {
+    return '<div class="card ntcard"><h4>📝 Pinnwand <button class="lnk" data-act="ntNew">+ Zettel</button></h4><div class="nt-row">' + this.list().slice(0, 6).map(n => '<button class="nt-mini" data-act="ntOpen" data-n="' + n.id + '" style="--nc:' + this.col(n) + ';--r:' + this.rot(n) + 'deg">' + (n.d ? '<img src="' + n.d + '" alt="">' : '') + (n.t ? '<b>' + esc(n.t) + '</b>' : '') + '<small>' + esc(this.who(n)) + (this.replies(n.id).length ? ' · ✏️ ' + this.replies(n.id).length : '') + '</small></button>').join('') + '</div></div>';
+  },
+  /* ein Zettel groß – am Tablet mit Vorlesen, Herz, Daumen und „Malen“ */
+  pop(n, isNew) {
+    const k = this.who(n);
+    const x = Mit.pop('<div class="nt big" style="--nc:' + this.col(n) + ';--r:' + this.rot(n) + 'deg">' + (n.d ? '<img src="' + n.d + '" alt="Bild">' : '') + (n.t ? '<p>' + esc(n.t) + '</p>' : '') + '<small>📝 Zettel von ' + esc(k) + (n.to && n.to.length ? ' für ' + esc(joinDe(n.to.map(y => M.name(y)))) : '') + ' · ' + Dt.hm(new Date(n.at)) + '</small></div>' +
+      '<div class="mp-btns"><button class="btn ghost" data-x="say">🔊</button><button class="btn ghost" data-x="rx" data-e="❤️">❤️</button><button class="btn ghost" data-x="rx" data-e="👍">👍</button><button class="btn ghost" data-x="draw">✏️ Malen</button><button class="btn pri" data-x="ok">✓ Gelesen</button></div>',
+    { sec: 90, click: (e, off) => {
+      const b = e.target.closest('[data-x]'); if (!b) return;
+      if (b.dataset.x === 'say') Say.say('Zettel von ' + k + ': ' + (n.t || 'ein Bild'));
+      if (b.dataset.x === 'rx') { Store.set('nt/' + n.id + '/rx/' + (D.m || 'wall'), b.dataset.e); Store.set('nt/' + n.id + '/rd/' + D.id, Date.now()); Snd.ok(); off(); }
+      if (b.dataset.x === 'ok') { Store.set('nt/' + n.id + '/rd/' + D.id, Date.now()); off(); }
+      if (b.dataset.x === 'draw') { off(); Note.draw(n); }
+    } });
+    if (isNew) { Snd.chime(); if (n.say && D.snd !== false) setTimeout(() => Say.say('Zettel von ' + k + ': ' + (n.t || 'ein Bild')), 1200); }
+    return x;
+  },
+  /* Antworten mit dem Finger malen */
+  draw(p) {
+    const wall = isWall() || !D.m, cand = p.to && p.to.length ? p.to.filter(x => M.get(x)) : M.kids().map(k => k.id);
+    let who = !wall ? D.m : cand.length === 1 ? cand[0] : null;
+    const cols = ['#1D1F24', '#E0603F', '#3B8FD9', '#2E9E5B', '#F2A93B', '#D45AAE'];
+    const s = Sheet.open({ title: '✏️ Antwort malen', cls: 'drawsheet', html:
+      (wall ? '<div class="ka-who"><span>Wer malt?</span>' + M.people().map(m => '<button type="button" class="ka-k' + (who === m.id ? ' on' : '') + '" data-k="' + m.id + '" style="--c:' + m.c + '">' + av(m, 40) + '<b>' + esc(m.n) + '</b></button>').join('') + '</div>' : '') +
+      '<canvas class="dr-c" width="900" height="600"></canvas><div class="dr-tools">' + cols.map((c, i) => '<button type="button" class="dr-col' + (i ? '' : ' on') + '" data-c="' + c + '" style="--cc:' + c + '"></button>').join('') +
+      '<button type="button" class="ib" data-w="6">•</button><button type="button" class="ib" data-w="16">●</button><button type="button" class="ib" data-undo="1" aria-label="Zurück">↩</button><button type="button" class="ib" data-clear="1" aria-label="Alles weg">' + ic('trash') + '</button></div>' +
+      '<div class="row end sticky"><button type="button" class="btn ghost" data-x="0">Abbrechen</button><button type="button" class="btn pri" data-x="1">Schicken</button></div>' });
+    const cv = $('.dr-c', s.el), cx = cv.getContext('2d'), strokes = []; let col = cols[0], wd = 10, cur = null;
+    const paint = () => { cx.fillStyle = '#fff'; cx.fillRect(0, 0, cv.width, cv.height); cx.lineCap = 'round'; cx.lineJoin = 'round'; for (const st of strokes) { cx.strokeStyle = st.c; cx.lineWidth = st.w; cx.beginPath(); st.p.forEach(([x, y], i) => i ? cx.lineTo(x, y) : cx.moveTo(x, y)); if (st.p.length === 1) cx.lineTo(st.p[0][0] + .1, st.p[0][1]); cx.stroke(); } };
+    const pos = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * cv.width / r.width, (e.clientY - r.top) * cv.height / r.height]; };
+    cv.addEventListener('pointerdown', e => { e.preventDefault(); cv.setPointerCapture(e.pointerId); cur = { c: col, w: wd, p: [pos(e)] }; strokes.push(cur); paint(); });
+    cv.addEventListener('pointermove', e => { if (!cur) return; cur.p.push(pos(e)); paint(); });
+    const up = () => { cur = null; }; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+    paint();
+    s.el.addEventListener('click', e => {
+      const k = e.target.closest('[data-k]'); if (k) { who = k.dataset.k; $$('.ka-k', s.el).forEach(x => x.classList.toggle('on', x === k)); return; }
+      const c = e.target.closest('[data-c]'); if (c) { col = c.dataset.c; $$('.dr-col', s.el).forEach(x => x.classList.toggle('on', x === c)); return; }
+      const w = e.target.closest('[data-w]'); if (w) { wd = +w.dataset.w; return; }
+      if (e.target.closest('[data-undo]')) { strokes.pop(); paint(); return; }
+      if (e.target.closest('[data-clear]')) { strokes.length = 0; paint(); return; }
+      const b = e.target.closest('[data-x]'); if (!b) return;
+      if (b.dataset.x === '0') return s.close();
+      if (!strokes.length) { toast('Erst etwas malen 🙂'); return; }
+      if (wall && !who) { toast('Bitte oben antippen, wer gemalt hat'); return; }
+      const sm = document.createElement('canvas'); sm.width = 600; sm.height = 400; sm.getContext('2d').drawImage(cv, 0, 0, 600, 400);
+      Note.add({ d: sm.toDataURL('image/jpeg', .78), re: p.id, by: who || D.m || 'wall', c: p.c, exp: p.exp });
+      s.close(); Snd.fanfare(); toast('✏️ Antwort ist unterwegs');
+    });
+  }
+};
+ACT.ntOpen = a => { const n = Note.get(a.dataset.n); if (n) Note.pop(n); };
+ACT.ntImg = a => { const n = Note.get(a.dataset.n); if (n && n.d) Sheet.open({ title: '✏️ ' + esc(Note.who(n)), small: true, html: '<img class="nt-full" src="' + n.d + '" alt="Bild">' }); };
+ACT.ntDel = a => Lock.need('ls', () => { const id = a.dataset.n; Store.del('nt/' + id); for (const r of Note.replies(id)) Store.del('nt/' + r.id); toast('Zettel abgenommen'); });
+ACT.ntNew = (o = {}) => {
+  if (o && o.dataset) o = {};
+  const s = Sheet.open({ title: '📝 Zettel ans Tablet', cls: 'ntsheet', small: true, html: '<form class="frm">' +
+    '<textarea class="inp nt-in" name="t" maxlength="200" rows="3" placeholder="z. B. Essen steht im Ofen 🍲">' + esc(o.t || '') + '</textarea>' +
+    '<label class="lbl">Farbe</label><div class="chips" data-f="c">' + NT_COL.map(([k, c, e]) => '<button type="button" class="chip" data-v="' + k + '" aria-pressed="' + (k === 'y') + '">' + e + '</button>').join('') + '</div>' +
+    '<label class="lbl">Für wen?</label>' + F.members(['_all'], { all: true, people: true }) +
+    F.sw('say', true, 'Am Tablet vorlesen', 'Liest den Zettel einmal laut vor, wenn er ankommt') +
+    '<label class="lbl">Wie lange hängt er?</label>' + F.seg('exp', [['day', 'Heute'], ['2d', '2 Tage'], ['0', 'Bis abgenommen']], 'day') +
+    '<p class="hint">Eltern, die du auswählst, bekommen ihn auch als Mitteilung aufs Handy.</p>' +
+    '<div class="row end sticky"><button type="button" class="btn ghost" data-x="0">Abbrechen</button><button class="btn pri">Aufhängen</button></div></form>' });
+  const f = $('form', s.el); $('[data-x="0"]', f).onclick = () => s.close(); setTimeout(() => f.t.focus(), 80);
+  f.addEventListener('submit', e => {
+    e.preventDefault(); const v = F.read(f), t = f.t.value.trim(); if (!t) { f.t.focus(); return; }
+    const to = (v.m || []).filter(x => x !== '_all'), ex = v.exp === 'day' ? new Date(new Date().setHours(23, 59, 0, 0)).getTime() : v.exp === '2d' ? Date.now() + 2 * 864e5 : 0;
+    Note.add({ t, c: v.c || 'y', to, say: $('input[name="say"]', f).checked, exp: ex });
+    s.close(); Snd.ok(); toast('📝 Zettel hängt am Tablet');
+  });
+};
+V.pinnwand = {
+  title() { return backBtn() + '<h2>Pinnwand</h2>'; },
+  tools() { return '<button class="btn pri" data-act="ntNew">' + ic('plus') + (UI.wide ? ' Zettel' : '') + '</button>'; },
+  render() { const l = Note.list(); return l.length ? '<div class="nt-wall">' + l.map(n => Note.html(n, { tools: true })).join('') + '</div>' : '<div class="empty">Noch keine Zettel. Tipp auf <b>+</b> und häng einen ans Tablet – z. B. „Essen steht im Ofen“.</div>'; }
+};
+
+/* ---------- 🗳️ Familien-Abstimmung ---------- */
+const POLL_TPL = [['Was machen wir Samstag?', [['🏊', 'Schwimmbad'], ['🦁', 'Zoo'], ['🛝', 'Spielplatz'], ['🎬', 'Kino']]], ['Welcher Film heute Abend?', [['🎬', ''], ['🎬', '']]],
+  ['Was essen wir am Wochenende?', [['🍕', 'Pizza'], ['🍝', 'Spaghetti'], ['🍔', 'Burger'], ['🌯', 'Wraps']]], ['Wohin geht’s am Sonntag?', [['🌲', 'Wald'], ['🚲', 'Radtour'], ['🏰', 'Burg'], ['👵', 'Oma & Opa']]]];
+const Vote = {
+  all() { return Object.entries(S().pl || {}).map(([id, v]) => ({ id, ...v })).sort((a, b) => b.at - a.at); },
+  get(id) { const v = getP(S(), 'pl/' + id); return v ? { id, ...v } : null; },
+  open() { return this.all().filter(p => !p.done); },
+  voters(p) { return (p.who === 'p' ? M.parents() : M.people()).map(m => m.id); },
+  state(p) {
+    const vs = this.voters(p), cnt = (p.o || []).map(() => []), v = p.v || {};
+    for (const m of vs) if (v[m] !== undefined && cnt[+v[m]]) cnt[+v[m]].push(m);
+    const n = cnt.reduce((a, b) => a + b.length, 0), max = Math.max(0, ...cnt.map(c => c.length));
+    return { cnt, n, need: vs.length, all: n >= vs.length && vs.length > 0, win: max ? cnt.map((c, i) => c.length === max ? i : -1).filter(i => i >= 0) : [] };
+  },
+  vote(p, m, i) {
+    Store.set('pl/' + p.id + '/v/' + m, i); Snd.ok();
+    const o = p.o[i]; if (isWall() || !D.m) Say.say('Danke, ' + M.name(m) + '! Du hast ' + o.t + ' gewählt.');
+    setTimeout(() => { const q = this.get(p.id); if (q) this.finish(q); }, 400);
+  },
+  finish(p) {
+    if (p.done) return;
+    const st = this.state(p);
+    if (!(st.all || (p.end && p.end <= Date.now()))) return;
+    Store.set('pl/' + p.id + '/done', Date.now());
+    const txt = this.result(p, st);
+    Push.send(M.parents().map(m => m.id), '🗳️ ' + p.q, txt, { tag: 'pl' });
+  },
+  result(p, st) { st = st || this.state(p); if (!st.win.length) return 'Niemand hat abgestimmt.'; const w = st.win.map(i => p.o[i].e + ' ' + p.o[i].t); return st.win.length > 1 ? 'Gleichstand: ' + joinDe(w) + ' – Mama oder Papa entscheiden.' : 'Gewonnen: ' + w[0] + ' (' + plural(st.cnt[st.win[0]].length, 'Stimme', 'Stimmen') + ')'; },
+  ends(p) { if (p.done) return 'beendet'; const st = this.state(p); return st.n + ' von ' + st.need + ' haben abgestimmt' + (p.end && !p.ea ? ' · endet ' + (Dt.diff(Dt.today(), Dt.dt(new Date(p.end)).slice(0, 10)) === 0 ? 'heute ' : Dt.fmt(Dt.dt(new Date(p.end)).slice(0, 10), 'day') + ' ') + Dt.hm(new Date(p.end)) : ''); },
+  card(p) {
+    const st = this.state(p), mine = D.m && (p.v || {})[D.m];
+    return '<div class="card plcard' + (p.done ? ' done' : '') + '"><h4>🗳️ Abstimmung</h4><b class="pl-q">' + esc(p.q) + '</b><div class="pl-o">' + p.o.map((o, i) => {
+      const c = st.cnt[i], pc = st.n ? Math.round(c.length / st.n * 100) : 0, win = p.done && st.win.includes(i);
+      return '<button class="pl-b' + (mine !== undefined && +mine === i ? ' my' : '') + (win ? ' win' : '') + '" ' + (p.done ? 'disabled' : 'data-act="plVote" data-p="' + p.id + '" data-i="' + i + '"') + '><i style="width:' + pc + '%"></i><span class="pl-e">' + esc(o.e) + '</span><span class="pl-t">' + esc(o.t) + '</span><span class="pl-av">' + c.map(m => av(M.get(m), 22)).join('') + '</span>' + (win ? '<span class="pl-w">🏆</span>' : '') + '</button>';
+    }).join('') + '</div><small class="pl-s">' + (p.done ? '🎉 ' + esc(this.result(p, st)) : esc(this.ends(p))) + '</small>' + (p.done || !(D.m && M.get(D.m) && M.get(D.m).r === 'p') ? '' : '<button class="lnk pl-end" data-act="plEnd" data-p="' + p.id + '">Jetzt beenden</button>') + '</div>';
+  },
+  kidsCard(p) {
+    const st = this.state(p);
+    return '<div class="kd-poll"><b>🗳️ ' + esc(p.q) + '</b><div class="kp-o">' + p.o.map((o, i) => '<button class="kp-b" data-act="plVote" data-p="' + p.id + '" data-i="' + i + '"><span>' + esc(o.e) + '</span><b>' + esc(o.t) + '</b><i>' + st.cnt[i].map(m => av(M.get(m), 26)).join('') + '</i></button>').join('') + '</div></div>';
+  },
+  party(p) {
+    const st = this.state(p), w = st.win.length === 1 ? p.o[st.win[0]] : null;
+    Mit.pop('<div class="pl-party"><span class="pp-e">' + (w ? esc(w.e) : '🤝') + '</span><small>🗳️ ' + esc(p.q) + '</small><b>' + (w ? esc(w.t) + ' gewinnt!' : st.win.length ? 'Gleichstand!' : 'Keine Stimmen') + '</b><p>' + esc(this.result(p, st)) + '</p></div><div class="mp-btns"><button class="btn pri" data-pop="x">Super!</button></div>', { sec: 25 });
+    Snd.fanfare(); confetti(innerWidth / 2, innerHeight / 3);
+    if (D.snd !== false) setTimeout(() => Say.say(w ? 'Die Abstimmung ist fertig. ' + w.t + ' hat gewonnen!' : 'Die Abstimmung ist fertig. ' + this.result(p, st)), 700);
+  }
+};
+ACT.plVote = async a => {
+  const p = Vote.get(a.dataset.p), i = +a.dataset.i; if (!p || p.done) return;
+  const vs = Vote.voters(p);
+  if (!isWall() && D.m && vs.includes(D.m)) return Vote.vote(p, D.m, i);
+  const left = vs.filter(m => (p.v || {})[m] === undefined), m = await pickWho('Wer wählt ' + (p.o[i].e + ' ' + p.o[i].t) + '?', left.length ? left : vs, left.length < vs.length ? 'Wer schon abgestimmt hat, kann es hier ändern.' : '');
+  if (m) Vote.vote(Vote.get(p.id), m, i);
+};
+ACT.plEnd = a => Lock.need('x', () => { const p = Vote.get(a.dataset.p); if (!p || p.done) return; Store.set('pl/' + p.id + '/done', Date.now()); Push.send(M.parents().map(m => m.id), '🗳️ ' + p.q, Vote.result(p), { tag: 'pl' }); });
+ACT.plDel = a => Lock.need('x', () => { Store.del('pl/' + a.dataset.p); toast('Abstimmung gelöscht'); });
+ACT.plNew = (o = {}) => {
+  if (o && o.dataset) o = {};
+  const s = Sheet.open({ title: '🗳️ Neue Abstimmung', cls: 'plsheet', html: '<form class="frm">' +
+    '<div class="chips pl-tpl">' + POLL_TPL.map((t, i) => '<button type="button" class="chip" data-tpl="' + i + '">' + esc(t[0]) + '</button>').join('') + '</div>' +
+    '<label class="lbl">Frage<input class="inp" name="q" maxlength="80" value="' + esc(o.q || '') + '" placeholder="Was machen wir Samstag?"></label>' +
+    '<label class="lbl">Möglichkeiten</label><div class="pl-opts"></div><button type="button" class="btn ghost" data-x="add">' + ic('plus') + ' Möglichkeit</button>' +
+    '<label class="lbl">Wer stimmt ab?</label>' + F.seg('who', [['a', 'Alle, auch die Kinder'], ['p', 'Nur Eltern']], 'a') +
+    '<label class="lbl">Wann ist Schluss?</label>' + F.seg('end', [['all', 'Wenn alle gewählt haben'], ['eve', 'Heute Abend'], ['tom', 'Morgen']], 'all') +
+    '<div class="row end sticky"><button type="button" class="btn ghost" data-x="0">Abbrechen</button><button class="btn pri">Abstimmen lassen</button></div></form>' });
+  const f = $('form', s.el), box = $('.pl-opts', f);
+  const row = (e = '⭐', t = '') => '<div class="pl-row"><input class="inp pl-ee" maxlength="4" value="' + esc(e) + '" aria-label="Emoji"><input class="inp pl-tt" maxlength="40" value="' + esc(t) + '" placeholder="Möglichkeit"><button type="button" class="ib" data-x="rm" aria-label="Entfernen">' + ic('x') + '</button></div>';
+  const fill = l => { box.innerHTML = l.map(([e, t]) => row(e, t)).join(''); };
+  fill(o.q ? [['⭐', ''], ['⭐', '']] : POLL_TPL[0][1]); if (!o.q) f.q.value = POLL_TPL[0][0];
+  f.addEventListener('click', e => {
+    const t = e.target.closest('[data-tpl]'); if (t) { const p = POLL_TPL[+t.dataset.tpl]; f.q.value = p[0]; fill(p[1]); return; }
+    const b = e.target.closest('[data-x]'); if (!b) return;
+    if (b.dataset.x === '0') s.close();
+    if (b.dataset.x === 'add' && $$('.pl-row', box).length < 6) box.insertAdjacentHTML('beforeend', row());
+    if (b.dataset.x === 'rm' && $$('.pl-row', box).length > 2) b.closest('.pl-row').remove();
+  });
+  f.addEventListener('submit', e => {
+    e.preventDefault(); const v = F.read(f), q = f.q.value.trim();
+    const opts = $$('.pl-row', box).map(r => ({ e: $('.pl-ee', r).value.trim() || '⭐', t: $('.pl-tt', r).value.trim() })).filter(x => x.t);
+    if (!q) { f.q.focus(); return; } if (opts.length < 2) { toast('Bitte mindestens zwei Möglichkeiten'); return; }
+    const now = new Date(), h = now.getHours();
+    const end = v.end === 'eve' ? new Date(now.getFullYear(), now.getMonth(), now.getDate() + (h >= 20 ? 1 : 0), h >= 18 && h < 20 ? 21 : 19).getTime() : v.end === 'tom' ? new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 18).getTime() : Date.now() + 7 * 864e5;
+    const id = uid(); Store.set('pl/' + id, JSON.parse(JSON.stringify({ q, o: opts, who: v.who === 'p' ? 'p' : undefined, end, ea: v.end === 'all' ? 1 : undefined, by: D.m || 'wall', at: Date.now() })));
+    const to = Vote.voters({ who: v.who }).filter(m => M.get(m).r === 'p' && m !== D.m);
+    if (to.length) Push.send(to, '🗳️ Neue Abstimmung', q + ' – ' + opts.map(x => x.e + ' ' + x.t).join(' · '), { tag: 'pl' });
+    s.close(); Snd.ok(); toast('🗳️ Abstimmung läuft');
+  });
+};
+V.abstimmen = {
+  title() { return backBtn() + '<h2>Abstimmungen</h2>'; },
+  tools() { return '<button class="btn pri" data-act="plNew">' + ic('plus') + (UI.wide ? ' Abstimmung' : '') + '</button>'; },
+  render() {
+    const o = Vote.open(), d = Vote.all().filter(p => p.done).slice(0, 10);
+    return (o.length || d.length ? '' : '<div class="empty">Noch keine Abstimmung. Tipp auf <b>+</b>: „Was machen wir Samstag?“ – alle stimmen am Handy oder Tablet ab, die Kinder per Tippen.</div>') +
+      '<div class="pl-list">' + o.map(p => Vote.card(p)).join('') + (d.length ? '<h5 class="mh">Fertig</h5>' + d.map(p => Vote.card(p)).join('') : '') + '</div>';
+  }
+};
+
+/* ---------- 📦 Neues Handy? (unter „Handys verbinden“ und „iPhone-Erinnerungen“) ---------- */
+function newPhoneCard() {
+  return '<div class="card set newphone"><h4>📦 Neues Handy? So nimmst du alles mit</h4><ol class="np-steps">' +
+    '<li><b>Vorher am alten iPhone:</b> Einstellungen → Apps → Kurzbefehle → <b>iCloud-Synchronisierung</b> an. Dann kommt der Kurzbefehl „Familienplaner“ von selbst mit.</li>' +
+    '<li>Das neue iPhone per <b>Schnellstart</b> oder <b>„Aus iCloud-Backup“</b> einrichten – dann sind auch die Automationen dabei. Sonst werden persönliche Automationen nicht übertragen.</li>' +
+    '<li>Familienplaner öffnen. Zeigt er den Startbildschirm: am Tablet Mehr → Einstellungen → <b>Handys verbinden</b> → QR-Code scannen.</li>' +
+    '<li><b>Mitteilungen erlauben</b>, wenn der Familienplaner fragt.</li>' +
+    '<li>Das <b>alte Handy</b> bei „Verbundene Geräte“ entfernen, damit keine Mitteilungen mehr dorthin gehen.</li></ol>' +
+    '<details class="np-auto"><summary>Automationen fehlen? So legst du sie neu an</summary><p>Kurzbefehle → Automation → <b>+</b>. Jede Automation bekommt nur eine Aktion: <b>Kurzbefehl ausführen → Familienplaner</b>, und dazu <b>„Sofort ausführen“</b>.</p><ul>' +
+    '<li><b>App</b> → Erinnerungen → „Wird geschlossen“</li><li><b>Ladegerät</b> → „Ist verbunden“</li><li><b>Tageszeit</b> → 12:00 → Täglich</li></ul></details>' +
+    '<p class="hint">Konten, Claude, Kameras, Listen, Termine und Rezepte gehören der Familie, nicht dem Handy – die musst du nicht neu einrichten.</p></div>';
+}
+for (const k of ['handy', 'apple']) { const r0 = V[k] && V[k].render; if (r0) V[k].render = function () { return r0.apply(this, arguments) + newPhoneCard(); }; }
+
 /* ===== Erinnerungen & Wecker auf dem Gerät (Ton + Fenster) ===== */
 const Alerts = {
   fired: LS.get('fp_fired', {}), open: null, rep: null,
@@ -6436,7 +6894,7 @@ function start() {
   Act.init(); AppleIn.init(); Cam.init(); Acc.init(); CamDash.init();
   const v = D.start || 'heute'; UI.go(V[v] ? v : 'heute');
   Store.connect(); Store.watch(); Alerts.init(); Idle.init(); Wake.sync();
-  Kids.init(); Cmd.init(); Muell.init(); Bell.init();
+  Kids.init(); Cmd.init(); Muell.init(); Bell.init(); Mit.init();
   Store.on(p => { if (p && p[0] !== '#') { Push.sync(); if (p === '/' || /^cal/.test(p)) Ext.refresh(); } });
   setTimeout(() => { Wx.refresh(); Ext.refresh(); devBeat(true); Push.sync(true); if (Push.worker() && D.pushOn) Push.reg(); }, 1500);
   setInterval(() => Wx.refresh(), 15 * 60000);
