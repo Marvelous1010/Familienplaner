@@ -425,17 +425,18 @@ body.wide .sheet.kdask{width:780px}
 .ka-a.think span{opacity:.6;animation:kthink 1.2s infinite}@keyframes kthink{50%{opacity:.25}}
 .aicard .aist{color:var(--warn);font-weight:700}
 ol.steps{margin:0 0 10px;padding-left:20px;line-height:1.45}ol.steps li{margin:4px 0}
+.vhelp{margin:4px 0 10px}.vhelp summary{font-weight:700;color:var(--acc);cursor:pointer;padding:4px 0}.vhelp p{margin:6px 0;font-size:15px;line-height:1.4}
 </style>
 </head>
 <body>
-<!-- Familienplaner · Version 1.6.1 · Stand 21.12.2026 16:34 -->
+<!-- Familienplaner · Version 1.6.2 · Stand 21.12.2026 16:41 -->
 <div class="app"><nav id="rail"></nav><div id="main"><header id="top"></header><section id="view"></section><nav id="tabs"></nav></div></div>
 <button id="fab" aria-label="Neu" style="display:none"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
 <div id="sheets"></div><div id="toasts"></div>
 <script>
 'use strict';
 /* ===== Familienplaner · Kern ===== */
-const APP_V = '1.6.1', APP_STAND = '21.12.2026 16:34', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
+const APP_V = '1.6.2', APP_STAND = '21.12.2026 16:41', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -4130,11 +4131,18 @@ const KSUG = ['Was mache ich heute?', 'Was gibt es zu essen?', 'Welche Aufgaben 
 const Say = {
   on: false, _t: null, _n: 0, _c: -1e9,
   ok() { return typeof speechSynthesis !== 'undefined' && typeof SpeechSynthesisUtterance !== 'undefined'; },
+  voices() { try { return speechSynthesis.getVoices().filter(v => /^de([-_]|$)/i.test(v.lang || '')); } catch (e) { return []; } },
+  /* natürlich klingende Stimmen bevorzugen, Spaß-/Roboterstimmen meiden */
+  score(v) {
+    const n = (v.name + ' ' + v.voiceURI).toLowerCase(); let s = 0;
+    if (/premium/.test(n)) s += 60; if (/natural|neural|wavenet|studio/.test(n)) s += 55; if (/enhanced|erweitert|verbessert|hohe qualit/.test(n)) s += 45;
+    if (/online/.test(n)) s += 20; if (/google/.test(n)) s += 10; if (/de[-_]de/i.test(v.lang)) s += 5; if (v.localService) s += 2;
+    if (/compact|kompakt|eloquence|eddy|flo\b|grandma|grandpa|\boma\b|\bopa\b|\breed\b|rocko|sandy|shelley|novelty|whisper|bad news|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|wobble|zarvox|albert|fred|junior|kathy|ralph/.test(n)) s -= 40;
+    return s;
+  },
   voice() {
-    try {
-      const vs = speechSynthesis.getVoices().filter(v => /^de([-_]|$)/i.test(v.lang || ''));
-      return vs.find(v => /de[-_]DE/i.test(v.lang) && v.localService) || vs.find(v => /de[-_]DE/i.test(v.lang)) || vs[0] || null;
-    } catch (e) { return null; }
+    const vs = this.voices(); if (!vs.length) return null;
+    return (D.kVoice && vs.find(v => v.voiceURI === D.kVoice)) || vs.slice().sort((a, b) => this.score(b) - this.score(a))[0];
   },
   clean(t) { return String(t || '').replace(EMO_RE, '').replace(/\s*[·–]\s*/g, ', ').replace(/„|“/g, '').replace(/\s+([,.!?])/g, '$1').replace(/,\s*,/g, ',').replace(/\s+/g, ' ').trim(); },
   /* lange Texte in Stücke bis ca. 220 Zeichen (manche Geräte brechen sehr lange Texte ab), kurze als ein Stück */
@@ -4145,8 +4153,8 @@ const Say = {
     if (cur) out.push(cur); return out;
   },
   session(on) { try { const a = navigator.audioSession; if (a && /iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent) && 'ontouchend' in document) a.type = on ? 'playback' : 'auto'; } catch (e) { } },
-  say(t) {
-    const txt = this.clean(t); if (!txt || !this.ok()) return false;
+  say(t, fertig) {
+    const txt = this.clean(t); if (!txt || !this.ok()) { fertig && fertig(); return false; }
     try {
       const ss = speechSynthesis, busy = ss.speaking || ss.pending, my = ++this._n;
       if (busy) { ss.cancel(); this._c = performance.now(); }
@@ -4158,13 +4166,13 @@ const Say = {
         parts.forEach((p, i) => {
           const u = new SpeechSynthesisUtterance(p); u.lang = 'de-DE'; if (v) u.voice = v; u.rate = +D.kRate || .95; u.pitch = 1.05; u.volume = 1;
           if (i === 0) u.onstart = () => { if (my === this._n) this.state(true); };
-          u.onerror = e => { const er = e && e.error; if (er === 'language-unavailable' || er === 'voice-unavailable') toast('Auf diesem Gerät fehlt die deutsche Stimme. In den Geräte-Einstellungen unter Sprachausgabe Deutsch laden.', { ms: 7000 }); if (my === this._n && er !== 'interrupted' && er !== 'canceled') this.done(); };
-          if (i === parts.length - 1) u.onend = () => { if (my === this._n) this.done(); };
+          u.onerror = e => { const er = e && e.error; if (er === 'language-unavailable' || er === 'voice-unavailable') toast('Auf diesem Gerät fehlt die deutsche Stimme. In den Geräte-Einstellungen unter Sprachausgabe Deutsch laden.', { ms: 7000 }); if (my === this._n && er !== 'interrupted' && er !== 'canceled') { this.done(); fertig && fertig(); } };
+          if (i === parts.length - 1) u.onend = () => { if (my === this._n) { this.done(); fertig && fertig(); } };
           ss.speak(u);
         });
         try { if (ss.paused) ss.resume(); } catch (e) { }
         /* Wächter: hängt die Warteschlange (Safari), wieder freigeben */
-        clearTimeout(this._t); this._t = setTimeout(() => { try { if (my === this._n && !ss.speaking && ss.pending) { ss.cancel(); this.done(); } } catch (e) { } }, 5000);
+        clearTimeout(this._t); this._t = setTimeout(() => { try { if (my === this._n && !ss.speaking && ss.pending) { ss.cancel(); this.done(); fertig && fertig(); } } catch (e) { } }, 5000);
       };
       if (wait > 0) setTimeout(go, wait); else go();
       return true;
@@ -4556,6 +4564,10 @@ const Kids = {
     const k = M.get(mid); if (!k) return; const d = Dt.today(), ts = this.tasks(mid, d), open = ts.filter(t => !Tk.isDone(t, d, mid)), b = Pts.bal(mid);
     Say.say((!ts.length ? k.n + ', du hast heute keine Aufgaben. Zeit zum Spielen!' : !open.length ? k.n + ', du hast alles geschafft. Super gemacht!' : k.n + ', du hast noch ' + (open.length === 1 ? 'eine Aufgabe: ' : open.length + ' Aufgaben: ') + KQ.more(open.map(t => t.t), 6) + '.') + ' Du hast ' + b + (b === 1 ? ' Stern.' : ' Sterne.'));
   },
+  voiceOpts() {
+    const vs = Say.voices().slice().sort((a, b) => Say.score(b) - Say.score(a)), best = vs[0];
+    return '<option value="">Automatisch' + (best ? ' (' + esc(best.name) + ')' : '') + '</option>' + vs.map(v => '<option value="' + esc(v.voiceURI) + '"' + (D.kVoice === v.voiceURI ? ' selected' : '') + '>' + esc(v.name) + (Say.score(v) >= 40 ? ' ★' : '') + '</option>').join('');
+  },
   /* Lob beim Abhaken */
   praise(t, d, mid) {
     const m = M.get(mid); if (!m || !this.talk()) return;
@@ -4585,29 +4597,34 @@ const Kids = {
         '<form class="ka-in"><input class="inp" name="q" placeholder="Oder Frage eintippen …" autocomplete="off" maxlength="140"><button class="btn pri">Fragen</button></form></div>' });
     const root = s.el, st = $('.ka-st', root), mic = $('.ka-mic', root), qb = $('.ka-q', root), ab = $('.ka-a', root);
     const status = t => { st.textContent = t; };
-    const show = a => { ab.hidden = false; $('span', ab).textContent = a; ab.dataset.say = a; status(Ear.ok() ? 'Noch eine Frage? Tipp aufs Mikrofon.' : 'Noch eine Frage?'); Say.say(a); };
+    /* Gespräch: nach der Antwort gleich wieder zuhören (bis Stille, „Tschüss“ oder Fenster zu) */
+    const talk = { on: D.kTalk !== false && Ear.ok(), quiet: 0, h: [] };
+    const again = () => { if (!talk.on || s.closing || !document.body.contains(root)) return; setTimeout(() => { if (!s.closing && !(mic && mic.classList.contains('on'))) listen(true); }, 450); };
+    const show = (a, more = true) => { ab.hidden = false; $('span', ab).textContent = a; ab.dataset.say = a; status(talk.on && more ? 'Ich höre gleich wieder zu …' : Ear.ok() ? 'Noch eine Frage? Tipp aufs Mikrofon.' : 'Noch eine Frage?'); Say.say(a, more ? again : null); };
     const reply = async q => {
-      qb.hidden = false; qb.textContent = '„' + q + '“';
+      qb.hidden = false; qb.textContent = '„' + q + '“'; talk.quiet = 0;
+      if (/^\s*(tschüss|tschuess|tschau|ciao|danke,? (das )?war'?s|ende|stopp|stop|aufhören|hör auf|nichts mehr|keine frage mehr)\s*[.!]?\s*$/i.test(q)) { talk.h = []; return show('Tschüss! Bis zum nächsten Mal! 👋', false); }
       const kid = this.curWho() ? M.get(this.curWho()) : null, my = ++this._q;
       let r; try { r = KQ.reply(q, kid); } catch (e) { Log.add('Frag mich: ' + e.message); r = { a: 'Hoppla, da ist etwas schiefgegangen. Frag Mama oder Papa!', fb: true }; }
       if (!(r.fb && typeof AI !== 'undefined' && AI.on())) return show(r.a);
       ab.hidden = false; $('span', ab).textContent = 'Ich überlege … ✨'; ab.dataset.say = ''; status('Claude überlegt …'); ab.classList.add('think');
-      try { const a = await AI.ask(q, kid); if (my === this._q) show(a); }
+      try { const a = await AI.ask(q, kid, talk.h.slice(-6)); if (my === this._q) { talk.h.push({ q, a }); show(a); } }
       catch (e) { if (my === this._q) show(r.a + (e.st === 'leer' ? ' Die KI macht gerade Pause.' : '')); }
       finally { if (my === this._q) ab.classList.remove('think'); }
     };
     const ERR = { 'no-speech': 'Ich habe nichts gehört. Tipp nochmal aufs Mikrofon.', 'not-allowed': 'Das Mikrofon ist nicht erlaubt. Mama oder Papa können es in den Einstellungen des Browsers erlauben.', 'service-not-allowed': 'Die Spracheingabe ist hier aus. Tipp deine Frage unten ein.', 'audio-capture': 'Ich finde kein Mikrofon.', network: 'Die Spracherkennung braucht gerade Internet. Tipp deine Frage unten ein.', aborted: 'Tipp aufs Mikrofon und frag los!' };
-    const listen = () => {
-      if (!mic) return; mic.classList.add('on'); status('Ich höre zu …'); qb.hidden = true;
+    const listen = auto => {
+      if (!mic) return; mic.classList.add('on'); status('Ich höre zu …'); if (!auto) qb.hidden = true;
+      const quiet = () => { mic.classList.remove('on'); talk.quiet++; status(auto ? 'Noch eine Frage? Tipp aufs Mikrofon.' : ERR['no-speech']); };
       Ear.start({ part: t => { qb.hidden = false; qb.textContent = '„' + t + '“'; },
-        done: t => { mic.classList.remove('on'); if (t) reply(t); else status(ERR['no-speech']); },
-        err: code => { mic.classList.remove('on'); status(ERR[code] || 'Das hat nicht geklappt. Tipp deine Frage unten ein.'); } });
+        done: t => { mic.classList.remove('on'); if (t) reply(t); else quiet(); },
+        err: code => { mic.classList.remove('on'); if (code === 'no-speech' || code === 'aborted') return quiet(); if (auto && code === 'not-allowed') { talk.on = false; return status('Noch eine Frage? Tipp aufs Mikrofon.'); } status(ERR[code] || 'Das hat nicht geklappt. Tipp deine Frage unten ein.'); } });
     };
     root.addEventListener('click', e => {
       const k = e.target.closest('[data-k]'); if (k) { const on = !k.classList.contains('on'); $$('.ka-k', root).forEach(b => b.classList.remove('on')); if (on) k.classList.add('on'); this.who = on ? k.dataset.k : null; this.whoAt = Date.now(); if (on) Say.say('Hallo ' + M.name(k.dataset.k) + '!'); return; }
       const b = e.target.closest('[data-x],[data-q]'); if (!b) return;
       if (b.dataset.q) { Ear.stop(); mic && mic.classList.remove('on'); reply(b.dataset.q); return; }
-      if (b.dataset.x === 'mic') { if (mic.classList.contains('on')) { Ear.stop(); mic.classList.remove('on'); status('Tipp aufs Mikrofon und frag los!'); } else listen(); }
+      if (b.dataset.x === 'mic') { if (mic.classList.contains('on')) { Ear.stop(); mic.classList.remove('on'); status('Tipp aufs Mikrofon und frag los!'); } else { Say.stop(); listen(); } }
       if (b.dataset.x === 'again') Say.say(ab.dataset.say || '');
     });
     $('form', root).addEventListener('submit', e => { e.preventDefault(); const i = $('input', root), q = i.value.trim(); if (!q) return; i.value = ''; i.blur(); Ear.stop(); mic && mic.classList.remove('on'); reply(q); });
@@ -4641,8 +4658,11 @@ V.kids = {
       '<button class="btn pri" data-act="kidsOn">🧒 Kids-Modus einschalten</button>' +
       '<p class="hint">Einschalten kann jeder. ' + (Lock.on() ? 'Ausschalten geht nur mit der Eltern-PIN.' : 'Beim Einschalten kannst du eine Eltern-PIN festlegen, dann können nur Eltern ihn wieder ausschalten.') + '</p></div>' +
       '<div class="card set"><h4>🔊 Stimme</h4><label class="lbl">Sprechtempo<select class="inp" data-dev="kRate">' + [[.8, 'Langsam'], [.95, 'Normal'], [1.1, 'Schnell']].map(([v, t]) => '<option value="' + v + '"' + (Math.abs(rate - v) < .01 ? ' selected' : '') + '>' + t + '</option>').join('') + '</select></label>' +
+      '<label class="lbl">Stimme<select class="inp" id="kvoice">' + Kids.voiceOpts() + '</select></label>' +
       F.sw('ksay', D.ksay !== false, 'Erinnerungen und Lob ansagen', 'Im Kids-Modus sagt das Gerät Erinnerungen an und lobt beim Abhaken') +
+      F.sw('ktalk', D.kTalk !== false, 'Gesprächsmodus', 'Nach jeder Antwort hört das Gerät gleich wieder zu') +
       '<button class="btn ghost" data-act="kidsTest">🔊 Stimme testen</button><p class="hint">Nichts zu hören? Am iPhone den Stummmodus ausschalten und lauter stellen, am Tablet die Medien-Lautstärke hochdrehen.</p>' +
+      '<details class="vhelp"><summary>Bessere, natürlichere Stimme laden</summary><p><b>iPhone:</b> Einstellungen → Bedienungshilfen → Gesprochene Inhalte → Stimmen → Deutsch, dann eine Stimme mit „Premium“ oder „Erweitert“ laden.</p><p><b>Android-Tablet:</b> Einstellungen → Sprachausgabe (bei Samsung: Allgemeine Verwaltung → Text-zu-Sprache), als Engine Google wählen und bei Deutsch eine Stimme in hoher Qualität herunterladen.</p><p>Danach die App einmal neu öffnen und oben die Stimme wählen.</p></details>' +
       (Say.ok() ? '' : '<p class="hint">Dieser Browser kann leider nicht vorlesen.</p>') + (Ear.ok() ? '' : '<p class="hint">Spracheingabe gibt es in diesem Browser nicht. „Frag mich!“ geht dann mit Antippen und Eintippen.</p>') + '</div>' +
       (typeof aiCard === 'function' ? aiCard() : '') +
       '<div class="card set"><h4>🎤 So fragen die Kinder</h4><p>„Was mache ich heute?“ · „Was gibt es zu essen?“ · „Welche Aufgaben habe ich noch?“ · „Wann ist Fußball?“ · „Wie oft muss ich noch schlafen bis Weihnachten?“ · „Wie wird das Wetter morgen?“ · „Wie viele Sterne habe ich?“ · „Was habe ich morgen in der Schule?“ · „Wann hat Papa Geburtstag?“</p>' +
@@ -4650,7 +4670,14 @@ V.kids = {
       '<div class="card set"><h4>📌 Tipp fürs Tablet</h4><p>Mit <b>App anheften</b> in Android kommen die Kinder nicht aus dem Familienplaner heraus.</p><button class="btn ghost" data-act="go" data-v="hilfe" data-p=\'{"open":"kiosk"}\'>So geht das</button></div></div>';
   },
   after(el) {
-    el.addEventListener('change', e => { if (e.target.name === 'ksay') { D.ksay = e.target.checked; saveDev(); } });
+    el.addEventListener('change', e => {
+      const t = e.target;
+      if (t.name === 'ksay') { D.ksay = t.checked; saveDev(); }
+      if (t.name === 'ktalk') { D.kTalk = t.checked; saveDev(); }
+      if (t.id === 'kvoice') { D.kVoice = t.value || null; saveDev(); Say.say('Hallo! So klinge ich jetzt.'); }
+    });
+    /* Stimmen kommen auf manchen Geräten erst nach einem Moment */
+    if (Say.ok() && !Say.voices().length) { try { speechSynthesis.addEventListener('voiceschanged', () => { const s = $('#kvoice'); if (s) s.innerHTML = Kids.voiceOpts(); }, { once: true }); } catch (e) { } }
   }
 };
 
@@ -4685,7 +4712,8 @@ const AI = {
     const ages = ks.filter(k => k.b && +k.b.slice(0, 4) > 1900).map(k => { let a = +td.slice(0, 4) - +k.b.slice(0, 4); if (td.slice(5) < k.b.slice(5)) a--; return a; });
     return ages.length ? Math.min(...ages) : 7;
   },
-  async ask(q, kid) { const j = await this.call({ a: 'ask', q, age: this.age(kid) }); return j.a; }
+  /* h = letzte Fragen/Antworten mit Claude in diesem Gespräch (keine Familiendaten) */
+  async ask(q, kid, h) { const j = await this.call({ a: 'ask', q, age: this.age(kid), h: (h || []).map(x => ({ q: String(x.q).slice(0, 300), a: String(x.a).slice(0, 700) })) }); return j.a; }
 };
 
 /* --- Einrichten unter Mehr → Kids-Modus --- */
