@@ -326,17 +326,37 @@ body:not(.wide) .cl-more{display:grid;grid-template-columns:1fr 1fr;gap:10px;ove
 .cprow{display:flex;align-items:center;gap:6px;margin:5px 0 7px;background:var(--bg2);border-radius:10px;padding:3px 4px 3px 10px}.cprow code{flex:1;font-size:13px;overflow-wrap:anywhere;background:none;padding:0}.gsteps li{margin:12px 0}
 .phtip{margin:2px 0 12px}.empty .phtip{margin-top:14px}
 a.btn{text-decoration:none}
+/* ===== 1.2: Kameras auf „Heute“ (durchgehend live) ===== */
+#camdash{flex:none;position:relative;background:#0c0e11;padding:5px}#camdash[hidden]{display:none}
+#camdash .cd-grid{display:grid;grid-template-columns:repeat(var(--n),minmax(0,calc(31vh * 16 / 9)));justify-content:center;gap:5px}
+.cdt{position:relative;aspect-ratio:16/9;max-height:31vh;border-radius:12px;overflow:hidden;background:#000}
+.cdt-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.6}.cdt.live .cdt-img{display:none}
+.cdt-f{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000}.cdt-f.nxt{opacity:0}
+.cdt-hit{position:absolute;inset:0;z-index:4;cursor:pointer}
+.cdt-ov{position:absolute;inset:0;z-index:3;display:flex;align-items:center;justify-content:center;gap:9px;padding:10px;color:#fff;font-weight:650;font-size:14px;text-align:center;text-shadow:0 1px 4px rgba(0,0,0,.7);background:rgba(0,0,0,.25)}.cdt-ov[hidden]{display:none}
+.cdt-spin{display:none;width:18px;height:18px;border-radius:50%;border:3px solid rgba(255,255,255,.35);border-top-color:#fff;animation:cdspin 1s linear infinite;flex:none}.cdt.busy .cdt-spin{display:inline-block}@keyframes cdspin{to{transform:rotate(360deg)}}
+.cdt-n{position:absolute;left:8px;bottom:8px;z-index:5;display:flex;align-items:center;gap:7px;background:rgba(0,0,0,.55);color:#fff;border-radius:99px;padding:4px 11px 4px 9px;font-size:13px;pointer-events:none}
+.cdt-n i{width:8px;height:8px;border-radius:50%;background:#9AA0A6;flex:none}.cdt.live .cdt-n i{background:#FF3B30;box-shadow:0 0 0 3px rgba(255,59,48,.28)}
+.cd-bar{position:absolute;right:12px;top:12px;z-index:6;display:flex;gap:8px}.cd-btn{width:42px;height:42px;border-radius:13px;background:rgba(0,0,0,.6);color:#fff;border:0;display:grid;place-items:center;font-size:18px}
+#camdash:not(.full) [data-cd="close"],#camdash:not(.one) [data-cd="snd"],#camdash.full [data-cd="full"]{display:none}
+#camdash.full{position:fixed;inset:0;z-index:90;padding:calc(6px + var(--safe-t)) 6px 6px;background:#000}
+#camdash.full .cd-grid{height:100%;grid-template-columns:repeat(var(--cols),minmax(0,1fr));grid-auto-rows:minmax(0,1fr);justify-content:stretch}
+#camdash.full .cdt{aspect-ratio:auto;max-height:none;height:100%;border-radius:10px}
+#camdash.one .cdt:not(.sel){display:none}#camdash.one .cd-grid{grid-template-columns:1fr;grid-auto-rows:1fr}
+body:not(.wide) #camdash.full .cd-grid{grid-template-columns:1fr}
+.camgrid.sm{gap:8px}.camcard .camgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.chkl{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;font-weight:600;margin-right:10px}
 </style>
 </head>
 <body>
-<!-- Familienplaner · Version 1.2.0 · Stand 21.12.2026 08:32 -->
+<!-- Familienplaner · Version 1.2.1 · Stand 21.12.2026 08:52 -->
 <div class="app"><nav id="rail"></nav><div id="main"><header id="top"></header><section id="view"></section><nav id="tabs"></nav></div></div>
 <button id="fab" aria-label="Neu" style="display:none"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
 <div id="sheets"></div><div id="toasts"></div>
 <script>
 'use strict';
 /* ===== Familienplaner · Kern ===== */
-const APP_V = '1.2.0', APP_STAND = '21.12.2026 08:32', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
+const APP_V = '1.2.1', APP_STAND = '21.12.2026 08:52', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -1597,7 +1617,7 @@ V.heute = {
         '<div class="hcol">' + agToday + agTom + '</div>' +
         '<div class="hcol">' + taskSummary() + mealCard() + shopCard() + ttCard() + nextAlarmCard() + '</div></div>';
     }
-    return '<div class="pstack">' + accCard() + wxCard(true) + agToday + sgCard() + rmCard() + taskSummary() + mealCard() + shopCard() + newsCard(3) + cdCard() + ttCard() + agTom + nextAlarmCard() + '</div>';
+    return '<div class="pstack">' + accCard() + wxCard(true) + agToday + sgCard() + rmCard() + taskSummary() + mealCard() + shopCard() + newsCard(3) + cdCard() + ttCard() + agTom + nextAlarmCard() + camCard() + '</div>';
   }
 };
 ACT.quickAdd = () => { const i = $('[data-k="hq"]'); if (!i || !i.value.trim()) return; Lock.need('ls', () => { Ls.add(i.dataset.l, i.value.trim()); i.value = ''; Snd.ok(); toast('Auf der Liste ✓'); }); };
@@ -3015,10 +3035,11 @@ const CAM_ERR = [
   [/service exception|stream retrieval|stream fetch|server/i, 'EZVIZ hat gerade ein Problem – gleich nochmal versuchen.', '']
 ];
 const camId = (s, ch) => (String(s) + '_' + (ch || 1)).replace(/[^A-Za-z0-9_-]/g, '_');
-function camDoc(o) {
-  const O = JSON.stringify(o).replace(/</g, '\\u003c'), C = JSON.stringify(EZ_CDN);
+function camDoc(o, x = {}) {
+  const O = JSON.stringify(o).replace(/</g, '\\u003c'), C = JSON.stringify(EZ_CDN), X = JSON.stringify(x);
   return '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>html,body{margin:0;height:100%;background:#000;overflow:hidden}#v{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0}#v canvas,#v video{width:100%!important;height:100%!important}#snd{position:absolute;left:12px;bottom:12px;z-index:9;border:0;border-radius:12px;background:rgba(0,0,0,.6);color:#fff;font:600 14px -apple-system,Roboto,sans-serif;padding:9px 13px;display:none}</style></head><body><div id="v"></div><button id="snd" type="button">🔇 Ton an</button><script>' +
-    'var O=' + O + ',C=' + C + ',P=null,mute=true;' +
+    'var O=' + O + ',C=' + C + ',X=' + X + ',P=null,mute=true,shown=false,osd=0,osdAt=0,osdOk=0,stalled=0;' +
+    'function sndVis(){document.getElementById("snd").style.display=shown&&!X.tile?"block":"none"}' +
     'function send(m){try{parent.postMessage({fpCam:m},"*")}catch(e){}}' +
     'function fit(){var k=Math.min(innerWidth/1280,innerHeight/720),v=document.getElementById("v");v.style.transform="translate("+((innerWidth-1280*k)/2)+"px,"+((innerHeight-720*k)/2)+"px) scale("+k+")"}' +
     'function load(i){if(i>=C.length){send({err:"Der EZVIZ-Player ließ sich nicht laden (Internet?)",k:"load"});return}var s=document.createElement("script");s.src=C[i]+"/ezuikit.js";s.onload=function(){start(C[i])};s.onerror=function(){s.remove();load(i+1)};document.head.appendChild(s)}' +
@@ -3026,10 +3047,12 @@ function camDoc(o) {
     'try{var E=EZUIKit.EZUIKitPlayer.EVENTS||{};P=new EZUIKit.EZUIKitPlayer(Object.assign({id:"v",width:1280,height:720,staticPath:base+"/ezuikit_static",language:"en",loggerOptions:{level:"ERROR"},handleError:function(e){send({err:String((e&&(e.msg||(e.data&&e.data.msg)||e.type))||"Fehler")})}},O));' +
     'var on=function(n,f){try{if(n&&P.eventEmitter)P.eventEmitter.on(n,f)}catch(e){}};' +
     'on(E.decoderLoaded,function(){send({st:"Verbindung zur Kamera …",p:60})});on(E.videoInfo,function(){send({st:"Bild kommt …",p:85})});' +
-    'on(E.firstFrameDisplay,function(){send({ok:1});try{P.closeSound()}catch(e){}document.getElementById("snd").style.display="block"});' +
+    'on(E.firstFrameDisplay,function(){shown=true;osdAt=Date.now();send({ok:1});try{P.closeSound()}catch(e){}sndVis()});' +
     'on("message",function(m,t){var s=String(m&&m.msg||m);try{console.info("[EZVIZ]",t,s)}catch(e){}if(/^(fetch|socket|play|validateCode|reload)Error$/.test(t))send({err:s,t:t})})}catch(e){send({err:String(e&&e.message||e)})}}' +
     'document.getElementById("snd").onclick=function(){if(!P)return;mute=!mute;try{mute?P.closeSound():P.openSound()}catch(e){}this.textContent=mute?"🔇 Ton an":"🔊 Ton aus"};' +
-    'addEventListener("message",function(e){if(e.data==="stop"&&P){try{P.stop()}catch(x){}try{P.destroy()}catch(x){}P=null}});' +
+    'addEventListener("message",function(e){var d=e.data;if(d==="stop"&&P){try{P.stop()}catch(x){}try{P.destroy()}catch(x){}P=null}if(d&&d.fpUi&&P&&"mute" in d.fpUi){mute=!!d.fpUi.mute;try{mute?P.closeSound():P.openSound()}catch(x){}}});' +
+    /* Wächter: bleibt die Uhrzeit im Bild länger als 20 s stehen, ist das Bild eingefroren → melden (nur wenn die Uhrzeit vorher sicher lief) */
+    'setInterval(function(){if(!P||!shown||stalled||typeof P.getOSDTime!=="function")return;try{P.getOSDTime().then(function(r){var t=+(r&&r.data)||0;if(t>0&&t!==osd){if(osd>0)osdOk=1;osd=t;osdAt=Date.now()}}).catch(function(){})}catch(e){}if(osdOk&&Date.now()-osdAt>20000){stalled=1;send({stall:1})}},4000);' +
     'load(0);<\/script></body></html>';
 }
 
@@ -3140,6 +3163,7 @@ const Cam = {
     const m = ev.data && ev.data.fpCam; if (!m) return;
     if (m.ok) { L.ok = true; clearTimeout(L.wd); this.status(null); this.bar(); }
     else if (m.err) this.playerErr(String(m.err), m.k, m.t);
+    else if (m.stall && L.ok) this.play(L.id, 'again');
     else if (m.st && !L.ok) this.status(m.st, m.p);
   },
   playerErr(msg, k, t) {
@@ -3217,7 +3241,7 @@ const Cam = {
 
 V.kameras = {
   title() { return (UI.wide ? '' : backBtn()) + '<h2>Kameras</h2>'; },
-  tools() { return Cam.cfg() && Cam.list().length ? '<button class="btn ghost" data-act="camRefresh">' + ic('refresh') + (UI.wide ? ' Neue Bilder' : '') + '</button><button class="btn ghost" data-act="camSet">' + ic('gear') + (UI.wide ? ' Einstellen' : '') + '</button>' : ''; },
+  tools() { return Cam.cfg() && Cam.list().length ? '<button class="btn pri" data-act="camAll">' + ic('grid') + (UI.wide ? ' Alle live' : '') + '</button><button class="btn ghost" data-act="camRefresh">' + ic('refresh') + (UI.wide ? ' Neue Bilder' : '') + '</button><button class="btn ghost" data-act="camSet">' + ic('gear') + (UI.wide ? ' Einstellen' : '') + '</button>' : ''; },
   render() {
     if (!Cam.cfg()) return Cam.setupHtml();
     const l = Cam.list(), o = Cam.opt();
@@ -3266,8 +3290,9 @@ ACT.camSet = () => Lock.need('x', () => {
   const o = Cam.opt(), l = Cam.list(true);
   const row = (c, i) => '<div class="camrow" data-id="' + c.id + '"><div class="row"><input class="inp" data-f="n" value="' + esc(c.n) + '" maxlength="30" aria-label="Name"><label class="sw" title="anzeigen"><input type="checkbox" data-f="show"' + (c.hide ? '' : ' checked') + '><i></i></label></div>' +
     '<div class="row"><input class="inp code" data-f="code" value="' + esc(c.code || '') + '" placeholder="' + (c.enc ? 'Verifizierungscode (nötig)' : 'Verifizierungscode (nur falls verschlüsselt)') + '" maxlength="32" autocapitalize="characters" autocomplete="off" spellcheck="false"><button type="button" class="ib" data-x="up"' + (i ? '' : ' disabled') + '>↑</button><button type="button" class="ib" data-x="dn"' + (i < l.length - 1 ? '' : ' disabled') + '>↓</button></div>' +
-    '<small class="hint">' + esc(c.s) + ((c.ch || 1) > 1 ? ' · Kanal ' + c.ch : '') + (c.enc ? ' · verschlüsselt' : '') + (c.gone ? ' · nicht mehr im EZVIZ-Konto' : '') + '</small></div>';
-  const sh = Sheet.open({ title: 'Kameras einstellen', html: '<div class="frm"><label class="lbl">Live-Bild automatisch beenden nach</label>' + F.seg('max', [[2, '2 Min.'], [5, '5 Min.'], [10, '10 Min.'], [30, '30 Min.'], [0, 'nie']], o.max) +
+    '<label class="chkl"><input type="checkbox" data-f="dash"' + (c.dash === 0 ? '' : ' checked') + '> auf „Heute“</label><small class="hint">' + esc(c.s) + ((c.ch || 1) > 1 ? ' · Kanal ' + c.ch : '') + (c.enc ? ' · verschlüsselt' : '') + (c.gone ? ' · nicht mehr im EZVIZ-Konto' : '') + '</small></div>';
+  const sh = Sheet.open({ title: 'Kameras einstellen', html: '<div class="frm"><label class="lbl">Kameras auf „Heute“ – an diesem Gerät</label>' + F.seg('dash', [['live', 'Live, durchgehend'], ['bild', 'Standbilder'], ['aus', 'Aus']], CamDash.mode()) + '<p class="hint">Live läuft ohne Pause und verbindet sich bei Störungen von selbst neu. EZVIZ (kostenlos): höchstens ' + DASH_MAX + ' Kameras gleichzeitig live.</p>' +
+    '<label class="lbl">Einzelansicht automatisch beenden nach</label>' + F.seg('max', [[2, '2 Min.'], [5, '5 Min.'], [10, '10 Min.'], [30, '30 Min.'], [0, 'nie']], o.max) +
     '<label class="lbl">Bildqualität</label>' + F.seg('hd', [['1', 'HD'], ['0', 'Normal (lädt schneller)']], o.hd ? '1' : '0') +
     '<h4>Kameras</h4><div class="camrows">' + l.map(row).join('') + '</div>' +
     '<div class="row wrap"><button type="button" class="btn ghost" data-x="reload">' + ic('refresh') + ' Kameraliste neu laden</button><button type="button" class="btn ghost" data-x="off">EZVIZ trennen</button></div>' +
@@ -3283,9 +3308,10 @@ ACT.camSet = () => Lock.need('x', () => {
         const id = r.dataset.id, c = Cam.get(id); if (!c) return;
         const n = $('[data-f="n"]', r).value.trim() || c.n; let code = $('[data-f="code"]', r).value.trim(); if (/^[a-z]{6}$/i.test(code)) code = code.toUpperCase();
         if (n !== c.n) { u['cam/c/' + id + '/n'] = n; u['cam/c/' + id + '/nn'] = true; }
-        u['cam/c/' + id + '/code'] = code || null; u['cam/c/' + id + '/hide'] = $('[data-f="show"]', r).checked ? null : true; u['cam/c/' + id + '/o'] = i;
+        u['cam/c/' + id + '/code'] = code || null; u['cam/c/' + id + '/hide'] = $('[data-f="show"]', r).checked ? null : true; u['cam/c/' + id + '/o'] = i; u['cam/c/' + id + '/dash'] = $('[data-f="dash"]', r).checked ? null : 0;
       });
-      Store.upd('', u); sh.close(); toast('Gespeichert');
+      if (v.dash && v.dash !== D.camDash) { D.camDash = v.dash; saveDev(); }
+      Store.upd('', u); sh.close(); toast('Gespeichert'); setTimeout(() => CamDash.sync(), 100);
     }
   });
 });
@@ -3538,6 +3564,167 @@ document.addEventListener('click', e => {
   e.preventDefault(); const v = b.dataset.copy;
   (navigator.clipboard ? navigator.clipboard.writeText(v) : Promise.reject()).then(() => toast('Kopiert')).catch(() => { const c = b.previousElementSibling; if (c) { const r = document.createRange(); r.selectNodeContents(c); const s = getSelection(); s.removeAllRanges(); s.addRange(r); } });
 });
+
+/* ===== Kameras auf „Heute“: ausgewählte Kameras nebeneinander in einem Bild – durchgehend live =====
+   Das Band liegt außerhalb der Ansicht (#camdash unter #view): Neuzeichnen von „Heute“ unterbricht das Live-Bild nie.
+   Bleibt ein Bild hängen (Uhrzeit im Bild steht still) oder bricht die Verbindung ab, verbindet es sich von selbst neu.
+   Alle 6–8 Stunden wird jedes Bild nahtlos erneuert (neues im Hintergrund, dann tauschen), damit es tagelang stabil läuft.
+   EZVIZ kostenlos: höchstens 3 Kameras gleichzeitig live – weitere zeigen Standbilder. */
+const DASH_MAX = 3;
+const CamDash = {
+  el: null, T: {}, full: false, sel: '', mute: true, _t: null, _snapAt: 0,
+  mode() { const m = D.camDash; return m === 'live' || m === 'bild' || m === 'aus' ? m : (isWall() ? 'live' : 'bild'); },
+  cams() { return Cam.list().filter(c => c.dash !== 0 && !c.gone).slice(0, 6); },
+  ok() { return !!Cam.cfg() && this.cams().length > 0 && document.visibilityState === 'visible' && !Frame.on && !Night.on && !Cam.live; },
+  want() { return this.ok() && (this.full || (UI.cur === 'heute' && UI.wide && this.mode() !== 'aus')); },
+  ensure() {
+    if (this.el) return this.el;
+    const el = this.el = document.createElement('div'); el.id = 'camdash'; el.hidden = true;
+    el.innerHTML = '<div class="cd-grid"></div><div class="cd-bar"><button type="button" class="cd-btn" data-cd="snd" aria-label="Ton">🔇</button><button type="button" class="cd-btn" data-cd="full" aria-label="Alle groß">' + ic('max') + '</button><button type="button" class="cd-btn" data-cd="close" aria-label="Schließen">' + ic('x') + '</button></div>';
+    $('#main').insertBefore(el, $('#tabs'));
+    el.addEventListener('click', e => this.click(e));
+    return el;
+  },
+  add(c) {
+    const el = document.createElement('div'); el.className = 'cdt'; el.dataset.id = c.id;
+    el.innerHTML = '<img class="cdt-img" alt="" referrerpolicy="no-referrer"><div class="cdt-ov"><span class="cdt-spin"></span><span class="cdt-msg"></span></div><div class="cdt-n"><i></i><b></b></div><div class="cdt-hit"></div>';
+    $('.cd-grid', this.el).appendChild(el);
+    return (this.T[c.id] = { id: c.id, el, cur: null, nxt: null, old: null, fails: 0, next: 0, msg: '', err: 0 });
+  },
+  kill(t, k) { const p = t[k]; if (!p) return; t[k] = null; clearTimeout(p.wd); try { p.fr.contentWindow.postMessage('stop', '*'); } catch (e) { } setTimeout(() => p.fr.remove(), 400); },
+  drop(id) { const t = this.T[id]; if (!t) return; ['cur', 'nxt', 'old'].forEach(k => this.kill(t, k)); clearTimeout(t.rt); clearTimeout(t.rn); t.el.remove(); delete this.T[id]; },
+  stopAll() { for (const t of Object.values(this.T)) { ['cur', 'nxt', 'old'].forEach(k => this.kill(t, k)); clearTimeout(t.rt); clearTimeout(t.rn); t.next = 0; t.fails = 0; t.busy = false; t.msg = ''; t.err = 0; } },
+  active() { return Object.values(this.T).reduce((n, x) => n + (x.cur ? 1 : 0) + (x.nxt ? 1 : 0), 0); },
+  sync() {
+    clearTimeout(this._t);
+    if (!this.want()) {
+      if (this.el && !this.el.hidden) { this.el.hidden = true; this.stopAll(); }
+      if (!this.ok()) this.full = false;
+      document.body.classList.remove('cdon', 'cdfull'); this.phoneSnaps(); return;
+    }
+    const el = this.ensure(), cams = this.cams(), ids = cams.map(c => c.id), live = this.full || this.mode() === 'live';
+    if (this.sel && !ids.includes(this.sel)) this.sel = '';
+    el.hidden = false; document.body.classList.add('cdon'); document.body.classList.toggle('cdfull', this.full);
+    el.classList.toggle('full', this.full); el.classList.toggle('one', this.full && !!this.sel);
+    el.style.setProperty('--n', cams.length); el.style.setProperty('--cols', cams.length <= 1 ? 1 : cams.length <= 4 ? 2 : 3);
+    $('[data-cd="snd"]', el).textContent = this.mute ? '🔇' : '🔊';
+    for (const id of Object.keys(this.T)) if (!ids.includes(id)) this.drop(id);
+    let n = 0;
+    cams.forEach((c, i) => {
+      const t = this.T[c.id] || this.add(c); t.el.style.order = i; t.el.classList.toggle('sel', this.sel === c.id);
+      const b = $('b', t.el); if (b.textContent !== c.n) b.textContent = c.n;
+      const img = $('.cdt-img', t.el), u = Cam.snapOk(c) ? c.sn.u : '';
+      if (u && img.getAttribute('src') !== u) img.setAttribute('src', u); else if (!u && img.hasAttribute('src')) img.removeAttribute('src');
+      const can = live && n < DASH_MAX && c.on !== 0 && !(c.enc && !c.code);
+      if (can) { n++; if (!t.cur && !t.busy && Date.now() >= t.next) this.start(t); }
+      else if (t.cur || t.nxt || t.old) ['cur', 'nxt', 'old'].forEach(k => this.kill(t, k));
+      const on = !!(t.cur && t.cur.ok);
+      const msg = on ? '' : c.on === 0 ? 'offline' : c.enc && !c.code ? '🔒 Code fehlt – antippen' : !live ? '' : !can ? 'Standbild (max. ' + DASH_MAX + ' live)' : (t.msg || 'Verbinde …');
+      t.el.classList.toggle('live', on); t.el.classList.toggle('busy', can && !on && !t.err);
+      const ov = $('.cdt-ov', t.el); ov.hidden = !msg; $('.cdt-msg', ov).textContent = msg;
+    });
+    if (cams.some(c => c.on === 0) && !Cam._listing && Date.now() - (this._listAt || 0) > 600000) { this._listAt = Date.now(); Cam._listing = true; Cam.refresh().catch(() => { }).finally(() => { Cam._listing = false; }); }
+    if (!this._snapAt || Date.now() - this._snapAt > 60000) {
+      this._snapAt = Date.now();
+      (async () => { for (const c of cams) { const t = this.T[c.id]; if (!t || (t.cur && t.cur.ok)) continue; await Cam.snap(c.id); } })();
+    }
+    this._t = setTimeout(() => this.sync(), 15000);
+  },
+  /* Handy (schmal): Standbilder in der Karte auf „Heute“ frisch halten */
+  phoneSnaps() {
+    if (UI.wide || UI.cur !== 'heute' || !Cam.cfg() || this.mode() === 'aus' || document.visibilityState !== 'visible') return;
+    if (this._snapAt && Date.now() - this._snapAt < 60000) return; this._snapAt = Date.now();
+    (async () => { for (const c of this.cams()) await Cam.snap(c.id); })();
+  },
+  async start(t, swap) {
+    const c = Cam.get(t.id); if (!c || t.busy) return; t.busy = true;
+    const code = String(c.code || '').trim(), url = 'ezopen://' + (code ? encodeURIComponent(code) + '@' : '') + 'open.ezviz.com/' + c.s + '/' + (c.ch || 1) + '.live';
+    let tok = null;
+    try { tok = await Cam.call('live', { u: url, force: t.tokBad === true }); t.tokBad = false; }
+    catch (e) {
+      if (/^(net|http\d*)$/.test(e.code || '') || /Zwischenstation nicht erreichbar/.test(e.message)) { try { tok = await Cam.token(); } catch (x) { } }
+      if (!tok) { t.busy = false; if (swap) { t.next = Date.now() + 600000; return; } return this.later(t, e.code === '20007' ? 'offline' : e.message, e.code === '20007' ? 120000 : 0); }
+    }
+    if (this.T[t.id] !== t || !this.want()) { t.busy = false; return; }
+    const fr = document.createElement('iframe'); fr.className = 'cdt-f' + (swap ? ' nxt' : ''); fr.title = 'Live ' + c.n; fr.setAttribute('allow', 'autoplay; fullscreen');
+    fr.srcdoc = camDoc({ accessToken: tok.t, url, env: { domain: tok.dom } }, { tile: 1 });
+    t.el.insertBefore(fr, $('.cdt-ov', t.el));
+    const p = { fr, ok: false, t0: Date.now() }; t[swap ? 'nxt' : 'cur'] = p; t.busy = false;
+    p.wd = setTimeout(() => { if (!p.ok) this.fail(t, p, 'Die Kamera antwortet gerade nicht'); }, 45000);
+  },
+  later(t, msg, ms) {
+    t.fails = (t.fails || 0) + 1; t.err = 1; t.msg = String(msg || '').length > 70 ? String(msg).slice(0, 68) + '…' : msg;
+    const d = ms || Math.min(60000, 3000 * Math.pow(2, Math.min(t.fails - 1, 5)));
+    t.next = Date.now() + d; clearTimeout(t.rt); t.rt = setTimeout(() => this.sync(), d + 100); this.sync();
+  },
+  fail(t, p, msg) {
+    const k = t.cur === p ? 'cur' : t.nxt === p ? 'nxt' : ''; if (!k) return;
+    this.kill(t, k);
+    if (k === 'nxt') { t.next = Date.now() + 600000; return; }
+    if (t.old) this.kill(t, 'old');
+    const hit = CAM_ERR.find(([re]) => re.test(msg));
+    if (/token|expired|10002/i.test(msg)) t.tokBad = true;
+    if (hit && hit[2] === 'code') return this.later(t, 'Code passt nicht – antippen', 3600e3);
+    if (hit && hit[2] === 'plan') return this.later(t, 'EZVIZ gibt das Bild nicht frei (Zugang abgelaufen?)', 1800e3);
+    this.later(t, hit ? hit[1] : msg);
+  },
+  /* neues Bild aufbauen; bei freiem Kanal im Hintergrund und dann tauschen (ohne Unterbrechung) */
+  renew(t, stalled) {
+    if (this.T[t.id] !== t || t.nxt || t.busy) return;
+    if (!stalled && t.cur && t.cur.ok && this.active() < DASH_MAX) return this.start(t, true);
+    const h = new Date().getHours();
+    if (!stalled && !(h >= 2 && h < 5)) { clearTimeout(t.rn); t.rn = setTimeout(() => this.renew(t), 3600e3); return; }
+    if (t.cur) { const p = t.cur; t.cur = null; clearTimeout(p.wd); try { p.fr.contentWindow.postMessage('stop', '*'); } catch (e) { } if (t.old) this.kill(t, 'old'); t.old = p; }
+    t.msg = stalled ? 'Bild hing – verbinde neu …' : ''; t.next = 0; this.start(t); this.sync();
+  },
+  onMsg(ev) {
+    const m = ev.data && ev.data.fpCam; if (!m) return;
+    for (const t of Object.values(this.T)) for (const k of ['cur', 'nxt']) {
+      const p = t[k]; if (!p || ev.source !== p.fr.contentWindow) continue;
+      if (m.ok) {
+        p.ok = true; clearTimeout(p.wd);
+        if (k === 'nxt') { this.kill(t, 'cur'); t.cur = p; t.nxt = null; p.fr.classList.remove('nxt'); }
+        if (t.old) this.kill(t, 'old');
+        t.fails = 0; t.msg = ''; t.err = 0; clearTimeout(t.rn); t.rn = setTimeout(() => this.renew(t), (6 + Math.random() * 2) * 3600e3);
+        this.sound(); this.sync();
+      } else if (m.stall && k === 'cur') this.renew(t, true);
+      else if (m.err) this.fail(t, p, String(m.err));
+      return;
+    }
+  },
+  sound() { for (const t of Object.values(this.T)) if (t.cur && t.cur.ok) try { t.cur.fr.contentWindow.postMessage({ fpUi: { mute: this.mute || !(this.full && this.sel === t.id) } }, '*'); } catch (e) { } },
+  click(e) {
+    Idle.last = Date.now();
+    const b = e.target.closest('[data-cd]');
+    if (b) {
+      if (b.dataset.cd === 'full') { this.full = true; this.sel = ''; }
+      else if (b.dataset.cd === 'snd') this.mute = !this.mute;
+      else { this.full = false; this.sel = ''; this.mute = true; }
+      this.sound(); this.sync(); return;
+    }
+    const el = e.target.closest('.cdt'); if (!el) return;
+    const c = Cam.get(el.dataset.id); if (!c) return;
+    if (c.enc && !c.code || /Code passt nicht/.test((this.T[c.id] || {}).msg || '')) { Cam.askCode(c.id).then(v => { if (v !== null) { const t = this.T[c.id]; if (t) { t.next = 0; t.msg = ''; t.err = 0; } this.sync(); } }); return; }
+    if (!this.full && this.mode() !== 'live') { Cam.play(c.id); return; }
+    if (!this.full) { this.full = true; this.sel = c.id; } else this.sel = this.sel === c.id ? '' : c.id;
+    this.sound(); this.sync();
+  },
+  open() { this.full = true; this.sel = ''; this.sync(); if (!this.want()) toast(Cam.cfg() ? 'Keine Kamera ausgewählt' : 'Zuerst EZVIZ verbinden', { bad: true }); },
+  init() {
+    addEventListener('message', ev => this.onMsg(ev));
+    document.addEventListener('visibilitychange', () => this.sync());
+    const after = (o, k) => { const f = o[k]; o[k] = function (...a) { const r = f.apply(this, a); setTimeout(() => CamDash.sync(), 30); return r; }; };
+    after(UI, 'render'); after(Frame, 'start'); after(Frame, 'stop'); after(Night, 'show'); after(Night, 'hide'); after(Cam, 'stop');
+    const play = Cam.play; Cam.play = function (...a) { CamDash.full = false; CamDash.sel = ''; CamDash.stopAll(); if (CamDash.el) CamDash.el.hidden = true; return play.apply(this, a); };
+  }
+};
+/* Handy: Kamera-Karte mit Standbildern auf „Heute“ (antippen = live) */
+function camCard() {
+  if (UI.wide || !Cam.cfg() || CamDash.mode() === 'aus') return '';
+  const l = CamDash.cams(); if (!l.length) return '';
+  return '<div class="card camcard"><h4>' + ic('cam') + ' Kameras<button class="lnk hlnk" data-act="camAll">alle live ›</button></h4><div class="camgrid sm">' + l.map(c => Cam.tile(c)).join('') + '</div></div>';
+}
+ACT.camAll = () => CamDash.open();
 
 /* ===== Erinnerungen & Wecker auf dem Gerät (Ton + Fenster) ===== */
 const Alerts = {
@@ -3879,7 +4066,7 @@ function start() {
   if (_started) return; _started = true;
   Store.init(); applyTheme(); UI.init();
   if (!D.v11) { D.v11 = 1; D.idle = 0; saveDev(); }   // ab 1.1: kein automatischer Bildschirmschoner mehr
-  Act.init(); AppleIn.init(); Cam.init(); Acc.init();
+  Act.init(); AppleIn.init(); Cam.init(); Acc.init(); CamDash.init();
   const v = D.start || 'heute'; UI.go(V[v] ? v : 'heute');
   Store.connect(); Store.watch(); Alerts.init(); Idle.init(); Wake.sync();
   Store.on(p => { if (p && p[0] !== '#') { Push.sync(); if (p === '/' || /^cal/.test(p)) Ext.refresh(); } });
