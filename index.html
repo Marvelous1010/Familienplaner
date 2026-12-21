@@ -569,17 +569,22 @@ ol.steps{margin:0 0 10px;padding-left:20px;line-height:1.45}ol.steps li{margin:4
 [data-theme=dark] .toast{background:#1B2331;border:1px solid #2A3445;color:#fff}
 [data-theme=dark] .new{background:#3DDC84;color:#062414}
 [data-theme=dark] .mp-ai .btn.pri{background:#fff;color:#0E3B26}
+
+/* Was koche ich? – Erklärung vor dem Foto */
+.fi-top{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:4px 4px 12px}.fi-e{font-size:40px;letter-spacing:4px}.fi-top b{font-size:20px;font-weight:850}.fi-top p{color:var(--ink2);font-size:15px;line-height:1.45;max-width:420px}
+.fi-btns{display:flex;flex-direction:column;gap:8px}.fi-btns .btn{min-height:52px;font-size:16.5px}
+[data-theme=dark] .fridgeintro .fi-top{background:linear-gradient(140deg,#16304A 0%,#1B4246 52%,#2A6A4E 100%);border-radius:20px;padding:18px 14px;margin-bottom:12px;color:#fff}[data-theme=dark] .fridgeintro .fi-top p{color:#D3E6DE}
 </style>
 </head>
 <body>
-<!-- Familienplaner · Version 1.9.0 · Stand 21.12.2026 20:45 -->
+<!-- Familienplaner · Version 1.9.1 · Stand 21.12.2026 20:50 -->
 <div class="app"><nav id="rail"></nav><div id="main"><header id="top"></header><section id="view"></section><nav id="tabs"></nav></div></div>
 <button id="fab" aria-label="Neu" style="display:none"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
 <div id="sheets"></div><div id="toasts"></div>
 <script>
 'use strict';
 /* ===== Familienplaner · Kern ===== */
-const APP_V = '1.9.0', APP_STAND = '21.12.2026 20:45', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
+const APP_V = '1.9.1', APP_STAND = '21.12.2026 20:50', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -2476,7 +2481,7 @@ V.essen = {
         (l.length ? '<div class="rcgrid">' + l.map(r => '<button class="rccard" data-act="rcOpen" data-r="' + r.id + '">' + (Taste.bad(r) ? '<i class="ta-badge" title="mögt ihr nicht">👎</i>' : '') + (r.img ? '<span class="rcimg"><img data-blob="' + r.img + '" alt=""></span>' : '<span class="rcimg emo">' + esc(r.ic || '🍽️') + '</span>') + '<b>' + esc(r.t) + '</b><small>' + (r.min ? '⏱ ' + r.min + ' Min.' : '') + (r.por ? ' · 👥 ' + r.por : '') + '</small></button>').join('') + '</div>' : '<div class="empty">' + (q ? 'Nichts gefunden.' : 'Noch keine Rezepte. Speichere eure Lieblingsgerichte mit Zutaten – dann landen sie mit einem Tipp auf der Einkaufsliste.') + '</div>');
     }
     const a = esWeek(), sl = Meal.slots(), td = Dt.today();
-    let h = '<div class="mp-ai"><button class="btn pri" data-act="esPlan">✨ Woche planen</button><button class="btn ghost" data-act="esFridge">📷 Was koche ich?</button><button class="btn ghost" data-act="tasteList">👎' + (Taste.count() ? ' ' + Taste.count() : '') + (UI.wide ? ' Mag ich nicht' : '') + '</button>' +
+    let h = '<div class="mp-ai"><button class="btn pri" data-act="esPlan">✨ Woche planen</button><button class="btn ghost" data-act="esFridge">📷 ' + (UI.wide ? 'Kühlschrank: Was koche ich?' : 'Was koche ich?') + '</button><button class="btn ghost" data-act="tasteList">👎' + (Taste.count() ? ' ' + Taste.count() : '') + (UI.wide ? ' Mag ich nicht' : '') + '</button>' +
       (AI.on() ? '' : '<small>mit Claude · <button class="lnk" data-act="go" data-v="claude">verbinden</button></small>') + '</div>';
     h += '<div class="mplan" style="--slots:' + sl.length + '"><div class="mp-h"><span></span>' + sl.map(([k, t, e]) => '<span>' + e + ' ' + t + '</span>').join('') + '</div>';
     for (let i = 0; i < 7; i++) {
@@ -5351,11 +5356,20 @@ function tasteSum() {
 }
 
 /* --- Was koche ich? Kühlschrank-Foto → Vorschläge --- */
+/* erst kurz erklären, was passiert – dann Kamera oder Fotos */
 ACT.esFridge = () => {
-  if (!AI.on()) { { toast('Dafür zuerst Claude verbinden'); UI.go('claude'); return; } }
-  const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*'; inp.multiple = true; inp.setAttribute('capture', 'environment');
-  inp.onchange = () => { const fl = [...inp.files].slice(0, 3); if (fl.length) fridgeRun(fl); };
-  inp.click();
+  const on = AI.on();
+  const s = Sheet.open({ title: '📷 Was koche ich?', cls: 'fridgeintro', small: true, html:
+    '<div class="fi-top"><span class="fi-e">🧊🥕🧀🥚</span><b>Fotografiere deinen Kühlschrank</b><p>… oder den Vorratsschrank. Claude erkennt, was da ist, und schlägt passende Gerichte vor – zuerst aus euren Rezepten, dann neue Ideen. Was ihr nicht mögt, bleibt weg.</p></div>' +
+    (on ? '<div class="fi-btns"><button class="btn pri wide" data-x="cam">📷 Kühlschrank fotografieren</button><button class="btn ghost wide" data-x="pick">🖼️ Foto auswählen</button></div><p class="hint c">Bis zu 3 Fotos auf einmal. Die Fotos gehen nur an Claude und werden nicht gespeichert.</p>'
+      : '<button class="btn pri wide" data-x="ai">✨ Dafür Claude verbinden</button><p class="hint c">Das geht mit Claude – einmal verbinden unter Mehr → Einstellungen → Claude.</p>') });
+  s.el.addEventListener('click', e => {
+    const b = e.target.closest('[data-x]'); if (!b) return;
+    if (b.dataset.x === 'ai') { s.close(); UI.go('claude'); return; }
+    const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*'; inp.multiple = true; if (b.dataset.x === 'cam') inp.setAttribute('capture', 'environment');
+    inp.onchange = () => { const fl = [...inp.files].slice(0, 3); if (fl.length) { s.close(); fridgeRun(fl); } };
+    inp.click();
+  });
 };
 async function fridgeRun(files) {
   const s = Sheet.open({ title: '📷 Was koche ich?', cls: 'fridgesheet', html: '<p class="hint fr-st">✨ Claude schaut in euren Kühlschrank … das dauert ein paar Sekunden.</p><div class="rcsload"></div><div class="fr-body"></div>' });
