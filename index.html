@@ -641,17 +641,20 @@ ol.steps{margin:0 0 10px;padding-left:20px;line-height:1.45}ol.steps li{margin:4
 .pt-res{font-size:14.5px;line-height:1.45}.pt-res ol{margin:6px 0 10px 20px;display:flex;flex-direction:column;gap:6px}.pt-res p{margin:6px 0}
 .pt-ok{color:#2E9E5B}.pt-bad{color:#C2412F}
 [data-theme=dark] .pt-steps li{background:#1A2230}[data-theme=dark] .pt-ok{color:#5BD48A}[data-theme=dark] .pt-bad{color:#FF8A7A}
+
+/* Verifizierungscode erklärt */
+.cc-help{margin:4px 0 12px 20px;display:flex;flex-direction:column;gap:8px;font-size:14.5px;line-height:1.45}
 </style>
 </head>
 <body>
-<!-- Familienplaner · Version 1.10.2 · Stand 22.12.2026 06:50 -->
+<!-- Familienplaner · Version 1.10.3 · Stand 22.12.2026 07:04 -->
 <div class="app"><nav id="rail"></nav><div id="main"><header id="top"></header><section id="view"></section><nav id="tabs"></nav></div></div>
 <button id="fab" aria-label="Neu" style="display:none"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
 <div id="sheets"></div><div id="toasts"></div>
 <script>
 'use strict';
 /* ===== Familienplaner · Kern ===== */
-const APP_V = '1.10.2', APP_STAND = '22.12.2026 06:50', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
+const APP_V = '1.10.3', APP_STAND = '22.12.2026 07:04', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -3817,7 +3820,11 @@ const Cam = {
     addEventListener('message', ev => this.onMsg(ev));
     /* kaputte Umlaute im Kameranamen (z. B. „Haust�r“): Liste einmal neu holen, die Zwischenstation liest sie jetzt richtig */
     setTimeout(() => { try { if (Store.ready && setting('ezviz', null) && Object.values(getP(S(), 'cam/c') || {}).some(c => c && !c.nn && /\uFFFD/.test(c.n || ''))) this.refresh().catch(() => { }); } catch (e) { } }, 9000);
-    document.addEventListener('visibilitychange', () => { if (document.visibilityState !== 'visible' && this.live && this.live.frame) this.stop(false, 'Pausiert'); });
+    /* App im Hintergrund: Bild aus (spart Akku) – zurück in der App: von selbst weiter */
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState !== 'visible') { if (this.live && (this.live.frame || this.live.failed)) { const L = this.live; clearTimeout(L.rt); if (L.frame) this.stop(false, 'Pausiert'); L.paused = true; L.auto = true; } }
+      else if (this.live && this.live.auto && this.el && this.el.isConnected) { const id = this.live.id; setTimeout(() => { if (this.live && this.live.id === id && this.live.auto) this.play(id, 'again'); }, 400); }
+    });
     document.addEventListener('error', e => { const im = e.target; if (im && im.dataset && im.dataset.camimg) { const id = im.dataset.camimg; im.remove(); if (getP(S(), 'cam/c/' + id + '/sn/u')) Store.set('cam/c/' + id + '/sn/bad', true); } }, true);
   },
   cfg() { return setting('ezviz', null); },
@@ -3882,11 +3889,11 @@ const Cam = {
     $('#main').insertBefore(el, $('#view'));
     return el;
   },
-  async play(id, retry) {
+  async play(id, retry, tries) {
     const c = this.get(id); if (!c) return;
     if (c.enc && !c.code && !retry) { const code = await this.askCode(id); if (code === null) return; }
     this.stop(true, '', true);
-    const L = this.live = { id, t0: Date.now(), retry: retry || '', ok: false };
+    const L = this.live = { id, t0: Date.now(), retry: retry || '', ok: false, tries: tries || 0 };
     this.ensure(); document.body.classList.add('camon'); Idle.last = Date.now();
     this.status('Verbinde mit EZVIZ …', 10); this.bar();
     const o = this.opt(), cc = this.get(id) || c, code = String(cc.code || '').trim();
@@ -3946,6 +3953,12 @@ const Cam = {
   kill() { const L = this.live; if (!L) return; clearTimeout(L.wd); clearTimeout(L.to); clearInterval(L.ti); if (L.frame) { try { L.frame.contentWindow.postMessage('stop', '*'); } catch (e) { } L.frame.remove(); L.frame = null; } },
   fail(msg, kind) {
     const L = this.live; if (!L) return; this.kill(); L.failed = true; L.ok = false;
+    /* offline, Netz, keine Antwort: nicht stehen bleiben – von selbst immer wieder versuchen (20 s, 30 s, dann jede Minute) */
+    if (!kind && this.el && !L.paused) {
+      const n = L.tries = (L.tries || 0) + 1, wait = n === 1 ? 20 : n === 2 ? 30 : 60, id = L.id, tries = n;
+      msg = String(msg || '').replace(/\s*(einfach )?nochmal versuchen\.?$/i, '') + ' Ich versuche es in ' + wait + ' Sekunden wieder.';
+      clearTimeout(L.rt); L.rt = setTimeout(() => { if (this.live === L && L.failed && !L.paused) this.play(id, 'auto', tries); }, wait * 1000);
+    }
     this.status(msg); const ov = $('.cl-ov', this.el); ov.classList.add('err');
     $('.cl-btns', ov).innerHTML = (kind === 'cfg' ? '' : '<button class="btn pri" data-act="camRetry">' + ic('refresh') + ' Nochmal</button>') +
       (kind === 'code' || (this.get(L.id) || {}).enc ? '<button class="btn" data-act="camCode">Code eintragen</button>' : '') +
@@ -3966,7 +3979,9 @@ const Cam = {
   askCode(id) {
     return new Promise(res => {
       const c = this.get(id); let done = false;
-      const sh = Sheet.open({ title: 'Verifizierungscode', small: true, onClose: () => { if (!done) res(null); }, html: '<p class="cmsg">„' + esc(c.n) + '“ ist verschlüsselt. Bitte den <b>Verifizierungscode</b> eintragen: 6 Großbuchstaben auf dem Aufkleber der Kamera bzw. der Verpackung – oder dein eigenes Verschlüsselungspasswort aus der EZVIZ-App.</p><input class="inp big code c" id="cc" maxlength="32" autocomplete="off" autocapitalize="characters" spellcheck="false" value="' + esc(c.code || '') + '"><p class="hint">Der Code wird nur in eurem Familienplaner gespeichert.</p><div class="row end"><button class="btn ghost" data-x="0">Ohne Code versuchen</button><button class="btn pri" data-x="1">Speichern & ansehen</button></div>' });
+      const sh = Sheet.open({ title: 'Verifizierungscode', small: true, onClose: () => { if (!done) res(null); }, html: '<p class="cmsg">Bei „' + esc(c.n) + '“ ist in EZVIZ die <b>Videoverschlüsselung</b> an. Die EZVIZ-App kennt den Schlüssel, der Familienplaner braucht ihn einmal.</p>' +
+        '<ol class="cc-help"><li><b>Code eintragen:</b> 6 Großbuchstaben auf dem weißen Aufkleber der Kamera (bei Akku-Kameras auf der Basisstation) – oder in der EZVIZ-App: Kamera → Einstellungen → Geräteinfo → Geräte-QR-Code → <b>Verifizierungscode</b>. Hast du dort ein eigenes Passwort vergeben, gilt das.</li>' +
+        '<li><b>Oder ohne Code:</b> in der EZVIZ-App bei der Kamera die <b>Video-/Bildverschlüsselung ausschalten</b>. Dann hier „Ohne Code versuchen“ – der Familienplaner merkt das beim nächsten Abgleich von selbst.</li></ol><input class="inp big code c" id="cc" maxlength="32" autocomplete="off" autocapitalize="characters" spellcheck="false" value="' + esc(c.code || '') + '"><p class="hint">Der Code wird nur in eurem Familienplaner gespeichert.</p><div class="row end"><button class="btn ghost" data-x="0">Ohne Code versuchen</button><button class="btn pri" data-x="1">Speichern & ansehen</button></div>' });
       const inp = $('#cc', sh.el); setTimeout(() => inp.focus(), 60);
       const fin = ok => {
         done = true; let v = inp.value.trim(); if (/^[a-z]{6}$/i.test(v)) v = v.toUpperCase();
@@ -4376,15 +4391,17 @@ const CamDash = {
       const b = $('b', t.el); if (b.textContent !== c.n) b.textContent = c.n;
       const img = $('.cdt-img', t.el), u = Cam.snapOk(c) ? c.sn.u : '';
       if (u && img.getAttribute('src') !== u) img.setAttribute('src', u); else if (!u && img.hasAttribute('src')) img.removeAttribute('src');
-      const can = live && n < DASH_MAX && c.on !== 0 && !(c.enc && !c.code);
-      if (can) { n++; if (!t.cur && !t.busy && Date.now() >= t.next) this.start(t); }
+      /* offline gemeldete Kameras alle 2 Minuten trotzdem versuchen – EZVIZ meldet „wieder da“ oft spät */
+      const off = c.on === 0, tryOff = off && Date.now() >= (t.offTry || 0);
+      const can = live && n < DASH_MAX && (!off || tryOff || !!t.cur || t.busy) && !(c.enc && !c.code);
+      if (can) { n++; if (!t.cur && !t.busy && Date.now() >= t.next) { if (off) t.offTry = Date.now() + 120000; this.start(t); } }
       else if (t.cur || t.nxt || t.old) ['cur', 'nxt', 'old'].forEach(k => this.kill(t, k));
       const on = !!(t.cur && t.cur.ok);
-      const msg = on ? '' : c.on === 0 ? 'offline' : c.enc && !c.code ? '🔒 Code fehlt – antippen' : !live ? '' : !can ? 'Standbild (max. ' + DASH_MAX + ' live)' : (t.msg || 'Verbinde …');
+      const msg = on ? '' : c.on === 0 ? (t.busy || t.cur ? 'Verbinde …' : 'offline – ich versuche es gleich wieder') : c.enc && !c.code ? '🔒 Code fehlt – antippen' : !live ? '' : !can ? 'Standbild (max. ' + DASH_MAX + ' live)' : (t.msg || 'Verbinde …');
       t.el.classList.toggle('live', on); t.el.classList.toggle('busy', can && !on && !t.err);
       const ov = $('.cdt-ov', t.el); ov.hidden = !msg; $('.cdt-msg', ov).textContent = msg;
     });
-    if (cams.some(c => c.on === 0) && !Cam._listing && Date.now() - (this._listAt || 0) > 600000) { this._listAt = Date.now(); Cam._listing = true; Cam.refresh().catch(() => { }).finally(() => { Cam._listing = false; }); }
+    if (cams.some(c => c.on === 0 || (c.enc && !c.code) || (this.T[c.id] && this.T[c.id].err)) && !Cam._listing && Date.now() - (this._listAt || 0) > 60000) { this._listAt = Date.now(); Cam._listing = true; Cam.refresh().catch(() => { }).finally(() => { Cam._listing = false; }); }
     if (!this._snapAt || Date.now() - this._snapAt > 60000) {
       this._snapAt = Date.now();
       (async () => { for (const c of cams) { const t = this.T[c.id]; if (!t || (t.cur && t.cur.ok)) continue; await Cam.snap(c.id); } })();
@@ -4404,7 +4421,7 @@ const CamDash = {
     try { tok = await Cam.call('live', { u: url, force: t.tokBad === true }); t.tokBad = false; }
     catch (e) {
       if (/^(net|http\d*)$/.test(e.code || '') || /Zwischenstation nicht erreichbar/.test(e.message)) { try { tok = await Cam.token(); } catch (x) { } }
-      if (!tok) { t.busy = false; if (swap) { t.next = Date.now() + 600000; return; } return this.later(t, e.code === '20007' ? 'offline' : e.message, e.code === '20007' ? 120000 : 0); }
+      if (!tok) { t.busy = false; if (swap) { t.next = Date.now() + 600000; return; } if (e.code === '20007') { t.offTry = Date.now() + 60000; return this.later(t, 'offline – ich versuche es gleich wieder', 60000); } return this.later(t, e.message, 0); }
     }
     if (this.T[t.id] !== t || !this.want()) { t.busy = false; return; }
     const fr = document.createElement('iframe'); fr.className = 'cdt-f' + (swap ? ' nxt' : ''); fr.title = 'Live ' + c.n; fr.setAttribute('allow', 'autoplay; fullscreen');
@@ -4446,6 +4463,7 @@ const CamDash = {
         p.ok = true; clearTimeout(p.wd);
         if (k === 'nxt') { this.kill(t, 'cur'); t.cur = p; t.nxt = null; p.fr.classList.remove('nxt'); }
         if (t.old) this.kill(t, 'old');
+        { const cc = Cam.get(t.id); if (cc && cc.on === 0) Store.set('cam/c/' + t.id + '/on', 1); }   // läuft wieder → für alle Geräte „online“
         t.fails = 0; t.msg = ''; t.err = 0; clearTimeout(t.rn); t.rn = setTimeout(() => this.renew(t), (6 + Math.random() * 2) * 3600e3);
         this.sound(); this.sync();
       } else if (m.stall && k === 'cur') this.renew(t, true);
@@ -4595,7 +4613,7 @@ const Say = {
     if (cur) out.push(cur); return out;
   },
   session(on) { try { const a = navigator.audioSession; if (a && /iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent) && 'ontouchend' in document) a.type = on ? 'playback' : 'auto'; } catch (e) { } },
-  say(t, fertig) {
+  say(t, fertig, o = {}) {
     const txt = this.clean(t); if (!txt || !this.ok()) { fertig && fertig(); return false; }
     try {
       const ss = speechSynthesis, busy = ss.speaking || ss.pending, my = ++this._n;
@@ -4606,7 +4624,7 @@ const Say = {
         this.session(true);
         const parts = this.chunks(txt), v = this.voice();
         parts.forEach((p, i) => {
-          const u = new SpeechSynthesisUtterance(p); u.lang = 'de-DE'; if (v) u.voice = v; u.rate = +D.kRate || .95; u.pitch = 1.05; u.volume = 1;
+          const u = new SpeechSynthesisUtterance(p); u.lang = 'de-DE'; if (v) u.voice = v; u.rate = o.rate || +D.kRate || .95; u.pitch = o.pitch || 1.05; u.volume = 1;
           if (i === 0) u.onstart = () => { if (my === this._n) this.state(true); };
           u.onerror = e => { const er = e && e.error; if (er === 'language-unavailable' || er === 'voice-unavailable') toast('Auf diesem Gerät fehlt die deutsche Stimme. In den Geräte-Einstellungen unter Sprachausgabe Deutsch laden.', { ms: 7000 }); if (my === this._n && er !== 'interrupted' && er !== 'canceled') { this.done(); fertig && fertig(); } };
           if (i === parts.length - 1) u.onend = () => { if (my === this._n) { this.done(); fertig && fertig(); } };
