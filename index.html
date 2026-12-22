@@ -1006,17 +1006,50 @@ ol.steps{margin:0 0 10px;padding-left:20px;line-height:1.45}ol.steps li{margin:4
 .kd-pet .pe .pf-av + i{font-size:24px;top:-6px;right:-6px}.ps-pet .pf-av + i{font-size:40px}.pp-pet .pf-av + i{font-size:48px}
 @keyframes pfblank{from{transform:translateY(70%);opacity:0}to{transform:none;opacity:.96}}
 @media (prefers-reduced-motion:reduce){.pf-kb,.pf-br{animation:none}}
+/* ===== Tiere ohne Schrift (1.15.1): nur Bilder, Geräusche und Sprechen ===== */
+.pr-x{width:54px;height:54px;padding:0;justify-content:center;border-radius:50%}.pr-x svg{width:28px;height:28px}
+.pr-title:empty{display:none}.pr .sh-emo,.sh-emo{font-size:30px;line-height:1}
+.pg-path span{font-size:22px}
+.pg-t{font-size:14px;letter-spacing:-2px;white-space:nowrap;padding:3px 10px 3px 8px}
+.pr-bubble,.pk-say{display:flex;align-items:center;gap:6px;width:auto;max-width:none;padding:12px 16px;line-height:1}
+.pr-bubble i,.pk-say i{display:block;width:12px;height:12px;border-radius:50%;background:#1D1F24;opacity:.3;animation:prdot 1s ease-in-out infinite}
+.pr-bubble i:nth-child(2),.pk-say i:nth-child(2){animation-delay:.15s}.pr-bubble i:nth-child(3),.pk-say i:nth-child(3){animation-delay:.3s}
+@keyframes prdot{0%,100%{transform:translateY(0);opacity:.3}40%{transform:translateY(-6px);opacity:1}}
+.pr-emo.talk{animation:prtalk .5s ease-in-out infinite}
+@keyframes prtalk{0%,100%{scale:1}50%{scale:1.025 1.04}}
+.pf-tk{position:absolute;inset:0;transform-origin:var(--hx,50%) var(--hy,30%)}
+.pf-tk.talk{animation:pftalk .55s ease-in-out infinite}
+@keyframes pftalk{0%,100%{transform:none}50%{transform:scale(1.008) translateY(-.3%)}}
+.pf-n{flex-direction:row;gap:4px;padding:6px 10px}.pf-n i{font-style:normal;font-size:30px;line-height:1}.pf-n b{font-size:12px;letter-spacing:1px;color:#E0603F;line-height:1}
+.pf-n.empty i{opacity:.35;filter:grayscale(1)}
+.pr-fd{width:68px;height:68px;padding:0;justify-content:center}.pr-fd span{font-size:42px;line-height:1}
+.pf-egg{font-size:44px;line-height:1;background:rgba(255,255,255,.85);border-radius:18px;padding:8px 14px;animation:eggnudge 3s ease-in-out infinite}
+@keyframes eggnudge{0%,30%,100%{transform:none}6%{transform:rotate(-10deg)}12%{transform:rotate(9deg)}18%{transform:rotate(-6deg)}24%{transform:rotate(3deg)}}
+.pr-a{min-width:0;width:64px;height:64px;padding:0;justify-content:center}.pr-a span{font-size:34px;line-height:1}
+.pr-it{padding:12px 6px}.pr-it span{font-size:44px}.pr-it.lock span{filter:grayscale(1)}
+.pr-badges .pr-it.lock span{opacity:.35}
+.pr-h{font-size:28px;margin:14px 0 6px;line-height:1}
+.pk-n{width:18px;height:18px;padding:0;border-radius:50%;background:var(--c,#4FAE62);border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.pk-say{font-size:0}
+.kd-pet .pi-new{font-size:34px;flex:none;animation:prbob 1.4s ease-in-out infinite}
+@keyframes prbob{50%{transform:translateY(-6px)}}
+.kd-pet .mood{font-size:30px}
+.pp-emo{font-style:normal;font-size:70px;line-height:1;animation:pop .5s .2s both}
+.petpick.kidsel .pet-o small{display:none}
+.pf-pola{padding-bottom:14px}.pf-heart{position:absolute;right:8px;bottom:8px;font-style:normal;font-size:30px;line-height:1;filter:drop-shadow(0 2px 4px rgba(0,0,0,.25))}
+.pet-adm{display:flex;flex-direction:column;gap:8px;margin-top:12px}.pet-adm .btn{justify-content:flex-start}
+@media (max-width:600px){.pr-a{width:58px;height:58px}.pr-a span{font-size:30px}.pr-fd{width:60px;height:60px}.pr-fd span{font-size:36px}}
 </style>
 </head>
 <body>
-<!-- Familienplaner · Version 1.15.0 · Stand 22.12.2026 12:19 -->
+<!-- Familienplaner · Version 1.15.1 · Stand 22.12.2026 12:45 -->
 <div class="app"><nav id="rail"></nav><div id="main"><header id="top"></header><section id="view"></section><nav id="tabs"></nav></div></div>
 <button id="fab" aria-label="Neu" style="display:none"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
 <div id="sheets"></div><div id="toasts"></div>
 <script>
 'use strict';
 /* ===== Familienplaner · Kern ===== */
-const APP_V = '1.15.0', APP_STAND = '22.12.2026 12:19', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
+const APP_V = '1.15.1', APP_STAND = '22.12.2026 12:45', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -5834,7 +5867,7 @@ const Say = {
         const rate = this.rate() * (o.rateMul || 1), v = this.voice();
         const parts = rate < .85 ? (txt.match(rate < .7 ? /[^.!?,;:]+[.!?,;:]*/g : /[^.!?]+[.!?]*/g) || [txt]).map(x => x.trim()).filter(Boolean).flatMap(x => this.chunks(x)) : this.chunks(txt);
         parts.forEach((p, i) => {
-          const u = new SpeechSynthesisUtterance(p); u.lang = 'de-DE'; if (v) u.voice = v; u.rate = rate; u.pitch = o.pitch || 1.05; u.volume = 1;
+          const u = new SpeechSynthesisUtterance(p); u.lang = 'de-DE'; if (v) u.voice = v; u.rate = rate; u.pitch = o.pitch || 1.05; u.volume = o.volume || 1;
           if (i === 0) u.onstart = () => { if (my === this._n) this.state(true); };
           u.onerror = e => { const er = e && e.error; if (er === 'language-unavailable' || er === 'voice-unavailable') toast('Auf diesem Gerät fehlt die deutsche Stimme. In den Geräte-Einstellungen unter Sprachausgabe Deutsch laden.', { ms: 7000 }); if (my === this._n && er !== 'interrupted' && er !== 'canceled') { this.done(); fertig && fertig(); } };
           if (i === parts.length - 1) u.onend = () => { if (my === this._n) { this.done(); fertig && fertig(); } };
@@ -6339,7 +6372,8 @@ V.kids = {
       '<button class="btn pri" data-act="kidsOn">🧒 Kids-Modus einschalten</button>' +
       '<p class="hint">Einschalten kann jeder. ' + (Lock.on() ? 'Ausschalten geht nur mit der Eltern-PIN.' : 'Beim Einschalten kannst du eine Eltern-PIN festlegen, dann können nur Eltern ihn wieder ausschalten.') + '</p>' +
       F.sw('pets', setting('pets', true), '🐉 Sternen-Haustier', 'Jedes Kind hat ein Tier, das mit den Sternen wächst – mit Levels und Abzeichen') +
-      F.sw('petFoto', setting('petFoto', true) !== false, '📷 Echte Tierfotos', 'Die Tiere als echte Fotos statt gezeichnet, mit vielen Spielen. Fotos von Wikimedia Commons (freie Lizenzen) – beim ersten Mal braucht es Internet') + '</div>' +
+      F.sw('petFoto', setting('petFoto', true) !== false, '📷 Echte Tierfotos', 'Die Tiere als echte Fotos statt gezeichnet, mit vielen Spielen. Fotos von Wikimedia Commons (freie Lizenzen) – beim ersten Mal braucht es Internet') +
+      (typeof Pet !== 'undefined' && setting('pets', true) && M.kids().length ? '<div class="pet-adm"><label class="lbl">Die Tiere der Kinder</label>' + M.kids().map(k => { const p = Pet.get(k.id); if (!p) return '<button class="btn ghost" data-act="petPick" data-m="' + k.id + '">' + esc(k.n) + ': Tier aussuchen</button>'; const i = Pet.info(k.id); return '<button class="btn ghost" data-act="petInfo" data-m="' + k.id + '">' + (p.e || '🥚') + ' ' + esc(k.n) + ': ' + esc(p.n || 'Tier') + ' · Level ' + i.L + '</button>'; }).join('') + '<p class="hint">Name, Level, Abzeichen, Bildnachweis der Fotos und Tier oder Name ändern. Bei den Kindern selbst gibt es bei den Tieren keine Schrift – die Tiere sprechen alles.</p></div>' : '') + '</div>' +
       '<div class="card set"><h4>🔊 Stimme</h4><label class="lbl">Sprechtempo<select class="inp" name="krate">' + RATES.map(([v, t]) => '<option value="' + v + '"' + (v === cur ? ' selected' : '') + '>' + t + '</option>').join('') + '</select></label><p class="hint">Gilt für alle Geräte – Tablet und Handys. Auch die Tiere sprechen so schnell.</p>' +
       '<label class="lbl">Stimme<select class="inp" id="kvoice">' + Kids.voiceOpts() + '</select></label>' +
       F.sw('ksay', D.ksay !== false, 'Erinnerungen und Lob ansagen', 'Im Kids-Modus sagt das Gerät Erinnerungen an und lobt beim Abhaken') +
@@ -7474,35 +7508,38 @@ const Pet = {
   party(kid, title, say, i, big) {
     const el = Kids.el; if (!el) return;
     const k = M.get(kid), x = document.createElement('div'); x.className = 'pet-party'; x.style.setProperty('--c', k ? k.c : '#F2A93B');
-    x.innerHTML = '<div class="pp-card"><div class="pp-pet">' + (big ? '<span>' + big + '</span>' : '<span>' + this.art(i, this.worn(kid, i)) + '</span>') + '</div><b>' + esc(title) + '</b></div>';
+    const emo = String(title).split(' ')[0];
+    x.innerHTML = '<div class="pp-card" aria-label="' + esc(title) + '"><div class="pp-pet">' + (big ? '<span>' + big + '</span>' : '<span>' + this.art(i, this.worn(kid, i)) + '</span>') + '</div><i class="pp-emo">' + (big ? '🎉' : emo) + '</i></div>';
     document.body.appendChild(x); Snd.fanfare();
     const r = x.querySelector('.pp-card').getBoundingClientRect(); confetti(r.left + r.width / 2, r.top + r.height / 3, k ? [k.c, '#F2A93B', '#ffffff'] : null);
-    if (Kids.talk()) setTimeout(() => Say.say(say), 600);
+    if (D.snd !== false) setTimeout(() => Say.say(say), 600);
     const off = () => { x.classList.add('out'); setTimeout(() => x.remove(), 400); };
     x.onclick = off; setTimeout(off, 6000);
   },
   /* kleine Karte oben in der Spalte des Kindes */
   card(k) {
     const i = this.info(k.id);
-    if (!i.p) return '<button class="kd-pet new" data-act="petPick" data-m="' + k.id + '"><span class="pe">' + (typeof PetArt !== 'undefined' ? PetArt.egg({ ground: false }) : '🥚') + '</span><span class="pi"><b>Wähle dein Haustier!</b><small>Es wächst mit deinen Sternen</small></span></button>';
+    if (!i.p) return '<button class="kd-pet new" data-act="petPick" data-m="' + k.id + '" aria-label="Wähle dein Haustier!"><span class="pe">' + (typeof PetArt !== 'undefined' ? PetArt.egg({ ground: false }) : '🥚') + '</span><span class="pi pi-new">👆</span></button>';
     const [me, mt] = this.mood(k.id), hop = Kids._hop && Kids._hop.k === k.id && Date.now() - Kids._hop.at < 1200;
-    return '<button class="kd-pet' + (hop ? ' hop' : '') + (me === '😴' ? ' sleep' : '') + '" data-act="petOpen" data-m="' + k.id + '"><span class="pe" style="--s:' + i.size + '">' + this.art(i, { ...this.worn(k.id, i), ground: false, night: me === '😴' }) + '</span>' +
-      '<span class="pi"><b>' + esc(i.p.n || 'Mein Tier') + '</b><small>Level ' + i.L + (i.egg ? ' · Ei' : '') + '</small><span class="bar"><i style="width:' + i.pct + '%"></i></span></span><span class="mood">' + me + '<small>' + mt + '</small></span></button>';
+    return '<button class="kd-pet' + (hop ? ' hop' : '') + (me === '😴' ? ' sleep' : '') + '" data-act="petOpen" data-m="' + k.id + '" aria-label="' + esc((i.p.n || 'Mein Tier') + ', Level ' + i.L + ', ' + mt) + '" data-mood="' + esc(mt) + '"><span class="pe" style="--s:' + i.size + '">' + this.art(i, { ...this.worn(k.id, i), ground: false, night: me === '😴' }) + '</span>' +
+      '<span class="pi"><span class="bar"><i style="width:' + i.pct + '%"></i></span></span><span class="mood">' + me + '</span></button>';
   }
 };
 
 ACT.petPick = a => {
   const kid = a.dataset.m, k = M.get(kid); if (!k) return; const cur = Pet.get(kid);
   const names = [...PET_NAMES].sort(() => Math.random() - .5).slice(0, 6);
-  const s = Sheet.open({ title: cur ? 'Anderes Tier für ' + esc(k.n) : 'Dein Haustier, ' + esc(k.n) + '!', cls: 'petpick', html: '<form class="frm"><div class="pet-grid">' +
-    PET_ANIMALS.map(([e, n]) => { const ph = typeof PetFoto !== 'undefined' && PetFoto.on() && PetFoto.has(e); return '<button type="button" class="pet-o" data-e="' + e + '" aria-pressed="' + (cur ? cur.e === e : false) + '"><span class="pet-art">' + (ph ? PetFoto.card(e) : typeof PetArt !== 'undefined' && PetArt.has(e) ? PetArt.svg(e, { ground: false }) : e) + '</span><small>' + (ph ? PetFoto.kind(e) : n) + '</small></button>'; }).join('') + '</div>' +
+  const kidsel = Kids.on(), talk = t => { if (kidsel && D.snd !== false) Say.say(t, null, { pitch: 1.3 }); };
+  if (kidsel && !cur) talk('Such dir ein Tier aus, ' + k.n + '!');
+  const s = Sheet.open({ title: cur ? 'Anderes Tier für ' + esc(k.n) : 'Dein Haustier, ' + esc(k.n) + '!', cls: 'petpick' + (kidsel ? ' kidsel' : ''), html: '<form class="frm"><div class="pet-grid">' +
+    PET_ANIMALS.map(([e, n]) => { const ph = typeof PetFoto !== 'undefined' && PetFoto.on() && PetFoto.has(e); return '<button type="button" class="pet-o" data-e="' + e + '" aria-label="' + (ph ? PetFoto.kind(e) : n) + '" aria-pressed="' + (cur ? cur.e === e : false) + '"><span class="pet-art">' + (ph ? PetFoto.card(e) : typeof PetArt !== 'undefined' && PetArt.has(e) ? PetArt.svg(e, { ground: false }) : e) + '</span><small>' + (ph ? PetFoto.kind(e) : n) + '</small></button>'; }).join('') + '</div>' +
     '<label class="lbl">Wie soll es heißen?<input class="inp" name="n" maxlength="20" value="' + esc(cur ? cur.n || '' : '') + '" placeholder="Name"></label><div class="chips pet-names">' + names.map(n => '<button type="button" class="chip" data-n="' + esc(n) + '">' + esc(n) + '</button>').join('') + '</div>' +
     '<p class="hint">' + (cur ? 'Level und Abzeichen bleiben erhalten.' : 'Mit jedem Stern wächst dein Tier. Erst ist es ein Ei – nach 5 Sternen schlüpft es!') + '</p>' +
     '<div class="row end sticky"><button type="button" class="btn ghost" data-x="0">Abbrechen</button><button class="btn pri">' + (cur ? 'Speichern' : 'Los geht’s!') + '</button></div></form>' });
   const f = $('form', s.el); let pick = cur ? cur.e : '';
   f.addEventListener('click', e => {
-    const o = e.target.closest('.pet-o'); if (o) { pick = o.dataset.e; $$('.pet-o', f).forEach(x => x.setAttribute('aria-pressed', x === o)); if (Kids.talk()) Say.say(o.querySelector('small').textContent); return; }
-    const c = e.target.closest('[data-n]'); if (c) { f.n.value = c.dataset.n; return; }
+    const o = e.target.closest('.pet-o'); if (o) { pick = o.dataset.e; $$('.pet-o', f).forEach(x => x.setAttribute('aria-pressed', x === o)); const a = PET_ANIMALS.find(x => x[0] === pick); if (typeof PetSnd !== 'undefined') PetSnd.voice(pick); setTimeout(() => talk((a ? a[1] : '') + '!'), 700); return; }
+    const c = e.target.closest('[data-n]'); if (c) { f.n.value = c.dataset.n; talk(c.dataset.n); return; }
     if (e.target.closest('[data-x="0"]')) s.close();
   });
   f.addEventListener('submit', e => {
@@ -7511,7 +7548,7 @@ ACT.petPick = a => {
     if (cur) Store.upd('pet/' + kid, { e: pick, n });
     else Store.set('pet/' + kid, { e: pick, n, lv: Pet.level(Pet.earned(kid)), at: Date.now() });
     s.close(); Snd.ok();
-    if (!cur && Kids.talk()) { const i = Pet.info(kid); Say.say(i.egg ? 'Hallo ' + n + '! Noch ist ' + n + ' ein Ei. Mit ' + plural(i.rest, 'Stern', 'Sternen') + ' schlüpft es.' : 'Hallo ' + n + '! ' + n + ' ist schon Level ' + i.L + '!'); }
+    if (!cur && (kidsel ? D.snd !== false : Kids.talk())) { const i = Pet.info(kid); Say.say(i.egg ? 'Hallo ' + n + '! Noch ist ' + n + ' ein Ei. Mit ' + plural(i.rest, 'Stern', 'Sternen') + ' schlüpft es.' : 'Hallo ' + n + '! ' + n + ' ist schon Level ' + i.L + '!'); }
   });
 };
 ACT.petOpen = a => {
@@ -7858,11 +7895,11 @@ const PetLife = {
     const ks = M.kids().filter(k => Pet.get(k.id)); if (!ks.length) return;
     LS.set('fp_petmorning', d); this._hi = Date.now();
     /* nicht neu zeichnen – sonst geht das Antippen verloren, das gerade läuft */
-    $$('#kids .kd-pet[data-m]').forEach(b => { if (b.querySelector('.kp-hi')) return; const x = document.createElement('span'); x.className = 'kp-hi'; x.textContent = 'Guten Morgen! 👋'; b.appendChild(x); });
+    $$('#kids .kd-pet[data-m]').forEach(b => { if (b.querySelector('.kp-hi')) return; const x = document.createElement('span'); x.className = 'kp-hi'; x.textContent = '👋'; b.appendChild(x); });
     setTimeout(() => $$('.kp-hi').forEach(x => x.remove()), 7200);
     PetSnd.happy();
     const txt = 'Guten Morgen, ' + joinDe(ks.map(k => k.n)) + '! ' + joinDe(ks.map(k => Pet.get(k.id).n || 'euer Tier')) + (ks.length > 1 ? ' haben' : ' hat') + ' euch vermisst!';
-    const go = (n = 0) => { if (!Kids.talk()) return; if (Say.on && n < 12) return setTimeout(() => go(n + 1), 1000); Say.say(txt, null, { pitch: 1.3 }); };
+    const go = (n = 0) => { if (D.snd === false) return; if (Say.on && n < 12) return setTimeout(() => go(n + 1), 1000); Say.say(txt, null, { pitch: 1.3 }); };
     setTimeout(go, 1800);
   }
 };
@@ -7918,6 +7955,24 @@ const PetSnd = {
   music() { [523, 659, 784, 659, 523, 659, 784, 1047, 784, 659, 523, 659].forEach((f, i) => Snd.tone(f, i * .22, .2, 'triangle', .12)); }
 };
 
+/* ---------- Stimme der Tiere: alles, was ein Tier sagt, wird gesprochen – Schrift gibt es bei den Tieren nicht (die Kinder können noch nicht lesen) ---------- */
+const PetVoice = {
+  can() { return D.snd !== false && Say.ok(); },
+  /* je kleiner, desto höher; große Tiere (Drache, Schildkröte, Panda) etwas tiefer */
+  pitch(i) {
+    if (!i || !i.p) return 1.4;
+    if (i.egg) return 1.55;
+    const base = { Baby: 1.6, Kind: 1.45, 'Groß': 1.25, Champion: 1.15 }[PetLife.stage(i.L)[1]] || 1.4;
+    const adj = { '🐉': -.2, '🦖': -.25, '🐢': -.15, '🐼': -.1, '🐰': .1, '🐧': .05, '🐱': .05 }[i.p.e] || 0;
+    return Math.max(.8, Math.min(2, base + adj));
+  },
+  /* soft: leise und etwas langsamer (nachts) · gibt false zurück, wenn das Gerät nicht sprechen kann oder stumm ist */
+  say(i, t, o = {}) {
+    if (!t || !this.can()) return false;
+    return Say.say(t, o.done || null, { pitch: o.pitch || this.pitch(i), rateMul: o.soft ? .9 : 1, volume: o.soft ? .45 : 1 }) !== false;
+  }
+};
+
 /* ---------- das Tierzimmer ---------- */
 const PetRoom = {
   el: null, kid: null, last: 0, busy: 0,
@@ -7926,7 +7981,7 @@ const PetRoom = {
     const k = M.get(kid), i = Pet.info(kid); if (!k || !i.p) return;
     this.close(true); this.kid = kid; this.last = Date.now(); this.L = i.L; this.E = i.e;
     const el = this.el = document.createElement('div'); el.id = 'petroom'; el.className = 'pr'; el.style.setProperty('--c', k.c);
-    el.innerHTML = '<div class="pr-top"><button class="pr-x" data-x="close" aria-label="Zurück">' + ic('l') + '<span>Zurück</span></button><div class="pr-title"></div><div class="pr-needs"></div></div>' +
+    el.innerHTML = '<div class="pr-top"><button class="pr-x" data-x="close" aria-label="Zurück">' + ic('l') + '</button><div class="pr-title"></div><div class="pr-needs"></div></div>' +
       '<div class="pr-grow"></div><div class="pr-stage"><div class="pr-deco"></div><div class="pr-pet"><div class="pr-shadow"></div><div class="pr-body"><span class="pr-emo"></span><span class="pr-hat"></span><span class="pr-face"></span></div><div class="pr-bubble"></div></div><div class="pr-fx"></div></div>' +
       '<div class="pr-bar"><div class="pr-food"></div><div class="pr-acts"></div></div>';
     document.body.appendChild(el);
@@ -7940,7 +7995,7 @@ const PetRoom = {
     const d = Dt.today(), h = new Date().getHours(), gm = LS.get('fp_petgm', {});
     if (!PetLife.awake(Date.now())) this.say('Psst … ' + (i.p.n || 'ich') + ' schläft. Ganz leise streicheln!', false);
     else if (h < 11 && gm[kid] !== d) { gm[kid] = d; LS.set('fp_petgm', gm); setTimeout(() => this.say('Guten Morgen, ' + k.n + '! Ich hab dich vermisst!'), 500); PetSnd.voice(i.egg ? '🥚' : i.p.e); }
-    else setTimeout(() => this.say(pick(['Hallo ' + k.n + '!', 'Da bist du ja, ' + k.n + '!', 'Spielst du mit mir?']), false), 400);
+    else setTimeout(() => this.say(pick(['Hallo ' + k.n + '!', 'Da bist du ja, ' + k.n + '!', 'Spielst du mit mir?'])), 400);
   },
   close(quiet) {
     PetLife.flush(); if (this._dragStop) this._dragStop(); $$('.pr-drag').forEach(x => x.remove());
@@ -7955,11 +8010,13 @@ const PetRoom = {
     const el = this.el; if (!el) return;
     const kid = this.kid, i = this.info(), k = M.get(kid), st = PetLife.stage(i.L), n = PetLife.needs(kid), f = PetLife.food(kid), w = PetLife.wear(kid), night = this.night();
     el.className = 'pr bg-' + PetLife.bg(kid, i.L) + (night ? ' night' : '') + (i.egg ? ' egg' : '') + (el.classList.contains('out') ? ' out' : '');
-    $('.pr-title', el).innerHTML = '<b>' + esc(i.p.n || 'Mein Tier') + '</b><small>' + st[2] + ' ' + st[1] + ' · Level ' + i.L + (i.egg ? '' : ' · ' + esc(Pet.kind(i.p.e))) + '</small>';
-    $('.pr-needs', el).innerHTML = PL_NEEDS.map(([key, t, e]) => '<div class="pr-need' + (n[key] < 35 ? ' low' : '') + '" data-k="' + key + '" title="' + t + '"><span>' + e + '</span><i><b style="width:' + n[key] + '%"></b></i></div>').join('');
+    $('.pr-title', el).innerHTML = '';
+    el.setAttribute('aria-label', (i.p.n || 'Mein Tier') + ', Level ' + i.L);
+    $('.pr-needs', el).innerHTML = PL_NEEDS.map(([key, t, e]) => '<div class="pr-need' + (n[key] < 35 ? ' low' : '') + '" data-k="' + key + '" aria-label="' + t + '"><span>' + e + '</span><i><b style="width:' + n[key] + '%"></b></i></div>').join('');
     const idx = PL_STAGES.indexOf(st);
-    $('.pr-grow', el).innerHTML = '<div class="pg-path">' + PL_STAGES.map((s, j) => '<span class="' + (j < idx ? 'done' : j === idx ? 'on' : '') + '" title="' + s[1] + ' ab Level ' + s[0] + '">' + s[2] + '<small>' + s[1] + '</small></span>').join('<i>›</i>') + '</div>' +
-      '<div class="pg-bar"><i style="width:' + i.pct + '%"></i></div><small class="pg-t">Noch ' + plural(i.rest, 'Stern', 'Sterne') + ' bis Level ' + (i.L + 1) + '</small>';
+    /* Wachsen ohne Schrift: Bilder der Stufen, Balken und so viele Sterne, wie noch fehlen */
+    $('.pr-grow', el).innerHTML = '<div class="pg-path">' + PL_STAGES.map((s, j) => '<span class="' + (j < idx ? 'done' : j === idx ? 'on' : '') + '" aria-label="' + s[1] + '">' + s[2] + '</span>').join('<i>›</i>') + '</div>' +
+      '<div class="pg-bar"><i style="width:' + i.pct + '%"></i></div>' + PetRoom.stars(i.rest);
     /* das Tier als Zeichnung – nur neu malen, wenn sich Tier, Ei-Risse, Hut oder Brille ändern (sonst laufen die Bewegungen weiter) */
     const wn = Pet.worn(kid, i), emo = $('.pr-emo', el), ak = [i.egg ? 'egg' + (i.pct > 85 ? 2 : i.pct > 55 ? 1 : 0) : i.p.e, wn.hat, wn.face].join('|');
     if (emo.dataset.k !== ak) { emo.dataset.k = ak; emo.dataset.e = Pet.face(i); emo.innerHTML = Pet.art(i, { ...wn, ground: false }); }
@@ -7972,12 +8029,19 @@ const PetRoom = {
     $('.pr-pet', el).classList.toggle('sleep', night);
     if (first) $('.pr-pet', el).style.left = '50%';
     const fav = PL_FAV[i.p.e];
-    $('.pr-food', el).innerHTML = i.egg ? '<small class="pf-egg">🥚 Ein Ei isst noch nichts – mit ' + plural(i.rest, 'Stern', 'Sternen') + ' schlüpft es!</small>'
-      : '<small class="pf-n' + (f.left ? '' : ' empty') + '">' + (f.left ? 'Futter' : 'Napf leer') + '<b>' + f.left + '</b></small>' + PL_FOOD.concat(fav ? [fav] : []).map(([e, t]) => '<button type="button" class="pr-fd' + (fav && e === fav[0] ? ' fav' : '') + '" data-food="' + e + '" aria-label="' + t + (fav && e === fav[0] ? ' (Lieblingsessen)' : '') + '"' + (f.left ? '' : ' data-empty="1"') + '><span>' + e + '</span><small>' + t + '</small></button>').join('');
+    $('.pr-food', el).innerHTML = PetRoom.foodBar(i, f, PL_FOOD.concat(fav ? [fav] : []), fav);
     const others = M.kids().filter(x => x.id !== kid && Pet.get(x.id)).length;
     const acts = [['ball', '⚽', 'Ball'], ['tickle', '🤭', 'Kitzeln'], ['bath', '🛁', 'Baden'], ['brush', '🪮', 'Bürsten'], ['tricks', '✨', 'Tricks'], ['wear', '🎀', 'Anziehen'], ['badges', '🏅', 'Abzeichen']].concat(others ? [['park', '👯', 'Spieltreff']] : []);
-    $('.pr-acts', el).innerHTML = acts.map(([x, e, t]) => '<button type="button" class="pr-a" data-x="' + x + '"><span>' + e + '</span><small>' + t + '</small></button>').join('');
+    $('.pr-acts', el).innerHTML = PetRoom.actBtns(acts);
   },
+  /* ---- Leisten ohne Schrift ---- */
+  stars(n) { return '<span class="pg-t" aria-label="Noch ' + n + ' Sterne">' + (n <= 10 ? '⭐'.repeat(Math.max(0, n)) : '⭐⭐⭐⭐⭐…') + '</span>'; },
+  foodBar(i, f, list, fav) {
+    if (i.egg) return '<button type="button" class="pf-egg" data-x="eggfood" aria-label="Ein Ei isst noch nichts">🥚</button>';
+    return '<span class="pf-n' + (f.left ? '' : ' empty') + '" aria-label="Futter: ' + f.left + '"><i>🥣</i><b>' + (f.left ? '●'.repeat(Math.min(6, f.left)) : '') + '</b></span>' +
+      list.map(([e, t]) => '<button type="button" class="pr-fd' + (fav && e === fav[0] ? ' fav' : '') + '" data-food="' + e + '" aria-label="' + t + (fav && e === fav[0] ? ' (Lieblingsessen)' : '') + '"' + (f.left ? '' : ' data-empty="1"') + '><span>' + e + '</span></button>').join('');
+  },
+  actBtns(A) { return A.map(([x, e, t]) => '<button type="button" class="pr-a" data-x="' + x + '" aria-label="' + t + '"><span>' + e + '</span></button>').join(''); },
   deco(bg, night) {
     const D0 = {
       wiese: ['<i class="d-sun">' + (night ? '🌙' : '☀️') + '</i>', '<i class="d-cloud c1">☁️</i>', '<i class="d-cloud c2">☁️</i>', '<i class="d-fl f1">🌼</i>', '<i class="d-fl f2">🌷</i>', '<i class="d-fl f3">🌻</i>', '<i class="d-tree">🌳</i>', '<i class="d-bf">🦋</i>'],
@@ -7988,13 +8052,22 @@ const PetRoom = {
     };
     return (D0[bg] || D0.wiese).join('') + (night ? '<i class="d-star s1">✨</i><i class="d-star s2">⭐</i><i class="d-star s3">✨</i>' : '');
   },
-  /* ---- Sprechblase und Stimme (höher, wie ein kleines Tier) ---- */
-  say(t, voice = true) {
-    const b = this.el && $('.pr-bubble', this.el); if (!b) return;
-    b.textContent = t; b.classList.remove('on'); void b.offsetWidth; b.classList.add('on');
-    clearTimeout(this._bt); this._bt = setTimeout(() => b.classList.remove('on'), Math.max(2600, t.length * 90));
-    if (voice && Kids.talk()) Say.say(t, null, { pitch: 1.3 });
+  /* ---- Sprechen: das Tier sagt es laut (höhere Stimme) – die Blase zeigt nur, dass es gerade spricht, ohne Schrift ----
+     voice=false: leise (nachts immer leise) · o.done: wenn es fertig gesprochen hat · o.pitch: andere Stimmlage */
+  said: [],
+  say(t, voice = true, o = {}) {
+    const b = this.el && $('.pr-bubble', this.el); if (!b) { o.done && o.done(); return; }
+    this.said = this.said.concat(t).slice(-30);
+    const n = this._sayN = (this._sayN || 0) + 1, soft = voice === false || this.night();
+    b.dataset.t = t; b.innerHTML = '<i></i><i></i><i></i>';
+    b.classList.remove('on'); void b.offsetWidth; b.classList.add('on'); this.talking(true);
+    let fin = false;
+    const end = () => { if (fin) return; fin = true; clearTimeout(this._bt); if (n === this._sayN) { b.classList.remove('on'); this.talking(false); } o.done && o.done(); };
+    clearTimeout(this._bt); this._bt = setTimeout(end, Math.max(2400, t.length * 85) + 1200);   // falls die Stimme kein „fertig“ meldet
+    if (!PetVoice.say(this.info(), t, { soft, pitch: o.pitch, done: () => setTimeout(end, 200) })) { clearTimeout(this._bt); this._bt = setTimeout(end, Math.min(1800, 600 + t.length * 20)); }
   },
+  /* während das Tier spricht, bewegt es sich ein bisschen (wie beim Reden) */
+  talking(on) { if (!this.el) return; const t = this.el.classList.contains('photo') && this.pf && this.pf.tk || $('.pr-emo', this.el); if (t) t.classList.toggle('talk', !!on); },
   anim(cls, ms) { const b = this.el && $('.pr-body', this.el); if (!b) return; b.classList.remove(cls); void b.offsetWidth; b.classList.add(cls); this.busy = Date.now() + ms; setTimeout(() => b.classList.remove(cls), ms); },
   /* kleine Teilchen: Herzen, Krümel, Blasen, Sterne */
   fx(e, x, y, o = {}) {
@@ -8021,7 +8094,7 @@ const PetRoom = {
     if (i.egg) { if (Math.random() < .5) this.anim('wob', 900); return; }
     const n = PetLife.needs(this.kid), low = PL_NEEDS.filter(([k]) => n[k] < 35);
     const r = Math.random();
-    if (h >= 19.5 && r < .15) { this.anim('yawn', 1400); PetSnd.yawn(); this.say('Uaaah … ich werde müde.', false); return; }
+    if (h >= 19.5 && r < .15) { this.anim('yawn', 1400); PetSnd.yawn(); const c = this.center(.2); this.fx('💤', c.x + 30, c.y, { cls: 'zzz', dx: 40, dy: -80, ms: 2000 }); return; }
     if (low.length && r < .25) { const c = this.center(0); this.fx(low[0][2], c.x + 40, c.y - 10, { cls: 'think', dx: 0, dy: -30, ms: 2200 }); return; }
     if (r < .4) { this.anim('look', 1600); return; }
     if (r < .62) { this.anim('hop', 700); return; }
@@ -8117,7 +8190,7 @@ const PetRoom = {
   feed(food, g, from) {
     const i = this.info(), k = M.get(this.kid), f = PetLife.food(this.kid), n = PetLife.needs(this.kid), fav = PL_FAV[i.p.e], isFav = fav && fav[0] === food;
     const drop = () => g && g.remove();
-    if (i.egg) { drop(); return this.say('Ein Ei isst noch nichts!'); }
+    if (i.egg) { drop(); this.anim('wob', 900); return this.say('Ein Ei isst noch nichts! Noch ' + plural(i.rest, 'Stern', 'Sterne') + ', dann schlüpfe ich!'); }
     if (this.night()) { drop(); return this.say('Psst, ich schlafe … morgen früh esse ich wieder.', false); }
     if (!f.left) { drop(); this.anim('no', 700); PetSnd.voice && PetSnd.voice(i.p.e); return this.say('Mein Napf ist leer. Wenn du eine Aufgabe schaffst, gibt’s Nachschub!'); }
     if (n.h >= 96) { drop(); this.anim('no', 700); return this.say('Ich bin pappsatt! Danke, ' + k.n + '!'); }
@@ -8168,22 +8241,28 @@ const PetRoom = {
   },
   tricksSheet() {
     const i = this.info();
-    const s = Sheet.open({ title: '✨ Tricks von ' + esc(i.p.n || 'deinem Tier'), small: true, cls: 'prsheet', html: '<div class="pr-grid">' + PL_TRICKS.map(([L, t, n, e]) => '<button type="button" class="pr-it' + (i.L >= L ? '' : ' lock') + '" data-t="' + t + '"><span>' + (i.L >= L ? e : '🔒') + '</span><b>' + n + '</b><small>' + (i.L >= L ? 'Antippen!' : 'ab Level ' + L) + '</small></button>').join('') + '</div>' });
+    const s = Sheet.open({ title: '<span class="sh-emo" aria-label="Tricks">✨</span>', small: true, cls: 'prsheet', html: '<div class="pr-grid">' + PL_TRICKS.map(([L, t, n, e]) => '<button type="button" class="pr-it' + (i.L >= L ? '' : ' lock') + '" data-t="' + t + '" aria-label="' + n + '"><span>' + (i.L >= L ? e : '🔒') + '</span></button>').join('') + '</div>' });
     s.el.addEventListener('click', e => { const b = e.target.closest('[data-t]'); if (!b) return; if (b.classList.contains('lock')) { this.say('Das lerne ich noch – sammle Sterne!'); return; } s.close(); setTimeout(() => this.trick(b.dataset.t), 250); });
   },
   /* ---- Anziehen und Zuhause ---- */
   wearSheet() {
     const kid = this.kid, i = this.info(), w = PetLife.wear(kid);
-    const row = (slot, items) => '<div class="pr-grid">' + '<button type="button" class="pr-it' + (!w[slot] || w[slot] === '-' ? ' on' : '') + '" data-w="' + slot + '" data-v=""><span>🚫</span><b>Nichts</b><small>&nbsp;</small></button>' + items.map(([L, e, n]) => '<button type="button" class="pr-it' + (i.L >= L ? '' : ' lock') + (w[slot] === e ? ' on' : '') + '" data-w="' + slot + '" data-v="' + e + '"><span>' + (i.L >= L ? e : '🔒') + '</span><b>' + n + '</b><small>' + (i.L >= L ? '&nbsp;' : 'ab Level ' + L) + '</small></button>').join('') + '</div>';
-    const s = Sheet.open({ title: '🎀 Anziehen & Zuhause', cls: 'prsheet', html: '<h4>Auf dem Kopf</h4>' + row('h', PL_ACC.filter(a => a[3] === 'h')) + '<h4>Im Gesicht</h4>' + row('f', PL_ACC.filter(a => a[3] === 'f')) +
-      '<h4>Zuhause</h4><div class="pr-grid">' + PL_BGS.map(([L, b, n, e]) => '<button type="button" class="pr-it' + (i.L >= L ? '' : ' lock') + (PetLife.bg(kid, i.L) === b ? ' on' : '') + '" data-w="bg" data-v="' + b + '"><span>' + (i.L >= L ? e : '🔒') + '</span><b>' + n + '</b><small>' + (i.L >= L ? '&nbsp;' : 'ab Level ' + L) + '</small></button>').join('') + '</div><p class="hint c">Neue Sachen kommen mit jedem Level dazu – Sterne musst du dafür nicht ausgeben.</p>' });
+    const row = (slot, items) => '<div class="pr-grid">' + '<button type="button" class="pr-it' + (!w[slot] || w[slot] === '-' ? ' on' : '') + '" data-w="' + slot + '" data-v="" aria-label="Nichts"><span>🚫</span></button>' + items.map(([L, e, n]) => '<button type="button" class="pr-it' + (i.L >= L ? '' : ' lock') + (w[slot] === e ? ' on' : '') + '" data-w="' + slot + '" data-v="' + e + '" aria-label="' + n + '"><span>' + (i.L >= L ? e : '🔒') + '</span></button>').join('') + '</div>';
+    const s = Sheet.open({ title: '<span class="sh-emo" aria-label="Anziehen">🎀</span>', cls: 'prsheet', html: '<h4 class="pr-h" data-h="h" aria-label="Auf dem Kopf">🎩</h4>' + row('h', PL_ACC.filter(a => a[3] === 'h')) + '<h4 class="pr-h" data-h="f" aria-label="Im Gesicht">👓</h4>' + row('f', PL_ACC.filter(a => a[3] === 'f')) +
+      '<h4 class="pr-h" data-h="bg" aria-label="Zuhause">🏡</h4><div class="pr-grid">' + PL_BGS.map(([L, b, n, e]) => '<button type="button" class="pr-it' + (i.L >= L ? '' : ' lock') + (PetLife.bg(kid, i.L) === b ? ' on' : '') + '" data-w="bg" data-v="' + b + '" aria-label="' + n + '"><span>' + (i.L >= L ? e : '🔒') + '</span></button>').join('') + '</div>' });
     s.el.addEventListener('click', e => {
       const b = e.target.closest('[data-w]'); if (!b) return;
-      if (b.classList.contains('lock')) { toast('🔒 Das gibt es ab einem höheren Level'); return; }
+      if (b.classList.contains('lock')) { PetSnd.pock(); this.say('Das bekomme ich, wenn ich größer bin. Sammle Sterne!'); return; }
       const slot = b.dataset.w, v = b.dataset.v || (slot === 'bg' ? null : '-'); Store.set('pet/' + kid + '/w/' + slot, v);
       $$('[data-w="' + slot + '"]', s.el).forEach(x => x.classList.toggle('on', x === b)); Snd.ok();
-      setTimeout(() => { this.draw(); if (v && v !== '-' && slot !== 'bg') { this.anim('hop', 700); this.say(pick(['Steht mir das?', 'Schick, oder?', 'Danke! Ich sehe toll aus!']), false); } }, 120);
+      setTimeout(() => { this.draw(); if (v && v !== '-' && slot !== 'bg') { this.anim('hop', 700); this.say(pick(['Steht mir das?', 'Schick, oder?', 'Danke! Ich sehe toll aus!'])); } }, 120);
     });
+  },
+  badgesSheet() {
+    const i = this.info(), have = (i.p && i.p.b) || {}, n = Object.keys(have).length;
+    const s = Sheet.open({ title: '<span class="sh-emo" aria-label="Abzeichen">🏅</span>', small: true, cls: 'prsheet', html: '<div class="pr-grid pr-badges">' + PET_BADGES.map(b => '<button type="button" class="pr-it' + (have[b[0]] ? ' on' : ' lock') + '" data-b="' + b[0] + '" aria-label="' + b[2] + '"><span>' + b[1] + '</span></button>').join('') + '</div>' });
+    this.say(n ? 'Du hast schon ' + plural(n, 'Abzeichen', 'Abzeichen') + '! Tipp eins an.' : 'Noch kein Abzeichen. Du schaffst das!');
+    s.el.addEventListener('click', e => { const b = e.target.closest('[data-b]'); if (!b) return; const x = PET_BADGES.find(y => y[0] === b.dataset.b); if (!x) return; PetSnd.pock(); this.say(x[2] + '! ' + x[3].replace('×', ' mal') + (have[x[0]] ? '. Das hast du geschafft!' : '. Das schaffst du noch!')); });
   },
   click(e) {
     const b = e.target.closest('[data-x]'); if (!b) return; this.touch();
@@ -8194,7 +8273,8 @@ const PetRoom = {
     if (x === 'bath' || x === 'brush') { if (this.night()) return this.say('Psst … ich schlafe.', false); return this.care(x); }
     if (x === 'tricks') { if (this.info().egg) return this.say('Erst schlüpfen, dann Tricks!'); if (this.night()) return this.say('Psst … morgen zeige ich dir Tricks.', false); return this.tricksSheet(); }
     if (x === 'wear') return this.wearSheet();
-    if (x === 'badges') return ACT.petInfo({ dataset: { m: this.kid } });
+    if (x === 'badges') return this.badgesSheet();
+    if (x === 'eggfood') return this.feed('', null, null);
     if (x === 'park') { const k = this.kid; this.close(true); return PetPark.open(k); }
   }
 };
@@ -8206,9 +8286,9 @@ const PetPark = {
   open(back) {
     this.close(true); this.back = back || null; const ps = this.pets(); if (ps.length < 2) return; this.last = Date.now();
     const night = !PetLife.awake(Date.now()), el = this.el = document.createElement('div'); el.id = 'petpark'; el.className = 'pr bg-wiese park' + (night ? ' night' : '');
-    el.innerHTML = '<div class="pr-top"><button class="pr-x" data-x="close" aria-label="Zurück">' + ic('l') + '<span>Zurück</span></button><div class="pr-title"><b>👯 Spieltreff</b><small>' + esc(joinDe(ps.map(p => p.i.p.n || p.k.n))) + '</small></div></div>' +
-      '<div class="pr-stage"><div class="pr-deco">' + PetRoom.deco('wiese', night) + '</div>' + ps.map((p, j) => '<div class="pr-pet pk" data-m="' + p.k.id + '" style="left:' + (20 + j * (60 / Math.max(1, ps.length - 1))) + '%;--pz:' + Math.round((UI.wide ? 210 : 150) * PetLife.size(p.i) * 1.25) + 'px;--c:' + p.k.c + '"><div class="pr-shadow"></div><div class="pr-body' + (j % 2 ? ' fl' : '') + '"><span class="pr-emo" data-e="' + Pet.face(p.i) + '">' + Pet.art(p.i, { ...Pet.worn(p.k.id, p.i), ground: false }) + '</span></div><b class="pk-n">' + esc(p.i.p.n || p.k.n) + '</b></div>').join('') + '<div class="pr-fx"></div></div>' +
-      '<div class="pr-bar"><div class="pr-acts">' + [['ball', '⚽', 'Ball'], ['dance', '💃', 'Tanzparty'], ['hug', '🤗', 'Kuscheln'], ['chase', '🏃', 'Fangen']].map(([x, e, t]) => '<button type="button" class="pr-a" data-x="' + x + '"><span>' + e + '</span><small>' + t + '</small></button>').join('') + '</div></div>';
+    el.innerHTML = '<div class="pr-top"><button class="pr-x" data-x="close" aria-label="Zurück">' + ic('l') + '</button><div class="pr-title"><span class="sh-emo" aria-label="Spieltreff">👯</span></div></div>' +
+      '<div class="pr-stage"><div class="pr-deco">' + PetRoom.deco('wiese', night) + '</div>' + ps.map((p, j) => '<div class="pr-pet pk" data-m="' + p.k.id + '" style="left:' + (20 + j * (60 / Math.max(1, ps.length - 1))) + '%;--pz:' + Math.round((UI.wide ? 210 : 150) * PetLife.size(p.i) * 1.25) + 'px;--c:' + p.k.c + '"><div class="pr-shadow"></div><div class="pr-body' + (j % 2 ? ' fl' : '') + '"><span class="pr-emo" data-e="' + Pet.face(p.i) + '">' + Pet.art(p.i, { ...Pet.worn(p.k.id, p.i), ground: false }) + '</span></div><b class="pk-n" aria-label="' + esc(p.i.p.n || p.k.n) + '"></b></div>').join('') + '<div class="pr-fx"></div></div>' +
+      '<div class="pr-bar"><div class="pr-acts">' + PetRoom.actBtns([['ball', '⚽', 'Ball'], ['dance', '💃', 'Tanzparty'], ['hug', '🤗', 'Kuscheln'], ['chase', '🏃', 'Fangen']]) + '</div></div>';
     document.body.appendChild(el);
     el.addEventListener('click', e => { const b = e.target.closest('[data-x]'); if (!b) return; this.last = Date.now(); Idle.last = Date.now(); const x = b.dataset.x; if (x === 'close') { const k = this.back; this.close(); if (k) PetRoom.open(k); return; } this.play(x); });
     this._iv = setInterval(() => this.tick(), 2400);
@@ -8216,7 +8296,13 @@ const PetPark = {
     else setTimeout(() => this.say(joinDe(ps.map(p => p.i.p.n || p.k.n)) + ' spielen zusammen! Juhu!'), 300);
   },
   close(quiet) { clearInterval(this._iv); if (this.el) { const el = this.el; this.el = null; if (quiet) el.remove(); else { el.classList.add('out'); setTimeout(() => el.remove(), 250); } } },
-  say(t) { if (!this.el) return; $$('.pk-say', this.el).forEach(x => x.remove()); const b = document.createElement('div'); b.className = 'pk-say'; b.textContent = t; $('.pr-stage', this.el).appendChild(b); setTimeout(() => b.remove(), 3200); if (Kids.talk()) Say.say(t, null, { pitch: 1.7, rate: 1.06 }); },
+  said: [],
+  say(t) {
+    if (!this.el) return; this.said = this.said.concat(t).slice(-30);
+    $$('.pk-say', this.el).forEach(x => x.remove()); const b = document.createElement('div'); b.className = 'pk-say'; b.dataset.t = t; b.innerHTML = '<i></i><i></i><i></i>'; $('.pr-stage', this.el).appendChild(b);
+    const rm = () => b.remove(), t0 = setTimeout(rm, Math.max(2400, t.length * 85) + 1200);
+    if (!PetVoice.say(null, t, { pitch: 1.6, soft: !PetLife.awake(Date.now()), done: () => { clearTimeout(t0); setTimeout(rm, 200); } })) { clearTimeout(t0); setTimeout(rm, 1500); }
+  },
   each(fn) { if (!this.el) return; $$('.pk', this.el).forEach((p, j) => fn(p, $('.pr-body', p), j)); },
   anim(b, cls, ms) { b.classList.remove(cls); void b.offsetWidth; b.classList.add(cls); setTimeout(() => b.classList.remove(cls), ms); },
   tick() {
@@ -8249,9 +8335,9 @@ const PetPark = {
   Pet.card = function (k) {
     let h = card0.call(this, k); const i = this.info(k.id); if (!i.p) return h;
     const n = PetLife.needs(k.id);
-    const nd = '<span class="pnd">' + PL_NEEDS.map(([key, t, e]) => '<i class="' + (n[key] < 35 ? 'low' : '') + '" title="' + t + '">' + e + '<b><u style="width:' + n[key] + '%"></u></b></i>').join('') + '</span>';
+    const nd = '<span class="pnd">' + PL_NEEDS.map(([key, t, e]) => '<i class="' + (n[key] < 35 ? 'low' : '') + '" aria-label="' + t + '">' + e + '<b><u style="width:' + n[key] + '%"></u></b></i>').join('') + '</span>';
     h = h.replace('</span></span><span class="mood">', '</span>' + nd + '</span><span class="mood">');
-    if (PetLife._hi && Date.now() - PetLife._hi < 7000) h = h.replace(/<\/button>$/, '<span class="kp-hi">Guten Morgen! 👋</span></button>');
+    if (PetLife._hi && Date.now() - PetLife._hi < 7000) h = h.replace(/<\/button>$/, '<span class="kp-hi">👋</span></button>');
     return h.replace('class="kd-pet', 'class="kd-pet alive').replace('style="--s:' + i.size + '"', 'style="--s:' + (PetLife.size(i) * 1.25).toFixed(2) + '"');
   };
   Pet.party = function (kid, title, say, i, big) { if (PetRoom.isOpen(kid)) { if (big) { PetRoom.say(title.replace(/^\S+\s/, '')); PetSnd.sparkle(); } return; } return party0.call(this, kid, title, say, i, big); };
@@ -8390,10 +8476,9 @@ const PFR = {
       F = R.pf = { p: null };
       const bgl = document.createElement('div'); bgl.className = 'pf-bg'; bgl.innerHTML = '<img alt="" crossorigin="anonymous" draggable="false">';
       const box = document.createElement('div'); box.className = 'pf';
-      box.innerHTML = '<div class="pf-kb"><div class="pf-in"><img class="pf-img" alt="" crossorigin="anonymous" draggable="false"><img class="pf-br" alt="" crossorigin="anonymous" draggable="false"><div class="pf-tint"></div><div class="pf-ov"></div></div></div>';
-      const cr = document.createElement('div'); cr.className = 'pf-cr';
-      st.insertBefore(bgl, st.firstChild); st.insertBefore(box, $('.pr-pet', st)); st.appendChild(cr);
-      Object.assign(F, { bg: bgl, box, cr, in: $('.pf-in', box), img: $('.pf-img', box), br: $('.pf-br', box), ov: $('.pf-ov', box) });
+      box.innerHTML = '<div class="pf-kb"><div class="pf-tk"><div class="pf-in"><img class="pf-img" alt="" crossorigin="anonymous" draggable="false"><img class="pf-br" alt="" crossorigin="anonymous" draggable="false"><div class="pf-tint"></div><div class="pf-ov"></div></div></div></div>';
+      st.insertBefore(bgl, st.firstChild); st.insertBefore(box, $('.pr-pet', st));
+      Object.assign(F, { bg: bgl, box, tk: $('.pf-tk', box), in: $('.pf-in', box), img: $('.pf-img', box), br: $('.pf-br', box), ov: $('.pf-ov', box) });
       this.bind(R, box);
       F.img.addEventListener('error', () => { if (F.p && !PetFoto.bad[F.p.f]) { PetFoto.bad[F.p.f] = 1; if (R.isOpen()) R.draw(); } });
       F.onrs = () => { clearTimeout(F.rt); F.rt = setTimeout(() => this.layout(R), 150); }; addEventListener('resize', F.onrs);
@@ -8404,13 +8489,11 @@ const PFR = {
       const u = PetFoto.src(p, want); F.img.src = u; F.br.src = u; $('img', F.bg).src = PetFoto.src(p, 330);
       F.box.classList.toggle('sleep', !!p.z); F.box.classList.toggle('eggp', !!p.eg);
       if (was && !first) { F.box.classList.remove('pf-new'); void F.box.offsetWidth; F.box.classList.add('pf-new'); setTimeout(() => F.box.classList.remove('pf-new'), 1500); }
-      F.cr.textContent = 'Foto: ' + p.a + ' · ' + p.l + ' · Wikimedia Commons';
     }
     const crack = i.egg ? (i.pct > 85 ? 2 : i.pct > 55 ? 1 : 0) : 0, key = [p.f, wn.hat, wn.face, crack, bg, i.p.e, i.egg ? 1 : 0].join('|');
     if (F.key !== key) { F.key = key; F.ov.innerHTML = this.over(p, i, wn, crack, bg, F.img.src); F.box.dataset.fr = bg; }
-    /* echtes Futter, mehr Spiele, Bartagame im Titel */
+    /* echtes Futter und mehr Spiele (alles ohne Schrift) */
     this.food(R, i); this.acts(R, i);
-    const sm = $('.pr-title small', el); if (sm && i.p.e === '🐉' && !i.egg && !/Bartagame/.test(sm.textContent)) sm.textContent = sm.textContent.replace('Drache', 'Drache (Bartagame)');
     let moon = $('.pf-moon', st); if (R.night() && !moon) { moon = document.createElement('i'); moon.className = 'pf-moon'; st.appendChild(moon); } else if (!R.night() && moon) moon.remove();
     this.layout(R);
   },
@@ -8464,9 +8547,8 @@ const PFR = {
     const v = { '--pw': r.w + 'px', '--cx': cx + '%', '--cy': cy + '%', '--rx': (b[2] - b[0]) / 2 * 1.05 + '%', '--ry': (b[3] - b[1]) / 2 * 1.05 + '%', '--by': b[3] + '%', '--hx': hd[0] + '%', '--hy': hd[1] + '%', '--mx': m[0] + '%', '--my': m[1] + '%' };
     for (const k of Object.keys(v)) bs.setProperty(k, v[k]);
     F.box.classList.toggle('full', r.w >= W - 2 && r.h >= H - 2);
-    F.cr.style.bottom = (bot - 4) + 'px';
-    /* Sprechblase über dem Kopf – nicht unter der oberen Leiste, nicht am Rand */
-    const pet = $('.pr-pet', el), hx = r.x + hd[0] / 100 * r.w, hy = r.y + hd[1] / 100 * r.h, mg = Math.min(W / 2, 175);
+    /* Sprech-Zeichen über dem Kopf – nicht unter der oberen Leiste, nicht am Rand */
+    const pet = $('.pr-pet', el), hx = r.x + hd[0] / 100 * r.w, hy = r.y + hd[1] / 100 * r.h, mg = Math.min(W / 2, 60);
     pet.style.left = Math.min(W - mg, Math.max(mg, hx)) + 'px'; pet.style.top = Math.max(S.y + 96, Math.min(H - bot - 30, hy - 8)) + 'px';
     if (F.bl) this.blanket(R);
   },
@@ -8488,15 +8570,14 @@ const PFR = {
   wob(R) { const b = R.pf.box; b.classList.remove('wob'); void b.offsetWidth; b.classList.add('wob'); clearTimeout(R.pf.wt); R.pf.wt = setTimeout(() => b.classList.remove('wob'), 950); },
   food(R, i) {
     const f = PetLife.food(R.kid), fav = PF_FAV[i.p.e], list = (PF_FOOD[i.p.e] || PL_FOOD).concat(fav ? [fav] : []);
-    $('.pr-food', R.el).innerHTML = i.egg ? '<small class="pf-egg">🥚 Ein Ei isst noch nichts – mit ' + plural(i.rest, 'Stern', 'Sternen') + ' schlüpft es!</small>'
-      : '<small class="pf-n' + (f.left ? '' : ' empty') + '">' + (f.left ? 'Futter' : 'Napf leer') + '<b>' + f.left + '</b></small>' + list.map(([e, t]) => '<button type="button" class="pr-fd' + (fav && e === fav[0] ? ' fav' : '') + '" data-food="' + e + '" aria-label="' + t + (fav && e === fav[0] ? ' (Lieblingsessen)' : '') + '"' + (f.left ? '' : ' data-empty="1"') + '><span>' + e + '</span><small>' + t + '</small></button>').join('');
+    $('.pr-food', R.el).innerHTML = R.foodBar(i, f, list, fav);
   },
   acts(R, i) {
     const others = M.kids().filter(x => x.id !== R.kid && Pet.get(x.id)).length;
     const A = i.egg ? [['cuddle', '🤗', 'Wärmen'], ['sing', '🎵', 'Vorsingen'], ['fact', '💡', 'Wissen'], ['photo', '📸', 'Foto'], ['badges', '🏅', 'Abzeichen']]
       : [['ball', '⚽', 'Ball'], ['tickle', '🤭', 'Kitzeln'], ['cuddle', '🤗', 'Kuscheln'], ['bath', '🛁', 'Baden'], ['brush', '🪮', 'Bürsten'], ['drink', '💧', 'Trinken'], ['bubbles', '🫧', 'Seifenblasen'], ['hide', '🔦', 'Suchspiel'],
         ['sing', '🎵', 'Singen'], ['photo', '📸', 'Foto'], ['five', '🖐️', 'Abklatschen'], ['fact', '💡', 'Wissen'], ['talk', '🎤', 'Sprich mit mir'], ['nap', '🌙', 'Nickerchen'], ['tricks', '✨', 'Tricks'], ['wear', '🎀', 'Anziehen'], ['badges', '🏅', 'Abzeichen']].concat(others ? [['park', '👯', 'Spieltreff']] : []);
-    $('.pr-acts', R.el).innerHTML = A.map(([x, e, t]) => '<button type="button" class="pr-a" data-x="' + x + '"><span>' + e + '</span><small>' + t + '</small></button>').join('');
+    $('.pr-acts', R.el).innerHTML = R.actBtns(A);
   },
   /* Wo hat das Kind hingetippt? Nase, Kopf, Körper oder daneben */
   zone(R, x, y) {
@@ -8679,7 +8760,7 @@ const PFR = {
     const i = R.info(), st = $('.pr-stage', R.el), F = R.pf, b = F.p.b || [0, 0, 100, 100];
     const fl = document.createElement('div'); fl.className = 'pf-flash'; st.appendChild(fl); setTimeout(() => fl.remove(), 800); PetSnd.shutter();
     const po = document.createElement('div'); po.className = 'pf-pola';
-    po.innerHTML = '<span><img alt="" crossorigin="anonymous" draggable="false" src="' + F.img.src + '" style="object-position:' + ((b[0] + b[2]) / 2).toFixed(0) + '% ' + ((b[1] + b[3]) / 2).toFixed(0) + '%"></span><b>' + esc(i.p.n || 'Mein Tier') + '</b><small>' + new Date().toLocaleDateString('de-DE') + '</small>';
+    po.innerHTML = '<span><img alt="" crossorigin="anonymous" draggable="false" src="' + F.img.src + '" style="object-position:' + ((b[0] + b[2]) / 2).toFixed(0) + '% ' + ((b[1] + b[3]) / 2).toFixed(0) + '%"></span><i class="pf-heart">❤️</i>';
     st.appendChild(po); setTimeout(() => po.classList.add('away'), 3300); setTimeout(() => po.remove(), 4200);
     if (!R.night()) R.anim(i.egg ? 'wob' : 'hop', 700);
     setTimeout(() => R.isOpen() && R.say(i.egg ? 'Ein Foto von mir als Ei!' : R.night() ? 'Psst … ein Schlaf-Foto.' : pick(['Cheese! Das ist ein schönes Foto!', 'Klick! Bin ich hübsch?', 'Noch eins!']), !R.night()), 300);
@@ -8703,17 +8784,15 @@ const PFR = {
     R.say((i.egg ? 'Wusstest du? Ich werde ' + (PF_ART[e] || 'ein Tier') + '! ' : 'Wusstest du? ') + l[n]);
     PetLife.add(R.kid, 'l', 2); R.needBar();
   },
-  echo(R, t) {
-    const b = R.el && $('.pr-bubble', R.el); if (!b) return;
-    b.textContent = '„' + t + '“'; b.classList.remove('on'); void b.offsetWidth; b.classList.add('on'); clearTimeout(R._bt); R._bt = setTimeout(() => b.classList.remove('on'), Math.max(2600, t.length * 90));
-    R.anim('hop', 700); if (Kids.talk()) Say.say(t, null, { pitch: 1.8, rateMul: 1.08 });
-  },
+  echo(R, t) { R.anim('hop', 700); R.say(t, true, { pitch: 1.8 }); },
   talk(R) {
     const k = M.get(R.kid), line = () => pick(PF_LINES).replace('{k}', k.n);
     if (R.night()) return R.say('Psst … flüster ganz leise …', false);
     if (typeof Ear === 'undefined' || !Ear.ok()) return R.say(line());
-    R.say('Ich höre zu – sag etwas!', false); const c = this.center(R, .1); R.fx('👂', c.x + 40, c.y, { dy: -20, ms: 2400 });
-    Ear.start({ done: t => { if (!R.isOpen()) return; if (!t) return R.say('Ich habe nichts gehört. Tipp nochmal auf „Sprich mit mir“!', false); this.echo(R, t); PetLife.add(R.kid, 'f', 4); R.needBar(); }, err: () => R.isOpen() && R.say(line()) });
+    R.say('Ich höre zu. Sag etwas!', true, { done: () => {
+      if (!R.isOpen()) return; const c = this.center(R, .1); R.fx('👂', c.x + 40, c.y, { dy: -20, ms: 2600 });
+      Ear.start({ done: t => { if (!R.isOpen()) return; if (!t) return R.say('Ich habe nichts gehört. Tipp nochmal aufs Mikrofon!'); this.echo(R, t); PetLife.add(R.kid, 'f', 4); R.needBar(); }, err: () => R.isOpen() && R.say(line()) });
+    } });
   },
   nap(R) {
     if (R.night()) return R.say('Ich schlafe ja schon … psst.', false);
@@ -8798,7 +8877,7 @@ PetFoto.room = PFR;
   };
   R.close = function (quiet) { if (this.pf) { if (this.pf.game === 'nap') this.pfNap = false; PFR.stop(this); } try { if (typeof Ear !== 'undefined') Ear.stop(); } catch (x) { } return close0.call(this, quiet); };
   /* im Fotozimmer heißt „Zuhause“ Rahmen (Farbe und Sticker ums Foto) */
-  R.wearSheet = function () { wear0.call(this); if (!PFR.on(this)) return; $$('.prsheet h4').forEach(h => { if (h.textContent === 'Zuhause') h.textContent = 'Rahmen ums Foto'; }); };
+  R.wearSheet = function () { wear0.call(this); if (!PFR.on(this)) return; const h = $('.prsheet .pr-h[data-h="bg"]'); if (h) { h.textContent = '🖼️'; h.setAttribute('aria-label', 'Rahmen ums Foto'); } };
 })();
 
 /* ===== Müllkalender: Abfuhrtermine automatisch vom Bergischen Abfallwirtschaftsverband (AbfallNavi) – Overath und Umgebung.
