@@ -1,0 +1,19 @@
+<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Fotoauswahl</title>
+<style>body{margin:0;font:13px system-ui;background:#111;color:#eee}h2{margin:14px 10px 6px;font-size:16px}.g{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;padding:0 10px}.c{position:relative;background:#222}.c img{width:100%;height:150px;object-fit:cover;display:block}.c b{position:absolute;left:4px;top:4px;background:#000c;padding:1px 6px;border-radius:6px;font-size:15px}.c small{display:block;padding:3px 4px;font-size:10px;line-height:1.2;height:26px;overflow:hidden}</style></head><body>
+<div id="out">lädt …</div>
+<script>
+const qs = decodeURIComponent(location.hash.slice(1) || '').split('|').filter(Boolean);
+(async () => {
+  const out = document.getElementById('out'); out.innerHTML = '';
+  let n = 0;
+  for (const q of qs) {
+    const u = 'https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch=' + encodeURIComponent(q + ' filetype:bitmap') + '&gsrnamespace=6&gsrlimit=15&prop=imageinfo&iiprop=url|size|extmetadata&iiextmetadatafilter=LicenseShortName&iiurlwidth=500&format=json&origin=*';
+    const sec = document.createElement('section'); sec.innerHTML = '<h2>' + q + '</h2><div class="g"></div>'; out.appendChild(sec);
+    try {
+      const j = await (await fetch(u)).json(), ps = Object.values((j.query || {}).pages || {}).sort((a, b) => a.index - b.index);
+      sec.querySelector('.g').innerHTML = ps.map(p => { const ii = p.imageinfo[0], lic = ((ii.extmetadata || {}).LicenseShortName || {}).value || ''; n++; window['F' + n] = { t: p.title, th: ii.thumburl, lic, d: ii.descriptionurl }; return '<div class="c"><img src="' + ii.thumburl + '"><b>' + n + '</b><small>' + p.title.replace('File:', '') + ' · ' + lic + '</small></div>'; }).join('');
+    } catch (e) { sec.querySelector('.g').textContent = 'Fehler ' + e.message; }
+  }
+  document.title = 'fertig ' + n;
+})();
+</script></body></html>
