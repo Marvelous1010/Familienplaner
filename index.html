@@ -782,6 +782,7 @@ ol.steps{margin:0 0 10px;padding-left:20px;line-height:1.45}ol.steps li{margin:4
 .rc-kcal .kc-i{opacity:.55;font-size:13px}
 .kc-big{font-size:20px;margin:4px 0}.kc-rows .mrow{padding:8px 12px}.kc-rows .kc-n{font-weight:850;font-variant-numeric:tabular-nums;white-space:nowrap}
 .kc-rows .kc-miss b{opacity:.75}.kc-rows .kc-miss small{color:var(--warn, #B5651D)}
+.kc-h{margin:12px 0 6px;font-size:14px}.rccard .kc-why{display:block;margin-top:2px;color:var(--warn, #B5651D);white-space:normal;line-height:1.3}.kc-st .lnk{font-weight:800;margin-left:4px}
 .rc-kcrow{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-top:8px}.rc-kcrow .lbl{margin:0}.rc-kcrow .inp{max-width:150px}.kc-live{padding-bottom:10px}
 .rcfoto{align-items:center}.rchero.emo{position:relative;flex-direction:column;gap:10px}.rc-imgweb{font-size:14px}
 .rcib{margin:-4px 0 6px;font-size:12px}
@@ -886,6 +887,7 @@ ol.steps{margin:0 0 10px;padding-left:20px;line-height:1.45}ol.steps li{margin:4
 /* Klingel & Bewegung: Stand oben auf der Kamera-Seite */
 .bell-chip{display:block;margin:0 0 12px;padding:10px 14px;border-radius:14px;background:var(--card2);border:1px solid var(--line);font-size:14px;font-weight:650;color:var(--ink2);cursor:pointer;line-height:1.4}
 .bell-chip b{color:var(--ink)}.bell-chip.off{cursor:default}.bell-chip .lnk{font-weight:800}
+.bell-st{line-height:1.55}.bell-st b{color:var(--ink)}.bell-raw{display:block;margin-top:8px;font:11px/1.4 ui-monospace,Menlo,Consolas,monospace;color:var(--ink3,var(--ink2));opacity:.75;word-break:break-all;user-select:text;-webkit-user-select:text}
 /* ===== Echte Tierfotos im Tierzimmer (Glas-Leisten über dem Foto, wie in der Vorschau) ===== */
 .pr.photo{background:#0b0f14}
 .pr.photo .pr-stage{position:absolute;inset:0;margin:0;z-index:2}
@@ -1060,14 +1062,14 @@ ol.steps{margin:0 0 10px;padding-left:20px;line-height:1.45}ol.steps li{margin:4
 </style>
 </head>
 <body>
-<!-- Familienplaner · Version 1.18.0 · Stand 22.12.2026 18:46 -->
+<!-- Familienplaner · Version 1.18.1 · Stand 22.12.2026 22:40 -->
 <div class="app"><nav id="rail"></nav><div id="main"><header id="top"></header><section id="view"></section><nav id="tabs"></nav></div></div>
 <button id="fab" aria-label="Neu" style="display:none"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
 <div id="sheets"></div><div id="toasts"></div>
 <script>
 'use strict';
 /* ===== Familienplaner · Kern ===== */
-const APP_V = '1.18.0', APP_STAND = '22.12.2026 18:46', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
+const APP_V = '1.18.1', APP_STAND = '22.12.2026 22:40', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -1673,10 +1675,10 @@ function rcKind(r) {
   if (!r) return 'h'; if (r.ka) return r.ka;
   const t = norm(r.t || '');
   if (/pfannkuchen|pancake|reibekuchen|kartoffelpuffer|flammkuchen|zwiebelkuchen|quiche|abendbrot|brotzeit|fishcake|crab ?cake| mit (brot|brotchen|baguette|toast|fladenbrot)$/.test(t)) return 'h';
-  if (/brot$|kuchen|torte|cheesecake|(^| )cake( |$)|cake$|(apple|apfel|pecan|pumpkin|kurbis|cherry|kirsch|key lime|lemon|zitronen)[ -]?pie|gugelhupf|biskuit|bienenstich|blondie|keks|platzchen|muffin|cupcake|brownie|cookie|waffel|zimtstern|kipferl|lebkuchen|stollen|hefezopf|(^| )brot( |$)|brotchen|geback|gebaeck|tarte|strudel|schnecke|krapfen|berliner|donut|crumble|makrone|spritzgeb|baiser|scones|cantuccini|printen/.test(t)) return 'b';
+  if (/brot$|kuchen|torte|cheesecake|(^| )cake( |$)|cake$|(apple|apfel|pecan|pumpkin|kurbis|cherry|kirsch|key lime|lemon|zitronen)[ -]?pie|gugelhupf|biskuit|bienenstich|blondie|keks|platzchen|muffin|cupcake|brownie|cookie|waffel|zimtstern|kipferl|lebkuchen|stollen|hefezopf|(^| )brot( |$)|brotchen|geback|gebaeck|tarte|strudel|schnecke|krapfen|berliner|donut|crumble|makrone|spritzgeb|baiser|scones|cantuccini|printen|quarkball|mutzen|schmalzgeb|churros/.test(t)) return 'b';
   if (/pudding|mousse|tiramisu|(^| )eis( |$)|eiscreme|creme brulee|dessert|nachtisch|quarkspeise|panna cotta|grutze|kompott|parfait|sorbet|milchreis|gries|obstsalat|trifle|schokofondue|zabaione/.test(t)) return 'n';
   if (/(krabben|shrimps?|garnelen|meeresfruchte|fisch)cocktail|bratensaft/.test(t)) return 'h';
-  if (/cocktail|bowle|gluhwein|punsch|smoothie|shake|limonade|limo$|eistee|likor|sangria|aperol|spritz$|mojito|caipirinha|(^| )hugo( |$)|lillet|kakao$|heisse schokolade|latte|chai|kaffee$|(^| )tee$|tee$|saft$|schorle|drink|getrank|grog|margarita|pina colada|gin tonic|cuba libre|sekt|prosecco|(^| )wein( |$)/.test(t)) return 'g';
+  if (/cocktail|bowle|gluhwein|punsch|smoothie|shake|limonade|limo$|eistee|eiskaffee|likor|limoncello|schnaps|aufgesetzter|sangria|aperol|spritz$|mojito|caipirinha|(^| )hugo( |$)|lillet|kakao$|heisse schokolade|latte|chai|kaffee$|(^| )tee$|tee$|saft$|schorle|drink|getrank|grog|margarita|pina colada|gin tonic|cuba libre|sekt|prosecco|(^| )wein( |$)/.test(t)) return 'g';
   if (!/ (mit|in|an|auf) /.test(' ' + t + ' ') && /(sosse|sose|sauce|dip|dressing|pesto|aioli|remoulade|marinade|vinaigrette|chutney|salsa|tzatziki|guacamole|bechamel|hollandaise|mayonnaise|mayo|ketchup|senf|gravy)$/.test(t)) return 's';
   return 'h';
 }
@@ -2107,6 +2109,8 @@ const UI = {
   refresh: debounce(function () { UI.render(); }, 80),
   onData(p) {
     if (p === '#status' || p === '#queue') { this.status(); return; }
+    /* reine Lebenszeichen (Kamera-Abfrage, Zähler, „wer rechnet gerade“) ändern nichts am Bildschirm – außer auf der Kamera-Seite */
+    if (typeof p === 'string' && /^\/?(cam\/(bell|use|lv|at)|set\/kcb)(\/|$)/.test(p) && this.cur !== 'kameras') return;
     this.refresh();
     for (const s of Sheet.stack) s.onData && s.onData(p);
   },
@@ -2980,11 +2984,13 @@ V.essen = {
   body() {
     if (UI.p.tab === 'kal') return ktView();
     if (UI.p.tab === 'rez') {
-      const q = norm(UI.p.rq || ''), rk = UI.p.rk || 'all', all = Rc.all(), l = all.filter(r => (rk === 'all' || rcKind(r) === rk) && (!q || norm(r.t + ' ' + (r.ing || '')).includes(q)));
-      const kinds = '<div class="chips rkf">' + [['all', 'Alle', '📖']].concat(RK).map(([k, t, e]) => { const n = k === 'all' ? all.length : all.filter(r => rcKind(r) === k).length; return '<button type="button" class="chip" data-act="rcKindF" data-v="' + k + '" aria-pressed="' + (rk === k) + '">' + e + ' ' + t + ' <small>' + n + '</small></button>'; }).join('') + '</div>';
-      Kcal.soon(2000); const kst = Kcal.status();
-      return '<div class="agsearch"><span>' + ic('search') + '</span><input class="inp" data-k="rq" placeholder="Rezept oder Zutat suchen …" value="' + esc(UI.p.rq || '') + '"></div>' + kinds + (kst ? '<p class="hint kc-st">' + esc(kst) + '</p>' : '') +
-        (l.length ? '<div class="rcgrid">' + l.map(r => '<button class="rccard" data-act="rcOpen" data-r="' + r.id + '">' + (Taste.bad(r) ? '<i class="ta-badge" title="mögt ihr nicht">👎</i>' : '') + (r.img ? '<span class="rcimg"><img data-blob="' + r.img + '" alt=""></span>' : '<span class="rcimg emo">' + esc(r.ic || '🍽️') + '</span>') + '<b>' + esc(r.t) + '</b><small>' + [r.min ? '⏱ ' + r.min + ' Min.' : '', r.por ? '👥 ' + r.por : '', (k => k ? '🔥 ' + Kcal.fmt(k.v) + ' kcal' + (k.st ? '/Stück' : '') : '')(Kcal.get(r))].filter(Boolean).join(' · ') + '</small></button>').join('') + '</div>' : '<div class="empty">' + (q ? 'Nichts gefunden.' : 'Noch keine Rezepte. Speichere eure Lieblingsgerichte mit Zutaten – dann landen sie mit einem Tipp auf der Einkaufsliste.') + '</div>');
+      const q = norm(UI.p.rq || ''), all = Rc.all(), nokc = new Set(Kcal.missing().map(r => r.id)), rk = UI.p.rk === 'nokc' && !nokc.size ? 'all' : UI.p.rk || 'all';
+      const l = all.filter(r => (rk === 'all' || (rk === 'nokc' ? nokc.has(r.id) : rcKind(r) === rk)) && (!q || norm(r.t + ' ' + (r.ing || '')).includes(q)));
+      const kinds = '<div class="chips rkf">' + [['all', 'Alle', '📖']].concat(RK).map(([k, t, e]) => { const n = k === 'all' ? all.length : all.filter(r => rcKind(r) === k).length; return '<button type="button" class="chip" data-act="rcKindF" data-v="' + k + '" aria-pressed="' + (rk === k) + '">' + e + ' ' + t + ' <small>' + n + '</small></button>'; }).join('') +
+        (nokc.size ? '<button type="button" class="chip" data-act="rcKindF" data-v="nokc" aria-pressed="' + (rk === 'nokc') + '">🔥 ohne Kalorien <small>' + nokc.size + '</small></button>' : '') + '</div>';
+      Kcal.soon(2000); const kst = Kcal.status(), kai = nokc.size && !Kcal.busy() && typeof AI !== 'undefined' && AI.on();
+      return '<div class="agsearch"><span>' + ic('search') + '</span><input class="inp" data-k="rq" placeholder="Rezept oder Zutat suchen …" value="' + esc(UI.p.rq || '') + '"></div>' + kinds + (kst ? '<p class="hint kc-st">' + esc(kst) + (kai ? ' <button type="button" class="lnk" data-act="kcNow">Jetzt berechnen</button>' : '') + '</p>' : '') +
+        (l.length ? '<div class="rcgrid">' + l.map(r => '<button class="rccard" data-act="rcOpen" data-r="' + r.id + '">' + (Taste.bad(r) ? '<i class="ta-badge" title="mögt ihr nicht">👎</i>' : '') + (r.img ? '<span class="rcimg"><img data-blob="' + r.img + '" alt=""></span>' : '<span class="rcimg emo">' + esc(r.ic || '🍽️') + '</span>') + '<b>' + esc(r.t) + '</b><small>' + [r.min ? '⏱ ' + r.min + ' Min.' : '', r.por ? '👥 ' + r.por : '', (k => k ? '🔥 ' + Kcal.fmt(k.v) + ' kcal' + Kcal.unit(k) : rk === 'nokc' ? '' : '🔥 ?')(Kcal.get(r))].filter(Boolean).join(' · ') + '</small>' + (rk === 'nokc' ? '<small class="kc-why">' + esc(Kcal.why(r)) + '</small>' : '') + '</button>').join('') + '</div>' : '<div class="empty">' + (q ? 'Nichts gefunden.' : 'Noch keine Rezepte. Speichere eure Lieblingsgerichte mit Zutaten – dann landen sie mit einem Tipp auf der Einkaufsliste.') + '</div>');
     }
     const a = esWeek(), sl = Meal.slots(), td = Dt.today();
     let h = '<div class="mp-ai"><button class="btn pri" data-act="esPlan">✨ Woche planen</button><button class="btn ghost" data-act="esFridge">📷 ' + (UI.wide ? 'Kühlschrank: Was koche ich?' : 'Was koche ich?') + '</button><button class="btn ghost" data-act="tasteList">👎' + (Taste.count() ? ' ' + Taste.count() : '') + (UI.wide ? ' Mag ich nicht' : '') + '</button>' +
@@ -3006,7 +3012,7 @@ ACT.esNav = a => { UI.p.w = Dt.add(esWeek(), 7 * +a.dataset.n); UI.render(); };
 ACT.mlPick = a => Lock.need('ls', () => {
   /* eine Mahlzeit planen – oben umschalten auf „🍮 Nachtisch“ dazu */
   const d = a.dataset.d, sk = a.dataset.s, slot = SLOTS.find(x => x[0] === sk), nach = a.dataset.n === '1', cur = nach ? Meal.dessert(d, sk) : Meal.get(d, sk), path = (nach ? 'mn/' : 'ml/') + d + '/' + sk;
-  const row = r => { const w = Taste.why(r), k = Kcal.get(r); return '<button class="mrow pick" data-r="' + r.id + '"><span class="te sm">' + esc(r.ic || '🍽️') + '</span><div class="mrow-t"><b>' + esc(r.t) + '</b>' + (w ? '<small class="ta-flag">👎 ' + esc(w) + '</small>' : k ? '<small>🔥 ' + Kcal.fmt(k.v) + ' kcal' + (k.st ? '/Stück' : '') + '</small>' : '') + '</div></button>'; };
+  const row = r => { const w = Taste.why(r), k = Kcal.get(r); return '<button class="mrow pick" data-r="' + r.id + '"><span class="te sm">' + esc(r.ic || '🍽️') + '</span><div class="mrow-t"><b>' + esc(r.t) + '</b>' + (w ? '<small class="ta-flag">👎 ' + esc(w) + '</small>' : k ? '<small>🔥 ' + Kcal.fmt(k.v) + ' kcal' + Kcal.unit(k) + '</small>' : '') + '</div></button>'; };
   const list = q => {
     if (q) return Rc.all().filter(r => norm(r.t).includes(norm(q))).map(row).join('') || '<p class="hint">Nichts gefunden – oben als Freitext eintragen.</p>';
     const all = Rc.all(), main = all.filter(r => nach ? ['n', 'b'].includes(rcKind(r)) : rcKind(r) === 'h'), more = nach ? [] : all.filter(r => ['b', 'n'].includes(rcKind(r)));
@@ -3161,7 +3167,7 @@ ACT.rcShopPick = () => {
 ACT.rcOpen = a => {
   const r = Rc.get(a.dataset.r); if (!r) return; const ings = Rc.ings(r), bad = Taste.check(r), badG = Taste.dishBad(r.t);
   const badOf = x => bad.find(b => b.l === norm(x));
-  const kcHtml = () => { const k = Kcal.get(Rc.get(r.id) || r); return k ? '🔥 ca. <b>' + Kcal.fmt(k.v) + ' kcal</b> ' + Kcal.per(k, true) + (k.est ? ' (geschätzt)' : k.s === 'auto' && k.part ? '*' : '') + ' <span class="kc-i">ⓘ</span>' : '🔥 Kalorien: ' + (typeof AI !== 'undefined' && AI.on() && Rc.ings(r).length ? 'Claude rechnet …' : 'antippen zum Eintragen'); };
+  const kcHtml = () => { const k = Kcal.get(Rc.get(r.id) || r); return k ? '🔥 ca. <b>' + Kcal.fmt(k.v) + ' kcal</b> ' + Kcal.per(k, true) + (k.est ? ' (geschätzt)' : k.s === 'auto' && k.part ? '*' : '') + ' <span class="kc-i">ⓘ</span>' : '🔥 Kalorien: ' + esc(Kcal.why(Rc.get(r.id) || r) || 'antippen zum Eintragen') + ' <span class="kc-i">ⓘ</span>'; };
   const sh = Sheet.open({ title: '', cls: 'rcsheet', wide: UI.wide, html: (r.img ? '<div class="rchero"><img data-blob="' + r.img + '" alt=""></div>' : '<div class="rchero emo">' + esc(r.ic || '🍽️') + '<button class="btn ghost rc-imgweb" data-x="imgweb">🌐 Bild aus dem Internet</button>' + '</div>') +
     (r.img && r.ib && r.ib.src ? '<p class="hint rcib">📷 ' + esc(r.ib.by || 'Foto') + (r.ib.lic ? ' · ' + esc(r.ib.lic) : '') + ' · <a href="' + esc(r.ib.src) + '" target="_blank" rel="noopener noreferrer">' + esc(r.ib.via || 'Quelle') + '</a></p>' : '') +
     '<h2>' + esc(r.t) + '</h2><p class="hint">' + (r.min ? '⏱ ' + r.min + ' Min. ' : '') + (r.por ? '· 👥 ' + r.por + ' Portionen' : '') + '</p>' + '<button class="rc-kcal" data-x="kcal">' + kcHtml() + '</button>' + (r.no ? '<p class="rc-d">' + esc(r.no) + '</p>' : '') +
@@ -3223,7 +3229,7 @@ function rcForm(id) {
   f.t.addEventListener('input', () => { clearTimeout(f._kaT); f._kaT = setTimeout(kaGuess, 350); });
   /* Kalorien live aus den Zutaten */
   const webOk = () => !!f._kcWeb && Kcal.hash({ ing: f.ing.value }) === f._kcWebH;
-  const kcLive = () => { const el = $('.kc-live', f); if (!el) return; const kb = $('.chips[data-f="ka"] .chip[aria-pressed="true"]', f), c = Kcal.calc({ t: f.t.value, ka: kb ? kb.dataset.v : undefined, st: f.st ? f.st.value : '', ing: f.ing.value, por: +f.por.value || 1 }); el.textContent = f.kc.value ? 'selbst eingetragen' : webOk() ? '≈ ' + Kcal.fmt(f._kcWeb) + ' kcal laut Rezeptseite' : c.ok ? '≈ ' + Kcal.fmt(c.per) + ' kcal ' + (c.st ? 'pro Stück ' : '') + 'automatisch' + (c.miss.length ? ' (' + c.miss.length + ' Zutat' + (c.miss.length > 1 ? 'en' : '') + ' unbekannt)' : '') : f.ing.value.trim() ? 'noch unsicher' + (typeof AI !== 'undefined' && AI.on() ? ' – Claude rechnet nach dem Speichern' : '') : ''; };
+  const kcLive = () => { const el = $('.kc-live', f); if (!el) return; const kb = $('.chips[data-f="ka"] .chip[aria-pressed="true"]', f), c = Kcal.calc({ t: f.t.value, ka: kb ? kb.dataset.v : undefined, st: f.st ? f.st.value : '', ing: f.ing.value, por: +f.por.value || 1 }); el.textContent = f.kc.value ? 'selbst eingetragen' : webOk() ? '≈ ' + Kcal.fmt(f._kcWeb) + ' kcal laut Rezeptseite' : c.ok ? '≈ ' + Kcal.fmt(c.per) + ' kcal ' + (c.st ? 'pro Stück ' : c.gl ? 'pro Glas ' : '') + 'automatisch' + (c.miss.length ? ' (' + c.miss.length + ' Zutat' + (c.miss.length > 1 ? 'en' : '') + ' unbekannt)' : '') : f.ing.value.trim() ? 'noch unsicher' + (typeof AI !== 'undefined' && AI.on() ? ' – Claude rechnet nach dem Speichern' : '') : ''; };
   ['input', 'change'].forEach(ev => { f.ing.addEventListener(ev, () => { clearTimeout(f._kcT); f._kcT = setTimeout(kcLive, 400); }); f.por.addEventListener(ev, kcLive); f.kc.addEventListener(ev, kcLive); });
   f._kcLive = kcLive; kcLive();
   f.addEventListener('submit', async e => {
@@ -3235,13 +3241,14 @@ function rcForm(id) {
     else if (webOk()) Object.assign(nr, { kc: f._kcWeb, kcs: 'web', kch: kh });
     else if (r && (r.kcs === 'web' || r.kcs === 'ki') && r.kch === kh && r.kc > 0) Object.assign(nr, { kc: r.kc, kcs: r.kcs, kch: kh });
     Store.set('rc/' + rid, JSON.parse(JSON.stringify(nr)));
-    sh.close(); const kv = Kcal.get(nr); toast('Rezept gespeichert ✓' + (kv ? ' · 🔥 ' + Kcal.fmt(kv.v) + ' kcal' + (kv.st ? '/Stück' : '') : ''));
+    sh.close(); const kv = Kcal.get(nr); toast('Rezept gespeichert ✓' + (kv ? ' · 🔥 ' + Kcal.fmt(kv.v) + ' kcal' + Kcal.unit(kv) : ''));
     setTimeout(() => Kcal.need({ id: rid, ...nr }), 600);
   });
   return f;
 }
 
 ACT.rcKindF = a => { UI.p.rk = a.dataset.v; UI.refresh(); };
+ACT.kcNow = a => { a.disabled = true; a.textContent = 'läuft …'; Kcal.batch(true); };
 /* 🧁 Backen planen: Tag wählen, Rezept aus „Backen“ oder frei eintippen */
 ACT.bkPick = a => Lock.need('ls', () => {
   const wk = esWeek(), td = Dt.today(); let d = (a && a.dataset && a.dataset.d) || (td >= wk && td <= Dt.add(wk, 6) ? td : wk);
@@ -3607,7 +3614,9 @@ const Kcal = (() => {
     const clean = raw.replace(/([A-Za-zÄÖÜäöüß])(?:\/(?:n|en|e|s|er|nen)|\((?:n|en|e|s|er|nen)\))(?=[\s,.;)]|$)/g, '$1'), nr = norm(clean);
     if (!raw || /:\s*$/.test(raw) || (!/\d/.test(raw) && /^(fur |zum |zur |ausserdem|dazu$|optional|deko|topping)/.test(nr))) return null;
     const sp = splitQty(clean.replace(/^(ca\.?|etwa)\s+/i, '')), x = qParse(clean), inner = (sp.t.match(/\(([^)]*)\)/g) || []).join(' ');
-    const e = find2(x.t, inner); if (!e) return { l: raw, miss: true };
+    /* Fett zum Frittieren oder Ausbacken: Im Essen bleibt nur ein kleiner Teil – wie viel, ergibt sich erst aus dem ganzen Rezept (siehe calc) */
+    const fry = /frittier|ausback|zum ausbraten|schwimmend/.test(nr);
+    const e = find2(x.t, inner); if (!e) return fry ? { l: raw, g: 0, kc: 0, fry: true, e: null } : { l: raw, miss: true };
     let n = x.n; const u = x.u, uw = norm(u || '').replace(/\./g, '');
     /* „Eigelb von 2 Eiern“ */
     let g = null;
@@ -3623,6 +3632,7 @@ const Kcal = (() => {
       /* ohne Menge: Gewürze und Gemüse zählen kaum, Fett/Zucker/Würze als kleine Menge – alles andere ist unsicher */
       if (e.kcal <= 40) g = 0;
       else if (e.X || /(^| )(zum|zur|fur die|fur den|nach belieben|etwas|bestreuen|bestauben|braten|anbraten|garnier|einfetten|fett fur|form|deko|verfeinern)/.test(nr)) g = e.E || 10;
+      else if (fry) g = 0;
       else return { l: raw, miss: true, e, nq: true };
     }
     else if (u === 'g') g = n; else if (u === 'ml') g = n * (e.D || 1);
@@ -3640,17 +3650,28 @@ const Kcal = (() => {
     else if (/^(msp|messerspitzen?|tropfen|spritzer)$/.test(uw)) g = n * .5;
     else if (/^(schuss|schusse)$/.test(uw)) g = n * 15 * (e.D || 1);
     else if (/^(cm|zentimeter)$/.test(uw)) g = n * 5;
-    if (g === null || !isFinite(g)) return { l: raw, miss: true, e };
+    if (g === null || !isFinite(g)) return fry ? { l: raw, g: 0, kc: 0, fry: true, e } : { l: raw, miss: true, e };
     const k = ((u in PACK || w) && u !== 'Netz' && e.C ? e.C : e.kcal) * g / 100;
-    return { l: raw, g: Math.round(g), kc: Math.round(k), e };
+    return fry ? { l: raw, g: Math.round(g), kc: Math.round(k), e, u, fry: true, fq: !!n } : { l: raw, g: Math.round(g), kc: Math.round(k), e, u };
   }
-  const cache = new Map(), KCV = 2, DEFP = { h: 4, n: 4, b: 12, g: 1, s: 4 };
+  /* KCV: Stand der Fehlversuche (ältere zählen nicht mehr) · KCW: Stand der Rechenweise bei Claude (ältere Werte werden einmal neu berechnet) */
+  const cache = new Map(), KCV = 3, KCW = 2, WAIT = 6 * 3600e3, DEFP = { h: 4, n: 4, b: 12, g: 1, s: 4 };
+  const pcMemo = new Map();
+  /* Teiggewicht – für Plätzchen und Bällchen, bei denen die Stückzahl von der Teigmenge abhängt */
+  function dough(r) { let g = 0; try { for (const l of Rc.ings(r)) { const x = line(l); if (x && !x.miss && !x.fry) g += x.g || 0; } } catch (e) { } return g; }
+  const byWeight = (r, each, def, lo, hi) => { const w = dough(r); return w > 150 ? Math.max(lo, Math.min(hi, Math.round(w / each / 5) * 5)) : def; };
   /* ganzer Kuchen, ganzes Brot, ganzes Blech: „1 Portion“ heißt dort „1 Kuchen“ – in so viele Stücke teilt man ihn üblicherweise */
   function pieces(r) {
+    const key = String(r && r.t || '') + '|' + String(r && r.ka || '') + '|' + String(r && r.ing || '') + '|' + String(r && r.st || '').length;
+    if (pcMemo.has(key)) return pcMemo.get(key);
+    const v = pieces0(r); if (pcMemo.size > 600) pcMemo.clear(); pcMemo.set(key, v); return v;
+  }
+  function pieces0(r) {
     const t = norm(r && r.t || ''), x = norm(String(r && r.st || '') + ' ' + String(r && r.ing || '')), k = rcKind(r);
     if (k === 'g' || k === 's') return 0;
     if (/pfannkuchen|pancake|reibekuchen|kartoffelpuffer|flammkuchen|zwiebelkuchen|quiche|abendbrot|brotzeit|brotsalat|knodel|tassenkuchen|mug ?cake|kuchen im glas|fishcake|crab ?cake/.test(t)) return 0;
-    if (/keks|platzchen|cookie|makrone|cantuccini|zimtstern|kipferl|spritzgeb|baiser|printen|pralin|lebkuchen/.test(t)) return 30;
+    if (/keks|platzchen|cookie|makrone|cantuccini|zimtstern|kipferl|spritzgeb|baiser|printen|pralin|lebkuchen/.test(t)) return byWeight(r, /cookie|lebkuchen|printen/.test(t) ? 35 : 14, 30, 15, 90);
+    if (/ballchen|quarkball|mutzen|schmalzgeb|churros|krapfchen|krapfle/.test(t)) return byWeight(r, 35, 20, 8, 60);
     if (/muffin|cupcake|brotchen|berliner|krapfen|donut|scones|schnecke|waffel|teilchen|croissant|cake ?pop/.test(t)) return 12;
     if (/blech|brownie|blondie|schnitte|streuselkuchen|butterkuchen|zuckerkuchen|bienenstich/.test(t)) return 20;
     if (/(^| )brot( |$)|brot$|zopf|stollen|baguette|striezel|ciabatta|focaccia/.test(t)) return 16;
@@ -3658,9 +3679,18 @@ const Kcal = (() => {
     if (cake && /backblech|(^| )blech/.test(x) && !/springform|kastenform|gugelhupf|tarteform|muffinform|herzform/.test(x)) return 20;
     return cake ? 12 : 0;
   }
-  /* ein gespeicherter Wert „pro Portion“: steht beim ganzen Kuchen 1 Portion, wird er auf ein Stück umgerechnet (beim ganzen Topf auf übliche Portionen) */
+  /* Getränke im großen Gefäß (Bowle, Krug Limonade, Flasche Likör): „4 Portionen“ wären je fast ein Liter – gerechnet wird pro Glas */
+  const glSize = r => { const t = norm(r && r.t || ''); return /likor|schnaps|limoncello|aufgesetzter|(^| )korn( |$)|(^| )shots?( |$)|kurze/.test(t) ? 40 : /sirup|konzentrat/.test(t) ? 25 : 200; };
+  function glasses(r, vol, por) {
+    if (rcKind(r) !== 'g' || !(vol > 0)) return 0;
+    const size = glSize(r); if (por > 0 ? vol / por <= size * 3 : vol <= size * 2.2) return 0;
+    return Math.max(2, Math.round(vol / size));
+  }
+  /* ein gespeicherter Wert „pro Portion“: steht beim ganzen Kuchen 1 Portion, wird er auf ein Stück umgerechnet (beim ganzen Topf auf übliche Portionen, bei der Bowle auf Gläser) */
   function whole(r, v) {
-    const p = +r.por || 0; if (!(p > 0 && p <= 2)) return { v };
+    const p = +r.por || 0;
+    if (rcKind(r) === 'g') { const c = calc(r); return c.gl && p > 0 ? { v: Math.round(v * p / c.por / 5) * 5, gl: true, n: c.por } : { v }; }
+    if (!(p > 0 && p <= 2)) return { v };
     const pc = pieces(r);
     if (pc && v > 900) return { v: Math.round(v / pc / 10) * 10, st: true, n: pc * p };
     if (!pc && v > 2000) { const n = DEFP[rcKind(r)] || 4; return { v: Math.round(v * p / n / 10) * 10, n }; }
@@ -3671,7 +3701,7 @@ const Kcal = (() => {
   function stored(r) {
     if (!((r.kcs === 'web' || r.kcs === 'ki') && has(r.kc) && (+r.kc > 0 || rcKind(r) === 'g') && r.kch === hash(r))) return null;
     if (r.kcp != null && +r.kcp !== (+r.por || 0)) return null;
-    if (r.kcu === 'st' || r.kcn) return { v: +r.kc, s: r.kcs, est: !!r.kce, st: r.kcu === 'st', n: +r.kcn || 0 };
+    if (r.kcu === 'st' || r.kcu === 'gl' || r.kcn) return { v: +r.kc, s: r.kcs, est: !!r.kce, st: r.kcu === 'st', gl: r.kcu === 'gl', n: +r.kcn || 0 };
     return { ...whole(r, +r.kc), s: r.kcs, est: !!r.kce };
   }
   /* Kalorien, die Claude beim Rezept-Lesen gleich mitgeschätzt hat */
@@ -3680,20 +3710,27 @@ const Kcal = (() => {
   function calc(r) {
     const ck = String(r.ing || '') + '|' + (r.por || '') + '|' + rcKind(r) + '|' + (r.t || '') + '|' + String(r.st || '').length; if (cache.has(ck)) return cache.get(ck);
     const rows = [], miss = []; let tot = 0;
-    try { for (const l of Rc.ings(r)) { const x = line(l); if (!x) continue; rows.push(x); if (x.miss) miss.push(x.l); else tot += x.kc; } } catch (e) { }
+    try { for (const l of Rc.ings(r)) { const x = line(l); if (x) rows.push(x); } } catch (e) { }
+    /* Frittierfett: gezählt wird, was im Essen bleibt – rund 8 % vom Gewicht der übrigen Zutaten (nie mehr als angegeben) */
+    const base = rows.reduce((a, x) => a + (x.miss || x.fry ? 0 : x.g || 0), 0);
+    for (const x of rows) if (x.fry) { const ab = Math.max(10, Math.round(base * .08)); x.g = x.fq ? Math.min(x.g, ab) : ab; x.kc = Math.round(x.g * (x.e && x.e.kcal > 600 ? x.e.kcal : 880) / 100); }
+    for (const x of rows) { if (x.miss) miss.push(x.l); else tot += x.kc; }
     /* fehlen die Portionen, gilt eine übliche Zahl (Hauptgericht 4, Kuchen 12, Getränk 1);
        steht bei einem ganzen Kuchen „1 Portion“, wird pro Stück gerechnet – bei einem ganzen Topf mit üblichen Portionen */
     const kind = rcKind(r), porKnown = +r.por > 0, pc = !porKnown || +r.por <= 2 ? pieces(r) : 0, known = rows.length - miss.length;
     let por = porKnown ? +r.por : pc || DEFP[kind] || 4, wn = 0, st = !porKnown && pc > 0;
-    if (porKnown && +r.por <= 2 && tot > 0) {
+    /* Menge im Krug: Flüssiges, Obst und Zucker zählen – Teebeutel, Eiswürfel und Kräuter nicht */
+    const vol = kind === 'g' ? rows.reduce((a, x) => a + (x.miss || (x.e && x.e.kcal <= 5 && !/^(ml|Flasche|Dose|Glas|Becher)$/.test(x.u || '')) ? 0 : x.g || 0), 0) : 0, gl = glasses(r, vol, porKnown ? +r.por : 0);
+    if (gl) { por = gl; wn = gl; st = false; }
+    else if (porKnown && +r.por <= 2 && tot > 0) {
       if (pc && tot / +r.por > 900) { por = pc * +r.por; wn = por; st = true; }
       else if (!pc && tot / +r.por > 2000) { por = Math.max(DEFP[kind] || 4, +r.por); wn = por; }
     }
-    const per = Math.round(tot / por / 10) * 10, zero = kind === 'g' && known > 0 && !miss.length;   // Wasser, Tee: 0 kcal ist richtig
+    const per = gl ? Math.round(tot / por / 5) * 5 : Math.round(tot / por / 10) * 10, zero = kind === 'g' && known > 0 && !miss.length;   // Wasser, Tee: 0 kcal ist richtig
     const ok = known > 0 && (tot > 0 || zero) && miss.length <= Math.max(1, Math.floor(rows.length * .25)) && per >= (kind === 'g' ? 0 : 15) && per <= 3000;
     /* unglaubwürdig für diese Art (z. B. Hauptgericht mit 60 oder 2500 kcal) → Claude prüft nach */
     const bd = { h: [100, 1600], n: [40, 1000], b: [40, 900], g: [0, 700], s: [10, 1200] }[rcKind(r)] || [40, 1600], odd = per < bd[0] || per > bd[1];
-    const o = { rows, miss, tot: Math.round(tot), per, por, porGuess: !porKnown, odd, ok, wn, st };
+    const o = { rows, miss, tot: Math.round(tot), per, por, porGuess: !porKnown && !gl, odd, ok, wn, st, gl: gl > 0, gs: gl ? glSize(r) : 0, vol: Math.round(vol) };
     if (cache.size > 400) cache.clear(); cache.set(ck, o); return o;
   }
   const hash = r => { let h = 5381; for (const c of Rc.ings(r).map(l => qKey(qParse(l).t)).sort().join('|')) h = (h * 33 + c.charCodeAt(0)) >>> 0; return h.toString(36); };
@@ -3702,69 +3739,106 @@ const Kcal = (() => {
     if (!r) return null;
     try {
       if (r.kcs === 'hand' && r.kc > 0) return { v: +r.kc, s: 'hand' };
-      const sv = stored(r); if (sv) return sv;
-      const c = calc(r); if (c.ok && !c.miss.length && !c.porGuess && !c.odd) return { v: c.per, s: 'auto', tot: c.tot, st: c.st, n: c.wn };
+      /* Werte, die Claude noch auf die alte Art im Kopf gerechnet hat, gelten nur, bis etwas Besseres da ist */
+      const sv = stored(r), old = sv && r.kcs === 'ki' && r.kcw !== KCW; if (sv && !old) return sv;
+      const c = calc(r); if (c.ok && !c.miss.length && !c.porGuess && !c.odd) return { v: c.per, s: 'auto', tot: c.tot, st: c.st, gl: c.gl, n: c.wn };
+      if (sv) return sv;
       const iv = imported(r); if (iv) return iv;
-      if (c.ok) return { v: c.per, s: 'auto', part: c.miss.length > 0 || c.porGuess || c.odd, tot: c.tot, st: c.st, n: c.wn };
+      if (c.ok) return { v: c.per, s: 'auto', part: c.miss.length > 0 || c.porGuess || c.odd, tot: c.tot, st: c.st, gl: c.gl, n: c.wn };
     } catch (e) { }
     return null;
   }
   const SRC = { hand: 'selbst eingetragen', web: 'laut Rezeptseite', ki: 'von Claude berechnet', auto: 'aus den Zutaten berechnet' };
   const fmt = v => (v >= 1000 ? String(v).replace(/\B(?=(\d{3})+(?!\d))/g, '.') : String(v));
   /* „pro Stück“ beim ganzen Kuchen, sonst „pro Portion“ – lang mit der Zahl, mit der gerechnet wurde */
-  const per = (k, long) => (k && k.st ? 'pro Stück' : 'pro Portion') + (long && k && k.n ? ' (bei ' + k.n + (k.st ? ' Stück)' : ' Portionen)') : '');
+  const per = (k, long) => (k && k.st ? 'pro Stück' : k && k.gl ? 'pro Glas' : 'pro Portion') + (long && k && k.n ? ' (bei ' + k.n + (k.st ? ' Stück)' : k.gl ? ' Gläsern)' : ' Portionen)') : '');
+  /* kurz für Listen: „/Stück“, „/Glas“ */
+  const unit = k => k && k.st ? '/Stück' : k && k.gl ? '/Glas' : '';
   /* braucht dieses Rezept Claude? (nichts Sicheres, nur teilweise gerechnet oder Zutaten geändert) */
-  function wants(r) {
+  function wants(r, force) {
     if (!r || (r.kcs === 'hand' && r.kc > 0)) return false;
-    const sv = stored(r); if (sv && sv.v <= 3000) return false;
-    if (r.kcf && r.kcv === KCV && Date.now() - r.kcf < 24 * 3600e3) return false;   // ältere Fehlversuche zählen nicht mehr
+    const sv = stored(r); if (sv && sv.v <= 3000 && !(r.kcs === 'ki' && r.kcw !== KCW)) return false;
+    if (!force && r.kcf && r.kcv === KCV && Date.now() - r.kcf < WAIT) return false;   // nach einem Fehlversuch erst in 6 Stunden wieder (ältere Fehlversuche zählen nicht mehr)
     if (imported(r)) return false;
     const c = calc(r); return !(c.ok && !c.miss.length && !c.porGuess && !c.odd);
   }
   /* Antwort von Claude: kcal pro Portion – oder pro Stück, wenn Claude den ganzen Kuchen in Stücke geteilt hat („n“) */
   const okAi = (r, x) => !!(r && x && has(x.kc) && +x.kc <= 4000 && (+x.kc >= 10 || rcKind(r) === 'g'));
+  const glOf = r => { const c = calc(r); return c.gl ? c.por : 0; };
   function aiSave(r, x) {
-    const p = +r.por || 0, pc = p <= 2 ? pieces(r) : 0, n = Math.round(+x.n) || 0, alt = n > 0 && n !== p;
-    return { kc: Math.round(+x.kc), kcs: 'ki', kch: hash(r), kce: x.est ? 1 : null, kcf: null, kcv: null, kcp: p, kcn: alt ? n : null, kcu: alt && pc && n >= pc ? 'st' : null };
+    const p = +r.por || 0, pc = p <= 2 ? pieces(r) : 0, gl = glOf(r), n = Math.round(+x.n) || 0, alt = n > 0 && n !== p;
+    return { kc: Math.round(+x.kc), kcs: 'ki', kch: hash(r), kce: x.est ? 1 : null, kcf: null, kcv: null, kcp: p, kcn: alt ? n : null, kcu: alt && gl && n >= gl / 2 ? 'gl' : alt && pc && n >= pc ? 'st' : null, kcw: KCW };
   }
-  /* alle fehlenden Rezepte im Hintergrund – in Paketen zu 8, nur ein Gerät gleichzeitig */
+  /* was an Claude geht: Name, Zutaten, Portionen – und womit die App teilen würde (Stücke beim ganzen Kuchen, Gläser bei der Bowle) */
+  const aiItem = r => ({ id: r.id, t: r.t, ing: Rc.ings(r).slice(0, 50), por: +r.por || 0, ka: rcKind(r), pc: (+r.por || 0) <= 2 ? pieces(r) : 0, gl: glOf(r) });
+  /* alle fehlenden Rezepte im Hintergrund – in kleinen Paketen, nur ein Gerät gleichzeitig.
+     Was in einem Paket nicht klappt, wird danach einzeln noch einmal gefragt; erst dann gilt es als Fehlversuch (6 Stunden Pause). */
   let bb = null, berr = '', berrAt = 0, btm = 0;
   const emit = id => document.dispatchEvent(new CustomEvent('fp-kcal', { detail: { id: id || '' } }));
-  async function batch() {
-    if (bb || typeof AI === 'undefined' || !AI.on() || !Store.ready || !D.fk || (berr && Date.now() - berrAt < 10 * 60000)) return;
+  const pause = ms => new Promise(res => setTimeout(res, ms));
+  const HARD = ['cap', 'leer', 'key', 'off', 'busy', 'net'];
+  async function batch(force) {
+    if (bb || typeof AI === 'undefined' || !AI.on() || !Store.ready || !D.fk || (!force && berr && Date.now() - berrAt < 10 * 60000)) return;
     const cl = getP(S(), 'set/kcb'); if (cl && cl.by !== D.id && Date.now() - (cl.at || 0) < 3 * 60000) return;
-    const todo = Rc.all().filter(wants); if (!todo.length) { berr = ''; return; }
+    const todo = Rc.all().filter(r => wants(r, force)); if (!todo.length) { berr = ''; emit(); return; }
     bb = { n: todo.length, done: 0 }; berr = ''; Store.set('set/kcb', { at: Date.now(), by: D.id }); emit();
-    for (let i = 0; i < todo.length; i += 8) {
-      const part = todo.slice(i, i + 8).filter(r => Rc.get(r.id));
+    /* Pakete: höchstens 6 Rezepte und rund 70 Zutatenzeilen – so bleibt jede Antwort kurz und vollständig */
+    const parts = []; let cur = [], ln = 0;
+    for (const r of todo) { const k = Math.max(6, Math.min(50, Rc.ings(r).length)); if (cur.length && (cur.length >= 6 || ln + k > 70)) { parts.push(cur); cur = []; ln = 0; } cur.push(r); ln += k; }
+    if (cur.length) parts.push(cur);
+    const again = []; let stop = false;
+    const fail = (u, id) => Object.assign(u, { ['rc/' + id + '/kcf']: Date.now(), ['rc/' + id + '/kcv']: KCV });
+    const run = async (list, last) => {
+      const part = list.filter(r => Rc.get(r.id)); if (!part.length) return;
+      const u = {};
       try {
-        const j = await AI.call({ a: 'kcal', list: part.map(r => ({ id: r.id, t: r.t, ing: Rc.ings(r).slice(0, 50), por: +r.por || 0, ka: rcKind(r), pc: (+r.por || 0) <= 2 ? pieces(r) : 0 })) }, 120000);
-        const got = new Map((j.r || []).map(x => [x.id, x])), u = {};
+        const j = await AI.call({ a: 'kcal', list: part.map(r => aiItem(Rc.get(r.id))) }, 150000), got = new Map((j.r || []).map(x => [x.id, x]));
         for (const r of part) {
-          const x = got.get(r.id), cur = Rc.get(r.id); if (!cur) continue;
-          if (okAi(cur, x)) for (const [k, v] of Object.entries(aiSave(cur, x))) u['rc/' + r.id + '/' + k] = v;
-          else Object.assign(u, { ['rc/' + r.id + '/kcf']: Date.now(), ['rc/' + r.id + '/kcv']: KCV });
+          const x = got.get(r.id), now = Rc.get(r.id); if (!now) continue;
+          if (okAi(now, x)) for (const [k, v] of Object.entries(aiSave(now, x))) u['rc/' + r.id + '/' + k] = v;
+          else if (last) fail(u, r.id); else again.push(r);
         }
-        Store.upd('', u);
-      } catch (e) { berr = e.message || 'Claude ist gerade nicht erreichbar'; berrAt = Date.now(); if (['cap', 'leer', 'key', 'off', 'busy', 'net'].includes(e.st)) break; }
-      bb.done = Math.min(bb.n, bb.done + part.length); Store.set('set/kcb', { at: Date.now(), by: D.id }); emit();
-      await new Promise(res => setTimeout(res, 700));
+      } catch (e) {
+        berr = e.message || 'Claude ist gerade nicht erreichbar'; berrAt = Date.now();
+        if (HARD.includes(e.st)) stop = true; else if (last) part.forEach(r => fail(u, r.id)); else again.push(...part);
+      }
+      if (Object.keys(u).length) Store.upd('', u);
+    };
+    for (const part of parts) {
+      if (stop) break; await run(part, false);
+      bb.done = Math.min(bb.n, bb.done + part.length); Store.set('set/kcb', { at: Date.now(), by: D.id }); emit(); await pause(700);
     }
+    for (const r of again.slice(0, 15)) { if (stop) break; await run([r], true); Store.set('set/kcb', { at: Date.now(), by: D.id }); emit(); await pause(500); }
+    if (!stop && !Rc.all().some(r => !get(r))) berr = '';
     bb = null; Store.set('set/kcb', null); emit();
   }
-  const soon = (ms = 1500) => { clearTimeout(btm); btm = setTimeout(batch, ms); };
+  const soon = (ms = 1500) => { clearTimeout(btm); btm = setTimeout(() => batch(), ms); };
+  const missing = () => Rc.all().filter(r => !get(r));
   function status() {
     if (bb) return '🔥 Claude berechnet die Kalorien … ' + bb.done + ' von ' + bb.n;
-    if (berr) return '🔥 Kalorien: ' + berr;
-    const miss = Rc.all().filter(r => !get(r)).length;
-    return miss && typeof AI !== 'undefined' && !AI.on() ? '🔥 Bei ' + miss + (miss > 1 ? ' Rezepten' : ' Rezept') + ' fehlen Mengen – mit Claude werden auch diese berechnet.' : '';
+    const miss = missing().length, ai = typeof AI !== 'undefined' && AI.on();
+    if (berr && (miss || Date.now() - berrAt < 10 * 60000)) return '🔥 Kalorien: ' + berr;
+    if (!miss) return '';
+    return '🔥 Bei ' + miss + (miss > 1 ? ' Rezepten' : ' Rezept') + (ai ? ' stehen noch keine Kalorien.' : ' fehlen Mengen – mit Claude werden auch diese berechnet.');
+  }
+  /* warum bei diesem Rezept (noch) nichts steht – ein kurzer Satz */
+  function why(r) {
+    if (!r || get(r)) return '';
+    const ings = Rc.ings(r), c = calc(r), known = c.rows.length - c.miss.length, ai = typeof AI !== 'undefined' && AI.on();
+    const noq = c.rows.filter(x => x.miss && x.e).length;
+    const base = !ings.length ? 'Zutaten fehlen' : !c.miss.length ? (known ? 'Menge pro Portion unklar' : 'Zutaten nicht lesbar')
+      : noq * 2 >= c.miss.length ? 'bei ' + c.miss.length + ' von ' + c.rows.length + ' Zutaten fehlt die Menge' : c.miss.length + ' von ' + c.rows.length + ' Zutaten kenne ich nicht';
+    if (!ai) return base;
+    if (bb || busy || q.some(x => x.id === r.id)) return base + ' – Claude rechnet gerade';
+    if (r.kcf && r.kcv === KCV) return base + ' – Claude hat es um ' + Dt.hm(new Date(r.kcf)) + ' Uhr nicht geschafft';
+    return base + ' – Claude rechnet es gleich aus';
   }
   /* Claude rechnet nach, wenn Zutaten unbekannt sind (einmal pro Rezept und Zutaten, höchstens 12 pro Sitzung) */
-  const tried = new Set(), q = []; let busy = false, used = 0;
+  const tried = new Set(), q = [], aiRows = new Map(); let busy = false, used = 0;
   function need(r, force) {
     if (!r || !r.id || typeof AI === 'undefined' || !AI.on()) return false;
-    const h = hash(r), k = r.id + h; if (!force && (tried.has(k) || r.kcs === 'hand' || (r.kch === h && r.kc > 0))) return false;
-    if (!force && !wants(r)) return false;
+    const h = hash(r), k = r.id + h; if (!force && (tried.has(k) || r.kcs === 'hand')) return false;
+    if (!force && (bb || !wants(r))) return false;
     if (used >= 12 && !force) return false;
     tried.add(k); q.push({ id: r.id, h, force }); pump(); return true;
   }
@@ -3772,26 +3846,36 @@ const Kcal = (() => {
     if (busy || !q.length) return; busy = true; const it = q.shift(); used++;
     try {
       const r = Rc.get(it.id); if (r && hash(r) === it.h) {
-        const j = await AI.call({ a: 'kcal', ing: Rc.ings(r), por: +r.por || 0, t: r.t, ka: rcKind(r), pc: (+r.por || 0) <= 2 ? pieces(r) : 0 }, 45000);
-        if (okAi(r, j)) { Store.upd('rc/' + it.id, aiSave(r, j)); document.dispatchEvent(new CustomEvent('fp-kcal', { detail: { id: it.id } })); }
-        else if (!it.force) Store.upd('rc/' + it.id, { kcf: Date.now(), kcv: KCV });
+        const x = aiItem(r), j = await AI.call({ a: 'kcal', ing: x.ing, por: x.por, t: x.t, ka: x.ka, pc: x.pc, gl: x.gl }, 60000);
+        if (okAi(r, j)) { if (Array.isArray(j.rows) && j.rows.length) { if (aiRows.size > 40) aiRows.clear(); aiRows.set(it.id + it.h, { rows: j.rows, t: j.t, n: j.n }); } Store.upd('rc/' + it.id, aiSave(r, j)); emit(it.id); }
+        else { Store.upd('rc/' + it.id, { kcf: Date.now(), kcv: KCV }); if (it.force) toast('Claude konnte die Kalorien nicht sicher berechnen', { bad: true }); emit(it.id); }
       }
-    } catch (e) { if (it.force) toast(esc(e.message || 'Claude ist gerade nicht erreichbar'), { bad: true }); else if (e.st !== 'net' && e.st !== 'busy') Store.upd('rc/' + it.id, { kcf: Date.now(), kcv: KCV }); }
+    } catch (e) {
+      if (it.force) toast(esc(e.message || 'Claude ist gerade nicht erreichbar'), { bad: true });
+      if (e.st !== 'net' && e.st !== 'busy') Store.upd('rc/' + it.id, { kcf: Date.now(), kcv: KCV });
+      emit(it.id);
+    }
     busy = false; if (q.length) setTimeout(pump, 1200);
   }
   /* Aufschlüsselung: was wie viel bringt */
   function sheet(id) {
-    const r = Rc.get(id); if (!r) return; const v = get(r), c = calc(r);
-    const s = Sheet.open({ title: '🔥 Kalorien', small: true, html: '<p class="kc-big">' + (v ? 'ca. <b>' + fmt(v.v) + ' kcal</b> ' + per(v) : 'Noch nicht sicher berechnet') + '</p>' +
-      '<p class="hint">' + (v ? SRC[v.s] + (v.est ? ' – grob nach dem Gericht geschätzt, weil Zutaten oder Mengen fehlen' : '') + (v.s === 'auto' && v.part ? ' – einige Zutaten oder die Portionen fehlen' : '') + ' · ' : '') +
-      (v && v.st && v.n ? (+r.por > 1 ? r.por + ' Kuchen' : 'Ganzer Kuchen') + ' – gerechnet mit ' + v.n + ' Stück' : v && v.n ? 'Bei ' + (r.por || 1) + ' Portion' + (+r.por > 1 ? 'en' : '') + ' wäre es zu viel – gerechnet mit ' + v.n + ' Portionen' : r.por ? r.por + ' Portionen' : 'Portionen fehlen – ich rechne mit ' + c.por + (c.st ? ' Stück' : '')) + '</p>' +
-      (c.rows.length ? '<div class="card list kc-rows">' + c.rows.map(x => '<div class="mrow' + (x.miss ? ' kc-miss' : '') + '"><div class="mrow-t"><b>' + esc(x.l) + '</b>' + (x.miss ? '<small>❓ ' + (x.nq ? 'Menge fehlt' : x.e ? 'Menge unklar' : 'kenne ich nicht') + '</small>' : '<small>' + (x.g ? '≈ ' + fmt(x.g) + ' g' : 'kaum Kalorien') + '</small>') + '</div>' + (x.miss ? '' : '<span class="kc-n">' + fmt(x.kc) + '</span>') + '</div>').join('') + '</div><p class="hint">Zusammen ≈ ' + fmt(c.tot) + ' kcal' + (c.miss.length ? ' (ohne die mit ❓)' : '') + '.</p>' : '<p class="hint">Keine Zutaten eingetragen.</p>') +
-      '<div class="row end wrap">' + (typeof AI !== 'undefined' && AI.on() && Rc.ings(r).length ? '<button class="btn ghost" data-x="ai">✨ Claude genau rechnen lassen</button>' : '') + '<button class="btn ghost" data-x="hand">✏️ Selbst eintragen</button></div>' });
+    const r = Rc.get(id); if (!r) return; const v = get(r), c = calc(r), ar = v && v.s === 'ki' ? aiRows.get(id + hash(r)) : null, ai = typeof AI !== 'undefined' && AI.on();
+    const basis = v && v.st && v.n ? (+r.por > 1 ? r.por + ' Kuchen' : 'Ganzer Kuchen') + ' – gerechnet mit ' + v.n + ' Stück'
+      : v && v.gl && v.n ? 'Großes Gefäß – gerechnet mit ' + v.n + ' Gläsern' + (c.gs ? ' zu ' + (c.gs >= 100 ? String(c.gs / 1000).replace('.', ',') + ' l' : c.gs / 10 + ' cl') : '')
+      : v && v.n ? 'Bei ' + (r.por || 1) + ' Portion' + (+r.por > 1 ? 'en' : '') + ' wäre es zu viel – gerechnet mit ' + v.n + ' Portionen'
+      : r.por ? r.por + ' Portionen' : 'Portionen fehlen – ich rechne mit ' + c.por + (c.st ? ' Stück' : c.gl ? ' Gläsern' : '');
+    const rowsOwn = c.rows.map(x => '<div class="mrow' + (x.miss ? ' kc-miss' : '') + '"><div class="mrow-t"><b>' + esc(x.l) + '</b>' + (x.miss ? '<small>❓ ' + (x.nq ? 'Menge fehlt' : x.e ? 'Menge unklar' : 'kenne ich nicht') + '</small>' : '<small>' + (x.fry ? 'nur was im Essen bleibt: ≈ ' + fmt(x.g) + ' g' : x.g ? '≈ ' + fmt(x.g) + ' g' : 'kaum Kalorien') + '</small>') + '</div>' + (x.miss ? '' : '<span class="kc-n">' + fmt(x.kc) + '</span>') + '</div>').join('');
+    const rowsAi = ar ? ar.rows.map(x => '<div class="mrow"><div class="mrow-t"><b>' + esc(x.z) + '</b><small>≈ ' + fmt(x.g) + ' g</small></div><span class="kc-n">' + fmt(x.kc) + '</span></div>').join('') : '';
+    const s = Sheet.open({ title: '🔥 Kalorien', small: true, html: '<p class="kc-big">' + (v ? 'ca. <b>' + fmt(v.v) + ' kcal</b> ' + per(v) : 'Noch nicht berechnet') + '</p>' +
+      '<p class="hint">' + (v ? SRC[v.s] + (v.est ? ' – grob nach dem Gericht geschätzt, weil Zutaten oder Mengen fehlen' : '') + (v.s === 'auto' && v.part ? ' – einige Zutaten oder die Portionen fehlen' : '') + ' · ' + basis : esc(why(r)) + '.') + '</p>' +
+      (ar ? '<h4 class="kc-h">So hat Claude gerechnet</h4><div class="card list kc-rows">' + rowsAi + '</div><p class="hint">Zusammen ≈ ' + fmt(Math.round(ar.t)) + ' kcal' + (ar.n ? ', geteilt durch ' + ar.n : '') + '.</p>'
+        : c.rows.length ? (v && v.s !== 'auto' ? '<h4 class="kc-h">Zum Vergleich: die Rechnung der App</h4>' : '') + '<div class="card list kc-rows">' + rowsOwn + '</div><p class="hint">Zusammen ≈ ' + fmt(c.tot) + ' kcal' + (c.miss.length ? ' (ohne die mit ❓)' : '') + (v && v.s !== 'auto' && c.tot > 0 ? ' – das wären ' + fmt(c.per) + ' kcal ' + per({ st: c.st, gl: c.gl }) : '') + '.</p>' : '<p class="hint">Keine Zutaten eingetragen.</p>') +
+      '<div class="row end wrap">' + (ai && (Rc.ings(r).length || r.t) ? '<button class="btn ghost" data-x="ai">✨ ' + (v ? 'Claude genau rechnen lassen' : 'Jetzt von Claude berechnen lassen') + '</button>' : '') + '<button class="btn ghost" data-x="hand">✏️ Selbst eintragen</button></div>' });
     s.el.addEventListener('click', e => {
       const b = e.target.closest('[data-x]'); if (!b) return;
-      if (b.dataset.x === 'ai') { b.disabled = true; b.textContent = 'Claude rechnet …'; const done = ev => { if (ev.detail.id === id) { document.removeEventListener('fp-kcal', done); s.close(); setTimeout(() => sheet(id), 250); } }; document.addEventListener('fp-kcal', done); need(Rc.get(id), true); setTimeout(() => { b.disabled = false; b.textContent = '✨ Claude genau rechnen lassen'; }, 40000); }
+      if (b.dataset.x === 'ai') { const txt = b.textContent; b.disabled = true; b.textContent = 'Claude rechnet …'; let tm = 0; const done = ev => { if (ev.detail.id === id) { clearTimeout(tm); document.removeEventListener('fp-kcal', done); if (s.el.isConnected) { s.close(); setTimeout(() => sheet(id), 250); } } }; document.addEventListener('fp-kcal', done); need(Rc.get(id), true); tm = setTimeout(() => { document.removeEventListener('fp-kcal', done); b.disabled = false; b.textContent = txt; }, 65000); }
       if (b.dataset.x === 'hand') Lock.need('x', async () => {
-        const p = Sheet.open({ title: 'Kalorien selbst eintragen', small: true, html: '<form class="frm"><label class="lbl">kcal pro Portion<input class="inp num big" type="number" name="kc" min="1" max="5000" inputmode="numeric" value="' + (r.kcs === 'hand' ? r.kc : v ? v.v : '') + '"></label><p class="hint">Leer lassen = wieder automatisch rechnen.</p><div class="row end"><button class="btn pri">Speichern</button></div></form>' });
+        const p = Sheet.open({ title: 'Kalorien selbst eintragen', small: true, html: '<form class="frm"><label class="lbl">kcal ' + per(v || { st: c.st, gl: c.gl }) + '<input class="inp num big" type="number" name="kc" min="1" max="5000" inputmode="numeric" value="' + (r.kcs === 'hand' ? r.kc : v ? v.v : '') + '"></label><p class="hint">Leer lassen = wieder automatisch rechnen.</p><div class="row end"><button class="btn pri">Speichern</button></div></form>' });
         $('form', p.el).addEventListener('submit', ev => { ev.preventDefault(); const n = Math.round(+F.read(p.el).kc); Store.upd('rc/' + id, n > 0 && n <= 5000 ? { kc: n, kcs: 'hand', kch: null } : { kc: null, kcs: null, kch: null }); p.close(); s.close(); toast(n > 0 ? '🔥 ' + n + ' kcal gespeichert' : 'Wird wieder automatisch gerechnet'); document.dispatchEvent(new CustomEvent('fp-kcal', { detail: { id } })); });
       });
     });
@@ -3799,7 +3883,7 @@ const Kcal = (() => {
   /* am Wand-Tablet jede Stunde nachsehen, ob neue Rezepte Kalorien brauchen */
   setInterval(() => { if (typeof isWall === 'function' && isWall()) soon(500); }, 3600e3);
   setTimeout(() => { if (typeof isWall === 'function' && isWall()) soon(500); }, 30000);
-  return { find, line, calc, get, hash, need, sheet, fmt, per, pieces, SRC, wants, batch, soon, status, busy: () => !!bb };
+  return { find, line, calc, get, hash, need, sheet, fmt, per, unit, pieces, SRC, wants, why, missing, batch, soon, status, busy: () => !!bb };
 })();
 
 /* ===== Kalorien-Tagebuch: Essen fotografieren oder aus vorhandenen Fotos wählen, eintippen, aus Rezepten – für die Erwachsenen =====
@@ -4007,7 +4091,7 @@ ACT.ktRc = () => {
     const l = Rc.all().filter(r => !qq || norm(r.t).includes(norm(qq))).slice(0, 60);
     $('.kt-rcl', sh.el).innerHTML = l.length ? l.map(r => { const k = Kcal.get(r); return '<button type="button" class="kt-row' + (pick && pick.id === r.id ? ' on' : '') + '" data-r="' + r.id + '">' + (r.img ? '<span class="kt-im"><img data-blob="' + esc(r.img) + '" alt=""></span>' : '<span class="kt-im kt-emo">' + esc(r.ic || '🍽️') + '</span>') + '<span class="kt-rt"><b>' + esc(r.t) + '</b><small>' + (k ? Kcal.fmt(k.v) + ' kcal ' + Kcal.per(k) : 'Kalorien werden noch berechnet') + '</small></span></button>'; }).join('') : '<p class="hint">Keine Rezepte gefunden</p>';
     const k = pick && Kcal.get(pick);
-    $('.kt-rcp', sh.el).innerHTML = pick ? '<div class="card kt-card"><div class="kt-cb"><b>' + esc(pick.t) + '</b>' + (k ? '<span class="kt-big">' + Kcal.fmt(Math.round(k.v * q)) + '<small>kcal</small></span><label class="lbl">' + (k.st ? 'Wie viele Stücke?' : 'Wie viele Portionen?') + '</label><div class="chips kt-qs">' + KT_Q.map(([v, t]) => '<button type="button" class="chip" data-q="' + v + '" aria-pressed="' + (q === v) + '">' + t + '</button>').join('') + '</div><div class="row end"><button type="button" class="btn pri" data-x="add">✓ Eintragen</button></div>' : '<p class="hint">Für dieses Rezept fehlen noch die Kalorien – sie werden gerade berechnet.</p>') + '</div></div>' : '';
+    $('.kt-rcp', sh.el).innerHTML = pick ? '<div class="card kt-card"><div class="kt-cb"><b>' + esc(pick.t) + '</b>' + (k ? '<span class="kt-big">' + Kcal.fmt(Math.round(k.v * q)) + '<small>kcal</small></span><label class="lbl">' + (k.st ? 'Wie viele Stücke?' : k.gl ? 'Wie viele Gläser?' : 'Wie viele Portionen?') + '</label><div class="chips kt-qs">' + KT_Q.map(([v, t]) => '<button type="button" class="chip" data-q="' + v + '" aria-pressed="' + (q === v) + '">' + t + '</button>').join('') + '</div><div class="row end"><button type="button" class="btn pri" data-x="add">✓ Eintragen</button></div>' : '<p class="hint">Für dieses Rezept fehlen noch die Kalorien – sie werden gerade berechnet.</p>') + '</div></div>' : '';
     UI.blobs(sh.el);
   };
   $('#ktrq', sh.el).addEventListener('input', e => { qq = e.target.value; draw(); });
@@ -5128,6 +5212,13 @@ const Cam = {
       if (document.visibilityState !== 'visible') { if (this.live && (this.live.frame || this.live.failed)) { const L = this.live; clearTimeout(L.rt); if (L.frame) this.stop(false, 'Pausiert'); L.paused = true; L.auto = true; } }
       else if (this.live && this.live.auto && this.el && this.el.isConnected) { const id = this.live.id; setTimeout(() => { if (this.live && this.live.id === id && this.live.auto) this.play(id, 'again'); }, 400); }
     });
+    /* Einzelbild wartet auf eine Kamera, die offline war: meldet EZVIZ sie wieder online (Zwischenstation, alle 3 Minuten), sofort neu verbinden */
+    Store.on(p => {
+      const L = this.live; if (!L || !/^\/?cam/.test(String(p || '/cam')) && p !== '/') return;
+      const on = (this.get(L.id) || {}).on;
+      if (L._on === 0 && on === 1 && L.failed && !L.paused) { clearTimeout(L.rt); this.play(L.id, 'auto', 0); return; }
+      L._on = on;
+    });
     document.addEventListener('error', e => { const im = e.target; if (im && im.dataset && im.dataset.camimg) { const id = im.dataset.camimg; im.remove(); if (getP(S(), 'cam/c/' + id + '/sn/u')) Store.set('cam/c/' + id + '/sn/bad', true); } }, true);
   },
   cfg() { return setting('ezviz', null); },
@@ -5198,7 +5289,7 @@ const Cam = {
     const c = this.get(id); if (!c) return;
     if (c.enc && !c.code && !retry) { const code = await this.askCode(id); if (code === null) return; }
     this.stop(true, '', true);
-    const L = this.live = { id, t0: Date.now(), retry: retry || '', ok: false, tries: tries || 0 };
+    const L = this.live = { id, t0: Date.now(), retry: retry || '', ok: false, tries: tries || 0, _on: c.on };
     this.ensure(); document.body.classList.add('camon'); Idle.last = Date.now();
     this.status('Verbinde mit EZVIZ …', 10); this.bar();
     const o = this.opt(), cc = this.get(id) || c, code = String(cc.code || '').trim();
@@ -5258,10 +5349,11 @@ const Cam = {
   kill() { const L = this.live; if (!L) return; clearTimeout(L.wd); clearTimeout(L.to); clearInterval(L.ti); if (L.frame) { try { L.frame.contentWindow.postMessage('stop', '*'); } catch (e) { } L.frame.remove(); L.frame = null; } },
   fail(msg, kind) {
     const L = this.live; if (!L) return; this.kill(); L.failed = true; L.ok = false;
-    /* offline, Netz, keine Antwort: nicht stehen bleiben – von selbst immer wieder versuchen (20 s, 30 s, dann jede Minute) */
+    /* offline, Netz, keine Antwort: nicht stehen bleiben – von selbst immer wieder versuchen (20 s, 30 s, dreimal jede Minute, dann alle 3 Minuten –
+       jeder Versuch kostet Abfragen bei EZVIZ, und die sind begrenzt) */
     if (!kind && this.el && !L.paused) {
-      const n = L.tries = (L.tries || 0) + 1, wait = n === 1 ? 20 : n === 2 ? 30 : 60, id = L.id, tries = n;
-      msg = String(msg || '').replace(/\s*(einfach )?nochmal versuchen\.?$/i, '') + ' Ich versuche es in ' + wait + ' Sekunden wieder.';
+      const n = L.tries = (L.tries || 0) + 1, wait = n === 1 ? 20 : n === 2 ? 30 : n <= 5 ? 60 : 180, id = L.id, tries = n;
+      msg = String(msg || '').replace(/\s*(einfach )?nochmal versuchen\.?$/i, '') + ' Ich versuche es in ' + (wait >= 120 ? wait / 60 + ' Minuten' : wait + ' Sekunden') + ' wieder.';
       clearTimeout(L.rt); L.rt = setTimeout(() => { if (this.live === L && L.failed && !L.paused) this.play(id, 'auto', tries); }, wait * 1000);
     }
     this.status(msg); const ov = $('.cl-ov', this.el); ov.classList.add('err');
@@ -5342,7 +5434,8 @@ V.kameras = {
     }
     if (!Cam.cfg()) return;
     const at = getP(S(), 'cam/at');
-    if ((!at || Date.now() - at > 6 * 3600e3) && !Cam._listing && !Cam._listFail) {
+    /* die Zwischenstation prüft alle 3 Minuten, ob die Kameras online sind – nur wenn von ihr länger nichts kam, hier selbst nachsehen */
+    if ((!at || Date.now() - at > 15 * 60000) && !Cam._listing && !Cam._listFail) {
       Cam._listing = true;
       Cam.refresh().then(() => Cam.autoSnaps()).catch(e => { Cam._listFail = Date.now(); toast(esc(e.message), { bad: true, ms: 6000 }); setTimeout(() => { Cam._listFail = 0; }, 120000); }).finally(() => { Cam._listing = false; UI.refresh(); });
     } else Cam.autoSnaps();
@@ -5647,6 +5740,9 @@ document.addEventListener('click', e => {
 });
 
 /* ===== Kameras auf „Heute“: ausgewählte Kameras nebeneinander in einem Bild – durchgehend live =====
+   Sparsam mit EZVIZ-Abfragen (EZVIZ begrenzt sie am Tag und je Minute): Ob eine Kamera online ist, prüft die Zwischenstation
+   alle 3 Minuten für alle Geräte (cam/c/…/on). Meldet EZVIZ sie offline, wird hier nur alle 5 Minuten probiert – ist sie wieder da,
+   verbindet sich das Bild sofort. Scheitert der Aufbau, werden die Abstände länger (5 Sek. … 5 Min.).
    Das Band liegt außerhalb der Ansicht (#camdash unter #view): Neuzeichnen von „Heute“ unterbricht das Live-Bild nie.
    Bleibt ein Bild hängen (Uhrzeit im Bild steht still) oder bricht die Verbindung ab, verbindet es sich von selbst neu.
    Alle 6–8 Stunden wird jedes Bild nahtlos erneuert (neues im Hintergrund, dann tauschen), damit es tagelang stabil läuft.
@@ -5699,15 +5795,20 @@ const CamDash = {
       /* EZVIZ meldet Kameras oft „offline“, obwohl sie laufen (schlafende Akku-Kameras, späte Meldung):
          trotzdem gleich verbinden; lief sie in den letzten 10 Minuten, zählt die Meldung gar nicht – sonst alle 20 Sekunden versuchen */
       const off = c.on === 0 && !(t.okAt && Date.now() - t.okAt < 10 * 60000), tryOff = off && Date.now() >= (t.offTry || 0);
+      /* EZVIZ meldet sie wieder online (Zwischenstation, alle 3 Minuten) → sofort verbinden, nicht den Rest der Wartezeit absitzen */
+      if (t.wasOn === 0 && c.on === 1) { t.next = 0; t.fails = 0; t.err = 0; t.msg = ''; clearTimeout(t.rt); }
+      t.wasOn = c.on;
       const can = live && n < DASH_MAX && (!off || tryOff || !!t.cur || t.busy) && !(c.enc && !c.code);
-      if (can) { n++; if (!t.cur && !t.busy && Date.now() >= t.next) { if (off) t.offTry = Date.now() + 20000; this.start(t); } }
+      if (can) { n++; if (!t.cur && !t.busy && Date.now() >= t.next) { if (off) t.offTry = Date.now() + 300000; this.start(t); } }
       else if (t.cur || t.nxt || t.old) ['cur', 'nxt', 'old'].forEach(k => this.kill(t, k));
       const on = !!(t.cur && t.cur.ok);
-      const msg = on ? '' : c.on === 0 ? (t.busy || t.cur || !t.off7 ? 'Verbinde …' : 'offline – ich versuche es gleich wieder') : c.enc && !c.code ? '🔒 Code fehlt – antippen' : !live ? '' : !can ? 'Standbild (max. ' + DASH_MAX + ' live)' : (t.msg || 'Verbinde …');
+      const msg = on ? '' : c.on === 0 ? (t.busy || t.cur ? 'Verbinde …' : 'offline – ich prüfe laufend, ob sie wieder da ist') : c.enc && !c.code ? '🔒 Code fehlt – antippen' : !live ? '' : !can ? 'Standbild (max. ' + DASH_MAX + ' live)' : (t.msg || 'Verbinde …');
       t.el.classList.toggle('live', on); t.el.classList.toggle('busy', can && !on && !t.err);
       const ov = $('.cdt-ov', t.el); ov.hidden = !msg; $('.cdt-msg', ov).textContent = msg;
     });
-    if (cams.some(c => c.on === 0 || (c.enc && !c.code) || (this.T[c.id] && this.T[c.id].err)) && !Cam._listing && Date.now() - (this._listAt || 0) > 60000) { this._listAt = Date.now(); Cam._listing = true; Cam.refresh().catch(() => { }).finally(() => { Cam._listing = false; }); }
+    /* Kameraliste selbst nur holen, wenn die Zwischenstation länger nichts gemeldet hat (sonst prüft sie alle 3 Minuten für alle) */
+    if (Date.now() - (+getP(S(), 'cam/at') || 0) > 15 * 60000 && !Cam._listing && Date.now() - (this._listAt || 0) > 300000) { this._listAt = Date.now(); Cam._listing = true; Cam.refresh().catch(() => { }).finally(() => { Cam._listing = false; }); }
+    if (Date.now() - (this._lvAt || 0) > 8 * 60000) this.lvWrite();
     if (!this._snapAt || Date.now() - this._snapAt > 60000) {
       this._snapAt = Date.now();
       (async () => { for (const c of cams) { const t = this.T[c.id]; if (!t || (t.cur && t.cur.ok)) continue; await Cam.snap(c.id); } })();
@@ -5727,7 +5828,7 @@ const CamDash = {
     try { tok = await Cam.call('live', { u: url, force: t.tokBad === true }); t.tokBad = false; }
     catch (e) {
       if (/^(net|http\d*)$/.test(e.code || '') || /Zwischenstation nicht erreichbar/.test(e.message)) { try { tok = await Cam.token(); } catch (x) { } }
-      if (!tok) { t.busy = false; if (swap) { t.next = Date.now() + 600000; return; } if (e.code === '20007' && !(t.okAt && Date.now() - t.okAt < 10 * 60000)) { t.off7 = 1; t.offTry = Date.now() + 30000; return this.later(t, 'offline – ich versuche es gleich wieder', 30000); } return this.later(t, e.message, 0); }
+      if (!tok) { t.busy = false; if (swap) { t.next = Date.now() + 600000; return; } if (e.code === '20007' && !(t.okAt && Date.now() - t.okAt < 10 * 60000)) { t.off7 = 1; t.offTry = Date.now() + 300000; return this.later(t, 'offline – ich prüfe laufend, ob sie wieder da ist', 300000); } if (e.code === '10007' || e.code === '10029') return this.later(t, e.message, e.code === '10029' ? 90000 : 300000); return this.later(t, e.message, 0); }
     }
     if (this.T[t.id] !== t || !this.want()) { t.busy = false; return; }
     const fr = document.createElement('iframe'); fr.className = 'cdt-f' + (swap ? ' nxt' : ''); fr.title = 'Live ' + c.n; fr.setAttribute('allow', 'autoplay; fullscreen');
@@ -5736,15 +5837,26 @@ const CamDash = {
     const p = { fr, ok: false, t0: Date.now() }; t[swap ? 'nxt' : 'cur'] = p; t.busy = false;
     p.wd = setTimeout(() => { if (!p.ok) this.fail(t, p, 'Die Kamera antwortet gerade nicht'); }, 45000);
   },
+  /* was hier gerade live läuft, ist online – das sagt das Tablet der Zwischenstation (cam/lv): bei jeder Änderung und sonst alle 8 Minuten */
+  lvSoon() { clearTimeout(this._lvT); this._lvT = setTimeout(() => this.lvWrite(), 15000); },
+  lvWrite() {
+    if (!isWall() || !Store.ready) return;
+    const ids = Object.values(this.T).filter(t => t.cur && t.cur.ok).map(t => t.id).sort(), key = ids.join(',');
+    if (key === this._lvKey && Date.now() - (this._lvAt || 0) < 8 * 60000) return;
+    if (!ids.length && !this._lvKey) return;
+    this._lvKey = key; this._lvAt = Date.now();
+    try { Store.set('cam/lv', { ...Object.fromEntries(ids.map(id => [id, 1])), at: Date.now() }); } catch (e) { }
+  },
   later(t, msg, ms) {
     t.fails = (t.fails || 0) + 1; t.err = 1; t.msg = String(msg || '').length > 70 ? String(msg).slice(0, 68) + '…' : msg;
-    const d = ms || Math.min(60000, 3000 * Math.pow(2, Math.min(t.fails - 1, 5)));
+    const d = ms || Math.min(300000, 5000 * Math.pow(2, Math.min(t.fails - 1, 6)));
     t.next = Date.now() + d; clearTimeout(t.rt); t.rt = setTimeout(() => this.sync(), d + 100); this.sync();
   },
   fail(t, p, msg) {
     const k = t.cur === p ? 'cur' : t.nxt === p ? 'nxt' : ''; if (!k) return;
     this.kill(t, k);
     if (k === 'nxt') { t.next = Date.now() + 600000; return; }
+    this.lvSoon();
     if (t.old) this.kill(t, 'old');
     const hit = CAM_ERR.find(([re]) => re.test(msg));
     if (/token|expired|10002/i.test(msg)) t.tokBad = true;
@@ -5771,7 +5883,7 @@ const CamDash = {
         if (t.old) this.kill(t, 'old');
         { const cc = Cam.get(t.id); if (cc && cc.on === 0) Store.set('cam/c/' + t.id + '/on', 1); }   // läuft wieder → für alle Geräte „online“
         t.okAt = Date.now(); t.off7 = 0; t.fails = 0; t.msg = ''; t.err = 0; clearTimeout(t.rn); t.rn = setTimeout(() => this.renew(t), (6 + Math.random() * 2) * 3600e3);
-        this.sound(); this.sync();
+        this.sound(); this.lvSoon(); this.sync();
       } else if (m.stall && k === 'cur') this.renew(t, true);
       else if (m.err) this.fail(t, p, String(m.err));
       return;
@@ -11762,11 +11874,13 @@ ACT.muSetup = () => Lock.need('x', () => {
 });
 
 /* ===== Klingel → Kamera: klingelt es an der EZVIZ-Türklingel oder kommt jemand ins Bild, zeigt das Tablet sofort das Live-Bild im Vollbild.
-   Zwei Wege, damit nichts verloren geht: das Tablet fragt alle paar Sekunden über die Zwischenstation bei EZVIZ nach,
-   und die Zwischenstation prüft zusätzlich jede Minute selbst und legt neue Meldungen unter cam/ring ab. ===== */
+   EZVIZ begrenzt die Abfragen (am Tag und je Minute) – darum fragt nur EIN Gerät nach: das Wand-Tablet, tagsüber alle 15 Sekunden,
+   nachts jede Minute. Ist das Tablet still (App zu), prüft die Zwischenstation jede Minute selbst und schickt dem Tablet eine Mitteilung.
+   Jede erkannte Meldung steht unter cam/ring – so wissen es alle Geräte (am Handy erscheint beim Öffnen ein Hinweis). ===== */
 const BELL_RX = /haust|t(ü|ue)r|eingang|klingel|door/i;
+const BELL_DAY = 15000, BELL_NIGHT = 60000;
 const Bell = {
-  since: 0, start: 0, seen: new Set(), t: null, to: null, busy: false, err: '', okAt: 0, last: null, fails: 0, _dg: null, _pic: null,
+  since: 0, start: 0, seen: new Set(), t: null, to: null, busy: false, err: '', code: '', okAt: 0, last: null, fails: 0, based: false, _dg: null, _pic: null, _hb: 0,
   /* Haustür-Kameras von selbst erkennen (am Namen) */
   auto() { return typeof Cam !== 'undefined' && Cam.cfg() ? Cam.list(true).filter(x => BELL_RX.test(x.n || '')).map(x => x.id) : []; },
   /* ab 1.15 ist es an, sobald es eine Haustür-Kamera gibt – ältere Einstellungen (ohne v) waren nie bewusst eingeschaltet */
@@ -11775,70 +11889,105 @@ const Bell = {
     if (!s.v) { const c = Array.isArray(s.c) && s.c.length ? s.c : this.auto(); return { on: c.length > 0, c, all: true, sec: Math.max(180, +s.sec || 0), v: 0 }; }
     return Object.assign({ on: false, c: [], all: true, sec: 180 }, s);
   },
-  want() { const c = this.cfg(); return isWall() && !!D.fk && Store.ready && !!Push.worker() && typeof Cam !== 'undefined' && !!Cam.cfg() && c.on && c.c.length > 0 && document.visibilityState === 'visible'; },
+  ready() { const c = this.cfg(); return !!D.fk && Store.ready && !!Push.worker() && typeof Cam !== 'undefined' && !!Cam.cfg() && c.on && c.c.length > 0; },
+  want() { return isWall() && this.ready() && document.visibilityState === 'visible'; },
   init() {
     this.since = this.start = Date.now();
     const run = async () => { await this.poll(); this.t = setTimeout(run, this.gap()); };
     this.t = setTimeout(run, 4000);
-    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { clearTimeout(this.t); this.t = setTimeout(run, 800); } });
-    /* Meldung von der Zwischenstation (prüft jede Minute selbst) */
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { clearTimeout(this.t); this.t = setTimeout(run, 800); setTimeout(() => this.fromStore(), 1500); } });
+    /* Meldung, die das Tablet oder die Zwischenstation abgelegt hat */
     Store.on(p => { const q = String(p || '').replace(/^\//, ''); if (q === '' || q.startsWith('cam')) this.fromStore(); });
+    setTimeout(() => this.fromStore(), 2500);   // App gerade geöffnet und es war eben jemand an der Tür → gleich zeigen
     /* die erkannte Haustür-Kamera einmal speichern, damit auch die Zwischenstation weiß, welche es ist */
     setTimeout(() => { try { const s = setting('bell', null); if (isWall() && Store.ready && (!s || !s.v)) { const c = this.cfg(); if (c.c.length) Store.set('set/bell', { on: c.on, c: c.c, all: c.all, sec: c.sec, v: 2 }); } } catch (e) { } }, 15000);
   },
-  /* bei „auch bei Bewegung“ öfter nachsehen, damit das Bild schnell kommt (tagsüber alle 5 Sekunden) */
-  gap() { if (!this.want()) return 30000; const h = new Date().getHours(), mv = this.cfg().all; return Math.min(120000, (h >= 22 || h < 6 ? (mv ? 12000 : 20000) : (mv ? 5000 : 8000)) * (1 + Math.min(this.fails, 6))); },
+  /* hat EZVIZ gerade eine Grenze gemeldet? (10007 = Tagesgrenze, 10029 = zu viele in einer Minute) */
+  lim() { const l = getP(S(), 'cam/lim'); return l && l.c && l.at ? { c: String(l.c), age: Date.now() - +l.at } : null; },
+  limTxt(l) { return l.c === '10029' ? 'EZVIZ bremst gerade (zu viele Abfragen in einer Minute)' : 'EZVIZ nimmt für heute keine Abfragen mehr an (Tagesgrenze)'; },
+  /* Abstand der Abfragen: tagsüber 15 Sekunden, nachts 1 Minute (je Kamera) – bei Fehlern und nach einer Grenze seltener */
+  gap() {
+    if (!this.want()) return 30000;
+    const h = new Date().getHours(), n = Math.max(1, this.mine().ss.size), l = this.lim();
+    let g = (h >= 23 || h < 6 ? BELL_NIGHT : BELL_DAY) * n;
+    if (l && l.age < 10 * 60000) g = Math.max(g, l.c === '10029' ? 60000 : 180000);
+    else if (l && l.c === '10007' && l.age < 3 * 864e5) g *= 2;
+    return Math.min(300000, g * (1 + Math.min(this.fails, 6)));
+  },
   /* EZVIZ liefert als Namen die Kamera („Haustür Kamera“) – geklingelt hat es nur bei der Türklingel-Meldung */
   isRing(a) { return a.ty === 10016; },
   /* Netz weg/da, Strom an/aus – keine Bewegung */
   sys(a) { return a.ty >= 12116 && a.ty <= 12119; },
   /* gewählte Kameras: nach Seriennummer und Kanal, zur Not nur nach Seriennummer */
   mine() { const c = this.cfg(), ids = new Set(c.c), ss = new Set(c.c.map(id => (Cam.get(id) || {}).s).filter(Boolean)); return { ids, ss, has: a => ids.has(camId(a.s, a.ch)) || ss.has(a.s) }; },
-  /* neue Meldung, die die Zwischenstation abgelegt hat */
+  mark(id) { this.seen.add(id); if (this.seen.size > 800) this.seen = new Set([...this.seen].slice(-300)); },
+  /* neue Meldung unter cam/ring (vom Tablet oder von der Zwischenstation): am Tablet Kamera zeigen, am Handy ein Hinweis */
   fromStore() {
-    const r = getP(S(), 'cam/ring'); if (!r || !r.id || this.seen.has(r.id)) return;
-    this.seen.add(r.id);
-    if (!this.want() || !(r.at >= this.start - 5000) || Date.now() - r.at > 10 * 60000) return;
-    const c = this.cfg(); if (!this.mine().has(r) || this.sys(r) || !(c.all || this.isRing(r))) return;
-    this.ring({ ...r, ago: Date.now() - r.at }).catch(e => Log.add('Klingel: ' + e.message));
-    this.note({ at: Date.now(), via: 'zs', n: 1, last: { at: r.at, ty: r.ty, s: r.s }, hit: r.at });
+    const r = getP(S(), 'cam/ring'); if (!r || !r.id || this.seen.has(r.id) || !this.ready()) return;
+    const age = Date.now() - (+r.w || +r.at || 0), c = this.cfg();
+    if (age > 10 * 60000 || !this.mine().has(r) || this.sys(r) || !(c.all || this.isRing(r))) return this.mark(r.id);
+    if (document.visibilityState !== 'visible') return;             // gleich noch einmal, wenn die App wieder vorne ist
+    this.mark(r.id);
+    if (isWall()) {
+      if (age < Math.max(180, +c.sec || 0) * 1000) this.ring({ ...r, ago: age }).catch(e => Log.add('Klingel: ' + e.message));
+      this.note({ at: Date.now(), via: r.src || 'zs', n: 1, last: { at: r.at, ty: r.ty, s: r.s }, hit: r.at });
+    } else if (age < 180000) this.hint(r, age);
+  },
+  /* Handy: kurzer Hinweis mit „Ansehen“ (nichts springt von selbst auf) */
+  hint(r, age) {
+    let id = camId(r.s, r.ch); if (!Cam.get(id)) id = this.cfg().c.find(x => (Cam.get(x) || {}).s === r.s) || id;
+    const c = Cam.get(id); if (!c || (Cam.live && Cam.live.id === id)) return;
+    const m = Math.round(age / 60000), door = BELL_RX.test(c.n || '');
+    toast((this.isRing(r) ? '🔔 Es hat geklingelt' : door ? '👀 Jemand an der Haustür' : '👀 Bewegung: ' + esc(c.n)) + ' · ' + (m < 1 ? 'gerade eben' : 'vor ' + m + ' Min.'), { act: 'Ansehen', fn: () => Cam.play(id), ms: 15000 });
   },
   /* kurzer Stand für die Kamera-Seite (am Tablet live, am Handy das, was das Tablet zuletzt gemeldet hat) */
   chip() {
     if (typeof Cam === 'undefined' || !Cam.cfg()) return '';
     const c = this.cfg(), names = c.c.map(id => (Cam.get(id) || {}).n).filter(Boolean);
     if (!c.on || !names.length) return '<div class="bell-chip off">🔔 Klingel & Bewegung → Tablet ist aus <button class="lnk" data-act="bellSet">Einschalten</button></div>';
-    const dg = setting('bellDiag', null), hm = t => Dt.hm(new Date(t));
+    const dg = setting('bellDiag', null), hm = t => Dt.hm(new Date(t)), l = this.lim();
     let st = '';
-    if (isWall()) st = this.err ? ' · ⚠️ ' + esc(this.err) : this.okAt ? ' · zuletzt geprüft ' + hm(this.okAt) : ' · startet gleich';
-    else if (dg && dg.at) st = dg.err ? ' · ⚠️ Tablet: ' + esc(dg.err) : ' · Tablet hat um ' + hm(dg.at) + ' nachgesehen';
-    else st = ' · das Tablet hat sich noch nicht gemeldet';
-    if (dg && dg.last && dg.last.at) st += ' · letzte Meldung ' + hm(dg.last.at);
+    if (l && l.age < 10 * 60000) st = ' · ⚠️ ' + this.limTxt(l) + ' – geht von selbst weiter';
+    else if (isWall()) st = this.err ? ' · ⚠️ ' + esc(this.err) : this.okAt ? ' · zuletzt geprüft ' + hm(this.okAt) : ' · startet gleich';
+    else if (dg && dg.at && Date.now() - dg.at < 30 * 60000) st = dg.err ? ' · ⚠️ Tablet: ' + esc(dg.err) : ' · Tablet hat um ' + hm(dg.at) + ' nachgesehen';
+    else { const bt = +getP(S(), 'cam/bell/t') || 0; st = bt && Date.now() - bt < 15 * 60000 ? ' · Tablet ist aus – die Zwischenstation prüft jede Minute (zuletzt ' + hm(bt) + ')' : ' · das Tablet hat sich noch nicht gemeldet'; }
+    const r = getP(S(), 'cam/ring'), la = Math.max((dg && dg.last && dg.last.at) || 0, (r && this.mine().has(r) && (+r.w || +r.at)) || 0);
+    if (la) st += ' · letzte Meldung ' + (Dt.ymd(new Date(la)) === Dt.today() ? '' : Dt.fmt(Dt.ymd(new Date(la)), 'dm') + ' ') + hm(la);
     return '<div class="bell-chip" data-act="bellSet">' + (c.all ? '👀' : '🔔') + ' <b>' + esc(names.join(', ')) + '</b>: ' + (c.all ? 'kommt jemand ins Bild' : 'klingelt es') + ', zeigt das Tablet ' + (names.length > 1 ? 'die Kamera' : 'sie') + ' ' + (c.sec >= 60 ? Math.round(c.sec / 60) + ' Min.' : c.sec + ' Sek.') + ' lang' + st + '</div>';
   },
   /* was das Tablet zuletzt gesehen hat – auch am Handy in den Einstellungen sichtbar */
   note(o) {
     const key = JSON.stringify([o.last && o.last.at, o.err || '', o.hit || 0]), prev = this._dg || {};
     if (key === prev.key && Date.now() - (prev.at || 0) < 10 * 60000) return;
-    this._dg = { key, at: Date.now() }; try { Store.set('set/bellDiag', { ...o, dev: D.nm || 'Tablet' }); } catch (e) { }
+    this._dg = { key, at: Date.now(), hit: o.hit || prev.hit || 0 }; try { Store.set('set/bellDiag', { ...o, dev: D.nm || 'Tablet' }); } catch (e) { }
   },
   async poll() {
     if (!this.want() || this.busy) return;
     this.busy = true;
     try {
-      const c = this.cfg(), my = this.mine();
+      const c = this.cfg(), my = this.mine(), hb = Date.now() - this._hb > 110000;
       /* immer die letzten 10 Minuten holen: EZVIZ stellt Meldungen (z. B. Personen-Erkennung) manchmal erst spät in die Liste */
-      const j = await Cam.call('alarms', { since: Date.now() - 10 * 60000, ss: [...my.ss] });
-      this.err = ''; this.okAt = Date.now(); this.fails = 0;
-      const now = j.now || Date.now(), al = j.al || [], cand = al.filter(a => my.has(a) && !this.sys(a));
-      const fresh = cand.filter(a => !this.seen.has(a.id) && a.at >= this.start - 5000 && (c.all || this.isRing(a)));
-      al.forEach(a => this.seen.add(a.id)); if (this.seen.size > 800) this.seen = new Set([...this.seen].slice(-300));
+      const j = await Cam.call('alarms', { since: Date.now() - 10 * 60000, ss: [...my.ss], hb: hb ? 1 : undefined });
+      if (hb) this._hb = Date.now();
+      this.err = ''; this.code = ''; this.okAt = Date.now(); this.fails = 0;
+      const now = j.now || Date.now(), al = j.al || [], cand = al.filter(a => my.has(a) && !this.sys(a)), near = (a, ms) => Math.abs(now - a.at) < ms;
+      /* Erste Abfrage nach dem Start: merken, was schon da war – nur ganz Frisches zeigen. Danach zählt jede neue Meldung,
+         die EZVIZ ins Zeitfenster legt (ohne Zeitfenster – Liste von heute – nur, was nach der Uhr frisch ist). */
+      const base = !this.based; this.based = true;
+      const fresh = cand.filter(a => !this.seen.has(a.id) && (c.all || this.isRing(a)) && (base ? near(a, 90000) : j.open ? near(a, 10 * 60000) : true));
+      al.forEach(a => this.mark(a.id));
       const hit = fresh.sort((x, y) => y.at - x.at)[0];
-      if (hit && now - hit.at < 10 * 60000) this.ring({ ...hit, ago: now - hit.at }).catch(e => Log.add('Klingel: ' + e.message));
+      if (hit) {
+        this.ring({ ...hit, ago: Math.max(0, now - hit.at) }).catch(e => Log.add('Klingel: ' + e.message));
+        try { Store.set('cam/ring', JSON.parse(JSON.stringify({ id: hit.id, s: hit.s, ch: hit.ch, ty: hit.ty, n: hit.n, at: hit.at, pic: hit.pic || undefined, src: 'tab', w: Date.now() }))); } catch (e) { }
+      }
       const last = cand.slice().sort((x, y) => y.at - x.at)[0];
       this.note({ at: Date.now(), via: j.via || '', n: al.length, last: last ? { at: last.at, ty: last.ty, s: last.s } : null, hit: hit ? hit.at : (this._dg && this._dg.hit) || 0 });
-      if (hit) this._dg.hit = hit.at;
-    } catch (e) { this.err = e.message; this.fails++; if (this.fails === 1 || this.fails % 20 === 0) Log.add('Klingel: ' + e.message); this.note({ at: Date.now(), err: String(e.message || 'Fehler').slice(0, 160) }); }
+    } catch (e) {
+      this.err = e.message; this.code = String(e.code || ''); this.fails++;
+      if (this.fails === 1 || this.fails % 20 === 0) Log.add('Klingel: ' + e.message);
+      this.note({ at: Date.now(), err: String(e.message || 'Fehler').slice(0, 160) });
+    }
     finally { this.busy = false; }
   },
   async ring(a, test) {
@@ -11887,14 +12036,42 @@ Bell.pics = function (id, a, why) {
   const end = () => { im.remove(); lb.remove(); el.classList.remove('pics'); };
   const src = (a && a.pic) || (Cam.snapOk(c) ? c.sn.u : ''); if (src) im.src = src;
   lb.innerHTML = txt(why);
+  let n = 0;
   const loop = async () => {
     if (this._pic !== my || !Cam.el || Cam.live !== L || (L && L.ok)) return end();
+    if (++n > 12) return;                                            // jedes Foto ist eine Abfrage bei EZVIZ – nach 12 reicht das letzte
     try { const j = await Cam.call('snap', { s: c.s, ch: c.ch || 1 }); if (this._pic === my && j && j.u) { im.src = j.u; lb.innerHTML = txt('Foto von ' + new Date().toLocaleTimeString('de-DE') + ' · ' + why); } } catch (e) { }
-    my.t = setTimeout(loop, 4000);
+    my.t = setTimeout(loop, 8000);
   };
   loop();
 };
 ACT.bellCode = async a => { const id = a.dataset.id, v = await Cam.askCode(id); if (v !== null) { Bell._pic = null; Cam.play(id, 'code'); } };
+
+/* Prüfbericht: Was liefert EZVIZ für die Haustür-Kamera wirklich? In klaren Sätzen – darunter eine kurze Zeile mit den Rohwerten. */
+Bell.report = function (j) {
+  const hm = t => Dt.hm(new Date(t)), fmt = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.'), L = [], T = [];
+  const now = j.now || Date.now(), lim = j.lim && now - (+j.lim.at || 0) < 15 * 60000 ? j.lim : null;
+  let any = false, bad = '';
+  for (const c of j.cams || []) {
+    const w = c.win || {}, d = c.day || {}, e = [w, d].find(x => x.code && x.code !== '200');
+    L.push('<b>' + esc(c.n || c.id) + '</b>' + (c.on === 0 ? ' – laut EZVIZ gerade offline' : c.on === 1 ? ' – online' : ''));
+    if (e) { bad = bad || e.msg || ('EZVIZ-Fehler ' + e.code); L.push('⚠️ ' + esc(e.msg || 'EZVIZ-Fehler') + ' <small>(' + esc(e.code) + ')</small>'); }
+    const nw = w.neu || d.neu;
+    if (w.n) { any = true; L.push('✓ Letzte 30 Minuten: ' + w.n + (w.n === 1 ? ' Meldung' : ' Meldungen') + ', die letzte um ' + hm(w.neu.at) + ' (' + esc(w.neu.n || 'Meldung') + ', Art ' + w.neu.ty + ')'); }
+    else if (!e || e !== w) L.push('· Letzte 30 Minuten: keine Meldung');
+    if (d.code === '200') { if (d.n) { any = true; { const dn = d.total > d.n ? d.total : d.n; L.push('✓ Heute: ' + dn + (dn === 1 ? ' Meldung' : ' Meldungen') + ', die letzte um ' + hm(d.neu.at)); } } else L.push('· Heute: keine Meldung von dieser Kamera bei EZVIZ'); }
+    T.push((c.id || '') + ' w' + (w.code || '-') + '/' + (w.n || 0) + ' d' + (d.code || '-') + '/' + (d.n || 0) + '/' + (d.total || 0) + (d.ord ? '/' + d.ord : '') + (nw ? ' neu ' + nw.raw + ' Δ' + Math.round((nw.at - now) / 60000) + 'min ty' + nw.ty : ''));
+  }
+  if (!(j.cams || []).length) L.push('⚠️ Es ist keine Haustür-Kamera ausgewählt.');
+  const head = lim || /10007|10029/.test(T.join(' ')) ? '⚠️ <b>EZVIZ hat die Abfragen gerade begrenzt.</b> Das löst sich von selbst – bis dahin kommen keine Meldungen an.'
+    : bad ? '⚠️ <b>EZVIZ antwortet mit einem Fehler.</b>'
+    : any ? '✓ <b>Meldungen kommen an.</b> Kommt jemand ins Bild, zeigt das Tablet die Kamera – meist nach 10 bis 25 Sekunden.'
+    : '❓ <b>EZVIZ hat heute keine Meldung dieser Kamera.</b> Hat dein Handy heute welche bekommen, gibt EZVIZ sie nicht an den Familienplaner weiter – schick mir dann ein Bildschirmfoto von diesem Bericht.';
+  const cr = j.cron || {};
+  L.push('Abfragen bei EZVIZ in den letzten 24 Stunden: ' + fmt(j.use || 0));
+  L.push(cr.tp && now - cr.tp < 200000 ? 'Das Tablet fragt selbst nach (zuletzt gemeldet ' + hm(cr.tp) + ').' : cr.t && now - cr.t < 10 * 60000 ? 'Das Tablet fragt gerade nicht nach – die Zwischenstation prüft jede Minute (zuletzt ' + hm(cr.t) + ').' : 'Das Tablet fragt gerade nicht nach.' + (cr.err ? ' Zwischenstation: ' + esc(cr.err) : ''));
+  return head + '<br>' + L.join('<br>') + '<br><small class="bell-raw">' + esc(hm(now) + ' · ' + T.join(' · ') + ' · use ' + (j.use || 0) + (j.lim ? ' · lim ' + j.lim.c + '@' + hm(+j.lim.at) : '') + ' · tp ' + (cr.tp ? hm(cr.tp) : '-') + ' · t ' + (cr.t ? hm(cr.t) : '-')) + '</small>';
+};
 
 /* --- Einstellungen (Kameras → 🔔 Klingel) --- */
 ACT.bellSet = () => Lock.need('x', () => {
@@ -11906,9 +12083,9 @@ ACT.bellSet = () => Lock.need('x', () => {
     '<label class="lbl">Welche Kamera? (z. B. Haustür)</label><div class="list">' + l.map(x => '<label class="mrow"><input type="checkbox" data-c="' + esc(x.id) + '"' + (c.c.includes(x.id) ? ' checked' : '') + '><span class="mrow-t"><b>' + esc(x.n) + '</b><small>' + esc(x.s) + '</small></span></label>').join('') + '</div>' +
     '<label class="lbl">Wann?</label>' + F.seg('all', [['0', 'Nur beim Klingeln'], ['1', 'Auch wenn jemand ins Bild kommt']], c.all ? '1' : '0') +
     '<label class="lbl">Wie lange zeigen?</label>' + F.seg('sec', [[30, '30 Sek.'], [60, '1 Min.'], [120, '2 Min.'], [180, '3 Min.'], [300, '5 Min.']], c.sec) +
-    '<p class="hint">Das Tablet fragt alle paar Sekunden bei EZVIZ nach, solange der Familienplaner offen ist. Kommt weiter jemand ins Bild, bleibt das Bild länger offen. Wichtig: In der EZVIZ-App muss bei dieser Kamera die <b>Bewegungs- bzw. Personen-Erkennung mit Benachrichtigung</b> an sein – sonst meldet EZVIZ nichts. Ob Meldungen ankommen, siehst du unter „Letzte Meldungen ansehen“.</p>' +
+    '<p class="hint">Das Tablet fragt tagsüber alle 15 Sekunden bei EZVIZ nach (nachts jede Minute), solange der Familienplaner offen ist – öfter erlaubt EZVIZ auf Dauer nicht. Ist das Tablet aus, prüft die Zwischenstation jede Minute und schickt ihm eine Mitteilung. Kommt weiter jemand ins Bild, bleibt das Bild länger offen. Wichtig: In der EZVIZ-App muss bei dieser Kamera die <b>Bewegungs- bzw. Personen-Erkennung mit Benachrichtigung</b> an sein.</p>' +
     '<div class="bell-st hint"></div>' +
-    '<div class="row wrap"><button type="button" class="btn ghost" data-x="log">Letzte Meldungen ansehen</button><button type="button" class="btn ghost" data-x="test">Probe-Klingeln</button></div>' +
+    '<div class="row wrap"><button type="button" class="btn" data-x="diag">🔎 Prüfen: Kommen Meldungen an?</button><button type="button" class="btn ghost" data-x="log">Letzte Meldungen</button><button type="button" class="btn ghost" data-x="test">Probe-Klingeln</button></div>' +
     '<div class="row end sticky"><button type="button" class="btn ghost" data-x="0">Abbrechen</button><button class="btn pri">Speichern</button></div></form>' });
   const f = $('form', sh.el), st = $('.bell-st', f);
   const dg = setting('bellDiag', null);
@@ -11920,6 +12097,11 @@ ACT.bellSet = () => Lock.need('x', () => {
     const b = e.target.closest('[data-x]'); if (!b) return;
     if (b.dataset.x === '0') return sh.close();
     if (b.dataset.x === 'test') { const v = read(); const id = v.c[0] || (l[0] || {}).id, cam = Cam.get(id); if (!cam) return; sh.close(); Bell.ring({ s: cam.s, ch: cam.ch || 1, ty: 10016, n: 'Probe', at: Date.now() }, true); return; }
+    if (b.dataset.x === 'diag') {
+      b.disabled = true; st.textContent = 'Ich frage bei EZVIZ nach …';
+      try { st.innerHTML = Bell.report(await Cam.call('diag')); } catch (x) { st.innerHTML = '⚠️ ' + esc(x.message) + (x.code ? ' <small>(' + esc(x.code) + ')</small>' : ''); }
+      b.disabled = false; return;
+    }
     if (b.dataset.x === 'log') {
       b.disabled = true; st.textContent = 'Meldungen werden geholt …';
       try {
