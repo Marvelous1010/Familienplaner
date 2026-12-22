@@ -435,7 +435,7 @@ const PetScene = (() => {
         },
         draw(G, d) {
           const p = S.proj(this.X, this.Z, this.H);
-          if (bub) { const w = S.u * .032 * p.s * this.sz; G.sprite(t, p.x * d, p.y * d, w * d, w * d, 0, [1, 1, 1, .8]); return; }
+          if (bub) { const w = S.u * .05 * p.s * this.sz; G.sprite(t, p.x * d, p.y * d, w * d, w * d, 0, [1, 1, 1, .85]); return; }
           const a = ff ? .45 + .55 * Math.max(0, Math.sin(this.ph * 2.2)) : .25 + .75 * Math.pow(Math.max(0, Math.sin(this.ph * 1.7)), 3), w = S.u * (ff ? .085 : .04) * p.s * (.7 + a * .5);
           G.sprite(t, p.x * d, p.y * d, w * d, w * d, 0, [1, 1, 1, a]);
         } };
@@ -1379,11 +1379,12 @@ const PetPaint = (() => {
     g.save(); pathOf(g, P); g.clip(); for (let i = 1; i < 6; i += 2) { const t0 = i / 6, t1 = (i + 1) / 6; g.fillStyle = cols[1]; pathOf(g, [Lr(t0, P[0], P[1]), Lr(t1, P[0], P[1]), Lr(t1, P[3], P[2]), Lr(t0, P[3], P[2])]); g.fill(); } g.restore();
   }
   function sandcastle(g, x, y, s) {
-    const sand = (y0, y1) => lg(g, 0, y0, 0, y1, [[0, '#ffe5a8'], [1, '#dca85a']]);
+    const sand = (y0, y1) => lg(g, 0, y0, 0, y1, [[0, '#ffd98c'], [1, '#c98b3a']]);
     g.save(); g.fillStyle = 'rgba(120,80,20,.3)'; g.filter = 'blur(' + Math.round(s * .03) + 'px)'; g.beginPath(); g.ellipse(x + s * .05, y + s * .02, s * .62, s * .1, 0, 0, 7); g.fill(); g.restore();
     g.fillStyle = sand(y - s * .15, y + s * .05); g.beginPath(); g.ellipse(x, y - s * .02, s * .58, s * .12, 0, Math.PI, 0); g.lineTo(x + s * .58, y + s * .02); g.lineTo(x - s * .58, y + s * .02); g.closePath(); g.fill();
     const tower = (cx, w, h, by) => {
-      g.fillStyle = sand(by - h, by); g.beginPath(); g.moveTo(cx - w / 2, by); g.lineTo(cx - w * .44, by - h); g.lineTo(cx + w * .44, by - h); g.lineTo(cx + w / 2, by); g.closePath(); g.fill();
+      g.fillStyle = sand(by - h, by); g.beginPath(); g.moveTo(cx - w / 2, by); g.lineTo(cx - w * .44, by - h); g.lineTo(cx + w * .44, by - h); g.lineTo(cx + w / 2, by); g.closePath(); g.fill(); g.strokeStyle = 'rgba(150,95,30,.45)'; g.lineWidth = s * .01; g.stroke();
+      g.fillStyle = 'rgba(140,85,25,.25)'; g.fillRect(cx + w * .18, by - h, w * .26, h);
       const n = 3, cw = w * .88 / (n * 2 - 1); for (let i = 0; i < n; i++) g.fillRect(cx - w * .44 + i * cw * 2, by - h - s * .06, cw, s * .065);
       g.strokeStyle = 'rgba(170,115,40,.35)'; g.lineWidth = s * .008; g.beginPath(); g.moveTo(cx - w * .46, by - h * .45); g.lineTo(cx + w * .46, by - h * .45); g.stroke();
       g.fillStyle = 'rgba(255,255,240,.3)'; g.fillRect(cx - w * .4, by - h, w * .12, h);
@@ -1491,7 +1492,7 @@ const PetPaint = (() => {
       trees: [{ fruit: 'kokos', max: 5, crown: P1.crown.map(P), auto: P1.nuts.map(P) }, { fruit: 'kokos', max: 5, crown: P2.crown.map(P), auto: P2.nuts.map(P) }],
       flyers: [{ prop: 'krabbe', n: night ? 0 : 2, mode: 'walk' }, { prop: 'moewe', n: night ? 0 : 2 }],
       motes: night ? { n: 14, kind: 'firefly' } : { n: 8, kind: 'sparkle' },
-      props: { kokos: { canvas: coconut(150), len: .1, eat: false }, krabbe: { canvas: crab(170), len: .13 }, moewe: { canvas: gull(170), len: .17 } }
+      props: { kokos: { canvas: coconut(150), len: .1, eat: false }, krabbe: { canvas: crab(200), len: .22 }, moewe: { canvas: gull(200), len: .26 } }
     } };
   }
 
@@ -1618,7 +1619,7 @@ const PetPaint = (() => {
       trees: [{ fruit: 'kirsche', max: 7, crown: T.crown.map(P), leaf: 'bluete', auto: T.fruits.slice(0, 6).map(P) }],
       flyers: [{ prop: 'falter', n: night ? 0 : 3 }],
       motes: night ? { n: 20, kind: 'firefly' } : { n: 14, kind: 'magic' },
-      props: { kirsche: { canvas: cherry(150), len: .09 }, bluete: { canvas: petal(80), len: .032 }, falter: { canvas: butterfly(160, 3), canvas2: butterfly(160, 4), canvas3: butterfly(160, 0), len: .15 } }
+      props: { kirsche: { canvas: cherry(150), len: .11 }, bluete: { canvas: petal(80), len: .032 }, falter: { canvas: butterfly(160, 3), canvas2: butterfly(160, 4), canvas3: butterfly(160, 0), len: .15 } }
     } };
   }
 
@@ -1751,7 +1752,7 @@ const PetPaint = (() => {
     const rX = W * (port ? .9 : .9), rY = my + u * .05;
     coralBranch(g, rX, rY, u * .42, rnd, '#ff5f9e', '#ffc2dd'); tubes(g, rX + u * .1, rY + u * .02, u * .2, rnd, '#ffd23b', '#ff9a1a'); coralBrain(g, rX - u * .1, rY + u * .02, u * .11, '#7fe0c0', '#2f9a7a');
     for (let i = 0; i < 3; i++) kelp(g, rX + u * .14 + i * u * .04, rY + u * .03, u * (.3 + rnd() * .2), u * .02, rnd() * 6, '#6fe08a', '#2a9a5a');
-    const cX = W * (port ? .66 : .62), cY = my + u * (port ? .2 : .17), ch = chest(g, cX, cY, u * .17, night);
+    const cX = W * (port ? .66 : .62), cY = my + u * (port ? .24 : .17), ch = chest(g, cX, cY, u * (port ? .24 : .17), night);
     const reef = hull([[lX - u * .22, lY + u * .07], [lX - u * .15, lY - u * .2], [lX, lY - u * .2], [lX + u * .14, lY - u * .2], [lX + u * .22, lY - u * .05], [lX + u * .2, lY + u * .06]]);
     if (night) {
       nightGrade(g, L, W, H, hy - u * .2, [[0, '#9aa8f0'], [.5, '#7480d8'], [1, '#4a55b0']]);
@@ -1765,7 +1766,7 @@ const PetPaint = (() => {
       trees: [{ fruit: 'perle', max: 6, crown: ch.poly.map(P), pop: .9, auto: ch.top.map(P) }],
       flyers: [{ prop: 'fisch', n: night ? 0 : 4, mode: 'swim' }],
       motes: night ? { n: 22, kind: 'plankton' } : { n: 16, kind: 'bubble' },
-      props: { perle: { canvas: pearl(100), len: .055, eat: false }, fisch: { canvas: fish(170, 0), canvas2: fish(170, 1), canvas3: fish(170, 2), len: .16 } }
+      props: { perle: { canvas: pearl(110), len: .08, eat: false }, fisch: { canvas: fish(200, 0), canvas2: fish(200, 1), canvas3: fish(200, 2), len: .28 } }
     } };
   }
 
@@ -1882,7 +1883,7 @@ const PetPaint = (() => {
       trees: [{ fruit: 'stern', max: 7, crown: T.crown.map(P), leaf: 'funke', auto: T.fruits.slice(0, 6).map(P) }],
       flyers: [{ prop: 'ufo', n: night ? 0 : 1, mode: 'hover' }],
       motes: { n: 16, kind: 'star' },
-      props: { stern: { canvas: starFruit(150), len: .09 }, funke: { canvas: glow(48, 'rgba(255,240,150,.95)'), len: .03 }, ufo: { canvas: ufo(220), len: .22 } }
+      props: { stern: { canvas: starFruit(150), len: .09 }, funke: { canvas: glow(48, 'rgba(255,240,150,.95)'), len: .03 }, ufo: { canvas: ufo(240), len: .34 } }
     } };
   }
 
