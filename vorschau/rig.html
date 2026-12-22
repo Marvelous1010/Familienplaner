@@ -81,15 +81,15 @@ const PetScene = (() => {
       for (let i = 0; i < n; i++) alpha[i] *= 255;
       blurA(alpha, w, h, Math.max(1, fe));
       for (let i = 0; i < n; i++) alpha[i] = clamp((alpha[i] / 255 - .5) * 1.6 + .5, 0, 1);
-      /* nur behalten, was mit dem sicheren Inneren zusammenhängt (lose Zweige, Halme und Flecken weg) */
-      const keep = new Uint8Array(n), st = new Int32Array(n); let sp = 0;
-      for (let i = 0; i < n; i++) if (prior[i] >= 250 && alpha[i] > .1) { keep[i] = 1; st[sp++] = i; }
-      while (sp) {
-        const i = st[--sp], x = i % w;
-        if (x > 0 && !keep[i - 1] && alpha[i - 1] > .1) { keep[i - 1] = 1; st[sp++] = i - 1; }
-        if (x < w - 1 && !keep[i + 1] && alpha[i + 1] > .1) { keep[i + 1] = 1; st[sp++] = i + 1; }
-        if (i >= w && !keep[i - w] && alpha[i - w] > .1) { keep[i - w] = 1; st[sp++] = i - w; }
-        if (i + w < n && !keep[i + w] && alpha[i + w] > .1) { keep[i + w] = 1; st[sp++] = i + w; }
+      /* nur behalten, was kräftig mit dem sicheren Inneren zusammenhängt (lose Zweige, Halme und Flecken weg), dann den weichen Rand wieder dazu */
+      let keep = new Uint8Array(n); const st = new Int32Array(n); let sp = 0;
+      const go = (j, t) => { if (!keep[j] && alpha[j] > t) { keep[j] = 1; st[sp++] = j; } };
+      for (let i = 0; i < n; i++) if (prior[i] >= 250 && alpha[i] > .45) { keep[i] = 1; st[sp++] = i; }
+      while (sp) { const i = st[--sp], x = i % w; if (x > 0) go(i - 1, .45); if (x < w - 1) go(i + 1, .45); if (i >= w) go(i - w, .45); if (i + w < n) go(i + w, .45); }
+      for (let r = 0; r < 2; r++) {
+        const k2 = keep.slice();
+        for (let i = 0; i < n; i++) { if (keep[i] || !(alpha[i] > 0)) continue; const x = i % w; if ((x > 0 && keep[i - 1]) || (x < w - 1 && keep[i + 1]) || (i >= w && keep[i - w]) || (i + w < n && keep[i + w])) k2[i] = 1; }
+        keep = k2;
       }
       for (let i = 0; i < n; i++) if (!keep[i]) alpha[i] = 0;
     } else {
@@ -587,7 +587,7 @@ const msg = t => { document.getElementById('msg').textContent = t; document.titl
     const box = document.createElement('div'); box.id = 'cut'; document.body.appendChild(box);
     const bgs = J.bgs || ['#7a8590', '#5f8f3a', '#ffffff'], k = Math.min((innerWidth - 20) / (J.one ? 1 : bgs.length) / cut.w, (innerHeight - 20) / cut.h) * (J.zoom || 1);
     for (const b of J.one ? [bgs[J.one - 1]] : bgs) { const c = document.createElement('canvas'); c.width = cut.w * k; c.height = cut.h * k; const g = c.getContext('2d'); g.fillStyle = b; g.fillRect(0, 0, c.width, c.height); if (J.zr) { const [a, bb, cc, dd] = J.zr; g.drawImage(cut.c, a / 100 * cut.w, bb / 100 * cut.h, (cc - a) / 100 * cut.w, (dd - bb) / 100 * cut.h, 0, 0, c.width, c.height); } else g.drawImage(cut.c, 0, 0, c.width, c.height); const d = document.createElement('div'); d.appendChild(c); box.appendChild(d); }
-    msg('cut ' + cut.w + '×' + cut.h + ' in ' + ms + ' ms');
+    msg('cut2 ' + cut.w + '×' + cut.h + ' in ' + ms + ' ms');
     return;
   }
   /* anim: in der Wiese – gehen, rennen, liegen, springen, essen */
