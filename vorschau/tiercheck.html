@@ -1,6 +1,6 @@
 <!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tierfotos prüfen</title>
 <style>body{font:14px system-ui,sans-serif;margin:12px;background:#f3f1ec;color:#222}h2{margin:18px 0 6px}.row{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap;margin:8px 0 18px}
-.ph{position:relative;width:var(--w);--pw:var(--w)}.ph>img{width:100%;display:block}.ph .pf-ov{position:absolute;inset:0;pointer-events:none}
+.ph{position:relative;width:var(--w);--pw:var(--w)}.ph>img{width:100%;display:block}.ph .pf-eggw{animation:pfwob 1.8s ease-in-out infinite}.ph .pf-ov{position:absolute;inset:0;pointer-events:none}
 .mk{position:absolute;pointer-events:none}.bb{border:2px dashed #e11;box-sizing:border-box}.dot{width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;border:2px solid #fff}
 .m{background:#e11}.e{background:#16f}.z{background:#a0f}.hd{height:0;border-top:3px solid #0a0}.lbl{font-size:12px;color:#555;max-width:var(--w)}
 .av{width:110px;height:110px;position:relative}.cd{width:180px}
@@ -11,7 +11,11 @@
 .pf-fr{font-size:calc(var(--pw,600px) * .065);transform:translate(-50%,-50%)}
 .pf-horn{position:absolute;width:auto;aspect-ratio:60/220;transform:translate(-50%,-100%) rotate(var(--r,0deg));transform-origin:50% 100%;filter:drop-shadow(0 4px 6px rgba(0,0,0,.35)) drop-shadow(0 0 10px rgba(255,236,190,.75));overflow:visible}
 .pf-spk{position:absolute;width:10px;height:10px;border-radius:50%;background:#fff;box-shadow:0 0 14px 6px rgba(255,240,200,.9);transform:translate(-50%,-50%);animation:pfspk 2.4s ease-in-out infinite}
+.pf-eggw{position:absolute;inset:0;-webkit-mask-image:radial-gradient(ellipse calc(var(--erx) * 1.3) calc(var(--ery) * 1.22) at var(--ecx) var(--ecy),#000 64%,transparent 100%);mask-image:radial-gradient(ellipse calc(var(--erx) * 1.3) calc(var(--ery) * 1.22) at var(--ecx) var(--ecy),#000 64%,transparent 100%);transform-origin:var(--ecx) calc(var(--ecy) + var(--ery))}
+.pf-eggw img{position:absolute;inset:0;width:100%;height:100%;display:block}
 .pf-crack{position:absolute;overflow:visible}
+.pf.wob .pf-eggw{animation:pfwob .9s ease-in-out}
+.pr.photo.night .pf-img,.pr.photo.night .pf-br,.pr.photo.night .pf-eggw img{filter:brightness(.52) saturate(.55) sepia(.15) hue-rotate(190deg)}
 /* runde Fotos (Karte, Info, Feier, Spieltreff) und Karten in der Auswahl */
 .pf-av{position:relative;display:block;width:100%;height:100%;border-radius:50%;overflow:hidden;background:#d9dde3;box-shadow:0 0 0 3px #fff,0 6px 14px rgba(0,0,0,.22)}
 .pf-av img{position:absolute;max-width:none;height:auto;display:block}
@@ -179,7 +183,7 @@ const PFR = {
       return h;
     }
     if (!p.z && p.h && wn.hat) h += '<i class="pf-hat" style="left:' + p.h[0] + '%;top:' + p.h[1] + '%;--s:' + Math.max(7, p.h[2]) + ';--r:' + (p.h[3] || 0) + 'deg">' + wn.hat + '</i>';
-    if (!p.z && p.e && wn.face) h += '<i class="pf-face" style="left:' + p.e[0] + '%;top:' + p.e[1] + '%;--s:' + Math.max(6, p.e[2] * 1.75) + ';--r:' + (p.e[3] || 0) + 'deg">' + wn.face + '</i>';
+    if (!p.z && p.e && wn.face) h += '<i class="pf-face" style="left:' + p.e[0] + '%;top:' + p.e[1] + '%;--s:' + Math.max(6, p.e[2] * 1.45) + ';--r:' + (p.e[3] || 0) + 'deg">' + wn.face + '</i>';
     if (i.p.e === '🦄' && p.hn) {
       const [x, y, l, a] = p.hn, ar = p.H / p.W, rad = a * Math.PI / 180, tx = x + Math.sin(rad) * l * ar, ty = y - Math.cos(rad) * l;
       h += PetFoto.hornSvg(x, y, l, a) +
