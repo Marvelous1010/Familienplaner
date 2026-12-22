@@ -365,8 +365,8 @@ const PetScene = (() => {
     if (!I.length) return null;
     /* etwas dunkler: die andere Seite liegt im Schatten */
     const c = document.createElement('canvas'); c.width = cut.c.width; c.height = cut.c.height; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(cut.c, 0, 0);
-    try { const D = g.getImageData(0, 0, c.width, c.height), q = D.data; for (let i = 0; i < q.length; i += 4) { q[i] *= .64; q[i + 1] *= .62; q[i + 2] *= .6; } g.putImageData(D, 0, 0); }
-    catch (e) { g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(0,0,0,.38)'; g.fillRect(0, 0, c.width, c.height); }
+    try { const D = g.getImageData(0, 0, c.width, c.height), q = D.data; for (let i = 0; i < q.length; i += 4) { q[i] *= .76; q[i + 1] *= .74; q[i + 2] *= .72; } g.putImageData(D, 0, 0); }
+    catch (e) { g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(0,0,0,.26)'; g.fillRect(0, 0, c.width, c.height); }
     return { M: G.mesh(R.uv, Uint16Array.from(I)), tex: G.tex(c), pairs, pos: new Float32Array(R.pos0.length), dy: -(rig.ghostUp ?? .02) * R.h };
   }
   async function addPet(S, rig, o = {}) {
