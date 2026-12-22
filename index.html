@@ -632,17 +632,26 @@ ol.steps{margin:0 0 10px;padding-left:20px;line-height:1.45}ol.steps li{margin:4
 .mlseg{margin-bottom:12px}.bk-days{margin-bottom:6px}.bk-list{max-height:40vh;overflow:auto}
 .meal-n{font-weight:700;color:var(--ink2)}
 [data-theme=dark] .mp-bk{background:#2A2216;color:#F5C989}
+
+/* Mitteilungen testen */
+.pt-steps{list-style:none;margin:4px 0 12px;padding:0;display:flex;flex-direction:column;gap:8px}
+.pt-steps li{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:14px;background:var(--bg2);font-size:15px;line-height:1.35}
+.pt-steps li i{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:900;font-size:14px;background:var(--line)}
+.pt-steps li.ok i{background:#2E9E5B;color:#fff}.pt-steps li.bad i{background:#D9443B;color:#fff}.pt-steps li.warn i{background:#F2A93B;color:#fff}
+.pt-res{font-size:14.5px;line-height:1.45}.pt-res ol{margin:6px 0 10px 20px;display:flex;flex-direction:column;gap:6px}.pt-res p{margin:6px 0}
+.pt-ok{color:#2E9E5B}.pt-bad{color:#C2412F}
+[data-theme=dark] .pt-steps li{background:#1A2230}[data-theme=dark] .pt-ok{color:#5BD48A}[data-theme=dark] .pt-bad{color:#FF8A7A}
 </style>
 </head>
 <body>
-<!-- Familienplaner · Version 1.10.0 · Stand 22.12.2026 00:33 -->
+<!-- Familienplaner · Version 1.10.1 · Stand 22.12.2026 06:42 -->
 <div class="app"><nav id="rail"></nav><div id="main"><header id="top"></header><section id="view"></section><nav id="tabs"></nav></div></div>
 <button id="fab" aria-label="Neu" style="display:none"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
 <div id="sheets"></div><div id="toasts"></div>
 <script>
 'use strict';
 /* ===== Familienplaner · Kern ===== */
-const APP_V = '1.10.0', APP_STAND = '22.12.2026 00:33', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
+const APP_V = '1.10.1', APP_STAND = '22.12.2026 06:42', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -3432,6 +3441,7 @@ V.hilfe = {
       q('Kameras (EZVIZ)', '<p>Links im Menü unter <b>Kameras</b>. Einmal AppKey und AppSecret von der EZVIZ-Entwicklerplattform eintragen (Anleitung steht dort), dann erscheinen alle Kameras mit Standbild. Antippen = Live-Bild, es endet von selbst nach ein paar Minuten (einstellbar).</p><p>Verschlüsselte Kameras brauchen ihren Verifizierungscode (6 Großbuchstaben auf dem Aufkleber). <b>Achtung:</b> EZVIZ gibt den Entwickler-Zugang nur 120 Tage kostenlos.</p>', 'cam') +
       q('Termine & Erinnerungen vom iPhone', '<p>Alles, was ihr im Familienplaner eintragt, sehen sofort alle – auf dem Tablet erscheint unten kurz, wer was eingetragen hat. Unter Mehr → <b>Was ist neu</b> steht die Liste.</p><p><b>Kalender am Handy:</b> Mehr → Einstellungen → Konten verbinden. Danach stehen alle Familientermine im Kalender „Familienplaner“ am Handy – was ihr dort ändert, löscht oder neu eintragt, kommt in ein paar Minuten zurück. Termine aus euren Google- und iCloud-Kalendern könnt ihr hier antippen und direkt ändern oder löschen. <b>iPhone-Erinnerungen und Siri:</b> Mehr → Einstellungen → iPhone-Erinnerungen (Kurzbefehl einrichten).</p>', 'apple') +
       q('iPhones verbinden', '<ol><li>Am Tablet: Mehr → Einstellungen → <b>Handys verbinden</b>.</li><li>Mit der iPhone-Kamera den QR-Code scannen und öffnen.</li><li>In Safari unten auf <b>Teilen</b> → <b>Zum Home-Bildschirm</b> → Hinzufügen.</li><li>App vom Home-Bildschirm öffnen und auswählen, wer du bist.</li></ol><p>Ohne QR-Code: Adresse in Safari öffnen, „Mit Familie verbinden“ und den Familiencode eintippen.</p>') +
+      q('Mitteilungen kommen nicht an?', '<p>Mehr → Einstellungen → „Mitteilungen auf diesem Gerät“ → <b>Test senden</b>. Der Test zeigt in vier Schritten, wo es hängt: Anmeldung, Test direkt auf dem Gerät, Test über die Zwischenstation und ob er angekommen ist. Darunter steht, was zu tun ist.</p><p>Abgelaufene Anmeldungen erneuert die App von selbst.</p>') +
       q('Mitteilungen aufs Handy', '<p>Wecker, Erinnerungen und „neuer Termin“ kommen als Mitteilung aufs Handy, wenn die <b>Zwischenstation</b> eingerichtet ist. Auf dem iPhone geht das nur in der App vom Home-Bildschirm (nicht in Safari) und ab iOS 16.4.</p><p>Dann: Mehr → Einstellungen → Mitteilungen → <b>Einschalten</b>.</p>') +
       q('Aufgaben, Routinen & Punkte', '<p>Routinen wiederholen sich an den gewählten Tagen (z. B. Zähne putzen morgens und abends). Kinder haken am Tablet selbst ab und sammeln Sterne ⭐. Unter „Punkte“ tauschen sie Sterne gegen Belohnungen, die ihr festlegt.</p>') +
       q('Kids-Modus', '<p>Mehr → <b>Kids-Modus</b> (am Tablet auch links unten „Kids“). Dann sehen die Kinder ihre Aufgaben groß zum Abhaken, was als Nächstes kommt und was es zu essen gibt. <b>Vorlesen</b> liest den Tag vor, bei <b>Frag mich!</b> fragen sie per Stimme, zum Beispiel „Wann ist Fußball?“ oder „Wie oft muss ich noch schlafen bis Weihnachten?“. Die Antworten kommen aus eurem Familienplaner, ohne KI und ohne Kosten.</p><p>Ausschalten: unten rechts auf „Eltern“ tippen. Mit Eltern-PIN geht das nur mit der PIN. Damit die Kinder auch nicht aus der App herauskommen: App anheften (siehe „So bleibt die App immer vorne“).</p>', 'kids') +
@@ -6599,7 +6609,7 @@ const Push = {
     if (isIOS && !isStandalone()) return '<p>Auf dem iPhone gehen Mitteilungen nur in der App vom Home-Bildschirm: In Safari <b>Teilen → Zum Home-Bildschirm</b>, dann die App von dort öffnen.</p>';
     if (!this.supported()) return '<p class="hint">Dieses Gerät/dieser Browser unterstützt keine Mitteilungen.</p>';
     if (Notification.permission === 'denied') return '<p>Mitteilungen sind für diese App blockiert. Bitte in den Geräte-Einstellungen für die App erlauben.</p>';
-    return this.active() ? '<p>✓ Mitteilungen sind an' + (D.m && !isWall() ? ' für <b>' + esc(M.name(D.m)) + '</b>' : '') + '.</p><div class="row"><button class="btn ghost" data-act="pushTest">Test senden</button><button class="btn ghost" data-act="pushOff">Ausschalten</button></div>'
+    return this.active() ? '<p>✓ Mitteilungen sind an' + (D.m && !isWall() ? ' für <b>' + esc(M.name(D.m)) + '</b>' : '') + '.</p><div class="row"><button class="btn ghost" data-act="pushTest">Test senden</button><button class="btn ghost" data-act="pushOff">Ausschalten</button></div>' + (Push.lastGot() ? '<p class="hint">Zuletzt hier angekommen: ' + esc(Push.lastGot().t) + ' · ' + esc(Dt.fmt(Dt.ymd(new Date(Push.lastGot().at)), 'rel')) + ', ' + Dt.hm(new Date(Push.lastGot().at)) + ' Uhr</p>' : '')
       : '<p>Wecker, Erinnerungen und neue Termine als Mitteilung auf dieses Gerät.</p>' + (!D.m && !isWall() ? '<p class="hint">Tipp: oben zuerst auswählen, wer du bist.</p>' : '') + '<button class="btn pri" data-act="pushOn">' + ic('bell') + ' Mitteilungen einschalten</button>';
   },
   async enable() {
@@ -6641,7 +6651,84 @@ const Push = {
 };
 ACT.pushOn = async a => { a.disabled = true; try { await Push.enable(); toast('Mitteilungen sind an ✓'); } catch (e) { toast(esc(e.message), { bad: true, ms: 5000 }); Log.add('Push: ' + e.message); } UI.render(); };
 ACT.pushOff = async () => { await Push.disable(); toast('Mitteilungen aus'); UI.render(); };
-ACT.pushTest = async () => { const w = Push.worker(); try { const r = await fetch(w + '/send', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ f: D.fk, dev: D.id, t: '🔔 Test', b: 'Mitteilungen funktionieren!' }) }); const j = await r.json(); toast(j.sent ? 'Gesendet – kommt gleich an' : 'Nicht zugestellt: ' + esc(j.err || 'unbekannt'), { bad: !j.sent }); } catch (e) { toast('Zwischenstation nicht erreichbar', { bad: true }); } };
+/* Service Worker bereit – mit Zeitlimit (ohne laufenden Hintergrunddienst würde es ewig warten) */
+function swReady(ms = 5000) {
+  if (!('serviceWorker' in navigator)) return Promise.reject(new Error('Der Hintergrunddienst fehlt'));
+  return Promise.race([navigator.serviceWorker.ready, new Promise((_, rej) => setTimeout(() => rej(new Error('Der Hintergrunddienst der App läuft nicht – App einmal ganz schließen und neu öffnen')), ms))]);
+}
+/* Der Service Worker meldet jede angekommene Mitteilung – so sieht man, ob sie das Gerät erreicht hat */
+Push.gotMs = 20000; Push.waiters = [];
+Push.lastGot = () => LS.get('fp_pushgot', null);
+if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => {
+  const d = e.data; if (!d || d.fp !== 'push') return;
+  LS.set('fp_pushgot', { t: String(d.t || '').slice(0, 80), at: Date.now() });
+  Push.waiters = Push.waiters.filter(w => !w(d));
+});
+Push.waitFor = (tag, ms) => new Promise(res => {
+  let done = false; const w = d => { if (done || d.tag !== tag) return false; done = true; res(true); return true; };
+  Push.waiters.push(w); setTimeout(() => { if (!done) { done = true; Push.waiters = Push.waiters.filter(x => x !== w); res(false); } }, ms);
+});
+/* Anmeldung beim Mitteilungsdienst prüfen und bei Bedarf erneuern (abgelaufen, Chrome-Update, neuer Schlüssel) */
+Push.heal = async function (force, fresh) {
+  if (!this.worker() || !D.fk || !this.supported() || Notification.permission !== 'granted') return { changed: false, skip: true };
+  if (!force && !D.pushOn) return { changed: false, skip: true };
+  const reg = await swReady(force ? 6000 : 15000), st = getP(S(), 'push/subs/' + D.id), m = isWall() ? 'wall' : (D.m || '');
+  let sub = await reg.pushManager.getSubscription(), key = null;
+  const vkey = async () => { if (!key) { const r = await fetch(this.worker() + '/vapid'); if (!r.ok) throw new Error('Zwischenstation antwortet nicht'); key = (await r.json()).key; } return key; };
+  /* Eintrag weg, obwohl an → die Zwischenstation hat ihn als abgelaufen gelöscht: ganz neu anmelden */
+  if (sub && (fresh || (D.pushOn && !st && Store.ready))) { try { await sub.unsubscribe(); } catch (e) { } sub = null; }
+  if (sub && force) { const k = await vkey(), cur = sub.options && sub.options.applicationServerKey ? b64u(new Uint8Array(sub.options.applicationServerKey)) : k; if (cur !== k) { try { await sub.unsubscribe(); } catch (e) { } sub = null; } }
+  if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64uToU8(await vkey()) });
+  const j = sub.toJSON(), same = !!(st && st.s && st.s.endpoint === j.endpoint && st.s.keys && j.keys && st.s.keys.p256dh === j.keys.p256dh && st.s.keys.auth === j.keys.auth && st.m === m);
+  if (!same) Store.set('push/subs/' + D.id, { s: j, m, at: Date.now(), nm: D.nm || (isWall() ? 'Tablet' : 'Handy') });
+  if (!D.pushOn) { D.pushOn = true; saveDev(); }
+  return { changed: !same };
+};
+function pushErr(e) {
+  e = String(e || '');
+  if (/\b(404|410)\b/.test(e)) return 'Die Anmeldung ist abgelaufen';
+  if (/\b(401|403)\b/.test(e)) return 'Der Schlüssel passt nicht zur Anmeldung';
+  if (/\b(400|413)\b/.test(e)) return 'Der Mitteilungsdienst lehnt die Nachricht ab (' + esc(e) + ')';
+  if (/\b(429|5\d\d)\b/.test(e)) return 'Der Mitteilungsdienst ist gerade überlastet – gleich nochmal versuchen';
+  return e ? esc(e) : 'Für dieses Gerät ist keine Anmeldung gespeichert';
+}
+function pushAdvice(r) {
+  const ios = isIOS;
+  const show = ios ? '<ol><li>Einstellungen → <b>Mitteilungen</b> → Familienplaner: Mitteilungen erlauben, Banner an.</li><li><b>Fokus / Nicht stören</b> ausschalten (Kontrollzentrum).</li></ol>'
+    : '<ol><li>Oben vom Rand nach unten wischen: Stehen <b>Test 1</b> und <b>Test 2</b> in der Liste? Dann ist nur das Aufpoppen aus.</li><li><b>Nicht stören</b> bzw. Schlafenszeit ausschalten (in den Schnelleinstellungen).</li><li>Einstellungen → Apps → <b>Familienplaner</b> → Benachrichtigungen: an, mit <b>Pop-up</b> bzw. „Ton und Pop-up“. Steht dort kein Familienplaner, dann bei <b>Chrome</b> → Benachrichtigungen.</li></ol>';
+  if (r.got) return '<p class="pt-ok"><b>✓ Die Mitteilung ist auf dem Gerät angekommen.</b></p><p>Siehst du trotzdem keine? Dann blendet ' + (ios ? 'das iPhone' : 'Android') + ' sie aus:</p>' + show;
+  if (r.push) return '<p class="pt-bad"><b>Gesendet, aber das Gerät hat nichts bekommen.</b></p><ol><li>Internet am Gerät prüfen.</li>' + (ios ? '<li>App vom Home-Bildschirm einmal ganz schließen und neu öffnen.</li>' : '<li>Einstellungen → Apps → <b>Chrome</b> (und Familienplaner) → Akku: <b>Nicht eingeschränkt</b>.</li><li>App einmal ganz schließen und neu öffnen.</li>') + '<li>Dann nochmal testen.</li></ol>';
+  if (r.loc === false && r.sub === false) return '<p class="pt-bad"><b>Die App darf hier gerade keine Mitteilungen anmelden.</b></p><p>Unten auf „Ausschalten“, dann wieder einschalten und erlauben. Klappt das nicht, schick mir ein Foto von dieser Seite.</p>';
+  return '<p class="pt-bad"><b>Die Zwischenstation konnte nichts zustellen.</b></p><p>Unten einmal „Ausschalten“ und wieder einschalten, dann nochmal testen. Bleibt es dabei, schick mir ein Foto von dieser Seite.</p>';
+}
+/* Testen in vier Schritten – zeigt genau, wo es hängt */
+ACT.pushTest = async () => {
+  const w = Push.worker(); if (!w) return;
+  const s = Sheet.open({ title: '🔔 Mitteilungen testen', cls: 'ptsheet', small: true, html: '<ol class="pt-steps">' +
+    [['sub', 'Anmeldung prüfen'], ['loc', 'Test 1: direkt auf diesem Gerät'], ['push', 'Test 2: über die Zwischenstation'], ['got', 'Ist Test 2 hier angekommen?']].map(([k, t]) => '<li data-k="' + k + '"><i>⏳</i><span>' + t + ' …</span></li>').join('') +
+    '</ol><div class="pt-res"></div><div class="row end"><button type="button" class="btn pri" data-x="ok">Fertig</button></div>' });
+  $('[data-x="ok"]', s.el).onclick = () => s.close();
+  const set = (k, ok, txt) => { const li = $('[data-k="' + k + '"]', s.el); if (!li) return; li.className = ok === true ? 'ok' : ok === false ? 'bad' : 'warn'; $('i', li).textContent = ok === true ? '✓' : ok === false ? '✗' : '!'; $('span', li).innerHTML = txt; };
+  const r = { sub: null, loc: null, push: null, got: null };
+  try { const h = await Push.heal(true); r.sub = true; set('sub', true, h.changed ? 'Anmeldung war veraltet – jetzt erneuert' : 'Anmeldung ist in Ordnung'); }
+  catch (e) { r.sub = false; set('sub', false, 'Anmeldung klappt nicht: ' + esc(e.message || e)); }
+  try {
+    const reg = await swReady(5000);
+    await reg.showNotification('🔔 Test 1 – direkt', { body: 'Diese Mitteilung kommt direkt von diesem Gerät.', tag: 'fp-test-1', renotify: true, icon: 'icon-192.png', badge: 'icon-192.png' });
+    r.loc = true; set('loc', true, 'Test 1 ausgelöst – direkt auf diesem Gerät');
+  } catch (e) { r.loc = false; set('loc', false, 'Test 1 ging nicht: ' + esc(e.message || e)); }
+  const send = async () => (await fetch(w + '/send', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ f: D.fk, dev: D.id, t: '🔔 Test 2 – über die Zwischenstation', b: 'Mitteilungen kommen an ✓', tag: 'fp-test-2' }) })).json();
+  let got = Push.waitFor('fp-test-2', Push.gotMs);
+  try {
+    let j = await send();
+    if (!j.sent && /\b(404|410)\b/.test(j.err || '') && r.sub) { try { await Push.heal(true, true); got = Push.waitFor('fp-test-2', Push.gotMs); j = await send(); } catch (e) { } }
+    r.push = !!j.sent; set('push', r.push, r.push ? 'Test 2 gesendet – der Mitteilungsdienst hat sie angenommen' : 'Test 2 nicht zugestellt: ' + pushErr(j.err));
+  } catch (e) { r.push = false; set('push', false, 'Die Zwischenstation ist nicht erreichbar'); }
+  if (r.push) { r.got = await got; set('got', r.got ? true : null, r.got ? 'Test 2 ist auf diesem Gerät angekommen' : 'Test 2 ist nach ' + Math.round(Push.gotMs / 1000) + ' Sekunden nicht angekommen'); }
+  else set('got', null, 'Nicht geprüft');
+  $('.pt-res', s.el).innerHTML = pushAdvice(r);
+  Log.add('Mitteilungstest: ' + JSON.stringify(r));
+};
 
 /* ===== QR-Code (Byte-Modus, Fehlerkorrektur M) ===== */
 const QR = (() => {
@@ -6897,6 +6984,9 @@ function start() {
   Kids.init(); Cmd.init(); Muell.init(); Bell.init(); Mit.init();
   Store.on(p => { if (p && p[0] !== '#') { Push.sync(); if (p === '/' || /^cal/.test(p)) Ext.refresh(); } });
   setTimeout(() => { Wx.refresh(); Ext.refresh(); devBeat(true); Push.sync(true); if (Push.worker() && D.pushOn) Push.reg(); }, 1500);
+  /* Mitteilungs-Anmeldung prüfen: nach dem Start und am Tablet alle 6 Stunden (abgelaufene Anmeldungen erneuern sich selbst) */
+  const heal = () => { if (Store.ready) Push.heal(false).then(r => { if (r && r.changed) Log.add('Mitteilungen: Anmeldung erneuert'); }).catch(e => Log.add('Mitteilungen prüfen: ' + (e.message || e))); else setTimeout(heal, 5000); };
+  setTimeout(heal, 8000); setInterval(() => { if (isWall()) heal(); }, 6 * 3600000);
   setInterval(() => Wx.refresh(), 15 * 60000);
   setInterval(() => Ext.refresh(), 5 * 60000);
   setInterval(() => { if (isWall()) devBeat(true); Push.sync(); }, 5 * 60000);
