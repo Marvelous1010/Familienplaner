@@ -51,17 +51,21 @@ const PetScene = (() => {
   }
 
   /* ---------- Gitter mit Knochen: jeder Gitterpunkt gehört weich zu Rumpf, Kopf, Schwanz, Vorder- oder Hinterbeinen ---------- */
-  function buildRig(cut, rig) {
+  function buildRig(cut, rig, grid) {
     const ar = cut.W / cut.H, U = u => u / 100 * ar, V = v => v / 100;
     const B = {}, names = Object.keys(rig.bones);
     for (const k of names) { const b = rig.bones[k]; B[k] = { px: U(b.p[0]), py: V(b.p[1]), tx: U(b.t[0]), ty: V(b.t[1]), s: b.s || .07, below: b.below != null ? V(b.below) : null }; }
-    const NX = 34, NY = 24, bx0 = cut.x0 / cut.H, by0 = cut.y0 / cut.H, bw = cut.w / cut.H, bh = cut.h / cut.H, pos0 = [], uv = [], idx = [], wts = [];
+    const [NX, NY] = grid || [34, 24], bx0 = cut.x0 / cut.H, by0 = cut.y0 / cut.H, bw = cut.w / cut.H, bh = cut.h / cut.H, pos0 = [], uv = [], idx = [], wts = [];
     for (let j = 0; j <= NY; j++) for (let i = 0; i <= NX; i++) {
       const x = bx0 + bw * i / NX, y = by0 + bh * j / NY; pos0.push(x, y); uv.push(i / NX, j / NY);
       let sum = 0; const w = names.map(n => { const b = B[n], d = segDist(x, y, b.px, b.py, b.tx, b.ty); let v = Math.exp(-(d * d) / (b.s * b.s)); if (b.below != null) v *= sstep(b.below - .015, b.below + .045, y); v = v * v + 1e-9; sum += v; return v; });
       wts.push(Float32Array.from(w.map(v => v / sum)));
     }
-    for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) { const a = j * (NX + 1) + i, b = a + 1, c = a + NX + 1, d = c + 1; idx.push(a, b, c, b, d, c); }
+    /* Dreiecke, in denen nichts vom Tier ist, weglassen (spart Arbeit, vor allem ohne WebGL) */
+    let A = null; try { A = cut.c.getContext('2d').getImageData(0, 0, cut.w, cut.h).data; } catch (e) { }
+    const op = (fx, fy) => { if (!A) return true; const x = clamp(Math.round(fx * (cut.w - 1)), 0, cut.w - 1), y = clamp(Math.round(fy * (cut.h - 1)), 0, cut.h - 1); return A[(y * cut.w + x) * 4 + 3] > 8; };
+    const cellOn = (i, j) => { for (let a = 0; a <= 4; a++) for (let b = 0; b <= 4; b++) if (op((i + a / 4) / NX, (j + b / 4) / NY)) return true; return false; };
+    for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) { if (!cellOn(i, j)) continue; const a = j * (NX + 1) + i, b = a + 1, c = a + NX + 1, d = c + 1; idx.push(a, b, c, b, d, c); }
     const P = a => [U(a[0]), V(a[1])];
     return { B, names, pos0: Float32Array.from(pos0), uv: Float32Array.from(uv), idx: Uint16Array.from(idx), wts, ar, U, V, P, out: new Float32Array(pos0.length), poly: rig.poly.map(P) };
   }
@@ -108,6 +112,31 @@ const PetScene = (() => {
     };
   }
 
+  /* ---------- ohne WebGL: dieselben Gitter mit dem normalen Canvas (jedes Dreieck einzeln) ---------- */
+  function C2D(canvas) {
+    const g = canvas.getContext('2d'); if (!g) return null;
+    return {
+      kind: '2d', tex: src => src, mesh: (uv, idx) => ({ uv, idx, n: idx.length }),
+      begin(w, h) { g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, w, h); },
+      draw(m, pos, t, tint) {
+        const tw = t.width, th = t.height, uv = m.uv, I = m.idx; g.globalAlpha = tint ? tint[3] : 1;
+        for (let k = 0; k < I.length; k += 3) {
+          const a = I[k], b = I[k + 1], c = I[k + 2], x0 = pos[2 * a], y0 = pos[2 * a + 1], x1 = pos[2 * b], y1 = pos[2 * b + 1], x2 = pos[2 * c], y2 = pos[2 * c + 1];
+          const u0 = uv[2 * a] * tw, v0 = uv[2 * a + 1] * th, u1 = uv[2 * b] * tw, v1 = uv[2 * b + 1] * th, u2 = uv[2 * c] * tw, v2 = uv[2 * c + 1] * th;
+          const den = u0 * (v1 - v2) + u1 * (v2 - v0) + u2 * (v0 - v1); if (Math.abs(den) < 1e-6) continue;
+          const A = (x0 * (v1 - v2) + x1 * (v2 - v0) + x2 * (v0 - v1)) / den, B = (y0 * (v1 - v2) + y1 * (v2 - v0) + y2 * (v0 - v1)) / den;
+          const C = (x0 * (u2 - u1) + x1 * (u0 - u2) + x2 * (u1 - u0)) / den, Dd = (y0 * (u2 - u1) + y1 * (u0 - u2) + y2 * (u1 - u0)) / den;
+          const E = (x0 * (u1 * v2 - u2 * v1) + x1 * (u2 * v0 - u0 * v2) + x2 * (u0 * v1 - u1 * v0)) / den, F = (y0 * (u1 * v2 - u2 * v1) + y1 * (u2 * v0 - u0 * v2) + y2 * (u0 * v1 - u1 * v0)) / den;
+          const cx = (x0 + x1 + x2) / 3, cy = (y0 + y1 + y2) / 3, e = .6, ex = (x, y) => [x + (x - cx) / (Math.hypot(x - cx, y - cy) || 1) * e, y + (y - cy) / (Math.hypot(x - cx, y - cy) || 1) * e];
+          const p0 = ex(x0, y0), p1 = ex(x1, y1), p2 = ex(x2, y2);
+          g.save(); g.beginPath(); g.moveTo(p0[0], p0[1]); g.lineTo(p1[0], p1[1]); g.lineTo(p2[0], p2[1]); g.closePath(); g.clip(); g.setTransform(A, B, C, Dd, E, F); g.drawImage(t, 0, 0); g.restore();
+        }
+        g.globalAlpha = 1;
+      },
+      sprite(t, x, y, w, h, rot, tint, u0 = 0, u1 = 1) { const tw = t.width, th = t.height; g.save(); g.globalAlpha = tint ? tint[3] : 1; g.translate(x, y); g.rotate(rot || 0); g.scale(w < 0 ? -1 : 1, 1); const aw = Math.abs(w); if (u1 - u0 > .001) g.drawImage(t, u0 * tw, 0, (u1 - u0) * tw, th, -aw / 2, -h / 2, aw, h); g.restore(); }
+    };
+  }
+
   /* ---------- Bilder, die im Gerät gemalt werden (Tennisball, Schatten) ---------- */
   function ballImg() {
     const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d');
@@ -144,7 +173,7 @@ const PetScene = (() => {
     root.classList.add('ps');
     root.innerHTML = '<img class="ps-bg" alt="" draggable="false"><canvas class="ps-cv"></canvas><div class="ps-fx"></div><div class="ps-talk"><i></i><i></i><i></i></div>';
     const bg = root.querySelector('.ps-bg'), cv = root.querySelector('.ps-cv'), fx = root.querySelector('.ps-fx'), talk = root.querySelector('.ps-talk');
-    const G = GL(cv); if (!G) { root.classList.add('ps-nogl'); return null; }
+    const G = (!o.no3d && GL(cv)) || C2D(cv); if (!G) { root.classList.add('ps-nogl'); return null; }
     S.G = G; bg.src = o.scene.src;
     const dpr = () => Math.min(2, window.devicePixelRatio || 1);
 
@@ -194,7 +223,7 @@ const PetScene = (() => {
 
   /* ---------- das Tier ---------- */
   async function addPet(S, rig) {
-    const img = await loadImg(rig.src), cut = cutout(img, rig.poly, rig.feather || Math.max(1.5, img.naturalHeight * .0035)), R = buildRig(cut, rig), G = S.G;
+    const img = await loadImg(rig.src), cut = cutout(img, rig.poly, rig.feather || Math.max(1.5, img.naturalHeight * .0035)), G = S.G, R = buildRig(cut, rig, G.kind === '2d' ? [20, 14] : [34, 24]);
     const ys = R.poly.map(p => p[1]), xs = R.poly.map(p => p[0]); R.h = Math.max(...ys) - Math.min(...ys); R.w = Math.max(...xs) - Math.min(...xs); R.top = Math.min(...ys);
     const tex = G.tex(cut.c), M = G.mesh(R.uv, R.idx), pos = new Float32Array(R.pos0.length), foot = R.P(rig.foot), mouth = R.P(rig.mouth), headC = R.P(rig.head || rig.mouth);
     const P = {
@@ -319,11 +348,12 @@ const CARROT = { src: CM + '2/23/Bent_carrot_2017_A2.jpg/960px-Bent_carrot_2017_
 
 (async () => {
   const { rnd, clamp } = PetScene;
-  const S = PetScene.create(document.getElementById('app'), { scene: SCENE, bar: 100, pitch: 1.7 });
-  if (!S) { document.querySelector('.load').innerHTML = '<i style="animation:none;border-color:#f66"></i>'; return; }
+  const S = PetScene.create(document.getElementById('app'), { scene: SCENE, bar: 100, pitch: 1.7, no3d: /no3d/.test(location.search) });
+  if (!S) { document.title = 'Fehler: kein Canvas'; document.querySelector('.load').innerHTML = '<i style="animation:none;border-color:#f66"></i>'; return; }
+  document.title = 'Tier · ' + (S.G.kind || 'webgl');
   window.S = S;
   let P, B, C;
-  try { P = await PetScene.addPet(S, PUPPY); } catch (e) { document.querySelector('.load').innerHTML = '<i style="animation:none;border-color:#f66"></i>'; return; }
+  try { P = await PetScene.addPet(S, PUPPY); } catch (e) { document.title = 'Fehler: ' + (e && e.message || e); document.querySelector('.load').innerHTML = '<i style="animation:none;border-color:#f66"></i>'; return; }
   B = PetScene.addBall(S); C = await PetScene.addFood(S, CARROT);
   document.querySelector('.load').classList.add('off');
   /* Leiste: echter Ball und echte Möhre als Bilder */
