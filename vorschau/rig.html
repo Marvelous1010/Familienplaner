@@ -5,7 +5,7 @@ body{margin:0;background:#15181c;color:#eee;font:12px system-ui;overflow:hidden}
 #cut{display:flex;gap:6px;padding:4px;flex-wrap:wrap}#cut div{line-height:0}
 #app{position:fixed;inset:0}
 .ps{position:absolute;inset:0;overflow:hidden}.ps-bg{position:absolute;max-width:none;pointer-events:none}.ps-cv{position:absolute;inset:0;pointer-events:none}
-.ps-night .ps-bg,.ps-night .ps-cv{filter:brightness(.5) saturate(.6) hue-rotate(190deg)}
+.ps-night .ps-bg,.ps-night .ps-cv{filter:brightness(.55) saturate(.35)}.ps-night::after{content:'';position:absolute;inset:0;background:#1b2a6b;mix-blend-mode:multiply;opacity:.6;pointer-events:none}
 #msg{position:fixed;left:6px;bottom:6px;background:#000a;padding:4px 8px;border-radius:6px;z-index:9}
 </style></head><body><div id="msg">lädt …</div>
 <script>
@@ -111,7 +111,11 @@ const PetScene = (() => {
     const cellOn = (i, j) => { for (let a = 0; a <= 4; a++) for (let b = 0; b <= 4; b++) if (op((i + a / 4) / NX, (j + b / 4) / NY)) return true; return false; };
     for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) { if (!cellOn(i, j)) continue; const a = j * (NX + 1) + i, b = a + 1, c = a + NX + 1, d = c + 1; idx.push(a, b, c, b, d, c); }
     const poly = rig.poly.map(P), xs = poly.map(q => q[0]), ys = poly.map(q => q[1]);
-    return { B, names, pos0: Float32Array.from(pos0), uv: Float32Array.from(uv), idx: Uint16Array.from(idx), wts, ar, U, V, P, out: new Float32Array(pos0.length), poly,
+    /* wie sehr gehört jeder Gitterpunkt zu einem Bein (zum Einklappen beim Liegen), und wo fängt der Bauch an */
+    const legI = names.map((n, i) => /^(fl|hl)2?$/.test(n) ? i : -1).filter(i => i >= 0), legW = new Float32Array(wts.length);
+    for (let v = 0; v < wts.length; v++) for (const i of legI) legW[v] += wts[v][i];
+    const bel = legI.map(i => { const b = B[names[i]]; return b.below != null ? b.below : b.py; }), belly = bel.length ? Math.min(...bel) : null;
+    return { B, names, pos0: Float32Array.from(pos0), uv: Float32Array.from(uv), idx: Uint16Array.from(idx), wts, ar, U, V, P, out: new Float32Array(pos0.length), poly, legW, belly,
       w: Math.max(...xs) - Math.min(...xs), h: Math.max(...ys) - Math.min(...ys), top: Math.min(...ys), left: Math.min(...xs), right: Math.max(...xs) };
   }
   function deform(R, ang) {
@@ -417,7 +421,7 @@ const PetScene = (() => {
         if (moving && gait !== 'hop' && this.headFree !== false) a.head = .05 * Math.sin(this.ph * 2) + (this.headBase || 0);
         /* Liegen: Beine einklappen, Körper runter, Kopf ab */
         this.lie = lerp(this.lie, this.lieT, Math.min(1, dt * 3));
-        if (this.lie > .01) { const L = this.lie; for (const n of ['fl', 'fl2']) if (R.B[n]) a[n] = lerp(a[n] || 0, -1.25, L); for (const n of ['hl', 'hl2']) if (R.B[n]) a[n] = lerp(a[n] || 0, -1.1, L); a.head = lerp(a.head || 0, .25, L); this.bobT = lerp(this.bobT || 0, legL * .72, L); }
+        if (this.lie > .01 && R.belly != null) { const L = this.lie; for (const n of ['fl', 'fl2', 'hl', 'hl2']) if (R.B[n]) a[n] = lerp(a[n] || 0, 0, L); a.head = lerp(a.head || 0, .22, L); this.bobT = lerp(this.bobT || 0, (foot[1] - R.belly) * .85, L); }
         this.bob = lerp(this.bob, this.bobT || 0, Math.min(1, dt * 10));
         /* weich hinterher */
         for (const k of R.names) { const t = a[k] || 0, c = this.ang[k] || 0; this.ang[k] = lerp(c, t, Math.min(1, dt * (k === 'fl' || k === 'hl' || k === 'fl2' || k === 'hl2' ? 22 : k === 'tail' ? 16 : 7))); }
@@ -432,8 +436,11 @@ const PetScene = (() => {
         /* Schatten unter dem Tier – beim Springen kleiner */
         const sw = R.w * k * .9 * Math.abs(this.face) ** .3, sx = g.x + m * ((rig.shadowX != null ? R.U(rig.shadowX) : body[0]) - foot[0]) * k, sh = Math.max(.35, 1 - this.H / (R.h * this.k0() * 1.2));
         G.sprite(S.tex.shadow, sx * d, (g.y + (this.lie > .3 ? legL * .2 * k : 0) - .01 * k) * d, sw * sh * d, sw * .25 * sh * d, 0, [1, 1, 1, .85 * this.alpha * (S.nightOn ? .6 : 1)]);
-        const out = deform(R, this.ang);
-        for (let v = 0; v < out.length; v += 2) { const q = this.toScreen([out[v], out[v + 1]]); pos[v] = q.x * d; pos[v + 1] = q.y * d; }
+        const out = deform(R, this.ang), fold = this.lie > .01 && R.belly != null ? this.lie * .85 : 0;
+        for (let v = 0; v < out.length; v += 2) {
+          let y = out[v + 1]; if (fold && y > R.belly) y -= (y - R.belly) * fold * Math.min(1, R.legW[v >> 1] * 1.25);   // Beine unter den Bauch
+          const q = this.toScreen([out[v], y]); pos[v] = q.x * d; pos[v + 1] = q.y * d;
+        }
         G.draw(M, pos, tex, tint);
         /* Horn, Hut, Brille – sitzen am Kopf und bewegen sich mit */
         const ra = m * ((this.ang.head || 0) + this.lean + this.roll), st = this.sticker;
