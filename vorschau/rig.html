@@ -530,10 +530,12 @@ const PetScene = (() => {
 })();
 
 const BASE = 'https://upload.wikimedia.org/wikipedia/commons/';
-const J = JSON.parse(decodeURIComponent(location.hash.slice(1) || '{}'));
+let J = JSON.parse(decodeURIComponent(location.hash.slice(1) || '{}'));
 const src = (u, w, W) => (!w || w >= W) ? BASE + u : BASE + 'thumb/' + u + '/' + w + 'px-' + u.split('/').pop();
 const msg = t => { document.getElementById('msg').textContent = t; document.title = t; };
 (async () => {
+  /* Daten aus der Werkstatt laden: src = Adresse der JSON-Datei, k = Tier/Stufe (z. B. 🐶/g), food/x oder scene/x */
+  if (J.src) { const D = await (await fetch(J.src)).json(), [a, b] = J.k.split('/'), e = a === 'food' ? D.food[b] : a === 'scene' ? D.scenes[b] : D.pets[a][b]; J = Object.assign({}, e, J); }
   const mode = J.mode || 'edit', W = J.W || 1000, H = J.H || 1000, url = src(J.u, J.w || 1280, W);
   if (mode === 'edit') {
     /* Foto (oder ein Ausschnitt z = [x0,y0,x1,y1] in %) groß, Raster alle 5 %, Umriss, Knochen, Punkte */
