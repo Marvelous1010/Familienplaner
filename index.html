@@ -883,17 +883,140 @@ ol.steps{margin:0 0 10px;padding-left:20px;line-height:1.45}ol.steps li{margin:4
 .kt-macs{color:var(--ink3)}.kt-it summary{cursor:pointer;font-weight:700;font-size:13.5px}.kt-itr{display:flex;justify-content:space-between;gap:10px;padding:3px 0;border-bottom:1px dashed var(--line);font-size:13.5px}.kt-itr small{color:var(--ink3);flex:none}
 .kt-bigim{display:block;border-radius:16px;overflow:hidden;max-height:260px;margin-bottom:10px}.kt-bigim img{width:100%;max-height:260px;object-fit:cover;display:block}
 @media (max-width:560px){.kt-card{flex-direction:column}.kt-cim{width:100%;height:180px}.kt-sum{gap:12px;padding:12px}.kt-ring{width:92px;height:92px}.kt-ring b{font-size:21px}}
+/* Klingel & Bewegung: Stand oben auf der Kamera-Seite */
+.bell-chip{display:block;margin:0 0 12px;padding:10px 14px;border-radius:14px;background:var(--card2);border:1px solid var(--line);font-size:14px;font-weight:650;color:var(--ink2);cursor:pointer;line-height:1.4}
+.bell-chip b{color:var(--ink)}.bell-chip.off{cursor:default}.bell-chip .lnk{font-weight:800}
+/* ===== Echte Tierfotos im Tierzimmer (Glas-Leisten über dem Foto, wie in der Vorschau) ===== */
+.pr.photo{background:#0b0f14}
+.pr.photo .pr-stage{position:absolute;inset:0;margin:0;z-index:2}
+.pr.photo .pr-top,.pr.photo .pr-grow{z-index:6}
+.pr.photo .pr-deco,.pr.photo .pr-body,.pr.photo .pr-shadow{display:none}
+.pr.photo .pr-x,.pr.photo .pr-need,.pr.photo .pg-path,.pr.photo .pg-t,.pr.photo .pr-title{background:rgba(255,255,255,.8);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 6px 18px rgba(0,0,0,.2)}
+.pr.photo .pr-title{flex:0 1 auto;margin-right:auto;border-radius:18px;padding:5px 14px;color:#1D1F24;text-shadow:none}
+.pr.photo.night .pr-title,.pr.photo.bg-meer .pr-title,.pr.photo.bg-weltraum .pr-title{color:#1D1F24;text-shadow:none}
+.pr.photo .pg-bar{background:rgba(255,255,255,.55);box-shadow:0 4px 12px rgba(0,0,0,.18)}
+.pr.photo .pr-bar{z-index:6;margin-top:auto;background:rgba(255,255,255,.74);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-radius:22px;padding:8px;box-shadow:0 10px 30px rgba(0,0,0,.28)}
+.pr.photo .pr-pet{bottom:auto;top:0;width:0;height:0;transform:none;transition:none;z-index:4;pointer-events:none}
+.pr.photo .pr-bubble{background:rgba(255,255,255,.93);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.pr.photo .pr-fx{z-index:5}
+.pf-bg{position:absolute;inset:-60px;z-index:0;pointer-events:none;overflow:hidden}
+.pf-bg img{width:100%;height:100%;object-fit:cover;filter:blur(30px) brightness(.7) saturate(1.15)}
+.pf{position:absolute;z-index:1;touch-action:none;cursor:grab;background:#2a2f36}
+.pf:not(.full){box-shadow:0 18px 60px rgba(0,0,0,.5)}
+.pf.mv{transition:left .6s ease,top .6s ease}
+.pf-kb{position:absolute;inset:0;transform-origin:var(--cx,50%) var(--cy,50%);animation:pfkb 26s ease-in-out infinite alternate}
+.pf-in{position:absolute;inset:0;transform-origin:var(--cx,50%) var(--by,90%);transition:transform .6s ease}
+.pf-img,.pf-br{position:absolute;inset:0;width:100%;height:100%;display:block;-webkit-user-drag:none;user-select:none;pointer-events:none}
+.pf-br{-webkit-mask-image:radial-gradient(ellipse var(--rx,30%) var(--ry,30%) at var(--cx,50%) var(--cy,50%),#000 52%,transparent 100%);mask-image:radial-gradient(ellipse var(--rx,30%) var(--ry,30%) at var(--cx,50%) var(--cy,50%),#000 52%,transparent 100%);transform-origin:var(--cx,50%) var(--by,90%);animation:pfbr 3.4s ease-in-out infinite}
+.pf.sleep .pf-br{animation-duration:5.2s}.pf.eggp .pf-br{display:none}
+.pf-tint{position:absolute;inset:0;pointer-events:none}
+.pf[data-fr="strand"] .pf-tint{background:linear-gradient(180deg,rgba(255,214,120,.28),rgba(255,170,90,.14));mix-blend-mode:soft-light}
+.pf[data-fr="schloss"] .pf-tint{background:radial-gradient(circle at 50% 30%,rgba(255,170,220,.32),rgba(255,140,200,.18));mix-blend-mode:soft-light}
+.pf[data-fr="meer"] .pf-tint{background:linear-gradient(180deg,rgba(60,160,255,.34),rgba(20,90,200,.3));mix-blend-mode:soft-light}
+.pf[data-fr="weltraum"] .pf-tint{background:radial-gradient(circle at 50% 45%,transparent 45%,rgba(20,10,60,.55) 100%)}
+.pf-ov{position:absolute;inset:0;pointer-events:none}
+.pf-ov i{position:absolute;font-style:normal;line-height:1;pointer-events:none;filter:drop-shadow(0 4px 6px rgba(0,0,0,.35))}
+.pf-hat{font-size:calc(var(--pw,600px) * var(--s,15) * .0092);transform:translate(-50%,-78%) rotate(var(--r,0deg))}
+.pf-face{font-size:calc(var(--pw,600px) * var(--s,8) * .01);transform:translate(-50%,-50%) rotate(var(--r,0deg))}
+.pf-fr{font-size:calc(var(--pw,600px) * .065);transform:translate(-50%,-50%)}
+.pf-horn{position:absolute;width:auto;aspect-ratio:60/220;transform:translate(-50%,-100%) rotate(var(--r,0deg));transform-origin:50% 100%;filter:drop-shadow(0 4px 6px rgba(0,0,0,.35)) drop-shadow(0 0 10px rgba(255,236,190,.75));overflow:visible}
+.pf-spk{position:absolute;width:10px;height:10px;border-radius:50%;background:#fff;box-shadow:0 0 14px 6px rgba(255,240,200,.9);transform:translate(-50%,-50%);animation:pfspk 2.4s ease-in-out infinite}
+.pf-eggw{position:absolute;inset:0;-webkit-mask-image:radial-gradient(ellipse calc(var(--erx) * 1.3) calc(var(--ery) * 1.22) at var(--ecx) var(--ecy),#000 64%,transparent 100%);mask-image:radial-gradient(ellipse calc(var(--erx) * 1.3) calc(var(--ery) * 1.22) at var(--ecx) var(--ecy),#000 64%,transparent 100%);transform-origin:var(--ecx) calc(var(--ecy) + var(--ery))}
+.pf-eggw img{position:absolute;inset:0;width:100%;height:100%;display:block}
+.pf-crack{position:absolute;overflow:visible}
+.pf.wob .pf-eggw{animation:pfwob .9s ease-in-out}
+.pf-cr{position:absolute;right:16px;z-index:3;font-size:10.5px;font-weight:600;color:#fff;opacity:.78;text-shadow:0 1px 3px #000;pointer-events:none;max-width:70%;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pf-moon{position:absolute;right:6%;top:150px;width:76px;height:76px;border-radius:50%;background:#fff6d6;box-shadow:0 0 50px 14px rgba(255,246,214,.4);z-index:1;pointer-events:none}
+.pr.photo.night .pf-img,.pr.photo.night .pf-br,.pr.photo.night .pf-eggw img{filter:brightness(.52) saturate(.55) sepia(.15) hue-rotate(190deg)}
+.pr.photo.night .pf-bg img{filter:blur(30px) brightness(.3) saturate(.5) hue-rotate(200deg)}
+.pr.photo.nap .pf-img,.pr.photo.nap .pf-br{filter:brightness(.68) saturate(.75)}
+.pf.pf-new .pf-in{animation:pfnew 1.4s ease}
+/* Bewegungen des Fotos: klein und weich, das Tier bleibt an seinem Platz */
+.pf-in.p-hop,.pf-in.p-t-hop{animation:pfhop .7s cubic-bezier(.3,1.6,.5,1)}.pf-in.p-t-hop{animation-iteration-count:2;animation-duration:.6s}
+.pf-in.p-look{animation:pflook 1.8s ease-in-out}.pf-in.p-lookr{animation:pflookr 1.8s ease-in-out}
+.pf-in.p-pet{animation:pfpet .45s ease-in-out}.pf-in.p-gulp{animation:pfgulp .7s ease}
+.pf-in.p-chomp{animation:pfchomp 1s ease-in-out;transform-origin:var(--mx,50%) var(--my,50%)}
+.pf-in.p-wiggle{animation:pfwig .9s ease-in-out}.pf-in.p-no{animation:pfno .7s ease-in-out}
+.pf-in.p-yawn{animation:pfyawn 1.4s ease-in-out}.pf-in.p-grow{animation:pfgrow 1.6s ease}
+.pf-in.p-t-spin{animation:pfspin 1.2s ease-in-out}.pf-in.p-t-flip{animation:pfflip 1.2s ease-in-out}.pf-in.p-t-dance{animation:pfdance 1.6s ease-in-out}
+.pf-in.p-t-roll{animation:pfroll 1.4s ease-in-out}.pf-in.p-t-star{animation:pfstar 1.6s ease}
+.pf-in.p-sneeze{animation:pfsneeze .7s ease;transform-origin:var(--mx,50%) var(--my,50%)}.pf-in.p-dizzy{animation:pfdizzy 1.8s ease-in-out}.pf-in.p-shake{animation:pfshake .8s linear}
+.pf-in.p-cud{transform:scale(1.12);transform-origin:var(--hx,50%) var(--hy,40%);transition:transform 1.2s cubic-bezier(.2,.8,.3,1)}
+.pfx.big{font-size:46px}
+/* Spiele */
+.pf-ball{left:0;top:0;bottom:auto;transition:none;transform:none;z-index:4}
+.pf-bowl{position:absolute;z-index:3;font-style:normal;font-size:58px;line-height:1;transform:translate(-50%,-50%);animation:pfpopc .4s;filter:drop-shadow(0 8px 10px rgba(0,0,0,.35));pointer-events:none}.pf-bowl.out{transition:opacity .4s;opacity:0}
+.pf-game{position:absolute;inset:0;z-index:4;pointer-events:none;overflow:hidden}
+.pf-bub{position:absolute;bottom:-110px;border-radius:50%;pointer-events:auto;cursor:pointer;background:radial-gradient(circle at 32% 30%,rgba(255,255,255,.95) 0 8%,rgba(255,255,255,.25) 9% 30%,rgba(160,220,255,.18) 31% 62%,rgba(255,170,240,.35) 63% 80%,rgba(255,255,255,.6) 81% 100%);box-shadow:inset 0 0 18px rgba(255,255,255,.55),0 4px 18px rgba(0,0,0,.12);animation:pfbub var(--d,7s) linear forwards}
+.pf-bub.pop{animation:pfpop .28s ease-out forwards}
+.pf-dark{position:absolute;inset:0;z-index:3;touch-action:none;background:radial-gradient(circle at var(--fx,50%) var(--fy,50%),transparent 0 72px,rgba(4,6,14,.6) 96px,rgba(4,6,14,.96) 132px);animation:fadein .5s}
+.pf-dark.out{transition:opacity .6s;opacity:0;pointer-events:none}
+.pf-flash{position:absolute;inset:0;z-index:5;background:#fff;pointer-events:none;animation:pfflash .7s ease-out forwards}
+.pf-pola{position:absolute;left:50%;top:46%;z-index:5;width:min(300px,62vw);padding:12px 12px 10px;background:#fffdf7;border-radius:6px;box-shadow:0 18px 50px rgba(0,0,0,.45);transform:translate(-50%,-50%) rotate(-4deg);animation:pfpola .6s cubic-bezier(.3,1.4,.5,1);display:flex;flex-direction:column;align-items:center;gap:4px;pointer-events:none;color:#1D1F24}
+.pf-pola span{display:block;width:100%;aspect-ratio:1;overflow:hidden;background:#ddd}.pf-pola img{width:100%;height:100%;object-fit:cover;display:block}
+.pf-pola b{font-size:20px;font-weight:900;font-family:'Comic Sans MS','Chalkboard SE',cursive,system-ui}.pf-pola small{font-size:12px;color:#666}
+.pf-pola.away{transition:transform .8s ease-in,opacity .8s;transform:translate(60%,-160%) rotate(18deg) scale(.5);opacity:0}
+.pf-hand,.pf-paw{position:absolute;left:0;top:0;z-index:4;font-style:normal;font-size:74px;line-height:1;pointer-events:none;filter:drop-shadow(0 8px 12px rgba(0,0,0,.35))}
+.pf-hand{transform:translate(-50%,-50%) rotate(-12deg);animation:pfpopc .4s}.pf-hand.hit{animation:pfhit .4s ease}
+.pf-paw{opacity:0;font-size:60px}
+.pf-blanket{position:absolute;z-index:2;border-radius:46% 46% 10% 10%/30% 30% 10% 10%;background:repeating-linear-gradient(45deg,#8EC5FF 0 14px,#A9D4FF 14px 28px);box-shadow:0 -6px 20px rgba(0,0,0,.25),inset 0 6px 0 rgba(255,255,255,.45);animation:pfblank .8s cubic-bezier(.2,.8,.3,1);pointer-events:none;opacity:.96}
+.pf-blanket.off{transition:transform .6s ease-in,opacity .6s;transform:translateY(60%);opacity:0}
+/* runde Fotos (Karte, Info, Feier, Spieltreff) und Karten in der Auswahl */
+.pf-av{position:relative;display:block;width:100%;height:100%;border-radius:50%;overflow:hidden;background:#d9dde3;box-shadow:0 0 0 3px #fff,0 6px 14px rgba(0,0,0,.22)}
+.pf-av img{position:absolute;max-width:none;height:auto;display:block}
+.pf-av.sl img{filter:brightness(.82) saturate(.8)}
+.kd-pet .pe .pf-av{width:calc(60px * var(--s,1));height:calc(60px * var(--s,1));max-width:78px;max-height:78px}
+.ps-pet .pf-av{display:inline-block;width:120px;height:120px;vertical-align:middle}
+.pp-pet .pf-av{width:150px;height:150px}
+.pr-emo .pf-av{width:1em;height:1em}
+.pf-card{position:relative;display:block;width:100%;aspect-ratio:4/3;border-radius:14px;overflow:hidden;background:#d9dde3}.pf-card img{position:absolute;max-width:none;height:auto;display:block}
+.pf-av .pf-horn,.pf-card .pf-horn{filter:drop-shadow(0 1px 2px rgba(0,0,0,.35)) drop-shadow(0 0 4px rgba(255,236,190,.8))}
+.pet-grid:has(.pf-card){grid-template-columns:repeat(auto-fill,minmax(132px,1fr))}
+.pet-o .pet-art:has(.pf-card){width:100%;font-size:inherit}
+.pf-cred{margin:12px 0 4px;font-size:13px}.pf-cred summary{cursor:pointer;font-weight:800}.pf-cred ul{margin:6px 0;padding-left:18px}.pf-cred li{margin:3px 0}.pf-cred li small{display:block;color:var(--ink2);font-size:11.5px}
+@keyframes pfkb{from{transform:scale(1)}to{transform:scale(1.04)}}
+@keyframes pfbr{0%,100%{transform:none}50%{transform:scale(1.012,1.022)}}
+@keyframes pfspk{0%,100%{opacity:1;transform:translate(-50%,-50%) scale(1)}50%{opacity:.15;transform:translate(-50%,-50%) scale(.5)}}
+@keyframes pfwob{0%,100%{transform:none}20%{transform:rotate(-6deg)}40%{transform:rotate(5deg)}60%{transform:rotate(-3deg)}80%{transform:rotate(2deg)}}
+@keyframes pfnew{0%{opacity:0;transform:scale(.9);filter:brightness(1.8)}60%{opacity:1;filter:brightness(1.25)}100%{transform:none;filter:none}}
+@keyframes pfhop{0%,100%{transform:none}35%{transform:translateY(-3.5%) scale(1.01)}70%{transform:translateY(0) scale(1.012,.99)}}
+@keyframes pflook{0%,100%{transform:none}40%,60%{transform:translateX(1.8%) scale(1.03)}}
+@keyframes pflookr{0%,100%{transform:none}40%,60%{transform:translateX(-1.8%) scale(1.03)}}
+@keyframes pfpet{50%{transform:scale(1.015)}}
+@keyframes pfgulp{50%{transform:scale(1.04)}}
+@keyframes pfchomp{0%,100%{transform:none}15%,45%,75%{transform:scale(1.025,.99)}30%,60%,90%{transform:scale(.995,1.012)}}
+@keyframes pfwig{0%,100%{transform:none}10%,30%,50%,70%,90%{transform:rotate(-1.4deg)}20%,40%,60%,80%{transform:rotate(1.4deg)}}
+@keyframes pfno{0%,100%{transform:none}20%,60%{transform:translateX(-1.4%)}40%,80%{transform:translateX(1.4%)}}
+@keyframes pfyawn{40%{transform:scale(1.035) rotate(-.8deg)}}
+@keyframes pfgrow{40%{transform:scale(1.1);filter:brightness(1.35) saturate(1.2)}}
+@keyframes pfspin{to{transform:rotateY(360deg)}}
+@keyframes pfflip{40%{transform:translateY(-6%) rotate(-180deg) scale(.8)}80%,100%{transform:rotate(-360deg)}}
+@keyframes pfdance{15%{transform:rotate(-2.5deg) translateY(-1.5%)}30%{transform:rotate(2.5deg)}45%{transform:rotate(-2.5deg) translateY(-1.5%)}60%{transform:rotate(2.5deg)}75%{transform:scale(1.03,.98)}}
+@keyframes pfroll{50%{transform:translateX(8%) rotate(180deg) scale(.85)}100%{transform:rotate(360deg)}}
+@keyframes pfstar{45%{transform:translateY(-5%) scale(1.08);filter:brightness(1.3) drop-shadow(0 0 30px #FFE27A)}}
+@keyframes pfsneeze{30%{transform:scale(.985) translateY(.6%)}50%{transform:scale(1.035) translateY(-1%)}}
+@keyframes pfdizzy{20%{transform:rotate(3deg) scale(1.02)}40%{transform:rotate(-2.6deg)}60%{transform:rotate(2deg)}80%{transform:rotate(-1deg)}}
+@keyframes pfshake{0%,100%{transform:none}10%,30%,50%,70%,90%{transform:translateX(-1.2%) rotate(-.6deg)}20%,40%,60%,80%{transform:translateX(1.2%) rotate(.6deg)}}
+@keyframes pfbub{0%{transform:translate(0,0)}50%{transform:translate(var(--sx,0),-55vh)}100%{transform:translate(0,-118vh)}}
+@keyframes pfpop{to{transform:scale(1.6);opacity:0}}
+@keyframes pfflash{0%{opacity:.95}100%{opacity:0}}
+@keyframes pfpola{0%{transform:translate(-50%,-30%) rotate(-12deg) scale(.4);opacity:0}100%{transform:translate(-50%,-50%) rotate(-4deg) scale(1);opacity:1}}
+@keyframes pfhit{50%{transform:translate(-50%,-50%) rotate(-12deg) scale(1.25)}}
+@keyframes pfpopc{from{opacity:0;transform:translate(-50%,-50%) scale(.5)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+.kd-pet .pe .pf-av + i{font-size:24px;top:-6px;right:-6px}.ps-pet .pf-av + i{font-size:40px}.pp-pet .pf-av + i{font-size:48px}
+@keyframes pfblank{from{transform:translateY(70%);opacity:0}to{transform:none;opacity:.96}}
+@media (prefers-reduced-motion:reduce){.pf-kb,.pf-br{animation:none}}
 </style>
 </head>
 <body>
-<!-- Familienplaner · Version 1.14.0 · Stand 22.12.2026 11:02 -->
+<!-- Familienplaner · Version 1.15.0 · Stand 22.12.2026 12:19 -->
 <div class="app"><nav id="rail"></nav><div id="main"><header id="top"></header><section id="view"></section><nav id="tabs"></nav></div></div>
 <button id="fab" aria-label="Neu" style="display:none"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
 <div id="sheets"></div><div id="toasts"></div>
 <script>
 'use strict';
 /* ===== Familienplaner · Kern ===== */
-const APP_V = '1.14.0', APP_STAND = '22.12.2026 11:02', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
+const APP_V = '1.15.0', APP_STAND = '22.12.2026 12:19', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -4519,7 +4642,7 @@ V.hilfe = {
       q('Sternen-Haustier', '<p>Im Kids-Modus hat jedes Kind ein eigenes Tier (Drache, Hund, Einhorn …). Es schlüpft nach 5 Sternen aus dem Ei und wächst mit allen Sternen, die das Kind je verdient – Einlösen macht es nicht kleiner. Ab Level 4, 6, 10 und 15 gibt es etwas zum Anziehen. Abzeichen: 7-Tage-Serie, Zahnputz-Profi, Frühaufsteher, Ordnungs-Held, Leseratte, 50/100/500 Sterne. Ausschalten: Mehr → Kids-Modus.</p>') +
       q('Sprachbefehle', '<p>Am Tablet links auf <b>Sprechen</b> tippen (am Handy auf „Heute“ oben das Mikrofon). „Milch und Eier auf die Einkaufsliste“, „Schrauben auf die Baumarkt-Liste“ und Fragen wie „Was gibt es heute zu essen?“ versteht die App selbst. Termine, Aufgaben und Essen („Trag Freitag 15 Uhr Zahnarzt mit Mia ein“) versteht Claude, wenn unter Mehr → Einstellungen → Claude „Sprachbefehle mit Claude verstehen“ an ist. Alles lässt sich mit <b>Rückgängig</b> zurücknehmen.</p>') +
       q('Woche planen & Was koche ich?', '<p>Essen → Wochenplan → <b>✨ Woche planen</b>: Wünsche wählen (gesund, kalorienarm, vegetarisch, schnell …), Claude füllt die freien Mahlzeiten mit euren Rezepten und neuen Ideen. Einzelne Gerichte mit 🔄 tauschen oder weglassen, dann übernehmen und „Was fehlt?“ auf die Einkaufsliste. <b>📷 Was koche ich?</b>: Foto vom Kühlschrank – Claude schlägt passende Gerichte vor.</p><p><b>👎 Was ihr nicht mögt</b> merkt sich der Familienplaner – genau mit der Form: „Tomaten nicht ganz und nicht in Stücken“ heißt, Tomatenmark und Tomatensoße bleiben okay. Gelernt wird beim Weglassen oder Tauschen im Plan („Warum? 👎 Mag ich nicht“), am Rezept mit 👎 oder per Sprache: „Ich mag keine ganzen Tomaten, aber Tomatenmark geht“. Rezepte damit bekommen ein 👎 und gehen nicht mehr in den Plan.</p>') +
-      q('Kalorien-Tagebuch: Essen fotografieren', '<p>Unter <b>Essen → Kalorien</b> trägt jeder Erwachsene ein, was er gegessen hat: <b>📷 Foto machen</b> oder <b>🖼️ Aus Fotos wählen</b> (auch mehrere ältere Fotos auf einmal – Tag und Uhrzeit nimmt die App aus dem Foto). Claude erkennt das Essen, schätzt Menge, kcal, Eiweiß, Kohlenhydrate und Fett. Mit ¼ ½ ¾ 1 1½ 2 stellst du ein, wie viel du davon gegessen hast.</p><p><b>✏️ Eintippen</b> („2 Brötchen mit Butter“) geht auch ohne Claude, <b>📖 Aus Rezepten</b> nimmt die kcal pro Portion eurer Rezepte, <b>🔁 Nochmal</b> trägt Gegessenes mit einem Tipp wieder ein. Aus jedem Essensfoto kann Claude mit <b>📖 Als Rezept</b> ein Rezept zum Nachkochen schreiben.</p><p>Unter <b>Tagesziel</b> legst du dein Ziel fest – dort kannst du dein Tagebuch auch nur auf deinen eigenen Geräten zeigen. Für Kinder gibt es kein Kalorien-Tagebuch.</p>'),
+      q('Kalorien-Tagebuch: Essen fotografieren', '<p>Unter <b>Essen → Kalorien</b> trägt jeder Erwachsene ein, was er gegessen hat: <b>📷 Foto machen</b> oder <b>🖼️ Aus Fotos wählen</b> (auch mehrere ältere Fotos auf einmal – Tag und Uhrzeit nimmt die App aus dem Foto). Claude erkennt das Essen, schätzt Menge, kcal, Eiweiß, Kohlenhydrate und Fett. Mit ¼ ½ ¾ 1 1½ 2 stellst du ein, wie viel du davon gegessen hast.</p><p><b>✏️ Eintippen</b> („2 Brötchen mit Butter“) geht auch ohne Claude, <b>📖 Aus Rezepten</b> nimmt die kcal pro Portion eurer Rezepte, <b>🔁 Nochmal</b> trägt Gegessenes mit einem Tipp wieder ein. Aus jedem Essensfoto kann Claude mit <b>📖 Als Rezept</b> ein Rezept zum Nachkochen schreiben.</p><p>Unter <b>Tagesziel</b> legst du dein Ziel fest – dort kannst du dein Tagebuch auch nur auf deinen eigenen Geräten zeigen. Für Kinder gibt es kein Kalorien-Tagebuch.</p>') +
       q('Rezepte übernehmen, umrechnen, teilen', '<p><b>Online:</b> Bei „Online suchen“ oder „Link einfügen“ siehst du zuerst eine <b>Vorschau</b>. Nach „Übernehmen“ stehen im Rezept die Fotos und der Text der Seite: anderes Foto antippen, Text markieren → kopieren → bei Zutaten oder Zubereitung auf <b>📋 Einfügen</b>. „🌐 Original“ öffnet die Seite.</p><p><b>Kochbuch:</b> „📷 Kochbuch-Fotos“ – jede Seite nacheinander fotografieren (bis 6), dann „Rezept lesen“. Eine Seite mit Bild vom Gericht kann gleich das Rezeptfoto sein.</p><p><b>Portionen:</b> Änderst du die Zahl, fragt die App, ob alle Mengen umgerechnet werden sollen.</p><p><b>Teilen:</b> im Rezept auf 📤 – mit Foto oder als Text, z. B. per WhatsApp.</p><p><b>🌐 Online-Bild:</b> beim Foto auf „Online-Bild“ – die App sucht freie, schöne Fotos passend zum Namen, du tippst eins an.</p><p><b>🔥 Kalorien:</b> rechnet die App selbst aus den Zutaten (pro Portion). Kennt sie eine Zutat nicht, rechnet Claude nach. Antippen zeigt, was wie viel bringt – dort kannst du den Wert auch selbst eintragen.</p><p><b>Arten:</b> 🍽️ Essen, 🍮 Nachtisch, 🧁 Backen, 🍹 Getränke, 🥣 Soßen. Was du bei „Art“ wählst, bleibt so – auch ein Rezept aus „Backen“ kannst du als Mittagessen einplanen.</p>') +
       q('Backen & Nachtisch', '<p>Rezepte haben eine Art: 🍽️ Essen, 🍮 Nachtisch oder 🧁 Backen (Kuchen, Kekse, Brot) – unter Essen → Rezepte oben filtern. Neue Rezepte bekommen die Art automatisch, wenn der Name es verrät („Zimtsterne“, „Vanillepudding“).</p><p><b>Nachtisch:</b> im Wochenplan auf eine Mahlzeit tippen → oben „🍮 Nachtisch“. <b>Backen:</b> unter dem Wochenplan „🧁 Backen planen“, Tag wählen, Rezept antippen. „Was fehlt?“ sammelt die Zutaten für alles zusammen.</p>') +
       q('Müllkalender', '<p>Mehr → <b>Müllkalender</b> → Ort, Straße und Hausnummer wählen. Die Abfuhrtermine kommen vom Bergischen Abfallwirtschaftsverband (AbfallNavi) und stehen im Kalender. Am Vorabend erinnert das Tablet und schickt eine Mitteilung aufs Handy. Frag auch „Welcher Müll kommt morgen?“.</p>') +
@@ -5100,7 +5223,7 @@ V.kameras = {
     if (!Cam.cfg()) return Cam.setupHtml();
     const l = Cam.list(), o = Cam.opt();
     if (!l.length) return '<div class="empty big">' + ic('cam') + '<p>' + (Cam._listing ? 'Kameras werden geladen …' : 'Keine Kameras gefunden. Sind sie im selben EZVIZ-Konto wie der Entwicklerzugang?') + '</p><div class="row"><button class="btn pri" data-act="camList">' + ic('refresh') + ' Kameraliste laden</button><button class="btn ghost" data-act="camSet">' + ic('gear') + ' Einstellen</button></div></div>';
-    return '<div class="camgrid' + (l.length === 1 ? ' one' : '') + '">' + l.map(c => Cam.tile(c)).join('') + '</div>' +
+    return (typeof Bell !== 'undefined' ? Bell.chip() : '') + '<div class="camgrid' + (l.length === 1 ? ' one' : '') + '">' + l.map(c => Cam.tile(c)).join('') + '</div>' +
       '<p class="hint c">Antippen = Live-Bild' + (o.max ? ' · endet von selbst nach ' + o.max + ' Min.' : '') + ' · <button class="lnk" data-act="camApp">EZVIZ-App öffnen</button></p>';
   },
   after(vw) {
@@ -6215,7 +6338,8 @@ V.kids = {
     return '<div class="settings"><div class="card set"><h4>🧒 Kids-Modus</h4><p>Große Ansicht für die Kinder: Aufgaben abhaken, Sterne sammeln, <b>Vorlesen</b> und <b>„Frag mich!“</b>. Der Rest der App ist so lange gesperrt.</p>' +
       '<button class="btn pri" data-act="kidsOn">🧒 Kids-Modus einschalten</button>' +
       '<p class="hint">Einschalten kann jeder. ' + (Lock.on() ? 'Ausschalten geht nur mit der Eltern-PIN.' : 'Beim Einschalten kannst du eine Eltern-PIN festlegen, dann können nur Eltern ihn wieder ausschalten.') + '</p>' +
-      F.sw('pets', setting('pets', true), '🐉 Sternen-Haustier', 'Jedes Kind hat ein Tier, das mit den Sternen wächst – mit Levels und Abzeichen') + '</div>' +
+      F.sw('pets', setting('pets', true), '🐉 Sternen-Haustier', 'Jedes Kind hat ein Tier, das mit den Sternen wächst – mit Levels und Abzeichen') +
+      F.sw('petFoto', setting('petFoto', true) !== false, '📷 Echte Tierfotos', 'Die Tiere als echte Fotos statt gezeichnet, mit vielen Spielen. Fotos von Wikimedia Commons (freie Lizenzen) – beim ersten Mal braucht es Internet') + '</div>' +
       '<div class="card set"><h4>🔊 Stimme</h4><label class="lbl">Sprechtempo<select class="inp" name="krate">' + RATES.map(([v, t]) => '<option value="' + v + '"' + (v === cur ? ' selected' : '') + '>' + t + '</option>').join('') + '</select></label><p class="hint">Gilt für alle Geräte – Tablet und Handys. Auch die Tiere sprechen so schnell.</p>' +
       '<label class="lbl">Stimme<select class="inp" id="kvoice">' + Kids.voiceOpts() + '</select></label>' +
       F.sw('ksay', D.ksay !== false, 'Erinnerungen und Lob ansagen', 'Im Kids-Modus sagt das Gerät Erinnerungen an und lobt beim Abhaken') +
@@ -6235,6 +6359,7 @@ V.kids = {
       if (t.name === 'ktalk') { D.kTalk = t.checked; saveDev(); }
       if (t.name === 'krate') { const v = +t.value; D.kRate = v; saveDev(); Store.set('set/kRate', v); Say.say('So schnell spreche ich jetzt. Ist das gut so?'); }
       if (t.name === 'pets') { const v = t.checked; Lock.need('x', () => Store.set('set/pets', v)).then(() => { t.checked = !!setting('pets', true); }); }
+      if (t.name === 'petFoto') { const v = t.checked; Lock.need('x', () => Store.set('set/petFoto', v)).then(() => { t.checked = setting('petFoto', true) !== false; }); }
       if (t.id === 'kvoice') { D.kVoice = t.value || null; saveDev(); Say.say('Hallo! So klinge ich jetzt.'); }
     });
     /* Stimmen kommen auf manchen Geräten erst nach einem Moment */
@@ -7289,6 +7414,8 @@ const Pet = {
   face(i) { return i.egg ? '🥚' : (i.p && i.p.e) || '🥚'; },
   /* das Tier als Zeichnung – ganze Tiere statt Emoji-Köpfen; o.hat/o.face: Hut und Brille, o.ground: Bodenschatten */
   art(i, o = {}) {
+    /* echte Fotos (einstellbar) – rund, das ganze Tier im Kreis */
+    if (typeof PetFoto !== 'undefined' && PetFoto.use(i)) return PetFoto.avatar(i, { night: o.night, hat: i.egg ? '' : o.hat !== undefined ? o.hat : i.acc, px: o.px });
     if (typeof PetArt === 'undefined') return this.face(i);
     if (i.egg || !i.p) return PetArt.egg({ crack: i.egg ? i.pct / 100 : 0, ground: o.ground });
     if (!PetArt.has(i.p.e)) return '<span class="pa-emoji">' + this.face(i) + '</span>';
@@ -7359,7 +7486,7 @@ const Pet = {
     const i = this.info(k.id);
     if (!i.p) return '<button class="kd-pet new" data-act="petPick" data-m="' + k.id + '"><span class="pe">' + (typeof PetArt !== 'undefined' ? PetArt.egg({ ground: false }) : '🥚') + '</span><span class="pi"><b>Wähle dein Haustier!</b><small>Es wächst mit deinen Sternen</small></span></button>';
     const [me, mt] = this.mood(k.id), hop = Kids._hop && Kids._hop.k === k.id && Date.now() - Kids._hop.at < 1200;
-    return '<button class="kd-pet' + (hop ? ' hop' : '') + (me === '😴' ? ' sleep' : '') + '" data-act="petOpen" data-m="' + k.id + '"><span class="pe" style="--s:' + i.size + '">' + this.art(i, { ...this.worn(k.id, i), ground: false }) + '</span>' +
+    return '<button class="kd-pet' + (hop ? ' hop' : '') + (me === '😴' ? ' sleep' : '') + '" data-act="petOpen" data-m="' + k.id + '"><span class="pe" style="--s:' + i.size + '">' + this.art(i, { ...this.worn(k.id, i), ground: false, night: me === '😴' }) + '</span>' +
       '<span class="pi"><b>' + esc(i.p.n || 'Mein Tier') + '</b><small>Level ' + i.L + (i.egg ? ' · Ei' : '') + '</small><span class="bar"><i style="width:' + i.pct + '%"></i></span></span><span class="mood">' + me + '<small>' + mt + '</small></span></button>';
   }
 };
@@ -7368,7 +7495,7 @@ ACT.petPick = a => {
   const kid = a.dataset.m, k = M.get(kid); if (!k) return; const cur = Pet.get(kid);
   const names = [...PET_NAMES].sort(() => Math.random() - .5).slice(0, 6);
   const s = Sheet.open({ title: cur ? 'Anderes Tier für ' + esc(k.n) : 'Dein Haustier, ' + esc(k.n) + '!', cls: 'petpick', html: '<form class="frm"><div class="pet-grid">' +
-    PET_ANIMALS.map(([e, n]) => '<button type="button" class="pet-o" data-e="' + e + '" aria-pressed="' + (cur ? cur.e === e : false) + '"><span class="pet-art">' + (typeof PetArt !== 'undefined' && PetArt.has(e) ? PetArt.svg(e, { ground: false }) : e) + '</span><small>' + n + '</small></button>').join('') + '</div>' +
+    PET_ANIMALS.map(([e, n]) => { const ph = typeof PetFoto !== 'undefined' && PetFoto.on() && PetFoto.has(e); return '<button type="button" class="pet-o" data-e="' + e + '" aria-pressed="' + (cur ? cur.e === e : false) + '"><span class="pet-art">' + (ph ? PetFoto.card(e) : typeof PetArt !== 'undefined' && PetArt.has(e) ? PetArt.svg(e, { ground: false }) : e) + '</span><small>' + (ph ? PetFoto.kind(e) : n) + '</small></button>'; }).join('') + '</div>' +
     '<label class="lbl">Wie soll es heißen?<input class="inp" name="n" maxlength="20" value="' + esc(cur ? cur.n || '' : '') + '" placeholder="Name"></label><div class="chips pet-names">' + names.map(n => '<button type="button" class="chip" data-n="' + esc(n) + '">' + esc(n) + '</button>').join('') + '</div>' +
     '<p class="hint">' + (cur ? 'Level und Abzeichen bleiben erhalten.' : 'Mit jedem Stern wächst dein Tier. Erst ist es ein Ei – nach 5 Sternen schlüpft es!') + '</p>' +
     '<div class="row end sticky"><button type="button" class="btn ghost" data-x="0">Abbrechen</button><button class="btn pri">' + (cur ? 'Speichern' : 'Los geht’s!') + '</button></div></form>' });
@@ -7394,6 +7521,7 @@ ACT.petOpen = a => {
     '<b>Level ' + i.L + '</b><small>' + (i.egg ? 'Ei · schlüpft bald' : esc(Pet.kind(i.p.e))) + ' · ' + me + ' ' + mt + '</small><span class="bar"><i style="width:' + i.pct + '%"></i></span><small>Noch ' + plural(i.rest, 'Stern', 'Sterne') + ' bis Level ' + (i.L + 1) + '</small>' +
     (st.streak > 1 ? '<span class="ps-streak">🔥 ' + st.streak + ' Tage hintereinander</span>' : '') + '</div>' +
     '<h4>Abzeichen</h4><div class="ps-badges">' + PET_BADGES.map(b => '<div class="ps-b' + (have[b[0]] ? ' on' : '') + '"><span>' + b[1] + '</span><b>' + b[2] + '</b><small>' + b[3] + '</small></div>').join('') + '</div>' +
+    (typeof PetFoto !== 'undefined' && PetFoto.use(i) ? PetFoto.credits(i.p.e) : '') +
     '<div class="row"><button class="btn ghost" data-x="say">🔊 Vorlesen</button><button class="btn ghost" data-x="pick">Tier oder Name ändern</button></div>' });
   s.el.addEventListener('click', e => {
     const b = e.target.closest('[data-x]'); if (!b) return;
@@ -8132,6 +8260,547 @@ const PetPark = {
   document.addEventListener('pointerdown', () => { try { PetLife.morning(); } catch (e) { } }, { passive: true });
 })();
 
+/* ===== Echte Tierfotos (Wikimedia Commons, freie Lizenzen) – erzeugt von art/gen_tierfotos.py, nicht von Hand ändern =====
+   Anker in % des Fotos: b Tier-Rahmen, m Mund, h Kopf oben [x,y,Breite,Winkel], e Augen [x,y,Abstand,Winkel], hn Horn, z Kopf beim Schlafen, eg Ei. */
+const PF_DATA = {"🐶":{"b":{"f":"8/88/Golden-retriever-1827903_1920.jpg","W":1920,"H":1285,"a":"RetyiRetyi","l":"CC0","n":"Golden-retriever-1827903 1920","b":[24,11,69,88],"m":[52.5,37],"h":[52,12,20,0],"e":[52,25,9,0]},"k":{"f":"5/56/YoungGoldenRetriever.JPG","W":3240,"H":4320,"a":"Kai Kientopf","l":"CC BY-SA 3.0","n":"YoungGoldenRetriever","b":[30,30,72,73],"m":[47,53],"h":[48,32,26,5],"e":[48.7,39.5,12.5,6]},"g":{"f":"a/a1/Agnes_the_Golden_Retriever.jpg","W":3972,"H":2905,"a":"Golden Retriever Raseåd","l":"CC BY-SA 4.0","n":"Agnes the Golden Retriever","b":[2,4,95,93],"m":[91,18],"h":[84,6,14,-10],"e":[89,9.5,6,-10]},"s":[{"f":"2/29/Tobias_sleeping_in_the_floor_2.JPG","W":3648,"H":2736,"a":"Teles","l":"CC BY-SA 3.0","n":"Tobias sleeping in the floor 2","b":[5,22,94,98],"z":[84,52],"st":"kg"}]},"🐱":{"b":{"f":"0/0b/Kitten_%2804%29_by_Ron.jpg","W":3056,"H":2292,"a":"Ron whisky","l":"gemeinfrei","n":"Kitten (04) by Ron","b":[30,30,74,68],"m":[42,50.6],"h":[41.5,33,20,0],"e":[42,44,6.6,0]},"k":{"f":"b/b6/Felis_catus-cat_on_snow.jpg","W":3000,"H":2000,"a":"Von.grzanka","l":"CC BY-SA 3.0","n":"Felis catus-cat on snow","b":[20,9,96,92],"m":[28.6,33],"h":[29,15,16,0],"e":[29,26.6,6.5,0]},"g":{"f":"4/4d/Cat_November_2010-1a.jpg","W":1795,"H":2397,"a":"Alvesgaspar","l":"CC BY-SA 3.0","n":"Cat November 2010-1a","b":[22,11,92,93],"m":[41.5,34],"h":[42,14,26,0],"e":[42,27,10,0]},"s":[{"f":"2/2c/Eirik_Newth-A_sleeping_kitten-02.jpg","W":3456,"H":2304,"a":"Eirik Newth","l":"CC BY 2.0","n":"Eirik Newth-A sleeping kitten-02","b":[0,2,76,76],"z":[52,55],"st":"b"},{"f":"0/00/Imgonline-com-ua-dexifc2xtutxmFX12.jpg","W":4032,"H":3024,"a":"Michaël D'Auria","l":"CC BY-SA 4.0","n":"Imgonline-com-ua-dexifc2xtutxmFX12","b":[14,30,96,89],"z":[22,64],"st":"kg"}]},"🐰":{"b":{"f":"5/56/A_Wild_Rabbit_at_Lossiemouth_-_geograph.org.uk_-_1441920.jpg","W":640,"H":451,"a":"Ann Harrison","l":"CC BY-SA 2.0","n":"A Wild Rabbit at Lossiemouth - geograph.org.uk - 1441920","b":[27,14,70,77],"m":[29.5,51.5],"h":[41,29,15,-10],"e":[37.7,44,4.5,0]},"k":{"f":"7/79/Eastern_Cottontail_Rabbit_in_Ontario%2C_Canada.jpg","W":6016,"H":4000,"a":"Pewterblack","l":"CC BY-SA 4.0","n":"Eastern Cottontail Rabbit in Ontario, Canada","b":[31,12,99,100],"m":[33.5,50],"h":[49,31,20,-15],"e":[43,40,5,0]},"g":{"f":"c/c7/A_wild_rabbit_sitting_in_the_grass.jpg","W":1920,"H":1280,"a":"Michael Palmer","l":"CC BY-SA 4.0","n":"A wild rabbit sitting in the grass","b":[23,23,78,70],"m":[76,53.5],"h":[62,39,16,10],"e":[68,46,5,0]}},"🦄":{"b":{"f":"e/e3/Palomino_Foal_turning_Grey.jpg","W":693,"H":687,"a":"Kumana @ Wild Equines","l":"CC BY 2.0","n":"Palomino Foal turning Grey","b":[8,5,100,91],"m":[37.2,58],"h":[37.5,12,26,0],"e":[37.2,31.5,19,0],"hn":[37.8,15,20,0]},"k":{"f":"1/1c/White_pony_at_Turf_Hill%2C_New_Forest_-_geograph.org.uk_-_282075.jpg","W":640,"H":480,"a":"Jim Champion","l":"CC BY-SA 2.0","n":"White pony at Turf Hill, New Forest - geograph.org.uk - 282075","b":[6,9,94,99],"m":[8.5,44],"h":[14,12,13,-15],"e":[15.6,26,4,-15],"hn":[13.5,15.5,16,-30]},"g":{"f":"1/1b/Camargue_Horse_%2826645657776%29.jpg","W":5472,"H":3648,"a":"Bernard Dupont","l":"CC BY-SA 2.0","n":"Camargue Horse (26645657776)","b":[9,22,62,88],"m":[57.5,51],"h":[55,27,8.5,5],"e":[56.8,36.7,5.4,5],"hn":[55.8,29.5,12,25]}},"🐼":{"b":{"f":"1/16/Panda_Cub_Xiao_Qi_Ji_Playing_with_Ice_Treat_2.jpg","W":6000,"H":4000,"a":"Amaury Laporte","l":"CC BY 2.0","n":"Panda Cub Xiao Qi Ji Playing with Ice Treat 2","b":[35,30,74,65],"m":[37.5,48],"h":[41,32,12,-30],"e":[43,39,5,-30]},"k":{"f":"e/e6/Giant_Panda_eating_Bamboo.JPG","W":2448,"H":3264,"a":"Manyman","l":"CC BY-SA 3.0","n":"Giant Panda eating Bamboo","b":[9,3,98,100],"m":[49,51],"h":[50.5,9,40,0],"e":[51,33,25,0]},"g":{"f":"3/3e/Xi_Lan_panda_at_Chengdu%2C_2015.png","W":822,"H":616,"a":"@panda-ev1vh","l":"CC BY 3.0","n":"Xi Lan panda at Chengdu, 2015","b":[13,5,89,95],"m":[18,58],"h":[27,13,22,-10],"e":[23,42,6,-10]},"s":[{"f":"1/16/Sleeping_panda_in_Chengdu_Panda_Base.jpg","W":4608,"H":3456,"a":"MspreilsCN","l":"CC BY 4.0","n":"Sleeping panda in Chengdu Panda Base","b":[4,32,98,72],"z":[13,47],"st":"bkg"}]},"🦊":{"b":{"f":"6/67/Red_fox_kit_Bombay_Hook_%2836257%29.jpg","W":3625,"H":2747,"a":"Rhododendrites","l":"CC BY-SA 4.0","n":"Red fox kit Bombay Hook (36257)","b":[28,32,73,78],"m":[60.2,58.5],"h":[60.5,40,17,0],"e":[60.5,50.7,7,0]},"k":{"f":"2/29/Red_fox_kit_Bombay_Hook_%2836237%29.jpg","W":4849,"H":3532,"a":"Rhododendrites","l":"CC BY-SA 4.0","n":"Red fox kit Bombay Hook (36237)","b":[19,17,76,91],"m":[72.5,41.5],"h":[67,23,12,5],"e":[69,35,3.5,5]},"g":{"f":"5/5b/Red_fox_gazing_in_the_direction_of_the_setting_sun.jpg","W":4928,"H":3280,"a":"Ray Hennessy","l":"CC0","n":"Red fox gazing in the direction of the setting sun","b":[16,12,79,99],"m":[29.5,43],"h":[26,19,15,0],"e":[27.7,32.5,6.5,0]},"s":[{"f":"9/95/Sleeping_Fox_%2816135742949%29.jpg","W":6385,"H":4381,"a":"Anthony Quintano","l":"CC BY 2.0","n":"Sleeping Fox (16135742949)","b":[2,7,99,82],"z":[70,38],"st":"bkg"}]},"🐢":{"b":{"f":"1/1e/Baby_Desert_Tortoise_%2816490346262%29.jpg","W":4928,"H":3264,"a":"U.S. Geological Survey","l":"CC0","n":"Baby Desert Tortoise (16490346262)","b":[10,5,92,98],"m":[49.5,56],"h":[50,37,16,0],"e":[49.5,45,9.7,0]},"k":{"f":"d/d8/Gopher_tortoise_baby_19_May_2022.png","W":1254,"H":944,"a":"Randy Browning/USFWS","l":"gemeinfrei","n":"Gopher tortoise baby 19 May 2022","b":[19,22,82,81],"m":[23,66.5],"h":[28,54,12,-10],"e":[29.5,62,3,0]},"g":{"f":"6/67/Testudo_hermanni_Boettgeri_-_01.jpg","W":3564,"H":2376,"a":"NorbertNagel","l":"CC BY-SA 4.0","n":"Testudo hermanni Boettgeri - 01","b":[31,28,81,70],"m":[33,59],"h":[38,50,8,-10],"e":[37.3,54,2.5,0]}},"🐧":{"b":{"f":"b/b9/Gentoo_Penguin_chick_%284313122386%29.jpg","W":4369,"H":2912,"a":"dfaulder","l":"CC BY 2.0","n":"Gentoo Penguin chick (4313122386)","b":[33,8,76,100],"m":[37,15],"h":[47,9.5,14,-5],"e":[43.7,14.2,3.5,0]},"k":{"f":"d/d7/Gentoo_Penguin_Chick_%285607593271%29.jpg","W":1688,"H":3400,"a":"Liam Quinn","l":"CC BY-SA 2.0","n":"Gentoo Penguin Chick (5607593271)","b":[20,34,84,96],"m":[62,40],"h":[49,35.5,24,5],"e":[48.7,39.2,6,0]},"g":{"f":"0/00/Brown_Bluff-2016-Tabarin_Peninsula%E2%80%93Gentoo_penguin_%28Pygoscelis_papua%29_03.jpg","W":5102,"H":3401,"a":"Godot13","l":"CC BY-SA 4.0","n":"Brown Bluff-2016-Tabarin Peninsula–Gentoo penguin (Pygoscelis papua) 03","b":[24,19,58,92],"m":[41,24.7],"h":[37.5,20,9,0],"e":[37,22.3,3,0]},"s":[{"f":"0/01/00_0395_Gentoo_penguins_in_Antarctica.jpg","W":1067,"H":1600,"a":"W. Bulach","l":"CC BY-SA 4.0","n":"00 0395 Gentoo penguins in Antarctica","b":[10,14,84,56],"z":[22,28],"st":"kg"}]},"🐉":{"b":{"f":"7/73/Pogona_vitticeps_infant_on_rock.jpg","W":2904,"H":1936,"a":"Derrick Coetzee","l":"CC0","n":"Pogona vitticeps infant on rock","b":[9,22,81,82],"m":[77,38],"h":[71,26,13,-10],"e":[72,32,4,0]},"k":{"f":"9/9a/Bearded-dragon-2.jpg","W":3000,"H":2000,"a":"Гурьева Светлана (zooclub.ru)","l":"CC BY-SA 4.0","n":"Bearded-dragon-2","b":[40,32,100,98],"m":[44,46],"h":[47,34,16,-15],"e":[51,40,5,0]},"g":{"f":"d/d8/Fancy_Bearded_Dragon_%28pogona%29_in_grass.jpg","W":2148,"H":2148,"a":"Matthew T Rader","l":"CC BY-SA 4.0","n":"Fancy Bearded Dragon (pogona) in grass","b":[13,27,78,92],"m":[75,36],"h":[66,29,15,-10],"e":[70,34,4,0]},"s":[{"f":"0/03/Pogona_vitticeps_avant_de_dormir.jpg","W":3648,"H":1680,"a":"Fabulousfabs","l":"CC BY-SA 4.0","n":"Pogona vitticeps avant de dormir","b":[35,16,100,100],"z":[55,32],"st":"kg"}]},"egg":{"f":"9/95/2_eggs_in_nest_%284781540407%29.jpg","W":2048,"H":1536,"a":"brittgow","l":"CC BY 2.0","n":"2 eggs in nest (4781540407)","b":[26,16,67,76],"eg":[51.7,58,14.5,18.4],"m":[51.7,58]}};
+
+/* ===== Echte Tiere: Fotos statt Zeichnungen – im Tierzimmer, auf den Karten und in der Auswahl.
+   Die Fotos kommen von Wikimedia Commons (freie Lizenzen, Urheber stehen im Info-Fenster und klein im Zimmer).
+   Das Tier lebt trotzdem: es atmet, schaut, hüpft, niest, wird schwindelig, kuschelt – und es gibt viele Spiele.
+   Beim ersten Mal laden die Fotos aus dem Internet und bleiben dann im Gerät. Klappt ein Foto nicht, ist das Tier wieder gezeichnet. ===== */
+const PF_BASE = 'https://upload.wikimedia.org/wikipedia/commons/';
+/* echtes Futter je Tier (im Fotozimmer) – das Lieblingsessen kommt dazu */
+const PF_FOOD = {
+  '🐶': [['🍖', 'Fleisch'], ['🥕', 'Möhre'], ['🍪', 'Hundekeks']],
+  '🐱': [['🍗', 'Hähnchen'], ['🦐', 'Garnele'], ['🥚', 'Ei']],
+  '🐰': [['🥕', 'Möhre'], ['🍎', 'Apfel'], ['🌿', 'Kräuter']],
+  '🦄': [['🍎', 'Apfel'], ['🥕', 'Möhre'], ['🌾', 'Heu']],
+  '🐼': [['🍎', 'Apfel'], ['🥕', 'Möhre'], ['🍠', 'Süßkartoffel']],
+  '🦊': [['🍗', 'Hähnchen'], ['🥚', 'Ei'], ['🍎', 'Apfel']],
+  '🐢': [['🥬', 'Salat'], ['🌼', 'Löwenzahn'], ['🍓', 'Erdbeere']],
+  '🐧': [['🦐', 'Krill'], ['🦑', 'Tintenfisch'], ['🐠', 'Fischchen']],
+  '🐉': [['🥬', 'Salat'], ['🌼', 'Blüte'], ['🫑', 'Paprika']]
+};
+const PF_FAV = { '🐶': ['🦴', 'Knochen'], '🐱': ['🐟', 'Fisch'], '🐰': ['🥬', 'Salat'], '🦄': ['🍓', 'Erdbeere'], '🐼': ['🎋', 'Bambus'], '🦊': ['🫐', 'Beeren'], '🐢': ['🥒', 'Gurke'], '🐧': ['🐟', 'Fisch'], '🐉': ['🦗', 'Grille'] };
+/* „Wissen“: kurze, stimmige Fakten zum Vorlesen */
+const PF_FACTS = {
+  '🐶': ['Hunde riechen viel, viel besser als Menschen – manche Gerüche tausendmal besser!', 'Wenn ein Hund mit dem Schwanz wedelt, freut er sich meistens.', 'Golden Retriever lieben Wasser und schwimmen sehr gern.', 'Hundebabys heißen Welpen. Wenn sie geboren werden, sind Augen und Ohren noch zu.', 'Hunde schwitzen fast nur an den Pfoten. Zum Abkühlen hecheln sie mit der Zunge.', 'Jede Hundenase hat ein eigenes Muster – wie ein Fingerabdruck.'],
+  '🐱': ['Katzen schlafen sehr viel – oft 12 bis 16 Stunden am Tag.', 'Wenn eine Katze schnurrt, ist sie meistens zufrieden.', 'Mit ihren Schnurrhaaren spüren Katzen, was um sie herum ist – auch im Dunkeln.', 'Katzen sehen im Dunkeln viel besser als wir.', 'Katzenbabys kommen mit geschlossenen Augen auf die Welt.', 'Wenn eine Katze fällt, dreht sie sich in der Luft und landet meistens auf den Pfoten.'],
+  '🐰': ['Die Zähne von Hasen und Kaninchen wachsen ihr ganzes Leben lang. Deshalb knabbern sie so gern.', 'Mit den langen Ohren hören sie sehr gut – und sie können jedes Ohr einzeln drehen.', 'Wenn sich ein Kaninchen freut, springt es manchmal hoch und dreht sich in der Luft.', 'Hasen und Kaninchen sehen fast rundherum, ohne den Kopf zu drehen.', 'Kaninchenbabys sind erst nackt und blind, Hasenbabys haben schon Fell und offene Augen.', 'Ein Feldhase kann schneller rennen, als ein Auto in der Stadt fahren darf.'],
+  '🦄': ['Einhörner gibt es nur im Märchen – aber Pferde gibt es wirklich, und ich sehe aus wie eins!', 'Pferde können im Stehen dösen.', 'Ein Pferdebaby heißt Fohlen. Es kann schon kurz nach der Geburt stehen und laufen.', 'Pferde haben die größten Augen von allen Säugetieren an Land.', 'Weiße Pferde heißen Schimmel. Viele Schimmel sind als Fohlen noch dunkel.', 'Pferde fressen am liebsten Gras und Heu – Äpfel und Möhren sind Leckerli.'],
+  '🐼': ['Pandas fressen fast nur Bambus – jeden Tag viele Stunden lang.', 'Ein Pandababy ist bei der Geburt winzig, ungefähr so schwer wie ein Apfel.', 'Pandas haben an den Vorderpfoten einen extra Knubbel. Damit halten sie den Bambus fest.', 'Große Pandas leben in den Bergwäldern von China.', 'Pandas können gut auf Bäume klettern.', 'Pandababys sind erst rosa und fast nackt – das schwarz-weiße Fell wächst später.'],
+  '🦊': ['Füchse hören so gut, dass sie eine Maus unter dem Schnee hören können.', 'Ein Fuchsbaby heißt Welpe. Füchse wohnen in einer Höhle unter der Erde, dem Fuchsbau.', 'Beim Schlafen deckt sich der Fuchs mit seinem buschigen Schwanz zu wie mit einer Decke.', 'Füchse gehören zur Familie der Hunde.', 'Füchse sehen nachts sehr gut.', 'Ein Fuchs kann sehr hoch springen.'],
+  '🐢': ['Schildkröten tragen ihr Haus immer mit sich: den Panzer. Er ist mit ihrem Körper verwachsen.', 'Manche Schildkröten werden über 100 Jahre alt.', 'Schildkröten haben keine Zähne. Sie beißen mit einem harten Schnabel.', 'Landschildkröten schlafen im Winter ganz lange – das heißt Winterstarre.', 'Schildkrötenbabys schlüpfen aus Eiern, die die Mutter in die Erde gelegt hat.', 'Viele Schildkröten können ihren Kopf in den Panzer ziehen.'],
+  '🐧': ['Pinguine sind Vögel, aber sie können nicht fliegen – dafür schwimmen sie super schnell.', 'Unter Wasser benutzen Pinguine ihre Flügel wie Flossen.', 'Pinguinbabys haben erst flauschige Daunen. Damit können sie noch nicht schwimmen.', 'Eselspinguine bauen ihre Nester aus kleinen Steinen.', 'Pinguine leben im Süden der Erde, viele in der Antarktis.', 'Pinguine rutschen gern auf dem Bauch über Schnee und Eis.'],
+  '🐉': ['Drachen gibt es nur in Geschichten – ich bin eine echte Bartagame, eine Echse aus Australien!', 'Bartagamen können ihren Bart aufstellen und dunkel färben, wenn sie aufgeregt sind.', 'Bartagamen winken manchmal mit einem Vorderbein.', 'Bartagamen lieben Wärme und sonnen sich gern auf warmen Steinen.', 'Bartagamen fressen Insekten, Blätter und Gemüse.', 'Bartagamen schlüpfen aus Eiern.']
+};
+const PF_ART = { '🐶': 'ein Hund', '🐱': 'eine Katze', '🐰': 'ein Hase', '🦄': 'ein Einhorn', '🐼': 'ein Panda', '🦊': 'ein Fuchs', '🐢': 'eine Schildkröte', '🐧': 'ein Pinguin', '🐉': 'eine Bartagame' };
+const PF_LINES = ['Ich hab dich lieb, {k}!', 'Spielst du mit mir?', 'Weißt du was? Du bist toll!', 'Heute ist ein schöner Tag!', 'Kitzel mich mal!', 'Erzählst du mir eine Geschichte?', 'Ich freue mich, dass du da bist, {k}!'];
+const PF_FRAME = {
+  strand: [['🐚', 3, 88], ['🦀', 90, 89], ['☀️', 90, 6]], schloss: [['🌹', 3, 88], ['🏰', 88, 86], ['✨', 50, 5]],
+  meer: [['🐠', 4, 80], ['🫧', 92, 70], ['🐡', 88, 12]], weltraum: [['⭐', 5, 8], ['🪐', 90, 10], ['🚀', 88, 84]]
+};
+
+const PetFoto = {
+  bad: {},
+  on() { return setting('petFoto', true) !== false; },
+  has(e) { return !!(e && PF_DATA[e]); },
+  use(i) { if (!this.on() || !i || !i.p || !this.has(i.p.e)) return false; return !this.bad[this.pick(i).f]; },
+  st(L) { return L < 5 ? 'b' : L < 10 ? 'k' : 'g'; },
+  pick(i, night) {
+    if (i.egg) return PF_DATA.egg;
+    const d = PF_DATA[i.p.e], st = this.st(i.L);
+    if (night && d.s) { const s = d.s.find(x => x.st.includes(st)); if (s && !this.bad[s.f]) return s; }
+    return d[st];
+  },
+  src(p, want) { const n = p.f.split('/').pop(); return p.W <= want ? PF_BASE + p.f : PF_BASE + 'thumb/' + p.f + '/' + want + 'px-' + n; },
+  size(px) { for (const b of [330, 500, 960, 1280, 1920]) if (b >= px) return b; return 1920; },
+  kind(e) { return e === '🐉' ? 'Drache (Bartagame)' : Pet.kind(e); },
+  /* Foto lädt nicht (kein Netz): dieses Foto merken und wieder gezeichnet zeigen */
+  fail(img) {
+    const f = img && img.closest('[data-f]') && img.closest('[data-f]').dataset.f; if (!f || this.bad[f]) return;
+    this.bad[f] = 1; clearTimeout(this._fr);
+    this._fr = setTimeout(() => { try { if (typeof Kids !== 'undefined' && Kids.el && Kids.draw) Kids.draw(); else UI.render(); if (PetRoom.isOpen()) PetRoom.draw(); } catch (e) { } }, 300);
+  },
+  /* Ausschnitt fürs runde Bild oder die Karte: das ganze Tier mittig, Rahmen ganz gefüllt (car = Höhe ÷ Breite des Rahmens) */
+  fit(p, car) {
+    const ar = p.H / p.W, b = p.b || [0, 0, 100, 100];
+    let fx, fy, k;
+    if (p.eg) { fx = p.eg[0] / 100; fy = p.eg[1] / 100; k = .9 / Math.max(p.eg[2] * 2 / 100, p.eg[3] * 2 / 100 * ar / car); }
+    else { const bw = (b[2] - b[0]) / 100, bh = (b[3] - b[1]) / 100; fx = (b[0] + b[2]) / 200; fy = (b[1] + b[3]) / 200; k = .97 / Math.max(bw, bh * ar / car); }
+    k = Math.max(k, 1, car / ar);
+    const kh = k * ar / car, vw = 1 / k, vh = 1 / kh, face = p.eg ? null : p.z || p.e || p.m;
+    /* wird nur ein Teil gezeigt: der Kopf muss mit rein (nicht nur Bauch und Schwanz) */
+    if (face) {
+      const hx = face[0] / 100, hy = face[1] / 100, top = (p.h && !p.z ? Math.min(p.h[1], face[1]) : face[1] - 6) / 100;
+      fx = Math.min(Math.max(fx, hx + vw * .24 - vw / 2), hx - vw * .24 + vw / 2);
+      fy = Math.min(Math.max(fy, hy + vh * .26 - vh / 2), top - vh * .1 + vh / 2);
+    }
+    const L = Math.min(0, Math.max((1 - k) * 100, (.5 - fx * k) * 100)), T = Math.min(0, Math.max((1 - kh) * 100, (.5 - fy * kh) * 100));
+    return { k, kh, L, T };
+  },
+  /* Einhorn-Horn als Zeichnung (x, y, Länge in % – Länge bezogen auf die Höhe) */
+  hornSvg(x, y, l, a) {
+    const id = 'pfhg' + (this._hn = (this._hn || 0) + 1);
+    return '<svg class="pf-horn" viewBox="0 0 60 220" style="left:' + x.toFixed(2) + '%;top:' + y.toFixed(2) + '%;height:' + l.toFixed(2) + '%;--r:' + a + 'deg"><defs><linearGradient id="' + id + '" x1="0" x2="1"><stop offset="0" stop-color="#e9d39b"/><stop offset=".45" stop-color="#fff8e4"/><stop offset=".7" stop-color="#f3dfab"/><stop offset="1" stop-color="#c9a85c"/></linearGradient></defs>' +
+      '<path d="M30 2 L54 214 Q30 222 6 214 Z" fill="url(#' + id + ')"/><g stroke="#b8954a" stroke-width="3" fill="none" opacity=".55"><path d="M10 196 Q30 186 52 196"/><path d="M13 166 Q30 156 49 166"/><path d="M16 136 Q30 127 46 136"/><path d="M19 106 Q30 98 43 106"/><path d="M22 76 Q30 69 40 76"/><path d="M25 48 Q30 43 36 48"/></g></svg>';
+  },
+  /* Bild in einen Rahmen legen (mit Horn beim Einhorn) */
+  framed(p, e, car, px, cls, lazy) {
+    const f = this.fit(p, car), want = this.size(px * f.k * Math.min(2, window.devicePixelRatio || 1));
+    const horn = e === '🦄' && p.hn && !p.z ? this.hornSvg(f.L + p.hn[0] * f.k, f.T + p.hn[1] * f.kh, p.hn[2] * f.kh, p.hn[3]) : '';
+    return '<span class="' + cls + '" data-f="' + p.f + '"><img alt="" crossorigin="anonymous" decoding="async"' + (lazy ? ' loading="lazy"' : '') + ' draggable="false" src="' + this.src(p, want) + '" style="width:' + (f.k * 100).toFixed(1) + '%;left:' + f.L.toFixed(1) + '%;top:' + f.T.toFixed(1) + '%" onerror="PetFoto.fail(this)">' + horn + '</span>';
+  },
+  /* rundes Bild (Kärtchen, Info, Feier, Spieltreff): das ganze Tier im Kreis */
+  avatar(i, o = {}) {
+    const p = this.pick(i, o.night);
+    return this.framed(p, i.egg ? '' : i.p.e, 1, o.px || 110, 'pf-av' + (p.z ? ' sl' : '')) + (o.hat ? '<i>' + o.hat + '</i>' : '');
+  },
+  /* Karte in der Tierauswahl (als Baby – so kommt es aus dem Ei) */
+  card(e) { return this.framed(PF_DATA[e].b, e, .75, 180, 'pf-card', true); },
+  /* Bildnachweis fürs Info-Fenster */
+  credits(e) {
+    const d = PF_DATA[e]; if (!d) return '';
+    const l = ['b', 'k', 'g'].map(k => d[k]).concat(d.s || [], [PF_DATA.egg]);
+    return '<details class="pf-cred"><summary>📷 Fotos: Wikimedia Commons</summary><ul>' + l.map(p => '<li><b>' + esc(p.a) + '</b> · ' + esc(p.l) + '<small>' + esc(p.n) + '</small></li>').join('') + '</ul><p class="hint">Freie Lizenzen (gemeinfrei, CC0, CC BY, CC BY-SA). Gezeigt werden Ausschnitte – Hut, Brille und Horn sind nur darübergelegt.</p></details>';
+  }
+};
+
+/* ---------- Geräusche für die neuen Spiele ---------- */
+Object.assign(PetSnd, {
+  sneeze() { this.vib(0, .24, 600, 1000, 0, 0, 'sine', .07); this.burst(.3, .24, 2600, .7, .3, 'highpass'); },
+  dizzy() { this.vib(0, 1.3, 950, 280, 7, 70, 'sine', .09); },
+  slurp() { [0, .22, .44, .66, .88].forEach(t => this.burst(t, .13, 800 + Math.random() * 500, 2.5, .17)); },
+  shutter() { this.burst(0, .05, 3200, 1, .32); this.burst(.09, .06, 2200, 1, .22); },
+  clap() { this.burst(0, .07, 1900, .8, .42); this.burst(.015, .12, 950, .9, .26); },
+  lullaby() { [392, 330, 392, 330, 349, 294, 262].forEach((f, i) => Snd.tone(f, i * .5, .45, 'triangle', .08)); },
+  shake() { for (let i = 0; i < 8; i++) this.burst(i * .07, .06, 1500 + (i % 2) * 600, 1, .12); },
+  dark() { Snd.tone(330, 0, .25, 'triangle', .1, 160); }
+});
+
+/* ---------- das Fotozimmer ---------- */
+const PFR = {
+  on(R) { return !!(R.el && R.el.classList.contains('photo') && R.pf && R.pf.p); },
+  /* Foto, Ebenen und Leisten zeichnen */
+  paint(R, i, first) {
+    const el = R.el, st = $('.pr-stage', el), night = R.night() || !!R.pfNap;
+    const p = PetFoto.pick(i, night), wn = Pet.worn(R.kid, i), bg = PetLife.bg(R.kid, i.L);
+    let F = R.pf;
+    if (!F || !F.box || !F.box.isConnected) {
+      F = R.pf = { p: null };
+      const bgl = document.createElement('div'); bgl.className = 'pf-bg'; bgl.innerHTML = '<img alt="" crossorigin="anonymous" draggable="false">';
+      const box = document.createElement('div'); box.className = 'pf';
+      box.innerHTML = '<div class="pf-kb"><div class="pf-in"><img class="pf-img" alt="" crossorigin="anonymous" draggable="false"><img class="pf-br" alt="" crossorigin="anonymous" draggable="false"><div class="pf-tint"></div><div class="pf-ov"></div></div></div>';
+      const cr = document.createElement('div'); cr.className = 'pf-cr';
+      st.insertBefore(bgl, st.firstChild); st.insertBefore(box, $('.pr-pet', st)); st.appendChild(cr);
+      Object.assign(F, { bg: bgl, box, cr, in: $('.pf-in', box), img: $('.pf-img', box), br: $('.pf-br', box), ov: $('.pf-ov', box) });
+      this.bind(R, box);
+      F.img.addEventListener('error', () => { if (F.p && !PetFoto.bad[F.p.f]) { PetFoto.bad[F.p.f] = 1; if (R.isOpen()) R.draw(); } });
+      F.onrs = () => { clearTimeout(F.rt); F.rt = setTimeout(() => this.layout(R), 150); }; addEventListener('resize', F.onrs);
+    }
+    const dpr = Math.min(2, window.devicePixelRatio || 1), want = PetFoto.size(Math.max(st.clientWidth || 800, st.clientHeight || 600) * dpr);
+    if (!F.p || F.p.f !== p.f) {
+      const was = F.p; F.p = p; F.want = want; F.box.dataset.f = p.f;
+      const u = PetFoto.src(p, want); F.img.src = u; F.br.src = u; $('img', F.bg).src = PetFoto.src(p, 330);
+      F.box.classList.toggle('sleep', !!p.z); F.box.classList.toggle('eggp', !!p.eg);
+      if (was && !first) { F.box.classList.remove('pf-new'); void F.box.offsetWidth; F.box.classList.add('pf-new'); setTimeout(() => F.box.classList.remove('pf-new'), 1500); }
+      F.cr.textContent = 'Foto: ' + p.a + ' · ' + p.l + ' · Wikimedia Commons';
+    }
+    const crack = i.egg ? (i.pct > 85 ? 2 : i.pct > 55 ? 1 : 0) : 0, key = [p.f, wn.hat, wn.face, crack, bg, i.p.e, i.egg ? 1 : 0].join('|');
+    if (F.key !== key) { F.key = key; F.ov.innerHTML = this.over(p, i, wn, crack, bg, F.img.src); F.box.dataset.fr = bg; }
+    /* echtes Futter, mehr Spiele, Bartagame im Titel */
+    this.food(R, i); this.acts(R, i);
+    const sm = $('.pr-title small', el); if (sm && i.p.e === '🐉' && !i.egg && !/Bartagame/.test(sm.textContent)) sm.textContent = sm.textContent.replace('Drache', 'Drache (Bartagame)');
+    let moon = $('.pf-moon', st); if (R.night() && !moon) { moon = document.createElement('i'); moon.className = 'pf-moon'; st.appendChild(moon); } else if (!R.night() && moon) moon.remove();
+    this.layout(R);
+  },
+  /* Hut, Brille, Horn, Ei-Risse, Rahmen – alles in % des Fotos */
+  over(p, i, wn, crack, bg, src) {
+    let h = '';
+    if (p.eg) {
+      const [x, y, rx, ry] = p.eg;
+      h += '<div class="pf-eggw" style="--ecx:' + x + '%;--ecy:' + y + '%;--erx:' + rx + '%;--ery:' + ry + '%"><img alt="" crossorigin="anonymous" draggable="false" src="' + src + '">' +
+        (crack ? '<svg class="pf-crack" viewBox="0 0 100 100" preserveAspectRatio="none" style="left:' + (x - rx) + '%;top:' + (y - ry) + '%;width:' + rx * 2 + '%;height:' + ry * 2 + '%"><g fill="none" stroke="#4a3520" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"><path d="M16 44 L27 37 L35 46 L45 35 L54 45 L64 36 L73 45 L84 39"/>' +
+          (crack > 1 ? '<path d="M30 60 L38 54 L44 62 L52 55 L60 63 L69 56"/><path d="M45 35 L48 26 L44 18"/><path d="M64 36 L68 28"/>' : '') + '</g></svg>' : '') + '</div>';
+      return h;
+    }
+    if (!p.z && p.h && wn.hat) h += '<i class="pf-hat" style="left:' + p.h[0] + '%;top:' + p.h[1] + '%;--s:' + Math.max(7, p.h[2]) + ';--r:' + (p.h[3] || 0) + 'deg">' + wn.hat + '</i>';
+    if (!p.z && p.e && wn.face) h += '<i class="pf-face" style="left:' + p.e[0] + '%;top:' + p.e[1] + '%;--s:' + Math.max(6, p.e[2] * 1.45) + ';--r:' + (p.e[3] || 0) + 'deg">' + wn.face + '</i>';
+    if (i.p.e === '🦄' && p.hn) {
+      const [x, y, l, a] = p.hn, ar = p.H / p.W, rad = a * Math.PI / 180, tx = x + Math.sin(rad) * l * ar, ty = y - Math.cos(rad) * l;
+      h += PetFoto.hornSvg(x, y, l, a) +
+        [[0, 0, 0], [3, 4, .8], [-3, 6, 1.6]].map(([dx, dy, d]) => '<b class="pf-spk" style="left:' + (tx + dx) + '%;top:' + (ty + dy) + '%;animation-delay:' + d + 's"></b>').join('');
+    }
+    for (const [e, x, y] of PF_FRAME[bg] || []) h += '<i class="pf-fr" style="left:' + x + '%;top:' + y + '%">' + e + '</i>';
+    return h;
+  },
+  /* Foto einpassen: das ganze Tier sichtbar zwischen den Leisten, sonst so groß wie möglich; Rand weich verschwommen */
+  layout(R) {
+    const F = R.pf, el = R.el; if (!F || !F.p || !el) return;
+    const st = $('.pr-stage', el), W = st.clientWidth, H = st.clientHeight; if (!W || !H) return;
+    const sr = st.getBoundingClientRect(), g = $('.pr-grow', el).getBoundingClientRect(), bar = $('.pr-bar', el).getBoundingClientRect();
+    const top = Math.max(0, g.bottom - sr.top) + 10, bot = Math.max(0, sr.bottom - bar.top) + 10;
+    const S = { x: 10, y: top, w: W - 20, h: Math.max(140, H - top - bot) };
+    const p = F.p, iw = p.W, ih = p.H, b = p.b || [0, 0, 100, 100];
+    const bw = (b[2] - b[0]) / 100 * iw, bh = (b[3] - b[1]) / 100 * ih, bcx = (b[0] + b[2]) / 200 * iw, bcy = (b[1] + b[3]) / 200 * ih;
+    const dpr = Math.min(2, window.devicePixelRatio || 1), loadW = Math.min(iw, F.want || 1280);
+    let s = Math.min(Math.max(W / iw, H / ih), S.w * .96 / bw, S.h * .94 / bh, 1.7 * loadW / iw / dpr);
+    const pos = s => {
+      const w = iw * s, h = ih * s; let x = S.x + S.w / 2 - bcx * s, y = S.y + S.h / 2 - bcy * s;
+      x = w >= W ? Math.min(0, Math.max(W - w, x)) : Math.min(W - w, Math.max(0, x));
+      y = h >= H ? Math.min(0, Math.max(H - h, y)) : Math.min(H - h, Math.max(0, y));
+      return { x, y, w, h };
+    };
+    let r = pos(s);
+    for (let n = 0; n < 8; n++) {
+      const x0 = r.x + b[0] / 100 * r.w, y0 = r.y + b[1] / 100 * r.h, x1 = r.x + b[2] / 100 * r.w, y1 = r.y + b[3] / 100 * r.h;
+      if (x0 >= S.x - 4 && x1 <= S.x + S.w + 4 && y0 >= S.y - 4 && y1 <= S.y + S.h + 4) break;
+      s *= .9; r = pos(s);
+    }
+    if (F.game === 'hide' && F.hid) r = { ...r, x: r.x + F.hid.dx, y: r.y + F.hid.dy };
+    F.r = r; F.S = S;
+    const bs = F.box.style; bs.left = r.x + 'px'; bs.top = r.y + 'px'; bs.width = r.w + 'px'; bs.height = r.h + 'px';
+    const cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2, hd = p.h || p.z || [cx, b[1] + 8], m = p.m || [cx, cy];
+    const v = { '--pw': r.w + 'px', '--cx': cx + '%', '--cy': cy + '%', '--rx': (b[2] - b[0]) / 2 * 1.05 + '%', '--ry': (b[3] - b[1]) / 2 * 1.05 + '%', '--by': b[3] + '%', '--hx': hd[0] + '%', '--hy': hd[1] + '%', '--mx': m[0] + '%', '--my': m[1] + '%' };
+    for (const k of Object.keys(v)) bs.setProperty(k, v[k]);
+    F.box.classList.toggle('full', r.w >= W - 2 && r.h >= H - 2);
+    F.cr.style.bottom = (bot - 4) + 'px';
+    /* Sprechblase über dem Kopf – nicht unter der oberen Leiste, nicht am Rand */
+    const pet = $('.pr-pet', el), hx = r.x + hd[0] / 100 * r.w, hy = r.y + hd[1] / 100 * r.h, mg = Math.min(W / 2, 175);
+    pet.style.left = Math.min(W - mg, Math.max(mg, hx)) + 'px'; pet.style.top = Math.max(S.y + 96, Math.min(H - bot - 30, hy - 8)) + 'px';
+    if (F.bl) this.blanket(R);
+  },
+  /* Punkt im Foto (in %) → Bildschirm */
+  pt(R, a) { const sr = $('.pr-stage', R.el).getBoundingClientRect(), r = R.pf.r; return { x: sr.left + r.x + a[0] / 100 * r.w, y: sr.top + r.y + a[1] / 100 * r.h }; },
+  box(R) { const b = R.pf.p.b || [0, 0, 100, 100], a = this.pt(R, [b[0], b[1]]), c = this.pt(R, [b[2], b[3]]); return { left: a.x, top: a.y, right: c.x, bottom: c.y, width: c.x - a.x, height: c.y - a.y }; },
+  center(R, frac = .5) {
+    const p = R.pf.p, r = this.box(R);
+    if (p.eg) { const c = this.pt(R, p.eg); return { x: c.x, y: c.y + (frac - .5) * r.height * .6, r }; }
+    if (frac <= .25 && (p.h || p.z)) { const c = this.pt(R, p.z || p.h); return { x: c.x, y: c.y + frac * 60, r }; }
+    return { x: r.left + r.width / 2, y: r.top + r.height * frac, r };
+  },
+  mouth(R) { const p = R.pf.p; if (!p.m) return this.center(R, .55); const c = this.pt(R, p.m); return { x: c.x, y: c.y, r: this.box(R) }; },
+  anim(R, cls, ms) {
+    const F = R.pf; if (cls === 'wob' && F.p.eg) return this.wob(R);
+    const n = 'p-' + cls; F.in.classList.remove(n); void F.in.offsetWidth; F.in.classList.add(n);
+    R.busy = Date.now() + ms; clearTimeout(F['at_' + n]); F['at_' + n] = setTimeout(() => F.in.classList.remove(n), ms);
+  },
+  wob(R) { const b = R.pf.box; b.classList.remove('wob'); void b.offsetWidth; b.classList.add('wob'); clearTimeout(R.pf.wt); R.pf.wt = setTimeout(() => b.classList.remove('wob'), 950); },
+  food(R, i) {
+    const f = PetLife.food(R.kid), fav = PF_FAV[i.p.e], list = (PF_FOOD[i.p.e] || PL_FOOD).concat(fav ? [fav] : []);
+    $('.pr-food', R.el).innerHTML = i.egg ? '<small class="pf-egg">🥚 Ein Ei isst noch nichts – mit ' + plural(i.rest, 'Stern', 'Sternen') + ' schlüpft es!</small>'
+      : '<small class="pf-n' + (f.left ? '' : ' empty') + '">' + (f.left ? 'Futter' : 'Napf leer') + '<b>' + f.left + '</b></small>' + list.map(([e, t]) => '<button type="button" class="pr-fd' + (fav && e === fav[0] ? ' fav' : '') + '" data-food="' + e + '" aria-label="' + t + (fav && e === fav[0] ? ' (Lieblingsessen)' : '') + '"' + (f.left ? '' : ' data-empty="1"') + '><span>' + e + '</span><small>' + t + '</small></button>').join('');
+  },
+  acts(R, i) {
+    const others = M.kids().filter(x => x.id !== R.kid && Pet.get(x.id)).length;
+    const A = i.egg ? [['cuddle', '🤗', 'Wärmen'], ['sing', '🎵', 'Vorsingen'], ['fact', '💡', 'Wissen'], ['photo', '📸', 'Foto'], ['badges', '🏅', 'Abzeichen']]
+      : [['ball', '⚽', 'Ball'], ['tickle', '🤭', 'Kitzeln'], ['cuddle', '🤗', 'Kuscheln'], ['bath', '🛁', 'Baden'], ['brush', '🪮', 'Bürsten'], ['drink', '💧', 'Trinken'], ['bubbles', '🫧', 'Seifenblasen'], ['hide', '🔦', 'Suchspiel'],
+        ['sing', '🎵', 'Singen'], ['photo', '📸', 'Foto'], ['five', '🖐️', 'Abklatschen'], ['fact', '💡', 'Wissen'], ['talk', '🎤', 'Sprich mit mir'], ['nap', '🌙', 'Nickerchen'], ['tricks', '✨', 'Tricks'], ['wear', '🎀', 'Anziehen'], ['badges', '🏅', 'Abzeichen']].concat(others ? [['park', '👯', 'Spieltreff']] : []);
+    $('.pr-acts', R.el).innerHTML = A.map(([x, e, t]) => '<button type="button" class="pr-a" data-x="' + x + '"><span>' + e + '</span><small>' + t + '</small></button>').join('');
+  },
+  /* Wo hat das Kind hingetippt? Nase, Kopf, Körper oder daneben */
+  zone(R, x, y) {
+    const F = R.pf, p = F.p;
+    if (p.eg) { const c = this.pt(R, p.eg), rx = p.eg[2] / 100 * F.r.w, ry = p.eg[3] / 100 * F.r.h; return ((x - c.x) / rx) ** 2 + ((y - c.y) / ry) ** 2 <= 1.4 ? 'body' : 'bg'; }
+    if (p.m && p.h && !p.z) {
+      const m = this.pt(R, p.m), hw = p.h[2] / 100 * F.r.w, e = this.pt(R, p.e || p.h);
+      if (Math.hypot(x - m.x, y - m.y) < Math.max(26, hw * .22)) return 'nose';
+      if (Math.hypot(x - e.x, y - e.y) < Math.max(40, hw * .6)) return 'head';
+    }
+    const r = this.box(R); return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom ? 'body' : 'bg';
+  },
+  /* Streicheln, Antippen, lange Drücken (kuscheln) */
+  bind(R, box) {
+    let down = null, t0 = 0, dist = 0, tot = 0, lx = 0, ly = 0, lp = null, gain = 0, lastV = 0, strokes = 0;
+    box.addEventListener('pointerdown', e => {
+      const F = R.pf; if (!F) return;
+      e.preventDefault(); R.touch();
+      if (F.game === 'nap') return this.wake(R, true);
+      if (F.game) return;
+      down = e.pointerId; t0 = Date.now(); dist = tot = 0; lx = e.clientX; ly = e.clientY; strokes = 0;
+      try { box.setPointerCapture(e.pointerId); } catch (x) { }
+      clearTimeout(lp); lp = setTimeout(() => { if (down === e.pointerId && tot < 16 && this.zone(R, lx, ly) !== 'bg') this.cuddle(R, true); }, 600);
+    });
+    box.addEventListener('pointermove', e => {
+      if (down !== e.pointerId) return;
+      const d = Math.hypot(e.clientX - lx, e.clientY - ly); lx = e.clientX; ly = e.clientY; dist += d; tot += d;
+      if (tot > 16) clearTimeout(lp);
+      if (R.pf.cud || dist < 60) return;
+      dist = 0; R.touch(); strokes++; const i = R.info();
+      R.fx(R.mode === 'brush' ? '✨' : R.mode === 'bath' ? '🫧' : i.egg ? '💛' : '❤️', e.clientX, e.clientY, { ms: 1300 });
+      if (!R.night()) R.anim('pet', 450);
+      if (Date.now() - lastV > 1700) { lastV = Date.now(); if (R.mode === 'brush') PetSnd.swish(); else if (R.mode === 'bath') PetSnd.bubbles(); else if (!R.night()) PetSnd.voice(i.egg ? '🥚' : i.p.e); }
+      if (gain < 26) { gain += 2; PetLife.add(R.kid, 'l', 2); R.needBar(); }
+    });
+    const up = e => {
+      if (down !== e.pointerId) return; down = null; clearTimeout(lp);
+      if (R.pf.cud) { this.cuddle(R, false); return; }
+      if (Date.now() - t0 < 380 && tot < 14) this.tap(R, e.clientX, e.clientY);
+      if (strokes > 6 && Date.now() - (R._strokeSay || 0) > 25000) { R._strokeSay = Date.now(); const i = R.info(), k = M.get(R.kid); R.say(i.egg ? 'Das Ei wackelt! Bald schlüpft ' + (i.p.n || 'es') + '!' : R.night() ? 'Hmm … schön …' : pick(['Das ist schön, ' + k.n + '!', 'Mehr streicheln, bitte!', 'Ich hab dich lieb, ' + k.n + '!'])); }
+      setTimeout(() => { gain = Math.max(0, gain - 10); }, 30000);
+    };
+    box.addEventListener('pointerup', up); box.addEventListener('pointercancel', up);
+  },
+  tap(R, x, y) {
+    const i = R.info(), now = Date.now(), F = R.pf, z = this.zone(R, x, y);
+    F.taps = (F.taps || []).filter(t => now - t < 2600); if (z !== 'bg') F.taps.push(now);
+    if (i.egg) { if (z === 'bg') return; this.wob(R); PetSnd.voice('🥚'); R.fx('💛', x, y - 20, { ms: 1100 }); if (F.taps.length >= 3) { F.taps = []; R.say('Das Ei wackelt! Bald schlüpft ' + (i.p.n || 'es') + '!'); } return; }
+    if (R.night()) { R.fx('💤', x, y - 20, { cls: 'zzz', dx: 30, dy: -60, ms: 2000 }); R.say('Psst … ich schlafe.', false); return; }
+    if (F.taps.length >= 7) { F.taps = []; return this.dizzy(R); }
+    if (z === 'nose') return this.sneeze(R);
+    if (z === 'bg') return this.look(R, x, y);
+    const recent = F.taps.filter(t => now - t < 1300).length;
+    if (recent === 3) return R.tickle();
+    if (recent > 3) return;
+    R.anim('hop', 700); PetSnd.happy(); R.fx(z === 'head' ? pick(['💛', '💖', '✨']) : pick(['✨', '💛']), x, y - 10, { ms: 1200 });
+    if (z === 'head' && Math.random() < .3) R.say(pick(['Hihi, mein Kopf!', 'Kopf kraulen ist toll!', 'Nochmal!']));
+  },
+  sneeze(R) {
+    const m = this.mouth(R), dir = R.pf.p.m[0] > 50 ? 1 : -1; R.anim('sneeze', 700); PetSnd.sneeze();
+    for (let j = 0; j < 5; j++) setTimeout(() => R.isOpen() && R.fx(pick(['💨', '✨', '💨']), m.x + dir * 10, m.y, { dx: dir * (60 + Math.random() * 70), dy: -10 - Math.random() * 50, ms: 900 }), 280 + j * 40);
+    setTimeout(() => R.isOpen() && R.say(pick(['Hatschi! Meine Nase kitzelt!', 'Hatschi! Gesundheit!', 'Haaa … tschi!'])), 350);
+    PetLife.add(R.kid, 'f', 3); R.needBar();
+  },
+  dizzy(R) {
+    R.anim('dizzy', 1800); PetSnd.dizzy(); const c = this.center(R, .1);
+    for (let j = 0; j < 7; j++) setTimeout(() => R.isOpen() && R.fx(pick(['💫', '⭐', '✨']), c.x + Math.cos(j) * 55, c.y - 30 + Math.sin(j) * 20, { dx: Math.cos(j + 1) * 70, dy: -40, ms: 1100 }), j * 140);
+    setTimeout(() => R.isOpen() && R.say(pick(['Hui … mir ist ganz schwindelig!', 'Alles dreht sich!', 'Uiuiui … nicht so schnell!'])), 500);
+    PetLife.add(R.kid, 'f', 4); R.needBar();
+  },
+  look(R, x, y) {
+    const r = this.box(R); R.anim(x < r.left + r.width / 2 ? 'look' : 'lookr', 1800); R.fx('👀', x, y, { dx: 0, dy: -40, ms: 1200 });
+    if (Math.random() < .35) R.say(pick(['Was ist da?', 'Oh, was war das?', 'Hast du was gesehen?']));
+  },
+  cuddle(R, on) {
+    const F = R.pf, i = R.info(), k = M.get(R.kid);
+    if (!on) { if (!F.cud) return; clearTimeout(F.cud.t); F.cud = null; F.in.classList.remove('p-cud'); R.busy = Date.now() + 700; return; }
+    if (F.cud) return; F.cud = { n: 0 }; F.in.classList.add('p-cud'); R.busy = Date.now() + 60000;
+    if (R.night()) R.say('Hmm … kuschelig …', false); else if (i.p.e === '🐱' && !i.egg) PetSnd.purr(); else PetSnd.voice(i.egg ? '🥚' : i.p.e);
+    const loop = () => {
+      if (!F.cud || !R.isOpen()) return; const c = this.center(R, .35), rr = this.box(R);
+      for (let j = 0; j < 2; j++) R.fx(pick(['💖', '💕', '❤️', '💗']), c.x + (Math.random() - .5) * rr.width * .6, c.y + Math.random() * rr.height * .25, { cls: 'big', dy: -140 - Math.random() * 60, ms: 1600 });
+      F.cud.n++;
+      if (F.cud.n % 3 === 0 && F.cud.n <= 18) { PetLife.add(R.kid, 'l', 2); R.needBar(); }
+      if (F.cud.n === 4) R.say(i.egg ? 'Das Ei ist ganz warm. Bald schlüpfe ich!' : R.night() ? 'Hmm … schön warm …' : pick(['Ich hab dich lieb, ' + k.n + '!', 'Kuscheln ist das Schönste!', 'Mmmh, so schön warm!']), !R.night());
+      if (F.cud.n % 7 === 6 && i.p.e === '🐱' && !i.egg && !R.night()) PetSnd.purr();
+      F.cud.t = setTimeout(loop, 380);
+    };
+    loop();
+  },
+  /* ---- Spiele ---- */
+  ball(R) {
+    const i = R.info(); if (i.egg) return R.say('Das Ei kann noch nicht spielen!'); if (R.night()) return R.say('Psst … jetzt wird geschlafen.', false);
+    const st = $('.pr-stage', R.el), sr = st.getBoundingClientRect(), F = R.pf, b = document.createElement('i'); b.className = 'pr-ball pf-ball'; b.textContent = '⚽'; st.appendChild(b);
+    const m = this.mouth(R), x0 = sr.width * (.2 + Math.random() * .6), y0 = sr.height + 30, x1 = m.x - sr.left, y1 = m.y - sr.top + 12, xm = (x0 + x1) / 2, ym = Math.min(y0, y1) - sr.height * .22;
+    PetSnd.pock(); R.busy = Date.now() + 2600; F.combo = (Date.now() - (F.ballAt || 0) < 6000 ? (F.combo || 0) : 0) + 1; F.ballAt = Date.now();
+    const T = (x, y, r, s = 1) => 'translate(' + x + 'px,' + y + 'px) translate(-50%,-50%) rotate(' + r + 'deg) scale(' + s + ')';
+    b.animate([{ transform: T(x0, y0, 0) }, { transform: T(xm, ym, 360), offset: .55 }, { transform: T(x1, y1, 620, .85) }], { duration: 950, easing: 'ease-out', fill: 'forwards' });
+    setTimeout(() => {
+      if (!R.isOpen()) return b.remove(); R.anim('hop', 700); PetSnd.boing();
+      const dx = (Math.random() < .5 ? -1 : 1) * sr.width * .35;
+      b.animate([{ transform: T(x1, y1, 620, .85) }, { transform: T(x1 + dx / 2, y1 - sr.height * .2, 400), offset: .4 }, { transform: T(x1 + dx, sr.height + 60, 200) }], { duration: 900, easing: 'ease-in', fill: 'forwards' });
+    }, 950);
+    setTimeout(() => { b.remove(); if (!R.isOpen()) return; PetLife.add(R.kid, 'f', 12); R.needBar(); R.say(F.combo >= 3 ? F.combo + ' Mal gefangen! Du wirfst super!' : pick(['Gefangen!', 'Nochmal!', 'Wirf nochmal, ' + M.get(R.kid).n + '!'])); }, 1950);
+  },
+  drink(R) {
+    const i = R.info(); if (i.egg) return R.say('Ein Ei trinkt noch nicht!'); if (R.night()) return R.say('Psst … ich schlafe.', false);
+    const m = this.mouth(R), st = $('.pr-stage', R.el), sr = st.getBoundingClientRect(), bw = document.createElement('i'); bw.className = 'pf-bowl'; bw.textContent = '🥣';
+    bw.style.left = (m.x - sr.left) + 'px'; bw.style.top = Math.min(sr.height - 40, m.y - sr.top + 40) + 'px'; st.appendChild(bw); R.busy = Date.now() + 2400;
+    setTimeout(() => { if (!R.isOpen()) return; R.anim('chomp', 1200); PetSnd.slurp(); for (let j = 0; j < 6; j++) setTimeout(() => R.isOpen() && R.fx('💧', m.x + Math.random() * 50 - 25, m.y + 30, { cls: 'crumb', dx: Math.random() * 80 - 40, dy: -20 - Math.random() * 30, ms: 900 }), j * 160); }, 450);
+    setTimeout(() => { bw.classList.add('out'); setTimeout(() => bw.remove(), 450); if (!R.isOpen()) return; PetLife.add(R.kid, 'h', 6); PetLife.add(R.kid, 'l', 2); R.needBar(); R.say(pick(['Schlürf, schlürf! Danke!', 'Ahh, frisches Wasser!', 'Das tat gut!'])); }, 1900);
+  },
+  bubbles(R) {
+    if (R.night()) return R.say('Psst … morgen spielen wir!', false);
+    const F = R.pf; if (F.game) return; F.game = 'bub';
+    const st = $('.pr-stage', R.el), lay = document.createElement('div'); lay.className = 'pf-game'; st.appendChild(lay);
+    let popped = 0; const N = 12;
+    const end = () => {
+      if (F.game !== 'bub') return; F.game = null; clearTimeout(F.gt); lay.remove(); if (!R.isOpen()) return;
+      PetLife.add(R.kid, 'f', Math.min(16, 4 + popped)); R.needBar(); R.anim('hop', 700); PetSnd.happy();
+      R.say(popped ? 'Du hast ' + plural(popped, 'Seifenblase', 'Seifenblasen') + ' platzen lassen! ' + (popped >= 8 ? 'Super!' : 'Toll!') : 'Die Blasen sind alle weggeflogen!');
+    };
+    F.bubEnd = end;
+    for (let j = 0; j < N; j++) setTimeout(() => {
+      if (F.game !== 'bub' || !R.isOpen()) return;
+      const b = document.createElement('b'); b.className = 'pf-bub'; const s = 54 + Math.random() * 50;
+      b.style.width = b.style.height = s + 'px'; b.style.left = (5 + Math.random() * 86) + '%'; b.style.setProperty('--d', (5.5 + Math.random() * 3) + 's'); b.style.setProperty('--sx', (Math.random() * 140 - 70) + 'px');
+      b.addEventListener('pointerdown', e => {
+        e.preventDefault(); e.stopPropagation(); if (b.classList.contains('pop')) return; b.classList.add('pop'); popped++; R.touch();
+        PetSnd.pock(); R.fx(pick(['✨', '💦', '⭐']), e.clientX, e.clientY, { ms: 700 }); setTimeout(() => b.remove(), 280);
+        if (popped % 3 === 0) { R.anim('hop', 700); PetSnd.giggle(); }
+        if (popped >= N) end();
+      });
+      b.addEventListener('animationend', ev => { if (ev.target === b && !b.classList.contains('pop')) b.remove(); });
+      lay.appendChild(b); if (j % 3 === 0) R.anim(Math.random() < .5 ? 'look' : 'lookr', 1600);
+    }, j * 650 + Math.random() * 250);
+    F.gt = setTimeout(end, N * 650 + 9000);
+    R.say(pick(['Seifenblasen! Tipp sie an, dann platzen sie!', 'Schnell, lass die Blasen platzen!']));
+  },
+  hide(R) {
+    if (R.night()) return R.say('Psst … es ist schon dunkel!', false);
+    const F = R.pf; if (F.game) return; F.game = 'hide';
+    const st = $('.pr-stage', R.el), sr = st.getBoundingClientRect(), W = sr.width, H = sr.height;
+    /* das Tier versteckt sich: Foto ein Stück verschieben, dann Licht aus */
+    F.hid = { dx: (Math.random() < .5 ? -1 : 1) * W * (.1 + Math.random() * .12), dy: (Math.random() - .5) * H * .1 };
+    F.box.classList.add('mv'); this.layout(R);
+    const dk = document.createElement('div'); dk.className = 'pf-dark'; st.appendChild(dk); PetSnd.dark();
+    const set = (x, y) => { dk.style.setProperty('--fx', x + 'px'); dk.style.setProperty('--fy', y + 'px'); };
+    const b0 = this.box(R); set((b0.left + b0.width / 2 - sr.left) < W / 2 ? W * .9 : W * .1, H * .45);
+    let inside = false, it = null, done = false;
+    const fin = found => {
+      if (done) return; done = true; F.game = null; F.hid = null; clearTimeout(F.gt); clearTimeout(it); dk.classList.add('out'); setTimeout(() => dk.remove(), 600);
+      this.layout(R); setTimeout(() => F.box.classList.remove('mv'), 800); if (!R.isOpen()) return;
+      if (found) { PetSnd.grow(); const c = this.center(R, .3); confetti(c.x, c.y, [M.get(R.kid).c, '#F2A93B', '#ffffff']); R.anim('hop', 700); PetLife.add(R.kid, 'f', 12); R.needBar(); R.say(pick(['Gefunden! Du hast mich entdeckt!', 'Juhu, du hast mich gefunden!'])); }
+      else R.say('Hier bin ich! Nochmal?');
+    };
+    F.hideEnd = fin;
+    const mv = e => {
+      R.touch(); set(e.clientX - sr.left, e.clientY - sr.top); const bb = this.box(R);
+      const ins = e.clientX > bb.left && e.clientX < bb.right && e.clientY > bb.top && e.clientY < bb.bottom;
+      /* eine Viertelsekunde mit der Lampe auf dem Tier → gefunden */
+      if (ins && !inside) { inside = true; clearTimeout(it); it = setTimeout(() => { if (inside) fin(true); }, 250); }
+      else if (!ins && inside) { inside = false; clearTimeout(it); }
+    };
+    dk.addEventListener('pointerdown', e => { e.preventDefault(); try { dk.setPointerCapture(e.pointerId); } catch (x) { } mv(e); });
+    dk.addEventListener('pointermove', mv);
+    F.gt = setTimeout(() => fin(false), 40000);
+    setTimeout(() => R.isOpen() && R.say('Licht aus! Wo bin ich? Wisch mit der Taschenlampe über den Bildschirm!'), 300);
+  },
+  sing(R) {
+    const i = R.info();
+    if (R.night()) { PetSnd.lullaby(); return R.say('Psst … ein ganz leises Schlaflied …', false); }
+    PetSnd.music(); if (i.egg) { this.wob(R); setTimeout(() => R.isOpen() && this.wob(R), 1100); } else { R.anim('t-dance', 1600); setTimeout(() => R.isOpen() && R.anim('t-dance', 1600), 1650); }
+    const m = i.egg ? this.center(R, .3) : this.mouth(R);
+    for (let j = 0; j < 10; j++) setTimeout(() => R.isOpen() && R.fx(pick(['🎵', '🎶', '♪']), m.x + Math.random() * 40 - 20, m.y - 10, { dx: Math.random() * 160 - 80, dy: -120 - Math.random() * 60, ms: 1600 }), j * 260);
+    R.say(i.egg ? 'Das Ei wackelt im Takt!' : pick(['La la laaa! Sing mit mir!', 'Trallala, ich singe für dich!', 'Hörst du mein Lied?']));
+    PetLife.add(R.kid, 'f', i.egg ? 3 : 6); R.needBar();
+  },
+  photo(R) {
+    const i = R.info(), st = $('.pr-stage', R.el), F = R.pf, b = F.p.b || [0, 0, 100, 100];
+    const fl = document.createElement('div'); fl.className = 'pf-flash'; st.appendChild(fl); setTimeout(() => fl.remove(), 800); PetSnd.shutter();
+    const po = document.createElement('div'); po.className = 'pf-pola';
+    po.innerHTML = '<span><img alt="" crossorigin="anonymous" draggable="false" src="' + F.img.src + '" style="object-position:' + ((b[0] + b[2]) / 2).toFixed(0) + '% ' + ((b[1] + b[3]) / 2).toFixed(0) + '%"></span><b>' + esc(i.p.n || 'Mein Tier') + '</b><small>' + new Date().toLocaleDateString('de-DE') + '</small>';
+    st.appendChild(po); setTimeout(() => po.classList.add('away'), 3300); setTimeout(() => po.remove(), 4200);
+    if (!R.night()) R.anim(i.egg ? 'wob' : 'hop', 700);
+    setTimeout(() => R.isOpen() && R.say(i.egg ? 'Ein Foto von mir als Ei!' : R.night() ? 'Psst … ein Schlaf-Foto.' : pick(['Cheese! Das ist ein schönes Foto!', 'Klick! Bin ich hübsch?', 'Noch eins!']), !R.night()), 300);
+    PetLife.add(R.kid, 'l', 3); R.needBar();
+  },
+  five(R) {
+    const i = R.info(); if (i.egg) return R.say('Ein Ei hat noch keine Pfoten!'); if (R.night()) return R.say('Psst … ich schlafe.', false);
+    const st = $('.pr-stage', R.el), sr = st.getBoundingClientRect(), hand = document.createElement('i'), paw = document.createElement('i');
+    hand.className = 'pf-hand'; hand.textContent = '✋'; paw.className = 'pf-paw'; paw.textContent = '🐾'; st.appendChild(hand); st.appendChild(paw);
+    const c = this.center(R, .5), hx = sr.width * .8, hy = Math.min(sr.height * .62, (R.pf.S ? R.pf.S.y + R.pf.S.h : sr.height) - 60);
+    hand.style.left = hx + 'px'; hand.style.top = hy + 'px';
+    const px0 = c.x - sr.left, py0 = c.y - sr.top, T = (x, y, s, r = 0) => 'translate(' + x + 'px,' + y + 'px) translate(-50%,-50%) scale(' + s + ') rotate(' + r + 'deg)';
+    setTimeout(() => { if (!R.isOpen()) return; R.anim('hop', 700); paw.animate([{ transform: T(px0, py0, .6), opacity: 0 }, { transform: T(px0, py0, 1), opacity: 1, offset: .2 }, { transform: T(hx - 34, hy, 1.25, -20), opacity: 1 }], { duration: 650, easing: 'ease-in', fill: 'forwards' }); }, 300);
+    setTimeout(() => { if (!R.isOpen()) return; PetSnd.clap(); hand.classList.add('hit'); for (let j = 0; j < 6; j++) R.fx(pick(['✨', '⭐', '💥']), sr.left + hx - 20 + Math.random() * 40, sr.top + hy - 20 + Math.random() * 40, { dx: Math.random() * 160 - 80, dy: -60 - Math.random() * 80, ms: 900 }); }, 950);
+    setTimeout(() => { hand.remove(); paw.remove(); if (!R.isOpen()) return; PetLife.add(R.kid, 'f', 5); R.needBar(); R.say(pick(['Gib mir fünf! Klatsch!', 'High five! Wir sind ein Team!', 'Abgeklatscht!'])); }, 1750);
+  },
+  fact(R) {
+    const i = R.info(), e = i.p.e, l = PF_FACTS[e] || []; if (!l.length) return;
+    const key = 'fp_pff_' + e, n = (+LS.get(key, 0) || 0) % l.length; LS.set(key, n + 1);
+    const c = this.center(R, .1); R.fx('💡', c.x + 40, c.y - 20, { dy: -60, ms: 1600 });
+    R.say((i.egg ? 'Wusstest du? Ich werde ' + (PF_ART[e] || 'ein Tier') + '! ' : 'Wusstest du? ') + l[n]);
+    PetLife.add(R.kid, 'l', 2); R.needBar();
+  },
+  echo(R, t) {
+    const b = R.el && $('.pr-bubble', R.el); if (!b) return;
+    b.textContent = '„' + t + '“'; b.classList.remove('on'); void b.offsetWidth; b.classList.add('on'); clearTimeout(R._bt); R._bt = setTimeout(() => b.classList.remove('on'), Math.max(2600, t.length * 90));
+    R.anim('hop', 700); if (Kids.talk()) Say.say(t, null, { pitch: 1.8, rateMul: 1.08 });
+  },
+  talk(R) {
+    const k = M.get(R.kid), line = () => pick(PF_LINES).replace('{k}', k.n);
+    if (R.night()) return R.say('Psst … flüster ganz leise …', false);
+    if (typeof Ear === 'undefined' || !Ear.ok()) return R.say(line());
+    R.say('Ich höre zu – sag etwas!', false); const c = this.center(R, .1); R.fx('👂', c.x + 40, c.y, { dy: -20, ms: 2400 });
+    Ear.start({ done: t => { if (!R.isOpen()) return; if (!t) return R.say('Ich habe nichts gehört. Tipp nochmal auf „Sprich mit mir“!', false); this.echo(R, t); PetLife.add(R.kid, 'f', 4); R.needBar(); }, err: () => R.isOpen() && R.say(line()) });
+  },
+  nap(R) {
+    if (R.night()) return R.say('Ich schlafe ja schon … psst.', false);
+    const F = R.pf; if (F.game) return; F.game = 'nap'; R.pfNap = true; R.el.classList.add('nap');
+    PetSnd.lullaby(); R.draw();
+    const bl = F.bl = document.createElement('div'); bl.className = 'pf-blanket'; F.box.appendChild(bl); this.blanket(R);
+    R.say(pick(['Gute Nacht! Ich mache ein kleines Nickerchen.', 'Zudecken … ich bin so müde.']), true);
+    F.gt = setTimeout(() => this.wake(R), 12000);
+  },
+  blanket(R) { const F = R.pf, bl = F.bl; if (!bl) return; const b = F.p.b || [0, 0, 100, 100]; bl.style.left = (b[0] - 2) + '%'; bl.style.width = (b[2] - b[0] + 4) + '%'; bl.style.top = (b[1] + (b[3] - b[1]) * .5) + '%'; bl.style.height = ((b[3] - b[1]) * .55) + '%'; },
+  wake(R, early) {
+    const F = R.pf; if (!F || F.game !== 'nap') return; clearTimeout(F.gt);
+    F.game = null; R.pfNap = false; R.el && R.el.classList.remove('nap');
+    const bl = F.bl; F.bl = null; if (bl) { bl.classList.add('off'); setTimeout(() => bl.remove(), 700); }
+    if (!R.isOpen()) return; R.draw(); PetSnd.yawn(); R.anim('yawn', 1400);
+    if (!early) { PetLife.add(R.kid, 'l', 6); R.needBar(); }
+    R.say(early ? pick(['Huch, schon wach!', 'Uaaah … du hast mich geweckt!']) : pick(['Ausgeschlafen! Danke fürs Zudecken!', 'Uaaah … das war ein schönes Nickerchen!']));
+  },
+  /* von selbst: atmen (CSS), schauen, hüpfen, Laute, Gedanken – nachts schlafen */
+  tick(R) {
+    if (!R.isOpen()) return;
+    if (Date.now() - R.last > 4 * 60000 || (typeof Night !== 'undefined' && Night.on)) return R.close();
+    const F = R.pf; if (Date.now() < R.busy || (F.game && F.game !== 'nap')) return;
+    const i = R.info();
+    if (R.night() || R.pfNap) { const c = this.center(R, .1); R.fx('💤', c.x + 24, c.y - 10, { cls: 'zzz', dx: 40, dy: -80, ms: 2400 }); if (Math.random() < .12) PetSnd.snore(); return; }
+    if (i.egg) { if (Math.random() < .5) this.wob(R); return; }
+    const n = PetLife.needs(R.kid), low = PL_NEEDS.filter(([k]) => n[k] < 35), r = Math.random(), h = new Date().getHours() + new Date().getMinutes() / 60;
+    if (h >= 19.5 && r < .12) { R.anim('yawn', 1400); PetSnd.yawn(); R.say('Uaaah … ich werde müde.', false); return; }
+    if (low.length && r < .25) { const c = this.center(R, 0); R.fx(low[0][2], c.x + 50, c.y - 20, { cls: 'think', dx: 0, dy: -30, ms: 2200 }); return; }
+    if (r < .42) { R.anim(Math.random() < .5 ? 'look' : 'lookr', 1800); return; }
+    if (r < .55) { R.anim('hop', 700); return; }
+    if (r < .62) { PetSnd.voice(i.p.e); const c = this.center(R, .1); R.fx(pick(['💛', '✨', '🎵']), c.x, c.y - 30, { ms: 1400 }); }
+  },
+  stop(R) {
+    const F = R.pf; if (!F) return;
+    clearTimeout(F.gt); clearTimeout(F.rt); if (F.cud) clearTimeout(F.cud.t); if (F.onrs) removeEventListener('resize', F.onrs);
+    R.pf = null; R.pfNap = false;
+  }
+};
+PetFoto.room = PFR;
+
+/* ---------- ins Tierzimmer einhängen ---------- */
+(() => {
+  const R = PetRoom, draw0 = R.draw, center0 = R.center, mouth0 = R.mouth, anim0 = R.anim, tick0 = R.tick, ball0 = R.ball, care0 = R.care, feed0 = R.feed, click0 = R.click, close0 = R.close, wear0 = R.wearSheet;
+  R.draw = function (first) {
+    draw0.call(this, first);
+    const el = this.el; if (!el) return;
+    const i = this.info(), use = PetFoto.use(i);
+    el.classList.toggle('photo', use); el.classList.toggle('nap', use && !!this.pfNap);
+    if (!use) { if (this.pf) { $$('.pf-bg,.pf,.pf-cr,.pf-moon,.pf-game,.pf-dark', el).forEach(x => x.remove()); PFR.stop(this); const pet = $('.pr-pet', el); pet.style.top = ''; pet.style.left = '50%'; } return; }
+    PFR.paint(this, i, first);
+  };
+  R.center = function (frac = .5) { return PFR.on(this) ? PFR.center(this, frac) : center0.call(this, frac); };
+  R.mouth = function () { return PFR.on(this) ? PFR.mouth(this) : mouth0.call(this); };
+  R.anim = function (cls, ms) { return PFR.on(this) ? PFR.anim(this, cls, ms) : anim0.call(this, cls, ms); };
+  R.tick = function () { return PFR.on(this) ? PFR.tick(this) : tick0.call(this); };
+  R.ball = function () { return PFR.on(this) ? PFR.ball(this) : ball0.call(this); };
+  R.care = function (kind) {
+    care0.call(this, kind);
+    if (!PFR.on(this) || kind !== 'bath' || this.info().egg) return;
+    const c = this.center(.15);
+    for (let j = 0; j < 10; j++) setTimeout(() => this.isOpen() && this.fx('💧', c.x + Math.random() * 160 - 80, c.y - 90, { cls: 'crumb', dx: Math.random() * 30 - 15, dy: 120 + Math.random() * 60, ms: 900 }), 200 + j * 130);
+    setTimeout(() => { if (!this.isOpen() || !PFR.on(this)) return; this.anim('shake', 800); PetSnd.shake(); const m = this.center(.45); for (let j = 0; j < 10; j++) this.fx('💦', m.x, m.y, { dx: (j % 2 ? 1 : -1) * (80 + Math.random() * 120), dy: -40 + Math.random() * 60, ms: 900 }); }, 2650);
+  };
+  /* echtes Lieblingsessen; während des Nickerchens wird nicht gefressen */
+  R.feed = function (food, g, from) {
+    if (!PFR.on(this)) return feed0.call(this, food, g, from);
+    if (this.pfNap) { if (g) g.remove(); return this.say('Psst … ich mache gerade ein Nickerchen.', false); }
+    const e = this.info().p.e, keep = PL_FAV[e]; PL_FAV[e] = PF_FAV[e] || keep;
+    try { return feed0.call(this, food, g, from); } finally { PL_FAV[e] = keep; }
+  };
+  R.click = function (e) {
+    const b = e.target.closest('[data-x]');
+    if (b && PFR.on(this)) {
+      const x = b.dataset.x, F = this.pf; this.touch();
+      if (x !== 'close' && F.game === 'nap') return PFR.wake(this, true);
+      if (x !== 'close' && F.game) return;
+      if (x === 'cuddle') { PFR.cuddle(this, true); return setTimeout(() => this.pf && PFR.cuddle(this, false), 2800); }
+      if (['drink', 'bubbles', 'hide', 'sing', 'photo', 'five', 'fact', 'talk', 'nap'].includes(x)) return PFR[x](this);
+    }
+    return click0.call(this, e);
+  };
+  R.close = function (quiet) { if (this.pf) { if (this.pf.game === 'nap') this.pfNap = false; PFR.stop(this); } try { if (typeof Ear !== 'undefined') Ear.stop(); } catch (x) { } return close0.call(this, quiet); };
+  /* im Fotozimmer heißt „Zuhause“ Rahmen (Farbe und Sticker ums Foto) */
+  R.wearSheet = function () { wear0.call(this); if (!PFR.on(this)) return; $$('.prsheet h4').forEach(h => { if (h.textContent === 'Zuhause') h.textContent = 'Rahmen ums Foto'; }); };
+})();
+
 /* ===== Müllkalender: Abfuhrtermine automatisch vom Bergischen Abfallwirtschaftsverband (AbfallNavi) – Overath und Umgebung.
    Termine stehen als ganztägige Einträge im Kalender, am Vorabend kommt eine Erinnerung (Tablet + Handys). ===== */
 const MU_STY = [[/rest/i, '⚫', '#4B5563', 'die Restmülltonne'], [/bio/i, '🟤', '#8B5E34', 'die Biotonne'], [/papier|pappe|\bppk\b/i, '🔵', '#2563EB', 'die Papiertonne'],
@@ -8279,26 +8948,61 @@ ACT.muSetup = () => Lock.need('x', () => {
   if (st.s) step4(); else step1();
 });
 
-/* ===== Klingel → Kamera: klingelt es an der EZVIZ-Türklingel, zeigt das Tablet sofort das Live-Bild im Vollbild.
-   Das Tablet fragt dafür alle paar Sekunden über die Zwischenstation bei EZVIZ nach neuen Meldungen. ===== */
+/* ===== Klingel → Kamera: klingelt es an der EZVIZ-Türklingel oder kommt jemand ins Bild, zeigt das Tablet sofort das Live-Bild im Vollbild.
+   Zwei Wege, damit nichts verloren geht: das Tablet fragt alle paar Sekunden über die Zwischenstation bei EZVIZ nach,
+   und die Zwischenstation prüft zusätzlich jede Minute selbst und legt neue Meldungen unter cam/ring ab. ===== */
+const BELL_RX = /haust|t(ü|ue)r|eingang|klingel|door/i;
 const Bell = {
   since: 0, start: 0, seen: new Set(), t: null, to: null, busy: false, err: '', okAt: 0, last: null, fails: 0, _dg: null, _pic: null,
-  cfg() { return Object.assign({ on: false, c: [], all: true, sec: 120 }, setting('bell', null) || {}); },
+  /* Haustür-Kameras von selbst erkennen (am Namen) */
+  auto() { return typeof Cam !== 'undefined' && Cam.cfg() ? Cam.list(true).filter(x => BELL_RX.test(x.n || '')).map(x => x.id) : []; },
+  /* ab 1.15 ist es an, sobald es eine Haustür-Kamera gibt – ältere Einstellungen (ohne v) waren nie bewusst eingeschaltet */
+  cfg() {
+    const s = setting('bell', null) || {};
+    if (!s.v) { const c = Array.isArray(s.c) && s.c.length ? s.c : this.auto(); return { on: c.length > 0, c, all: true, sec: Math.max(180, +s.sec || 0), v: 0 }; }
+    return Object.assign({ on: false, c: [], all: true, sec: 180 }, s);
+  },
   want() { const c = this.cfg(); return isWall() && !!D.fk && Store.ready && !!Push.worker() && typeof Cam !== 'undefined' && !!Cam.cfg() && c.on && c.c.length > 0 && document.visibilityState === 'visible'; },
   init() {
     this.since = this.start = Date.now();
     const run = async () => { await this.poll(); this.t = setTimeout(run, this.gap()); };
     this.t = setTimeout(run, 4000);
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { clearTimeout(this.t); this.t = setTimeout(run, 800); } });
+    /* Meldung von der Zwischenstation (prüft jede Minute selbst) */
+    Store.on(p => { const q = String(p || '').replace(/^\//, ''); if (q === '' || q.startsWith('cam')) this.fromStore(); });
+    /* die erkannte Haustür-Kamera einmal speichern, damit auch die Zwischenstation weiß, welche es ist */
+    setTimeout(() => { try { const s = setting('bell', null); if (isWall() && Store.ready && (!s || !s.v)) { const c = this.cfg(); if (c.c.length) Store.set('set/bell', { on: c.on, c: c.c, all: c.all, sec: c.sec, v: 2 }); } } catch (e) { } }, 15000);
   },
-  /* bei „auch bei Bewegung“ öfter nachsehen, damit das Bild schnell kommt (tagsüber alle 4 Sekunden) */
-  gap() { if (!this.want()) return 30000; const h = new Date().getHours(), mv = this.cfg().all; return Math.min(120000, (h >= 22 || h < 6 ? (mv ? 10000 : 20000) : (mv ? 4000 : 8000)) * (1 + Math.min(this.fails, 6))); },
+  /* bei „auch bei Bewegung“ öfter nachsehen, damit das Bild schnell kommt (tagsüber alle 5 Sekunden) */
+  gap() { if (!this.want()) return 30000; const h = new Date().getHours(), mv = this.cfg().all; return Math.min(120000, (h >= 22 || h < 6 ? (mv ? 12000 : 20000) : (mv ? 5000 : 8000)) * (1 + Math.min(this.fails, 6))); },
   /* EZVIZ liefert als Namen die Kamera („Haustür Kamera“) – geklingelt hat es nur bei der Türklingel-Meldung */
   isRing(a) { return a.ty === 10016; },
   /* Netz weg/da, Strom an/aus – keine Bewegung */
   sys(a) { return a.ty >= 12116 && a.ty <= 12119; },
   /* gewählte Kameras: nach Seriennummer und Kanal, zur Not nur nach Seriennummer */
   mine() { const c = this.cfg(), ids = new Set(c.c), ss = new Set(c.c.map(id => (Cam.get(id) || {}).s).filter(Boolean)); return { ids, ss, has: a => ids.has(camId(a.s, a.ch)) || ss.has(a.s) }; },
+  /* neue Meldung, die die Zwischenstation abgelegt hat */
+  fromStore() {
+    const r = getP(S(), 'cam/ring'); if (!r || !r.id || this.seen.has(r.id)) return;
+    this.seen.add(r.id);
+    if (!this.want() || !(r.at >= this.start - 5000) || Date.now() - r.at > 10 * 60000) return;
+    const c = this.cfg(); if (!this.mine().has(r) || this.sys(r) || !(c.all || this.isRing(r))) return;
+    this.ring({ ...r, ago: Date.now() - r.at }).catch(e => Log.add('Klingel: ' + e.message));
+    this.note({ at: Date.now(), via: 'zs', n: 1, last: { at: r.at, ty: r.ty, s: r.s }, hit: r.at });
+  },
+  /* kurzer Stand für die Kamera-Seite (am Tablet live, am Handy das, was das Tablet zuletzt gemeldet hat) */
+  chip() {
+    if (typeof Cam === 'undefined' || !Cam.cfg()) return '';
+    const c = this.cfg(), names = c.c.map(id => (Cam.get(id) || {}).n).filter(Boolean);
+    if (!c.on || !names.length) return '<div class="bell-chip off">🔔 Klingel & Bewegung → Tablet ist aus <button class="lnk" data-act="bellSet">Einschalten</button></div>';
+    const dg = setting('bellDiag', null), hm = t => Dt.hm(new Date(t));
+    let st = '';
+    if (isWall()) st = this.err ? ' · ⚠️ ' + esc(this.err) : this.okAt ? ' · zuletzt geprüft ' + hm(this.okAt) : ' · startet gleich';
+    else if (dg && dg.at) st = dg.err ? ' · ⚠️ Tablet: ' + esc(dg.err) : ' · Tablet hat um ' + hm(dg.at) + ' nachgesehen';
+    else st = ' · das Tablet hat sich noch nicht gemeldet';
+    if (dg && dg.last && dg.last.at) st += ' · letzte Meldung ' + hm(dg.last.at);
+    return '<div class="bell-chip" data-act="bellSet">' + (c.all ? '👀' : '🔔') + ' <b>' + esc(names.join(', ')) + '</b>: ' + (c.all ? 'kommt jemand ins Bild' : 'klingelt es') + ', zeigt das Tablet ' + (names.length > 1 ? 'die Kamera' : 'sie') + ' ' + (c.sec >= 60 ? Math.round(c.sec / 60) + ' Min.' : c.sec + ' Sek.') + ' lang' + st + '</div>';
+  },
   /* was das Tablet zuletzt gesehen hat – auch am Handy in den Einstellungen sichtbar */
   note(o) {
     const key = JSON.stringify([o.last && o.last.at, o.err || '', o.hit || 0]), prev = this._dg || {};
@@ -8327,11 +9031,13 @@ const Bell = {
   async ring(a, test) {
     let id = camId(a.s, a.ch); if (!Cam.get(id)) id = this.cfg().c.find(x => (Cam.get(x) || {}).s === a.s) || id;
     const c = Cam.get(id); if (!c) return;
-    const ring = this.isRing(a), door = /haust|t(ü|ue)r|eingang|klingel/i.test(c.n || ''), sec = +this.cfg().sec || 120;
+    const ring = this.isRing(a), door = BELL_RX.test(c.n || ''), sec = +this.cfg().sec || 180;
     /* zeigt das Tablet diese Kamera schon groß: nur die Zeit verlängern, nicht noch einmal gongen */
     const shown = Cam.el && Cam.el.classList.contains('max') && Cam.live && Cam.live.id === id && $('.cl-bell.in', Cam.el);
     if (shown && !ring && !test) { this.last = { ...a, seen: Date.now() }; clearTimeout(this.to); this.to = setTimeout(this._close, sec * 1000); const sm = $('.cl-bell small', Cam.el); if (sm) sm.textContent = c.n + ' · ' + Dt.hm(new Date(a.at || Date.now())); return; }
     this.last = { ...a, seen: Date.now() };
+    /* alten Hinweis sofort weg – sonst steht kurz die vorige Meldung da, während das Bild startet */
+    const ob = Cam.el && $('.cl-bell', Cam.el); if (ob) ob.classList.remove('in');
     if (typeof Night !== 'undefined' && Night.on) { Night.wakeUntil = Date.now() + 5 * 60000; Night.hide(); }
     if (typeof Frame !== 'undefined' && Frame.on) Frame.stop();
     Idle.last = Date.now(); Wake.poke();
@@ -8382,7 +9088,6 @@ ACT.bellSet = () => Lock.need('x', () => {
   const c = Bell.cfg(), l = Cam.list(true);
   if (!l.length) { toast('Zuerst die Kameras laden'); return; }
   /* noch nichts eingerichtet: Haustür-/Klingel-Kamera schon vorschlagen */
-  if (!setting('bell', null) && !c.c.length) c.c = l.filter(x => /haust|t(ü|ue)r|eingang|klingel/i.test(x.n || '')).map(x => x.id);
   const sh = Sheet.open({ title: '🔔 Klingel & Bewegung → Kamera', html: '<form class="frm">' +
     F.sw('on', c.on, 'Live-Bild am Tablet zeigen', 'Sofort im Vollbild, mit Gong – auch aus Bilderrahmen und Nachtmodus') +
     '<label class="lbl">Welche Kamera? (z. B. Haustür)</label><div class="list">' + l.map(x => '<label class="mrow"><input type="checkbox" data-c="' + esc(x.id) + '"' + (c.c.includes(x.id) ? ' checked' : '') + '><span class="mrow-t"><b>' + esc(x.n) + '</b><small>' + esc(x.s) + '</small></span></label>').join('') + '</div>' +
@@ -8397,7 +9102,7 @@ ACT.bellSet = () => Lock.need('x', () => {
   const dgTxt = dg && dg.at ? (dg.err ? '⚠️ ' + (dg.dev || 'Tablet') + ' um ' + Dt.hm(new Date(dg.at)) + ': ' + dg.err
     : '✓ ' + (dg.dev || 'Tablet') + ' hat zuletzt um ' + Dt.hm(new Date(dg.at)) + ' nachgesehen' + (dg.last ? ' · letzte Meldung der gewählten Kamera: ' + Dt.hm(new Date(dg.last.at)) + ' (Art ' + dg.last.ty + ')' : ' · noch keine Meldung der gewählten Kamera') + (dg.hit ? ' · zuletzt angezeigt: ' + Dt.hm(new Date(dg.hit)) : '')) : '';
   st.textContent = isWall() ? (Bell.err ? 'Letzter Fehler: ' + Bell.err : Bell.okAt ? 'Läuft · zuletzt nachgesehen um ' + Dt.hm(new Date(Bell.okAt)) : dgTxt) : (dgTxt || 'Das Live-Bild erscheint am Wand-Tablet. Das Tablet hat sich hier noch nicht gemeldet – ist der Familienplaner dort offen?');
-  const read = () => { const v = F.read(f); return { on: f.on.checked, c: $$('input[data-c]:checked', f).map(x => x.dataset.c), all: v.all === '1', sec: +v.sec || 120 }; };
+  const read = () => { const v = F.read(f); return { on: f.on.checked, c: $$('input[data-c]:checked', f).map(x => x.dataset.c), all: v.all === '1', sec: +v.sec || 180, v: 2 }; };
   f.addEventListener('click', async e => {
     const b = e.target.closest('[data-x]'); if (!b) return;
     if (b.dataset.x === '0') return sh.close();

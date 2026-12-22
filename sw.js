@@ -1,10 +1,15 @@
-/* Familienplaner · Offline-Speicher & Mitteilungen · Version 1.14.0 · Stand 22.12.2026 11:02 */
-const V = '1.14.0', C = 'fp-' + V;
+/* Familienplaner · Offline-Speicher & Mitteilungen · Version 1.15.0 · Stand 22.12.2026 12:19 */
+const V = '1.15.0', C = 'fp-' + V;
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('fp-') && k !== C).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {
   const r = e.request, u = new URL(r.url);
+  /* echte Tierfotos (Wikimedia Commons): einmal laden, dann aus dem Gerät – auch ohne Netz */
+  if (r.method === 'GET' && u.hostname === 'upload.wikimedia.org') {
+    e.respondWith(caches.open('tierfotos-1').then(c => c.match(r.url).then(x => x || fetch(r.url, { mode: 'cors', credentials: 'omit' }).then(res => { if (res.ok) c.put(r.url, res.clone()); return res; }).catch(() => fetch(r)))));
+    return;
+  }
   if (r.method !== 'GET' || u.origin !== location.origin) return;
   if (u.pathname.endsWith('version.json')) return;
   if (r.mode === 'navigate' || u.pathname.endsWith('/') || u.pathname.endsWith('/index.html')) {
