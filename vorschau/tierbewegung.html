@@ -37,7 +37,7 @@ const PetScene = (() => {
   const inPoly = (x, y, P) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const [xi, yi] = P[i], [xj, yj] = P[j]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c; } return c; };
 
   /* ---------- Ausschneiden: Umriss in Prozent → Bild mit weichem Rand ---------- */
-  function cutout(img, poly, feather = 2.5) {
+  function cutout(img, poly, feather = 2.5, defringe = 0) {
     const W = img.naturalWidth, H = img.naturalHeight, pts = poly.map(([x, y]) => [x / 100 * W, y / 100 * H]);
     let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
     for (const [x, y] of pts) { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }
@@ -46,7 +46,18 @@ const PetScene = (() => {
     const g = c.getContext('2d'), mg = m.getContext('2d');
     try { mg.filter = 'blur(' + feather + 'px)'; } catch (e) { }
     mg.fillStyle = '#fff'; mg.beginPath(); pts.forEach(([x, y], i) => i ? mg.lineTo(x - x0, y - y0) : mg.moveTo(x - x0, y - y0)); mg.closePath(); mg.fill();
-    g.drawImage(img, x0, y0, w, h, 0, 0, w, h); g.globalCompositeOperation = 'destination-in'; g.drawImage(m, 0, 0);
+    g.drawImage(img, x0, y0, w, h, 0, 0, w, h); g.globalCompositeOperation = 'destination-in'; g.drawImage(m, 0, 0); g.globalCompositeOperation = 'source-over';
+    if (defringe) try {
+      const e = document.createElement('canvas'); e.width = w; e.height = h; const eg = e.getContext('2d');
+      eg.filter = 'blur(' + Math.max(3, feather * 3.2) + 'px)'; eg.fillStyle = '#fff'; eg.beginPath(); pts.forEach(([x, y], i) => i ? eg.lineTo(x - x0, y - y0) : eg.moveTo(x - x0, y - y0)); eg.closePath(); eg.fill();
+      const Z = eg.getImageData(0, 0, w, h).data, D = g.getImageData(0, 0, w, h), p = D.data;
+      for (let i = 0; i < p.length; i += 4) {
+        const a = p[i + 3], z = Z[i + 3]; if (!a || z > 248) continue;
+        const ng = Math.max(p[i + 1], p[i + 2]) - p[i]; if (ng <= 4) continue;   /* grüner oder bläulicher als rot: Gras, Schlauch – kein Fell */
+        const k = Math.min(1, (ng - 4) / 26) * Math.min(1, (255 - z) / 110); p[i + 3] = a * (1 - k);
+      }
+      g.putImageData(D, 0, 0);
+    } catch (e) { }
     return { c, x0, y0, w, h, W, H };
   }
 
@@ -195,10 +206,10 @@ const PetScene = (() => {
     S.unproj = (x, y) => { const s = clamp((y - S.yh) / (S.yn - S.yh), .05, 1.6), Z = S.f / s - S.f; return { X: S.cx + (x - S.cx) / s, Z: Math.max(0, Z), s }; };
     S.limX = Z => { const s = S.f / (S.f + Z), m = 30; return [S.cx + (m - S.cx) / s, S.cx + (S.W - m - S.cx) / s]; };
     /* nur auf dem Rasen (falls die Wiese einen Rand hat): Punkt hineinschieben, zufälligen Punkt wählen */
-    S.onLawn = (X, Z) => { const p = S.proj(X, Z), [a, b] = S.limX(Z); if (X < a || X > b || Z < 0 || Z > S.Zmax * .8) return false; return !S.lawn || inPoly(p.x, p.y, S.lawn); };
+    S.onLawn = (X, Z, mg = 0) => { const [a, b] = S.limX(Z); if (X - mg < a || X + mg > b || Z < 0 || Z > S.Zmax * .8) return false; if (!S.lawn) return true; for (const x of mg ? [X - mg, X, X + mg] : [X]) { const p = S.proj(x, Z); if (!inPoly(p.x, p.y, S.lawn)) return false; } return true; };
     S.lawnC = () => { if (!S.lawn) return { X: S.cx, Z: S.Zmax * .25 }; const q = S.unproj(S.lawn.reduce((a, p) => a + p[0], 0) / S.lawn.length, Math.min(S.yn - 20, S.proj(0, S.Zmax * .25).y)); return { X: q.X, Z: q.Z }; };
-    S.clampLawn = (X, Z) => { Z = clamp(Z, 0, S.Zmax * .78); if (S.onLawn(X, Z)) return { X, Z }; const c = S.lawnC(); let lo = 0, hi = 1; for (let i = 0; i < 18; i++) { const m = (lo + hi) / 2; if (S.onLawn(lerp(c.X, X, m), lerp(c.Z, Z, m))) lo = m; else hi = m; } return { X: lerp(c.X, X, lo * .98), Z: lerp(c.Z, Z, lo * .98) }; };
-    S.randLawn = (z0, z1) => { for (let i = 0; i < 60; i++) { const Z = rnd(z0, z1) * S.Zmax, [a, b] = S.limX(Z), X = rnd(a, b); if (S.onLawn(X, Z)) return { X, Z }; } return S.lawnC(); };
+    S.clampLawn = (X, Z, mg = 0) => { Z = clamp(Z, 0, S.Zmax * .78); if (S.onLawn(X, Z, mg)) return { X, Z }; const c = S.lawnC(); let lo = 0, hi = 1; for (let i = 0; i < 18; i++) { const m = (lo + hi) / 2; if (S.onLawn(lerp(c.X, X, m), lerp(c.Z, Z, m), mg)) lo = m; else hi = m; } return { X: lerp(c.X, X, lo * .98), Z: lerp(c.Z, Z, lo * .98) }; };
+    S.randLawn = (z0, z1, mg = 0) => { for (let i = 0; i < 80; i++) { const Z = rnd(z0, z1) * S.Zmax, [a, b] = S.limX(Z), X = rnd(a, b); if (S.onLawn(X, Z, mg)) return { X, Z }; } return S.lawnC(); };
 
     /* --- Effekte (Herzen, Krümel, Wasser) als kleine Bilder über der Szene --- */
     S.fx = (e, x, y, opt = {}) => { const p = document.createElement('i'); p.className = 'ps-p ' + (opt.cls || 'up'); p.textContent = e; p.style.left = x + 'px'; p.style.top = y + 'px'; p.style.setProperty('--dx', (opt.dx ?? rnd(-40, 40)) + 'px'); p.style.setProperty('--dy', (opt.dy ?? -rnd(70, 130)) + 'px'); if (opt.size) p.style.fontSize = opt.size + 'px'; fx.appendChild(p); setTimeout(() => p.remove(), opt.ms || 1300); };
@@ -229,7 +240,7 @@ const PetScene = (() => {
 
   /* ---------- das Tier ---------- */
   async function addPet(S, rig) {
-    const img = await loadImg(rig.src), cut = cutout(img, rig.poly, rig.feather || Math.max(1.5, img.naturalHeight * .0035)), G = S.G, R = buildRig(cut, rig, G.kind === '2d' ? [20, 14] : [34, 24]);
+    const img = await loadImg(rig.src), cut = cutout(img, rig.poly, rig.feather || Math.max(1.5, img.naturalHeight * .0035), rig.defringe), G = S.G, R = buildRig(cut, rig, G.kind === '2d' ? [20, 14] : [34, 24]);
     const ys = R.poly.map(p => p[1]), xs = R.poly.map(p => p[0]); R.h = Math.max(...ys) - Math.min(...ys); R.w = Math.max(...xs) - Math.min(...xs); R.top = Math.min(...ys);
     const tex = G.tex(cut.c), M = G.mesh(R.uv, R.idx), pos = new Float32Array(R.pos0.length), foot = R.P(rig.foot), mouth = R.P(rig.mouth), headC = R.P(rig.head || rig.mouth);
     const P = {
@@ -246,7 +257,8 @@ const PetScene = (() => {
       headScreen() { const p = this.toScreen(boneP(R, 'head', [headC[0], R.top + .02], this.ang)); return { x: p.x, y: p.y - 14 }; },
       /* Rumpf-Umriss auf dem Bildschirm (zum Streicheln) */
       hit(x, y) { return inPoly(x, y, R.poly.map(p => { const q = this.toScreen(p); return [q.x, q.y]; })); },
-      go(X, Z, run) { const q = S.clampLawn(X, clamp(Z, 0, S.Zmax * .7)); this.tX = q.X; this.tZ = q.Z; this.run = !!run; this.mode = 'walk'; },
+      mg() { const b = rig.bones, xs = [b.fl && b.fl.t, b.hl && b.hl.t].filter(Boolean).map(t => Math.abs(R.P(t)[0] - foot[0])); return (xs.length ? Math.max(...xs) : R.w * .35) * S.k0; },
+      go(X, Z, run) { const q = S.clampLawn(X, clamp(Z, 0, S.Zmax * .7), this.mg()); this.tX = q.X; this.tZ = q.Z; this.run = !!run; this.mode = 'walk'; },
       /* Kopf in Richtung eines Bildschirmpunkts drehen (in Grenzen) */
       lookAt(x, y, amt = 1) {
         const n = this.toScreen(R.P(rig.bones.head.p)), mo = this.toScreen(mouth), m = this.face * (rig.face || 1);
@@ -293,7 +305,7 @@ const PetScene = (() => {
         G.draw(M, pos, tex, this.tint);
       }
     };
-    S.pet = P; S.objs.push(P); S.layout(); { const c = S.lawnC(); P.X = c.X; P.Z = c.Z; }
+    S.pet = P; S.objs.push(P); S.layout(); { const c = S.clampLawn(S.lawnC().X, S.lawnC().Z, P.mg()); P.X = c.X; P.Z = c.Z; }
     return P;
   }
 
@@ -308,7 +320,7 @@ const PetScene = (() => {
         if (this.H <= 0) { this.H = 0; if (this.vH < -90) { this.vH = -this.vH * .45; this.vX *= .82; this.vZ *= .82; S.audio.bounce(); } else { this.vH = 0; this.st = 'ground'; } }
         if (this.st === 'ground') { const f = Math.max(0, 1 - dt * 1.9); this.vX *= f; this.vZ *= f; if (Math.hypot(this.vX, this.vZ) < 12) { this.vX = this.vZ = 0; } }
         if (this.Z < 0) { this.Z = 0; this.vZ = Math.abs(this.vZ) * .4; } if (this.Z > S.Zmax * .78) { this.Z = S.Zmax * .78; this.vZ = -Math.abs(this.vZ) * .35; }
-        if (!S.onLawn(this.X, this.Z)) { const q = S.clampLawn(this.X, this.Z); this.vX = (q.X - this.X) * 3 + -this.vX * .3; this.vZ = (q.Z - this.Z) * 3 + -this.vZ * .3; this.X = q.X; this.Z = q.Z; }
+        if (!S.onLawn(this.X, this.Z, S.k0 * .1)) { const q = S.clampLawn(this.X, this.Z, S.k0 * .1); this.vX = (q.X - this.X) * 3 + -this.vX * .3; this.vZ = (q.Z - this.Z) * 3 + -this.vZ * .3; this.X = q.X; this.Z = q.Z; }
       },
       rad(s) { return .068 * S.k0 * s; },
       draw(G, d) {
@@ -327,7 +339,7 @@ const PetScene = (() => {
       z() { return this.st === 'hand' ? -999 : this.st === 'ground' || this.st === 'fall' ? this.Z : -999; },
       size(s) { const L = S.k0 * this.len * s; return [L, L / this.ar]; },
       screen() { return this.st === 'hand' ? { x: this.sx, y: this.sy, s: 1 } : S.proj(this.X, this.Z, this.H); },
-      step(dt) { if (this.st !== 'fall') return; this.vH -= 1900 * dt; this.H += this.vH * dt; if (this.H <= 0) { this.H = 0; this.st = 'ground'; S.audio.pock(); } },
+      step(dt) { if (this.st !== 'fall') return; this.vH -= 1900 * dt; this.H += this.vH * dt; if (this.tX != null) { const f = Math.min(1, dt * 7); this.X = lerp(this.X, this.tX, f); this.Z = lerp(this.Z, this.tZ, f); } if (this.H <= 0) { this.H = 0; this.st = 'ground'; if (this.tX != null) { this.X = this.tX; this.Z = this.tZ; this.tX = null; } S.audio.pock(); } },
       draw(G, d) {
         if (this.st === 'bar' || this.st === 'gone' || !this.t) return; const p = this.screen(), [w, h] = this.size(p.s), L = this.left; if (L < .04) return;
         /* in der Hand: hinten hält der Finger, vorne zeigt es zum Maul – angebissen wird es von vorne kürzer */
@@ -345,7 +357,7 @@ const CM = 'https://upload.wikimedia.org/wikipedia/commons/thumb/';
 const SCENE = { src: CM + '1/18/Gibberd_Garden_lawn_and_garden_beds_Harlow_Essex_England_01.jpg/1920px-Gibberd_Garden_lawn_and_garden_beds_Harlow_Essex_England_01.jpg', W: 5791, H: 4066, top: 0, bottom: 83, horizon: 41.5, far: 57, cx: 52,
   lawn: [[40, 45], [71, 43.5], [80, 50], [88, 58], [100, 66], [100, 84], [37, 84], [36, 74], [25, 69], [31, 57], [38, 49]] };
 const PUPPY = {
-  src: CM + 'b/b4/Golden_Retriever_puppy_standing.jpg/1280px-Golden_Retriever_puppy_standing.jpg', face: 1,
+  src: CM + 'b/b4/Golden_Retriever_puppy_standing.jpg/1280px-Golden_Retriever_puppy_standing.jpg', face: 1, defringe: 1,
   poly: [[11.2,49],[11.7,40.2],[14.2,35.3],[17.9,32.3],[21.2,32],[25.2,33.6],[28.9,35.8],[34,36.4],[41.3,36.4],[49.3,35.8],[54.2,35.3],[56.6,34.5],[56.7,27],[58,22.5],[59.6,19.7],[62,16.5],[65.4,15.4],[68.5,15.6],[71.2,17.3],[74.1,21.6],[77,24.5],[78.3,27],[79,31.8],[77.8,35.5],[75.7,38.1],[73.6,41],[74.8,44.4],[75.3,48],[75.1,51.2],[74.5,58],[72.5,64.7],[70.5,68.5],[68,70.5],[66.8,73],[66.2,77],[65.6,81],[64.6,85],[64.8,90],[65.2,93.5],[64.8,95.2],[62,96],[59.3,94.8],[58.7,91.2],[57.1,87.6],[55.9,82.7],[54.8,76],[54.3,71],[52.3,69.9],[47.9,69.3],[43.5,68.8],[39.8,67.7],[36.2,66.6],[32.5,68.8],[30.3,75.4],[29.6,79.8],[28.2,81.6],[25.9,81.6],[22.6,81.1],[20.8,78.7],[18.5,80.5],[15,80.3],[14.9,78],[15.7,76.5],[16.4,71],[17.9,65.5],[20.1,60],[21.2,55.6],[21.5,50.1],[21.9,44.6],[24.1,40.8],[22.3,38],[18.6,38.6],[15.3,41.3],[12.8,45.7]],
   bones: { spine: { p: [24, 47], t: [58, 48], s: .14 }, head: { p: [61, 43], t: [66, 26], s: .16 }, tail: { p: [26, 37], t: [12, 47], s: .05 }, fl: { p: [61, 67], t: [61, 95], s: .06, below: 66 }, hl: { p: [24, 63], t: [22, 80], s: .07, below: 62 } },
   foot: [44, 95.5], mouth: [65, 38.5], head: [65.5, 27], leanAt: [22, 81], shadowX: 44, tint: [1.04, 1.02, .97, 1]
@@ -354,7 +366,7 @@ const CARROT = { src: CM + '2/23/Bent_carrot_2017_A2.jpg/960px-Bent_carrot_2017_
   poly: [[5.3,42.4],[7.9,40.2],[11.1,39.9],[16,41.3],[20,44],[23.2,47.7],[27.3,47.2],[36.1,46.7],[48.2,46.4],[60.3,45.9],[72.4,44.5],[84.5,44],[91.8,45.6],[95,48.8],[95.6,53.6],[94.2,58.5],[90.2,60.6],[80.5,61.4],[68.4,61.7],[56.3,61.9],[44.2,61.4],[32.1,61.2],[25.6,60.6],[20.4,59],[16,55.8],[11.9,52],[7.9,48.8],[5.5,45.6]] };
 
 (async () => {
-  const { rnd, clamp } = PetScene;
+  const { rnd, clamp, lerp } = PetScene;
   const S = PetScene.create(document.getElementById('app'), { scene: SCENE, bar: 100, pitch: 1.7, no3d: /no3d/.test(location.search) });
   if (!S) { document.title = 'Fehler: kein Canvas'; document.querySelector('.load').innerHTML = '<i style="animation:none;border-color:#f66"></i>'; return; }
   document.title = 'Tier · ' + (S.G.kind || 'webgl');
@@ -371,7 +383,7 @@ const CARROT = { src: CM + '2/23/Bent_carrot_2017_A2.jpg/960px-Bent_carrot_2017_
   else carIcon.textContent = '🥕';
 
   /* ---------- Verhalten ---------- */
-  const home = () => S.clampLawn(S.unproj(S.W / 2 + rnd(-.08, .08) * S.W, S.yn - 2).X, S.Zmax * .04);
+  const home = () => S.clampLawn(S.unproj(S.W / 2 + rnd(-.08, .08) * S.W, S.yn - 2).X, S.Zmax * .04, P.mg());
   const mo = () => PUPPY.mouth, ft = () => PUPPY.foot;
   const mouthOff = () => (mo()[0] - ft()[0]) / 100 * P.R.ar * S.k0;   // Abstand Füße → Maul (Rasen-Einheiten)
   const pH = () => P.R.h * P.k();   // Höhe des Tieres auf dem Bildschirm
@@ -387,7 +399,7 @@ const CARROT = { src: CM + '2/23/Bent_carrot_2017_A2.jpg/960px-Bent_carrot_2017_
       if (P.modeT > 1.2 && Math.random() < dt * .6) P.angT.head = rnd(-.18, .12);   // umschauen
       P.idleT -= dt; if (P.idleT > 0) return;
       const r = Math.random();
-      if (r < .55) { const q = S.randLawn(.04, .45); setMode('walk'); P.go(q.X, q.Z, false); P.arrive = () => setMode('idle', rnd(1.5, 3.5)); }
+      if (r < .55) { const q = S.randLawn(.04, .45, P.mg()); setMode('walk'); P.go(q.X, q.Z, false); P.arrive = () => setMode('idle', rnd(1.5, 3.5)); }
       else if (r < .8) setMode('sniff');
       else { setMode('idle', rnd(1.5, 3)); P.faceT = -P.faceT; }
     } else if (m === 'sniff') {
@@ -403,6 +415,7 @@ const CARROT = { src: CM + '2/23/Bent_carrot_2017_A2.jpg/960px-Bent_carrot_2017_
       const p = B.screen(); P.lookAt(p.x, p.y, .5);
       const mz = P.mouthScreen(), g = S.proj(B.X, B.Z);
       if (B.st === 'ground' && Math.hypot(B.vX, B.vZ) < 40 && Math.abs(P.X + side * off - B.X) < 22 && Math.abs(P.Z - B.Z) < 26) { setMode('pickup'); P.vX = P.vZ = 0; }
+      else if (B.st === 'ground' && Math.hypot(P.tX - P.X, P.tZ - P.Z) < 8 && P.modeT > 1.2) { B.vX = (P.X + side * off - B.X) * 2.5; B.vZ = (P.Z - B.Z) * 2.5; }
     } else if (m === 'pickup') {
       P.angT.head = .55; P.leanT = .12;
       if (P.modeT > .38 && B.st !== 'mouth') { B.st = 'mouth'; S.audio.pock(); P.wag = 1.5; }
@@ -426,7 +439,7 @@ const CARROT = { src: CM + '2/23/Bent_carrot_2017_A2.jpg/960px-Bent_carrot_2017_
       if (P.faceT !== side && Math.abs(tip.x - g.x) > pH() * .35) P.faceT = side;
       const ms = P.mouthScreen(), dx = tip.x - ms.x, dy = tip.y - ms.y;
       P.lookAt(tip.x, tip.y, .9);
-      if (Math.abs(dx) > 12) { const [lo, hi] = S.limX(P.Z); P.tX = clamp(P.X + dx / g.s, lo, hi); P.tZ = P.Z; P.run = Math.abs(dx) > pH() * 1.4; } else { P.tX = P.X; P.tZ = P.Z; }
+      if (Math.abs(dx) > 12) { const q = S.clampLawn(P.X + dx / g.s, P.Z, P.mg()); P.tX = q.X; P.tZ = q.Z; P.run = Math.abs(dx) > pH() * 1.4; } else { P.tX = P.X; P.tZ = P.Z; }
       if (Math.abs(dx) < 30 && Math.abs(dy) < pH() * .3) {
         P.biteT = (P.biteT || 0) + dt;
         if (P.biteT > .42) {
@@ -438,6 +451,7 @@ const CARROT = { src: CM + '2/23/Bent_carrot_2017_A2.jpg/960px-Bent_carrot_2017_
       if (C.st !== 'ground') return setMode('idle', 1);
       const side = C.X >= P.X ? 1 : -1; P.go(C.X - side * mouthOff(), C.Z, false); P.mode = 'tofood'; P.faceT = side;
       if (Math.abs(P.X + side * mouthOff() - C.X) < 20 && Math.abs(P.Z - C.Z) < 24) setMode('eat');
+      else if (Math.hypot(P.tX - P.X, P.tZ - P.Z) < 8 && P.modeT > 1.2) { const f = Math.min(1, dt * 4); C.X = lerp(C.X, P.X + side * mouthOff(), f); C.Z = lerp(C.Z, P.Z, f); }
     } else if (m === 'eat') {
       P.angT.head = .55; P.leanT = .12; P.vX = P.vZ = 0;
       if (!P.eating) { P.eating = true; const g = C.screen(); let n = 0; const one = () => { if (P.mode !== 'eat') { P.eating = false; return; } S.audio.munch(); crumbs(g.x, g.y - 8, 4); C.left -= .34; P.angT.head = .45; setTimeout(() => { P.angT.head = .58; }, 160); if (++n < 3 && C.left > .06) setTimeout(one, 520); else { P.eating = false; C.st = 'gone'; P.wag = 1.4; P.angT.head = -.05; P.leanT = 0; setTimeout(() => S.say('Mmmh, lecker!'), 300); setMode('idle', 2.5); setTimeout(() => { C.st = 'bar'; C.left = 1; carIcon.classList.remove('taken'); }, 1200); } }; one(); }
@@ -482,7 +496,8 @@ const CARROT = { src: CM + '2/23/Bent_carrot_2017_A2.jpg/960px-Bent_carrot_2017_
       const ms = P.mouthScreen(), tip = { x: C.sx + C.dir * C.size(1)[0] * C.left * .9, y: C.sy };
       if (Math.hypot(tip.x - ms.x, tip.y - ms.y) < pH() * .22) { /* ins Maul gegeben: alles auf einmal */ C.st = 'gone'; crumbs(ms.x, ms.y, 8); chew(4, () => { S.say('Mmmh, lecker!'); C.st = 'bar'; C.left = 1; carIcon.classList.remove('taken'); }); P.wag = 1.6; setMode('idle', 3); return; }
       const g = S.unproj(b.x, S.proj(P.X, P.Z).y), s = S.proj(P.X, P.Z).s;
-      Object.assign(C, { st: 'fall', X: g.X, Z: P.Z, H: Math.max(0, (S.proj(P.X, P.Z).y - b.y) / s), vH: 0 });
+      const q = S.clampLawn(g.X, P.Z, S.k0 * .08);
+      Object.assign(C, { st: 'fall', X: g.X, Z: P.Z, tX: q.X, tZ: q.Z, H: Math.max(0, (S.proj(P.X, P.Z).y - b.y) / s), vH: 0 });
       setMode('tofood');
     }
   };
