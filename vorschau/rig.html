@@ -348,15 +348,15 @@ const PetScene = (() => {
      rig: { src, poly, bones: { spine, head, tail?, fl, hl, … }, foot, mouth, head, eye?: [x,y,Abstand], hw (Kopfbreite in %), horn?: [x,y,Länge,Winkel],
             face (1 = schaut nach rechts), gait ('walk' | 'hop' | 'waddle' | 'crawl'), real (Größe gegenüber anderen Tieren), speed: [gehen, rennen], band, defringe,
             stride (Schrittweite, 1), legs2 / legs2h (zweites Vorder-/Hinterbein: -1 gegengleich, 1 = gehen zusammen),
-            ghost (false = keine Beine der anderen Seite), ghostUp (wie viel höher die anderen Beine stehen, .02) }
+            ghost (false = keine Beine der anderen Seite, 'f' / 'h' / 'fh' = nur diese Paare), ghostUp (wie viel höher die anderen Beine stehen, .02) }
      o: { size (Stufe), real } */
   /* Beine der anderen Seite: zeigt das Foto je Paar nur ein Bein (oder zwei, die nur zusammen gehen), läuft dahinter
      ein dunkleres Abbild im Gegentakt – so sieht man beim Laufen vier Beine. Im Stand liegt es genau hinter dem Bein. */
   function ghostLegs(R, rig, cut, G) {
     if (rig.ghost === false || !/^(walk|crawl)$/.test(rig.gait || 'walk')) return null;
-    const k2 = rig.legs2 ?? -1, kh = rig.legs2h ?? k2, pairs = [];
-    if (R.B.fl && (!R.B.fl2 || k2 > 0)) pairs.push('f');
-    if (R.B.hl && (!R.B.hl2 || kh > 0)) pairs.push('h');
+    /* nur wo das Foto je Paar ein einziges Bein (einen Knochen) hat – zwei Beine im Foto brauchen keine dritten */
+    const pairs = typeof rig.ghost === 'string' ? rig.ghost.split('') : [];
+    if (typeof rig.ghost !== 'string') { if (R.B.fl && !R.B.fl2) pairs.push('f'); if (R.B.hl && !R.B.hl2) pairs.push('h'); }
     if (!pairs.length) return null;
     const nV = R.wts.length, ws = new Float32Array(nV), bi = n => R.names.indexOf(n);
     for (const pr of pairs) for (const n of pr === 'f' ? ['fl', 'fl2'] : ['hl', 'hl2']) { const i = bi(n); if (i >= 0) for (let v = 0; v < nV; v++) ws[v] += R.wts[v][i]; }
@@ -441,14 +441,17 @@ const PetScene = (() => {
         /* umdrehen: nie platt wie Pappe – ein schneller Dreh mit kleinem Hopser, die Kopfseite kommt dabei nach vorn (Tiefe),
            höchstens 40 % schmaler, gespiegelt wird in der Mitte. Kehrt es mitten im Dreh um, läuft der Dreh zurück. */
         const want = this.faceT >= 0 ? 1 : -1; let tq = this._tn;
+        /* läuft es auf einen zu (oder weg), sieht man es schräg von vorn (oder hinten) statt als flaches Seitenbild */
+        const vv = Math.hypot(this.vX, this.vZ), wyT = vv > 25 && this.lie < .3 ? clamp(-this.vZ / vv, -1, 1) * .55 : 0;
+        this.wy = lerp(this.wy || 0, wyT, Math.min(1, dt * 4)); const wf = 1 - .3 * Math.abs(this.wy);
         if (tq) { if (want === tq.from) { tq.from = -tq.from; tq.t = 1 - tq.t; } }
         else if ((this.face >= 0 ? 1 : -1) !== want) tq = this._tn = { t: 0, from: -want };
         if (tq) {
           tq.t = Math.min(1, tq.t + dt / .26); const u = tq.t, sn = Math.sin(u * Math.PI);
-          this.face = (u < .5 ? tq.from : -tq.from) * (.6 + .4 * Math.abs(Math.cos(u * Math.PI)));
-          this.yaw = sn; this.tLift = sn * (1 - this.lie) * (this.H > 1 ? 0 : 1);
-          if (u >= 1) { this._tn = null; this.face = -tq.from; this.yaw = this.tLift = 0; this.sy = .95; this.sx = 1.03; }
-        } else { this.face = want; this.yaw = this.tLift = 0; }
+          this.face = (u < .5 ? tq.from : -tq.from) * (.6 + .4 * Math.abs(Math.cos(u * Math.PI))) * wf;
+          this.yaw = Math.max(sn, this.wy); this.tLift = sn * (1 - this.lie) * (this.H > 1 ? 0 : 1);
+          if (u >= 1) { this._tn = null; this.face = -tq.from * wf; this.yaw = this.wy; this.tLift = 0; this.sy = .95; this.sx = 1.03; }
+        } else { this.face = want * wf; this.yaw = this.wy; this.tLift = 0; }
         /* Gang */
         const v = Math.hypot(this.vX, this.vZ), moving = v > 18 || (gait === 'hop' && this.H > 1), sv = this.run ? sp[1] : sp[0];
         if (moving) this.ph += dt * Math.PI * 2 * (this.run ? 2.6 : 1.7) * clamp(v / Math.max(1, sv * this.size * this.real), .4, 1.3);
@@ -649,8 +652,10 @@ const msg = t => { document.getElementById('msg').textContent = t; document.titl
   if (J.faceT) { P.faceT = P.face = J.faceT; }
   const loop = () => {
     if (act === 'walk' || act === 'run') { const q = S.randLawn(.05, .5, P.mg()); P.go(q.X, q.Z, act === 'run', () => setTimeout(loop, 400)); }
+    if (act === 'come') { const near = P.Z > S.Zmax * .3; P.go(P.X + (Math.random() - .5) * 60, near ? S.Zmax * .05 : S.Zmax * .6, false, () => setTimeout(loop, 400)); }
   };
   if (act === 'walk' || act === 'run') loop();
+  if (act === 'come') { P.Z = S.Zmax * .6; loop(); }
   if (act === 'lie') P.lieT = 1;
   if (act === 'jump') setInterval(() => P.jump(.35), 1400);
   if (act === 'flip') setInterval(() => { P.jump(.45); P.spinRoll(-Math.PI * 2, .8); }, 1800);
