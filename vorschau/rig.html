@@ -449,9 +449,10 @@ const PetScene = (() => {
         /* Schatten unter dem Tier – beim Springen kleiner */
         const sw = R.w * k * .9 * Math.abs(this.face) ** .3, sx = g.x + m * ((rig.shadowX != null ? R.U(rig.shadowX) : body[0]) - foot[0]) * k, sh = Math.max(.35, 1 - this.H / (R.h * this.k0() * 1.2));
         G.sprite(S.tex.shadow, sx * d, (g.y + (this.lie > .3 ? legL * .2 * k : 0) - .01 * k) * d, sw * sh * d, sw * .25 * sh * d, 0, [1, 1, 1, .85 * this.alpha * (S.nightOn ? .6 : 1)]);
-        const out = deform(R, this.ang), fold = this.lie > .01 && R.belly != null ? this.lie * .85 : 0;
+        const out = deform(R, this.ang), fold = this.lie > .01 && R.belly != null ? this.lie * .85 : 0, gy = fold ? foot[1] - (this.bob || 0) / (this.sy || 1) : 1e9;
         for (let v = 0; v < out.length; v += 2) {
           let y = out[v + 1]; if (fold && y > R.belly) y -= (y - R.belly) * fold * Math.min(1, R.legW[v >> 1] * 1.25);   // Beine unter den Bauch
+          if (y > gy) y = gy + (y - gy) * .12;   // nichts sinkt in den Rasen – der Schwanz liegt auf
           const q = this.toScreen([out[v], y]); pos[v] = q.x * d; pos[v + 1] = q.y * d;
         }
         G.draw(M, pos, tex, tint);
