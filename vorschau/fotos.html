@@ -7,13 +7,15 @@ const qs = decodeURIComponent(location.hash.slice(1) || '').split('|').filter(Bo
   const out = document.getElementById('out'); out.innerHTML = '';
   let n = 0;
   for (const q of qs) {
-    const u = 'https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch=' + encodeURIComponent(q + ' filetype:bitmap') + '&gsrnamespace=6&gsrlimit=15&prop=imageinfo&iiprop=url|size|extmetadata&iiextmetadatafilter=LicenseShortName&iiurlwidth=500&format=json&origin=*';
+    const u = 'https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch=' + encodeURIComponent(q + ' filetype:bitmap') + '&gsrnamespace=6&gsrlimit=10&prop=imageinfo&iiprop=url|size|extmetadata&iiextmetadatafilter=LicenseShortName&iiurlwidth=500&format=json&origin=*';
     const sec = document.createElement('section'); sec.innerHTML = '<h2>' + q + '</h2><div class="g"></div>'; out.appendChild(sec);
     try {
       const j = await (await fetch(u)).json(), ps = Object.values((j.query || {}).pages || {}).sort((a, b) => a.index - b.index);
-      sec.querySelector('.g').innerHTML = ps.map(p => { const ii = p.imageinfo[0], lic = ((ii.extmetadata || {}).LicenseShortName || {}).value || ''; n++; window['F' + n] = { t: p.title, th: ii.thumburl, lic, d: ii.descriptionurl }; return '<div class="c"><img src="' + ii.thumburl + '"><b>' + n + '</b><small>' + p.title.replace('File:', '') + ' · ' + lic + '</small></div>'; }).join('');
+      sec.querySelector('.g').innerHTML = ps.map(p => { const ii = p.imageinfo[0], lic = ((ii.extmetadata || {}).LicenseShortName || {}).value || ''; n++; window['F' + n] = { t: p.title, th: ii.thumburl, lic, d: ii.descriptionurl }; return '<div class="c"><img data-s="' + ii.thumburl + '"><b>' + n + '</b><small>' + p.title.replace('File:', '') + ' · ' + lic + '</small></div>'; }).join('');
     } catch (e) { sec.querySelector('.g').textContent = 'Fehler ' + e.message; }
   }
+  /* nacheinander laden – sonst bremst Wikimedia */
+  for (const im of document.querySelectorAll('img[data-s]')) { await new Promise(r => { im.onload = im.onerror = r; im.src = im.dataset.s; setTimeout(r, 4000); }); }
   document.title = 'fertig ' + n;
 })();
 </script></body></html>
