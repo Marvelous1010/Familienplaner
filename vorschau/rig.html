@@ -126,11 +126,11 @@ const PetScene = (() => {
     const legI = names.map((n, i) => /^(fl|hl)2?$/.test(n) ? i : -1).filter(i => i >= 0), legW = new Float32Array(wts.length);
     for (let v = 0; v < wts.length; v++) for (const i of legI) legW[v] += wts[v][i];
     const bel = legI.map(i => { const b = B[names[i]]; return b.below != null ? b.below : b.py; }), belly = bel.length ? Math.min(...bel) : null;
-    return { B, names, pos0: Float32Array.from(pos0), uv: Float32Array.from(uv), idx: Uint16Array.from(idx), wts, ar, U, V, P, out: new Float32Array(pos0.length), poly, legW, belly,
+    return { B, names, pos0: Float32Array.from(pos0), uv: Float32Array.from(uv), idx: Uint16Array.from(idx), wts, ar, U, V, P, out: new Float32Array(pos0.length), poly, legW, belly, fs: (rig.face || 1) < 0 ? -1 : 1,
       w: Math.max(...xs) - Math.min(...xs), h: Math.max(...ys) - Math.min(...ys), top: Math.min(...ys), left: Math.min(...xs), right: Math.max(...xs) };
   }
   function deform(R, ang) {
-    const n = R.pos0.length / 2, cs = R.names.map(k => { const a = ang[k] || 0, b = R.B[k]; return [Math.cos(a), Math.sin(a), b.px, b.py]; }), out = R.out;
+    const n = R.pos0.length / 2, cs = R.names.map(k => { const a = (ang[k] || 0) * R.fs, b = R.B[k]; return [Math.cos(a), Math.sin(a), b.px, b.py]; }), out = R.out;
     for (let v = 0; v < n; v++) {
       const x = R.pos0[2 * v], y = R.pos0[2 * v + 1], w = R.wts[v]; let X = 0, Y = 0;
       for (let b = 0; b < cs.length; b++) { const wb = w[b]; if (wb < 1e-4) continue; const c = cs[b], dx = x - c[2], dy = y - c[3]; X += wb * (c[2] + c[0] * dx - c[1] * dy); Y += wb * (c[3] + c[1] * dx + c[0] * dy); }
@@ -139,7 +139,7 @@ const PetScene = (() => {
     return out;
   }
   /* ein Punkt, der ganz zu einem Knochen gehört (Maul und Augen zum Kopf) */
-  function boneP(R, k, p, ang) { const b = R.B[k]; if (!b) return p; const a = (ang && ang[k]) || 0, c = Math.cos(a), s = Math.sin(a), dx = p[0] - b.px, dy = p[1] - b.py; return [b.px + c * dx - s * dy, b.py + s * dx + c * dy]; }
+  function boneP(R, k, p, ang) { const b = R.B[k]; if (!b) return p; const a = ((ang && ang[k]) || 0) * R.fs, c = Math.cos(a), s = Math.sin(a), dx = p[0] - b.px, dy = p[1] - b.py; return [b.px + c * dx - s * dy, b.py + s * dx + c * dy]; }
 
   /* ---------- WebGL: Gitter mit Bild ---------- */
   function GL(canvas) {
@@ -348,8 +348,10 @@ const PetScene = (() => {
      rig: { src, poly, bones: { spine, head, tail?, fl, hl, … }, foot, mouth, head, eye?: [x,y,Abstand], hw (Kopfbreite in %), horn?: [x,y,Länge,Winkel],
             face (1 = schaut nach rechts), gait ('walk' | 'hop' | 'waddle' | 'crawl'), real (Größe gegenüber anderen Tieren), speed: [gehen, rennen], band, defringe,
             stride (Schrittweite, 1), legs2 / legs2h (zweites Vorder-/Hinterbein: -1 gegengleich, 1 = gehen zusammen),
-            ghost (false = keine Beine der anderen Seite, 'f' / 'h' / 'fh' = nur diese Paare), ghostUp (wie viel höher die anderen Beine stehen, .02) }
-     o: { size (Stufe), real } */
+            ghost (false = keine Beine der anderen Seite, 'f' / 'h' / 'fh' = nur diese Paare), ghostUp (wie viel höher die anderen Beine stehen, .02),
+            rest / walkBase (Zusatzwinkel einzelner Knochen im Stehen / beim Laufen, z. B. eine im Foto erhobene Pfote abstellen) }
+     o: { size (Stufe), real }
+     Alle Winkel gelten, als schaue das Tier nach rechts (positiv = im Uhrzeigersinn: Kopf runter, Bein nach hinten); bei Fotos nach links wird gespiegelt. */
   /* Beine der anderen Seite: zeigt das Foto je Paar nur ein Bein (oder zwei, die nur zusammen gehen), läuft dahinter
      ein dunkleres Abbild im Gegentakt – so sieht man beim Laufen vier Beine. Im Stand liegt es genau hinter dem Bein. */
   function ghostLegs(R, rig, cut, G) {
@@ -386,8 +388,8 @@ const PetScene = (() => {
       toScreen(p) {
         const g = S.proj(this.X, this.Z), k = this.k0() * g.s * this.size, m = this.face * (rig.face || 1);
         let x = p[0], y = p[1];
-        if (this.lean) [x, y] = rot(x, y, ...(this.leanP || R.P(rig.leanAt || rig.foot)), this.lean);
-        if (this.roll) [x, y] = rot(x, y, body[0], body[1], this.roll);
+        if (this.lean) [x, y] = rot(x, y, ...(this.leanP || R.P(rig.leanAt || rig.foot)), this.lean * R.fs);
+        if (this.roll) [x, y] = rot(x, y, body[0], body[1], this.roll * R.fs);
         x = (x - foot[0]) * this.sx; y = (y - foot[1]) * this.sy + this.bob;
         if (this.yaw) { const hx = clamp((p[0] - body[0]) * (rig.face || 1) / (R.w * .5), -1.15, 1.15), dz = this.yaw * hx, sc = 1 + .1 * dz; x *= sc; y = y * sc + .07 * R.h * dz; }   // Kopfseite kommt näher: etwas größer und tiefer, das Hinterteil weiter weg
         if (this.tLift) y -= this.tLift * .06 * R.h;
@@ -417,7 +419,7 @@ const PetScene = (() => {
       lookAt(x, y, amt = 1) {
         if (!R.B.head) return; const n = this.toScreen([R.B.head.px, R.B.head.py]), mo = this.toScreen(mouth), m = this.face * (rig.face || 1);
         const want = Math.atan2(y - n.y, (x - n.x) * m), rest = Math.atan2(mo.y - n.y, (mo.x - n.x) * m);
-        this.angT.head = clamp(angNorm(want - rest) * amt, -.45, .6);
+        this.angT.head = clamp(angNorm(want - rest) * R.fs * amt, -.45, .6);
       },
       /* springen (h in Bodeneinheiten) */
       jump(h = .25) { if (this.H > 2) return; this.vH = Math.sqrt(2 * 1900 * h * R.h * this.k0() * this.size); this.H = .1; S.audio.swish(); },
@@ -460,6 +462,7 @@ const PetScene = (() => {
         else if (gait === 'hop') { const up = this.H > 1 ? clamp(this.vH / 600, -1, 1) : 0; a.hl = this.H > 1 ? .55 - up * .3 : 0; a.fl = this.H > 1 ? -.35 * up : 0; this.leanT = this.H > 1 ? -.12 * up : this.leanT; this.bobT = .003 * Math.sin(S.t * 2.4); }
         else if (gait === 'waddle') { const amp = moving ? .13 : 0; this.roll = this._sp ? this.roll : lerp(this.roll, amp * s1, Math.min(1, dt * 10)); a.fl = moving ? -.25 - .1 * Math.abs(s1) : -.05 + .02 * Math.sin(S.t * 1.7); this.bobT = moving ? -.012 * Math.abs(Math.cos(this.ph)) : .002 * Math.sin(S.t * 2.2); }
         else if (gait === 'crawl') { const amp = moving ? .22 * (rig.stride ?? 1) : 0, k2 = rig.legs2 ?? -1, kh = rig.legs2h ?? k2; a.fl = amp * s1; a.hl = -amp * s1; if (R.B.fl2) a.fl2 = k2 * amp * s1; if (R.B.hl2) a.hl2 = -kh * amp * s1; if (R.B.spine && moving) a.spine = .03 * s1; if (R.B.tail) a.tail = (moving ? -.12 * s1 : 0) + .04 * Math.sin(S.t * 1.3); this.bobT = moving ? -.006 * Math.abs(s1) : .002 * Math.sin(S.t * 1.8); }
+        if ((gait === 'walk' || gait === 'crawl') && (rig.rest || rig.walkBase)) { const o = moving ? rig.walkBase : rig.rest; if (o) for (const k in o) a[k] = (a[k] || 0) + o[k]; }
         const gF = gait === 'walk' || gait === 'crawl' ? (a.fl || 0) : 0, gH = gait === 'walk' || gait === 'crawl' ? (a.hl || 0) : 0;
         if (this.angT.spine == null) this.angT.spine = 0;
         /* Schwanz: wedeln, wenn froh */
@@ -502,11 +505,11 @@ const PetScene = (() => {
         place(deform(R, this.ang), pos, 0);
         G.draw(M, pos, tex, tint);
         /* Horn, Hut, Brille – sitzen am Kopf und bewegen sich mit */
-        const ra = m * ((this.ang.head || 0) + this.lean + this.roll), st = this.sticker;
+        const ra = m * R.fs * ((this.ang.head || 0) + this.lean + this.roll), st = this.sticker;
         if (st.horn && rig.horn) { const [hx, hy, hl, ha] = rig.horn, b = this.bone('head', R.P([hx, hy])), L = hl / 100 * k, a = ra + m * ha * Math.PI / 180; G.sprite(S.tex.horn, (b.x + Math.sin(a) * L / 2) * d, (b.y - Math.cos(a) * L / 2) * d, L * .27 * d, L * d, a, tint); }
         if (st.hat) { const b = this.bone('head', [headC[0], R.top + .015]), w = hw * k * 1.05; G.sprite(S.emoji(st.hat, 128), (b.x + Math.sin(ra) * w * .25) * d, (b.y - Math.cos(ra) * w * .25) * d, m * w * d, w * d, ra + m * .1, tint); }
         if (st.face && eye) { const b = this.bone('head', eye), w = Math.max(eyeD * 2.4, hw * .55) * k; G.sprite(S.emoji(st.face, 128), b.x * d, b.y * d, m * w * d, w * d, ra, tint); }
-        if (this.blanket) { const b = this.bodyScreen(.62), w = R.w * k * .62; G.sprite(this.blanket, b.x * d, b.y * d, m * w * d, w * .5 * d, m * this.roll, tint); }
+        if (this.blanket) { const b = this.bodyScreen(.62), w = R.w * k * .62; G.sprite(this.blanket, b.x * d, b.y * d, m * w * d, w * .5 * d, m * R.fs * this.roll, tint); }
       }
     };
     S.add(P); const c = S.clampLawn(S.lawnC().X, S.lawnC().Z, P.mg()); P.X = c.X; P.Z = c.Z;
