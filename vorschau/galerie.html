@@ -1,21 +1,27 @@
 <!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Galerie</title>
-<style>body{margin:0;font:12px system-ui;background:#111;color:#eee}.g{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;padding:4px}.c{position:relative;background:#222;line-height:0}
-.c img{width:100%;height:150px;object-fit:contain;display:block;background:#333}.c b{position:absolute;left:3px;top:3px;background:#000d;color:#ff0;padding:2px 6px;border-radius:6px;font-size:16px;line-height:1.2}
-.c small{position:absolute;left:0;right:0;bottom:0;background:#000b;padding:2px 3px;font-size:9px;line-height:1.15;max-height:22px;overflow:hidden}#names{padding:8px;font-size:15px;line-height:1.5}</style></head><body>
-<div id="names"></div><div class="g" id="g" aria-hidden="true"></div>
+<style>body{margin:0;background:#111;overflow:hidden}canvas{display:block}#names{position:fixed;left:0;right:0;bottom:0;background:#000;color:#fff;font:15px system-ui;padding:6px 10px;line-height:1.5}</style></head><body>
+<canvas id="c"></canvas><div id="names"></div>
 <script>
-/* Hash: {"q":["Suche", …], "cat":["Category:…"], "n":12, "pick":[3,7]} – Suche auf Wikimedia Commons, Bilder als Raster (nur Bilder, Namen nur für pick) */
+/* Galerie als ein einziges Bild (keine Texte im Seitenbaum):
+   Hash: {"u":[["a/ab/Name.jpg",W,H], …]} feste Dateien · {"q":["Suche"]} · {"cat":["Category:…"]} · "cols":4 · "rows":3 · "page":1 · "pick":[3,7] (Namen unten) */
 const J = JSON.parse(decodeURIComponent(location.hash.slice(1) || '{}')), A = 'https://commons.wikimedia.org/w/api.php?format=json&origin=*&prop=imageinfo&iiprop=url|size|extmetadata&iiextmetadatafilter=LicenseShortName|Artist&iiurlwidth=330&action=query';
 addEventListener('hashchange', () => location.reload());
+const B = 'https://upload.wikimedia.org/wikipedia/commons/';
 (async () => {
   const items = [];
-  for (const q of J.q || []) { try { const j = await (await fetch(A + '&generator=search&gsrnamespace=6&gsrlimit=' + (J.n || 12) + '&gsrsearch=' + encodeURIComponent(q + ' filetype:bitmap'))).json(); items.push(...Object.values((j.query || {}).pages || {}).sort((a, b) => a.index - b.index)); } catch (e) { } }
-  for (const c of J.cat || []) { try { const j = await (await fetch(A + '&generator=categorymembers&gcmtype=file&gcmlimit=' + (J.n || 30) + '&gcmtitle=' + encodeURIComponent(c))).json(); items.push(...Object.values((j.query || {}).pages || {})); } catch (e) { } }
-  const g = document.getElementById('g');
-  g.innerHTML = items.map((p, i) => { const ii = (p.imageinfo || [{}])[0], m = ii.extmetadata || {}; return '<div class="c"><img data-s="' + (ii.thumburl || '') + '"><b>' + (i + 1) + '</b><small>' + p.title.replace('File:', '') + ' · ' + ii.width + '×' + ii.height + ' · ' + ((m.LicenseShortName || {}).value || '') + '</small></div>'; }).join('');
-  if (J.pick) document.getElementById('names').innerHTML = J.pick.map(n => { const p = items[n - 1]; if (!p) return ''; const ii = p.imageinfo[0], m = ii.extmetadata || {}; return '<div>' + n + ': ' + p.title.replace('File:', '') + ' | ' + ii.width + 'x' + ii.height + ' | ' + ((m.LicenseShortName || {}).value || '') + ' | ' + ((m.Artist || {}).value || '').replace(/<[^>]+>/g, '').trim() + '</div>'; }).join('');
-  const imgs = [...document.querySelectorAll('img[data-s]')]; let k = 0;
-  await Promise.all([0, 1, 2, 3].map(async () => { while (k < imgs.length) { const im = imgs[k++]; await new Promise(r => { im.onload = im.onerror = r; im.src = im.dataset.s; setTimeout(r, 6000); }); } }));
+  for (const [u, W, H] of J.u || []) { const n = u.split('/').pop(); items.push({ t: decodeURIComponent(n), th: W <= 330 ? B + u : B + 'thumb/' + u + '/330px-' + n, W, H, lic: '' }); }
+  for (const q of J.q || []) { try { const j = await (await fetch(A + '&generator=search&gsrnamespace=6&gsrlimit=' + (J.n || 12) + '&gsrsearch=' + encodeURIComponent(q + ' filetype:bitmap'))).json(); for (const p of Object.values((j.query || {}).pages || {}).sort((a, b) => a.index - b.index)) { const ii = p.imageinfo[0], m = ii.extmetadata || {}; items.push({ t: p.title.slice(5), th: ii.thumburl, W: ii.width, H: ii.height, lic: (m.LicenseShortName || {}).value || '', a: ((m.Artist || {}).value || '').replace(/<[^>]+>/g, '').trim() }); } } catch (e) { } }
+  for (const c of J.cat || []) { try { const j = await (await fetch(A + '&generator=categorymembers&gcmtype=file&gcmlimit=' + (J.n || 40) + '&gcmtitle=' + encodeURIComponent(c))).json(); for (const p of Object.values((j.query || {}).pages || {})) { const ii = p.imageinfo[0], m = ii.extmetadata || {}; items.push({ t: p.title.slice(5), th: ii.thumburl, W: ii.width, H: ii.height, lic: (m.LicenseShortName || {}).value || '', a: ((m.Artist || {}).value || '').replace(/<[^>]+>/g, '').trim() }); } } catch (e) { } }
+  const cols = J.cols || 4, rows = J.rows || 3, per = cols * rows, page = (J.page || 1) - 1, list = items.slice(page * per, page * per + per);
+  const cv = document.getElementById('c'), W = innerWidth, H = innerHeight - (J.pick ? 60 : 0); cv.width = W; cv.height = H; const g = cv.getContext('2d');
+  const cw = W / cols, ch = H / rows; g.fillStyle = '#111'; g.fillRect(0, 0, W, H);
+  if (J.pick) document.getElementById('names').textContent = J.pick.map(n => { const it = items[n - 1]; return it ? n + ': ' + it.t + ' | ' + it.W + 'x' + it.H + ' | ' + it.lic + ' | ' + (it.a || '') : ''; }).join('   ¦   ');
+  for (let i = 0; i < list.length; i++) {
+    const it = list[i], x = (i % cols) * cw, y = Math.floor(i / cols) * ch, n = page * per + i + 1;
+    await new Promise(r => { const im = new Image(); im.crossOrigin = 'anonymous'; im.onload = () => { const k = Math.min((cw - 4) / im.width, (ch - 22) / im.height); g.drawImage(im, x + (cw - im.width * k) / 2, y + 2, im.width * k, im.height * k); r(); }; im.onerror = () => { g.fillStyle = '#522'; g.fillRect(x + 2, y + 2, cw - 4, ch - 24); r(); }; setTimeout(r, 7000); im.src = it.th; });
+    g.fillStyle = '#000c'; g.fillRect(x + 2, y + ch - 20, cw - 4, 18); g.fillStyle = '#ff0'; g.font = 'bold 15px system-ui'; g.fillText(n, x + 6, y + ch - 6);
+    g.fillStyle = '#ddd'; g.font = '11px system-ui'; g.fillText((it.t.length > 46 ? it.t.slice(0, 46) + '…' : it.t) + ' ' + it.W + '×' + it.H + ' ' + it.lic, x + 30, y + ch - 7, cw - 34);
+  }
   document.title = 'fertig ' + items.length;
 })();
 </script></body></html>
