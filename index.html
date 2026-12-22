@@ -1042,14 +1042,14 @@ ol.steps{margin:0 0 10px;padding-left:20px;line-height:1.45}ol.steps li{margin:4
 </style>
 </head>
 <body>
-<!-- Familienplaner · Version 1.15.1 · Stand 22.12.2026 12:45 -->
+<!-- Familienplaner · Version 1.15.2 · Stand 22.12.2026 13:19 -->
 <div class="app"><nav id="rail"></nav><div id="main"><header id="top"></header><section id="view"></section><nav id="tabs"></nav></div></div>
 <button id="fab" aria-label="Neu" style="display:none"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
 <div id="sheets"></div><div id="toasts"></div>
 <script>
 'use strict';
 /* ===== Familienplaner · Kern ===== */
-const APP_V = '1.15.1', APP_STAND = '22.12.2026 12:45', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
+const APP_V = '1.15.2', APP_STAND = '22.12.2026 13:19', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -1654,8 +1654,8 @@ const RK = [['h', 'Essen', '🍽️'], ['n', 'Nachtisch', '🍮'], ['b', 'Backen
 function rcKind(r) {
   if (!r) return 'h'; if (r.ka) return r.ka;
   const t = norm(r.t || '');
-  if (/pfannkuchen|reibekuchen|kartoffelpuffer|flammkuchen|zwiebelkuchen|quiche|abendbrot|brotzeit| mit (brot|brotchen|baguette|toast|fladenbrot)$/.test(t)) return 'h';
-  if (/brot$|kuchen|torte|keks|platzchen|muffin|cupcake|brownie|cookie|waffel|zimtstern|kipferl|lebkuchen|stollen|hefezopf|(^| )brot( |$)|brotchen|geback|gebaeck|tarte|strudel|schnecke|krapfen|berliner|donut|crumble|makrone|spritzgeb|baiser|scones|cantuccini|printen/.test(t)) return 'b';
+  if (/pfannkuchen|pancake|reibekuchen|kartoffelpuffer|flammkuchen|zwiebelkuchen|quiche|abendbrot|brotzeit|fishcake|crab ?cake| mit (brot|brotchen|baguette|toast|fladenbrot)$/.test(t)) return 'h';
+  if (/brot$|kuchen|torte|cheesecake|(^| )cake( |$)|cake$|(apple|apfel|pecan|pumpkin|kurbis|cherry|kirsch|key lime|lemon|zitronen)[ -]?pie|gugelhupf|biskuit|bienenstich|blondie|keks|platzchen|muffin|cupcake|brownie|cookie|waffel|zimtstern|kipferl|lebkuchen|stollen|hefezopf|(^| )brot( |$)|brotchen|geback|gebaeck|tarte|strudel|schnecke|krapfen|berliner|donut|crumble|makrone|spritzgeb|baiser|scones|cantuccini|printen/.test(t)) return 'b';
   if (/pudding|mousse|tiramisu|(^| )eis( |$)|eiscreme|creme brulee|dessert|nachtisch|quarkspeise|panna cotta|grutze|kompott|parfait|sorbet|milchreis|gries|obstsalat|trifle|schokofondue|zabaione/.test(t)) return 'n';
   if (/(krabben|shrimps?|garnelen|meeresfruchte|fisch)cocktail|bratensaft/.test(t)) return 'h';
   if (/cocktail|bowle|gluhwein|punsch|smoothie|shake|limonade|limo$|eistee|likor|sangria|aperol|spritz$|mojito|caipirinha|(^| )hugo( |$)|lillet|kakao$|heisse schokolade|latte|chai|kaffee$|(^| )tee$|tee$|saft$|schorle|drink|getrank|grog|margarita|pina colada|gin tonic|cuba libre|sekt|prosecco|(^| )wein( |$)/.test(t)) return 'g';
@@ -2966,7 +2966,7 @@ V.essen = {
       const kinds = '<div class="chips rkf">' + [['all', 'Alle', '📖']].concat(RK).map(([k, t, e]) => { const n = k === 'all' ? all.length : all.filter(r => rcKind(r) === k).length; return '<button type="button" class="chip" data-act="rcKindF" data-v="' + k + '" aria-pressed="' + (rk === k) + '">' + e + ' ' + t + ' <small>' + n + '</small></button>'; }).join('') + '</div>';
       Kcal.soon(2000); const kst = Kcal.status();
       return '<div class="agsearch"><span>' + ic('search') + '</span><input class="inp" data-k="rq" placeholder="Rezept oder Zutat suchen …" value="' + esc(UI.p.rq || '') + '"></div>' + kinds + (kst ? '<p class="hint kc-st">' + esc(kst) + '</p>' : '') +
-        (l.length ? '<div class="rcgrid">' + l.map(r => '<button class="rccard" data-act="rcOpen" data-r="' + r.id + '">' + (Taste.bad(r) ? '<i class="ta-badge" title="mögt ihr nicht">👎</i>' : '') + (r.img ? '<span class="rcimg"><img data-blob="' + r.img + '" alt=""></span>' : '<span class="rcimg emo">' + esc(r.ic || '🍽️') + '</span>') + '<b>' + esc(r.t) + '</b><small>' + [r.min ? '⏱ ' + r.min + ' Min.' : '', r.por ? '👥 ' + r.por : '', (k => k ? '🔥 ' + Kcal.fmt(k.v) + ' kcal' : '')(Kcal.get(r))].filter(Boolean).join(' · ') + '</small></button>').join('') + '</div>' : '<div class="empty">' + (q ? 'Nichts gefunden.' : 'Noch keine Rezepte. Speichere eure Lieblingsgerichte mit Zutaten – dann landen sie mit einem Tipp auf der Einkaufsliste.') + '</div>');
+        (l.length ? '<div class="rcgrid">' + l.map(r => '<button class="rccard" data-act="rcOpen" data-r="' + r.id + '">' + (Taste.bad(r) ? '<i class="ta-badge" title="mögt ihr nicht">👎</i>' : '') + (r.img ? '<span class="rcimg"><img data-blob="' + r.img + '" alt=""></span>' : '<span class="rcimg emo">' + esc(r.ic || '🍽️') + '</span>') + '<b>' + esc(r.t) + '</b><small>' + [r.min ? '⏱ ' + r.min + ' Min.' : '', r.por ? '👥 ' + r.por : '', (k => k ? '🔥 ' + Kcal.fmt(k.v) + ' kcal' + (k.st ? '/Stück' : '') : '')(Kcal.get(r))].filter(Boolean).join(' · ') + '</small></button>').join('') + '</div>' : '<div class="empty">' + (q ? 'Nichts gefunden.' : 'Noch keine Rezepte. Speichere eure Lieblingsgerichte mit Zutaten – dann landen sie mit einem Tipp auf der Einkaufsliste.') + '</div>');
     }
     const a = esWeek(), sl = Meal.slots(), td = Dt.today();
     let h = '<div class="mp-ai"><button class="btn pri" data-act="esPlan">✨ Woche planen</button><button class="btn ghost" data-act="esFridge">📷 ' + (UI.wide ? 'Kühlschrank: Was koche ich?' : 'Was koche ich?') + '</button><button class="btn ghost" data-act="tasteList">👎' + (Taste.count() ? ' ' + Taste.count() : '') + (UI.wide ? ' Mag ich nicht' : '') + '</button>' +
@@ -2988,7 +2988,7 @@ ACT.esNav = a => { UI.p.w = Dt.add(esWeek(), 7 * +a.dataset.n); UI.render(); };
 ACT.mlPick = a => Lock.need('ls', () => {
   /* eine Mahlzeit planen – oben umschalten auf „🍮 Nachtisch“ dazu */
   const d = a.dataset.d, sk = a.dataset.s, slot = SLOTS.find(x => x[0] === sk), nach = a.dataset.n === '1', cur = nach ? Meal.dessert(d, sk) : Meal.get(d, sk), path = (nach ? 'mn/' : 'ml/') + d + '/' + sk;
-  const row = r => { const w = Taste.why(r), k = Kcal.get(r); return '<button class="mrow pick" data-r="' + r.id + '"><span class="te sm">' + esc(r.ic || '🍽️') + '</span><div class="mrow-t"><b>' + esc(r.t) + '</b>' + (w ? '<small class="ta-flag">👎 ' + esc(w) + '</small>' : k ? '<small>🔥 ' + Kcal.fmt(k.v) + ' kcal</small>' : '') + '</div></button>'; };
+  const row = r => { const w = Taste.why(r), k = Kcal.get(r); return '<button class="mrow pick" data-r="' + r.id + '"><span class="te sm">' + esc(r.ic || '🍽️') + '</span><div class="mrow-t"><b>' + esc(r.t) + '</b>' + (w ? '<small class="ta-flag">👎 ' + esc(w) + '</small>' : k ? '<small>🔥 ' + Kcal.fmt(k.v) + ' kcal' + (k.st ? '/Stück' : '') + '</small>' : '') + '</div></button>'; };
   const list = q => {
     if (q) return Rc.all().filter(r => norm(r.t).includes(norm(q))).map(row).join('') || '<p class="hint">Nichts gefunden – oben als Freitext eintragen.</p>';
     const all = Rc.all(), main = all.filter(r => nach ? ['n', 'b'].includes(rcKind(r)) : rcKind(r) === 'h'), more = nach ? [] : all.filter(r => ['b', 'n'].includes(rcKind(r)));
@@ -3143,7 +3143,7 @@ ACT.rcShopPick = () => {
 ACT.rcOpen = a => {
   const r = Rc.get(a.dataset.r); if (!r) return; const ings = Rc.ings(r), bad = Taste.check(r), badG = Taste.dishBad(r.t);
   const badOf = x => bad.find(b => b.l === norm(x));
-  const kcHtml = () => { const k = Kcal.get(Rc.get(r.id) || r); return k ? '🔥 ca. <b>' + Kcal.fmt(k.v) + ' kcal</b> pro Portion' + (k.est ? ' (geschätzt)' : k.s === 'auto' && k.part ? '*' : '') + ' <span class="kc-i">ⓘ</span>' : '🔥 Kalorien: ' + (typeof AI !== 'undefined' && AI.on() && Rc.ings(r).length ? 'Claude rechnet …' : 'antippen zum Eintragen'); };
+  const kcHtml = () => { const k = Kcal.get(Rc.get(r.id) || r); return k ? '🔥 ca. <b>' + Kcal.fmt(k.v) + ' kcal</b> ' + Kcal.per(k, true) + (k.est ? ' (geschätzt)' : k.s === 'auto' && k.part ? '*' : '') + ' <span class="kc-i">ⓘ</span>' : '🔥 Kalorien: ' + (typeof AI !== 'undefined' && AI.on() && Rc.ings(r).length ? 'Claude rechnet …' : 'antippen zum Eintragen'); };
   const sh = Sheet.open({ title: '', cls: 'rcsheet', wide: UI.wide, html: (r.img ? '<div class="rchero"><img data-blob="' + r.img + '" alt=""></div>' : '<div class="rchero emo">' + esc(r.ic || '🍽️') + '<button class="btn ghost rc-imgweb" data-x="imgweb">🌐 Bild aus dem Internet</button>' + '</div>') +
     (r.img && r.ib && r.ib.src ? '<p class="hint rcib">📷 ' + esc(r.ib.by || 'Foto') + (r.ib.lic ? ' · ' + esc(r.ib.lic) : '') + ' · <a href="' + esc(r.ib.src) + '" target="_blank" rel="noopener noreferrer">' + esc(r.ib.via || 'Quelle') + '</a></p>' : '') +
     '<h2>' + esc(r.t) + '</h2><p class="hint">' + (r.min ? '⏱ ' + r.min + ' Min. ' : '') + (r.por ? '· 👥 ' + r.por + ' Portionen' : '') + '</p>' + '<button class="rc-kcal" data-x="kcal">' + kcHtml() + '</button>' + (r.no ? '<p class="rc-d">' + esc(r.no) + '</p>' : '') +
@@ -3205,7 +3205,7 @@ function rcForm(id) {
   f.t.addEventListener('input', () => { clearTimeout(f._kaT); f._kaT = setTimeout(kaGuess, 350); });
   /* Kalorien live aus den Zutaten */
   const webOk = () => !!f._kcWeb && Kcal.hash({ ing: f.ing.value }) === f._kcWebH;
-  const kcLive = () => { const el = $('.kc-live', f); if (!el) return; const c = Kcal.calc({ ing: f.ing.value, por: +f.por.value || 1 }); el.textContent = f.kc.value ? 'selbst eingetragen' : webOk() ? '≈ ' + Kcal.fmt(f._kcWeb) + ' kcal laut Rezeptseite' : c.ok ? '≈ ' + Kcal.fmt(c.per) + ' kcal automatisch' + (c.miss.length ? ' (' + c.miss.length + ' Zutat' + (c.miss.length > 1 ? 'en' : '') + ' unbekannt)' : '') : f.ing.value.trim() ? 'noch unsicher' + (typeof AI !== 'undefined' && AI.on() ? ' – Claude rechnet nach dem Speichern' : '') : ''; };
+  const kcLive = () => { const el = $('.kc-live', f); if (!el) return; const kb = $('.chips[data-f="ka"] .chip[aria-pressed="true"]', f), c = Kcal.calc({ t: f.t.value, ka: kb ? kb.dataset.v : undefined, st: f.st ? f.st.value : '', ing: f.ing.value, por: +f.por.value || 1 }); el.textContent = f.kc.value ? 'selbst eingetragen' : webOk() ? '≈ ' + Kcal.fmt(f._kcWeb) + ' kcal laut Rezeptseite' : c.ok ? '≈ ' + Kcal.fmt(c.per) + ' kcal ' + (c.st ? 'pro Stück ' : '') + 'automatisch' + (c.miss.length ? ' (' + c.miss.length + ' Zutat' + (c.miss.length > 1 ? 'en' : '') + ' unbekannt)' : '') : f.ing.value.trim() ? 'noch unsicher' + (typeof AI !== 'undefined' && AI.on() ? ' – Claude rechnet nach dem Speichern' : '') : ''; };
   ['input', 'change'].forEach(ev => { f.ing.addEventListener(ev, () => { clearTimeout(f._kcT); f._kcT = setTimeout(kcLive, 400); }); f.por.addEventListener(ev, kcLive); f.kc.addEventListener(ev, kcLive); });
   f._kcLive = kcLive; kcLive();
   f.addEventListener('submit', async e => {
@@ -3217,7 +3217,7 @@ function rcForm(id) {
     else if (webOk()) Object.assign(nr, { kc: f._kcWeb, kcs: 'web', kch: kh });
     else if (r && (r.kcs === 'web' || r.kcs === 'ki') && r.kch === kh && r.kc > 0) Object.assign(nr, { kc: r.kc, kcs: r.kcs, kch: kh });
     Store.set('rc/' + rid, JSON.parse(JSON.stringify(nr)));
-    sh.close(); const kv = Kcal.get(nr); toast('Rezept gespeichert ✓' + (kv ? ' · 🔥 ' + Kcal.fmt(kv.v) + ' kcal' : ''));
+    sh.close(); const kv = Kcal.get(nr); toast('Rezept gespeichert ✓' + (kv ? ' · 🔥 ' + Kcal.fmt(kv.v) + ' kcal' + (kv.st ? '/Stück' : '') : ''));
     setTimeout(() => Kcal.need({ id: rid, ...nr }), 600);
   });
   return f;
@@ -3626,18 +3626,56 @@ const Kcal = (() => {
     const k = ((u in PACK || w) && u !== 'Netz' && e.C ? e.C : e.kcal) * g / 100;
     return { l: raw, g: Math.round(g), kc: Math.round(k), e };
   }
-  const cache = new Map();
+  const cache = new Map(), KCV = 2, DEFP = { h: 4, n: 4, b: 12, g: 1, s: 4 };
+  /* ganzer Kuchen, ganzes Brot, ganzes Blech: „1 Portion“ heißt dort „1 Kuchen“ – in so viele Stücke teilt man ihn üblicherweise */
+  function pieces(r) {
+    const t = norm(r && r.t || ''), x = norm(String(r && r.st || '') + ' ' + String(r && r.ing || '')), k = rcKind(r);
+    if (k === 'g' || k === 's') return 0;
+    if (/pfannkuchen|pancake|reibekuchen|kartoffelpuffer|flammkuchen|zwiebelkuchen|quiche|abendbrot|brotzeit|brotsalat|knodel|tassenkuchen|mug ?cake|kuchen im glas|fishcake|crab ?cake/.test(t)) return 0;
+    if (/keks|platzchen|cookie|makrone|cantuccini|zimtstern|kipferl|spritzgeb|baiser|printen|pralin|lebkuchen/.test(t)) return 30;
+    if (/muffin|cupcake|brotchen|berliner|krapfen|donut|scones|schnecke|waffel|teilchen|croissant|cake ?pop/.test(t)) return 12;
+    if (/blech|brownie|blondie|schnitte|streuselkuchen|butterkuchen|zuckerkuchen|bienenstich/.test(t)) return 20;
+    if (/(^| )brot( |$)|brot$|zopf|stollen|baguette|striezel|ciabatta|focaccia/.test(t)) return 16;
+    const cake = /kuchen|torte|cake|tarte|strudel|biskuit|roulade|gugelhupf|frankfurter kranz|(apple|apfel|pecan|pumpkin|kurbis|cherry|kirsch|key lime|lemon|zitronen)[ -]?pie/.test(t) || k === 'b';
+    if (cake && /backblech|(^| )blech/.test(x) && !/springform|kastenform|gugelhupf|tarteform|muffinform|herzform/.test(x)) return 20;
+    return cake ? 12 : 0;
+  }
+  /* ein gespeicherter Wert „pro Portion“: steht beim ganzen Kuchen 1 Portion, wird er auf ein Stück umgerechnet (beim ganzen Topf auf übliche Portionen) */
+  function whole(r, v) {
+    const p = +r.por || 0; if (!(p > 0 && p <= 2)) return { v };
+    const pc = pieces(r);
+    if (pc && v > 900) return { v: Math.round(v / pc / 10) * 10, st: true, n: pc * p };
+    if (!pc && v > 2000) { const n = DEFP[rcKind(r)] || 4; return { v: Math.round(v * p / n / 10) * 10, n }; }
+    return { v };
+  }
+  const has = v => v !== null && v !== undefined && v !== '' && isFinite(+v) && +v >= 0;
+  /* Wert von der Rezeptseite oder von Claude – gilt, solange Zutaten (und Portionen) gleich sind */
+  function stored(r) {
+    if (!((r.kcs === 'web' || r.kcs === 'ki') && has(r.kc) && (+r.kc > 0 || rcKind(r) === 'g') && r.kch === hash(r))) return null;
+    if (r.kcp != null && +r.kcp !== (+r.por || 0)) return null;
+    if (r.kcu === 'st' || r.kcn) return { v: +r.kc, s: r.kcs, est: !!r.kce, st: r.kcu === 'st', n: +r.kcn || 0 };
+    return { ...whole(r, +r.kc), s: r.kcs, est: !!r.kce };
+  }
+  /* Kalorien, die Claude beim Rezept-Lesen gleich mitgeschätzt hat */
+  function imported(r) { if (!(r.ai && +r.kcal >= 15 && !r.kcs)) return null; const w = whole(r, Math.round(+r.kcal)); return w.v >= 15 && w.v <= 3000 ? { ...w, s: 'ki' } : null; }
   /* ganzes Rezept: Summe, pro Portion, unbekannte Zeilen */
   function calc(r) {
-    const ck = String(r.ing || '') + '|' + (r.por || '') + '|' + rcKind(r); if (cache.has(ck)) return cache.get(ck);
+    const ck = String(r.ing || '') + '|' + (r.por || '') + '|' + rcKind(r) + '|' + (r.t || '') + '|' + String(r.st || '').length; if (cache.has(ck)) return cache.get(ck);
     const rows = [], miss = []; let tot = 0;
     try { for (const l of Rc.ings(r)) { const x = line(l); if (!x) continue; rows.push(x); if (x.miss) miss.push(x.l); else tot += x.kc; } } catch (e) { }
-    /* fehlen die Portionen, gilt eine übliche Zahl (Hauptgericht 4, Kuchen 12, Getränk 1) */
-    const porKnown = +r.por > 0, por = porKnown ? +r.por : ({ h: 4, n: 4, b: 12, g: 1, s: 4 }[rcKind(r)] || 4), known = rows.length - miss.length, per = Math.round(tot / por / 10) * 10;
-    const ok = known > 0 && tot > 0 && miss.length <= Math.max(1, Math.floor(rows.length * .25)) && per >= 15 && per <= 3000;
+    /* fehlen die Portionen, gilt eine übliche Zahl (Hauptgericht 4, Kuchen 12, Getränk 1);
+       steht bei einem ganzen Kuchen „1 Portion“, wird pro Stück gerechnet – bei einem ganzen Topf mit üblichen Portionen */
+    const kind = rcKind(r), porKnown = +r.por > 0, pc = !porKnown || +r.por <= 2 ? pieces(r) : 0, known = rows.length - miss.length;
+    let por = porKnown ? +r.por : pc || DEFP[kind] || 4, wn = 0, st = !porKnown && pc > 0;
+    if (porKnown && +r.por <= 2 && tot > 0) {
+      if (pc && tot / +r.por > 900) { por = pc * +r.por; wn = por; st = true; }
+      else if (!pc && tot / +r.por > 2000) { por = Math.max(DEFP[kind] || 4, +r.por); wn = por; }
+    }
+    const per = Math.round(tot / por / 10) * 10, zero = kind === 'g' && known > 0 && !miss.length;   // Wasser, Tee: 0 kcal ist richtig
+    const ok = known > 0 && (tot > 0 || zero) && miss.length <= Math.max(1, Math.floor(rows.length * .25)) && per >= (kind === 'g' ? 0 : 15) && per <= 3000;
     /* unglaubwürdig für diese Art (z. B. Hauptgericht mit 60 oder 2500 kcal) → Claude prüft nach */
     const bd = { h: [100, 1600], n: [40, 1000], b: [40, 900], g: [0, 700], s: [10, 1200] }[rcKind(r)] || [40, 1600], odd = per < bd[0] || per > bd[1];
-    const o = { rows, miss, tot: Math.round(tot), per, por, porGuess: !porKnown, odd, ok };
+    const o = { rows, miss, tot: Math.round(tot), per, por, porGuess: !porKnown, odd, ok, wn, st };
     if (cache.size > 400) cache.clear(); cache.set(ck, o); return o;
   }
   const hash = r => { let h = 5381; for (const c of Rc.ings(r).map(l => qKey(qParse(l).t)).sort().join('|')) h = (h * 33 + c.charCodeAt(0)) >>> 0; return h.toString(36); };
@@ -3646,22 +3684,30 @@ const Kcal = (() => {
     if (!r) return null;
     try {
       if (r.kcs === 'hand' && r.kc > 0) return { v: +r.kc, s: 'hand' };
-      if ((r.kcs === 'web' || r.kcs === 'ki') && r.kc > 0 && r.kch === hash(r)) return { v: +r.kc, s: r.kcs, est: !!r.kce };
-      const c = calc(r); if (c.ok && !c.miss.length && !c.porGuess && !c.odd) return { v: c.per, s: 'auto', tot: c.tot };
-      if (r.ai && r.kcal >= 15 && r.kcal <= 3000 && !r.kcs) return { v: Math.round(+r.kcal), s: 'ki' };
-      if (c.ok) return { v: c.per, s: 'auto', part: c.miss.length > 0 || c.porGuess || c.odd, tot: c.tot };
+      const sv = stored(r); if (sv) return sv;
+      const c = calc(r); if (c.ok && !c.miss.length && !c.porGuess && !c.odd) return { v: c.per, s: 'auto', tot: c.tot, st: c.st, n: c.wn };
+      const iv = imported(r); if (iv) return iv;
+      if (c.ok) return { v: c.per, s: 'auto', part: c.miss.length > 0 || c.porGuess || c.odd, tot: c.tot, st: c.st, n: c.wn };
     } catch (e) { }
     return null;
   }
   const SRC = { hand: 'selbst eingetragen', web: 'laut Rezeptseite', ki: 'von Claude berechnet', auto: 'aus den Zutaten berechnet' };
   const fmt = v => (v >= 1000 ? String(v).replace(/\B(?=(\d{3})+(?!\d))/g, '.') : String(v));
+  /* „pro Stück“ beim ganzen Kuchen, sonst „pro Portion“ – lang mit der Zahl, mit der gerechnet wurde */
+  const per = (k, long) => (k && k.st ? 'pro Stück' : 'pro Portion') + (long && k && k.n ? ' (bei ' + k.n + (k.st ? ' Stück)' : ' Portionen)') : '');
   /* braucht dieses Rezept Claude? (nichts Sicheres, nur teilweise gerechnet oder Zutaten geändert) */
   function wants(r) {
     if (!r || (r.kcs === 'hand' && r.kc > 0)) return false;
-    if ((r.kcs === 'web' || r.kcs === 'ki') && r.kc > 0 && r.kch === hash(r)) return false;
-    if (r.kcf && Date.now() - r.kcf < 24 * 3600e3) return false;
-    if (r.ai && r.kcal > 0 && !r.kcs) return false;
+    const sv = stored(r); if (sv && sv.v <= 3000) return false;
+    if (r.kcf && r.kcv === KCV && Date.now() - r.kcf < 24 * 3600e3) return false;   // ältere Fehlversuche zählen nicht mehr
+    if (imported(r)) return false;
     const c = calc(r); return !(c.ok && !c.miss.length && !c.porGuess && !c.odd);
+  }
+  /* Antwort von Claude: kcal pro Portion – oder pro Stück, wenn Claude den ganzen Kuchen in Stücke geteilt hat („n“) */
+  const okAi = (r, x) => !!(r && x && has(x.kc) && +x.kc <= 4000 && (+x.kc >= 10 || rcKind(r) === 'g'));
+  function aiSave(r, x) {
+    const p = +r.por || 0, pc = p <= 2 ? pieces(r) : 0, n = Math.round(+x.n) || 0, alt = n > 0 && n !== p;
+    return { kc: Math.round(+x.kc), kcs: 'ki', kch: hash(r), kce: x.est ? 1 : null, kcf: null, kcv: null, kcp: p, kcn: alt ? n : null, kcu: alt && pc && n >= pc ? 'st' : null };
   }
   /* alle fehlenden Rezepte im Hintergrund – in Paketen zu 8, nur ein Gerät gleichzeitig */
   let bb = null, berr = '', berrAt = 0, btm = 0;
@@ -3674,12 +3720,12 @@ const Kcal = (() => {
     for (let i = 0; i < todo.length; i += 8) {
       const part = todo.slice(i, i + 8).filter(r => Rc.get(r.id));
       try {
-        const j = await AI.call({ a: 'kcal', list: part.map(r => ({ id: r.id, t: r.t, ing: Rc.ings(r).slice(0, 50), por: +r.por || 0, ka: rcKind(r) })) }, 120000);
+        const j = await AI.call({ a: 'kcal', list: part.map(r => ({ id: r.id, t: r.t, ing: Rc.ings(r).slice(0, 50), por: +r.por || 0, ka: rcKind(r), pc: (+r.por || 0) <= 2 ? pieces(r) : 0 })) }, 120000);
         const got = new Map((j.r || []).map(x => [x.id, x])), u = {};
         for (const r of part) {
           const x = got.get(r.id), cur = Rc.get(r.id); if (!cur) continue;
-          if (x && x.kc >= 10 && x.kc <= 4000) Object.assign(u, { ['rc/' + r.id + '/kc']: Math.round(x.kc), ['rc/' + r.id + '/kcs']: 'ki', ['rc/' + r.id + '/kch']: hash(cur), ['rc/' + r.id + '/kce']: x.est ? 1 : null, ['rc/' + r.id + '/kcf']: null });
-          else u['rc/' + r.id + '/kcf'] = Date.now();
+          if (okAi(cur, x)) for (const [k, v] of Object.entries(aiSave(cur, x))) u['rc/' + r.id + '/' + k] = v;
+          else Object.assign(u, { ['rc/' + r.id + '/kcf']: Date.now(), ['rc/' + r.id + '/kcv']: KCV });
         }
         Store.upd('', u);
       } catch (e) { berr = e.message || 'Claude ist gerade nicht erreichbar'; berrAt = Date.now(); if (['cap', 'leer', 'key', 'off', 'busy', 'net'].includes(e.st)) break; }
@@ -3708,17 +3754,19 @@ const Kcal = (() => {
     if (busy || !q.length) return; busy = true; const it = q.shift(); used++;
     try {
       const r = Rc.get(it.id); if (r && hash(r) === it.h) {
-        const j = await AI.call({ a: 'kcal', ing: Rc.ings(r), por: +r.por || 0, t: r.t, ka: rcKind(r) }, 45000);
-        if (j && j.kc > 0) { Store.upd('rc/' + it.id, { kc: Math.round(j.kc), kcs: 'ki', kch: it.h, kce: j.est ? 1 : null, kcf: null }); document.dispatchEvent(new CustomEvent('fp-kcal', { detail: { id: it.id } })); }
+        const j = await AI.call({ a: 'kcal', ing: Rc.ings(r), por: +r.por || 0, t: r.t, ka: rcKind(r), pc: (+r.por || 0) <= 2 ? pieces(r) : 0 }, 45000);
+        if (okAi(r, j)) { Store.upd('rc/' + it.id, aiSave(r, j)); document.dispatchEvent(new CustomEvent('fp-kcal', { detail: { id: it.id } })); }
+        else if (!it.force) Store.upd('rc/' + it.id, { kcf: Date.now(), kcv: KCV });
       }
-    } catch (e) { if (it.force) toast(esc(e.message || 'Claude ist gerade nicht erreichbar'), { bad: true }); else if (e.st !== 'net' && e.st !== 'busy') Store.upd('rc/' + it.id, { kcf: Date.now() }); }
+    } catch (e) { if (it.force) toast(esc(e.message || 'Claude ist gerade nicht erreichbar'), { bad: true }); else if (e.st !== 'net' && e.st !== 'busy') Store.upd('rc/' + it.id, { kcf: Date.now(), kcv: KCV }); }
     busy = false; if (q.length) setTimeout(pump, 1200);
   }
   /* Aufschlüsselung: was wie viel bringt */
   function sheet(id) {
     const r = Rc.get(id); if (!r) return; const v = get(r), c = calc(r);
-    const s = Sheet.open({ title: '🔥 Kalorien', small: true, html: '<p class="kc-big">' + (v ? 'ca. <b>' + fmt(v.v) + ' kcal</b> pro Portion' : 'Noch nicht sicher berechnet') + '</p>' +
-      '<p class="hint">' + (v ? SRC[v.s] + (v.est ? ' – grob nach dem Gericht geschätzt, weil Zutaten oder Mengen fehlen' : '') + (v.s === 'auto' && v.part ? ' – einige Zutaten oder die Portionen fehlen' : '') + ' · ' : '') + (r.por ? r.por + ' Portionen' : 'Portionen fehlen – ich rechne mit ' + c.por) + '</p>' +
+    const s = Sheet.open({ title: '🔥 Kalorien', small: true, html: '<p class="kc-big">' + (v ? 'ca. <b>' + fmt(v.v) + ' kcal</b> ' + per(v) : 'Noch nicht sicher berechnet') + '</p>' +
+      '<p class="hint">' + (v ? SRC[v.s] + (v.est ? ' – grob nach dem Gericht geschätzt, weil Zutaten oder Mengen fehlen' : '') + (v.s === 'auto' && v.part ? ' – einige Zutaten oder die Portionen fehlen' : '') + ' · ' : '') +
+      (v && v.st && v.n ? (+r.por > 1 ? r.por + ' Kuchen' : 'Ganzer Kuchen') + ' – gerechnet mit ' + v.n + ' Stück' : v && v.n ? 'Bei ' + (r.por || 1) + ' Portion' + (+r.por > 1 ? 'en' : '') + ' wäre es zu viel – gerechnet mit ' + v.n + ' Portionen' : r.por ? r.por + ' Portionen' : 'Portionen fehlen – ich rechne mit ' + c.por + (c.st ? ' Stück' : '')) + '</p>' +
       (c.rows.length ? '<div class="card list kc-rows">' + c.rows.map(x => '<div class="mrow' + (x.miss ? ' kc-miss' : '') + '"><div class="mrow-t"><b>' + esc(x.l) + '</b>' + (x.miss ? '<small>❓ ' + (x.nq ? 'Menge fehlt' : x.e ? 'Menge unklar' : 'kenne ich nicht') + '</small>' : '<small>' + (x.g ? '≈ ' + fmt(x.g) + ' g' : 'kaum Kalorien') + '</small>') + '</div>' + (x.miss ? '' : '<span class="kc-n">' + fmt(x.kc) + '</span>') + '</div>').join('') + '</div><p class="hint">Zusammen ≈ ' + fmt(c.tot) + ' kcal' + (c.miss.length ? ' (ohne die mit ❓)' : '') + '.</p>' : '<p class="hint">Keine Zutaten eingetragen.</p>') +
       '<div class="row end wrap">' + (typeof AI !== 'undefined' && AI.on() && Rc.ings(r).length ? '<button class="btn ghost" data-x="ai">✨ Claude genau rechnen lassen</button>' : '') + '<button class="btn ghost" data-x="hand">✏️ Selbst eintragen</button></div>' });
     s.el.addEventListener('click', e => {
@@ -3733,7 +3781,7 @@ const Kcal = (() => {
   /* am Wand-Tablet jede Stunde nachsehen, ob neue Rezepte Kalorien brauchen */
   setInterval(() => { if (typeof isWall === 'function' && isWall()) soon(500); }, 3600e3);
   setTimeout(() => { if (typeof isWall === 'function' && isWall()) soon(500); }, 30000);
-  return { find, line, calc, get, hash, need, sheet, fmt, SRC, wants, batch, soon, status, busy: () => !!bb };
+  return { find, line, calc, get, hash, need, sheet, fmt, per, pieces, SRC, wants, batch, soon, status, busy: () => !!bb };
 })();
 
 /* ===== Kalorien-Tagebuch: Essen fotografieren oder aus vorhandenen Fotos wählen, eintippen, aus Rezepten – für die Erwachsenen =====
@@ -3939,9 +3987,9 @@ ACT.ktRc = () => {
   const sh = Sheet.open({ title: '📖 Aus Rezepten', wide: UI.wide, html: '<div class="agsearch"><span>' + ic('search') + '</span><input class="inp" id="ktrq" placeholder="Rezept suchen …"></div><div class="kt-rcl"></div><div class="kt-rcp"></div>' });
   const draw = () => {
     const l = Rc.all().filter(r => !qq || norm(r.t).includes(norm(qq))).slice(0, 60);
-    $('.kt-rcl', sh.el).innerHTML = l.length ? l.map(r => { const k = Kcal.get(r); return '<button type="button" class="kt-row' + (pick && pick.id === r.id ? ' on' : '') + '" data-r="' + r.id + '">' + (r.img ? '<span class="kt-im"><img data-blob="' + esc(r.img) + '" alt=""></span>' : '<span class="kt-im kt-emo">' + esc(r.ic || '🍽️') + '</span>') + '<span class="kt-rt"><b>' + esc(r.t) + '</b><small>' + (k ? Kcal.fmt(k.v) + ' kcal pro Portion' : 'Kalorien werden noch berechnet') + '</small></span></button>'; }).join('') : '<p class="hint">Keine Rezepte gefunden</p>';
+    $('.kt-rcl', sh.el).innerHTML = l.length ? l.map(r => { const k = Kcal.get(r); return '<button type="button" class="kt-row' + (pick && pick.id === r.id ? ' on' : '') + '" data-r="' + r.id + '">' + (r.img ? '<span class="kt-im"><img data-blob="' + esc(r.img) + '" alt=""></span>' : '<span class="kt-im kt-emo">' + esc(r.ic || '🍽️') + '</span>') + '<span class="kt-rt"><b>' + esc(r.t) + '</b><small>' + (k ? Kcal.fmt(k.v) + ' kcal ' + Kcal.per(k) : 'Kalorien werden noch berechnet') + '</small></span></button>'; }).join('') : '<p class="hint">Keine Rezepte gefunden</p>';
     const k = pick && Kcal.get(pick);
-    $('.kt-rcp', sh.el).innerHTML = pick ? '<div class="card kt-card"><div class="kt-cb"><b>' + esc(pick.t) + '</b>' + (k ? '<span class="kt-big">' + Kcal.fmt(Math.round(k.v * q)) + '<small>kcal</small></span><label class="lbl">Wie viele Portionen?</label><div class="chips kt-qs">' + KT_Q.map(([v, t]) => '<button type="button" class="chip" data-q="' + v + '" aria-pressed="' + (q === v) + '">' + t + '</button>').join('') + '</div><div class="row end"><button type="button" class="btn pri" data-x="add">✓ Eintragen</button></div>' : '<p class="hint">Für dieses Rezept fehlen noch die Kalorien – sie werden gerade berechnet.</p>') + '</div></div>' : '';
+    $('.kt-rcp', sh.el).innerHTML = pick ? '<div class="card kt-card"><div class="kt-cb"><b>' + esc(pick.t) + '</b>' + (k ? '<span class="kt-big">' + Kcal.fmt(Math.round(k.v * q)) + '<small>kcal</small></span><label class="lbl">' + (k.st ? 'Wie viele Stücke?' : 'Wie viele Portionen?') + '</label><div class="chips kt-qs">' + KT_Q.map(([v, t]) => '<button type="button" class="chip" data-q="' + v + '" aria-pressed="' + (q === v) + '">' + t + '</button>').join('') + '</div><div class="row end"><button type="button" class="btn pri" data-x="add">✓ Eintragen</button></div>' : '<p class="hint">Für dieses Rezept fehlen noch die Kalorien – sie werden gerade berechnet.</p>') + '</div></div>' : '';
     UI.blobs(sh.el);
   };
   $('#ktrq', sh.el).addEventListener('input', e => { qq = e.target.value; draw(); });
