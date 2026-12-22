@@ -320,8 +320,8 @@ const PetScene = (() => {
       /* schon einmal in dieser Größe gemalt (Zimmer wieder geöffnet)? Dann sofort das fertige Bild */
       const key = sc0.paint + '|' + cw + 'x' + ch + '|' + (S.nightOn ? 'n' : 't'), hit = PAINTED.get(key);
       let r = null; if (!hit) try { r = PetPaint.paint(sc0.paint, cw, ch, { night: S.nightOn }); } catch (e) { }
-      if (!hit && !r) { if (sc0.src) { S.sc0 = null; S.sc = sc0; bg.src = sc0.src; S.layout(); } return; }
-      S.sc0 = sc0; S.paintAr = W / H; root.classList.add('ps-paint');
+      if (!hit && !r) { if (sc0.src) { S.sc0 = null; S.sc = sc0; bg.src = sc0.src; root.classList.remove('ps-paint'); S.layout(); } return; }
+      S.sc0 = sc0; S.paintAr = W / H; root.classList.add('ps-paint'); root.dataset.paint = sc0.paint;
       const sc = Object.assign({}, sc0, (hit || r).meta, { W: cw, H: ch });
       if (S.decor) S.clearDecor();
       S.sc = sc; S.layout();
@@ -333,7 +333,7 @@ const PetScene = (() => {
     /* Baum antippen → Zweige wackeln, Früchte fallen (o.fruit = false: nur rascheln); Schmetterling antippen → fliegt weg */
     S.treeAt = (x, y) => treeAt(S, x, y);
     S.shake = (i, x, y, o) => shake(S, i, x, y, o);
-    S.dropFruit = (k, x, y) => dropFruit(S, k, x, y);
+    S.dropFruit = (k, x, y, pop) => dropFruit(S, k, x, y, pop);
     S.flyerAt = (x, y) => S.decor.find(b => b.kind === 'flyer' && b.near && b.near(x, y)) || null;
     S.layout = () => {
       const W = root.clientWidth, H = root.clientHeight, sc = S.sc; if (!W || !H || !sc) return;
@@ -1883,7 +1883,7 @@ const PetPaint = (() => {
       trees: [{ fruit: 'stern', max: 7, crown: T.crown.map(P), leaf: 'funke', auto: T.fruits.slice(0, 6).map(P) }],
       flyers: [{ prop: 'ufo', n: night ? 0 : 1, mode: 'hover' }],
       motes: { n: 16, kind: 'star' },
-      props: { stern: { canvas: starFruit(150), len: .09 }, funke: { canvas: glow(48, 'rgba(255,240,150,.95)'), len: .03 }, ufo: { canvas: ufo(240), len: .34 } }
+      props: { stern: { canvas: starFruit(150), len: .09 }, funke: { canvas: glow(48, 'rgba(255,240,150,.95)'), len: .03 }, ufo: { canvas: ufo(260), len: .45 } }
     } };
   }
 
