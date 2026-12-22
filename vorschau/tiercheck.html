@@ -95,7 +95,14 @@ const PetFoto = {
     if (p.eg) { fx = p.eg[0] / 100; fy = p.eg[1] / 100; k = .9 / Math.max(p.eg[2] * 2 / 100, p.eg[3] * 2 / 100 * ar / car); }
     else { const bw = (b[2] - b[0]) / 100, bh = (b[3] - b[1]) / 100; fx = (b[0] + b[2]) / 200; fy = (b[1] + b[3]) / 200; k = .97 / Math.max(bw, bh * ar / car); }
     k = Math.max(k, 1, car / ar);
-    const kh = k * ar / car, L = Math.min(0, Math.max((1 - k) * 100, (.5 - fx * k) * 100)), T = Math.min(0, Math.max((1 - kh) * 100, (.5 - fy * kh) * 100));
+    const kh = k * ar / car, vw = 1 / k, vh = 1 / kh, face = p.eg ? null : p.z || p.e || p.m;
+    /* wird nur ein Teil gezeigt: der Kopf muss mit rein (nicht nur Bauch und Schwanz) */
+    if (face) {
+      const hx = face[0] / 100, hy = face[1] / 100, top = (p.h && !p.z ? Math.min(p.h[1], face[1]) : face[1] - 6) / 100;
+      fx = Math.min(Math.max(fx, hx + vw * .24 - vw / 2), hx - vw * .24 + vw / 2);
+      fy = Math.min(Math.max(fy, hy + vh * .26 - vh / 2), top - vh * .1 + vh / 2);
+    }
+    const L = Math.min(0, Math.max((1 - k) * 100, (.5 - fx * k) * 100)), T = Math.min(0, Math.max((1 - kh) * 100, (.5 - fy * kh) * 100));
     return { k, kh, L, T };
   },
   /* Einhorn-Horn als Zeichnung (x, y, Länge in % – Länge bezogen auf die Höhe) */
@@ -172,7 +179,7 @@ const PFR = {
       return h;
     }
     if (!p.z && p.h && wn.hat) h += '<i class="pf-hat" style="left:' + p.h[0] + '%;top:' + p.h[1] + '%;--s:' + Math.max(7, p.h[2]) + ';--r:' + (p.h[3] || 0) + 'deg">' + wn.hat + '</i>';
-    if (!p.z && p.e && wn.face) h += '<i class="pf-face" style="left:' + p.e[0] + '%;top:' + p.e[1] + '%;--s:' + Math.max(6, p.e[2] * 2.3) + ';--r:' + (p.e[3] || 0) + 'deg">' + wn.face + '</i>';
+    if (!p.z && p.e && wn.face) h += '<i class="pf-face" style="left:' + p.e[0] + '%;top:' + p.e[1] + '%;--s:' + Math.max(6, p.e[2] * 1.75) + ';--r:' + (p.e[3] || 0) + 'deg">' + wn.face + '</i>';
     if (i.p.e === '🦄' && p.hn) {
       const [x, y, l, a] = p.hn, ar = p.H / p.W, rad = a * Math.PI / 180, tx = x + Math.sin(rad) * l * ar, ty = y - Math.cos(rad) * l;
       h += PetFoto.hornSvg(x, y, l, a) +
@@ -501,7 +508,7 @@ const PFR = {
   }
 };
 
-const W = +(new URLSearchParams(location.search).get('w') || 520), only = decodeURIComponent(location.hash.slice(1));
+const Q = new URLSearchParams(location.search), W = +(Q.get('w') || 520), AV = +(Q.get('av') || 110), HAT = Q.get('hat') !== '0', MK = Q.get('mk') !== '0', only = decodeURIComponent(location.hash.slice(1));
 const out = document.getElementById('out'); let h = '';
 for (const [e, d] of Object.entries(PF_DATA)) {
   if (only && only !== e) continue;
@@ -515,11 +522,12 @@ for (const [e, d] of Object.entries(PF_DATA)) {
     if (p.z) mk += '<i class="mk dot z" style="left:' + p.z[0] + '%;top:' + p.z[1] + '%"></i>';
     if (p.h) mk += '<i class="mk hd" style="left:' + (p.h[0] - p.h[2] / 2) + '%;top:' + p.h[1] + '%;width:' + p.h[2] + '%"></i>';
     const i = { p: { e: e === 'egg' ? '🐶' : e }, egg: e === 'egg', pct: 90 };
-    const ov = PFR.over(p, i, { hat: '🎩', face: '🕶️' }, e === 'egg' ? 2 : 0, '', PetFoto.src(p, 960));
+    const ov = PFR.over(p, i, HAT ? { hat: '🎩', face: '🕶️' } : {}, e === 'egg' ? 2 : 0, '', PetFoto.src(p, 960));
+    if (!MK) mk = '';
     const fake = { p: { e: i.p.e }, egg: i.egg, L: n === 'Kind' ? 6 : n === 'Groß' ? 11 : 2 };
     h += '<div class="row"><div><div class="ph" style="--w:' + W + 'px"><img alt="" src="' + PetFoto.src(p, 960) + '"><div class="pf-ov">' + ov + '</div>' + mk + '</div>' +
       '<div class="lbl" style="--w:' + W + 'px"><b>' + n + '</b> · ' + esc(p.n) + ' · ' + p.W + '×' + p.H + ' · ' + esc(p.a) + ' · ' + esc(p.l) + '</div></div>' +
-      '<div class="av">' + PetFoto.framed(p, e === 'egg' ? '' : e, 1, 110, 'pf-av' + (p.z ? ' sl' : '')) + '</div>' +
+      '<div class="av" style="width:' + AV + 'px;height:' + AV + 'px">' + PetFoto.framed(p, e === 'egg' ? '' : e, 1, AV, 'pf-av' + (p.z ? ' sl' : '')) + '</div>' +
       (n === 'Baby' ? '<div class="cd">' + PetFoto.card(e) + '</div>' : '') + '</div>';
   }
 }
