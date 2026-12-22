@@ -386,7 +386,7 @@ const PetScene = (() => {
     const T = S.sc.trees[i], img = S.bg; S.audio.rustle();
     /* ein runder Ausschnitt um den Finger wackelt – sieht aus wie Zweige, die sich bewegen */
     if (img.naturalWidth) try {
-      const k = img.naturalWidth / S.dw, R = Math.min(S.W, S.H) * .2, ir = Math.max(8, Math.round(R * k)), ix = Math.round((x - S.x0) * k), iy = Math.round((y - S.y0) * k);
+      const k = img.naturalWidth / S.dw, R = Math.min(S.W, S.H) * .16, ir = Math.max(8, Math.round(R * k)), ix = Math.round((x - S.x0) * k), iy = Math.round((y - S.y0) * k);
       const c = document.createElement('canvas'); c.width = c.height = ir * 2; const g = c.getContext('2d');
       g.drawImage(img, ix - ir, iy - ir, ir * 2, ir * 2, 0, 0, ir * 2, ir * 2);
       g.globalCompositeOperation = 'destination-in'; const rg = g.createRadialGradient(ir, ir, ir * .4, ir, ir, ir); rg.addColorStop(0, '#000'); rg.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = rg; g.fillRect(0, 0, ir * 2, ir * 2);
@@ -436,10 +436,10 @@ const PetScene = (() => {
   }
   /* Schmetterling: flattert über die Wiese, setzt sich ab und zu, fliegt weg, wenn man ihn antippt (nachts nicht da) */
   function addFlyer(S, ft) {
-    const B = { kind: 'flyer', t: ft.t, ar: ft.ar, X: 0, Z: 0, H: 0, vX: 0, vZ: 0, vH: 0, ph: rnd(0, 6), rest: 0, flee: 0, away: 0, tX: 0, tZ: 0, tH: 0, alpha: 1,
+    const B = { kind: 'flyer', t: ft.t, ar: ft.ar, len: ft.len, X: 0, Z: 0, H: 0, vX: 0, vZ: 0, vH: 0, ph: rnd(0, 6), rest: 0, flee: 0, away: 0, tX: 0, tZ: 0, tH: 0, alpha: 1,
       z() { return this.Z; },
       screen() { return S.proj(this.X, this.Z, this.H); },
-      w(s) { return S.u * .085 * s; },
+      w(s) { return S.u * (this.len || .15) * s; },
       pick(high) { const q = S.randLawn(.08, .75); this.tX = q.X; this.tZ = q.Z; this.tH = (high ? rnd(.5, .85) : rnd(.06, .45)) * S.u; },
       near(x, y) { if (this.away > 0 || this.alpha < .3) return false; const p = this.screen(); return Math.hypot(x - p.x, y - p.y) < Math.max(34, this.w(p.s) * .9); },
       scare() { if (this.flee > 0) return; this.flee = 2; this.rest = 0; this.tH = S.u * 1.4; const [a, b] = S.limX(this.Z); this.tX = Math.random() < .5 ? a - 250 : b + 250; S.audio.swish(); },
