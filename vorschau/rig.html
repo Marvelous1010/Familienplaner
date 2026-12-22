@@ -389,7 +389,7 @@ const PetScene = (() => {
         if (this.lean) [x, y] = rot(x, y, ...(this.leanP || R.P(rig.leanAt || rig.foot)), this.lean);
         if (this.roll) [x, y] = rot(x, y, body[0], body[1], this.roll);
         x = (x - foot[0]) * this.sx; y = (y - foot[1]) * this.sy + this.bob;
-        if (this.yaw) { const hx = clamp((p[0] - body[0]) * (rig.face || 1) / (R.w * .5), -1.2, 1.2); y *= 1 + .16 * this.yaw * hx; x *= 1 - .05 * this.yaw * hx * hx; }
+        if (this.yaw) { const hx = clamp((p[0] - body[0]) * (rig.face || 1) / (R.w * .5), -1.15, 1.15), dz = this.yaw * hx, sc = 1 + .1 * dz; x *= sc; y = y * sc + .07 * R.h * dz; }   // Kopfseite kommt näher: etwas größer und tiefer, das Hinterteil weiter weg
         if (this.tLift) y -= this.tLift * .06 * R.h;
         return { x: g.x + m * x * k, y: g.y - this.H * g.s + y * k };
       },
