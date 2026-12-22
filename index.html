@@ -787,7 +787,7 @@ ol.steps{margin:0 0 10px;padding-left:20px;line-height:1.45}ol.steps li{margin:4
 .rcib{margin:-4px 0 6px;font-size:12px}
 .rcis-q{margin-bottom:6px}.rcis-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin:8px 0}
 .rcis-it{position:relative;aspect-ratio:4/3;border-radius:14px;overflow:hidden;border:3px solid transparent;padding:0;background:var(--line);cursor:pointer}
-.rcis-it img{width:100%;height:100%;object-fit:cover;display:block}.rcis-it.on{border-color:var(--acc)}.rcis-grid.busy .rcis-it:not(.on){opacity:.45}
+.rcis-it img{width:100%;height:100%;object-fit:cover;display:block}.rcis-it.on{border-color:var(--acc)}
 .rcis-star{position:absolute;top:6px;left:6px;font-style:normal;background:rgba(255,255,255,.92);border-radius:10px;padding:1px 6px;font-size:15px}
 @media (max-width:600px){.rcis-grid{grid-template-columns:repeat(2,1fr)}}
 /* Was koche ich? mehrere Fotos */
@@ -847,17 +847,18 @@ ol.steps{margin:0 0 10px;padding-left:20px;line-height:1.45}ol.steps li{margin:4
 .tdone{margin-top:10px}.tdone summary,.ldone summary{list-style:none;display:inline-flex;align-items:center;gap:6px;font-weight:750;color:var(--ink2);padding:8px 14px;border-radius:999px;background:var(--card2);border:1px solid var(--line);cursor:pointer}
 .tdone summary::-webkit-details-marker,.ldone summary::-webkit-details-marker{display:none}
 .tdone[open] summary,.ldone[open] summary{margin-bottom:8px}.tdone .tcard{opacity:.85}
+.rcis-h{margin:10px 2px 2px;font-size:14px;font-weight:850;color:var(--ink2)}.rcis-more{margin:6px 0}.rcis-box.busy .rcis-it:not(.on){opacity:.45}
 </style>
 </head>
 <body>
-<!-- Familienplaner · Version 1.13.0 · Stand 22.12.2026 09:23 -->
+<!-- Familienplaner · Version 1.13.1 · Stand 22.12.2026 09:56 -->
 <div class="app"><nav id="rail"></nav><div id="main"><header id="top"></header><section id="view"></section><nav id="tabs"></nav></div></div>
 <button id="fab" aria-label="Neu" style="display:none"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
 <div id="sheets"></div><div id="toasts"></div>
 <script>
 'use strict';
 /* ===== Familienplaner · Kern ===== */
-const APP_V = '1.13.0', APP_STAND = '22.12.2026 09:23', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
+const APP_V = '1.13.1', APP_STAND = '22.12.2026 09:56', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -5824,7 +5825,7 @@ const AI = {
 };
 
 /* Tagesgrenzen der Zwischenstation (Schutz vor Kosten) – was heute schon genutzt wurde */
-const AI_CAPS = { ask: [600, '„Frag mich!“'], rezept: [150, 'Rezepte lesen'], suche: [150, 'Rezepte suchen'], laden: [150, '„Wo gibt’s das?“'], plan: [100, 'Woche planen'], kuehl: [100, '„Was koche ich?“'], befehl: [600, 'Sprachbefehle'], kcal: [400, 'Kalorien'] };
+const AI_CAPS = { ask: [600, '„Frag mich!“'], rezept: [150, 'Rezepte lesen'], suche: [150, 'Rezepte suchen'], laden: [150, '„Wo gibt’s das?“'], plan: [100, 'Woche planen'], kuehl: [100, '„Was koche ich?“'], befehl: [600, 'Sprachbefehle'], kcal: [400, 'Kalorien'], bilder: [150, 'Rezeptfotos suchen'] };
 function aiUse() {
   const use = ((S().aiuse || {})[Dt.today()]) || {}, l = Object.entries(use).filter(([k, n]) => AI_CAPS[k] && +n > 0);
   return l.length ? '<p class="hint aiuse">Heute genutzt: ' + l.map(([k, n]) => esc(AI_CAPS[k][1]) + ' ' + n + (+n >= AI_CAPS[k][0] ? ' 🔒' : '')).join(' · ') + '. Die Tagesgrenzen schützen vor Kosten und gelten bis Mitternacht.</p>' : '';
@@ -5985,31 +5986,45 @@ async function imgLoad(x) {
       return await new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.onerror = rej; fr.readAsDataURL(b); });
     } catch (e) { }
   }
-  for (const u of [x.u, x.th].filter(Boolean)) { try { return await rcImg(u, x.src); } catch (e) { } }
+  for (const u of [x.big, x.u, x.th].filter((v, i, a) => v && a.indexOf(v) === i)) { try { return await rcImg(u, x.src); } catch (e) { } }
   return null;
 }
 function rcImgSearch(title, onPick) {
-  const q0 = String(title || '').trim();
+  const q0 = String(title || '').trim(), w = Push.worker();
   const s = Sheet.open({ title: '🌐 Bild aus dem Internet', cls: 'rcimgs', wide: UI.wide, html: '<form class="row rcis-q"><input class="inp" name="q" value="' + esc(q0) + '" placeholder="z. B. Kürbissuppe" autocomplete="off" enterkeyhint="search"><button class="btn pri">Suchen</button></form>' +
-    '<p class="hint rcis-st"></p><div class="rcis-grid"></div><p class="hint rcis-foot">Freie Fotos (Creative Commons) von Openverse und Wikimedia Commons – ohne Werbung. Der Fotograf steht im Rezept unter dem Bild.</p>' });
-  const fm = $('form', s.el), st = $('.rcis-st', s.el), grid = $('.rcis-grid', s.el); let res = [], run = 0;
+    '<p class="hint rcis-st"></p><div class="rcis-box"></div><p class="hint rcis-foot">📖 Fotos von Rezeptseiten wie Chefkoch – nur für euch hier im Familienplaner. 🆓 Freie Fotos (Creative Commons) von Openverse und Wikimedia Commons. Die Quelle steht im Rezept unter dem Bild.</p>' });
+  const fm = $('form', s.el), st = $('.rcis-st', s.el), box = $('.rcis-box', s.el); let res = [], run = 0, cur = null;
   const pick = async (i, b) => {
-    const x = res[i]; if (!x || grid.classList.contains('busy')) return; grid.classList.add('busy'); b.classList.add('on'); st.textContent = 'Lade das Bild …';
-    const u = await imgLoad(x), fail = m => { grid.classList.remove('busy'); b.classList.remove('on'); st.textContent = m; };
+    const x = res[i]; if (!x || box.classList.contains('busy')) return; box.classList.add('busy'); b.classList.add('on'); st.textContent = 'Lade das Bild …';
+    const u = await imgLoad(x), fail = m => { box.classList.remove('busy'); b.classList.remove('on'); st.textContent = m; };
     if (!u) return fail('Dieses Bild lässt sich nicht laden – nimm ein anderes.');
     const im = new Image();
-    im.onload = () => { try { const url = shrink(im, 1100, .82).url; grid.classList.remove('busy'); s.close(); onPick(url, { by: x.by || '', lic: x.lic || '', src: x.src || '', via: x.via || '' }); } catch (e) { fail('Dieses Bild lässt sich nicht verwenden – nimm ein anderes.'); } };
+    im.onload = () => { try { const url = shrink(im, 1100, .82).url; box.classList.remove('busy'); s.close(); onPick(url, { by: x.by || '', lic: x.lic || '', src: x.src || '', via: x.via || '' }); } catch (e) { fail('Dieses Bild lässt sich nicht verwenden – nimm ein anderes.'); } };
     im.onerror = () => fail('Dieses Bild lässt sich nicht verwenden – nimm ein anderes.'); im.src = u;
   };
-  const search = async q => {
-    if (!q) { fm.q.focus(); st.textContent = 'Wie heißt das Gericht?'; return; }
-    const my = ++run; st.textContent = 'Suche schöne Bilder für „' + q + '“ …'; grid.innerHTML = '<div class="rcsload"></div>'; res = [];
-    const r = await imgSearch(q); if (my !== run) return; res = r;
-    if (!res.length) { grid.innerHTML = ''; st.textContent = 'Keine passenden Bilder gefunden. Versuch ein anderes Wort, z. B. nur „Suppe“ oder „Kuchen“.'; return; }
+  const tile = (x, i) => '<button type="button" class="rcis-it" data-i="' + i + '" title="' + esc(x.t) + '"><img src="' + esc(x.th || x.u) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.remove()">' + (i === 0 ? '<i class="rcis-star">⭐</i>' : '') + '</button>';
+  /* zuerst Fotos von Rezeptseiten (Chefkoch direkt, mit Claude auch andere Seiten), darunter freie Fotos */
+  const draw = () => {
+    const c = cur; if (!c || c.my !== run) return;
+    const site = [...c.site]; for (const x of c.ai) if (!site.some(y => y.u === x.u)) site.push(x);
+    res = [...site, ...c.free];
+    if (!res.length && (c.wait || c.aiBusy)) { box.innerHTML = '<div class="rcsload"></div>'; st.textContent = c.aiBusy ? '✨ Claude sucht auf Rezeptseiten …' : 'Suche Fotos für „' + c.q + '“ …'; return; }
+    if (!res.length) { box.innerHTML = AI.on() && !c.aiTried ? '<button type="button" class="btn ghost rcis-more" data-x="more">✨ Mit Claude auf Rezeptseiten suchen</button>' : ''; st.textContent = 'Keine passenden Bilder gefunden. Versuch ein anderes Wort, z. B. nur „Suppe“ oder „Kuchen“.' + (c.aiErr ? ' (' + c.aiErr + ')' : ''); return; }
     st.textContent = 'Tipp das schönste Bild an – ⭐ passt am besten.';
-    grid.innerHTML = res.map((x, i) => '<button type="button" class="rcis-it" data-i="' + i + '" title="' + esc(x.t) + '"><img src="' + esc(x.th || x.u) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.remove()">' + (i === 0 ? '<i class="rcis-star">⭐</i>' : '') + '</button>').join('');
+    box.innerHTML = (site.length ? '<h5 class="rcis-h">📖 Von Rezeptseiten</h5><div class="rcis-grid rcis-site">' + site.map((x, i) => tile(x, i)).join('') + '</div>' : '') +
+      (c.aiBusy ? '<p class="hint rcis-more">✨ Claude sucht noch auf weiteren Rezeptseiten …</p>' : AI.on() && !c.aiTried ? '<button type="button" class="btn ghost rcis-more" data-x="more">✨ Weitere Rezeptseiten durchsuchen</button>' : c.aiErr && !c.ai.length ? '<p class="hint rcis-more">' + esc(c.aiErr) + '</p>' : '') +
+      (c.free.length ? '<h5 class="rcis-h">🆓 Freie Fotos</h5><div class="rcis-grid rcis-free">' + c.free.map((x, j) => tile(x, site.length + j)).join('') + '</div>' : c.wait ? '<div class="rcsload"></div>' : '');
   };
-  grid.addEventListener('click', e => { const b = e.target.closest('.rcis-it'); if (b) pick(+b.dataset.i, b); });
+  const runAi = c => { if (c.aiTried || !AI.on()) return; c.aiTried = true; c.aiBusy = true; draw(); AI.call({ a: 'bilder', q: c.q }, 70000).then(j => { c.ai = j.r || []; if (!c.ai.length) c.aiErr = 'Claude hat auf Rezeptseiten keine Fotos gefunden.'; }).catch(e => { c.aiErr = e.message; }).finally(() => { c.aiBusy = false; draw(); }); };
+  const search = q => {
+    if (!q) { fm.q.focus(); st.textContent = 'Wie heißt das Gericht?'; return; }
+    const c = cur = { my: ++run, q, site: [], ai: [], free: [], wait: 2 }; res = []; draw();
+    const done = () => { c.wait--; draw(); };
+    (w ? fetch(w + '/rbilder', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ f: D.fk, q }) }).then(r => r.json()).then(j => j.r || []).catch(() => []) : Promise.resolve([]))
+      .then(r => { c.site = r; done(); if (r.length < 6) runAi(c); });
+    imgSearch(q).catch(() => []).then(r => { c.free = r; done(); });
+  };
+  box.addEventListener('click', e => { if (e.target.closest('[data-x="more"]') && cur) return runAi(cur); const b = e.target.closest('.rcis-it'); if (b) pick(+b.dataset.i, b); });
   fm.addEventListener('submit', e => { e.preventDefault(); fm.q.blur(); search(fm.q.value.trim()); });
   search(q0);
 }
