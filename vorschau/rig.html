@@ -46,7 +46,7 @@ const PetScene = (() => {
     const key = img.src + '|' + JSON.stringify(poly) + '|' + (o.band ?? '') + (o.defringe ? 'd' : '');
     if (cuts.has(key)) return cuts.get(key);
     const W = img.naturalWidth, H = img.naturalHeight, pts = poly.map(([x, y]) => [x / 100 * W, y / 100 * H]);
-    const band = (o.band ?? 1.1) / 100 * H, fe = o.feather || Math.max(1, H * .0016);
+    const band = (o.band ?? 1.4) / 100 * H, fe = o.feather || Math.max(1, H * .0016);
     let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
     for (const [x, y] of pts) { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }
     const pad = Math.ceil(band * 2.5 + fe * 3 + 2); x0 = Math.max(0, Math.floor(x0 - pad)); y0 = Math.max(0, Math.floor(y0 - pad)); x1 = Math.min(W, Math.ceil(x1 + pad)); y1 = Math.min(H, Math.ceil(y1 + pad));
@@ -73,8 +73,8 @@ const PetScene = (() => {
       for (let i = 0; i < n; i++) {
         const q = prior[i];
         if (q >= 252) { alpha[i] = 1; continue; } if (q <= 3) { alpha[i] = 0; continue; }
-        const pr = clamp(q / 255, .03, .97); let lo = Math.log(pr / (1 - pr));
-        if (ok) { const b = bin(i), pf = (F[b] + .5) / sF, pb = (Bk[b] + .5) / sB; lo += clamp(Math.log(pf / pb), -6, 6) * .75; }
+        const pr = clamp(q / 255, .03, .97); let lo = Math.log(pr / (1 - pr)) * .6;
+        if (ok) { const b = bin(i), pf = (F[b] + .5) / sF, pb = (Bk[b] + .5) / sB; lo += clamp(Math.log(pf / pb), -6, 6) * .9; }
         alpha[i] = 1 / (1 + Math.exp(-lo));
       }
       /* kleine Löcher und Fussel weg: leicht weichzeichnen und wieder schärfen */
@@ -532,6 +532,7 @@ const PetScene = (() => {
 const BASE = 'https://upload.wikimedia.org/wikipedia/commons/';
 let J = JSON.parse(decodeURIComponent(location.hash.slice(1) || '{}'));
 const src = (u, w, W) => (!w || w >= W) ? BASE + u : BASE + 'thumb/' + u + '/' + w + 'px-' + u.split('/').pop();
+addEventListener('hashchange', () => location.reload());
 const msg = t => { document.getElementById('msg').textContent = t; document.title = t; };
 (async () => {
   /* Daten aus der Werkstatt laden: src = Adresse der JSON-Datei, k = Tier/Stufe (z. B. 🐶/g), food/x oder scene/x */
