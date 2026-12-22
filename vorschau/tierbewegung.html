@@ -15,13 +15,13 @@ html,body{margin:0;height:100%;overflow:hidden;background:#2b3a22;font-family:sy
 .ps-talk i{width:11px;height:11px;border-radius:50%;background:#1D1F24;opacity:.3;animation:psdot 1s ease-in-out infinite}.ps-talk i:nth-child(2){animation-delay:.15s}.ps-talk i:nth-child(3){animation-delay:.3s}
 @keyframes psdot{0%,100%{transform:none;opacity:.3}40%{transform:translateY(-5px);opacity:1}}
 .bar{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);display:flex;gap:14px;padding:10px 16px;border-radius:26px;background:rgba(255,255,255,.72);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 10px 30px rgba(0,0,0,.25);z-index:5}
-.it{width:74px;height:74px;border-radius:20px;background:rgba(255,255,255,.9);display:flex;align-items:center;justify-content:center;touch-action:none;box-shadow:0 3px 8px rgba(0,0,0,.12)}
+.it{width:74px;height:74px;border:0;padding:0;border-radius:20px;background:rgba(255,255,255,.9);display:flex;align-items:center;justify-content:center;touch-action:none;box-shadow:0 3px 8px rgba(0,0,0,.12)}
 .it canvas,.it img{pointer-events:none;max-width:84%;max-height:84%}.it.taken canvas,.it.taken img{opacity:.2}
 .load{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#2b3a22;z-index:9;transition:opacity .5s}.load.off{opacity:0;pointer-events:none}
 .load i{width:54px;height:54px;border-radius:50%;border:6px solid rgba(255,255,255,.25);border-top-color:#fff;animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
 .cr{position:fixed;right:8px;top:6px;font-size:10px;color:#fff;opacity:.75;text-shadow:0 1px 2px #000;z-index:4;max-width:60%;text-align:right;pointer-events:none}
 </style></head>
-<body><div id="app"></div><div class="bar"><div class="it" data-it="ball"></div><div class="it" data-it="carrot"></div></div><div class="load"><i></i></div>
+<body><div id="app"></div><div class="bar"><button class="it" data-it="ball" aria-label="Ball"></button><button class="it" data-it="carrot" aria-label="Möhre"></button></div><div class="load"><i></i></div>
 <div class="cr">Fotos: Scott (CC BY 2.0) · Acabashi (CC BY-SA 4.0) · Fructibus (CC0) · Wikimedia Commons</div>
 <script>
 /* ===== Lebendige Tiere: echtes Foto, ausgeschnitten, mit beweglichem Gitter (Beine, Kopf, Schwanz) auf einer echten Wiese.
@@ -185,6 +185,7 @@ const PetScene = (() => {
       const bar = o.bar || 0, yh = y0 + sc.horizon / 100 * dh, yn = H - bar - 8, yf = Math.max(yh + 12, y0 + sc.far / 100 * dh);
       const r = (yf - yh) / (yn - yh), f = 520;
       Object.assign(S, { W, H, yh, yn, yf, f, Zmax: f * (1 / r - 1), cx: W / 2 });
+      S.lawn = sc.lawn ? sc.lawn.map(([x, y]) => [x0 + x / 100 * dw, y0 + y / 100 * dh]) : null;
       /* so groß ist das Tier ganz vorne (Höhe in px) – nicht breiter als 62 % des Bildschirms */
       const R = S.pet && S.pet.R; if (R) { const hu = R.h, wu = R.w; S.k0 = Math.min((yn - yh) * 1.05 / hu, W * .62 / wu); }
       cv.width = W * dpr(); cv.height = H * dpr(); cv.style.width = W + 'px'; cv.style.height = H + 'px';
@@ -193,6 +194,11 @@ const PetScene = (() => {
     /* Bildschirm → Rasen (auf Bodenhöhe) */
     S.unproj = (x, y) => { const s = clamp((y - S.yh) / (S.yn - S.yh), .05, 1.6), Z = S.f / s - S.f; return { X: S.cx + (x - S.cx) / s, Z: Math.max(0, Z), s }; };
     S.limX = Z => { const s = S.f / (S.f + Z), m = 30; return [S.cx + (m - S.cx) / s, S.cx + (S.W - m - S.cx) / s]; };
+    /* nur auf dem Rasen (falls die Wiese einen Rand hat): Punkt hineinschieben, zufälligen Punkt wählen */
+    S.onLawn = (X, Z) => { const p = S.proj(X, Z), [a, b] = S.limX(Z); if (X < a || X > b || Z < 0 || Z > S.Zmax * .8) return false; return !S.lawn || inPoly(p.x, p.y, S.lawn); };
+    S.lawnC = () => { if (!S.lawn) return { X: S.cx, Z: S.Zmax * .25 }; const q = S.unproj(S.lawn.reduce((a, p) => a + p[0], 0) / S.lawn.length, Math.min(S.yn - 20, S.proj(0, S.Zmax * .25).y)); return { X: q.X, Z: q.Z }; };
+    S.clampLawn = (X, Z) => { Z = clamp(Z, 0, S.Zmax * .78); if (S.onLawn(X, Z)) return { X, Z }; const c = S.lawnC(); let lo = 0, hi = 1; for (let i = 0; i < 18; i++) { const m = (lo + hi) / 2; if (S.onLawn(lerp(c.X, X, m), lerp(c.Z, Z, m))) lo = m; else hi = m; } return { X: lerp(c.X, X, lo * .98), Z: lerp(c.Z, Z, lo * .98) }; };
+    S.randLawn = (z0, z1) => { for (let i = 0; i < 60; i++) { const Z = rnd(z0, z1) * S.Zmax, [a, b] = S.limX(Z), X = rnd(a, b); if (S.onLawn(X, Z)) return { X, Z }; } return S.lawnC(); };
 
     /* --- Effekte (Herzen, Krümel, Wasser) als kleine Bilder über der Szene --- */
     S.fx = (e, x, y, opt = {}) => { const p = document.createElement('i'); p.className = 'ps-p ' + (opt.cls || 'up'); p.textContent = e; p.style.left = x + 'px'; p.style.top = y + 'px'; p.style.setProperty('--dx', (opt.dx ?? rnd(-40, 40)) + 'px'); p.style.setProperty('--dy', (opt.dy ?? -rnd(70, 130)) + 'px'); if (opt.size) p.style.fontSize = opt.size + 'px'; fx.appendChild(p); setTimeout(() => p.remove(), opt.ms || 1300); };
@@ -240,7 +246,7 @@ const PetScene = (() => {
       headScreen() { const p = this.toScreen(boneP(R, 'head', [headC[0], R.top + .02], this.ang)); return { x: p.x, y: p.y - 14 }; },
       /* Rumpf-Umriss auf dem Bildschirm (zum Streicheln) */
       hit(x, y) { return inPoly(x, y, R.poly.map(p => { const q = this.toScreen(p); return [q.x, q.y]; })); },
-      go(X, Z, run) { const [a, b] = S.limX(Z); this.tX = clamp(X, a, b); this.tZ = clamp(Z, 0, S.Zmax * .7); this.run = !!run; this.mode = 'walk'; },
+      go(X, Z, run) { const q = S.clampLawn(X, clamp(Z, 0, S.Zmax * .7)); this.tX = q.X; this.tZ = q.Z; this.run = !!run; this.mode = 'walk'; },
       /* Kopf in Richtung eines Bildschirmpunkts drehen (in Grenzen) */
       lookAt(x, y, amt = 1) {
         const n = this.toScreen(R.P(rig.bones.head.p)), mo = this.toScreen(mouth), m = this.face * (rig.face || 1);
@@ -287,7 +293,7 @@ const PetScene = (() => {
         G.draw(M, pos, tex, this.tint);
       }
     };
-    S.pet = P; S.objs.push(P); S.layout();
+    S.pet = P; S.objs.push(P); S.layout(); { const c = S.lawnC(); P.X = c.X; P.Z = c.Z; }
     return P;
   }
 
@@ -302,7 +308,7 @@ const PetScene = (() => {
         if (this.H <= 0) { this.H = 0; if (this.vH < -90) { this.vH = -this.vH * .45; this.vX *= .82; this.vZ *= .82; S.audio.bounce(); } else { this.vH = 0; this.st = 'ground'; } }
         if (this.st === 'ground') { const f = Math.max(0, 1 - dt * 1.9); this.vX *= f; this.vZ *= f; if (Math.hypot(this.vX, this.vZ) < 12) { this.vX = this.vZ = 0; } }
         if (this.Z < 0) { this.Z = 0; this.vZ = Math.abs(this.vZ) * .4; } if (this.Z > S.Zmax * .78) { this.Z = S.Zmax * .78; this.vZ = -Math.abs(this.vZ) * .35; }
-        const [a, b] = S.limX(this.Z); if (this.X < a) { this.X = a; this.vX = Math.abs(this.vX) * .4; } if (this.X > b) { this.X = b; this.vX = -Math.abs(this.vX) * .4; }
+        if (!S.onLawn(this.X, this.Z)) { const q = S.clampLawn(this.X, this.Z); this.vX = (q.X - this.X) * 3 + -this.vX * .3; this.vZ = (q.Z - this.Z) * 3 + -this.vZ * .3; this.X = q.X; this.Z = q.Z; }
       },
       rad(s) { return .068 * S.k0 * s; },
       draw(G, d) {
@@ -336,10 +342,11 @@ const PetScene = (() => {
 })();
 
 const CM = 'https://upload.wikimedia.org/wikipedia/commons/thumb/';
-const SCENE = { src: CM + '1/18/Gibberd_Garden_lawn_and_garden_beds_Harlow_Essex_England_01.jpg/1920px-Gibberd_Garden_lawn_and_garden_beds_Harlow_Essex_England_01.jpg', W: 5791, H: 4066, top: 0, bottom: 83, horizon: 41.5, far: 57, cx: 48 };
+const SCENE = { src: CM + '1/18/Gibberd_Garden_lawn_and_garden_beds_Harlow_Essex_England_01.jpg/1920px-Gibberd_Garden_lawn_and_garden_beds_Harlow_Essex_England_01.jpg', W: 5791, H: 4066, top: 0, bottom: 83, horizon: 41.5, far: 57, cx: 52,
+  lawn: [[40, 45], [71, 43.5], [80, 50], [88, 58], [100, 66], [100, 84], [37, 84], [36, 74], [25, 69], [31, 57], [38, 49]] };
 const PUPPY = {
   src: CM + 'b/b4/Golden_Retriever_puppy_standing.jpg/1280px-Golden_Retriever_puppy_standing.jpg', face: 1,
-  poly: [[11.2,49],[11.7,40.2],[14.2,35.3],[17.9,32.3],[21.2,32],[25.2,33.6],[28.9,35.8],[34,36.4],[41.3,36.4],[49.3,35.8],[54.2,35.3],[56.6,34.5],[56.7,27],[58,22.5],[59.6,19.7],[62,16.5],[65.4,15.4],[68.5,15.6],[71.2,17.3],[74.1,21.6],[77,24.5],[78.3,27],[79,31.8],[77.8,35.5],[75.7,38.1],[73.6,41],[74.8,44.4],[75.3,48],[75.1,51.2],[74.5,58],[72.5,64.7],[70.6,69.6],[67.6,72.5],[66.4,74.4],[64.8,80.2],[64.3,86],[65.6,92.5],[65.4,95.7],[62,96.2],[58.3,94.3],[57,88.9],[55.4,82],[54.6,75],[54.5,70.5],[52.3,69.9],[47.9,69.3],[43.5,68.8],[39.8,67.7],[36.2,66.6],[32.5,68.8],[30.3,75.4],[29.6,79.8],[28.2,81.6],[25.9,81.6],[22.6,81.1],[20.8,78.7],[18.5,80.5],[15,80.3],[14.9,78],[15.7,76.5],[16.4,71],[17.9,65.5],[20.1,60],[21.2,55.6],[21.5,50.1],[21.9,44.6],[24.1,40.8],[22.3,38],[18.6,38.6],[15.3,41.3],[12.8,45.7]],
+  poly: [[11.2,49],[11.7,40.2],[14.2,35.3],[17.9,32.3],[21.2,32],[25.2,33.6],[28.9,35.8],[34,36.4],[41.3,36.4],[49.3,35.8],[54.2,35.3],[56.6,34.5],[56.7,27],[58,22.5],[59.6,19.7],[62,16.5],[65.4,15.4],[68.5,15.6],[71.2,17.3],[74.1,21.6],[77,24.5],[78.3,27],[79,31.8],[77.8,35.5],[75.7,38.1],[73.6,41],[74.8,44.4],[75.3,48],[75.1,51.2],[74.5,58],[72.5,64.7],[70.5,68.5],[68,70.5],[66.8,73],[66.2,77],[65.6,81],[64.6,85],[64.8,90],[65.2,93.5],[64.8,95.2],[62,96],[59.3,94.8],[58.7,91.2],[57.1,87.6],[55.9,82.7],[54.8,76],[54.3,71],[52.3,69.9],[47.9,69.3],[43.5,68.8],[39.8,67.7],[36.2,66.6],[32.5,68.8],[30.3,75.4],[29.6,79.8],[28.2,81.6],[25.9,81.6],[22.6,81.1],[20.8,78.7],[18.5,80.5],[15,80.3],[14.9,78],[15.7,76.5],[16.4,71],[17.9,65.5],[20.1,60],[21.2,55.6],[21.5,50.1],[21.9,44.6],[24.1,40.8],[22.3,38],[18.6,38.6],[15.3,41.3],[12.8,45.7]],
   bones: { spine: { p: [24, 47], t: [58, 48], s: .14 }, head: { p: [61, 43], t: [66, 26], s: .16 }, tail: { p: [26, 37], t: [12, 47], s: .05 }, fl: { p: [61, 67], t: [61, 95], s: .06, below: 66 }, hl: { p: [24, 63], t: [22, 80], s: .07, below: 62 } },
   foot: [44, 95.5], mouth: [65, 38.5], head: [65.5, 27], leanAt: [22, 81], shadowX: 44, tint: [1.04, 1.02, .97, 1]
 };
@@ -364,7 +371,7 @@ const CARROT = { src: CM + '2/23/Bent_carrot_2017_A2.jpg/960px-Bent_carrot_2017_
   else carIcon.textContent = '🥕';
 
   /* ---------- Verhalten ---------- */
-  const home = () => ({ X: S.cx + rnd(-.08, .08) * S.W, Z: S.Zmax * .04 });
+  const home = () => S.clampLawn(S.unproj(S.W / 2 + rnd(-.08, .08) * S.W, S.yn - 2).X, S.Zmax * .04);
   const mo = () => PUPPY.mouth, ft = () => PUPPY.foot;
   const mouthOff = () => (mo()[0] - ft()[0]) / 100 * P.R.ar * S.k0;   // Abstand Füße → Maul (Rasen-Einheiten)
   const pH = () => P.R.h * P.k();   // Höhe des Tieres auf dem Bildschirm
@@ -380,7 +387,7 @@ const CARROT = { src: CM + '2/23/Bent_carrot_2017_A2.jpg/960px-Bent_carrot_2017_
       if (P.modeT > 1.2 && Math.random() < dt * .6) P.angT.head = rnd(-.18, .12);   // umschauen
       P.idleT -= dt; if (P.idleT > 0) return;
       const r = Math.random();
-      if (r < .55) { const Z = rnd(.06, .42) * S.Zmax, [a, b] = S.limX(Z), X = rnd(a + (b - a) * .18, b - (b - a) * .18); setMode('walk'); P.go(X, Z, false); P.arrive = () => setMode('idle', rnd(1.5, 3.5)); }
+      if (r < .55) { const q = S.randLawn(.04, .45); setMode('walk'); P.go(q.X, q.Z, false); P.arrive = () => setMode('idle', rnd(1.5, 3.5)); }
       else if (r < .8) setMode('sniff');
       else { setMode('idle', rnd(1.5, 3)); P.faceT = -P.faceT; }
     } else if (m === 'sniff') {
