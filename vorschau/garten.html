@@ -722,7 +722,8 @@ const PetScene = (() => {
 /* Vorschau „Action-Garten“: echter Apfelbaum zum Schütteln, Äpfel fallen ins Gras, das Tier frisst sie, Schmetterlinge flattern.
    Hash: { src (rigs.json), scene, pet: "🐶/b", t (anhalten nach t s), auto (Baum von selbst schütteln), first, every, night } */
 const BASE = 'https://upload.wikimedia.org/wikipedia/commons/';
-const J = JSON.parse(decodeURIComponent(location.hash.slice(1) || '{}'));
+const J = Object.assign({ src: 'https://raw.githubusercontent.com/Marvelous1010/Familienplaner/werkstatt/rigs.json', every: 9 }, JSON.parse(decodeURIComponent(location.hash.slice(1) || '{}')));
+const Q = new URLSearchParams(location.search); if (Q.get('szene')) J.scene = Q.get('szene'); if (Q.get('tier')) J.pet = Q.get('tier');
 addEventListener('hashchange', () => location.reload());
 const msg = t => { document.getElementById('msg').textContent = t; document.title = t; };
 const src = (d, want) => { const n = d.u.split('/').pop(); return d.W <= want ? BASE + d.u : BASE + 'thumb/' + d.u + '/' + want + 'px-' + n; };
