@@ -264,6 +264,7 @@ const PetScene = (() => {
       pock() { this.tone(300, 0, .08, 'triangle', .22, 140); this.noise(0, .04, 2400, 1, .1); },
       bounce() { this.tone(220, 0, .07, 'triangle', .14, 120); },
       swish() { this.noise(0, .22, 3200, .6, .07, 'highpass'); },
+      rustle() { this.noise(0, .55, 2600, .4, .13, 'highpass'); this.noise(.12, .4, 1500, .6, .07); },
       thud() { this.tone(120, 0, .12, 'sine', .2, 60); },
       slurp() { [0, .2, .4, .6].forEach(t => this.noise(t, .12, 900 + Math.random() * 400, 2.5, .15)); },
       step() { this.noise(0, .05, 600, .8, .05, 'lowpass'); }
@@ -292,7 +293,17 @@ const PetScene = (() => {
     S.texOf = canvas => G.tex(canvas);
 
     /* --- Hintergrund einpassen (unten wird ein Rand weggelassen), Boden mit Tiefe --- */
-    S.setScene = sc => { S.sc = sc; bg.src = sc.src; S.layout(); };
+    S.decor = []; S.fruits = []; S.ptex = {};
+    S.clearDecor = () => {
+      for (const d of S.decor) { S.remove(d); if (d.t && d.own) G.free(d.t); } S.decor = [];
+      for (const f of S.fruits) S.remove(f); S.fruits = [];
+      for (const k in S.ptex) G.free(S.ptex[k].t); S.ptex = {};
+    };
+    S.setScene = sc => { S.sc = sc; bg.src = sc.src; S.layout(); if (S.decor) { S.clearDecor(); decorate(S); } };
+    /* Baum antippen → Zweige wackeln, Früchte fallen; Schmetterling antippen → fliegt weg */
+    S.treeAt = (x, y) => treeAt(S, x, y);
+    S.shake = (i, x, y) => shake(S, i, x, y);
+    S.flyerAt = (x, y) => S.decor.find(b => b.kind === 'flyer' && b.near && b.near(x, y)) || null;
     S.layout = () => {
       const W = root.clientWidth, H = root.clientHeight, sc = S.sc; if (!W || !H || !sc) return;
       const vis = (sc.bottom - sc.top) / 100, k = Math.max(W / sc.W, H / (vis * sc.H)), dw = sc.W * k, dh = sc.H * k;
@@ -342,6 +353,116 @@ const PetScene = (() => {
     };
     S.raf = requestAnimationFrame(S.frame);
     return S;
+  }
+
+  /* ---------- Szene lebendig: Baumstämme (das Tier kann dahinter verschwinden), Bäume zum Schütteln, Früchte, Schmetterlinge ----------
+     sc.occ:    [{ poly: [[x,y]…] in % des Hintergrundfotos, base: y in % (wo es auf dem Boden steht) }]
+     sc.trees:  [{ crown: Umriss der Krone (zum Antippen), fruit: Schlüssel in sc.props, max: so viele liegen höchstens im Gras }]
+     sc.flyers: { prop: Schlüssel in sc.props, n: wie viele }
+     sc.props:  { name: { src, poly, len (Größe gegenüber dem Tier) } } */
+  function bgReady(S) {
+    const b = S.bg; return new Promise(ok => { if (b.complete && b.naturalWidth) return ok(b); b.addEventListener('load', () => ok(b.naturalWidth ? b : null), { once: true }); b.addEventListener('error', () => ok(null), { once: true }); });
+  }
+  async function decorate(S) {
+    const sc = S.sc, img = await bgReady(S); if (S.dead || S.sc !== sc) return;
+    /* Stämme: aus dem Hintergrund ausgeschnitten und genau darübergelegt, aber in der Tiefe einsortiert */
+    if (img && sc.occ) for (const o of sc.occ) {
+      let cut = null; try { cut = cutout(img, o.poly, { band: 0, feather: 1.2 }); } catch (e) { } if (!cut) continue;
+      const t = S.G.tex(cut.c);
+      S.decor.push(S.add({ kind: 'occ', t, own: true,
+        z() { return S.unproj(S.cx, S.y0 + o.base / 100 * S.dh).Z; },
+        draw(G, d) { const k = S.dw / cut.W; G.sprite(t, (S.x0 + (cut.x0 + cut.w / 2) * k) * d, (S.y0 + (cut.y0 + cut.h / 2) * k) * d, cut.w * k * d, cut.h * k * d, 0, S.tint()); } }));
+    }
+    for (const [k, p] of Object.entries(sc.props || {})) {
+      try { const im = await loadImg(p.src); if (S.dead || S.sc !== sc) return; const c = cutout(im, p.poly, { band: p.band ?? .8 }); S.ptex[k] = { t: S.G.tex(c.c), ar: c.w / c.h, len: p.len || .1 }; } catch (e) { }
+    }
+    if (S.dead || S.sc !== sc) return;
+    const fl = sc.flyers; if (fl && S.ptex[fl.prop]) for (let i = 0; i < (fl.n || 2); i++) S.decor.push(addFlyer(S, S.ptex[fl.prop]));
+  }
+  function treeAt(S, x, y) {
+    const T = (S.sc && S.sc.trees) || []; for (let i = 0; i < T.length; i++) if (inPoly(x, y, T[i].crown.map(([a, b]) => [S.x0 + a / 100 * S.dw, S.y0 + b / 100 * S.dh]))) return i; return -1;
+  }
+  function shake(S, i, x, y) {
+    const T = S.sc.trees[i], img = S.bg; S.audio.rustle();
+    /* ein runder Ausschnitt um den Finger wackelt – sieht aus wie Zweige, die sich bewegen */
+    if (img.naturalWidth) try {
+      const k = img.naturalWidth / S.dw, R = Math.min(S.W, S.H) * .2, ir = Math.max(8, Math.round(R * k)), ix = Math.round((x - S.x0) * k), iy = Math.round((y - S.y0) * k);
+      const c = document.createElement('canvas'); c.width = c.height = ir * 2; const g = c.getContext('2d');
+      g.drawImage(img, ix - ir, iy - ir, ir * 2, ir * 2, 0, 0, ir * 2, ir * 2);
+      g.globalCompositeOperation = 'destination-in'; const rg = g.createRadialGradient(ir, ir, ir * .4, ir, ir, ir); rg.addColorStop(0, '#000'); rg.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = rg; g.fillRect(0, 0, ir * 2, ir * 2);
+      const t = S.G.tex(c); let age = 0;
+      const ob = { kind: 'sway', z() { return 1e9; },
+        step(dt) { age += dt; if (age > 1.2) { S.remove(ob); S.G.free(t); } },
+        draw(G, d) { const a = Math.max(0, 1 - age / 1.2), dx = Math.sin(age * 34) * R * .04 * a, dy = Math.sin(age * 23 + 1) * R * .022 * a, r = Math.sin(age * 27) * .05 * a; G.sprite(t, (x + dx) * d, (y + dy) * d, R * 2 * d, R * 2 * d, r, S.tint()); } };
+      S.add(ob);
+    } catch (e) { }
+    const ft = S.ptex[T.fruit]; if (!ft) return 0;
+    const lying = S.fruits.filter(f => f.st !== 'gone').length, n = Math.min(Math.max(0, (T.max || 6) - lying), 1 + Math.floor(Math.random() * 3));
+    for (let j = 0; j < n; j++) setTimeout(() => dropFruit(S, T.fruit, x + rnd(-1, 1) * Math.min(S.W, S.H) * .12, y + rnd(-25, 25)), j * 230 + rnd(0, 120));
+    return n;
+  }
+  /* Frucht fällt vom Baum: senkrecht unter dem Punkt ins Gras, mal näher, mal weiter weg */
+  function dropFruit(S, k, x, y) {
+    const ft = S.ptex[k]; if (!ft || S.dead) return null;
+    let q = null; for (let i = 0; i < 40 && !q; i++) { const g = S.unproj(x + rnd(-15, 15), S.yn - rnd(.04, .85) * (S.yn - S.yf)); if (S.onLawn(g.X, g.Z)) q = g; }
+    if (!q) q = S.randLawn(.05, .6);
+    const p = S.proj(q.X, q.Z), F = addFruit(S, ft, k, q.X, q.Z, Math.max(0, (p.y - y) / p.s));
+    S.fruits.push(F); return F;
+  }
+  function addFruit(S, ft, k, X, Z, H) {
+    const F = { kind: 'fruit', k, t: ft.t, ar: ft.ar, len: ft.len, X, Z, H, vH: 0, vX: 0, vZ: 0, st: 'fall', left: 1, rot: rnd(-.4, .4), spin: rnd(-5, 5), age: 0,
+      z() { return this.Z; },
+      size(s) { const L = S.u * this.len * s; return this.ar >= 1 ? [L, L / this.ar] : [L * this.ar, L]; },
+      screen() { return S.proj(this.X, this.Z, this.H); },
+      step(dt) {
+        this.age += dt;
+        if (this.st === 'fall') {
+          this.vH -= 1900 * dt; this.H += this.vH * dt; this.rot += this.spin * dt;
+          if (this.H <= 0) { this.H = 0; if (this.vH < -300) { S.audio.pock(); this.vH = -this.vH * .3; this.vX = rnd(-70, 70); this.vZ = rnd(-25, 25); this.spin *= .6; } else { this.vH = 0; this.st = 'ground'; } }
+        } else if (this.st === 'ground' && Math.abs(this.vX) + Math.abs(this.vZ) > 2) {
+          const q = S.clampLawn(this.X + this.vX * dt, this.Z + this.vZ * dt); this.X = q.X; this.Z = q.Z; const f = Math.pow(.12, dt); this.vX *= f; this.vZ *= f; this.rot += this.vX * dt / Math.max(4, S.u * this.len * .5);
+        }
+        if (this.st === 'ground' && this.age > 120) this.st = 'gone';   // nach zwei Minuten weg – der Rasen bleibt aufgeräumt
+        if (this.st === 'gone') { const i = S.fruits.indexOf(this); if (i >= 0) S.fruits.splice(i, 1); S.remove(this); }
+      },
+      draw(G, d) {
+        if (this.st === 'gone' || this.left < .05) return;
+        const p = this.screen(), [w, h] = this.size(p.s), L = this.left, g = S.proj(this.X, this.Z);
+        G.sprite(S.tex.shadow, g.x * d, (g.y + .003 * S.u) * d, w * 1.1 * L * d, w * .3 * L * d, 0, [1, 1, 1, .55 * Math.max(.25, 1 - this.H / (S.u * .8))]);
+        G.sprite(this.t, p.x * d, (p.y - h * L * .5) * d, w * L * d, h * L * d, this.rot, S.tint());
+      }
+    };
+    return S.add(F);
+  }
+  /* Schmetterling: flattert über die Wiese, setzt sich ab und zu, fliegt weg, wenn man ihn antippt (nachts nicht da) */
+  function addFlyer(S, ft) {
+    const B = { kind: 'flyer', t: ft.t, ar: ft.ar, X: 0, Z: 0, H: 0, vX: 0, vZ: 0, vH: 0, ph: rnd(0, 6), rest: 0, flee: 0, away: 0, tX: 0, tZ: 0, tH: 0, alpha: 1,
+      z() { return this.Z; },
+      screen() { return S.proj(this.X, this.Z, this.H); },
+      w(s) { return S.u * .085 * s; },
+      pick(high) { const q = S.randLawn(.08, .75); this.tX = q.X; this.tZ = q.Z; this.tH = (high ? rnd(.5, .85) : rnd(.06, .45)) * S.u; },
+      near(x, y) { if (this.away > 0 || this.alpha < .3) return false; const p = this.screen(); return Math.hypot(x - p.x, y - p.y) < Math.max(34, this.w(p.s) * .9); },
+      scare() { if (this.flee > 0) return; this.flee = 2; this.rest = 0; this.tH = S.u * 1.4; const [a, b] = S.limX(this.Z); this.tX = Math.random() < .5 ? a - 250 : b + 250; S.audio.swish(); },
+      step(dt) {
+        this.alpha = S.nightOn ? Math.max(0, this.alpha - dt) : Math.min(1, this.alpha + dt * .5); if (S.nightOn) return;
+        if (this.flee > 0) { this.flee -= dt; if (this.flee <= 0) this.away = rnd(4, 9); }
+        if (this.away > 0) { this.away -= dt; if (this.away <= 0) { const [a, b] = S.limX(this.Z); this.X = Math.random() < .5 ? a - 80 : b + 80; this.H = S.u * .7; this.pick(); } return; }
+        if (this.rest > 0) { this.rest -= dt; this.ph += dt * 2.5; if (this.rest <= 0) this.pick(true); return; }
+        const dx = this.tX - this.X, dz = this.tZ - this.Z, dh = this.tH - this.H, dist = Math.hypot(dx, dz, dh) || 1, sp = this.flee > 0 ? 560 : 150;
+        if (dist < 14 && this.flee <= 0) { if (Math.random() < .35) this.rest = rnd(1.5, 4); else this.pick(); }
+        const k = Math.min(1, dt * 2.5); this.vX = lerp(this.vX, dx / dist * sp, k); this.vZ = lerp(this.vZ, dz / dist * sp, k); this.vH = lerp(this.vH, dh / dist * sp, k);
+        this.ph += dt * (this.flee > 0 ? 44 : 27);
+        this.X += (this.vX + Math.sin(this.ph * .37) * 70) * dt; this.Z = Math.max(0, this.Z + this.vZ * dt); this.H = Math.max(3, this.H + (this.vH + Math.sin(this.ph * .53) * 80) * dt);
+      },
+      draw(G, d) {
+        if (this.alpha < .02 || this.away > 0) return;
+        const p = this.screen(), w = this.w(p.s), h = w / this.ar, f = this.rest > 0 ? .5 + .5 * Math.abs(Math.cos(this.ph)) : .16 + .84 * Math.abs(Math.cos(this.ph)), g = S.proj(this.X, this.Z), sh = Math.max(0, 1 - this.H / (S.u * .9));
+        if (sh > .05) G.sprite(S.tex.shadow, g.x * d, g.y * d, w * .6 * f * d, w * .14 * d, 0, [1, 1, 1, .3 * sh * this.alpha]);
+        G.sprite(this.t, p.x * d, p.y * d, w * f * d, h * d, Math.sin(this.ph * .31) * .25 + clamp(this.vX / 900, -.4, .4), [1, 1, 1, this.alpha]);
+      }
+    };
+    const q = S.randLawn(.1, .6); B.X = q.X; B.Z = q.Z; B.H = S.u * rnd(.2, .5); B.pick();
+    return S.add(B);
   }
 
   /* ---------- das Tier ----------
