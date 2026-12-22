@@ -347,17 +347,37 @@ const PetScene = (() => {
   /* ---------- das Tier ----------
      rig: { src, poly, bones: { spine, head, tail?, fl, hl, … }, foot, mouth, head, eye?: [x,y,Abstand], hw (Kopfbreite in %), horn?: [x,y,Länge,Winkel],
             face (1 = schaut nach rechts), gait ('walk' | 'hop' | 'waddle' | 'crawl'), real (Größe gegenüber anderen Tieren), speed: [gehen, rennen], band, defringe,
-            stride (Schrittweite, 1), legs2 (zweites Bein je Paar: -1 gegengleich, bei eng stehenden Beinen z. B. .6 = fast gleich) }
+            stride (Schrittweite, 1), legs2 / legs2h (zweites Vorder-/Hinterbein: -1 gegengleich, 1 = gehen zusammen),
+            ghost (false = keine Beine der anderen Seite), ghostUp (wie viel höher die anderen Beine stehen, .02) }
      o: { size (Stufe), real } */
+  /* Beine der anderen Seite: zeigt das Foto je Paar nur ein Bein (oder zwei, die nur zusammen gehen), läuft dahinter
+     ein dunkleres Abbild im Gegentakt – so sieht man beim Laufen vier Beine. Im Stand liegt es genau hinter dem Bein. */
+  function ghostLegs(R, rig, cut, G) {
+    if (rig.ghost === false || !/^(walk|crawl)$/.test(rig.gait || 'walk')) return null;
+    const k2 = rig.legs2 ?? -1, kh = rig.legs2h ?? k2, pairs = [];
+    if (R.B.fl && (!R.B.fl2 || k2 > 0)) pairs.push('f');
+    if (R.B.hl && (!R.B.hl2 || kh > 0)) pairs.push('h');
+    if (!pairs.length) return null;
+    const nV = R.wts.length, ws = new Float32Array(nV), bi = n => R.names.indexOf(n);
+    for (const pr of pairs) for (const n of pr === 'f' ? ['fl', 'fl2'] : ['hl', 'hl2']) { const i = bi(n); if (i >= 0) for (let v = 0; v < nV; v++) ws[v] += R.wts[v][i]; }
+    const I = [];
+    for (let t = 0; t < R.idx.length; t += 3) { const a = R.idx[t], b = R.idx[t + 1], c = R.idx[t + 2]; if ((ws[a] + ws[b] + ws[c]) / 3 >= .3) I.push(a, b, c); }
+    if (!I.length) return null;
+    /* etwas dunkler: die andere Seite liegt im Schatten */
+    const c = document.createElement('canvas'); c.width = cut.c.width; c.height = cut.c.height; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(cut.c, 0, 0);
+    try { const D = g.getImageData(0, 0, c.width, c.height), q = D.data; for (let i = 0; i < q.length; i += 4) { q[i] *= .64; q[i + 1] *= .62; q[i + 2] *= .6; } g.putImageData(D, 0, 0); }
+    catch (e) { g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(0,0,0,.38)'; g.fillRect(0, 0, c.width, c.height); }
+    return { M: G.mesh(R.uv, Uint16Array.from(I)), tex: G.tex(c), pairs, pos: new Float32Array(R.pos0.length), dy: -(rig.ghostUp ?? .02) * R.h };
+  }
   async function addPet(S, rig, o = {}) {
     const img = await loadImg(rig.src), cut = cutout(img, rig.poly, { band: rig.band, defringe: rig.defringe, feather: rig.feather });
     const G = S.G, R = buildRig(cut, rig, G.kind === '2d' ? [20, 14] : [34, 24]);
-    const tex = G.tex(cut.c), M = G.mesh(R.uv, R.idx), pos = new Float32Array(R.pos0.length), foot = R.P(rig.foot), mouth = R.P(rig.mouth), headC = R.P(rig.head || rig.mouth);
+    const tex = G.tex(cut.c), M = G.mesh(R.uv, R.idx), GH = ghostLegs(R, rig, cut, G), pos = new Float32Array(R.pos0.length), foot = R.P(rig.foot), mouth = R.P(rig.mouth), headC = R.P(rig.head || rig.mouth);
     const eye = rig.eye ? R.P(rig.eye) : null, eyeD = rig.eye ? R.U(rig.eye[2]) : 0, hw = R.U(rig.hw || 12), body = R.P(rig.body || [(rig.bones.spine.p[0] + rig.bones.spine.t[0]) / 2, (rig.bones.spine.p[1] + rig.bones.spine.t[1]) / 2]);
     const gait = rig.gait || 'walk', sp = rig.speed || [210, 560];
     const legL = (R.B.fl ? R.B.fl.len : R.h * .3);
     const P = {
-      R, rig, X: S.cx, Z: S.Zmax * .2, H: 0, vH: 0, face: 1, faceT: 1, vX: 0, vZ: 0, ph: 0, ang: {}, angT: {}, lean: 0, leanT: 0, roll: 0, sx: 1, sy: 1, bob: 0,
+      R, rig, X: S.cx, Z: S.Zmax * .2, H: 0, vH: 0, face: 1, faceT: 1, vX: 0, vZ: 0, ph: 0, ang: {}, angT: {}, lean: 0, leanT: 0, roll: 0, sx: 1, sy: 1, bob: 0, yaw: 0, tLift: 0, gh: { f: 0, h: 0 },
       size: o.size || 1, sizeT: o.size || 1, real: o.real || rig.real || 1, alpha: 1, lie: 0, lieT: 0, wag: 0, run: false, moving: false, tX: null, tZ: null, arrive: null, sticker: {}, hidden: false,
       z() { return this.Z; },
       k0() { return Math.min(S.u * 1.05 / R.h, S.W * .62 / R.w) * this.real; },
@@ -369,6 +389,8 @@ const PetScene = (() => {
         if (this.lean) [x, y] = rot(x, y, ...(this.leanP || R.P(rig.leanAt || rig.foot)), this.lean);
         if (this.roll) [x, y] = rot(x, y, body[0], body[1], this.roll);
         x = (x - foot[0]) * this.sx; y = (y - foot[1]) * this.sy + this.bob;
+        if (this.yaw) { const hx = clamp((p[0] - body[0]) * (rig.face || 1) / (R.w * .5), -1.2, 1.2); y *= 1 + .16 * this.yaw * hx; x *= 1 - .05 * this.yaw * hx * hx; }
+        if (this.tLift) y -= this.tLift * .06 * R.h;
         return { x: g.x + m * x * k, y: g.y - this.H * g.s + y * k };
       },
       bone(k, p) { return this.toScreen(boneP(R, k, p, this.ang)); },
@@ -416,8 +438,17 @@ const PetScene = (() => {
         /* Sprung: Schwerkraft, Landen mit kleinem Federn */
         if (this.H > 0 || this.vH > 0) { this.vH -= 1900 * dt; this.H += this.vH * dt; if (this.H <= 0) { this.H = 0; const hard = this.vH < -260; this.vH = 0; if (hard) { this.sy = .9; this.sx = 1.05; S.audio.thud(); } } }
         this.sx = lerp(this.sx, 1, Math.min(1, dt * 8)); this.sy = lerp(this.sy, 1, Math.min(1, dt * 8));
-        /* umdrehen: kurz schmal werden und auf die andere Seite */
-        this.face = lerp(this.face, this.faceT, Math.min(1, dt * 9)); if (Math.abs(this.face) < .12) this.face = this.faceT * .12;
+        /* umdrehen: nie platt wie Pappe – ein schneller Dreh mit kleinem Hopser, die Kopfseite kommt dabei nach vorn (Tiefe),
+           höchstens 40 % schmaler, gespiegelt wird in der Mitte. Kehrt es mitten im Dreh um, läuft der Dreh zurück. */
+        const want = this.faceT >= 0 ? 1 : -1; let tq = this._tn;
+        if (tq) { if (want === tq.from) { tq.from = -tq.from; tq.t = 1 - tq.t; } }
+        else if ((this.face >= 0 ? 1 : -1) !== want) tq = this._tn = { t: 0, from: -want };
+        if (tq) {
+          tq.t = Math.min(1, tq.t + dt / .26); const u = tq.t, sn = Math.sin(u * Math.PI);
+          this.face = (u < .5 ? tq.from : -tq.from) * (.6 + .4 * Math.abs(Math.cos(u * Math.PI)));
+          this.yaw = sn; this.tLift = sn * (1 - this.lie) * (this.H > 1 ? 0 : 1);
+          if (u >= 1) { this._tn = null; this.face = -tq.from; this.yaw = this.tLift = 0; this.sy = .95; this.sx = 1.03; }
+        } else { this.face = want; this.yaw = this.tLift = 0; }
         /* Gang */
         const v = Math.hypot(this.vX, this.vZ), moving = v > 18 || (gait === 'hop' && this.H > 1), sv = this.run ? sp[1] : sp[0];
         if (moving) this.ph += dt * Math.PI * 2 * (this.run ? 2.6 : 1.7) * clamp(v / Math.max(1, sv * this.size * this.real), .4, 1.3);
@@ -426,6 +457,7 @@ const PetScene = (() => {
         else if (gait === 'hop') { const up = this.H > 1 ? clamp(this.vH / 600, -1, 1) : 0; a.hl = this.H > 1 ? .55 - up * .3 : 0; a.fl = this.H > 1 ? -.35 * up : 0; this.leanT = this.H > 1 ? -.12 * up : this.leanT; this.bobT = .003 * Math.sin(S.t * 2.4); }
         else if (gait === 'waddle') { const amp = moving ? .13 : 0; this.roll = this._sp ? this.roll : lerp(this.roll, amp * s1, Math.min(1, dt * 10)); a.fl = moving ? -.25 - .1 * Math.abs(s1) : -.05 + .02 * Math.sin(S.t * 1.7); this.bobT = moving ? -.012 * Math.abs(Math.cos(this.ph)) : .002 * Math.sin(S.t * 2.2); }
         else if (gait === 'crawl') { const amp = moving ? .22 * (rig.stride ?? 1) : 0, k2 = rig.legs2 ?? -1, kh = rig.legs2h ?? k2; a.fl = amp * s1; a.hl = -amp * s1; if (R.B.fl2) a.fl2 = k2 * amp * s1; if (R.B.hl2) a.hl2 = -kh * amp * s1; if (R.B.spine && moving) a.spine = .03 * s1; if (R.B.tail) a.tail = (moving ? -.12 * s1 : 0) + .04 * Math.sin(S.t * 1.3); this.bobT = moving ? -.006 * Math.abs(s1) : .002 * Math.sin(S.t * 1.8); }
+        const gF = gait === 'walk' || gait === 'crawl' ? (a.fl || 0) : 0, gH = gait === 'walk' || gait === 'crawl' ? (a.hl || 0) : 0;
         if (this.angT.spine == null) this.angT.spine = 0;
         /* Schwanz: wedeln, wenn froh */
         this.wag = Math.max(0, this.wag - dt * .35);
@@ -436,6 +468,7 @@ const PetScene = (() => {
         if (this.lie > .01 && R.belly != null) { const L = this.lie; for (const n of ['fl', 'fl2', 'hl', 'hl2']) if (R.B[n]) a[n] = lerp(a[n] || 0, 0, L); a.head = lerp(a.head || 0, .22, L); this.bobT = lerp(this.bobT || 0, (foot[1] - R.belly) * .85, L); }
         if (this.pose) for (const k in this.pose) a[k] = this.pose[k];   // vom Zimmer festgelegt (Pfote geben, Kopf beim Schlafen)
         this.bob = lerp(this.bob, this.bobT || 0, Math.min(1, dt * 10));
+        if (GH) { const L = 1 - this.lie, q = Math.min(1, dt * 22); this.gh.f = lerp(this.gh.f, -gF * L, q); this.gh.h = lerp(this.gh.h, -gH * L, q); }
         /* weich hinterher */
         for (const k of R.names) { const t = a[k] || 0, c = this.ang[k] || 0; this.ang[k] = lerp(c, t, Math.min(1, dt * (k === 'fl' || k === 'hl' || k === 'fl2' || k === 'hl2' ? 22 : k === 'tail' ? 16 : 7))); }
         this.lean = lerp(this.lean, this.leanT, Math.min(1, dt * 6));
@@ -449,12 +482,21 @@ const PetScene = (() => {
         /* Schatten unter dem Tier – beim Springen kleiner */
         const sw = R.w * k * .9 * Math.abs(this.face) ** .3, sx = g.x + m * ((rig.shadowX != null ? R.U(rig.shadowX) : body[0]) - foot[0]) * k, sh = Math.max(.35, 1 - this.H / (R.h * this.k0() * 1.2));
         G.sprite(S.tex.shadow, sx * d, (g.y + (this.lie > .3 ? legL * .2 * k : 0) - .01 * k) * d, sw * sh * d, sw * .25 * sh * d, 0, [1, 1, 1, .85 * this.alpha * (S.nightOn ? .6 : 1)]);
-        const out = deform(R, this.ang), fold = this.lie > .01 && R.belly != null ? this.lie * .85 : 0, gy = fold ? foot[1] - (this.bob || 0) / (this.sy || 1) : 1e9;
-        for (let v = 0; v < out.length; v += 2) {
-          let y = out[v + 1]; if (fold && y > R.belly) y -= (y - R.belly) * fold * Math.min(1, R.legW[v >> 1] * 1.25);   // Beine unter den Bauch
-          if (y > gy) y = gy + (y - gy) * .12;   // nichts sinkt in den Rasen – der Schwanz liegt auf
-          const q = this.toScreen([out[v], y]); pos[v] = q.x * d; pos[v + 1] = q.y * d;
+        const fold = this.lie > .01 && R.belly != null ? this.lie * .85 : 0, gy = fold ? foot[1] - (this.bob || 0) / (this.sy || 1) : 1e9;
+        const place = (out, dst, dy) => {
+          for (let v = 0; v < out.length; v += 2) {
+            let y = out[v + 1] + dy; if (fold && y > R.belly) y -= (y - R.belly) * fold * Math.min(1, R.legW[v >> 1] * 1.25);   // Beine unter den Bauch
+            if (y > gy) y = gy + (y - gy) * .12;   // nichts sinkt in den Rasen – der Schwanz liegt auf
+            const q = this.toScreen([out[v], y]); dst[v] = q.x * d; dst[v + 1] = q.y * d;
+          }
+        };
+        if (GH && this.lie < .9) {
+          const A = Object.assign({}, this.ang);
+          if (GH.pairs.includes('f')) { A.fl = this.gh.f; if (R.B.fl2) A.fl2 = this.gh.f; }
+          if (GH.pairs.includes('h')) { A.hl = this.gh.h; if (R.B.hl2) A.hl2 = this.gh.h; }
+          place(deform(R, A), GH.pos, GH.dy); G.draw(GH.M, GH.pos, GH.tex, tint);
         }
+        place(deform(R, this.ang), pos, 0);
         G.draw(M, pos, tex, tint);
         /* Horn, Hut, Brille – sitzen am Kopf und bewegen sich mit */
         const ra = m * ((this.ang.head || 0) + this.lean + this.roll), st = this.sticker;
@@ -465,7 +507,7 @@ const PetScene = (() => {
       }
     };
     S.add(P); const c = S.clampLawn(S.lawnC().X, S.lawnC().Z, P.mg()); P.X = c.X; P.Z = c.Z;
-    P.free = () => { G.free(tex); S.remove(P); };
+    P.free = () => { G.free(tex); if (GH) G.free(GH.tex); S.remove(P); };
     return P;
   }
 
@@ -614,6 +656,7 @@ const msg = t => { document.getElementById('msg').textContent = t; document.titl
   if (act === 'flip') setInterval(() => { P.jump(.45); P.spinRoll(-Math.PI * 2, .8); }, 1800);
   if (act === 'pose') { P.ang = Object.assign({}, J.ang || {}); P.angT = Object.assign({}, J.ang || {}); P.headFree = false; if (J.lean) P.leanT = P.lean = J.lean; }
   if (act === 'still') { /* steht still (für Ansicht) */ }
+  if (act === 'turn') { /* umdrehen: nach 0,6 s und dann alle 1,4 s */ setTimeout(function f() { P.faceT = -P.faceT; setTimeout(f, 1400); }, 600); }
   if (J.t != null) { /* nach t Sekunden anhalten, damit das Bild gleich bleibt */ setTimeout(() => S.pause(), J.t * 1000); }
   msg('anim ' + S.kind + ' · ' + act);
 })().catch(e => msg('Fehler: ' + (e && e.message || e)));
