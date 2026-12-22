@@ -276,6 +276,13 @@ const PetScene = (() => {
      o.scene: Hintergrund { src, W, H, top, bottom, horizon, far, cx, lawn: [[x,y] …] in % des Fotos }
      o.bottom(): wie viel unten frei bleiben muss (Leiste), o.top(): wie weit oben die Leisten reichen
      o.vol(): Lautstärke, o.no3d: ohne WebGL, o.onLost(): WebGL weg (Szene neu bauen) */
+  /* gemalte Hintergründe: die letzten vier fertigen Bilder bleiben (gleiche Größe + Tageszeit → kein neues Malen);
+     ein Bild wird erst freigegeben, wenn es nicht mehr im Speicher steht und keine Szene es zeigt */
+  const PAINTED = new Map(), LIVE = new Set();
+  function dropURL(url, ms) {
+    if (!url || !url.startsWith('blob:')) return;
+    setTimeout(() => { for (const v of PAINTED.values()) if (v.url === url) return; for (const s of LIVE) if (s.bgURL === url) return; try { URL.revokeObjectURL(url); } catch (e) { } }, ms);
+  }
   function create(root, o = {}) {
     const S = { root, o, objs: [], t: 0, last: 0, dead: false, paused: false, nightOn: false, fps: 0 };
     root.classList.add('ps');
@@ -309,18 +316,23 @@ const PetScene = (() => {
       const W = root.clientWidth, H = root.clientHeight;
       if (!W || !H) { clearTimeout(S.rp); S.rp = setTimeout(() => !S.dead && S.setScene(sc0), 80); return; }
       const k = Math.min(Math.min(2, window.devicePixelRatio || 1), 2200 / Math.max(W, H)), cw = Math.round(W * k), ch = Math.round(H * k);
-      let r = null; try { r = PetPaint.paint(sc0.paint, cw, ch, { night: S.nightOn }); } catch (e) { }
-      if (!r) { if (sc0.src) { S.sc0 = null; S.sc = sc0; bg.src = sc0.src; S.layout(); } return; }
+      /* schon einmal in dieser Größe gemalt (Zimmer wieder geöffnet)? Dann sofort das fertige Bild */
+      const key = sc0.paint + '|' + cw + 'x' + ch + '|' + (S.nightOn ? 'n' : 't'), hit = PAINTED.get(key);
+      let r = null; if (!hit) try { r = PetPaint.paint(sc0.paint, cw, ch, { night: S.nightOn }); } catch (e) { }
+      if (!hit && !r) { if (sc0.src) { S.sc0 = null; S.sc = sc0; bg.src = sc0.src; S.layout(); } return; }
       S.sc0 = sc0; S.paintAr = W / H; root.classList.add('ps-paint');
-      const sc = Object.assign({}, sc0, r.meta, { W: cw, H: ch });
+      const sc = Object.assign({}, sc0, (hit || r).meta, { W: cw, H: ch });
       if (S.decor) S.clearDecor();
       S.sc = sc; S.layout();
-      const show = url => { if (S.dead || S.sc !== sc) return; const old = S.bgURL; S.bgURL = url; bg.src = url; if (old && old.startsWith('blob:')) setTimeout(() => URL.revokeObjectURL(old), 3000); if (S.decor) decorate(S); };
-      try { r.c.toBlob(b => show(b ? URL.createObjectURL(b) : r.c.toDataURL('image/jpeg', .92)), 'image/jpeg', .93); } catch (e) { show(r.c.toDataURL('image/jpeg', .92)); }
+      const show = url => { if (S.dead || S.sc !== sc) return; const old = S.bgURL; S.bgURL = url; bg.src = url; dropURL(old, 3000); if (S.decor) decorate(S); };
+      if (hit) { PAINTED.delete(key); PAINTED.set(key, hit); return show(hit.url); }
+      const keep = url => { PAINTED.set(key, { url, meta: r.meta }); while (PAINTED.size > 4) { const [k0, v0] = PAINTED.entries().next().value; PAINTED.delete(k0); dropURL(v0.url, 5000); } show(url); };
+      try { r.c.toBlob(b => keep(b ? URL.createObjectURL(b) : r.c.toDataURL('image/jpeg', .92)), 'image/jpeg', .93); } catch (e) { keep(r.c.toDataURL('image/jpeg', .92)); }
     }
-    /* Baum antippen → Zweige wackeln, Früchte fallen; Schmetterling antippen → fliegt weg */
+    /* Baum antippen → Zweige wackeln, Früchte fallen (o.fruit = false: nur rascheln); Schmetterling antippen → fliegt weg */
     S.treeAt = (x, y) => treeAt(S, x, y);
-    S.shake = (i, x, y) => shake(S, i, x, y);
+    S.shake = (i, x, y, o) => shake(S, i, x, y, o);
+    S.dropFruit = (k, x, y) => dropFruit(S, k, x, y);
     S.flyerAt = (x, y) => S.decor.find(b => b.kind === 'flyer' && b.near && b.near(x, y)) || null;
     S.layout = () => {
       const W = root.clientWidth, H = root.clientHeight, sc = S.sc; if (!W || !H || !sc) return;
@@ -347,7 +359,8 @@ const PetScene = (() => {
     S.randLawn = (z0, z1, mg = 0) => { for (let i = 0; i < 80; i++) { const Z = rnd(z0, z1) * S.Zmax, [a, b] = S.limX(Z), X = rnd(a, b); if (S.onLawn(X, Z, mg)) return { X, Z }; } return S.lawnC(); };
     /* Nacht: die ganze Szene (Hintergrund und Tiere) wird per CSS dunkel und bläulich */
     S.night = on => { const ch = S.nightOn !== !!on; S.nightOn = !!on; root.classList.toggle('ps-night', !!on); if (ch && S.sc0) S.setScene(S.sc0); };
-    S.tint = () => [1, 1, 1, 1];
+    /* gemalte Nacht: nur Tier, Futter und Ball werden bläulich dunkler (der gemalte Hintergrund ist schon Nacht) */
+    S.tint = () => S.sc0 && S.nightOn ? [.62, .66, .92, 1] : [1, 1, 1, 1];
     S.add = ob => { S.objs.push(ob); ob.layout && ob.layout(); return ob; };
     S.remove = ob => { const i = S.objs.indexOf(ob); if (i >= 0) S.objs.splice(i, 1); };
     S.setScene(o.scene);
@@ -356,7 +369,8 @@ const PetScene = (() => {
     document.addEventListener('visibilitychange', vis);
     S.pause = () => { S.paused = true; cancelAnimationFrame(S.raf); };
     S.resume = () => { if (S.dead || !S.paused) return; S.paused = false; S.last = 0; S.raf = requestAnimationFrame(S.frame); };
-    S.stop = () => { if (S.bgURL && S.bgURL.startsWith('blob:')) try { URL.revokeObjectURL(S.bgURL); } catch (e) { } S.dead = true; cancelAnimationFrame(S.raf); if (ro) ro.disconnect(); else removeEventListener('resize', S.layout); document.removeEventListener('visibilitychange', vis); try { if (S.audio.c) S.audio.c.close(); } catch (e) { } };
+    LIVE.add(S);
+    S.stop = () => { LIVE.delete(S); dropURL(S.bgURL, 0); S.dead = true; cancelAnimationFrame(S.raf); if (ro) ro.disconnect(); else removeEventListener('resize', S.layout); document.removeEventListener('visibilitychange', vis); try { if (S.audio.c) S.audio.c.close(); } catch (e) { } };
     /* ohne WebGL höchstens 30 Bilder pro Sekunde (spart Strom am Tablet) */
     const minDt = G.kind === '2d' ? 1 / 31 : 0;
     S.frame = now => {
@@ -390,7 +404,7 @@ const PetScene = (() => {
       const t = S.G.tex(cut.c);
       S.decor.push(S.add({ kind: 'occ', t, own: true,
         z() { return S.unproj(S.cx, S.y0 + o.base / 100 * S.dh).Z; },
-        draw(G, d) { const k = S.dw / cut.W; G.sprite(t, (S.x0 + (cut.x0 + cut.w / 2) * k) * d, (S.y0 + (cut.y0 + cut.h / 2) * k) * d, cut.w * k * d, cut.h * k * d, 0, S.tint()); } }));
+        draw(G, d) { const k = S.dw / cut.W; G.sprite(t, (S.x0 + (cut.x0 + cut.w / 2) * k) * d, (S.y0 + (cut.y0 + cut.h / 2) * k) * d, cut.w * k * d, cut.h * k * d, 0, S.sc0 ? [1, 1, 1, 1] : S.tint()); } }));
     }
     for (const [k, p] of Object.entries(sc.props || {})) {
       if (p.canvas) { S.ptex[k] = { t: S.G.tex(p.canvas), ar: p.canvas.width / p.canvas.height, len: p.len || .1, more: [p.canvas2, p.canvas3].filter(Boolean).map(c => S.G.tex(c)) }; continue; }
@@ -409,7 +423,7 @@ const PetScene = (() => {
       const q = S.randLawn(.02, .85), ob = { kind: 'mote', X: q.X, Z: q.Z, H: S.u * rnd(.05, ff ? .5 : .7), ph: rnd(0, 6.28), sp: rnd(.4, 1),
         z() { return this.Z; },
         step(dt) { this.ph += dt * this.sp; this.X += Math.sin(this.ph * .7) * dt * 18; this.H += Math.sin(this.ph * 1.3) * dt * 12 + (ff ? 0 : dt * 6); if (!ff && this.H > S.u * .9) { const q = S.randLawn(.02, .85); this.X = q.X; this.Z = q.Z; this.H = S.u * .05; } },
-        draw(G, d) { const p = S.proj(this.X, this.Z, this.H), a = ff ? .35 + .65 * Math.max(0, Math.sin(this.ph * 2.2)) : .25 + .75 * Math.pow(Math.max(0, Math.sin(this.ph * 1.7)), 3), w = S.u * (ff ? .05 : .035) * p.s * (.7 + a * .5); G.sprite(t, p.x * d, p.y * d, w * d, w * d, 0, [1, 1, 1, a]); } };
+        draw(G, d) { const p = S.proj(this.X, this.Z, this.H), a = ff ? .45 + .55 * Math.max(0, Math.sin(this.ph * 2.2)) : .25 + .75 * Math.pow(Math.max(0, Math.sin(this.ph * 1.7)), 3), w = S.u * (ff ? .085 : .04) * p.s * (.7 + a * .5); G.sprite(t, p.x * d, p.y * d, w * d, w * d, 0, [1, 1, 1, a]); } };
       S.decor.push(S.add(ob));
     }
   }
@@ -419,13 +433,13 @@ const PetScene = (() => {
     const ob = { kind: 'leaf', X: S.cx + (x - S.cx) / p0.s, Z, H: H0, rot: rnd(0, 6), ph: rnd(0, 6), age: 0, a: 1,
       z() { return this.Z; },
       step(dt) { this.age += dt; this.ph += dt * 4; if (this.H > 0) { this.H = Math.max(0, this.H - dt * S.u * .28); this.X += Math.sin(this.ph) * dt * 60; this.rot += Math.cos(this.ph) * dt * 2; } else this.a -= dt * .5; if (this.a <= 0 || this.age > 9) { S.remove(this); } },
-      draw(G, d) { const p = S.proj(this.X, this.Z, this.H), w = S.u * ft.len * p.s; G.sprite(ft.t, p.x * d, p.y * d, w * d, w / ft.ar * d * (.6 + .4 * Math.abs(Math.cos(this.ph))), this.rot, [1, 1, 1, this.a]); } };
+      draw(G, d) { const p = S.proj(this.X, this.Z, this.H), w = S.u * ft.len * p.s, tn = S.tint(); G.sprite(ft.t, p.x * d, p.y * d, w * d, w / ft.ar * d * (.6 + .4 * Math.abs(Math.cos(this.ph))), this.rot, [tn[0], tn[1], tn[2], this.a]); } };
     S.add(ob);
   }
   function treeAt(S, x, y) {
     const T = (S.sc && S.sc.trees) || []; for (let i = 0; i < T.length; i++) if (inPoly(x, y, T[i].crown.map(([a, b]) => [S.x0 + a / 100 * S.dw, S.y0 + b / 100 * S.dh]))) return i; return -1;
   }
-  function shake(S, i, x, y) {
+  function shake(S, i, x, y, o = {}) {
     const T = S.sc.trees[i], img = S.bg; S.audio.rustle();
     /* ein runder Ausschnitt um den Finger wackelt – sieht aus wie Zweige, die sich bewegen */
     if (img.naturalWidth) try {
@@ -436,11 +450,11 @@ const PetScene = (() => {
       const t = S.G.tex(c); let age = 0;
       const ob = { kind: 'sway', z() { return 1e9; },
         step(dt) { age += dt; if (age > 1.2) { S.remove(ob); S.G.free(t); } },
-        draw(G, d) { const a = Math.max(0, 1 - age / 1.2), dx = Math.sin(age * 34) * R * .04 * a, dy = Math.sin(age * 23 + 1) * R * .022 * a, r = Math.sin(age * 27) * .05 * a; G.sprite(t, (x + dx) * d, (y + dy) * d, R * 2 * d, R * 2 * d, r, S.tint()); } };
+        draw(G, d) { const a = Math.max(0, 1 - age / 1.2), dx = Math.sin(age * 34) * R * .04 * a, dy = Math.sin(age * 23 + 1) * R * .022 * a, r = Math.sin(age * 27) * .05 * a; G.sprite(t, (x + dx) * d, (y + dy) * d, R * 2 * d, R * 2 * d, r, S.sc0 ? [1, 1, 1, 1] : S.tint()); } };
       S.add(ob);
     } catch (e) { }
     const lf = T.leaf && S.ptex[T.leaf]; if (lf) for (let j = 0; j < 5; j++) setTimeout(() => !S.dead && addLeaf(S, lf, x + rnd(-1, 1) * Math.min(S.W, S.H) * .12, y + rnd(-30, 30)), j * 140);
-    const ft = S.ptex[T.fruit]; if (!ft) return 0;
+    const ft = S.ptex[T.fruit]; if (!ft || o.fruit === false) return 0;
     const lying = S.fruits.filter(f => f.st !== 'gone').length, n = Math.min(Math.max(0, (T.max || 6) - lying), 1 + Math.floor(Math.random() * 3));
     for (let j = 0; j < n; j++) setTimeout(() => dropFruit(S, T.fruit, x + rnd(-1, 1) * Math.min(S.W, S.H) * .12, y + rnd(-25, 25)), j * 230 + rnd(0, 120));
     return n;
@@ -875,6 +889,30 @@ const PetPaint = (() => {
     g.fillStyle = mid; g.beginPath(); g.arc(x - s * .06, y - s * .62, s * .34, 0, 7); g.fill();
     g.fillStyle = lite; g.beginPath(); g.arc(x - s * .14, y - s * .72, s * .16, 0, 7); g.fill();
   }
+  function pine(g, x, y, s) {
+    g.fillStyle = '#6b4a2b'; g.fillRect(x - s * .05, y - s * .18, s * .1, s * .22);
+    for (let k = 0; k < 3; k++) { const yy = y - s * (.15 + k * .25), w = s * (.42 - k * .1);
+      g.fillStyle = lg(g, x - w, 0, x + w, 0, [[0, '#4fae5a'], [.5, '#2f8a45'], [1, '#1f6633']]);
+      g.beginPath(); g.moveTo(x - w, yy); g.quadraticCurveTo(x, yy + s * .05, x + w, yy); g.lineTo(x, yy - s * .38); g.closePath(); g.fill(); }
+  }
+  function barn(g, x, y, s) {
+    const w = s, h = s * .6;
+    g.fillStyle = lg(g, x - w / 2, 0, x + w / 2, 0, [[0, '#ee5a4a'], [1, '#b8312a']]);
+    g.beginPath(); g.moveTo(x - w / 2, y); g.lineTo(x - w / 2, y - h); g.lineTo(x - w * .25, y - h - s * .22); g.lineTo(x + w * .25, y - h - s * .22); g.lineTo(x + w / 2, y - h); g.lineTo(x + w / 2, y); g.closePath(); g.fill();
+    g.strokeStyle = '#fff6ea'; g.lineWidth = s * .04; g.stroke();
+    g.fillStyle = '#7a2a20'; g.fillRect(x - w * .17, y - h * .62, w * .34, h * .62);
+    g.strokeStyle = '#fff6ea'; g.lineWidth = s * .03; g.beginPath(); g.moveTo(x - w * .17, y - h * .62); g.lineTo(x + w * .17, y); g.moveTo(x + w * .17, y - h * .62); g.lineTo(x - w * .17, y); g.stroke();
+    g.fillStyle = '#5a3a2a'; g.beginPath(); g.moveTo(x - w * .58, y - h + s * .02); g.lineTo(x - w * .27, y - h - s * .25); g.lineTo(x + w * .27, y - h - s * .25); g.lineTo(x + w * .58, y - h + s * .02); g.lineTo(x + w * .5, y - h + s * .02); g.lineTo(x + w * .24, y - h - s * .17); g.lineTo(x - w * .24, y - h - s * .17); g.lineTo(x - w * .5, y - h + s * .02); g.closePath(); g.fill();
+  }
+  function mill(g, x, y, s) {
+    g.fillStyle = lg(g, x - s * .15, 0, x + s * .15, 0, [[0, '#ffffff'], [1, '#d7dcef']]);
+    g.beginPath(); g.moveTo(x - s * .14, y); g.lineTo(x - s * .08, y - s * .62); g.lineTo(x + s * .08, y - s * .62); g.lineTo(x + s * .14, y); g.closePath(); g.fill();
+    g.fillStyle = '#e0533f'; g.beginPath(); g.moveTo(x - s * .11, y - s * .6); g.lineTo(x, y - s * .76); g.lineTo(x + s * .11, y - s * .6); g.closePath(); g.fill();
+    g.fillStyle = '#8a5a3a'; g.fillRect(x - s * .03, y - s * .14, s * .06, s * .14);
+    const hx = x, hy = y - s * .6; g.save(); g.translate(hx, hy); g.rotate(.4);
+    for (let k = 0; k < 4; k++) { g.rotate(Math.PI / 2); g.fillStyle = '#f7f3e8'; g.fillRect(s * .02, -s * .035, s * .4, s * .07); g.strokeStyle = 'rgba(150,120,90,.6)'; g.lineWidth = s * .01; g.strokeRect(s * .02, -s * .035, s * .4, s * .07); }
+    g.restore(); g.fillStyle = '#6a4a2a'; g.beginPath(); g.arc(hx, hy, s * .03, 0, 7); g.fill();
+  }
   function bush(g, x, y, s, rnd, flowers) {
     const B = [[-.42, -.18, .3], [-.12, -.38, .38], [.25, -.3, .34], [.45, -.12, .26], [0, -.12, .36]];
     g.save(); g.shadowColor = 'rgba(10,50,10,.35)'; g.shadowBlur = s * .12; g.shadowOffsetY = s * .04;
@@ -1022,7 +1060,7 @@ const PetPaint = (() => {
 
   /* ---------- die ganze Szene ---------- */
   function garten(W, H, o) {
-    const night = !!o.night, rnd = R32(20261222), port = W < H, u = port ? W * .78 : Math.min(W / 1.55, H);
+    const night = !!o.night, rnd = R32(20261222), rs = R32(424242), port = W < H, u = port ? W * .78 : Math.min(W / 1.55, H);
     const [A, a] = mk(W, H), [L, g] = mk(W, H);
     const hy = H * (port ? .44 : .5), my = H * (port ? .58 : .61);
     /* Himmel */
@@ -1031,7 +1069,7 @@ const PetPaint = (() => {
     a.fillRect(0, 0, W, H);
     const sx = W * (port ? .78 : .8), sy = H * .15, sr = u * .06;
     if (night) {
-      for (let i = 0; i < 220; i++) { const x = rnd() * W, y = rnd() * hy * .95, r = Math.pow(rnd(), 3) * u * .005 + u * .0012; a.fillStyle = 'rgba(255,255,240,' + (.4 + rnd() * .6) + ')'; a.beginPath(); a.arc(x, y, r, 0, 7); a.fill();
+      for (let i = 0; i < 220; i++) { const x = rs() * W, y = rs() * hy * .95, r = Math.pow(rs(), 3) * u * .005 + u * .0012; a.fillStyle = 'rgba(255,255,240,' + (.4 + rs() * .6) + ')'; a.beginPath(); a.arc(x, y, r, 0, 7); a.fill();
         if (r > u * .004) { a.strokeStyle = 'rgba(255,255,240,.5)'; a.lineWidth = u * .0012; a.beginPath(); a.moveTo(x - r * 3, y); a.lineTo(x + r * 3, y); a.moveTo(x, y - r * 3); a.lineTo(x, y + r * 3); a.stroke(); } }
       a.fillStyle = rg(a, sx, sy, u * .4, [[0, 'rgba(255,250,215,.55)'], [.25, 'rgba(220,200,255,.2)'], [1, 'rgba(200,180,255,0)']]); a.fillRect(0, 0, W, H);
       a.fillStyle = rg(a, sx, sy, sr, [[0, '#fffdf0'], [.8, '#fbeec0'], [1, '#e9d796']], sx - sr * .3, sy - sr * .3, sr * .1); a.beginPath(); a.arc(sx, sy, sr, 0, 7); a.fill();
@@ -1049,7 +1087,9 @@ const PetPaint = (() => {
     const far = ridge(W, hy - u * .02, u * .16, rnd, 3), mid = ridge(W, hy + u * .045, u * .1, rnd, 3), near = ridge(W, hy + u * .1, u * .07, rnd, 2);
     hill(g, W, H, far, '#a9c4ef', '#c9d9f3', 'rgba(255,255,255,.7)', u);
     hill(g, W, H, mid, '#8fd08c', '#6fbb7a', 'rgba(230,255,200,.8)', u, 'rgba(20,60,40,.25)');
-    for (let i = 0; i < 26; i++) { const x = rnd() * W, s = u * (.035 + rnd() * .03); roundTree(g, x, mid(x) + s * .25, s, '#2f7d45', '#47a356', '#8bd57a'); }
+    barn(g, W * (port ? .62 : .66), mid(W * (port ? .62 : .66)) + u * .012, u * .075);
+    mill(g, W * (port ? .3 : .4), far(W * (port ? .3 : .4)) + u * .02, u * .12);
+    for (let i = 0; i < 26; i++) { const x = rnd() * W, s = u * (.035 + rnd() * .03); if (Math.abs(x - W * (port ? .62 : .66)) < u * .07) continue; if (i % 3 === 0) pine(g, x, mid(x) + s * .2, s * 1.2); else roundTree(g, x, mid(x) + s * .25, s, '#2f7d45', '#47a356', '#8bd57a'); }
     hill(g, W, H, near, '#84d85c', '#5fbf45', 'rgba(240,255,190,.9)', u, 'rgba(20,70,20,.3)');
     for (let i = 0; i < 14; i++) { const x = rnd() * W, s = u * (.05 + rnd() * .03); roundTree(g, x, near(x) + s * .3, s, '#2c7a34', '#45a447', '#96e07a'); }
     /* Wiese (hier läuft das Tier) */
@@ -1094,7 +1134,7 @@ const PetPaint = (() => {
     /* nachts: Landschaft blau-lila und dunkler, Laterne an der Hütte */
     if (night) {
       const [K, k] = mk(W, H); k.drawImage(L, 0, 0);
-      g.globalCompositeOperation = 'multiply'; g.fillStyle = lg(g, 0, hy - u * .2, 0, H, [[0, '#7f86d8'], [.5, '#5a5fb8'], [1, '#3b3f8f']]); g.fillRect(0, 0, W, H);
+      g.globalCompositeOperation = 'multiply'; g.fillStyle = lg(g, 0, hy - u * .2, 0, H, [[0, '#b3b6ff'], [.45, '#8c8fe8'], [1, '#6266c8']]); g.fillRect(0, 0, W, H);
       g.globalCompositeOperation = 'destination-in'; g.drawImage(K, 0, 0); g.globalCompositeOperation = 'source-over';
       g.globalCompositeOperation = 'lighter';
       const lx = hX + hs * .38, ly = hY - hs * .55; g.fillStyle = rg(g, lx, ly, u * .16, [[0, 'rgba(255,210,120,.55)'], [.35, 'rgba(255,170,80,.18)'], [1, 'rgba(255,150,60,0)']]); g.fillRect(lx - u * .2, ly - u * .2, u * .4, u * .4);
@@ -1122,7 +1162,7 @@ const PetPaint = (() => {
       trees: [{ fruit: 'apfel', max: 7, crown: crownPct, leaf: 'blatt', auto: T.apples.slice(0, 6).map(P) }],
       flyers: { prop: 'falter', n: night ? 0 : 3 },
       motes: night ? { n: 22, kind: 'firefly' } : { n: 10, kind: 'sparkle' },
-      props: { apfel: { canvas: apple(160), len: .06 }, falter: { canvas: butterfly(160, 0), canvas2: butterfly(160, 1), canvas3: butterfly(160, 2), len: .1 }, blatt: { canvas: leaf(96), len: .035 } }
+      props: { apfel: { canvas: apple(160), len: .12 }, falter: { canvas: butterfly(160, 0), canvas2: butterfly(160, 1), canvas3: butterfly(160, 2), len: .15 }, blatt: { canvas: leaf(96), len: .045 } }
     } };
   }
 

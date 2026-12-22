@@ -277,6 +277,13 @@ const PetScene = (() => {
      o.scene: Hintergrund { src, W, H, top, bottom, horizon, far, cx, lawn: [[x,y] …] in % des Fotos }
      o.bottom(): wie viel unten frei bleiben muss (Leiste), o.top(): wie weit oben die Leisten reichen
      o.vol(): Lautstärke, o.no3d: ohne WebGL, o.onLost(): WebGL weg (Szene neu bauen) */
+  /* gemalte Hintergründe: die letzten vier fertigen Bilder bleiben (gleiche Größe + Tageszeit → kein neues Malen);
+     ein Bild wird erst freigegeben, wenn es nicht mehr im Speicher steht und keine Szene es zeigt */
+  const PAINTED = new Map(), LIVE = new Set();
+  function dropURL(url, ms) {
+    if (!url || !url.startsWith('blob:')) return;
+    setTimeout(() => { for (const v of PAINTED.values()) if (v.url === url) return; for (const s of LIVE) if (s.bgURL === url) return; try { URL.revokeObjectURL(url); } catch (e) { } }, ms);
+  }
   function create(root, o = {}) {
     const S = { root, o, objs: [], t: 0, last: 0, dead: false, paused: false, nightOn: false, fps: 0 };
     root.classList.add('ps');
@@ -310,18 +317,23 @@ const PetScene = (() => {
       const W = root.clientWidth, H = root.clientHeight;
       if (!W || !H) { clearTimeout(S.rp); S.rp = setTimeout(() => !S.dead && S.setScene(sc0), 80); return; }
       const k = Math.min(Math.min(2, window.devicePixelRatio || 1), 2200 / Math.max(W, H)), cw = Math.round(W * k), ch = Math.round(H * k);
-      let r = null; try { r = PetPaint.paint(sc0.paint, cw, ch, { night: S.nightOn }); } catch (e) { }
-      if (!r) { if (sc0.src) { S.sc0 = null; S.sc = sc0; bg.src = sc0.src; S.layout(); } return; }
+      /* schon einmal in dieser Größe gemalt (Zimmer wieder geöffnet)? Dann sofort das fertige Bild */
+      const key = sc0.paint + '|' + cw + 'x' + ch + '|' + (S.nightOn ? 'n' : 't'), hit = PAINTED.get(key);
+      let r = null; if (!hit) try { r = PetPaint.paint(sc0.paint, cw, ch, { night: S.nightOn }); } catch (e) { }
+      if (!hit && !r) { if (sc0.src) { S.sc0 = null; S.sc = sc0; bg.src = sc0.src; S.layout(); } return; }
       S.sc0 = sc0; S.paintAr = W / H; root.classList.add('ps-paint');
-      const sc = Object.assign({}, sc0, r.meta, { W: cw, H: ch });
+      const sc = Object.assign({}, sc0, (hit || r).meta, { W: cw, H: ch });
       if (S.decor) S.clearDecor();
       S.sc = sc; S.layout();
-      const show = url => { if (S.dead || S.sc !== sc) return; const old = S.bgURL; S.bgURL = url; bg.src = url; if (old && old.startsWith('blob:')) setTimeout(() => URL.revokeObjectURL(old), 3000); if (S.decor) decorate(S); };
-      try { r.c.toBlob(b => show(b ? URL.createObjectURL(b) : r.c.toDataURL('image/jpeg', .92)), 'image/jpeg', .93); } catch (e) { show(r.c.toDataURL('image/jpeg', .92)); }
+      const show = url => { if (S.dead || S.sc !== sc) return; const old = S.bgURL; S.bgURL = url; bg.src = url; dropURL(old, 3000); if (S.decor) decorate(S); };
+      if (hit) { PAINTED.delete(key); PAINTED.set(key, hit); return show(hit.url); }
+      const keep = url => { PAINTED.set(key, { url, meta: r.meta }); while (PAINTED.size > 4) { const [k0, v0] = PAINTED.entries().next().value; PAINTED.delete(k0); dropURL(v0.url, 5000); } show(url); };
+      try { r.c.toBlob(b => keep(b ? URL.createObjectURL(b) : r.c.toDataURL('image/jpeg', .92)), 'image/jpeg', .93); } catch (e) { keep(r.c.toDataURL('image/jpeg', .92)); }
     }
-    /* Baum antippen → Zweige wackeln, Früchte fallen; Schmetterling antippen → fliegt weg */
+    /* Baum antippen → Zweige wackeln, Früchte fallen (o.fruit = false: nur rascheln); Schmetterling antippen → fliegt weg */
     S.treeAt = (x, y) => treeAt(S, x, y);
-    S.shake = (i, x, y) => shake(S, i, x, y);
+    S.shake = (i, x, y, o) => shake(S, i, x, y, o);
+    S.dropFruit = (k, x, y) => dropFruit(S, k, x, y);
     S.flyerAt = (x, y) => S.decor.find(b => b.kind === 'flyer' && b.near && b.near(x, y)) || null;
     S.layout = () => {
       const W = root.clientWidth, H = root.clientHeight, sc = S.sc; if (!W || !H || !sc) return;
@@ -358,7 +370,8 @@ const PetScene = (() => {
     document.addEventListener('visibilitychange', vis);
     S.pause = () => { S.paused = true; cancelAnimationFrame(S.raf); };
     S.resume = () => { if (S.dead || !S.paused) return; S.paused = false; S.last = 0; S.raf = requestAnimationFrame(S.frame); };
-    S.stop = () => { if (S.bgURL && S.bgURL.startsWith('blob:')) try { URL.revokeObjectURL(S.bgURL); } catch (e) { } S.dead = true; cancelAnimationFrame(S.raf); if (ro) ro.disconnect(); else removeEventListener('resize', S.layout); document.removeEventListener('visibilitychange', vis); try { if (S.audio.c) S.audio.c.close(); } catch (e) { } };
+    LIVE.add(S);
+    S.stop = () => { LIVE.delete(S); dropURL(S.bgURL, 0); S.dead = true; cancelAnimationFrame(S.raf); if (ro) ro.disconnect(); else removeEventListener('resize', S.layout); document.removeEventListener('visibilitychange', vis); try { if (S.audio.c) S.audio.c.close(); } catch (e) { } };
     /* ohne WebGL höchstens 30 Bilder pro Sekunde (spart Strom am Tablet) */
     const minDt = G.kind === '2d' ? 1 / 31 : 0;
     S.frame = now => {
@@ -421,13 +434,13 @@ const PetScene = (() => {
     const ob = { kind: 'leaf', X: S.cx + (x - S.cx) / p0.s, Z, H: H0, rot: rnd(0, 6), ph: rnd(0, 6), age: 0, a: 1,
       z() { return this.Z; },
       step(dt) { this.age += dt; this.ph += dt * 4; if (this.H > 0) { this.H = Math.max(0, this.H - dt * S.u * .28); this.X += Math.sin(this.ph) * dt * 60; this.rot += Math.cos(this.ph) * dt * 2; } else this.a -= dt * .5; if (this.a <= 0 || this.age > 9) { S.remove(this); } },
-      draw(G, d) { const p = S.proj(this.X, this.Z, this.H), w = S.u * ft.len * p.s; G.sprite(ft.t, p.x * d, p.y * d, w * d, w / ft.ar * d * (.6 + .4 * Math.abs(Math.cos(this.ph))), this.rot, [1, 1, 1, this.a]); } };
+      draw(G, d) { const p = S.proj(this.X, this.Z, this.H), w = S.u * ft.len * p.s, tn = S.tint(); G.sprite(ft.t, p.x * d, p.y * d, w * d, w / ft.ar * d * (.6 + .4 * Math.abs(Math.cos(this.ph))), this.rot, [tn[0], tn[1], tn[2], this.a]); } };
     S.add(ob);
   }
   function treeAt(S, x, y) {
     const T = (S.sc && S.sc.trees) || []; for (let i = 0; i < T.length; i++) if (inPoly(x, y, T[i].crown.map(([a, b]) => [S.x0 + a / 100 * S.dw, S.y0 + b / 100 * S.dh]))) return i; return -1;
   }
-  function shake(S, i, x, y) {
+  function shake(S, i, x, y, o = {}) {
     const T = S.sc.trees[i], img = S.bg; S.audio.rustle();
     /* ein runder Ausschnitt um den Finger wackelt – sieht aus wie Zweige, die sich bewegen */
     if (img.naturalWidth) try {
@@ -442,7 +455,7 @@ const PetScene = (() => {
       S.add(ob);
     } catch (e) { }
     const lf = T.leaf && S.ptex[T.leaf]; if (lf) for (let j = 0; j < 5; j++) setTimeout(() => !S.dead && addLeaf(S, lf, x + rnd(-1, 1) * Math.min(S.W, S.H) * .12, y + rnd(-30, 30)), j * 140);
-    const ft = S.ptex[T.fruit]; if (!ft) return 0;
+    const ft = S.ptex[T.fruit]; if (!ft || o.fruit === false) return 0;
     const lying = S.fruits.filter(f => f.st !== 'gone').length, n = Math.min(Math.max(0, (T.max || 6) - lying), 1 + Math.floor(Math.random() * 3));
     for (let j = 0; j < n; j++) setTimeout(() => dropFruit(S, T.fruit, x + rnd(-1, 1) * Math.min(S.W, S.H) * .12, y + rnd(-25, 25)), j * 230 + rnd(0, 120));
     return n;
