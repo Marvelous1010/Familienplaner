@@ -404,10 +404,17 @@ const PetScene = (() => {
   /* Frucht fällt vom Baum: senkrecht unter dem Punkt ins Gras, mal näher, mal weiter weg */
   function dropFruit(S, k, x, y) {
     const ft = S.ptex[k]; if (!ft || S.dead) return null;
-    let q = null; for (let i = 0; i < 40 && !q; i++) { const g = S.unproj(x + rnd(-15, 15), S.yn - rnd(.04, .85) * (S.yn - S.yf)); if (S.onLawn(g.X, g.Z)) q = g; }
+    /* Landeplatz: möglichst senkrecht darunter; steht dort kein Boden (Wasser), dann der nächste Platz daneben */
+    let q = null;
+    for (let i = 0; i < 24 && !q; i++) {
+      const dx = (i % 2 ? 1 : -1) * Math.ceil(i / 2) * S.W * .035, ok = [];
+      for (let j = 0; j < 10; j++) { const g = S.unproj(x + dx + rnd(-12, 12), S.yn - (j + rnd(0, 1)) / 10 * .9 * (S.yn - S.yf)); if (S.onLawn(g.X, g.Z)) ok.push(g); }
+      if (ok.length) q = ok[Math.floor(Math.random() * ok.length)];
+    }
     if (!q) q = S.randLawn(.05, .6);
-    const p = S.proj(q.X, q.Z), F = addFruit(S, ft, k, q.X, q.Z, Math.max(0, (p.y - y) / p.s));
-    S.fruits.push(F); return F;
+    /* fällt dort los, wo der Finger war, und landet (mit etwas Schwung zur Seite) auf dem Platz */
+    const p = S.proj(q.X, q.Z), F = addFruit(S, ft, k, S.cx + (x - S.cx) / p.s, q.Z, Math.max(0, (p.y - y) / p.s));
+    F.tX = q.X; F.H0 = F.H; S.fruits.push(F); return F;
   }
   function addFruit(S, ft, k, X, Z, H) {
     const F = { kind: 'fruit', k, t: ft.t, ar: ft.ar, len: ft.len, X, Z, H, vH: 0, vX: 0, vZ: 0, st: 'fall', left: 1, rot: rnd(-.4, .4), spin: rnd(-5, 5), age: 0,
@@ -418,6 +425,7 @@ const PetScene = (() => {
         this.age += dt;
         if (this.st === 'fall') {
           this.vH -= 1900 * dt; this.H += this.vH * dt; this.rot += this.spin * dt;
+          if (this.tX != null && this.H0 > 0) { const f = clamp(1 - this.H / this.H0, 0, 1); this.X = lerp(this.X, this.tX, Math.min(1, f * f + dt * 2)); if (f >= 1 || this.H <= 0) { this.X = this.tX; this.tX = null; } }
           if (this.H <= 0) { this.H = 0; if (this.vH < -300) { S.audio.pock(); this.vH = -this.vH * .3; this.vX = rnd(-70, 70); this.vZ = rnd(-25, 25); this.spin *= .6; } else { this.vH = 0; this.st = 'ground'; } }
         } else if (this.st === 'ground' && Math.abs(this.vX) + Math.abs(this.vZ) > 2) {
           const q = S.clampLawn(this.X + this.vX * dt, this.Z + this.vZ * dt); this.X = q.X; this.Z = q.Z; const f = Math.pow(.12, dt); this.vX *= f; this.vZ *= f; this.rot += this.vX * dt / Math.max(4, S.u * this.len * .5);
