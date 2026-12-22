@@ -848,17 +848,23 @@ ol.steps{margin:0 0 10px;padding-left:20px;line-height:1.45}ol.steps li{margin:4
 .tdone summary::-webkit-details-marker,.ldone summary::-webkit-details-marker{display:none}
 .tdone[open] summary,.ldone[open] summary{margin-bottom:8px}.tdone .tcard{opacity:.85}
 .rcis-h{margin:10px 2px 2px;font-size:14px;font-weight:850;color:var(--ink2)}.rcis-more{margin:6px 0}.rcis-box.busy .rcis-it:not(.on){opacity:.45}
+.pf-n.empty{background:#FFE4E1;color:#B4233A}
+.cl-snap{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;z-index:1;background:#000}
+.cl-snaplbl{position:absolute;left:12px;right:12px;bottom:12px;z-index:3;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;color:#fff;font-weight:700;font-size:14px;text-shadow:0 1px 3px rgba(0,0,0,.7)}
+#camlive.max .cl-snaplbl{bottom:92px}
+.cl-snaplbl .btn{color:#1D1F24}
+#camlive.pics .cl-ov{inset:auto 0 0 0;padding:10px 14px;flex-direction:row;background:rgba(0,0,0,.55)}#camlive.pics .cl-ov .cl-spin,#camlive.pics .cl-ov .cl-prog{display:none}
 </style>
 </head>
 <body>
-<!-- Familienplaner · Version 1.13.1 · Stand 22.12.2026 09:56 -->
+<!-- Familienplaner · Version 1.13.2 · Stand 22.12.2026 10:42 -->
 <div class="app"><nav id="rail"></nav><div id="main"><header id="top"></header><section id="view"></section><nav id="tabs"></nav></div></div>
 <button id="fab" aria-label="Neu" style="display:none"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
 <div id="sheets"></div><div id="toasts"></div>
 <script>
 'use strict';
 /* ===== Familienplaner · Kern ===== */
-const APP_V = '1.13.1', APP_STAND = '22.12.2026 09:56', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
+const APP_V = '1.13.2', APP_STAND = '22.12.2026 10:42', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -1412,8 +1418,8 @@ function guessCat(text) {
 }
 /* "2 l Milch", "3x Joghurt", "Milch 2l" → Menge + Text */
 function splitQty(s) {
-  s = String(s || '').trim();
-  const U = '(?:x|×|stk\\.?|stück|g|gr|kg|ml|cl|dl|l|liter|pck\\.?|packung(?:en)?|pkg|dose[n]?|flasche[n]?|becher|bund|el|tl|prise[n]?|scheibe[n]?|glas|gläser|beutel|tüte[n]?|netz|kopf|köpfe|zehe[n]?|msp|stange[n]?|knolle[n]?|zweig[e]?|stiel[e]?|tafel[n]?|würfel|tasse[n]?|handvoll)';
+  s = String(s || '').trim().replace(/\bhand\s+voll\b/i, 'Handvoll');
+  const U = '(?:x|×|stk\\.?|stück(?:e|chen)?|st|g|gr|gramm|kg|kilo(?:gramm)?|ml|milliliter|cl|dl|l|liter|pck\\.?|pkt|pk|pak|packung(?:en)?|päckchen|paket(?:e)?|pkg|dose[n]?|flasche[n]?|becher|bund|el|tl|esslöffel|teelöffel|prise[n]?|scheibe[n]?|glas|gläser|beutel|tüte[n]?|netz|kopf|köpfe|zehe[n]?|msp|messerspitze[n]?|stange[n]?|knolle[n]?|zweig[e]?|stiel[e]?|stängel|tafel[n]?|würfel|tasse[n]?|handvoll|tube[n]?|rolle[n]?|kugel[n]?|riegel|blatt|blätter|schuss|spritzer|tropfen|schote[n]?|portion(?:en)?|flocke[n]?|cm|zentimeter)';
   let m = s.match(new RegExp('^(\\d+\\s*[½¼¾⅓⅔⅛]|\\d+(?:[.,]\\d+)?(?:\\s*[-–/]\\s*\\d+(?:[.,]\\d+)?)?|[½¼¾⅓⅔⅛]|ein(?:e|en)?|zwei|drei|vier)\\s*(' + U + ')?\\.?\\s+(.+)$', 'i'));
   if (m) return { q: (m[1] + (m[2] ? (/^(x|×)$/i.test(m[2]) ? '×' : ' ' + m[2]) : '')).trim(), t: m[3].trim() };
   m = s.match(new RegExp('^(.+?)\\s+(\\d+(?:[.,]\\d+)?)\\s*(' + U + ')?\\.?$', 'i'));
@@ -2771,7 +2777,8 @@ V.essen = {
     if (UI.p.tab === 'rez') {
       const q = norm(UI.p.rq || ''), rk = UI.p.rk || 'all', all = Rc.all(), l = all.filter(r => (rk === 'all' || rcKind(r) === rk) && (!q || norm(r.t + ' ' + (r.ing || '')).includes(q)));
       const kinds = '<div class="chips rkf">' + [['all', 'Alle', '📖']].concat(RK).map(([k, t, e]) => { const n = k === 'all' ? all.length : all.filter(r => rcKind(r) === k).length; return '<button type="button" class="chip" data-act="rcKindF" data-v="' + k + '" aria-pressed="' + (rk === k) + '">' + e + ' ' + t + ' <small>' + n + '</small></button>'; }).join('') + '</div>';
-      return '<div class="agsearch"><span>' + ic('search') + '</span><input class="inp" data-k="rq" placeholder="Rezept oder Zutat suchen …" value="' + esc(UI.p.rq || '') + '"></div>' + kinds +
+      Kcal.soon(2000); const kst = Kcal.status();
+      return '<div class="agsearch"><span>' + ic('search') + '</span><input class="inp" data-k="rq" placeholder="Rezept oder Zutat suchen …" value="' + esc(UI.p.rq || '') + '"></div>' + kinds + (kst ? '<p class="hint kc-st">' + esc(kst) + '</p>' : '') +
         (l.length ? '<div class="rcgrid">' + l.map(r => '<button class="rccard" data-act="rcOpen" data-r="' + r.id + '">' + (Taste.bad(r) ? '<i class="ta-badge" title="mögt ihr nicht">👎</i>' : '') + (r.img ? '<span class="rcimg"><img data-blob="' + r.img + '" alt=""></span>' : '<span class="rcimg emo">' + esc(r.ic || '🍽️') + '</span>') + '<b>' + esc(r.t) + '</b><small>' + [r.min ? '⏱ ' + r.min + ' Min.' : '', r.por ? '👥 ' + r.por : '', (k => k ? '🔥 ' + Kcal.fmt(k.v) + ' kcal' : '')(Kcal.get(r))].filter(Boolean).join(' · ') + '</small></button>').join('') + '</div>' : '<div class="empty">' + (q ? 'Nichts gefunden.' : 'Noch keine Rezepte. Speichere eure Lieblingsgerichte mit Zutaten – dann landen sie mit einem Tipp auf der Einkaufsliste.') + '</div>');
     }
     const a = esWeek(), sl = Meal.slots(), td = Dt.today();
@@ -2788,6 +2795,8 @@ V.essen = {
 };
 document.addEventListener('input', e => { if (e.target.dataset && e.target.dataset.k === 'rq') { UI.p.rq = e.target.value; debouncedCal(); } });
 ACT.esTab = a => { UI.p.tab = a.dataset.v; UI.render(); };
+/* neue Kalorien von Claude → Rezeptkarten gleich auffrischen */
+document.addEventListener('fp-kcal', () => { if (UI.cur === 'essen' && UI.p.tab === 'rez') UI.refresh(); });
 ACT.esNav = a => { UI.p.w = Dt.add(esWeek(), 7 * +a.dataset.n); UI.render(); };
 ACT.mlPick = a => Lock.need('ls', () => {
   /* eine Mahlzeit planen – oben umschalten auf „🍮 Nachtisch“ dazu */
@@ -2812,12 +2821,15 @@ const sh = Sheet.open({ title: slot[2] + ' ' + slot[1] + ' · ' + Dt.fmt(d, 'day
 });
 /* ===== Einkaufen für Rezepte: Zutaten zusammenrechnen, ankreuzen was fehlt, auf die Einkaufsliste ===== */
 const QWORD = { '½': .5, '¼': .25, '¾': .75, '⅓': 1 / 3, '⅔': 2 / 3, '⅛': .125, ein: 1, eine: 1, einen: 1, zwei: 2, drei: 3, vier: 4 };
-const QUNIT = [[/^(g|gr|gramm)$/, 'g', 1], [/^(kg|kilo|kilogramm)$/, 'g', 1000], [/^(ml)$/, 'ml', 1], [/^(l|liter)$/, 'ml', 1000], [/^(cl)$/, 'ml', 10], [/^(dl)$/, 'ml', 100],
-  [/^(el|essl\w*)$/, 'EL', 1], [/^(tl|teel\w*)$/, 'TL', 1], [/^(prisen?)$/, 'Prise', 1], [/^(dosen?)$/, 'Dose', 1], [/^(bund)$/, 'Bund', 1], [/^(pck|packung(en)?|pkg|packchen)$/, 'Pck.', 1],
+const QUNIT = [[/^(g|gr|gramm)$/, 'g', 1], [/^(kg|kilo|kilogramm)$/, 'g', 1000], [/^(ml|milliliter)$/, 'ml', 1], [/^(l|liter)$/, 'ml', 1000], [/^(cl)$/, 'ml', 10], [/^(dl)$/, 'ml', 100],
+  [/^(el|essl\w*)$/, 'EL', 1], [/^(tl|teel\w*)$/, 'TL', 1], [/^(prisen?)$/, 'Prise', 1], [/^(dosen?)$/, 'Dose', 1], [/^(bund)$/, 'Bund', 1], [/^(pck|packung(en)?|pkg|packchen|pkt|pk|pak|paket|pakete)$/, 'Pck.', 1],
   [/^(becher)$/, 'Becher', 1], [/^(zehen?)$/, 'Zehe', 1], [/^(scheiben?)$/, 'Scheibe', 1], [/^(glas|glaser)$/, 'Glas', 1], [/^(beutel)$/, 'Beutel', 1], [/^(flaschen?)$/, 'Flasche', 1],
   [/^(kopf|kopfe)$/, 'Kopf', 1], [/^(tuten?)$/, 'Tüte', 1], [/^(netz)$/, 'Netz', 1], [/^(msp|messerspitzen?)$/, 'Msp.', 1], [/^(stangen?)$/, 'Stange', 1], [/^(knollen?)$/, 'Knolle', 1],
-  [/^(zweige?)$/, 'Zweig', 1], [/^(stiele?)$/, 'Stiel', 1], [/^(tafeln?)$/, 'Tafel', 1], [/^(wurfel)$/, 'Würfel', 1], [/^(tassen?)$/, 'Tasse', 1], [/^(handvoll)$/, 'Handvoll', 1], [/^(stk|stuck|x|×)?$/, '', 1]];
-const PACK = new Set(['', 'Dose', 'Bund', 'Pck.', 'Becher', 'Zehe', 'Glas', 'Beutel', 'Flasche', 'Kopf', 'Tüte', 'Netz', 'Scheibe', 'Stange', 'Knolle', 'Tafel', 'Würfel']);
+  [/^(zweige?)$/, 'Zweig', 1], [/^(stiele?)$/, 'Stiel', 1], [/^(tafeln?)$/, 'Tafel', 1], [/^(wurfel)$/, 'Würfel', 1], [/^(tassen?)$/, 'Tasse', 1], [/^(handvoll)$/, 'Handvoll', 1],
+  [/^(tuben?)$/, 'Tube', 1], [/^(rollen?)$/, 'Rolle', 1], [/^(kugeln?)$/, 'Kugel', 1], [/^(riegel)$/, 'Riegel', 1], [/^(blatt|blatter|blattchen)$/, 'Blatt', 1], [/^(schuss)$/, 'Schuss', 1],
+  [/^(spritzer)$/, 'Spritzer', 1], [/^(tropfen)$/, 'Tropfen', 1], [/^(schoten?)$/, 'Schote', 1], [/^(portionen?)$/, 'Portion', 1], [/^(flocken?)$/, 'Flocke', 1], [/^(stangel|stengel)$/, 'Stiel', 1],
+  [/^(cm|zentimeter)$/, 'cm', 1], [/^(stk|stuck|stucke|stuckchen|st|x|×)?$/, '', 1]];
+const PACK = new Set(['', 'Dose', 'Bund', 'Pck.', 'Becher', 'Zehe', 'Glas', 'Beutel', 'Flasche', 'Kopf', 'Tüte', 'Netz', 'Scheibe', 'Stange', 'Knolle', 'Tafel', 'Würfel', 'Tube', 'Rolle', 'Kugel']);
 function qNum(x) {
   x = String(x || '').trim().toLowerCase(); if (x in QWORD) return QWORD[x];
   let m = x.match(/^(\d+)\s*([½¼¾⅓⅔⅛])$/); if (m) return +m[1] + QWORD[m[2]];
@@ -2944,7 +2956,7 @@ ACT.rcShopPick = () => {
 ACT.rcOpen = a => {
   const r = Rc.get(a.dataset.r); if (!r) return; const ings = Rc.ings(r), bad = Taste.check(r), badG = Taste.dishBad(r.t);
   const badOf = x => bad.find(b => b.l === norm(x));
-  const kcHtml = () => { const k = Kcal.get(Rc.get(r.id) || r); return k ? '🔥 ca. <b>' + Kcal.fmt(k.v) + ' kcal</b> pro Portion' + (k.s === 'auto' && k.part ? '*' : '') + ' <span class="kc-i">ⓘ</span>' : '🔥 Kalorien: ' + (typeof AI !== 'undefined' && AI.on() && Rc.ings(r).length ? 'Claude rechnet …' : 'antippen zum Eintragen'); };
+  const kcHtml = () => { const k = Kcal.get(Rc.get(r.id) || r); return k ? '🔥 ca. <b>' + Kcal.fmt(k.v) + ' kcal</b> pro Portion' + (k.est ? ' (geschätzt)' : k.s === 'auto' && k.part ? '*' : '') + ' <span class="kc-i">ⓘ</span>' : '🔥 Kalorien: ' + (typeof AI !== 'undefined' && AI.on() && Rc.ings(r).length ? 'Claude rechnet …' : 'antippen zum Eintragen'); };
   const sh = Sheet.open({ title: '', cls: 'rcsheet', wide: UI.wide, html: (r.img ? '<div class="rchero"><img data-blob="' + r.img + '" alt=""></div>' : '<div class="rchero emo">' + esc(r.ic || '🍽️') + '<button class="btn ghost rc-imgweb" data-x="imgweb">🌐 Bild aus dem Internet</button>' + '</div>') +
     (r.img && r.ib && r.ib.src ? '<p class="hint rcib">📷 ' + esc(r.ib.by || 'Foto') + (r.ib.lic ? ' · ' + esc(r.ib.lic) : '') + ' · <a href="' + esc(r.ib.src) + '" target="_blank" rel="noopener noreferrer">' + esc(r.ib.via || 'Quelle') + '</a></p>' : '') +
     '<h2>' + esc(r.t) + '</h2><p class="hint">' + (r.min ? '⏱ ' + r.min + ' Min. ' : '') + (r.por ? '· 👥 ' + r.por + ' Portionen' : '') + '</p>' + '<button class="rc-kcal" data-x="kcal">' + kcHtml() + '</button>' + (r.no ? '<p class="rc-d">' + esc(r.no) + '</p>' : '') +
@@ -3075,10 +3087,32 @@ gelatine/blattgelatine 340 S1.7 P9
 puddingpulver/vanillepuddingpulver/schokopuddingpulver 350 P37
 sahnesteif/sahnefestiger 400 P8
 tortenguss 350 P12
+gotterspeise/wackelpudding/wackelpeter 340 P12
+nougat/nugat/nougatmasse 530 P200
+kuchenglasur/schokoglasur/schokoladenglasur/fettglasur/glasur 520 E15 P125
+fondant/rollfondant/zuckerguss 390 P250
+lebensmittelfarbe/speisefarbe/sussstoff/flussigsussstoff/stevia/erythrit 0
+xylit/birkenzucker 240 E15
+karamell/karamellsosse/karamellsauce/dulce_de_leche/salzkaramell 400 E20 P250
+schokosauce/schokososse/schokoladensauce/schokoladensosse 300 E20 P250
+vanillesosse/vanillesauce/vanillesose 110 D1.05 P500
+pudding/vanillepudding/schokopudding/grießpudding/griesspudding 110 S125 P500
+spekulatius/lebkuchen/printen/dominosteine/stollen/christstollen 420 S10 P200
+platzchen/zimtsterne/vanillekipferl/makronen/kokosmakronen 450 S8 P200
+gummibarchen/fruchtgummi/marshmallows/smarties/schokolinsen/bonbons/susigkeiten/sussigkeiten 380 P200
+salzstangen/salzbrezeln/cracker/kracker/knackebrot 390 S10 P150
+chips/kartoffelchips/tortillachips/nachos 530 P175
+proteinpulver/eiweisspulver 380 E10
 marzipan/marzipanrohmasse 450 P200
 rosinen/sultaninen 300 E15
 mandeln/gemahlene_mandeln/mandelstifte/mandelblattchen/mandelmehl 600 E8 P200
-haselnusse/haselnuss/walnusse/walnuss/nusse/nuss/cashews/cashewkerne/pistazien/nussmischung/pekannusse/macadamia/gemahlene_haselnusse/haselnusskerne/walnusskerne 650 E8 P200
+haselnusse/haselnuss/gemahlene_haselnusse/haselnusskerne 640 E8 P200
+walnusse/walnuss/walnusskerne/pekannusse/pekannuss/paranusse 690 E8 P200
+cashews/cashewkerne/cashew 580 E8 P200
+pistazien/pistazienkerne 580 E8 P200
+macadamia/macadamianusse 720 E8 P200
+nusse/nuss/nussmischung/gemischte_nusse/nusskerne 620 E8 P200
+studentenfutter 480 E10 P200
 erdnusse/erdnuss/erdnusskerne 600 E10 P200
 pinienkerne 670 E10
 sonnenblumenkerne/kurbiskerne/sesam/leinsamen/chiasamen/hanfsamen 570 E10
@@ -3087,8 +3121,10 @@ erdnussbutter/erdnussmus/mandelmus/tahini/tahin/cashewmus 620 E16
 mohn/mohnback/backmohn 480 E10 P250
 semmelbrosel/paniermehl/panko 350 E10
 croutons 420 P100
-nudeln/pasta/spaghetti/penne/fusilli/tagliatelle/makkaroni/farfalle/rigatoni/linguine/bandnudeln/lasagneplatten/lasagnenudeln/spirelli/orecchiette/tortiglioni/eiernudeln/vollkornnudeln/hornchennudeln/suppennudeln/spaghettini/conchiglie/pappardelle 355 P500
+nudeln/pasta/spaghetti/penne/fusilli/tagliatelle/makkaroni/farfalle/rigatoni/linguine/bandnudeln/spirelli/orecchiette/tortiglioni/eiernudeln/vollkornnudeln/hornchennudeln/suppennudeln/spaghettini/conchiglie/pappardelle 355 P500
 spatzle/kasespatzle 250 P500
+lasagneplatten/lasagneblatter/lasagnenudeln/lasagne-platten 355 S18 P250
+pfannkuchenteig/crepeteig/waffelteig 200 P500
 gnocchi/schupfnudeln 150 P500
 tortellini/ravioli/maultaschen 260 P250
 reisnudeln/glasnudeln/mie-nudeln/mienudeln/udon/ramen 350 P250
@@ -3096,20 +3132,22 @@ reis/basmatireis/jasminreis/langkornreis/risottoreis/milchreis/wildreis/vollkorn
 couscous/bulgur/quinoa/hirse/polenta/maisgries 350 E12 P500
 kartoffel/kartoffeln/festkochende_kartoffeln/mehligkochende_kartoffeln/drillinge/salzkartoffeln/pellkartoffeln/kartoffelwurfel 75 S120
 susskartoffel 86 S250
-pommes/pommes_frites/backofenpommes/kroketten/rosti/kartoffelrosti 170 P750
+pommes/pommes_frites/backofenpommes/kroketten/rosti/kartoffelrosti 150 P750
 brot/bauernbrot/vollkornbrot/mischbrot/roggenbrot/graubrot/dinkelbrot/sauerteigbrot/weissbrot 250 Z40 S500
-toast/toastbrot/sandwichtoast/vollkorntoast 260 Z25 S25
+toast/toastbrot/sandwichtoast/vollkorntoast 260 Z25 S25 P500
 brotchen/semmel/weizenbrotchen/aufbackbrotchen/laugenbrotchen/burgerbrotchen/burger_buns/hot_dog_brotchen/milchbrotchen 270 S60
+brezel/brezeln/laugenbrezel/laugenbrezeln/breze/brezn/laugenstange/laugenstangen 270 S85
 baguette 260 S250 Z20
 ciabatta/focaccia 260 S300
 fladenbrot/pita 270 S400
-tortilla/tortillas/wraps/wrap/tortillafladen 300 S60
+tortilla/tortillas/wraps/wrap/tortillafladen 300 S62 P370
+taco-shells/tacoshells/taco_shells/taco_schalen/tacoschalen/tacos 480 S11 P150
 blatterteig 400 P275 S275
 pizzateig/hefeteig 260 P400
 yufka/filoteig/strudelteig 300 P250
 murbeteig 450 P275
 knodel/semmelknodel/kartoffelknodel/klosse/serviettenknodel 150 S80
-ei/eier 155 S60
+ei/eier 155 S55
 eigelb 350 S18
 eiweiss/eiklar 50 S33
 milch/vollmilch/frischmilch/h-milch 64 D1.03 E15 P1000
@@ -3118,6 +3156,8 @@ buttermilch 37 P500
 kondensmilch/dosenmilch 130 E15
 hafermilch/haferdrink/sojamilch/sojadrink/mandelmilch/mandeldrink/reisdrink/pflanzendrink 45 P1000
 kokosmilch/kokoscreme 180 P400
+kefir/ayran/dickmilch 60 P500
+sojasahne/hafersahne/hafer_cuisine/soja_cuisine/pflanzensahne/pflanzliche_sahne 150 P200 E15
 sahne/schlagsahne/susse_sahne/rahm/schlagrahm/sprühsahne/spruhsahne/flussige_sahne/vollrahm 310 P200 E15
 kochsahne/cremefine/kochcreme/kochrahm/sahne_zum_kochen 170 P200 E15
 saure_sahne/sauerrahm 115 P200 E15
@@ -3132,11 +3172,13 @@ skyr 63 P450 E15
 mascarpone 450 P250 E15
 ricotta 140 P250 E15
 huttenkase/korniger_frischkase 100 P200
-butter/salzbutter/susrahmbutter/weiche_butter/kalte_butter/zerlassene_butter 740 E15 P250 S250 X1
+butter/salzbutter/susrahmbutter/weiche_butter/kalte_butter/zerlassene_butter 740 E15 P250 S20 X1
+krauterbutter/knoblauchbutter 650 E15 P125 X1
 margarine/pflanzenmargarine/alsan 720 E15 P500 X1
 butterschmalz/schmalz/ghee 900 E13 X1
-kase/reibekase/geriebener_kase/kase_gerieben/pizzakase/gratinkase/streukase 350 Z25 P200 E7
-gouda/emmentaler/bergkase/cheddar/edamer/appenzeller/tilsiter/leerdammer/gruyere 380 Z25 P200 E7
+kase/reibekase/geriebener_kase/kase_gerieben/pizzakase/gratinkase/streukase 350 Z20 P200 E7
+schmelzkase/scheiblettenkase/kochkase/schmelzkasescheiben/sandwichscheiben/burgerkase 280 Z20 P200
+gouda/emmentaler/bergkase/cheddar/edamer/appenzeller/tilsiter/leerdammer/gruyere 360 Z20 P200 E7
 parmesan/grana_padano/pecorino/hartkase/parmigiano 390 E6 P100 X1
 mozzarella/burrata 250 S125 P125
 feta/hirtenkase/schafskase/salzlakenkase 270 P200
@@ -3146,21 +3188,28 @@ gorgonzola/blauschimmelkase 350 P150
 raclettekase/raclette 350 Z30 P400
 hackfleisch/hack/gehacktes/gemischtes_hackfleisch/gemischtes_hack/hackfleisch_gemischt/schweinehack/mett 250 P500
 rinderhack/rinderhackfleisch/lammhack/gefluegelhack/putenhack 200 P500
-hahnchen/hahnchenbrust/hahnchenbrustfilet/hahnchenfilet/huhnchen/huhnerbrust/huhnerbrustfilet/putenbrust/putenfilet/pute/putenschnitzel/hahnchengeschnetzeltes/putengeschnetzeltes/hahnchenbrustfilets/maishahnchenbrust 110 S150 P400
-hahnchenschenkel/hahnchenkeule/hahnchenkeulen/keule/haxe/chicken_wings/hahnchenflugel 190 S250
-brathahnchen/ganzes_hahnchen/suppenhuhn/huhn 200 S1200
+hahnchenbrust/hahnchenbrustfilet/hahnchenfilet/huhnerbrust/huhnerbrustfilet/putenbrust/putenfilet/pute/putenschnitzel/hahnchengeschnetzeltes/putengeschnetzeltes/hahnchenbrustfilets/maishahnchenbrust 110 S150 P400
+hahnchenschenkel/hahnchenkeule/hahnchenkeulen/hahnchenunterschenkel/keule/keulen/drumsticks 160 S230
+chicken_wings/hahnchenflugel/chickenwings 220 S90
+haxe/schweinshaxe/eisbein 200 S1000
+hahnchen/huhnchen/brathahnchen/ganzes_hahnchen/suppenhuhn/huhn/poularde/maishahnchen 150 S1200
+gyros/gyrosfleisch/donerfleisch/doner/kebab 220 P500
+frikadelle/frikadellen/bulette/buletten/hackballchen/fleischballchen/kottbullar/cevapcici 250 S60
+patty/patties/burgerpatty/burgerpatties/hamburger_patties 250 S125
 schweinefilet/schweinelende 120 S400
-schweinefleisch/schwein/schweinenacken/nacken/schweinegulasch/kassler/kasseler 230 S200
-schweinebauch/bauchfleisch 450 S200
-kotelett/schweinekotelett/kotelette 200 S200
+schweinefleisch/schwein/schweinenacken/nacken/schweinegulasch 230 S200
+kassler/kasseler/kasslerkotelett/kassler_lachs 160 S200 P300
+schweinebauch/bauchfleisch 300 S200
+kotelett/schweinekotelett/kotelette 165 S180
 schnitzel/schweineschnitzel/kalbsschnitzel 120 S150
 rindfleisch/rind/rinderfilet/rinderhuft/hufte/huftsteak/steak/steaks/rumpsteak/entrecote/roastbeef/rinderbraten/tafelspitz/suppenfleisch/beinscheibe 150 S200
 gulasch/gulaschfleisch/rindergulasch/geschnetzeltes 160 P500
-rouladen/rinderrouladen 150 S180
+rouladen/rinderrouladen 125 S160
 lamm/lammfleisch/lammkeule/lammfilet/lammkotelett 230 S150
 ente/entenbrust/gans 240 S350
-speck/bacon/schinkenwurfel/speckwurfel/fruhstucksspeck/bauchspeck/schinkenspeck/durchwachsener_speck/pancetta 450 Z10 P125
+speck/bacon/speckwurfel/fruhstucksspeck/bauchspeck/schinkenspeck/durchwachsener_speck/pancetta 450 Z10 P125
 schinken/kochschinken/hinterschinken/putenbrustaufschnitt 120 Z20 P150
+schinkenwurfel/katenschinkenwurfel/schinkenstreifen 250 P125
 roher_schinken/serranoschinken/parmaschinken/prosciutto/schwarzwalder_schinken/rohschinken 250 Z15 P100
 salami/chorizo/peperonisalami/salamischeiben 450 Z5 P100
 wurstchen/wiener/wienerle/frankfurter/bockwurst/geflugelwurstchen/cocktailwurstchen 270 S50
@@ -3169,6 +3218,9 @@ leberkase/fleischkase 300 Z100
 fleischwurst/lyoner/aufschnitt/wurst 280 Z15
 lachs/lachsfilet/lachsfilets/rauchlachs/raucherlachs/wildlachs 200 S125 Z20 P200
 thunfisch/thunfisch_naturell/thunfisch_im_eigenen_saft 110 P150
+thunfisch_in_ol/thunfisch_in_oel/thunfisch_ol 200 P150
+schlemmerfilet 160 P400
+falafel 330 S20 P200
 fisch/fischfilet/kabeljau/seelachs/alaska-seelachs/forelle/dorsch/zander/tilapia/pangasius/rotbarsch/scholle/seelachsfilet/kabeljaufilet/heilbutt/viktoriabarsch/dorade/wolfsbarsch 85 S125
 garnelen/shrimps/krabben/scampi/riesengarnelen/king_prawns/crevetten/garnele 80 P200
 muscheln/miesmuscheln/tintenfisch/calamari/oktopus 80 P500
@@ -3181,12 +3233,12 @@ rostzwiebel/rostzwiebeln/geroestete_zwiebeln 550 E5
 schalotte/schalotten 40 S25
 fruhlingszwiebel/fruhlingszwiebeln/lauchzwiebel/lauchzwiebeln 30 S15 B100
 knoblauch/knoblauchzehe/knoblauchzehen 140 S4 K40
-tomate/tomaten/fleischtomate/rispentomate/strauchtomate/romatomate/eiertomate 18 S80
+tomate/tomaten/fleischtomate/rispentomate/strauchtomate/romatomate/eiertomate 18 S80 P400 C22
 kirschtomaten/cherrytomaten/cocktailtomaten/datteltomaten/kirschtomate/cherrytomate 20 S15 P250
 getrocknete_tomaten/sonnengetrocknete_tomaten 250 P200 S7
 dosentomaten/gehackte_tomaten/stuckige_tomaten/geschalte_tomaten/pizzatomaten/tomatenstucke/polpa 22 P400
 passierte_tomaten/passata/tomatenpassata 30 P500
-tomatenmark/tomatenpuree 80 E15 P200
+tomatenmark/tomatenpuree 80 E15 P140
 tomatensosse/tomatensauce/tomatensose/pastasauce 50 P500
 paprika/paprikaschote/paprikaschoten/rote_paprika/gelbe_paprika/grune_paprika/spitzpaprika 30 S160
 zucchini/zucchino 20 S250
@@ -3202,7 +3254,7 @@ spinat/blattspinat/babyspinat/tk-spinat/junger_spinat 23 P450
 rahmspinat 70 P450
 champignons/champignon/pilze/braune_champignons/egerlinge/steinpilze/pfifferlinge/shiitake/krauterseitlinge/austernpilze/waldpilze/pilzmischung 20 P250 S20
 erbsen/tk-erbsen/zuckerschoten/erbsen_und_mohren/kaiserschoten 80 P300
-mais/zuckermais/maiskorner/gemusemais 90 P140
+mais/zuckermais/maiskorner/gemusemais 90 P285
 gurke/salatgurke/schlangengurke/minigurke 15 S400
 gewurzgurken/cornichons/essiggurken/gewurzgurke 20 S30 P360
 salat/kopfsalat/eisbergsalat/romanasalat/lollo_rosso/blattsalat/salatherzen/endiviensalat/radicchio/chicoree/pflucksalat/salatmischung 15 S300 K300
@@ -3214,7 +3266,7 @@ kurbis/hokkaido/butternut/butternusskurbis/hokkaidokurbis/kurbisfleisch/muskatku
 avocado/avocados 160 S150
 ingwer/ingwerwurzel/frischer_ingwer 80 S20
 chili/chilischote/chilischoten/peperoni/jalapeno/jalapenos/peperoncini 40 S10
-oliven/schwarze_oliven/grune_oliven/kalamata 145 P150 S4
+oliven/schwarze_oliven/grune_oliven/kalamata 145 P180 S4
 kapern 25 E10 P100
 spargel/gruner_spargel/weisser_spargel 20 S20 P500
 rosenkohl 45 P500
@@ -3222,6 +3274,8 @@ fenchel/fenchelknolle 30 S250
 kohlrabi 25 S300
 radieschen/rettich 15 S10 B150
 rote_bete/rote_beete/randen 45 S150 P500
+gemuse/gemusemischung/tk-gemuse/kaisergemuse/wokgemuse/pfannengemuse/suppengemuse/buttergemuse/mischgemuse/rahmgemuse 40 P450
+obst/obstsalat/fruchte/fruchtmischung 55 P500
 pastinake/pastinaken/petersilienwurzel/steckrube/schwarzwurzeln 60 S150
 kidneybohnen/rote_bohnen/weisse_bohnen/bohnen/borlottibohnen/schwarze_bohnen/cannellini/baked_beans/wachtelbohnen 100 P250
 grune_bohnen/brechbohnen/prinzessbohnen/buschbohnen/stangenbohnen/keniabohnen 30 P300
@@ -3232,7 +3286,7 @@ edamame/sojabohnen 120 P400
 sprossen/sojasprossen/mungobohnensprossen/bambussprossen 25 P180
 apfel/apfel/aepfel 52 S150
 banane/bananen 90 S120
-birne/birnen 55 S160
+birne/birnen 55 S160 P460 C60
 orange/orangen/apfelsine/blutorange 47 S180
 mandarine/mandarinen/clementine/clementinen 45 S70 P175
 zitrone/zitronen/bio-zitrone/limette/limetten 30 S100
@@ -3246,9 +3300,9 @@ kirschen/sauerkirschen/schattenmorellen/kirsche 60 S8 P350
 pflaumen/zwetschgen/zwetschen/pflaume/zwetschge 47 S35
 trauben/weintrauben/weintraube 70 S5 P500
 mango/mangos 60 S300
-ananas 50 S1000 P340
-pfirsich/pfirsiche/nektarine/nektarinen 40 S150 P250
-aprikose/aprikosen/marillen 45 S40 P250
+ananas 50 S1000 P340 C60
+pfirsich/pfirsiche/nektarine/nektarinen 40 S150 P480 C60
+aprikose/aprikosen/marillen 45 S40 P480 C60
 kiwi/kiwis 60 S75
 melone/wassermelone/honigmelone/cantaloupe 30 S1500
 rhabarber 15 S150
@@ -3256,7 +3310,7 @@ datteln/softdatteln/medjool 280 S8
 feigen/feige 70 S50
 getrocknete_aprikosen/getrocknete_cranberries/cranberries/trockenobst/getrocknete_feigen 300 E10
 granatapfel/granatapfelkerne 75 S250
-apfelmus/apfelkompott 75 P360 E15
+apfelmus/apfelkompott 75 P700 E15
 ol/olivenol/rapsol/sonnenblumenol/pflanzenol/speiseol/bratol/sesamol/kokosol/erdnussol/walnussol/leinol/neutrales_ol/natives_olivenol/olivenol_extra_vergine/trufelol/kurbiskernol/rapsol_zum_braten 880 E12 D0.92 X1
 essig/weissweinessig/apfelessig/rotweinessig/balsamico_bianco/reisessig/krauteressig/weinessig 20 E15 X1
 balsamico/balsamicoessig/aceto_balsamico/balsamicocreme 120 E15 X1
@@ -3269,12 +3323,21 @@ tabasco/sriracha/sambal/sambal_oelek/chilisauce/harissa/chilipaste 100 E15 X1
 currypaste/rote_currypaste/grune_currypaste/gelbe_currypaste/misopaste/miso 150 E15 X1
 pesto/pesto_genovese/basilikumpesto/barlauchpesto/pesto_rosso 450 E15 P190
 ajvar 80 E15 P350
+sauce_hollandaise/hollandaise/sosse_hollandaise/hollandaise_sauce/sauce_bearnaise/bearnaise 300 D1 P250
+bratensosse/bratensauce/jus/rahmsosse/rahmsauce/jagersosse 60 P250
+fix/sossenpulver/bratensossenpulver/sossenfix 340 P40
+meerrettich/sahnemeerrettich 90 E15 P140 X1
+salatcreme/miracel_whip/miracle_whip 280 E15 P250 X1
+dressing/salatdressing/vinaigrette/joghurtdressing 300 E15 X1
 hummus 250 E15 P200
 bruhe/gemusebruhe/huhnerbruhe/rinderbruhe/fleischbruhe/fond/kalbsfond/fischfond/wildfond/geflugelfond/bruhwurfel/gemusefond/instantbruhe/rinderfond/huhnerfond/bratenfond 5 S10 E5
 wasser/lauwarmes_wasser/kaltes_wasser/heisses_wasser/warmes_wasser/kochendes_wasser/eiswasser 0
 salz/meersalz/krautersalz/jodsalz/fleur_de_sel/grobes_salz/salz_und_pfeffer 0
 pfeffer/schwarzer_pfeffer/weisser_pfeffer/cayennepfeffer/gewurz/gewurze/paprikapulver/rosenpaprika/edelsusspaprika/paprika_edelsuss/geraucherter_paprika/currypulver/curry/kurkuma/zimt/zimtstange/muskat/muskatnuss/nelken/gewurznelken/lorbeer/lorbeerblatt/lorbeerblatter/kreuzkummel/kummel/oregano/basilikum/thymian/rosmarin/petersilie/schnittlauch/dill/koriander/minze/salbei/estragon/majoran/kerbel/bohnenkraut/ingwerpulver/knoblauchpulver/chilipulver/chiliflocken/piment/kardamom/sternanis/vanilleschote/vanilleextrakt/vanillearoma/zitronenabrieb/zitronenschale/orangenschale/abrieb/krauter/italienische_krauter/krauter_der_provence/tk-krauter/gartenkrauter/zitronengras/backaroma/bittermandelaroma/rum-aroma/lebkuchengewurz/spekulatiusgewurz/garam_masala/ras_el_hanout/chili_con_carne_gewurz/pizzagewurz/gyrosgewurz/paprikagewurz/grillgewurz/fenchelsamen/senfsaat/wacholderbeeren/safran/glutamat/lebensmittelfarbe/eiswurfel/crushed_ice/crushed-ice/ice/minzblatter/minzblatt/basilikumblatter 0
 eis/vanilleeis/speiseeis/eiscreme/schokoeis/erdbeereis/softeis 200 S50 P500
+pizza/tiefkuhlpizza/tk-pizza/fertigpizza 240 S350
+tortenboden/biskuitboden/obsttortenboden/obstboden/wiener_boden 300 S300 P300
+kartoffelsalat/nudelsalat/krautsalat/fleischsalat/eiersalat 160 P500
 sossenbinder/saucenbinder/mehlschwitze 350 E10
 wein/weisswein/rotwein/rose/rosewein/trockener_weisswein/trockener_rotwein/sherry/portwein/marsala/weisswein_trocken/rotwein_trocken 75 D1 P750
 sekt/prosecco/champagner/cremant/cava/secco 80 D1 P750
@@ -3291,7 +3354,7 @@ kaffee/espresso/tee/schwarzer_tee/gruner_tee/fruchtetee/krautertee/pfefferminzte
 mineralwasser/sprudel/sprudelwasser/sodawasser/soda/selters/tafelwasser 0
 `;
 const Kcal = (() => {
-  const T = [], PACK = { 'Dose': 400, 'Glas': 350, 'Becher': 200, 'Pck.': 200, 'Beutel': 125, 'Tüte': 100, 'Flasche': 700, 'Netz': 1000 };
+  const T = [], PACK = { 'Dose': 400, 'Glas': 350, 'Becher': 200, 'Pck.': 200, 'Beutel': 125, 'Tüte': 100, 'Flasche': 700, 'Netz': 1000, 'Tube': 150 };
   const stem = w => w.length > 4 ? w.replace(/(en|er|n|e|s)$/, '') : w;
   for (const ln of KC_T.trim().split('\n')) {
     const m = ln.trim().match(/^(\S+)\s+([\d.]+)(.*)$/); if (!m) continue;
@@ -3317,14 +3380,40 @@ const Kcal = (() => {
     }
     if (memo.size > 3000) memo.clear(); memo.set(key, best); return best;
   }
+  function find2(base, extra) {
+    const b = find(base); if (!extra) return b;
+    const b2 = find(base + ' ' + String(extra).replace(/[(),;]/g, ' '));
+    return b2 && b2 !== b && (!b || (b2.r.includes(b.r) && b2.r.length > b.r.length)) ? b2 : b;
+  }
+  /* Gewicht in der Zeile: „(ca. 200 g)“, „(à 400 g)“, „je 150 g“, „(720 ml)“, „(ca. 1,2 kg)“ */
+  function wIn(t) {
+    const m = norm(t).match(/(?:^|[\s(,;/])(je|a|pro|zu)?\s*(?:ca\.?|etwa|circa|ungefahr)?\s*(\d+(?:[.,]\d+)?)\s*(kg|g|gr|gramm|ml|l|liter|cl|dl)\.?(?=[\s),;/]|$)/);
+    if (!m) return null;
+    const v = parseFloat(m[2].replace(',', '.')) * ({ kg: 1000, l: 1000, liter: 1000, cl: 10, dl: 100 }[m[3]] || 1);
+    return v > 0 ? { v, ml: /^(ml|l|liter|cl|dl)$/.test(m[3]), each: !!m[1] } : null;
+  }
+  const NUMW = { ein: 1, eine: 1, einer: 1, einem: 1, eins: 1, zwei: 2, drei: 3, vier: 4, funf: 5, sechs: 6 };
+  const PIECE = /^(stange|knolle|tafel|wurfel|kopf|tube|rolle|kugel)$/;
   /* eine Zutaten-Zeile → Gramm und kcal (null = Überschrift, miss = unbekannt) */
   function line(raw) {
-    raw = String(raw || '').trim(); const nr = norm(raw);
+    raw = String(raw || '').trim();
+    /* Chefkoch-Schreibweisen „Zehe/n“, „Ei(er)“, „Zwiebel(n)“ → Grundwort */
+    const clean = raw.replace(/([A-Za-zÄÖÜäöüß])(?:\/(?:n|en|e|s|er|nen)|\((?:n|en|e|s|er|nen)\))(?=[\s,.;)]|$)/g, '$1'), nr = norm(clean);
     if (!raw || /:\s*$/.test(raw) || (!/\d/.test(raw) && /^(fur |zum |zur |ausserdem|dazu$|optional|deko|topping)/.test(nr))) return null;
-    const x = qParse(raw), e = find(x.t); if (!e) return { l: raw, miss: true };
-    const n = x.n, u = x.u, uw = norm(u || '').replace(/\./g, '');
+    const sp = splitQty(clean.replace(/^(ca\.?|etwa)\s+/i, '')), x = qParse(clean), inner = (sp.t.match(/\(([^)]*)\)/g) || []).join(' ');
+    const e = find2(x.t, inner); if (!e) return { l: raw, miss: true };
+    let n = x.n; const u = x.u, uw = norm(u || '').replace(/\./g, '');
+    /* „Eigelb von 2 Eiern“ */
     let g = null;
-    if (!n) {
+    if (!n && /eigelb|eiweiss|eiklar|dotter/.test(nr)) { const m = nr.match(/(?:von|aus)\s+(\d+|ein|einem|einer|eins|zwei|drei|vier|funf|sechs)\s+ei/); if (m) { n = +m[1] || NUMW[m[1]] || 1; g = n * (e.S || 18); } }
+    /* Gewicht in Klammern gilt bei Stück und Packungen: „1 Lachsfilet (ca. 200 g)“, „2 Dosen Tomaten (à 400 g)“ */
+    const w = n && (u === '' || u in PACK || PIECE.test(uw)) ? wIn(sp.t) : null;
+    if (g !== null) { }
+    else if (w) {
+      const gw = w.v * (w.ml ? (e.D || 1) : 1), one = (u in PACK ? e.P || PACK[u] : e.S) || 0;
+      g = w.each || n <= 1 || (one && gw <= one * 1.6) ? n * gw : gw;
+    }
+    else if (!n) {
       /* ohne Menge: Gewürze und Gemüse zählen kaum, Fett/Zucker/Würze als kleine Menge – alles andere ist unsicher */
       if (e.kcal <= 40) g = 0;
       else if (e.X || /(^| )(zum|zur|fur die|fur den|nach belieben|etwas|bestreuen|bestauben|braten|anbraten|garnier|einfetten|fett fur|form|deko|verfeinern)/.test(nr)) g = e.E || 10;
@@ -3334,7 +3423,10 @@ const Kcal = (() => {
     else if (u === 'EL') g = n * (e.E || 15); else if (u === 'TL') g = n * (e.E || 15) / 3;
     else if (u === 'Prise') g = n * .5; else if (u === 'Zehe') g = n * 4;
     else if (u === 'Scheibe') g = n * (e.Z || 20); else if (u === 'Bund') g = n * (e.B || 40); else if (u === 'Kopf') g = n * (e.K || e.S || 500);
+    else if (u === 'Netz') g = n * 1000;
     else if (u in PACK) g = n * (e.P || PACK[u]);
+    else if (u === 'Rolle') g = n * (e.P || e.S || 250); else if (u === 'Kugel') g = n * (e.S || 50); else if (u === 'Riegel') g = n * 20;
+    else if (u === 'Blatt') g = n * (e.S || 1); else if (u === 'Schote') g = n * (e.S || 5); else if (u === 'Portion') g = n * (e.S || 100); else if (u === 'Flocke') g = n * 5;
     else if (u === '') g = e.S ? n * e.S : e.kcal <= 40 ? 0 : null;
     else if (/^(handvoll|hand)$/.test(uw)) g = n * 30;
     else if (/^(tassen?|becher)$/.test(uw)) g = n * 150 * (e.D || 1);
@@ -3343,18 +3435,21 @@ const Kcal = (() => {
     else if (/^(schuss|schusse)$/.test(uw)) g = n * 15 * (e.D || 1);
     else if (/^(cm|zentimeter)$/.test(uw)) g = n * 5;
     if (g === null || !isFinite(g)) return { l: raw, miss: true, e };
-    const k = (u in PACK && e.C ? e.C : e.kcal) * g / 100;
+    const k = ((u in PACK || w) && u !== 'Netz' && e.C ? e.C : e.kcal) * g / 100;
     return { l: raw, g: Math.round(g), kc: Math.round(k), e };
   }
   const cache = new Map();
   /* ganzes Rezept: Summe, pro Portion, unbekannte Zeilen */
   function calc(r) {
-    const ck = String(r.ing || '') + '|' + (r.por || ''); if (cache.has(ck)) return cache.get(ck);
+    const ck = String(r.ing || '') + '|' + (r.por || '') + '|' + rcKind(r); if (cache.has(ck)) return cache.get(ck);
     const rows = [], miss = []; let tot = 0;
     try { for (const l of Rc.ings(r)) { const x = line(l); if (!x) continue; rows.push(x); if (x.miss) miss.push(x.l); else tot += x.kc; } } catch (e) { }
-    const por = Math.max(1, +r.por || 1), known = rows.length - miss.length, per = Math.round(tot / por / 10) * 10;
+    /* fehlen die Portionen, gilt eine übliche Zahl (Hauptgericht 4, Kuchen 12, Getränk 1) */
+    const porKnown = +r.por > 0, por = porKnown ? +r.por : ({ h: 4, n: 4, b: 12, g: 1, s: 4 }[rcKind(r)] || 4), known = rows.length - miss.length, per = Math.round(tot / por / 10) * 10;
     const ok = known > 0 && tot > 0 && miss.length <= Math.max(1, Math.floor(rows.length * .25)) && per >= 15 && per <= 3000;
-    const o = { rows, miss, tot: Math.round(tot), per, por: +r.por || 0, ok };
+    /* unglaubwürdig für diese Art (z. B. Hauptgericht mit 60 oder 2500 kcal) → Claude prüft nach */
+    const bd = { h: [100, 1600], n: [40, 1000], b: [40, 900], g: [0, 700], s: [10, 1200] }[rcKind(r)] || [40, 1600], odd = per < bd[0] || per > bd[1];
+    const o = { rows, miss, tot: Math.round(tot), per, por, porGuess: !porKnown, odd, ok };
     if (cache.size > 400) cache.clear(); cache.set(ck, o); return o;
   }
   const hash = r => { let h = 5381; for (const c of Rc.ings(r).map(l => qKey(qParse(l).t)).sort().join('|')) h = (h * 33 + c.charCodeAt(0)) >>> 0; return h.toString(36); };
@@ -3363,21 +3458,61 @@ const Kcal = (() => {
     if (!r) return null;
     try {
       if (r.kcs === 'hand' && r.kc > 0) return { v: +r.kc, s: 'hand' };
-      if ((r.kcs === 'web' || r.kcs === 'ki') && r.kc > 0 && r.kch === hash(r)) return { v: +r.kc, s: r.kcs };
-      const c = calc(r); if (c.ok && !c.miss.length) return { v: c.per, s: 'auto', tot: c.tot };
+      if ((r.kcs === 'web' || r.kcs === 'ki') && r.kc > 0 && r.kch === hash(r)) return { v: +r.kc, s: r.kcs, est: !!r.kce };
+      const c = calc(r); if (c.ok && !c.miss.length && !c.porGuess && !c.odd) return { v: c.per, s: 'auto', tot: c.tot };
       if (r.ai && r.kcal >= 15 && r.kcal <= 3000 && !r.kcs) return { v: Math.round(+r.kcal), s: 'ki' };
-      if (c.ok) return { v: c.per, s: 'auto', part: c.miss.length > 0, tot: c.tot };
+      if (c.ok) return { v: c.per, s: 'auto', part: c.miss.length > 0 || c.porGuess || c.odd, tot: c.tot };
     } catch (e) { }
     return null;
   }
   const SRC = { hand: 'selbst eingetragen', web: 'laut Rezeptseite', ki: 'von Claude berechnet', auto: 'aus den Zutaten berechnet' };
   const fmt = v => (v >= 1000 ? String(v).replace(/\B(?=(\d{3})+(?!\d))/g, '.') : String(v));
+  /* braucht dieses Rezept Claude? (nichts Sicheres, nur teilweise gerechnet oder Zutaten geändert) */
+  function wants(r) {
+    if (!r || (r.kcs === 'hand' && r.kc > 0)) return false;
+    if ((r.kcs === 'web' || r.kcs === 'ki') && r.kc > 0 && r.kch === hash(r)) return false;
+    if (r.kcf && Date.now() - r.kcf < 24 * 3600e3) return false;
+    if (r.ai && r.kcal > 0 && !r.kcs) return false;
+    const c = calc(r); return !(c.ok && !c.miss.length && !c.porGuess && !c.odd);
+  }
+  /* alle fehlenden Rezepte im Hintergrund – in Paketen zu 8, nur ein Gerät gleichzeitig */
+  let bb = null, berr = '', berrAt = 0, btm = 0;
+  const emit = id => document.dispatchEvent(new CustomEvent('fp-kcal', { detail: { id: id || '' } }));
+  async function batch() {
+    if (bb || typeof AI === 'undefined' || !AI.on() || !Store.ready || !D.fk || (berr && Date.now() - berrAt < 10 * 60000)) return;
+    const cl = getP(S(), 'set/kcb'); if (cl && cl.by !== D.id && Date.now() - (cl.at || 0) < 3 * 60000) return;
+    const todo = Rc.all().filter(wants); if (!todo.length) { berr = ''; return; }
+    bb = { n: todo.length, done: 0 }; berr = ''; Store.set('set/kcb', { at: Date.now(), by: D.id }); emit();
+    for (let i = 0; i < todo.length; i += 8) {
+      const part = todo.slice(i, i + 8).filter(r => Rc.get(r.id));
+      try {
+        const j = await AI.call({ a: 'kcal', list: part.map(r => ({ id: r.id, t: r.t, ing: Rc.ings(r).slice(0, 50), por: +r.por || 0, ka: rcKind(r) })) }, 120000);
+        const got = new Map((j.r || []).map(x => [x.id, x])), u = {};
+        for (const r of part) {
+          const x = got.get(r.id), cur = Rc.get(r.id); if (!cur) continue;
+          if (x && x.kc >= 10 && x.kc <= 4000) Object.assign(u, { ['rc/' + r.id + '/kc']: Math.round(x.kc), ['rc/' + r.id + '/kcs']: 'ki', ['rc/' + r.id + '/kch']: hash(cur), ['rc/' + r.id + '/kce']: x.est ? 1 : null, ['rc/' + r.id + '/kcf']: null });
+          else u['rc/' + r.id + '/kcf'] = Date.now();
+        }
+        Store.upd('', u);
+      } catch (e) { berr = e.message || 'Claude ist gerade nicht erreichbar'; berrAt = Date.now(); if (['cap', 'leer', 'key', 'off', 'busy', 'net'].includes(e.st)) break; }
+      bb.done = Math.min(bb.n, bb.done + part.length); Store.set('set/kcb', { at: Date.now(), by: D.id }); emit();
+      await new Promise(res => setTimeout(res, 700));
+    }
+    bb = null; Store.set('set/kcb', null); emit();
+  }
+  const soon = (ms = 1500) => { clearTimeout(btm); btm = setTimeout(batch, ms); };
+  function status() {
+    if (bb) return '🔥 Claude berechnet die Kalorien … ' + bb.done + ' von ' + bb.n;
+    if (berr) return '🔥 Kalorien: ' + berr;
+    const miss = Rc.all().filter(r => !get(r)).length;
+    return miss && typeof AI !== 'undefined' && !AI.on() ? '🔥 Bei ' + miss + (miss > 1 ? ' Rezepten' : ' Rezept') + ' fehlen Mengen – mit Claude werden auch diese berechnet.' : '';
+  }
   /* Claude rechnet nach, wenn Zutaten unbekannt sind (einmal pro Rezept und Zutaten, höchstens 12 pro Sitzung) */
   const tried = new Set(), q = []; let busy = false, used = 0;
   function need(r, force) {
-    if (!r || !r.id || typeof AI === 'undefined' || !AI.on() || !Rc.ings(r).length) return false;
+    if (!r || !r.id || typeof AI === 'undefined' || !AI.on()) return false;
     const h = hash(r), k = r.id + h; if (!force && (tried.has(k) || r.kcs === 'hand' || (r.kch === h && r.kc > 0))) return false;
-    const c = calc(r); if (!force && c.ok && !c.miss.length) return false;
+    if (!force && !wants(r)) return false;
     if (used >= 12 && !force) return false;
     tried.add(k); q.push({ id: r.id, h, force }); pump(); return true;
   }
@@ -3385,17 +3520,17 @@ const Kcal = (() => {
     if (busy || !q.length) return; busy = true; const it = q.shift(); used++;
     try {
       const r = Rc.get(it.id); if (r && hash(r) === it.h) {
-        const j = await AI.call({ a: 'kcal', ing: Rc.ings(r), por: +r.por || 4, t: r.t }, 45000);
-        if (j && j.kc > 0) { Store.upd('rc/' + it.id, { kc: Math.round(j.kc), kcs: 'ki', kch: it.h }); document.dispatchEvent(new CustomEvent('fp-kcal', { detail: { id: it.id } })); }
+        const j = await AI.call({ a: 'kcal', ing: Rc.ings(r), por: +r.por || 0, t: r.t, ka: rcKind(r) }, 45000);
+        if (j && j.kc > 0) { Store.upd('rc/' + it.id, { kc: Math.round(j.kc), kcs: 'ki', kch: it.h, kce: j.est ? 1 : null, kcf: null }); document.dispatchEvent(new CustomEvent('fp-kcal', { detail: { id: it.id } })); }
       }
-    } catch (e) { if (it.force) toast(esc(e.message || 'Claude ist gerade nicht erreichbar'), { bad: true }); }
+    } catch (e) { if (it.force) toast(esc(e.message || 'Claude ist gerade nicht erreichbar'), { bad: true }); else if (e.st !== 'net' && e.st !== 'busy') Store.upd('rc/' + it.id, { kcf: Date.now() }); }
     busy = false; if (q.length) setTimeout(pump, 1200);
   }
   /* Aufschlüsselung: was wie viel bringt */
   function sheet(id) {
     const r = Rc.get(id); if (!r) return; const v = get(r), c = calc(r);
     const s = Sheet.open({ title: '🔥 Kalorien', small: true, html: '<p class="kc-big">' + (v ? 'ca. <b>' + fmt(v.v) + ' kcal</b> pro Portion' : 'Noch nicht sicher berechnet') + '</p>' +
-      '<p class="hint">' + (v ? SRC[v.s] + (v.s === 'auto' && v.part ? ' – einige Zutaten kenne ich nicht' : '') + ' · ' : '') + (r.por ? r.por + ' Portionen' : 'Portionen fehlen – ich rechne mit 1') + '</p>' +
+      '<p class="hint">' + (v ? SRC[v.s] + (v.est ? ' – grob nach dem Gericht geschätzt, weil Zutaten oder Mengen fehlen' : '') + (v.s === 'auto' && v.part ? ' – einige Zutaten oder die Portionen fehlen' : '') + ' · ' : '') + (r.por ? r.por + ' Portionen' : 'Portionen fehlen – ich rechne mit ' + c.por) + '</p>' +
       (c.rows.length ? '<div class="card list kc-rows">' + c.rows.map(x => '<div class="mrow' + (x.miss ? ' kc-miss' : '') + '"><div class="mrow-t"><b>' + esc(x.l) + '</b>' + (x.miss ? '<small>❓ ' + (x.nq ? 'Menge fehlt' : x.e ? 'Menge unklar' : 'kenne ich nicht') + '</small>' : '<small>' + (x.g ? '≈ ' + fmt(x.g) + ' g' : 'kaum Kalorien') + '</small>') + '</div>' + (x.miss ? '' : '<span class="kc-n">' + fmt(x.kc) + '</span>') + '</div>').join('') + '</div><p class="hint">Zusammen ≈ ' + fmt(c.tot) + ' kcal' + (c.miss.length ? ' (ohne die mit ❓)' : '') + '.</p>' : '<p class="hint">Keine Zutaten eingetragen.</p>') +
       '<div class="row end wrap">' + (typeof AI !== 'undefined' && AI.on() && Rc.ings(r).length ? '<button class="btn ghost" data-x="ai">✨ Claude genau rechnen lassen</button>' : '') + '<button class="btn ghost" data-x="hand">✏️ Selbst eintragen</button></div>' });
     s.el.addEventListener('click', e => {
@@ -3407,7 +3542,10 @@ const Kcal = (() => {
       });
     });
   }
-  return { find, line, calc, get, hash, need, sheet, fmt, SRC };
+  /* am Wand-Tablet jede Stunde nachsehen, ob neue Rezepte Kalorien brauchen */
+  setInterval(() => { if (typeof isWall === 'function' && isWall()) soon(500); }, 3600e3);
+  setTimeout(() => { if (typeof isWall === 'function' && isWall()) soon(500); }, 30000);
+  return { find, line, calc, get, hash, need, sheet, fmt, SRC, wants, batch, soon, status, busy: () => !!bb };
 })();
 
 /* ===== Ansicht: Listen (Einkauf, Checklisten, geheime Geschenklisten) ===== */
@@ -4581,7 +4719,7 @@ const Cam = {
   bar() {
     if (!this.el || !this.live) return; const L = this.live, c = this.get(L.id) || {}, o = this.opt();
     const left = o.max && L.ok && !L.failed && !L.paused ? Math.max(1, Math.ceil((L.t0 + o.max * 60000 - Date.now()) / 60000)) : 0;
-    $('.cl-n', this.el).innerHTML = '<b>' + esc(c.n || 'Kamera') + '</b><small>' + (L.failed ? 'gestoppt' : L.paused ? 'pausiert' : L.ok ? '<span class="live">● Live</span>' + (o.hd ? ' · HD' : '') + (left ? ' · noch ' + left + ' Min.' : '') : 'verbinde …') + '</small>';
+    $('.cl-n', this.el).innerHTML = '<b>' + esc(c.n || 'Kamera') + '</b><small>' + (L.pics && !L.ok ? '📷 Fotos' : L.failed ? 'gestoppt' : L.paused ? 'pausiert' : L.ok ? '<span class="live">● Live</span>' + (o.hd ? ' · HD' : '') + (left ? ' · noch ' + left + ' Min.' : '') : 'verbinde …') + '</small>';
     const n = this.list().length; for (const b of $$('[data-act="camPrev"],[data-act="camNext"]', this.el)) b.style.visibility = n > 1 ? '' : 'hidden';
   },
   kill() { const L = this.live; if (!L) return; clearTimeout(L.wd); clearTimeout(L.to); clearInterval(L.ti); if (L.frame) { try { L.frame.contentWindow.postMessage('stop', '*'); } catch (e) { } L.frame.remove(); L.frame = null; } },
@@ -5239,6 +5377,8 @@ const Say = {
     const vs = this.voices(); if (!vs.length) return null;
     return (D.kVoice && vs.find(v => v.voiceURI === D.kVoice)) || vs.slice().sort((a, b) => this.score(b) - this.score(a))[0];
   },
+  /* Sprechtempo gilt für alle Geräte der Familie (früher nur für das eine Gerät) */
+  rate() { const r = +setting('kRate', 0) || +D.kRate || .9; return Math.min(1.3, Math.max(.5, r)); },
   clean(t) { return String(t || '').replace(EMO_RE, '').replace(/\s*[·–]\s*/g, ', ').replace(/„|“/g, '').replace(/\s+([,.!?])/g, '$1').replace(/,\s*,/g, ',').replace(/\s+/g, ' ').trim(); },
   /* lange Texte in Stücke bis ca. 220 Zeichen (manche Geräte brechen sehr lange Texte ab), kurze als ein Stück */
   chunks(txt) {
@@ -5257,9 +5397,10 @@ const Say = {
       const go = () => {
         if (my !== this._n) return;
         this.session(true);
-        const parts = this.chunks(txt), v = this.voice();
+        const rate = this.rate() * (o.rateMul || 1), v = this.voice();
+        const parts = rate < .85 ? (txt.match(rate < .7 ? /[^.!?,;:]+[.!?,;:]*/g : /[^.!?]+[.!?]*/g) || [txt]).map(x => x.trim()).filter(Boolean).flatMap(x => this.chunks(x)) : this.chunks(txt);
         parts.forEach((p, i) => {
-          const u = new SpeechSynthesisUtterance(p); u.lang = 'de-DE'; if (v) u.voice = v; u.rate = o.rate || +D.kRate || .95; u.pitch = o.pitch || 1.05; u.volume = 1;
+          const u = new SpeechSynthesisUtterance(p); u.lang = 'de-DE'; if (v) u.voice = v; u.rate = rate; u.pitch = o.pitch || 1.05; u.volume = 1;
           if (i === 0) u.onstart = () => { if (my === this._n) this.state(true); };
           u.onerror = e => { const er = e && e.error; if (er === 'language-unavailable' || er === 'voice-unavailable') toast('Auf diesem Gerät fehlt die deutsche Stimme. In den Geräte-Einstellungen unter Sprachausgabe Deutsch laden.', { ms: 7000 }); if (my === this._n && er !== 'interrupted' && er !== 'canceled') { this.done(); fertig && fertig(); } };
           if (i === parts.length - 1) u.onend = () => { if (my === this._n) { this.done(); fertig && fertig(); } };
@@ -5759,12 +5900,12 @@ ACT.kidsTest = () => { if (!Say.say('Hallo! So klinge ich im Kids-Modus. Frag mi
 V.kids = {
   title() { return backBtn() + '<h2>Kids-Modus</h2>'; },
   render() {
-    const rate = +D.kRate || .95;
+    const rate = Say.rate(), RATES = [[.6, 'Sehr langsam'], [.75, 'Langsam'], [.9, 'Normal'], [1.05, 'Schnell']], cur = RATES.reduce((a, b) => Math.abs(b[0] - rate) < Math.abs(a[0] - rate) ? b : a)[0];
     return '<div class="settings"><div class="card set"><h4>🧒 Kids-Modus</h4><p>Große Ansicht für die Kinder: Aufgaben abhaken, Sterne sammeln, <b>Vorlesen</b> und <b>„Frag mich!“</b>. Der Rest der App ist so lange gesperrt.</p>' +
       '<button class="btn pri" data-act="kidsOn">🧒 Kids-Modus einschalten</button>' +
       '<p class="hint">Einschalten kann jeder. ' + (Lock.on() ? 'Ausschalten geht nur mit der Eltern-PIN.' : 'Beim Einschalten kannst du eine Eltern-PIN festlegen, dann können nur Eltern ihn wieder ausschalten.') + '</p>' +
       F.sw('pets', setting('pets', true), '🐉 Sternen-Haustier', 'Jedes Kind hat ein Tier, das mit den Sternen wächst – mit Levels und Abzeichen') + '</div>' +
-      '<div class="card set"><h4>🔊 Stimme</h4><label class="lbl">Sprechtempo<select class="inp" data-dev="kRate">' + [[.8, 'Langsam'], [.95, 'Normal'], [1.1, 'Schnell']].map(([v, t]) => '<option value="' + v + '"' + (Math.abs(rate - v) < .01 ? ' selected' : '') + '>' + t + '</option>').join('') + '</select></label>' +
+      '<div class="card set"><h4>🔊 Stimme</h4><label class="lbl">Sprechtempo<select class="inp" name="krate">' + RATES.map(([v, t]) => '<option value="' + v + '"' + (v === cur ? ' selected' : '') + '>' + t + '</option>').join('') + '</select></label><p class="hint">Gilt für alle Geräte – Tablet und Handys. Auch die Tiere sprechen so schnell.</p>' +
       '<label class="lbl">Stimme<select class="inp" id="kvoice">' + Kids.voiceOpts() + '</select></label>' +
       F.sw('ksay', D.ksay !== false, 'Erinnerungen und Lob ansagen', 'Im Kids-Modus sagt das Gerät Erinnerungen an und lobt beim Abhaken') +
       F.sw('ktalk', D.kTalk !== false, 'Gesprächsmodus', 'Nach jeder Antwort hört das Gerät gleich wieder zu') +
@@ -5781,6 +5922,7 @@ V.kids = {
       const t = e.target;
       if (t.name === 'ksay') { D.ksay = t.checked; saveDev(); }
       if (t.name === 'ktalk') { D.kTalk = t.checked; saveDev(); }
+      if (t.name === 'krate') { const v = +t.value; D.kRate = v; saveDev(); Store.set('set/kRate', v); Say.say('So schnell spreche ich jetzt. Ist das gut so?'); }
       if (t.name === 'pets') { const v = t.checked; Lock.need('x', () => Store.set('set/pets', v)).then(() => { t.checked = !!setting('pets', true); }); }
       if (t.id === 'kvoice') { D.kVoice = t.value || null; saveDev(); Say.say('Hallo! So klinge ich jetzt.'); }
     });
@@ -7281,7 +7423,7 @@ const PetLife = {
     setTimeout(() => $$('.kp-hi').forEach(x => x.remove()), 7200);
     PetSnd.happy();
     const txt = 'Guten Morgen, ' + joinDe(ks.map(k => k.n)) + '! ' + joinDe(ks.map(k => Pet.get(k.id).n || 'euer Tier')) + (ks.length > 1 ? ' haben' : ' hat') + ' euch vermisst!';
-    const go = (n = 0) => { if (!Kids.talk()) return; if (Say.on && n < 12) return setTimeout(() => go(n + 1), 1000); Say.say(txt, null, { pitch: 1.6, rate: 1.05 }); };
+    const go = (n = 0) => { if (!Kids.talk()) return; if (Say.on && n < 12) return setTimeout(() => go(n + 1), 1000); Say.say(txt, null, { pitch: 1.3 }); };
     setTimeout(go, 1800);
   }
 };
@@ -7362,7 +7504,7 @@ const PetRoom = {
     else setTimeout(() => this.say(pick(['Hallo ' + k.n + '!', 'Da bist du ja, ' + k.n + '!', 'Spielst du mit mir?']), false), 400);
   },
   close(quiet) {
-    PetLife.flush();
+    PetLife.flush(); if (this._dragStop) this._dragStop(); $$('.pr-drag').forEach(x => x.remove());
     if (this._unsub) { this._unsub(); this._unsub = null; } clearInterval(this._iv);
     if (this.el) { const el = this.el; this.el = null; if (quiet) el.remove(); else { el.classList.add('out'); setTimeout(() => el.remove(), 250); } }
     this.kid = null; Say.stop();
@@ -7392,7 +7534,7 @@ const PetRoom = {
     if (first) $('.pr-pet', el).style.left = '50%';
     const fav = PL_FAV[i.p.e];
     $('.pr-food', el).innerHTML = i.egg ? '<small class="pf-egg">🥚 Ein Ei isst noch nichts – mit ' + plural(i.rest, 'Stern', 'Sternen') + ' schlüpft es!</small>'
-      : '<small class="pf-n">Futter<b>' + f.left + '</b></small>' + PL_FOOD.concat(fav ? [fav] : []).map(([e, t]) => '<button type="button" class="pr-fd' + (fav && e === fav[0] ? ' fav' : '') + '" data-food="' + e + '" aria-label="' + t + (fav && e === fav[0] ? ' (Lieblingsessen)' : '') + '"' + (f.left ? '' : ' data-empty="1"') + '><span>' + e + '</span><small>' + t + '</small></button>').join('');
+      : '<small class="pf-n' + (f.left ? '' : ' empty') + '">' + (f.left ? 'Futter' : 'Napf leer') + '<b>' + f.left + '</b></small>' + PL_FOOD.concat(fav ? [fav] : []).map(([e, t]) => '<button type="button" class="pr-fd' + (fav && e === fav[0] ? ' fav' : '') + '" data-food="' + e + '" aria-label="' + t + (fav && e === fav[0] ? ' (Lieblingsessen)' : '') + '"' + (f.left ? '' : ' data-empty="1"') + '><span>' + e + '</span><small>' + t + '</small></button>').join('');
     const others = M.kids().filter(x => x.id !== kid && Pet.get(x.id)).length;
     const acts = [['ball', '⚽', 'Ball'], ['tickle', '🤭', 'Kitzeln'], ['bath', '🛁', 'Baden'], ['brush', '🪮', 'Bürsten'], ['tricks', '✨', 'Tricks'], ['wear', '🎀', 'Anziehen'], ['badges', '🏅', 'Abzeichen']].concat(others ? [['park', '👯', 'Spieltreff']] : []);
     $('.pr-acts', el).innerHTML = acts.map(([x, e, t]) => '<button type="button" class="pr-a" data-x="' + x + '"><span>' + e + '</span><small>' + t + '</small></button>').join('');
@@ -7412,7 +7554,7 @@ const PetRoom = {
     const b = this.el && $('.pr-bubble', this.el); if (!b) return;
     b.textContent = t; b.classList.remove('on'); void b.offsetWidth; b.classList.add('on');
     clearTimeout(this._bt); this._bt = setTimeout(() => b.classList.remove('on'), Math.max(2600, t.length * 90));
-    if (voice && Kids.talk()) Say.say(t, null, { pitch: 1.75, rate: 1.06 });
+    if (voice && Kids.talk()) Say.say(t, null, { pitch: 1.3 });
   },
   anim(cls, ms) { const b = this.el && $('.pr-body', this.el); if (!b) return; b.classList.remove(cls); void b.offsetWidth; b.classList.add(cls); this.busy = Date.now() + ms; setTimeout(() => b.classList.remove(cls), ms); },
   /* kleine Teilchen: Herzen, Krümel, Blasen, Sterne */
@@ -7508,26 +7650,37 @@ const PetRoom = {
   /* ---- Füttern: Essen aufs Tier ziehen oder antippen ---- */
   bindFood() {
     const bar = $('.pr-food', this.el); let drag = null;
+    /* Ziehen läuft über das ganze Fenster – so bleibt nie ein Essen hängen, auch wenn sich die Leiste neu zeichnet oder der Finger woanders loslässt */
+    const stop = () => { window.removeEventListener('pointermove', move, true); window.removeEventListener('pointerup', up, true); window.removeEventListener('pointercancel', cancel, true); };
+    const away = d => { clearTimeout(d.t); d.g.classList.add('back'); setTimeout(() => d.g.remove(), 300); };
+    const finish = (e, cancelled) => {
+      const d = drag; if (!d) return; drag = null; stop(); clearTimeout(d.t);
+      if (cancelled || !this.isOpen()) return away(d);
+      const c = this.center(.55), near = Math.hypot(e.clientX - c.x, e.clientY - c.y) < Math.max(140, c.r.width * .7);
+      if (!d.moved || near) this.feed(d.b.dataset.food, d.g, d.moved ? null : d.b); else away(d);
+    };
+    const move = e => { if (!drag || drag.id !== e.pointerId) return; if (Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) > 8) drag.moved = true; drag.g.style.left = e.clientX + 'px'; drag.g.style.top = e.clientY + 'px'; clearTimeout(drag.t); drag.t = setTimeout(() => finish(null, true), 6000); };
+    const up = e => { if (drag && drag.id === e.pointerId) finish(e); };
+    const cancel = e => { if (drag && drag.id === e.pointerId) finish(e, true); };
     bar.addEventListener('pointerdown', e => {
       const b = e.target.closest('.pr-fd'); if (!b) return; e.preventDefault(); this.touch();
+      if (drag) { const d = drag; drag = null; stop(); away(d); }
+      $$('.pr-drag').forEach(x => x.remove());
+      /* leerer Napf (oder Ei/Nacht): nichts aufheben – das Tier sagt gleich Bescheid */
+      if (this.info().egg || this.night() || !PetLife.food(this.kid).left) return this.feed(b.dataset.food, null, null);
       const g = document.createElement('i'); g.className = 'pr-drag'; g.textContent = b.dataset.food; document.body.appendChild(g);
-      drag = { id: e.pointerId, b, g, x0: e.clientX, y0: e.clientY, moved: false }; g.style.left = e.clientX + 'px'; g.style.top = e.clientY + 'px';
+      drag = { id: e.pointerId, b, g, x0: e.clientX, y0: e.clientY, moved: false, t: setTimeout(() => finish(null, true), 6000) }; g.style.left = e.clientX + 'px'; g.style.top = e.clientY + 'px';
       try { bar.setPointerCapture(e.pointerId); } catch (x) { }
+      window.addEventListener('pointermove', move, true); window.addEventListener('pointerup', up, true); window.addEventListener('pointercancel', cancel, true);
     });
-    bar.addEventListener('pointermove', e => { if (!drag || drag.id !== e.pointerId) return; if (Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) > 8) drag.moved = true; drag.g.style.left = e.clientX + 'px'; drag.g.style.top = e.clientY + 'px'; });
-    const end = e => {
-      if (!drag || drag.id !== e.pointerId) return; const d = drag; drag = null;
-      const c = this.center(.55), near = Math.hypot(e.clientX - c.x, e.clientY - c.y) < Math.max(140, c.r.width * .7);
-      if (!d.moved || near) this.feed(d.b.dataset.food, d.g, d.moved ? null : d.b); else { d.g.classList.add('back'); setTimeout(() => d.g.remove(), 300); }
-    };
-    bar.addEventListener('pointerup', end); bar.addEventListener('pointercancel', end);
+    this._dragStop = () => { if (drag) { const d = drag; drag = null; stop(); clearTimeout(d.t); d.g.remove(); } };
   },
   feed(food, g, from) {
     const i = this.info(), k = M.get(this.kid), f = PetLife.food(this.kid), n = PetLife.needs(this.kid), fav = PL_FAV[i.p.e], isFav = fav && fav[0] === food;
     const drop = () => g && g.remove();
     if (i.egg) { drop(); return this.say('Ein Ei isst noch nichts!'); }
     if (this.night()) { drop(); return this.say('Psst, ich schlafe … morgen früh esse ich wieder.', false); }
-    if (!f.left) { drop(); this.anim('no', 700); return this.say('Mein Napf ist leer. Wenn du eine Aufgabe schaffst, gibt’s Nachschub!'); }
+    if (!f.left) { drop(); this.anim('no', 700); PetSnd.voice && PetSnd.voice(i.p.e); return this.say('Mein Napf ist leer. Wenn du eine Aufgabe schaffst, gibt’s Nachschub!'); }
     if (n.h >= 96) { drop(); this.anim('no', 700); return this.say('Ich bin pappsatt! Danke, ' + k.n + '!'); }
     const c = this.mouth();
     if (from) { const r = from.getBoundingClientRect(); g.style.left = (r.left + r.width / 2) + 'px'; g.style.top = (r.top + r.height / 3) + 'px'; }
@@ -7818,35 +7971,51 @@ ACT.muSetup = () => Lock.need('x', () => {
 /* ===== Klingel → Kamera: klingelt es an der EZVIZ-Türklingel, zeigt das Tablet sofort das Live-Bild im Vollbild.
    Das Tablet fragt dafür alle paar Sekunden über die Zwischenstation bei EZVIZ nach neuen Meldungen. ===== */
 const Bell = {
-  since: 0, seen: new Set(), t: null, to: null, busy: false, err: '', okAt: 0, last: null, fails: 0,
+  since: 0, start: 0, seen: new Set(), t: null, to: null, busy: false, err: '', okAt: 0, last: null, fails: 0, _dg: null, _pic: null,
   cfg() { return Object.assign({ on: false, c: [], all: true, sec: 120 }, setting('bell', null) || {}); },
   want() { const c = this.cfg(); return isWall() && !!D.fk && Store.ready && !!Push.worker() && typeof Cam !== 'undefined' && !!Cam.cfg() && c.on && c.c.length > 0 && document.visibilityState === 'visible'; },
   init() {
-    this.since = Date.now();
+    this.since = this.start = Date.now();
     const run = async () => { await this.poll(); this.t = setTimeout(run, this.gap()); };
     this.t = setTimeout(run, 4000);
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { clearTimeout(this.t); this.t = setTimeout(run, 800); } });
   },
   /* bei „auch bei Bewegung“ öfter nachsehen, damit das Bild schnell kommt (tagsüber alle 4 Sekunden) */
   gap() { if (!this.want()) return 30000; const h = new Date().getHours(), mv = this.cfg().all; return Math.min(120000, (h >= 22 || h < 6 ? (mv ? 10000 : 20000) : (mv ? 4000 : 8000)) * (1 + Math.min(this.fails, 6))); },
-  isRing(a) { return a.ty === 10016 || /klingel|ring|door ?bell|t(ü|ue)r|anruf|call|besuch/i.test(a.n || ''); },
+  /* EZVIZ liefert als Namen die Kamera („Haustür Kamera“) – geklingelt hat es nur bei der Türklingel-Meldung */
+  isRing(a) { return a.ty === 10016; },
+  /* Netz weg/da, Strom an/aus – keine Bewegung */
+  sys(a) { return a.ty >= 12116 && a.ty <= 12119; },
+  /* gewählte Kameras: nach Seriennummer und Kanal, zur Not nur nach Seriennummer */
+  mine() { const c = this.cfg(), ids = new Set(c.c), ss = new Set(c.c.map(id => (Cam.get(id) || {}).s).filter(Boolean)); return { ids, ss, has: a => ids.has(camId(a.s, a.ch)) || ss.has(a.s) }; },
+  /* was das Tablet zuletzt gesehen hat – auch am Handy in den Einstellungen sichtbar */
+  note(o) {
+    const key = JSON.stringify([o.last && o.last.at, o.err || '', o.hit || 0]), prev = this._dg || {};
+    if (key === prev.key && Date.now() - (prev.at || 0) < 10 * 60000) return;
+    this._dg = { key, at: Date.now() }; try { Store.set('set/bellDiag', { ...o, dev: D.nm || 'Tablet' }); } catch (e) { }
+  },
   async poll() {
     if (!this.want() || this.busy) return;
     this.busy = true;
     try {
-      const j = await Cam.call('alarms', { since: this.since });
+      const c = this.cfg(), my = this.mine();
+      /* immer die letzten 10 Minuten holen: EZVIZ stellt Meldungen (z. B. Personen-Erkennung) manchmal erst spät in die Liste */
+      const j = await Cam.call('alarms', { since: Date.now() - 10 * 60000, ss: [...my.ss] });
       this.err = ''; this.okAt = Date.now(); this.fails = 0;
-      const c = this.cfg(), mine = new Set(c.c), al = j.al || [];
-      const fresh = al.filter(a => !this.seen.has(a.id) && a.at >= this.since - 5000 && mine.has(camId(a.s, a.ch)) && (c.all || this.isRing(a)));
-      al.forEach(a => this.seen.add(a.id)); if (this.seen.size > 500) this.seen = new Set([...this.seen].slice(-200));
+      const now = j.now || Date.now(), al = j.al || [], cand = al.filter(a => my.has(a) && !this.sys(a));
+      const fresh = cand.filter(a => !this.seen.has(a.id) && a.at >= this.start - 5000 && (c.all || this.isRing(a)));
+      al.forEach(a => this.seen.add(a.id)); if (this.seen.size > 800) this.seen = new Set([...this.seen].slice(-300));
       const hit = fresh.sort((x, y) => y.at - x.at)[0];
-      if (hit && Math.abs((j.now || Date.now()) - hit.at) < 5 * 60000) this.ring(hit);
-      this.since = Math.max(this.since, (j.now || Date.now()) - 120000);   // nur noch die letzten 2 Minuten holen
-    } catch (e) { this.err = e.message; this.fails++; if (this.fails === 1 || this.fails % 20 === 0) Log.add('Klingel: ' + e.message); }
+      if (hit && now - hit.at < 10 * 60000) this.ring({ ...hit, ago: now - hit.at }).catch(e => Log.add('Klingel: ' + e.message));
+      const last = cand.slice().sort((x, y) => y.at - x.at)[0];
+      this.note({ at: Date.now(), via: j.via || '', n: al.length, last: last ? { at: last.at, ty: last.ty, s: last.s } : null, hit: hit ? hit.at : (this._dg && this._dg.hit) || 0 });
+      if (hit) this._dg.hit = hit.at;
+    } catch (e) { this.err = e.message; this.fails++; if (this.fails === 1 || this.fails % 20 === 0) Log.add('Klingel: ' + e.message); this.note({ at: Date.now(), err: String(e.message || 'Fehler').slice(0, 160) }); }
     finally { this.busy = false; }
   },
   async ring(a, test) {
-    const id = camId(a.s, a.ch), c = Cam.get(id); if (!c) return;
+    let id = camId(a.s, a.ch); if (!Cam.get(id)) id = this.cfg().c.find(x => (Cam.get(x) || {}).s === a.s) || id;
+    const c = Cam.get(id); if (!c) return;
     const ring = this.isRing(a), door = /haust|t(ü|ue)r|eingang|klingel/i.test(c.n || ''), sec = +this.cfg().sec || 120;
     /* zeigt das Tablet diese Kamera schon groß: nur die Zeit verlängern, nicht noch einmal gongen */
     const shown = Cam.el && Cam.el.classList.contains('max') && Cam.live && Cam.live.id === id && $('.cl-bell.in', Cam.el);
@@ -7857,18 +8026,45 @@ const Bell = {
     Idle.last = Date.now(); Wake.poke();
     Snd.chime(); if (ring) setTimeout(() => Snd.chime(), 1600);
     if (D.snd !== false && typeof Say !== 'undefined') setTimeout(() => Say.say(ring ? 'Es hat an der Tür geklingelt.' : door ? 'Da ist jemand an der Haustür.' : 'Bewegung bei ' + c.n + '.'), ring ? 2600 : 900);
-    if (!(Cam.live && Cam.live.id === id && !Cam.live.paused && !Cam.live.failed)) await Cam.play(id);
+    /* Live-Bild – fehlt der Code der Kamera, gleich Fotos zeigen (nie auf eine Eingabe warten) */
+    const live = !(c.enc && !String(c.code || '').trim());
+    if (live) { if (!(Cam.live && Cam.live.id === id && !Cam.live.paused && !Cam.live.failed)) { try { await Cam.play(id, 'bell'); } catch (e) { Log.add('Klingel: ' + e.message); } } }
+    else { Cam.stop(true, '', true); Cam.live = { id, t0: Date.now(), retry: 'bell', ok: false, tries: 0, pics: 1 }; Cam.ensure(); document.body.classList.add('camon'); try { Cam.bar(); } catch (e) { } Cam.status(null); }
     const el = Cam.el; if (!el) return;
     el.classList.add('max'); const mb = $('[data-act="camMax"] span', el); if (mb) mb.textContent = 'Klein';
     let b = $('.cl-bell', el); if (!b) { b = document.createElement('div'); b.className = 'cl-bell'; el.appendChild(b); }
     b.innerHTML = '<span>' + (ring ? '🔔' : '👀') + '</span><b>' + (ring ? 'Es klingelt' : door ? 'Jemand an der Tür' : 'Bewegung') + (test ? ' (Probe)' : '') + '</b><small>' + esc(c.n) + ' · ' + Dt.hm(new Date(a.at || Date.now())) + '</small>';
     b.classList.remove('in'); void b.offsetWidth; b.classList.add('in');
     clearTimeout(this.to);
-    const t0 = Date.now();
-    const close = this._close = () => { if (Date.now() - Idle.last < 20000 && Idle.last > t0 + 1000) { this.to = setTimeout(close, 20000); return; } b.classList.remove('in'); if (Cam.live && Cam.live.id === id) Cam.stop(true); };
+    const t0 = Date.now(), ago = Math.round((a.ago != null ? a.ago : Date.now() - (a.at || Date.now())) / 60000);
+    if (ago >= 2) { const sm = $('small', b); if (sm) sm.textContent += ' · vor ' + ago + ' Min.'; }
+    if (!live) this.pics(id, a, 'Für das Live-Bild fehlt der Code dieser Kamera.');
+    else setTimeout(() => { const L = Cam.live; if (L && L.id === id && !L.ok) this.pics(id, a, 'Live-Bild verbindet …'); }, 4000);
+    const close = this._close = () => { if (Date.now() - Idle.last < 20000 && Idle.last > t0 + 1000) { this.to = setTimeout(close, 20000); return; } b.classList.remove('in'); this._pic = null; if (Cam.live && Cam.live.id === id) Cam.stop(true); };
     this.to = setTimeout(close, sec * 1000);
   }
 };
+
+/* Fotos statt Live-Bild: sofort das Alarmfoto, dann alle 4 Sekunden ein neues Bild der Kamera – bis das Live-Bild läuft */
+Bell.pics = function (id, a, why) {
+  const el = Cam.el, c = Cam.get(id); if (!el || !c) return;
+  const st = $('.cl-stage', el), L = Cam.live, my = this._pic = { id };
+  let im = $('.cl-snap', st); if (!im) { im = document.createElement('img'); im.className = 'cl-snap'; im.alt = ''; st.appendChild(im); }
+  let lb = $('.cl-snaplbl', st); if (!lb) { lb = document.createElement('div'); lb.className = 'cl-snaplbl'; st.appendChild(lb); }
+  el.classList.add('pics');
+  const code = c.enc && !String(c.code || '').trim();
+  const txt = t => '📷 ' + esc(t) + (code ? ' <button type="button" class="btn sm" data-act="bellCode" data-id="' + esc(id) + '">Code eintragen</button>' : '');
+  const end = () => { im.remove(); lb.remove(); el.classList.remove('pics'); };
+  const src = (a && a.pic) || (Cam.snapOk(c) ? c.sn.u : ''); if (src) im.src = src;
+  lb.innerHTML = txt(why);
+  const loop = async () => {
+    if (this._pic !== my || !Cam.el || Cam.live !== L || (L && L.ok)) return end();
+    try { const j = await Cam.call('snap', { s: c.s, ch: c.ch || 1 }); if (this._pic === my && j && j.u) { im.src = j.u; lb.innerHTML = txt('Foto von ' + new Date().toLocaleTimeString('de-DE') + ' · ' + why); } } catch (e) { }
+    my.t = setTimeout(loop, 4000);
+  };
+  loop();
+};
+ACT.bellCode = async a => { const id = a.dataset.id, v = await Cam.askCode(id); if (v !== null) { Bell._pic = null; Cam.play(id, 'code'); } };
 
 /* --- Einstellungen (Kameras → 🔔 Klingel) --- */
 ACT.bellSet = () => Lock.need('x', () => {
@@ -7886,7 +8082,10 @@ ACT.bellSet = () => Lock.need('x', () => {
     '<div class="row wrap"><button type="button" class="btn ghost" data-x="log">Letzte Meldungen ansehen</button><button type="button" class="btn ghost" data-x="test">Probe-Klingeln</button></div>' +
     '<div class="row end sticky"><button type="button" class="btn ghost" data-x="0">Abbrechen</button><button class="btn pri">Speichern</button></div></form>' });
   const f = $('form', sh.el), st = $('.bell-st', f);
-  st.textContent = !isWall() ? 'Hinweis: Dieses Gerät ist kein Tablet an der Wand – das Live-Bild erscheint nur am Wand-Tablet.' : Bell.err ? 'Letzter Fehler: ' + Bell.err : Bell.okAt ? 'Läuft · zuletzt nachgesehen um ' + Dt.hm(new Date(Bell.okAt)) : '';
+  const dg = setting('bellDiag', null);
+  const dgTxt = dg && dg.at ? (dg.err ? '⚠️ ' + (dg.dev || 'Tablet') + ' um ' + Dt.hm(new Date(dg.at)) + ': ' + dg.err
+    : '✓ ' + (dg.dev || 'Tablet') + ' hat zuletzt um ' + Dt.hm(new Date(dg.at)) + ' nachgesehen' + (dg.last ? ' · letzte Meldung der gewählten Kamera: ' + Dt.hm(new Date(dg.last.at)) + ' (Art ' + dg.last.ty + ')' : ' · noch keine Meldung der gewählten Kamera') + (dg.hit ? ' · zuletzt angezeigt: ' + Dt.hm(new Date(dg.hit)) : '')) : '';
+  st.textContent = isWall() ? (Bell.err ? 'Letzter Fehler: ' + Bell.err : Bell.okAt ? 'Läuft · zuletzt nachgesehen um ' + Dt.hm(new Date(Bell.okAt)) : dgTxt) : (dgTxt || 'Das Live-Bild erscheint am Wand-Tablet. Das Tablet hat sich hier noch nicht gemeldet – ist der Familienplaner dort offen?');
   const read = () => { const v = F.read(f); return { on: f.on.checked, c: $$('input[data-c]:checked', f).map(x => x.dataset.c), all: v.all === '1', sec: +v.sec || 120 }; };
   f.addEventListener('click', async e => {
     const b = e.target.closest('[data-x]'); if (!b) return;
