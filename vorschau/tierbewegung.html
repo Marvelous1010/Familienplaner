@@ -1,0 +1,457 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Tier – Vorschau Bewegung</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#2b3a22;font-family:system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
+#app{position:fixed;inset:0}
+.ps{position:absolute;inset:0;overflow:hidden}.ps-bg{position:absolute;max-width:none;pointer-events:none}.ps-cv{position:absolute;inset:0;pointer-events:none}
+.ps-fx{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.ps-p{position:absolute;font-style:normal;font-size:30px;line-height:1;transform:translate(-50%,-50%);animation:psup 1.2s ease-out forwards;filter:drop-shadow(0 2px 3px rgba(0,0,0,.25))}
+.ps-p.crumb{font-size:10px;width:9px;height:7px;border-radius:40%;background:#F07A1A;animation:pscrumb .9s ease-in forwards}
+@keyframes psup{0%{opacity:0;transform:translate(-50%,-50%) scale(.5)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.1)}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(.9)}}
+@keyframes pscrumb{0%{opacity:1;transform:translate(-50%,-50%)}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + 70px)) rotate(200deg)}}
+.ps-talk{position:absolute;display:flex;gap:6px;padding:11px 14px;background:rgba(255,255,255,.92);border-radius:18px;transform:translate(-50%,-100%) scale(.6);opacity:0;transition:opacity .2s,transform .2s;pointer-events:none;box-shadow:0 6px 16px rgba(0,0,0,.18)}
+.ps-talk.on{opacity:1;transform:translate(-50%,-100%) scale(1)}.ps-talk::after{content:'';position:absolute;top:100%;left:50%;margin-left:-8px;border:8px solid transparent;border-top-color:rgba(255,255,255,.92)}
+.ps-talk i{width:11px;height:11px;border-radius:50%;background:#1D1F24;opacity:.3;animation:psdot 1s ease-in-out infinite}.ps-talk i:nth-child(2){animation-delay:.15s}.ps-talk i:nth-child(3){animation-delay:.3s}
+@keyframes psdot{0%,100%{transform:none;opacity:.3}40%{transform:translateY(-5px);opacity:1}}
+.bar{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);display:flex;gap:14px;padding:10px 16px;border-radius:26px;background:rgba(255,255,255,.72);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 10px 30px rgba(0,0,0,.25);z-index:5}
+.it{width:74px;height:74px;border-radius:20px;background:rgba(255,255,255,.9);display:flex;align-items:center;justify-content:center;touch-action:none;box-shadow:0 3px 8px rgba(0,0,0,.12)}
+.it canvas,.it img{pointer-events:none;max-width:84%;max-height:84%}.it.taken canvas,.it.taken img{opacity:.2}
+.load{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#2b3a22;z-index:9;transition:opacity .5s}.load.off{opacity:0;pointer-events:none}
+.load i{width:54px;height:54px;border-radius:50%;border:6px solid rgba(255,255,255,.25);border-top-color:#fff;animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+.cr{position:fixed;right:8px;top:6px;font-size:10px;color:#fff;opacity:.75;text-shadow:0 1px 2px #000;z-index:4;max-width:60%;text-align:right;pointer-events:none}
+</style></head>
+<body><div id="app"></div><div class="bar"><div class="it" data-it="ball"></div><div class="it" data-it="carrot"></div></div><div class="load"><i></i></div>
+<div class="cr">Fotos: Scott (CC BY 2.0) · Acabashi (CC BY-SA 4.0) · Fructibus (CC0) · Wikimedia Commons</div>
+<script>
+/* ===== Lebendige Tiere: echtes Foto, ausgeschnitten, mit beweglichem Gitter (Beine, Kopf, Schwanz) auf einer echten Wiese.
+   Ball werfen → das Tier rennt hin, nimmt ihn ins Maul und bringt ihn zurück. Essen zum Maul ziehen → es beißt ab und kaut.
+   Streicheln → Herzen, Schwanzwedeln. Von selbst: herumlaufen, schnüffeln, umschauen. Alles ohne Schrift. ===== */
+const PetScene = (() => {
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t;
+  const sstep = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+  const segDist = (px, py, ax, ay, bx, by) => { const dx = bx - ax, dy = by - ay, L = dx * dx + dy * dy || 1e-9, t = clamp(((px - ax) * dx + (py - ay) * dy) / L, 0, 1); return Math.hypot(px - ax - t * dx, py - ay - t * dy); };
+  const loadImg = src => new Promise((ok, no) => { const i = new Image(); i.crossOrigin = 'anonymous'; i.decoding = 'async'; i.onload = () => ok(i); i.onerror = no; i.src = src; });
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  const angNorm = a => { while (a > Math.PI) a -= 2 * Math.PI; while (a < -Math.PI) a += 2 * Math.PI; return a; };
+  const inPoly = (x, y, P) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const [xi, yi] = P[i], [xj, yj] = P[j]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c; } return c; };
+
+  /* ---------- Ausschneiden: Umriss in Prozent → Bild mit weichem Rand ---------- */
+  function cutout(img, poly, feather = 2.5) {
+    const W = img.naturalWidth, H = img.naturalHeight, pts = poly.map(([x, y]) => [x / 100 * W, y / 100 * H]);
+    let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+    for (const [x, y] of pts) { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }
+    const pad = Math.ceil(feather * 3 + 2); x0 = Math.max(0, Math.floor(x0 - pad)); y0 = Math.max(0, Math.floor(y0 - pad)); x1 = Math.min(W, Math.ceil(x1 + pad)); y1 = Math.min(H, Math.ceil(y1 + pad));
+    const w = x1 - x0, h = y1 - y0, c = document.createElement('canvas'), m = document.createElement('canvas'); c.width = m.width = w; c.height = m.height = h;
+    const g = c.getContext('2d'), mg = m.getContext('2d');
+    try { mg.filter = 'blur(' + feather + 'px)'; } catch (e) { }
+    mg.fillStyle = '#fff'; mg.beginPath(); pts.forEach(([x, y], i) => i ? mg.lineTo(x - x0, y - y0) : mg.moveTo(x - x0, y - y0)); mg.closePath(); mg.fill();
+    g.drawImage(img, x0, y0, w, h, 0, 0, w, h); g.globalCompositeOperation = 'destination-in'; g.drawImage(m, 0, 0);
+    return { c, x0, y0, w, h, W, H };
+  }
+
+  /* ---------- Gitter mit Knochen: jeder Gitterpunkt gehört weich zu Rumpf, Kopf, Schwanz, Vorder- oder Hinterbeinen ---------- */
+  function buildRig(cut, rig) {
+    const ar = cut.W / cut.H, U = u => u / 100 * ar, V = v => v / 100;
+    const B = {}, names = Object.keys(rig.bones);
+    for (const k of names) { const b = rig.bones[k]; B[k] = { px: U(b.p[0]), py: V(b.p[1]), tx: U(b.t[0]), ty: V(b.t[1]), s: b.s || .07, below: b.below != null ? V(b.below) : null }; }
+    const NX = 34, NY = 24, bx0 = cut.x0 / cut.H, by0 = cut.y0 / cut.H, bw = cut.w / cut.H, bh = cut.h / cut.H, pos0 = [], uv = [], idx = [], wts = [];
+    for (let j = 0; j <= NY; j++) for (let i = 0; i <= NX; i++) {
+      const x = bx0 + bw * i / NX, y = by0 + bh * j / NY; pos0.push(x, y); uv.push(i / NX, j / NY);
+      let sum = 0; const w = names.map(n => { const b = B[n], d = segDist(x, y, b.px, b.py, b.tx, b.ty); let v = Math.exp(-(d * d) / (b.s * b.s)); if (b.below != null) v *= sstep(b.below - .015, b.below + .045, y); v = v * v + 1e-9; sum += v; return v; });
+      wts.push(Float32Array.from(w.map(v => v / sum)));
+    }
+    for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) { const a = j * (NX + 1) + i, b = a + 1, c = a + NX + 1, d = c + 1; idx.push(a, b, c, b, d, c); }
+    const P = a => [U(a[0]), V(a[1])];
+    return { B, names, pos0: Float32Array.from(pos0), uv: Float32Array.from(uv), idx: Uint16Array.from(idx), wts, ar, U, V, P, out: new Float32Array(pos0.length), poly: rig.poly.map(P) };
+  }
+  function deform(R, ang) {
+    const n = R.pos0.length / 2, cs = R.names.map(k => { const a = ang[k] || 0, b = R.B[k]; return [Math.cos(a), Math.sin(a), b.px, b.py]; }), out = R.out;
+    for (let v = 0; v < n; v++) {
+      const x = R.pos0[2 * v], y = R.pos0[2 * v + 1], w = R.wts[v]; let X = 0, Y = 0;
+      for (let b = 0; b < cs.length; b++) { const wb = w[b]; if (wb < 1e-4) continue; const c = cs[b], dx = x - c[2], dy = y - c[3]; X += wb * (c[2] + c[0] * dx - c[1] * dy); Y += wb * (c[3] + c[1] * dx + c[0] * dy); }
+      out[2 * v] = X; out[2 * v + 1] = Y;
+    }
+    return out;
+  }
+  /* ein Punkt, der ganz zu einem Knochen gehört (z. B. das Maul zum Kopf) */
+  function boneP(R, k, p, ang) { const b = R.B[k], a = (ang && ang[k]) || 0, c = Math.cos(a), s = Math.sin(a), dx = p[0] - b.px, dy = p[1] - b.py; return [b.px + c * dx - s * dy, b.py + s * dx + c * dy]; }
+
+  /* ---------- WebGL: dreieckige Gitter mit Bild ---------- */
+  function GL(canvas) {
+    const gl = canvas.getContext('webgl', { premultipliedAlpha: true, alpha: true, antialias: true }); if (!gl) return null;
+    const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); return o; };
+    const pr = gl.createProgram();
+    gl.attachShader(pr, sh(gl.VERTEX_SHADER, 'attribute vec2 p;attribute vec2 t;uniform vec2 res;varying vec2 vt;void main(){vt=t;vec2 c=p/res*2.0-1.0;gl_Position=vec4(c.x,-c.y,0.0,1.0);}'));
+    gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, 'precision mediump float;varying vec2 vt;uniform sampler2D tx;uniform vec4 tint;void main(){vec4 c=texture2D(tx,vt);gl_FragColor=vec4(c.rgb*tint.rgb,c.a)*tint.a;}'));
+    gl.linkProgram(pr); gl.useProgram(pr);
+    const aP = gl.getAttribLocation(pr, 'p'), aT = gl.getAttribLocation(pr, 't'), uRes = gl.getUniformLocation(pr, 'res'), uTint = gl.getUniformLocation(pr, 'tint');
+    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+    const tex = src => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); return t; };
+    const mesh = (uv, idx) => { const pb = gl.createBuffer(), tb = gl.createBuffer(), ib = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, tb); gl.bufferData(gl.ARRAY_BUFFER, uv, gl.STATIC_DRAW); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, idx, gl.STATIC_DRAW); return { pb, tb, ib, n: idx.length }; };
+    const quad = mesh(new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), new Uint16Array([0, 1, 2, 1, 3, 2])), qp = new Float32Array(8), qt = new Float32Array(8);
+    return {
+      gl, tex, mesh,
+      begin(w, h) { gl.viewport(0, 0, w, h); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.uniform2f(uRes, w, h); },
+      draw(m, pos, t, tint) {
+        gl.bindBuffer(gl.ARRAY_BUFFER, m.pb); gl.bufferData(gl.ARRAY_BUFFER, pos, gl.DYNAMIC_DRAW); gl.enableVertexAttribArray(aP); gl.vertexAttribPointer(aP, 2, gl.FLOAT, false, 0, 0);
+        gl.bindBuffer(gl.ARRAY_BUFFER, m.tb); gl.enableVertexAttribArray(aT); gl.vertexAttribPointer(aT, 2, gl.FLOAT, false, 0, 0);
+        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, m.ib); gl.bindTexture(gl.TEXTURE_2D, t); gl.uniform4fv(uTint, tint || [1, 1, 1, 1]); gl.drawElements(gl.TRIANGLES, m.n, gl.UNSIGNED_SHORT, 0);
+      },
+      /* Bild als Viereck: Mitte (x, y), Breite (negativ = gespiegelt), Höhe, Drehung; u0..u1: nur ein Teil des Bildes (angebissen) */
+      sprite(t, x, y, w, h, rot, tint, u0 = 0, u1 = 1) {
+        const c = Math.cos(rot || 0), s = Math.sin(rot || 0), P = [[-w / 2, -h / 2], [w / 2, -h / 2], [-w / 2, h / 2], [w / 2, h / 2]];
+        P.forEach(([a, b], i) => { qp[2 * i] = x + c * a - s * b; qp[2 * i + 1] = y + s * a + c * b; });
+        qt[0] = u0; qt[1] = 0; qt[2] = u1; qt[3] = 0; qt[4] = u0; qt[5] = 1; qt[6] = u1; qt[7] = 1; gl.bindBuffer(gl.ARRAY_BUFFER, quad.tb); gl.bufferData(gl.ARRAY_BUFFER, qt, gl.DYNAMIC_DRAW);
+        this.draw(quad, qp, t, tint);
+      }
+    };
+  }
+
+  /* ---------- Bilder, die im Gerät gemalt werden (Tennisball, Schatten) ---------- */
+  function ballImg() {
+    const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d');
+    const r = g.createRadialGradient(46, 42, 6, 64, 64, 62); r.addColorStop(0, '#F4FF8C'); r.addColorStop(.55, '#D4EC3A'); r.addColorStop(1, '#8FA51C');
+    g.fillStyle = r; g.beginPath(); g.arc(64, 64, 60, 0, 7); g.fill();
+    for (let i = 0; i < 900; i++) { const a = Math.random() * 7, d = Math.sqrt(Math.random()) * 58; g.fillStyle = 'rgba(255,255,255,' + (Math.random() * .12) + ')'; g.fillRect(64 + Math.cos(a) * d, 64 + Math.sin(a) * d, 1.5, 1.5); }
+    g.save(); g.beginPath(); g.arc(64, 64, 59, 0, 7); g.clip(); g.strokeStyle = 'rgba(255,255,248,.92)'; g.lineWidth = 6; g.lineCap = 'round';
+    g.beginPath(); g.moveTo(14, 30); g.bezierCurveTo(54, 44, 54, 84, 14, 100); g.stroke(); g.beginPath(); g.moveTo(114, 28); g.bezierCurveTo(74, 44, 74, 84, 114, 102); g.stroke(); g.restore();
+    const sh = g.createRadialGradient(80, 84, 10, 64, 64, 64); sh.addColorStop(.6, 'rgba(0,0,0,0)'); sh.addColorStop(1, 'rgba(0,0,0,.28)'); g.fillStyle = sh; g.beginPath(); g.arc(64, 64, 60, 0, 7); g.fill();
+    return c;
+  }
+  function shadowImg() { const c = document.createElement('canvas'); c.width = 256; c.height = 64; const g = c.getContext('2d'), r = g.createRadialGradient(128, 32, 4, 128, 32, 128); r.addColorStop(0, 'rgba(0,0,0,.5)'); r.addColorStop(.55, 'rgba(0,0,0,.22)'); r.addColorStop(1, 'rgba(0,0,0,0)'); g.setTransform(1, 0, 0, .25, 0, 24); g.fillStyle = r; g.fillRect(0, 0, 256, 256); return c; }
+
+  /* ---------- Geräusche (im Gerät erzeugt) ---------- */
+  const Au = {
+    c: null, on: true,
+    ctx() { try { if (!this.c) this.c = new (window.AudioContext || window.webkitAudioContext)(); if (this.c.state === 'suspended') this.c.resume(); } catch (e) { } return this.c; },
+    tone(f, t0, d, type = 'sine', v = .2, f2) { const c = this.ctx(); if (!c || !this.on) return; const o = c.createOscillator(), g = c.createGain(), t = c.currentTime + t0; o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d); g.gain.setValueAtTime(1e-4, t); g.gain.exponentialRampToValueAtTime(v, t + .015); g.gain.exponentialRampToValueAtTime(1e-4, t + d); o.connect(g).connect(c.destination); o.start(t); o.stop(t + d + .05); },
+    noise(t0, d, f, q = 1, v = .25, type = 'bandpass') { const c = this.ctx(); if (!c || !this.on) return; const n = Math.max(1, c.sampleRate * d | 0), b = c.createBuffer(1, n, c.sampleRate), x = b.getChannelData(0); for (let i = 0; i < n; i++) x[i] = Math.random() * 2 - 1; const s = c.createBufferSource(), fl = c.createBiquadFilter(), g = c.createGain(), t = c.currentTime + t0; s.buffer = b; fl.type = type; fl.frequency.value = f; fl.Q.value = q; g.gain.setValueAtTime(1e-4, t); g.gain.exponentialRampToValueAtTime(v, t + .01); g.gain.exponentialRampToValueAtTime(1e-4, t + d); s.connect(fl).connect(g).connect(c.destination); s.start(t); s.stop(t + d + .05); },
+    bark(small) { const f = small ? 1.35 : 1; this.tone(560 * f, 0, .14, 'sawtooth', .09, 300 * f); this.noise(0, .12, 1300 * f, .8, .12); },
+    yip() { this.tone(900, 0, .1, 'sawtooth', .07, 600); this.noise(0, .08, 1800, .9, .1); },
+    pant() { [0, .16, .32, .48].forEach(t => this.noise(t, .1, 900, .6, .07, 'lowpass')); },
+    munch() { [0, .14].forEach(t => this.noise(t, .08, 2600, 1.4, .32)); },
+    pock() { this.tone(300, 0, .08, 'triangle', .22, 140); this.noise(0, .04, 2400, 1, .1); },
+    bounce() { this.tone(220, 0, .07, 'triangle', .14, 120); },
+    swish() { this.noise(0, .22, 3200, .6, .07, 'highpass'); },
+    happy() { [0, .09, .18].forEach((t, i) => this.tone(700 + i * 220, t, .12, 'sine', .12, 900 + i * 260)); },
+    slurp() { [0, .2, .4, .6].forEach(t => this.noise(t, .12, 900 + Math.random() * 400, 2.5, .15)); }
+  };
+
+  /* ---------- die Szene ---------- */
+  function create(root, o) {
+    const S = { root, o, objs: [], parts: [], t: 0, last: performance.now(), sayN: 0 };
+    root.classList.add('ps');
+    root.innerHTML = '<img class="ps-bg" alt="" draggable="false"><canvas class="ps-cv"></canvas><div class="ps-fx"></div><div class="ps-talk"><i></i><i></i><i></i></div>';
+    const bg = root.querySelector('.ps-bg'), cv = root.querySelector('.ps-cv'), fx = root.querySelector('.ps-fx'), talk = root.querySelector('.ps-talk');
+    const G = GL(cv); if (!G) { root.classList.add('ps-nogl'); return null; }
+    S.G = G; bg.src = o.scene.src;
+    const dpr = () => Math.min(2, window.devicePixelRatio || 1);
+
+    /* --- Wiese: Bild einpassen (der Rand unten ist ausgeblendet), Rasen-Ebene mit Tiefe --- */
+    S.layout = () => {
+      const W = root.clientWidth, H = root.clientHeight, sc = o.scene, vis = (sc.bottom - sc.top) / 100;
+      const k = Math.max(W / sc.W, H / (vis * sc.H)), dw = sc.W * k, dh = sc.H * k, x0 = (W - dw) * (sc.cx != null ? sc.cx / 100 : .5), y0 = H - sc.bottom / 100 * dh;
+      Object.assign(bg.style, { width: dw + 'px', height: dh + 'px', left: x0 + 'px', top: y0 + 'px' });
+      const bar = o.bar || 0, yh = y0 + sc.horizon / 100 * dh, yn = H - bar - 8, yf = Math.max(yh + 12, y0 + sc.far / 100 * dh);
+      const r = (yf - yh) / (yn - yh), f = 520;
+      Object.assign(S, { W, H, yh, yn, yf, f, Zmax: f * (1 / r - 1), cx: W / 2 });
+      /* so groß ist das Tier ganz vorne (Höhe in px) – nicht breiter als 62 % des Bildschirms */
+      const R = S.pet && S.pet.R; if (R) { const hu = R.h, wu = R.w; S.k0 = Math.min((yn - yh) * 1.05 / hu, W * .62 / wu); }
+      cv.width = W * dpr(); cv.height = H * dpr(); cv.style.width = W + 'px'; cv.style.height = H + 'px';
+    };
+    S.proj = (X, Z, Hh = 0) => { const s = S.f / (S.f + Math.max(0, Z)); return { x: S.cx + (X - S.cx) * s, y: S.yh + (S.yn - S.yh) * s - Hh * s, s }; };
+    /* Bildschirm → Rasen (auf Bodenhöhe) */
+    S.unproj = (x, y) => { const s = clamp((y - S.yh) / (S.yn - S.yh), .05, 1.6), Z = S.f / s - S.f; return { X: S.cx + (x - S.cx) / s, Z: Math.max(0, Z), s }; };
+    S.limX = Z => { const s = S.f / (S.f + Z), m = 30; return [S.cx + (m - S.cx) / s, S.cx + (S.W - m - S.cx) / s]; };
+
+    /* --- Effekte (Herzen, Krümel, Wasser) als kleine Bilder über der Szene --- */
+    S.fx = (e, x, y, opt = {}) => { const p = document.createElement('i'); p.className = 'ps-p ' + (opt.cls || 'up'); p.textContent = e; p.style.left = x + 'px'; p.style.top = y + 'px'; p.style.setProperty('--dx', (opt.dx ?? rnd(-40, 40)) + 'px'); p.style.setProperty('--dy', (opt.dy ?? -rnd(70, 130)) + 'px'); if (opt.size) p.style.fontSize = opt.size + 'px'; fx.appendChild(p); setTimeout(() => p.remove(), opt.ms || 1300); };
+    /* --- Sprechen: das Tier sagt es laut, über dem Kopf nur Punkte --- */
+    S.say = (t, opt = {}) => {
+      const n = ++S.sayN; S.said = (S.said || []).concat(t).slice(-30); talk.classList.add('on');
+      const end = () => { if (n === S.sayN) talk.classList.remove('on'); }, to = setTimeout(end, Math.max(2200, t.length * 85));
+      try { if (o.speak && o.speak(t, { pitch: opt.pitch || o.pitch || 1.5, done: () => { clearTimeout(to); setTimeout(end, 150); } }) !== false) return; } catch (e) { }
+      try { const u = new SpeechSynthesisUtterance(t); u.lang = 'de-DE'; u.pitch = opt.pitch || o.pitch || 1.5; u.rate = .95; u.onend = () => { clearTimeout(to); setTimeout(end, 150); }; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) { }
+    };
+    S.audio = Au;
+    S.tex = { ball: G.tex(ballImg()), shadow: G.tex(shadowImg()) };
+    S.layout();
+    const ro = new ResizeObserver(() => S.layout()); ro.observe(root);
+    S.stop = () => { S.dead = true; ro.disconnect(); cancelAnimationFrame(S.raf); };
+    S.frame = now => {
+      if (S.dead) return; S.raf = requestAnimationFrame(S.frame);
+      const dt = Math.min(.05, (now - S.last) / 1000); S.last = now; S.t += dt;
+      for (const ob of S.objs) ob.step && ob.step(dt);
+      const d = dpr(); G.begin(cv.width, cv.height);
+      const list = S.objs.filter(x => x.draw).sort((a, b) => (b.z() || 0) - (a.z() || 0));
+      for (const ob of list) ob.draw(G, d);
+      if (S.pet) { const h = S.pet.headScreen(); talk.style.left = h.x + 'px'; talk.style.top = h.y + 'px'; }
+    };
+    S.raf = requestAnimationFrame(S.frame);
+    return S;
+  }
+
+  /* ---------- das Tier ---------- */
+  async function addPet(S, rig) {
+    const img = await loadImg(rig.src), cut = cutout(img, rig.poly, rig.feather || Math.max(1.5, img.naturalHeight * .0035)), R = buildRig(cut, rig), G = S.G;
+    const ys = R.poly.map(p => p[1]), xs = R.poly.map(p => p[0]); R.h = Math.max(...ys) - Math.min(...ys); R.w = Math.max(...xs) - Math.min(...xs); R.top = Math.min(...ys);
+    const tex = G.tex(cut.c), M = G.mesh(R.uv, R.idx), pos = new Float32Array(R.pos0.length), foot = R.P(rig.foot), mouth = R.P(rig.mouth), headC = R.P(rig.head || rig.mouth);
+    const P = {
+      R, X: S.cx, Z: S.Zmax * .25, face: 1, faceT: 1, vX: 0, vZ: 0, ph: 0, ang: {}, angT: {}, lean: 0, leanT: 0, bob: 0, mode: 'idle', modeT: 0, idleT: 1.5, wag: 0, hold: null, love: 0, tint: rig.tint || [1, 1, 1, 1],
+      z() { return this.Z; },
+      k() { return S.k0 * S.proj(this.X, this.Z).s; },
+      /* Punkt des Tieres (Einheiten) → Bildschirm */
+      toScreen(p) {
+        const g = S.proj(this.X, this.Z), k = S.k0 * g.s, m = this.face * (rig.face || 1); let dx = p[0] - foot[0], dy = p[1] - foot[1];
+        if (this.lean) { const pv = R.P(rig.leanAt || rig.foot), c = Math.cos(this.lean), s = Math.sin(this.lean), ax = p[0] - pv[0], ay = p[1] - pv[1]; dx = pv[0] + c * ax - s * ay - foot[0]; dy = pv[1] + s * ax + c * ay - foot[1]; }
+        return { x: g.x + m * dx * k, y: g.y + (dy + this.bob) * k };
+      },
+      mouthScreen() { return this.toScreen(boneP(R, 'head', mouth, this.ang)); },
+      headScreen() { const p = this.toScreen(boneP(R, 'head', [headC[0], R.top + .02], this.ang)); return { x: p.x, y: p.y - 14 }; },
+      /* Rumpf-Umriss auf dem Bildschirm (zum Streicheln) */
+      hit(x, y) { return inPoly(x, y, R.poly.map(p => { const q = this.toScreen(p); return [q.x, q.y]; })); },
+      go(X, Z, run) { const [a, b] = S.limX(Z); this.tX = clamp(X, a, b); this.tZ = clamp(Z, 0, S.Zmax * .7); this.run = !!run; this.mode = 'walk'; },
+      /* Kopf in Richtung eines Bildschirmpunkts drehen (in Grenzen) */
+      lookAt(x, y, amt = 1) {
+        const n = this.toScreen(R.P(rig.bones.head.p)), mo = this.toScreen(mouth), m = this.face * (rig.face || 1);
+        const want = Math.atan2(y - n.y, (x - n.x) * m), rest = Math.atan2(mo.y - n.y, (mo.x - n.x) * m);
+        this.angT.head = clamp(angNorm(want - rest) * amt, -.45, .6);
+      },
+      step(dt) {
+        const sp = Math.hypot(this.vX, this.vZ);
+        /* Bewegung zum Ziel */
+        if (['walk', 'fetch', 'back', 'tofood', 'hand'].includes(this.mode)) {
+          const dx = this.tX - this.X, dz = this.tZ - this.Z, d = Math.hypot(dx, dz), vmax = this.run ? 560 : 210, v = Math.min(vmax, d * 4);
+          const ax = d > 1 ? dx / d * v : 0, az = d > 1 ? dz / d * v : 0; this.vX = lerp(this.vX, ax, Math.min(1, dt * 6)); this.vZ = lerp(this.vZ, az, Math.min(1, dt * 6));
+          if (Math.abs(this.vX) > 25 && !this.faceLock) this.faceT = Math.sign(this.vX);
+          if (d < 6) { this.vX = this.vZ = 0; this.arrive && this.arrive(); }
+        } else { this.vX = lerp(this.vX, 0, Math.min(1, dt * 8)); this.vZ = lerp(this.vZ, 0, Math.min(1, dt * 8)); }
+        this.X += this.vX * dt; this.Z = clamp(this.Z + this.vZ * dt, 0, S.Zmax * .75);
+        /* umdrehen: kurz schmal werden und auf die andere Seite */
+        this.face = lerp(this.face, this.faceT, Math.min(1, dt * 9));
+        if (Math.abs(this.face) < .12) this.face = this.faceT * .12;
+        /* Gang: Beine vor und zurück, Körper wippt, Schwanz pendelt */
+        const moving = sp > 20, rate = this.run ? 2.6 : 1.7;
+        if (moving) this.ph += dt * Math.PI * 2 * rate * clamp(sp / (this.run ? 420 : 180), .4, 1.3);
+        const amp = moving ? (this.run ? .42 : .3) : 0;
+        this.angT.fl = amp * Math.sin(this.ph); this.angT.hl = amp * Math.sin(this.ph + Math.PI);
+        if (this.angT.spine == null) this.angT.spine = 0;
+        this.bob = moving ? -(this.run ? .035 : .018) * Math.abs(Math.sin(this.ph)) : .003 * Math.sin(S.t * 2.4);
+        /* Schwanz: wedeln, wenn froh (Streicheln, Ball), sonst ruhig */
+        this.wag = Math.max(0, this.wag - dt * .35); const wa = .12 + .3 * Math.min(1, this.wag);
+        this.angT.tail = (moving ? .18 * Math.sin(this.ph * 2) : 0) + wa * Math.sin(S.t * (this.wag > .1 ? 14 : 3));
+        /* Kopf beim Laufen leicht mitwippen */
+        if (moving && this.mode !== 'carry') this.angT.head = .05 * Math.sin(this.ph * 2);
+        /* weich hinterher */
+        for (const k of R.names) { const t = this.angT[k] || 0, c = this.ang[k] || 0; this.ang[k] = lerp(c, t, Math.min(1, dt * (k === 'fl' || k === 'hl' ? 22 : k === 'tail' ? 16 : 7))); }
+        this.lean = lerp(this.lean, this.leanT, Math.min(1, dt * 6));
+        this.modeT += dt; this.brain && this.brain(dt);
+      },
+      draw(G, d) {
+        const g = S.proj(this.X, this.Z), k = S.k0 * g.s;
+        /* Schatten unter dem Tier */
+        const sw = R.w * k * .95, sx = g.x + this.face * (rig.face || 1) * ((rig.shadowX != null ? R.U(rig.shadowX) : foot[0]) - foot[0]) * k;
+        G.sprite(S.tex.shadow, sx * d, (g.y - .01 * k) * d, sw * d, sw * .25 * d, 0, [1, 1, 1, .85]);
+        const out = deform(R, this.ang);
+        for (let v = 0; v < out.length; v += 2) { const q = this.toScreen([out[v], out[v + 1]]); pos[v] = q.x * d; pos[v + 1] = q.y * d; }
+        G.draw(M, pos, tex, this.tint);
+      }
+    };
+    S.pet = P; S.objs.push(P); S.layout();
+    return P;
+  }
+
+  /* ---------- Ball und Essen ---------- */
+  function addBall(S) {
+    const B = { X: 0, Z: 0, H: 0, vX: 0, vZ: 0, vH: 0, st: 'bar', r: 22, sx: 0, sy: 0, spin: 0,
+      z() { return this.st === 'mouth' ? S.pet.Z - 1 : this.st === 'hand' ? -999 : this.Z; },
+      screen() { if (this.st === 'hand') return { x: this.sx, y: this.sy, s: 1.15 }; if (this.st === 'mouth') { const m = S.pet.mouthScreen(); return { x: m.x, y: m.y + this.r * .3 * S.pet.k() / S.k0, s: S.proj(S.pet.X, S.pet.Z).s }; } return S.proj(this.X, this.Z, this.H); },
+      step(dt) {
+        if (this.st !== 'fly' && this.st !== 'ground') return;
+        this.vH -= 1900 * dt; this.X += this.vX * dt; this.Z += this.vZ * dt; this.H += this.vH * dt; this.spin += (this.vX + this.vZ * .3) * dt * .02;
+        if (this.H <= 0) { this.H = 0; if (this.vH < -90) { this.vH = -this.vH * .45; this.vX *= .82; this.vZ *= .82; S.audio.bounce(); } else { this.vH = 0; this.st = 'ground'; } }
+        if (this.st === 'ground') { const f = Math.max(0, 1 - dt * 1.9); this.vX *= f; this.vZ *= f; if (Math.hypot(this.vX, this.vZ) < 12) { this.vX = this.vZ = 0; } }
+        if (this.Z < 0) { this.Z = 0; this.vZ = Math.abs(this.vZ) * .4; } if (this.Z > S.Zmax * .78) { this.Z = S.Zmax * .78; this.vZ = -Math.abs(this.vZ) * .35; }
+        const [a, b] = S.limX(this.Z); if (this.X < a) { this.X = a; this.vX = Math.abs(this.vX) * .4; } if (this.X > b) { this.X = b; this.vX = -Math.abs(this.vX) * .4; }
+      },
+      rad(s) { return .068 * S.k0 * s; },
+      draw(G, d) {
+        if (this.st === 'bar') return;
+        const p = this.screen(), r = this.rad(p.s);
+        if (this.st === 'fly' || this.st === 'ground') { const g = S.proj(this.X, this.Z), sh = Math.max(.25, 1 - this.H / 400); G.sprite(S.tex.shadow, g.x * d, g.y * d, r * 2.6 * sh * d, r * .7 * sh * d, 0, [1, 1, 1, .7 * sh]); }
+        G.sprite(S.tex.ball, p.x * d, p.y * d, r * 2 * d, r * 2 * d, this.spin);
+      }
+    };
+    S.ball = B; S.objs.push(B); return B;
+  }
+  async function addFood(S, f) {
+    let t = null, ar = 4;
+    try { const img = await loadImg(f.src), cut = cutout(img, f.poly, 2); t = S.G.tex(cut.c); ar = cut.w / cut.h; } catch (e) { }
+    const F = { st: 'bar', X: 0, Z: 0, H: 0, vH: 0, sx: 0, sy: 0, left: 1, rot: 0, len: f.len || .55, ar, t, e: f.e,
+      z() { return this.st === 'hand' ? -999 : this.st === 'ground' || this.st === 'fall' ? this.Z : -999; },
+      size(s) { const L = S.k0 * this.len * s; return [L, L / this.ar]; },
+      screen() { return this.st === 'hand' ? { x: this.sx, y: this.sy, s: 1 } : S.proj(this.X, this.Z, this.H); },
+      step(dt) { if (this.st !== 'fall') return; this.vH -= 1900 * dt; this.H += this.vH * dt; if (this.H <= 0) { this.H = 0; this.st = 'ground'; S.audio.pock(); } },
+      draw(G, d) {
+        if (this.st === 'bar' || this.st === 'gone' || !this.t) return; const p = this.screen(), [w, h] = this.size(p.s), L = this.left; if (L < .04) return;
+        /* in der Hand: hinten hält der Finger, vorne zeigt es zum Maul – angebissen wird es von vorne kürzer */
+        if (this.st === 'hand') { const dir = this.dir || 1, cx = p.x + dir * w * L / 2; G.sprite(this.t, cx * d, p.y * d, dir * w * L * d, h * d, 0, null, 0, L); return; }
+        G.sprite(this.t, p.x * d, (p.y - h * .35) * d, w * L * d, h * d, this.rot, null, 0, L);
+      }
+    };
+    S.objs.push(F); return F;
+  }
+
+  return { create, addPet, addBall, addFood, clamp, lerp, rnd, Au };
+})();
+
+const CM = 'https://upload.wikimedia.org/wikipedia/commons/thumb/';
+const SCENE = { src: CM + '1/18/Gibberd_Garden_lawn_and_garden_beds_Harlow_Essex_England_01.jpg/1920px-Gibberd_Garden_lawn_and_garden_beds_Harlow_Essex_England_01.jpg', W: 5791, H: 4066, top: 0, bottom: 83, horizon: 41.5, far: 57, cx: 48 };
+const PUPPY = {
+  src: CM + 'b/b4/Golden_Retriever_puppy_standing.jpg/1280px-Golden_Retriever_puppy_standing.jpg', face: 1,
+  poly: [[11.2,49],[11.7,40.2],[14.2,35.3],[17.9,32.3],[21.2,32],[25.2,33.6],[28.9,35.8],[34,36.4],[41.3,36.4],[49.3,35.8],[54.2,35.3],[56.6,34.5],[56.7,27],[58,22.5],[59.6,19.7],[62,16.5],[65.4,15.4],[68.5,15.6],[71.2,17.3],[74.1,21.6],[77,24.5],[78.3,27],[79,31.8],[77.8,35.5],[75.7,38.1],[73.6,41],[74.8,44.4],[75.3,48],[75.1,51.2],[74.5,58],[72.5,64.7],[70.6,69.6],[67.6,72.5],[66.4,74.4],[64.8,80.2],[64.3,86],[65.6,92.5],[65.4,95.7],[62,96.2],[58.3,94.3],[57,88.9],[55.4,82],[54.6,75],[54.5,70.5],[52.3,69.9],[47.9,69.3],[43.5,68.8],[39.8,67.7],[36.2,66.6],[32.5,68.8],[30.3,75.4],[29.6,79.8],[28.2,81.6],[25.9,81.6],[22.6,81.1],[20.8,78.7],[18.5,80.5],[15,80.3],[14.9,78],[15.7,76.5],[16.4,71],[17.9,65.5],[20.1,60],[21.2,55.6],[21.5,50.1],[21.9,44.6],[24.1,40.8],[22.3,38],[18.6,38.6],[15.3,41.3],[12.8,45.7]],
+  bones: { spine: { p: [24, 47], t: [58, 48], s: .14 }, head: { p: [61, 43], t: [66, 26], s: .16 }, tail: { p: [26, 37], t: [12, 47], s: .05 }, fl: { p: [61, 67], t: [61, 95], s: .06, below: 66 }, hl: { p: [24, 63], t: [22, 80], s: .07, below: 62 } },
+  foot: [44, 95.5], mouth: [65, 38.5], head: [65.5, 27], leanAt: [22, 81], shadowX: 44, tint: [1.04, 1.02, .97, 1]
+};
+const CARROT = { src: CM + '2/23/Bent_carrot_2017_A2.jpg/960px-Bent_carrot_2017_A2.jpg', len: .5,
+  poly: [[5.3,42.4],[7.9,40.2],[11.1,39.9],[16,41.3],[20,44],[23.2,47.7],[27.3,47.2],[36.1,46.7],[48.2,46.4],[60.3,45.9],[72.4,44.5],[84.5,44],[91.8,45.6],[95,48.8],[95.6,53.6],[94.2,58.5],[90.2,60.6],[80.5,61.4],[68.4,61.7],[56.3,61.9],[44.2,61.4],[32.1,61.2],[25.6,60.6],[20.4,59],[16,55.8],[11.9,52],[7.9,48.8],[5.5,45.6]] };
+
+(async () => {
+  const { rnd, clamp } = PetScene;
+  const S = PetScene.create(document.getElementById('app'), { scene: SCENE, bar: 100, pitch: 1.7 });
+  if (!S) { document.querySelector('.load').innerHTML = '<i style="animation:none;border-color:#f66"></i>'; return; }
+  window.S = S;
+  let P, B, C;
+  try { P = await PetScene.addPet(S, PUPPY); } catch (e) { document.querySelector('.load').innerHTML = '<i style="animation:none;border-color:#f66"></i>'; return; }
+  B = PetScene.addBall(S); C = await PetScene.addFood(S, CARROT);
+  document.querySelector('.load').classList.add('off');
+  /* Leiste: echter Ball und echte Möhre als Bilder */
+  const bi = document.createElement('canvas'); bi.width = bi.height = 64; { const g = bi.getContext('2d'); const t = document.createElement('canvas'); t.width = t.height = 128; }
+  const ballIcon = document.querySelector('[data-it="ball"]'), carIcon = document.querySelector('[data-it="carrot"]');
+  { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'); const r = g.createRadialGradient(46, 42, 6, 64, 64, 62); r.addColorStop(0, '#F4FF8C'); r.addColorStop(.55, '#D4EC3A'); r.addColorStop(1, '#8FA51C'); g.fillStyle = r; g.beginPath(); g.arc(64, 64, 60, 0, 7); g.fill(); g.strokeStyle = 'rgba(255,255,248,.92)'; g.lineWidth = 6; g.lineCap = 'round'; g.save(); g.beginPath(); g.arc(64, 64, 59, 0, 7); g.clip(); g.beginPath(); g.moveTo(14, 30); g.bezierCurveTo(54, 44, 54, 84, 14, 100); g.stroke(); g.beginPath(); g.moveTo(114, 28); g.bezierCurveTo(74, 44, 74, 84, 114, 102); g.stroke(); g.restore(); c.style.width = c.style.height = '46px'; ballIcon.appendChild(c); }
+  if (C.t) { const im = new Image(); im.crossOrigin = 'anonymous'; im.src = CARROT.src; im.onload = () => { const W = im.naturalWidth, H = im.naturalHeight, c = document.createElement('canvas'); c.width = W * .92; c.height = H * .26; const g = c.getContext('2d'); g.beginPath(); CARROT.poly.forEach(([x, y], i) => i ? g.lineTo(x / 100 * W - W * .04, y / 100 * H - H * .37) : g.moveTo(x / 100 * W - W * .04, y / 100 * H - H * .37)); g.closePath(); g.clip(); g.drawImage(im, -W * .04, -H * .37); c.style.width = '62px'; c.style.transform = 'rotate(-35deg)'; carIcon.appendChild(c); }; }
+  else carIcon.textContent = '🥕';
+
+  /* ---------- Verhalten ---------- */
+  const home = () => ({ X: S.cx + rnd(-.08, .08) * S.W, Z: S.Zmax * .04 });
+  const mo = () => PUPPY.mouth, ft = () => PUPPY.foot;
+  const mouthOff = () => (mo()[0] - ft()[0]) / 100 * P.R.ar * S.k0;   // Abstand Füße → Maul (Rasen-Einheiten)
+  const pH = () => P.R.h * P.k();   // Höhe des Tieres auf dem Bildschirm
+  const setMode = (m, t) => { P.mode = m; P.modeT = 0; P.arrive = null; if (t != null) P.idleT = t; };
+  const bark = () => { S.audio.bark(true); P.wag = 1.4; };
+  const chew = (n = 3, done) => { let i = 0; const one = () => { if (i++ >= n) return done && done(); S.audio.munch(); P.angT.head = (P.angT.head || 0) + .07; setTimeout(() => { P.angT.head -= .07; setTimeout(one, 160); }, 180); }; one(); };
+  const crumbs = (x, y, n = 6) => { for (let j = 0; j < n; j++) S.fx('', x + rnd(-14, 14), y + rnd(-6, 6), { cls: 'crumb', dx: rnd(-50, 50), ms: 900 }); };
+  setMode('idle', 1.2);
+  P.brain = dt => {
+    const m = P.mode;
+    if (m === 'idle') {
+      P.leanT = 0; if (P.modeT < .1) P.angT.head = 0;
+      if (P.modeT > 1.2 && Math.random() < dt * .6) P.angT.head = rnd(-.18, .12);   // umschauen
+      P.idleT -= dt; if (P.idleT > 0) return;
+      const r = Math.random();
+      if (r < .55) { const Z = rnd(.06, .42) * S.Zmax, [a, b] = S.limX(Z), X = rnd(a + (b - a) * .18, b - (b - a) * .18); setMode('walk'); P.go(X, Z, false); P.arrive = () => setMode('idle', rnd(1.5, 3.5)); }
+      else if (r < .8) setMode('sniff');
+      else { setMode('idle', rnd(1.5, 3)); P.faceT = -P.faceT; }
+    } else if (m === 'sniff') {
+      P.angT.head = .38 + .03 * Math.sin(S.t * 22); P.leanT = .07;
+      if (P.modeT > 2) { P.angT.head = 0; setMode('idle', rnd(1, 2.5)); if (Math.random() < .4) S.audio.pant(); }
+    } else if (m === 'watch') {
+      const p = B.screen(); P.lookAt(p.x, p.y, .8);
+      if (P.modeT > .35) setMode('fetch');
+    } else if (m === 'fetch') {
+      if (B.st === 'hand' || B.st === 'bar') return setMode('idle', 1);
+      const side = B.X >= P.X ? 1 : -1, off = mouthOff() * (P.R.ar ? 1 : 1);
+      P.go(B.X - side * off, B.Z, true); P.mode = 'fetch'; P.faceT = side;
+      const p = B.screen(); P.lookAt(p.x, p.y, .5);
+      const mz = P.mouthScreen(), g = S.proj(B.X, B.Z);
+      if (B.st === 'ground' && Math.hypot(B.vX, B.vZ) < 40 && Math.abs(P.X + side * off - B.X) < 22 && Math.abs(P.Z - B.Z) < 26) { setMode('pickup'); P.vX = P.vZ = 0; }
+    } else if (m === 'pickup') {
+      P.angT.head = .55; P.leanT = .12;
+      if (P.modeT > .38 && B.st !== 'mouth') { B.st = 'mouth'; S.audio.pock(); P.wag = 1.5; }
+      if (P.modeT > .7) { P.angT.head = -.05; P.leanT = 0; const h = home(); setMode('back'); P.go(h.X, h.Z, true); P.mode = 'back'; P.arrive = () => setMode('drop'); }
+    } else if (m === 'back') {
+      P.angT.head = -.05; if (B.st !== 'mouth') setMode('idle', 1);
+    } else if (m === 'drop') {
+      P.faceT = P.X > S.cx ? -1 : 1;
+      P.angT.head = .3;
+      if (P.modeT > .35 && B.st === 'mouth') {
+        const ms = P.mouthScreen(), g = S.unproj(ms.x, S.proj(P.X, P.Z).y), s = S.proj(P.X, P.Z).s;
+        Object.assign(B, { st: 'fly', X: g.X, Z: Math.max(0, P.Z - 4), H: (S.proj(P.X, P.Z).y - ms.y) / s, vX: rnd(-40, 40), vZ: -60, vH: 60 });
+        P.angT.head = -.12; bark(); setTimeout(() => S.say(['Nochmal!', 'Wirf nochmal!', 'Hier ist der Ball!'][Math.random() * 3 | 0]), 350); P.love++;
+        setMode('idle', 3);
+      }
+    } else if (m === 'hand') {
+      /* Essen in der Hand: hinschauen, so weit hingehen, bis das Maul an der Spitze ist, dann abbeißen */
+      if (C.st !== 'hand') { P.faceLock = false; return setMode('idle', 1); }
+      P.faceLock = true;
+      const w = C.size(1)[0] * C.left, tip = { x: C.sx + (C.dir || 1) * w * .92, y: C.sy }, g = S.proj(P.X, P.Z), side = tip.x >= g.x ? 1 : -1;
+      if (P.faceT !== side && Math.abs(tip.x - g.x) > pH() * .35) P.faceT = side;
+      const ms = P.mouthScreen(), dx = tip.x - ms.x, dy = tip.y - ms.y;
+      P.lookAt(tip.x, tip.y, .9);
+      if (Math.abs(dx) > 12) { const [lo, hi] = S.limX(P.Z); P.tX = clamp(P.X + dx / g.s, lo, hi); P.tZ = P.Z; P.run = Math.abs(dx) > pH() * 1.4; } else { P.tX = P.X; P.tZ = P.Z; }
+      if (Math.abs(dx) < 30 && Math.abs(dy) < pH() * .3) {
+        P.biteT = (P.biteT || 0) + dt;
+        if (P.biteT > .42) {
+          P.biteT = -.4; C.left -= .34; crumbs(ms.x, ms.y); chew(2); P.wag = 1.3;
+          if (C.left <= .06) { C.st = 'gone'; P.faceLock = false; setTimeout(() => S.say(['Mmmh, lecker!', 'Danke! Das war lecker!', 'Mampf! Lecker!'][Math.random() * 3 | 0]), 500); setMode('idle', 2.5); setTimeout(() => { C.st = 'bar'; C.left = 1; carIcon.classList.remove('taken'); }, 1200); }
+        }
+      } else P.biteT = Math.min(P.biteT || 0, 0);
+    } else if (m === 'tofood') {
+      if (C.st !== 'ground') return setMode('idle', 1);
+      const side = C.X >= P.X ? 1 : -1; P.go(C.X - side * mouthOff(), C.Z, false); P.mode = 'tofood'; P.faceT = side;
+      if (Math.abs(P.X + side * mouthOff() - C.X) < 20 && Math.abs(P.Z - C.Z) < 24) setMode('eat');
+    } else if (m === 'eat') {
+      P.angT.head = .55; P.leanT = .12; P.vX = P.vZ = 0;
+      if (!P.eating) { P.eating = true; const g = C.screen(); let n = 0; const one = () => { if (P.mode !== 'eat') { P.eating = false; return; } S.audio.munch(); crumbs(g.x, g.y - 8, 4); C.left -= .34; P.angT.head = .45; setTimeout(() => { P.angT.head = .58; }, 160); if (++n < 3 && C.left > .06) setTimeout(one, 520); else { P.eating = false; C.st = 'gone'; P.wag = 1.4; P.angT.head = -.05; P.leanT = 0; setTimeout(() => S.say('Mmmh, lecker!'), 300); setMode('idle', 2.5); setTimeout(() => { C.st = 'bar'; C.left = 1; carIcon.classList.remove('taken'); }, 1200); } }; one(); }
+    } else if (m === 'pet') {
+      if (P.modeT > 1.4 && !P.petting) setMode('idle', 1.5);
+    }
+  };
+
+  /* ---------- Finger: Ball werfen, Möhre halten, streicheln ---------- */
+  let drag = null;
+  const pt = e => ({ x: e.clientX, y: e.clientY, t: performance.now() });
+  const start = (what, e) => { drag = { what, pts: [pt(e)], id: e.pointerId }; };
+  ballIcon.addEventListener('pointerdown', e => { e.preventDefault(); S.audio.ctx(); if (B.st !== 'bar') return; B.st = 'hand'; B.sx = e.clientX; B.sy = e.clientY; ballIcon.classList.add('taken'); start('ball', e); P.lookAt(e.clientX, e.clientY, .6); });
+  carIcon.addEventListener('pointerdown', e => { e.preventDefault(); S.audio.ctx(); if (C.st !== 'bar') return; C.st = 'hand'; C.left = 1; C.sx = e.clientX; C.sy = e.clientY; carIcon.classList.add('taken'); start('carrot', e); setMode('hand'); });
+  document.getElementById('app').addEventListener('pointerdown', e => {
+    S.audio.ctx(); const x = e.clientX, y = e.clientY;
+    /* liegt der Ball oder die Möhre im Gras? → aufheben */
+    if (B.st === 'ground' || B.st === 'fly') { const p = B.screen(); if (Math.hypot(x - p.x, y - p.y) < B.rad(p.s) * 2.4) { B.st = 'hand'; B.sx = x; B.sy = y; start('ball', e); if (P.mode === 'fetch') setMode('idle', 1); return; } }
+    if (B.st === 'mouth') { const p = B.screen(); if (Math.hypot(x - p.x, y - p.y) < B.rad(p.s) * 2.6) { B.st = 'hand'; B.sx = x; B.sy = y; start('ball', e); setMode('idle', 1); bark(); return; } }
+    if (C.st === 'ground') { const p = C.screen(); if (Math.hypot(x - p.x, y - p.y) < 60) { C.st = 'hand'; C.sx = x; C.sy = y; start('carrot', e); setMode('hand'); return; } }
+    if (P.hit(x, y)) { drag = { what: 'pet', pts: [pt(e)], id: e.pointerId, dist: 0 }; P.petting = true; setMode('pet'); P.vX = P.vZ = 0; P.wag = 1.2; P.lookAt(x, y, .5); S.audio.yip(); }
+  });
+  addEventListener('pointermove', e => {
+    if (!drag || drag.id !== e.pointerId) return; const p = pt(e); drag.pts.push(p); if (drag.pts.length > 8) drag.pts.shift();
+    if (drag.what === 'ball') { B.sx = p.x; B.sy = p.y; P.lookAt(p.x, p.y, .6); }
+    if (drag.what === 'carrot') { C.sx = p.x; C.sy = p.y; const ms = P.mouthScreen(); C.dir = ms.x < p.x ? -1 : 1; }
+    if (drag.what === 'pet') { const a = drag.pts[drag.pts.length - 2]; drag.dist += Math.hypot(p.x - a.x, p.y - a.y); P.lookAt(p.x, p.y, .4); if (drag.dist > 55) { drag.dist = 0; S.fx('❤️', p.x, p.y - 10, { size: 26 }); P.wag = 1.6; P.love += .05; if (Math.random() < .25) S.audio.pant(); } }
+  });
+  const end = e => {
+    if (!drag || drag.id !== e.pointerId) return; const d = drag; drag = null;
+    if (d.what === 'pet') { P.petting = false; if (Math.random() < .6) setTimeout(() => S.say(['Das ist schön!', 'Mehr streicheln!', 'Ich hab dich lieb!'][Math.random() * 3 | 0]), 200); return; }
+    const a = d.pts[0], b = d.pts[d.pts.length - 1], old = d.pts.find(q => b.t - q.t < 110) || a, dt = Math.max(.016, (b.t - old.t) / 1000), vx = (b.x - old.x) / dt, vy = (b.y - old.y) / dt, sp = Math.hypot(vx, vy);
+    if (d.what === 'ball') {
+      ballIcon.classList.toggle('taken', true);
+      const s = clamp((b.y - S.yh) / (S.yn - S.yh), .2, 1.4), g = S.unproj(b.x, Math.max(b.y, S.yh + 20));
+      if (sp < 160 && Math.hypot(b.x - a.x, b.y - a.y) < 25) Object.assign(B, { st: 'fly', X: S.cx + rnd(-.1, .1) * S.W, Z: 0, H: 60, vX: rnd(-260, 260), vZ: rnd(520, 900), vH: rnd(560, 760) });   // nur angetippt: werfen wir für dich
+      else Object.assign(B, { st: 'fly', X: S.cx + (b.x - S.cx), Z: 0, H: Math.max(10, S.yn - b.y), vX: clamp(vx * .8, -900, 900), vZ: clamp(-vy * 1.4, 120, 1500), vH: clamp(-vy * .45 + 200, 220, 950) });
+      S.audio.swish(); setMode('watch'); P.wag = 1.2;
+    }
+    if (d.what === 'carrot') {
+      if (C.st !== 'hand') return;
+      const ms = P.mouthScreen(), tip = { x: C.sx + C.dir * C.size(1)[0] * C.left * .9, y: C.sy };
+      if (Math.hypot(tip.x - ms.x, tip.y - ms.y) < pH() * .22) { /* ins Maul gegeben: alles auf einmal */ C.st = 'gone'; crumbs(ms.x, ms.y, 8); chew(4, () => { S.say('Mmmh, lecker!'); C.st = 'bar'; C.left = 1; carIcon.classList.remove('taken'); }); P.wag = 1.6; setMode('idle', 3); return; }
+      const g = S.unproj(b.x, S.proj(P.X, P.Z).y), s = S.proj(P.X, P.Z).s;
+      Object.assign(C, { st: 'fall', X: g.X, Z: P.Z, H: Math.max(0, (S.proj(P.X, P.Z).y - b.y) / s), vH: 0 });
+      setMode('tofood');
+    }
+  };
+  addEventListener('pointerup', end); addEventListener('pointercancel', end);
+  /* Ball zurück in die Leiste, wenn er lange liegt */
+  setInterval(() => { if (B.st === 'ground' && P.mode !== 'fetch' && P.mode !== 'watch' && P.mode !== 'pickup') { B.idle = (B.idle || 0) + 1; if (B.idle > 12) { B.st = 'bar'; ballIcon.classList.remove('taken'); B.idle = 0; } } else B.idle = 0; if (B.st === 'bar') ballIcon.classList.remove('taken'); }, 1000);
+  setTimeout(() => S.say('Hallo! Wirf mir den Ball!'), 900);
+})();
+</script></body></html>
