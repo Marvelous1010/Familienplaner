@@ -4,7 +4,7 @@ body{margin:0;background:#15181c;overflow:hidden}
 #app{position:fixed;inset:0}
 .ps{position:absolute;inset:0;overflow:hidden}.ps-bg{position:absolute;max-width:none;pointer-events:none}.ps-cv{position:absolute;inset:0;pointer-events:none}
 .ps-night .ps-bg,.ps-night .ps-cv{filter:brightness(.55) saturate(.35)}.ps-night::after{content:'';position:absolute;inset:0;background:#1b2a6b;mix-blend-mode:multiply;opacity:.6;pointer-events:none}
-.ps-paint.ps-night .ps-bg{filter:none}.ps-paint.ps-night::after{opacity:.22}
+.ps-paint.ps-night .ps-bg{filter:none}.ps-paint.ps-night::after{opacity:.12}
 #msg{position:fixed;left:6px;bottom:6px;background:#000a;color:#eee;font:12px system-ui;padding:4px 8px;border-radius:6px;z-index:9}
 .fx{position:fixed;font-size:34px;pointer-events:none;z-index:8;animation:up 1.3s ease-out forwards}
 @keyframes up{from{transform:translate(-50%,-50%) scale(.6);opacity:1}to{transform:translate(-50%,-170%) scale(1.3);opacity:0}}
@@ -410,7 +410,7 @@ const PetScene = (() => {
       const q = S.randLawn(.02, .85), ob = { kind: 'mote', X: q.X, Z: q.Z, H: S.u * rnd(.05, ff ? .5 : .7), ph: rnd(0, 6.28), sp: rnd(.4, 1),
         z() { return this.Z; },
         step(dt) { this.ph += dt * this.sp; this.X += Math.sin(this.ph * .7) * dt * 18; this.H += Math.sin(this.ph * 1.3) * dt * 12 + (ff ? 0 : dt * 6); if (!ff && this.H > S.u * .9) { const q = S.randLawn(.02, .85); this.X = q.X; this.Z = q.Z; this.H = S.u * .05; } },
-        draw(G, d) { const p = S.proj(this.X, this.Z, this.H), a = ff ? .35 + .65 * Math.max(0, Math.sin(this.ph * 2.2)) : .25 + .75 * Math.pow(Math.max(0, Math.sin(this.ph * 1.7)), 3), w = S.u * (ff ? .05 : .035) * p.s * (.7 + a * .5); G.sprite(t, p.x * d, p.y * d, w * d, w * d, 0, [1, 1, 1, a]); } };
+        draw(G, d) { const p = S.proj(this.X, this.Z, this.H), a = ff ? .45 + .55 * Math.max(0, Math.sin(this.ph * 2.2)) : .25 + .75 * Math.pow(Math.max(0, Math.sin(this.ph * 1.7)), 3), w = S.u * (ff ? .085 : .04) * p.s * (.7 + a * .5); G.sprite(t, p.x * d, p.y * d, w * d, w * d, 0, [1, 1, 1, a]); } };
       S.decor.push(S.add(ob));
     }
   }
@@ -1023,7 +1023,7 @@ const PetPaint = (() => {
 
   /* ---------- die ganze Szene ---------- */
   function garten(W, H, o) {
-    const night = !!o.night, rnd = R32(20261222), port = W < H, u = port ? W * .78 : Math.min(W / 1.55, H);
+    const night = !!o.night, rnd = R32(20261222), rs = R32(424242), port = W < H, u = port ? W * .78 : Math.min(W / 1.55, H);
     const [A, a] = mk(W, H), [L, g] = mk(W, H);
     const hy = H * (port ? .44 : .5), my = H * (port ? .58 : .61);
     /* Himmel */
@@ -1032,7 +1032,7 @@ const PetPaint = (() => {
     a.fillRect(0, 0, W, H);
     const sx = W * (port ? .78 : .8), sy = H * .15, sr = u * .06;
     if (night) {
-      for (let i = 0; i < 220; i++) { const x = rnd() * W, y = rnd() * hy * .95, r = Math.pow(rnd(), 3) * u * .005 + u * .0012; a.fillStyle = 'rgba(255,255,240,' + (.4 + rnd() * .6) + ')'; a.beginPath(); a.arc(x, y, r, 0, 7); a.fill();
+      for (let i = 0; i < 220; i++) { const x = rs() * W, y = rs() * hy * .95, r = Math.pow(rs(), 3) * u * .005 + u * .0012; a.fillStyle = 'rgba(255,255,240,' + (.4 + rs() * .6) + ')'; a.beginPath(); a.arc(x, y, r, 0, 7); a.fill();
         if (r > u * .004) { a.strokeStyle = 'rgba(255,255,240,.5)'; a.lineWidth = u * .0012; a.beginPath(); a.moveTo(x - r * 3, y); a.lineTo(x + r * 3, y); a.moveTo(x, y - r * 3); a.lineTo(x, y + r * 3); a.stroke(); } }
       a.fillStyle = rg(a, sx, sy, u * .4, [[0, 'rgba(255,250,215,.55)'], [.25, 'rgba(220,200,255,.2)'], [1, 'rgba(200,180,255,0)']]); a.fillRect(0, 0, W, H);
       a.fillStyle = rg(a, sx, sy, sr, [[0, '#fffdf0'], [.8, '#fbeec0'], [1, '#e9d796']], sx - sr * .3, sy - sr * .3, sr * .1); a.beginPath(); a.arc(sx, sy, sr, 0, 7); a.fill();
@@ -1095,8 +1095,9 @@ const PetPaint = (() => {
     /* nachts: Landschaft blau-lila und dunkler, Laterne an der Hütte */
     if (night) {
       const [K, k] = mk(W, H); k.drawImage(L, 0, 0);
-      g.globalCompositeOperation = 'multiply'; g.fillStyle = lg(g, 0, hy - u * .2, 0, H, [[0, '#7f86d8'], [.5, '#5a5fb8'], [1, '#3b3f8f']]); g.fillRect(0, 0, W, H);
+      g.globalCompositeOperation = 'multiply'; g.fillStyle = lg(g, 0, hy - u * .2, 0, H, [[0, '#b3b6ff'], [.45, '#8c8fe8'], [1, '#6266c8']]); g.fillRect(0, 0, W, H);
       g.globalCompositeOperation = 'destination-in'; g.drawImage(K, 0, 0); g.globalCompositeOperation = 'source-over';
+      g.globalCompositeOperation = 'source-over'; g.save(); g.beginPath(); smooth(g, M); g.lineWidth = u * .006; g.strokeStyle = 'rgba(200,210,255,.6)'; g.stroke(); g.restore();
       g.globalCompositeOperation = 'lighter';
       const lx = hX + hs * .38, ly = hY - hs * .55; g.fillStyle = rg(g, lx, ly, u * .16, [[0, 'rgba(255,210,120,.55)'], [.35, 'rgba(255,170,80,.18)'], [1, 'rgba(255,150,60,0)']]); g.fillRect(lx - u * .2, ly - u * .2, u * .4, u * .4);
       g.globalCompositeOperation = 'source-over';
@@ -1123,7 +1124,7 @@ const PetPaint = (() => {
       trees: [{ fruit: 'apfel', max: 7, crown: crownPct, leaf: 'blatt', auto: T.apples.slice(0, 6).map(P) }],
       flyers: { prop: 'falter', n: night ? 0 : 3 },
       motes: night ? { n: 22, kind: 'firefly' } : { n: 10, kind: 'sparkle' },
-      props: { apfel: { canvas: apple(160), len: .06 }, falter: { canvas: butterfly(160, 0), canvas2: butterfly(160, 1), canvas3: butterfly(160, 2), len: .1 }, blatt: { canvas: leaf(96), len: .035 } }
+      props: { apfel: { canvas: apple(160), len: .085 }, falter: { canvas: butterfly(160, 0), canvas2: butterfly(160, 1), canvas3: butterfly(160, 2), len: .15 }, blatt: { canvas: leaf(96), len: .045 } }
     } };
   }
 
