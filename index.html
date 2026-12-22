@@ -644,14 +644,14 @@ ol.steps{margin:0 0 10px;padding-left:20px;line-height:1.45}ol.steps li{margin:4
 </style>
 </head>
 <body>
-<!-- Familienplaner · Version 1.10.1 · Stand 22.12.2026 06:42 -->
+<!-- Familienplaner · Version 1.10.2 · Stand 22.12.2026 06:50 -->
 <div class="app"><nav id="rail"></nav><div id="main"><header id="top"></header><section id="view"></section><nav id="tabs"></nav></div></div>
 <button id="fab" aria-label="Neu" style="display:none"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
 <div id="sheets"></div><div id="toasts"></div>
 <script>
 'use strict';
 /* ===== Familienplaner · Kern ===== */
-const APP_V = '1.10.1', APP_STAND = '22.12.2026 06:42', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
+const APP_V = '1.10.2', APP_STAND = '22.12.2026 06:50', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -3815,6 +3815,8 @@ const Cam = {
   init() {
     if (this._init) return; this._init = true;
     addEventListener('message', ev => this.onMsg(ev));
+    /* kaputte Umlaute im Kameranamen (z. B. „Haust�r“): Liste einmal neu holen, die Zwischenstation liest sie jetzt richtig */
+    setTimeout(() => { try { if (Store.ready && setting('ezviz', null) && Object.values(getP(S(), 'cam/c') || {}).some(c => c && !c.nn && /\uFFFD/.test(c.n || ''))) this.refresh().catch(() => { }); } catch (e) { } }, 9000);
     document.addEventListener('visibilitychange', () => { if (document.visibilityState !== 'visible' && this.live && this.live.frame) this.stop(false, 'Pausiert'); });
     document.addEventListener('error', e => { const im = e.target; if (im && im.dataset && im.dataset.camimg) { const id = im.dataset.camimg; im.remove(); if (getP(S(), 'cam/c/' + id + '/sn/u')) Store.set('cam/c/' + id + '/sn/bad', true); } }, true);
   },
@@ -3894,7 +3896,7 @@ const Cam = {
     catch (e) {
       if (this.live !== L) return;
       const k = e.code === 'nocfg' ? 'cfg' : e.code === '60019' ? 'code' : e.code === '10031' ? 'plan' : '';
-      if (/^(net|http\d*)$/.test(e.code || '') || /Zwischenstation nicht erreichbar/.test(e.message)) { try { tok = await this.token(); } catch (x) { } }
+      if (/^(net|http\d*|10001|49999)$/.test(e.code || '') || /Zwischenstation nicht erreichbar/.test(e.message)) { try { tok = await this.token(); } catch (x) { } }
       if (!tok) return this.fail(e.message, k);
     }
     if (this.live !== L) return;
