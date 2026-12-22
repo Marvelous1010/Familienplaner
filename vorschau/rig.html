@@ -81,6 +81,17 @@ const PetScene = (() => {
       for (let i = 0; i < n; i++) alpha[i] *= 255;
       blurA(alpha, w, h, Math.max(1, fe));
       for (let i = 0; i < n; i++) alpha[i] = clamp((alpha[i] / 255 - .5) * 1.6 + .5, 0, 1);
+      /* nur behalten, was mit dem sicheren Inneren zusammenhängt (lose Zweige, Halme und Flecken weg) */
+      const keep = new Uint8Array(n), st = new Int32Array(n); let sp = 0;
+      for (let i = 0; i < n; i++) if (prior[i] >= 250 && alpha[i] > .1) { keep[i] = 1; st[sp++] = i; }
+      while (sp) {
+        const i = st[--sp], x = i % w;
+        if (x > 0 && !keep[i - 1] && alpha[i - 1] > .1) { keep[i - 1] = 1; st[sp++] = i - 1; }
+        if (x < w - 1 && !keep[i + 1] && alpha[i + 1] > .1) { keep[i + 1] = 1; st[sp++] = i + 1; }
+        if (i >= w && !keep[i - w] && alpha[i - w] > .1) { keep[i - w] = 1; st[sp++] = i - w; }
+        if (i + w < n && !keep[i + w] && alpha[i + w] > .1) { keep[i + w] = 1; st[sp++] = i + w; }
+      }
+      for (let i = 0; i < n; i++) if (!keep[i]) alpha[i] = 0;
     } else {
       for (let i = 0; i < n; i++) alpha[i] = prior[i];
       blurA(alpha, w, h, fe); for (let i = 0; i < n; i++) alpha[i] /= 255;
@@ -422,6 +433,7 @@ const PetScene = (() => {
         /* Liegen: Beine einklappen, Körper runter, Kopf ab */
         this.lie = lerp(this.lie, this.lieT, Math.min(1, dt * 3));
         if (this.lie > .01 && R.belly != null) { const L = this.lie; for (const n of ['fl', 'fl2', 'hl', 'hl2']) if (R.B[n]) a[n] = lerp(a[n] || 0, 0, L); a.head = lerp(a.head || 0, .22, L); this.bobT = lerp(this.bobT || 0, (foot[1] - R.belly) * .85, L); }
+        if (this.pose) for (const k in this.pose) a[k] = this.pose[k];   // vom Zimmer festgelegt (Pfote geben, Kopf beim Schlafen)
         this.bob = lerp(this.bob, this.bobT || 0, Math.min(1, dt * 10));
         /* weich hinterher */
         for (const k of R.names) { const t = a[k] || 0, c = this.ang[k] || 0; this.ang[k] = lerp(c, t, Math.min(1, dt * (k === 'fl' || k === 'hl' || k === 'fl2' || k === 'hl2' ? 22 : k === 'tail' ? 16 : 7))); }
