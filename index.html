@@ -1421,17 +1421,35 @@ body.wide .subbar .calseg{flex:none}body.wide .subbar .calseg button{flex:none;p
 .cd-bell.in{transform:translate(-50%,0)}.cd-bell span{font-size:30px}.cd-bell b{font-size:20px;font-weight:900}.cd-bell small{font-size:14px;opacity:.9}
 #camdash:not(.full) .cd-bell{display:none}
 .bell-md{margin-top:10px}.bell-mdo{margin:6px 0 0}
+
+/* „Zum Testen“: neue Rezepte von Claude stehen auf einer eigenen Liste, bis jemand 👍 drückt · „Rezepte dieser Woche“ unter dem Plan */
+.chip.tr{border-color:#B9A6F5;color:#5B3FC4;background:#F4F0FF}.chip.tr[aria-pressed=true]{background:#7C5CE6;border-color:#7C5CE6;color:#fff}
+.tr-ban{display:flex;align-items:center;gap:11px;width:100%;text-align:left;background:#F4F0FF;border:1px solid #D9CEFA;border-radius:16px;padding:10px 14px;margin:0 0 12px;color:#3B2A80}.tr-ban .mrow-t small{color:#6B5AA8}
+.tr-go{color:var(--ink3);font-size:22px;flex:none;line-height:1}
+.tr-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 2px 8px}.tr-head .hint{flex:1;min-width:220px;margin:0}
+.tr-row{padding:3px 10px 3px 0;gap:6px}.tr-open{display:flex;align-items:center;gap:11px;flex:1;min-width:0;text-align:left;padding:8px 4px 8px 14px}.tr-row .mrow-t b,.wk-list .mrow-t b{white-space:normal;overflow:visible}.tr-row .mrow-t small,.wk-list .mrow-t small{white-space:normal}
+.tr-ok,.tr-no{font-size:19px}.tr-ok{background:#E3F6EA}.tr-no{background:#FDE9E6}
+.tr-badge{position:absolute;top:8px;left:8px;font-style:normal;background:#7C5CE6;color:#fff;border-radius:99px;padding:2px 8px;font-size:11.5px;font-weight:800;z-index:1}
+.tr-box{display:flex;flex-direction:column;gap:3px;background:#F4F0FF;border:1px solid #D9CEFA;border-radius:16px;padding:12px 14px;margin:8px 0 10px;color:#3B2A80}.tr-box span{font-size:14px}.tr-box .row{margin-top:9px;gap:8px;flex-direction:column;align-items:stretch}body.wide .tr-box .row{flex-direction:row}body.wide .tr-box .btn{flex:1}
+.new.tr{background:#7C5CE6;color:#fff;white-space:nowrap}.pl-tr b{color:var(--ink2)}
+.mp-c{position:relative}.mp-tr{position:absolute;top:3px;right:4px;font-style:normal;font-size:12px;line-height:1}
+.wk-h{display:flex;align-items:baseline;gap:8px;margin:18px 2px 8px;font-size:15px}.wk-h small{color:var(--ink3);font-weight:500;font-size:12.5px}
+body.wide .wk-list{display:grid;grid-template-columns:1fr 1fr}body.wide .wk-list .mrow:nth-last-child(2):nth-child(odd){border-bottom:0}
+.ml-see{background:var(--card2);border:1px solid var(--line);border-radius:14px;margin:10px 0 2px}.ml-see:last-child{border-bottom:1px solid var(--line)}
+[data-theme=dark] .chip.tr{border-color:#4B3D85;color:#C9B8FF;background:#1E1836}[data-theme=dark] .chip.tr[aria-pressed=true]{background:#8E73F0;border-color:#8E73F0;color:#0E0A1F}
+[data-theme=dark] .tr-ban,[data-theme=dark] .tr-box{background:#1E1836;border-color:#3A2F6B;color:#E4DBFF}[data-theme=dark] .tr-ban .mrow-t small{color:#A99BD9}
+[data-theme=dark] .tr-ok{background:#12301F}[data-theme=dark] .tr-no{background:#3A1C1C}[data-theme=dark] .new.tr,[data-theme=dark] .tr-badge{background:#8E73F0;color:#0E0A1F}
 </style>
 </head>
 <body>
-<!-- Familienplaner · Version 1.22.2 · Stand 23.12.2026 20:33 -->
+<!-- Familienplaner · Version 1.22.3 · Stand 23.12.2026 20:44 -->
 <div class="app"><nav id="rail"></nav><div id="main"><header id="top"></header><section id="view"></section><nav id="tabs"></nav></div></div>
 <button id="fab" aria-label="Neu" style="display:none"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
 <div id="sheets"></div><div id="toasts"></div>
 <script>
 'use strict';
 /* ===== Familienplaner · Kern ===== */
-const APP_V = '1.22.2', APP_STAND = '23.12.2026 20:33', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
+const APP_V = '1.22.3', APP_STAND = '23.12.2026 20:44', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -2123,7 +2141,12 @@ function rcKind(r) {
 const Rc = {
   all() { return Object.entries(S().rc || {}).map(([id, v]) => ({ id, ...v })).sort((a, b) => String(a.t).localeCompare(b.t)); },
   get(id) { const v = S().rc && S().rc[id]; return v ? { id, ...v } : null; },
-  ings(r) { return String(r.ing || '').split('\n').map(s => s.replace(/^[-•*·\s]+/, '').trim()).filter(Boolean); }
+  ings(r) { return String(r.ing || '').split('\n').map(s => s.replace(/^[-•*·\s]+/, '').trim()).filter(Boolean); },
+  /* „Zum Testen“: neue Rezepte von Claude stehen erst auf einer eigenen Liste, bis jemand 👍 drückt (tr: 0).
+     tr: 1 = zum Testen · tr: 0 = übernommen · ohne Angabe: von Claude angelegt (ai) = noch zum Testen */
+  trial(r) { return !!(r && (r.tr === 1 || (r.ai && r.tr == null))); },
+  mine() { return this.all().filter(r => !this.trial(r)); },
+  tests() { return this.all().filter(r => this.trial(r)).sort((a, b) => (b.at || 0) - (a.at || 0)); }
 };
 const Meal = {
   get(d, s) { return getP(S(), 'ml/' + d + '/' + s) || null; },
@@ -2131,7 +2154,13 @@ const Meal = {
   icon(v) { if (v && v.r) { const r = Rc.get(v.r); return r && r.ic || '🍽️'; } return v && v.x ? '🍽️' : ''; },
   slots() { return SLOTS.filter(s => s[0] !== 'f' || setting('fruh', false)); },
   dessert(d, s) { return getP(S(), 'mn/' + d + '/' + s) || null; },
-  bake(d) { return Object.entries(getP(S(), 'mb/' + d) || {}).map(([id, v]) => ({ id, ...v })).sort((a, b) => (a.at || 0) - (b.at || 0)); }
+  bake(d) { return Object.entries(getP(S(), 'mb/' + d) || {}).map(([id, v]) => ({ id, ...v })).sort((a, b) => (a.at || 0) - (b.at || 0)); },
+  /* wann steht ein Rezept im Plan (Essen, Nachtisch, Backen)? next = heute oder später, last = davor */
+  when(id) {
+    const td = Dt.today(); let next = '', last = '';
+    for (const root of ['ml', 'mn', 'mb']) for (const [d, day] of Object.entries(S()[root] || {})) if (day && Object.values(day).some(v => v && v.r === id)) { if (d >= td) { if (!next || d < next) next = d; } else if (d > last) last = d; }
+    return { next, last };
+  }
 };
 
 /* --- Stundenplan --- */
@@ -3776,13 +3805,20 @@ V.essen = {
   body() {
     if (UI.p.tab === 'kal') return ktView();
     if (UI.p.tab === 'rez') {
-      const q = norm(UI.p.rq || ''), all = Rc.all(), nokc = new Set(Kcal.missing().map(r => r.id)), rk = UI.p.rk === 'nokc' && !nokc.size ? 'all' : UI.p.rk || 'all';
-      const l = all.filter(r => (rk === 'all' || (rk === 'nokc' ? nokc.has(r.id) : rcKind(r) === rk)) && (!q || norm(r.t + ' ' + (r.ing || '')).includes(q)));
-      const kinds = '<div class="chips rkf">' + [['all', 'Alle', '📖']].concat(RK).map(([k, t, e]) => { const n = k === 'all' ? all.length : all.filter(r => rcKind(r) === k).length; return '<button type="button" class="chip" data-act="rcKindF" data-v="' + k + '" aria-pressed="' + (rk === k) + '">' + e + ' ' + t + ' <small>' + n + '</small></button>'; }).join('') +
-        (nokc.size ? '<button type="button" class="chip" data-act="rcKindF" data-v="nokc" aria-pressed="' + (rk === 'nokc') + '">🔥 ohne Kalorien <small>' + nokc.size + '</small></button>' : '') + '</div>';
+      /* „Zum Testen“ (neu von Claude) steht nicht zwischen den eigenen Rezepten – nur in der eigenen Liste und beim Suchen */
+      const q = norm(UI.p.rq || ''), every = Rc.all(), tests = Rc.tests(), all = every.filter(r => !Rc.trial(r)), nokc = new Set(Kcal.missing().map(r => r.id));
+      const rk = (UI.p.rk === 'nokc' && !nokc.size) || (UI.p.rk === 'tr' && !tests.length) ? 'all' : UI.p.rk || 'all';
+      const hit = r => !q || norm(r.t + ' ' + (r.ing || '')).includes(q);
+      const l = rk === 'tr' ? tests.filter(hit) : (rk === 'nokc' || (q && rk === 'all') ? every : all).filter(r => (rk === 'all' || (rk === 'nokc' ? nokc.has(r.id) : rcKind(r) === rk)) && hit(r));
+      const chip = (k, t, e, n) => '<button type="button" class="chip' + (k === 'tr' ? ' tr' : '') + '" data-act="rcKindF" data-v="' + k + '" aria-pressed="' + (rk === k) + '">' + e + ' ' + t + ' <small>' + n + '</small></button>';
+      const kinds = '<div class="chips rkf">' + chip('all', 'Alle', '📖', all.length) + (tests.length ? chip('tr', 'Zum Testen', '🧪', tests.length) : '') + RK.map(([k, t, e]) => chip(k, t, e, all.filter(r => rcKind(r) === k).length)).join('') + (nokc.size ? chip('nokc', 'ohne Kalorien', '🔥', nokc.size) : '') + '</div>';
       Kcal.soon(2000); const kst = Kcal.status(), kai = (nokc.size || Kcal.pending()) && !Kcal.busy() && typeof AI !== 'undefined' && AI.on();
-      return '<div class="agsearch"><span>' + ic('search') + '</span><input class="inp" data-k="rq" placeholder="Rezept oder Zutat suchen …" value="' + esc(UI.p.rq || '') + '"></div>' + kinds + (kst ? '<p class="hint kc-st">' + esc(kst) + (kai ? ' <button type="button" class="lnk" data-act="kcNow">Jetzt berechnen</button>' : '') + '</p>' : '') +
-        (l.length ? '<div class="rcgrid">' + l.map(r => '<button class="rccard" data-act="rcOpen" data-r="' + r.id + '">' + (Taste.bad(r) ? '<i class="ta-badge" title="mögt ihr nicht">👎</i>' : '') + (r.img ? '<span class="rcimg"><img data-blob="' + r.img + '" alt=""></span>' : '<span class="rcimg emo">' + esc(r.ic || '🍽️') + '</span>') + '<b>' + esc(r.t) + '</b><small>' + [r.min ? '⏱ ' + r.min + ' Min.' : '', r.por ? '👥 ' + r.por : '', (k => k ? '🔥 ' + Kcal.fmt(k.v) + ' kcal' + Kcal.unit(k) : rk === 'nokc' ? '' : '🔥 ?')(Kcal.get(r))].filter(Boolean).join(' · ') + '</small>' + (rk === 'nokc' ? '<small class="kc-why">' + esc(Kcal.why(r)) + '</small>' : '') + '</button>').join('') + '</div>' : '<div class="empty">' + (q ? 'Nichts gefunden.' : 'Noch keine Rezepte. Speichere eure Lieblingsgerichte mit Zutaten – dann landen sie mit einem Tipp auf der Einkaufsliste.') + '</div>');
+      const head = '<div class="agsearch"><span>' + ic('search') + '</span><input class="inp" data-k="rq" placeholder="Rezept oder Zutat suchen …" value="' + esc(UI.p.rq || '') + '"></div>' + kinds + (kst ? '<p class="hint kc-st">' + esc(kst) + (kai ? ' <button type="button" class="lnk" data-act="kcNow">Jetzt berechnen</button>' : '') + '</p>' : '');
+      if (rk === 'tr') return head + '<div class="tr-head"><p class="hint">Neu von Claude – noch nicht bei deinen Rezepten. Erst probieren: <b>👍</b> schmeckt, übernehmen · <b>👎</b> nicht noch mal.</p>' + (tests.length > 1 ? '<button type="button" class="btn ghost sm" data-act="rcTrAll">👍 Alle übernehmen</button>' : '') + '</div>' +
+        (l.length ? '<div class="card list tr-list">' + l.map(trRow).join('') + '</div>' : '<div class="empty">Nichts gefunden.</div>');
+      const card = r => '<button class="rccard" data-act="rcOpen" data-r="' + r.id + '">' + (Taste.bad(r) ? '<i class="ta-badge" title="mögt ihr nicht">👎</i>' : '') + (Rc.trial(r) ? '<i class="tr-badge">🧪 zum Testen</i>' : '') + (r.img ? '<span class="rcimg"><img data-blob="' + r.img + '" alt=""></span>' : '<span class="rcimg emo">' + esc(r.ic || '🍽️') + '</span>') + '<b>' + esc(r.t) + '</b><small>' + [r.min ? '⏱ ' + r.min + ' Min.' : '', r.por ? '👥 ' + r.por : '', (k => k ? '🔥 ' + Kcal.fmt(k.v) + ' kcal' + Kcal.unit(k) : rk === 'nokc' ? '' : '🔥 ?')(Kcal.get(r))].filter(Boolean).join(' · ') + '</small>' + (rk === 'nokc' ? '<small class="kc-why">' + esc(Kcal.why(r)) + '</small>' : '') + '</button>';
+      const ban = tests.length && rk === 'all' && !q ? '<button type="button" class="tr-ban" data-act="rcKindF" data-v="tr"><span class="te sm">🧪</span><span class="mrow-t"><b>' + plural(tests.length, 'neues Rezept', 'neue Rezepte') + ' zum Testen</b><small>Neu von Claude – noch nicht bei deinen Rezepten</small></span><span class="tr-go">›</span></button>' : '';
+      return head + ban + (l.length ? '<div class="rcgrid">' + l.map(card).join('') + '</div>' : '<div class="empty">' + (q ? 'Nichts gefunden.' : 'Noch keine Rezepte. Speichere eure Lieblingsgerichte mit Zutaten – dann landen sie mit einem Tipp auf der Einkaufsliste.') + '</div>');
     }
     const a = esWeek(), sl = Meal.slots(), td = Dt.today();
     let h = '<div class="mp-ai"><button class="btn pri" data-act="esPlan">✨ Woche planen</button><button class="btn ghost" data-act="esFridge">📷 ' + (UI.wide ? 'Kühlschrank: Was koche ich?' : 'Was koche ich?') + '</button><button class="btn ghost" data-act="tasteList">👎' + (Taste.count() ? ' ' + Taste.count() : '') + (UI.wide ? ' Mag ich nicht' : '') + '</button>' +
@@ -3790,10 +3826,14 @@ V.essen = {
     h += '<div class="mplan" style="--slots:' + sl.length + '"><div class="mp-h"><span></span>' + sl.map(([k, t, e]) => '<span>' + e + ' ' + t + '</span>').join('') + '</div>';
     for (let i = 0; i < 7; i++) {
       const d = Dt.add(a, i);
-      h += '<div class="mp-r' + (d === td ? ' today' : '') + (d < td ? ' past' : '') + '"><span class="mp-d"><b>' + Dt.WDS[i] + '</b><small>' + Dt.fmt(d, 'dm') + '</small></span>' + sl.map(([k]) => { const v = Meal.get(d, k); return '<button class="mp-c' + (v ? ' set' : '') + '" data-act="mlPick" data-d="' + d + '" data-s="' + k + '">' + (v ? '<i>' + Meal.icon(v) + '</i><span>' + esc(Meal.label(v)) + '</span>' : '<span class="plus">+</span>') + (Meal.dessert(d, k) ? '<small class="mp-n">' + Meal.icon(Meal.dessert(d, k)) + ' ' + esc(Meal.label(Meal.dessert(d, k))) + '</small>' : '') + '</button>'; }).join('') + '</div>' +
+      h += '<div class="mp-r' + (d === td ? ' today' : '') + (d < td ? ' past' : '') + '"><span class="mp-d"><b>' + Dt.WDS[i] + '</b><small>' + Dt.fmt(d, 'dm') + '</small></span>' + sl.map(([k]) => { const v = Meal.get(d, k); return '<button class="mp-c' + (v ? ' set' : '') + '" data-act="mlPick" data-d="' + d + '" data-s="' + k + '">' + (v ? '<i>' + Meal.icon(v) + '</i><span>' + esc(Meal.label(v)) + '</span>' + (v.r && Rc.trial(Rc.get(v.r)) ? '<em class="mp-tr" title="zum Testen">🧪</em>' : '') : '<span class="plus">+</span>') + (Meal.dessert(d, k) ? '<small class="mp-n">' + Meal.icon(Meal.dessert(d, k)) + ' ' + esc(Meal.label(Meal.dessert(d, k))) + '</small>' : '') + '</button>'; }).join('') + '</div>' +
         (Meal.bake(d).length ? '<button class="mp-bk" data-act="bkPick" data-d="' + d + '"><span>🧁 ' + Dt.WDS[i] + ':</span> ' + Meal.bake(d).map(b => esc(Meal.label(b))).join(' · ') + '</button>' : '');
     }
-    return h + '</div><div class="mp-more"><button class="btn ghost" data-act="bkPick">🧁 Backen planen</button><span class="hint">Nachtisch: einfach auf eine Mahlzeit tippen → „🍮 Nachtisch“.</span></div><p class="hint c">Tipp: „Was fehlt?“ sammelt die Zutaten für Essen, Nachtisch und Backen der ganzen Woche.</p>';
+    /* Rezepte dieser Woche: voller Name und wann – Antippen öffnet das Rezept (im Plan selbst ist der Name oft abgeschnitten) */
+    const wk = new Map(), put = (v, i, w) => { const r = v && v.r && Rc.get(v.r); if (!r) return; const e = wk.get(r.id) || { r, w: [] }; e.w.push(Dt.WDS[i] + (w ? ' ' + w : '')); wk.set(r.id, e); };
+    for (let i = 0; i < 7; i++) { const d = Dt.add(a, i); for (const [k, t] of sl) { put(Meal.get(d, k), i, sl.length > 1 ? t : ''); put(Meal.dessert(d, k), i, 'Nachtisch'); } for (const b of Meal.bake(d)) put(b, i, 'Backen'); }
+    const wkl = wk.size ? '<h4 class="wk-h">📖 Rezepte dieser Woche <small>antippen zum Ansehen</small></h4><div class="card list wk-list">' + [...wk.values()].map(({ r, w }) => { const kc = Kcal.get(r); return '<button type="button" class="mrow wk-r" data-act="rcOpen" data-r="' + r.id + '"><span class="te sm">' + esc(r.ic || '🍽️') + '</span><div class="mrow-t"><b>' + esc(r.t) + (Rc.trial(r) ? ' <span class="new tr">🧪 zum Testen</span>' : '') + '</b><small>' + esc([w.join(', '), r.min ? r.min + ' Min.' : '', kc ? Kcal.fmt(kc.v) + ' kcal' + Kcal.unit(kc) : ''].filter(Boolean).join(' · ')) + '</small></div><span class="tr-go">›</span></button>'; }).join('') + '</div>' : '';
+    return h + '</div>' + wkl + '<div class="mp-more"><button class="btn ghost" data-act="bkPick">🧁 Backen planen</button><span class="hint">Nachtisch: einfach auf eine Mahlzeit tippen → „🍮 Nachtisch“.</span></div><p class="hint c">Tipp: „Was fehlt?“ sammelt die Zutaten für Essen, Nachtisch und Backen der ganzen Woche.</p>';
   }
 };
 document.addEventListener('input', e => { if (e.target.dataset && e.target.dataset.k === 'rq') { UI.p.rq = e.target.value; debouncedCal(); } });
@@ -3804,20 +3844,24 @@ ACT.esNav = a => { UI.p.w = Dt.add(esWeek(), 7 * +a.dataset.n); UI.render(); };
 ACT.mlPick = a => Lock.need('ls', () => {
   /* eine Mahlzeit planen – oben umschalten auf „🍮 Nachtisch“ dazu */
   const d = a.dataset.d, sk = a.dataset.s, slot = SLOTS.find(x => x[0] === sk), nach = a.dataset.n === '1', cur = nach ? Meal.dessert(d, sk) : Meal.get(d, sk), path = (nach ? 'mn/' : 'ml/') + d + '/' + sk;
-  const row = r => { const w = Taste.why(r), k = Kcal.get(r); return '<button class="mrow pick" data-r="' + r.id + '"><span class="te sm">' + esc(r.ic || '🍽️') + '</span><div class="mrow-t"><b>' + esc(r.t) + '</b>' + (w ? '<small class="ta-flag">👎 ' + esc(w) + '</small>' : k ? '<small>🔥 ' + Kcal.fmt(k.v) + ' kcal' + Kcal.unit(k) + '</small>' : '') + '</div></button>'; };
+  const row = r => { const w = Taste.why(r), k = Kcal.get(r); return '<button class="mrow pick" data-r="' + r.id + '"><span class="te sm">' + esc(r.ic || '🍽️') + '</span><div class="mrow-t"><b>' + esc(r.t) + (Rc.trial(r) ? ' <span class="new tr">🧪</span>' : '') + '</b>' + (w ? '<small class="ta-flag">👎 ' + esc(w) + '</small>' : k ? '<small>🔥 ' + Kcal.fmt(k.v) + ' kcal' + Kcal.unit(k) + '</small>' : '') + '</div></button>'; };
   const list = q => {
     if (q) return Rc.all().filter(r => norm(r.t).includes(norm(q))).map(row).join('') || '<p class="hint">Nichts gefunden – oben als Freitext eintragen.</p>';
-    const all = Rc.all(), main = all.filter(r => nach ? ['n', 'b'].includes(rcKind(r)) : rcKind(r) === 'h'), more = nach ? [] : all.filter(r => ['b', 'n'].includes(rcKind(r)));
+    /* eigene Rezepte zuerst; was noch „zum Testen“ ist (neu von Claude), steht in einer eigenen Gruppe darunter */
+    const all = Rc.mine(), fits = r => nach ? ['n', 'b'].includes(rcKind(r)) : rcKind(r) === 'h', main = all.filter(fits), more = nach ? [] : all.filter(r => ['b', 'n'].includes(rcKind(r))), tst = Rc.tests().filter(fits);
     return (main.map(row).join('') || '<p class="hint">' + (nach ? 'Noch kein Nachtisch-Rezept. Unter Rezepte → 🍮 Nachtisch anlegen oder oben einfach eintippen.' : 'Noch keine Rezepte.') + '</p>') +
-      (more.length ? '<div class="ml-grp">🧁 Auch aus Backen & Nachtisch</div>' + more.map(row).join('') : '');
+      (more.length ? '<div class="ml-grp">🧁 Auch aus Backen & Nachtisch</div>' + more.map(row).join('') : '') +
+      (tst.length ? '<div class="ml-grp">🧪 Zum Testen – neu von Claude</div>' + tst.map(row).join('') : '');
   };
-const sh = Sheet.open({ title: slot[2] + ' ' + slot[1] + ' · ' + Dt.fmt(d, 'day'), html: '<div class="segbar mlseg"><button type="button" class="' + (nach ? '' : 'on') + '" data-seg="0">🍽️ Essen</button><button type="button" class="' + (nach ? 'on' : '') + '" data-seg="1">🍮 Nachtisch</button></div><label class="lbl">Freitext</label><div class="row"><input class="inp" id="mlx" placeholder="' + (nach ? 'z. B. Eis, Obst, Pudding' : 'z. B. Pizza bestellen, Reste') + '" value="' + esc(cur && cur.x || '') + '"><button class="btn pri" id="mlok">OK</button></div><label class="lbl">Oder ein Rezept</label><input class="inp" id="mlq" placeholder="Rezepte durchsuchen …"><div class="card list" id="mll">' + list('') + '</div><div class="row end">' + (cur ? '<button class="btn ghost" id="mlclr">' + ic('trash') + ' Leeren</button>' : '') + '<button class="btn ghost" data-act="rcNew">' + ic('plus') + ' Neues Rezept</button></div>' });
+const sh = Sheet.open({ title: slot[2] + ' ' + slot[1] + ' · ' + Dt.fmt(d, 'day'), html: '<div class="segbar mlseg"><button type="button" class="' + (nach ? '' : 'on') + '" data-seg="0">🍽️ Essen</button><button type="button" class="' + (nach ? 'on' : '') + '" data-seg="1">🍮 Nachtisch</button></div>' +
+    (cur && cur.r && Rc.get(cur.r) ? '<button type="button" class="mrow ml-see" data-see="' + cur.r + '"><span class="te sm">' + esc(Meal.icon(cur)) + '</span><div class="mrow-t"><b>' + esc(Meal.label(cur)) + '</b><small>📖 Rezept ansehen – Zutaten und Zubereitung</small></div><span class="tr-go">›</span></button>' : '') + '<label class="lbl">' + (cur && cur.r ? 'Etwas anderes eintragen' : 'Freitext') + '</label><div class="row"><input class="inp" id="mlx" placeholder="' + (nach ? 'z. B. Eis, Obst, Pudding' : 'z. B. Pizza bestellen, Reste') + '" value="' + esc(cur && cur.x || '') + '"><button class="btn pri" id="mlok">OK</button></div><label class="lbl">Oder ein Rezept</label><input class="inp" id="mlq" placeholder="Rezepte durchsuchen …"><div class="card list" id="mll">' + list('') + '</div><div class="row end">' + (cur ? '<button class="btn ghost" id="mlclr">' + ic('trash') + ' Leeren</button>' : '') + '<button class="btn ghost" data-act="rcNew">' + ic('plus') + ' Neues Rezept</button></div>' });
   $('#mlq', sh.el).addEventListener('input', e => { $('#mll', sh.el).innerHTML = list(e.target.value); });
   $('#mlok', sh.el).onclick = () => { const x = $('#mlx', sh.el).value.trim(); if (x) { Store.set(path, { x }); Act.log('ml', 'hat ' + (nach ? 'als Nachtisch ' : '') + '„' + x + '“ für ' + relLow(d) + ' eingeplant'); } sh.close(); };
   $('#mlx', sh.el).addEventListener('keydown', e => { if (e.key === 'Enter') $('#mlok', sh.el).click(); });
   const c = $('#mlclr', sh.el); if (c) c.onclick = () => { Store.del(path); sh.close(); };
   sh.el.addEventListener('click', e => {
     const g = e.target.closest('[data-seg]'); if (g) { if ((g.dataset.seg === '1') !== nach) { sh.close(); setTimeout(() => ACT.mlPick({ dataset: { d, s: sk, n: g.dataset.seg } }), 60); } return; }
+    const see = e.target.closest('[data-see]'); if (see) { sh.close(); setTimeout(() => ACT.rcOpen({ dataset: { r: see.dataset.see } }), 60); return; }
     const b = e.target.closest('[data-r]'); if (b && b.classList.contains('pick')) { Store.set(path, { r: b.dataset.r }); Act.log('ml', 'hat ' + (nach ? 'als Nachtisch ' : '') + '„' + Meal.label({ r: b.dataset.r }) + '“ für ' + relLow(d) + ' eingeplant'); sh.close(); }
     if (e.target.closest('[data-act="rcNew"]')) sh.close();
   });
@@ -3948,7 +3992,7 @@ ACT.esShop = () => {
 ACT.rcShopPick = () => {
   const rs = Rc.all().filter(r => Rc.ings(r).length); if (!rs.length) { toast('Noch keine Rezepte mit Zutaten'); return; }
   const a = esWeek(), plan = new Set(); for (let d = Dt.today(); d <= Dt.add(Dt.today(), 7); d = Dt.add(d, 1)) for (const [k] of SLOTS) { const v = Meal.get(d, k); if (v && v.r) plan.add(v.r); } void a;
-  const s = Sheet.open({ title: '🛒 Für welche Rezepte einkaufen?', html: '<div class="card list">' + rs.map(r => '<label class="mrow"><input type="checkbox" data-r="' + r.id + '"' + (plan.has(r.id) ? ' checked' : '') + '><span class="te sm">' + esc(r.ic || '🍽️') + '</span><div class="mrow-t"><b>' + esc(r.t) + '</b>' + (plan.has(r.id) ? '<small>eingeplant</small>' : '') + '</div></label>').join('') + '</div>' +
+  const s = Sheet.open({ title: '🛒 Für welche Rezepte einkaufen?', html: '<div class="card list">' + rs.map(r => '<label class="mrow"><input type="checkbox" data-r="' + r.id + '"' + (plan.has(r.id) ? ' checked' : '') + '><span class="te sm">' + esc(r.ic || '🍽️') + '</span><div class="mrow-t"><b>' + esc(r.t) + '</b>' + (plan.has(r.id) || Rc.trial(r) ? '<small>' + [plan.has(r.id) ? 'eingeplant' : '', Rc.trial(r) ? '🧪 zum Testen' : ''].filter(Boolean).join(' · ') + '</small>' : '') + '</div></label>').join('') + '</div>' +
     '<div class="row end sticky"><button class="btn ghost" data-x="0">Abbrechen</button><button class="btn pri" data-x="1">Weiter</button></div>' });
   s.el.addEventListener('click', e => {
     const b = e.target.closest('[data-x]'); if (!b) return; if (b.dataset.x === '0') return s.close();
@@ -3956,13 +4000,40 @@ ACT.rcShopPick = () => {
     s.close(); shopSheet(ids.map(r => ({ r })));
   });
 };
+/* ===== „Zum Testen“: neue Rezepte von Claude erst probieren – 👍 holt sie zu den eigenen Rezepten, 👎 nimmt sie raus ===== */
+const rcWhen = r => { const w = Meal.when(r.id); return w.next ? 'geplant: ' + relLow(w.next) : w.last ? 'gab es ' + relLow(w.last) : 'noch nicht eingeplant'; };
+const trRow = r => { const k = Kcal.get(r); return '<div class="mrow tr-row"><button type="button" class="tr-open" data-act="rcOpen" data-r="' + r.id + '"><span class="te sm">' + esc(r.ic || '🍽️') + '</span><span class="mrow-t"><b>' + esc(r.t) + '</b><small>' + esc([rcWhen(r), r.min ? r.min + ' Min.' : '', k ? Kcal.fmt(k.v) + ' kcal' + Kcal.unit(k) : ''].filter(Boolean).join(' · ')) + '</small></span></button>' +
+  '<button type="button" class="ib tr-ok" data-act="rcTrOk" data-r="' + r.id + '" aria-label="Schmeckt – zu meinen Rezepten">👍</button><button type="button" class="ib tr-no" data-act="rcTrNo" data-r="' + r.id + '" aria-label="Nicht noch mal">👎</button></div>'; };
+const RcTest = {
+  keep(id) {
+    const r = Rc.get(id); if (!r || !Rc.trial(r)) return; Store.upd('rc/' + id, { tr: 0 }); Snd.ok();
+    toast('👍 „' + esc(r.t) + '“ steht jetzt bei deinen Rezepten', { ms: 6000, act: 'Rückgängig', fn: () => { if (Rc.get(id)) Store.upd('rc/' + id, { tr: 1 }); } });
+  },
+  keepAll() {
+    const l = Rc.tests(); if (!l.length) return; const u = {}; for (const r of l) u['rc/' + r.id + '/tr'] = 0; Store.upd('', u); Snd.ok();
+    toast('👍 ' + plural(l.length, 'Rezept steht', 'Rezepte stehen') + ' jetzt bei deinen Rezepten', { ms: 8000, act: 'Rückgängig', fn: () => { const b = {}; for (const r of l) if (Rc.get(r.id)) b['rc/' + r.id + '/tr'] = 1; if (Object.keys(b).length) Store.upd('', b); } });
+  },
+  /* 👎: Rezept weg (liegt 30 Tage im Papierkorb), das Gericht schlägt Claude nicht mehr vor; wo es im Plan steht, bleibt der Name als Text stehen */
+  drop(id) {
+    const r = Rc.get(id); if (!r) return; const keep = JSON.parse(JSON.stringify(S().rc[id])), back = {}, txt = {};
+    for (const root of ['ml', 'mn', 'mb']) for (const [d, day] of Object.entries(S()[root] || {})) for (const [k, v] of Object.entries(day || {})) if (v && v.r === id) { const pth = root + '/' + d + '/' + k, { r: _r, ...rest } = v; back[pth] = JSON.parse(JSON.stringify(v)); txt[pth] = { ...rest, x: r.t }; }
+    if (Object.keys(txt).length) Store.upd('', txt);
+    Store.del('rc/' + id);
+    const tk = Taste.dishBad(r.t) ? null : Taste.addDish(r.t);
+    toast('👎 „' + esc(r.t) + '“ ist raus – Claude schlägt es nicht mehr vor', { ms: 8000, act: 'Rückgängig', fn: () => { Store.set('rc/' + id, keep); if (Object.keys(back).length) Store.upd('', back); if (tk) Taste.delDish(tk); } });
+  }
+};
+ACT.rcTrOk = a => Lock.need('x', () => RcTest.keep(a.dataset.r));
+ACT.rcTrNo = a => Lock.need('x', () => RcTest.drop(a.dataset.r));
+ACT.rcTrAll = () => Lock.need('x', () => RcTest.keepAll());
 ACT.rcOpen = a => {
   const r = Rc.get(a.dataset.r); if (!r) return; const ings = Rc.ings(r), bad = Taste.check(r), badG = Taste.dishBad(r.t);
   const badOf = x => bad.find(b => b.l === norm(x));
   const kcHtml = () => { const k = Kcal.get(Rc.get(r.id) || r); return k ? '🔥 ca. <b>' + Kcal.fmt(k.v) + ' kcal</b> ' + Kcal.per(k, true) + (k.est ? ' (geschätzt)' : k.s === 'auto' && k.part ? '*' : '') + ' <span class="kc-i">ⓘ</span>' : '🔥 Kalorien: ' + esc(Kcal.why(Rc.get(r.id) || r) || 'antippen zum Eintragen') + ' <span class="kc-i">ⓘ</span>'; };
   const sh = Sheet.open({ title: '', cls: 'rcsheet', wide: UI.wide, html: (r.img ? '<div class="rchero"><img data-blob="' + r.img + '" alt=""></div>' : '<div class="rchero emo">' + esc(r.ic || '🍽️') + '<button class="btn ghost rc-imgweb" data-x="imgweb">🌐 Bild aus dem Internet</button>' + '</div>') +
     (r.img && r.ib && r.ib.src ? '<p class="hint rcib">📷 ' + esc(r.ib.by || 'Foto') + (r.ib.lic ? ' · ' + esc(r.ib.lic) : '') + ' · <a href="' + esc(r.ib.src) + '" target="_blank" rel="noopener noreferrer">' + esc(r.ib.via || 'Quelle') + '</a></p>' : '') +
-    '<h2>' + esc(r.t) + '</h2><p class="hint">' + (r.min ? '⏱ ' + r.min + ' Min. ' : '') + (r.por ? '· 👥 ' + r.por + ' Portionen' : '') + '</p>' + '<button class="rc-kcal" data-x="kcal">' + kcHtml() + '</button>' + (r.no ? '<p class="rc-d">' + esc(r.no) + '</p>' : '') +
+    '<h2>' + esc(r.t) + '</h2><p class="hint">' + (r.min ? '⏱ ' + r.min + ' Min. ' : '') + (r.por ? '· 👥 ' + r.por + ' Portionen' : '') + '</p>' + (Rc.trial(r) ? '<div class="tr-box"><b>🧪 Zum Testen</b><span>Neu von Claude – steht noch nicht bei deinen Rezepten.</span><div class="row"><button type="button" class="btn pri" data-x="trok">👍 Schmeckt – zu meinen Rezepten</button><button type="button" class="btn ghost" data-x="trno">👎 Nicht noch mal</button></div></div>' : '') +
+    '<button class="rc-kcal" data-x="kcal">' + kcHtml() + '</button>' + (r.no ? '<p class="rc-d">' + esc(r.no) + '</p>' : '') +
     (badG ? '<p class="ta-note">👎 Dieses Gericht mögt ihr nicht – Claude schlägt es nicht mehr vor. <button class="lnk" data-x="ok">Doch wieder okay</button></p>' : '') +
     (ings.length ? '<h4>Zutaten</h4><div class="card list rcings">' + ings.map(x => { const b = badOf(x); return '<div class="mrow' + (b ? ' bad' : '') + '"><div class="mrow-t"><b>' + esc(x) + '</b>' + (b ? '<small>👎 ' + esc(b.d.x) + ' ' + esc(b.f ? tfLab(b.f) : '') + ' mag ' + esc(Taste.who(b.d) === 'alle' ? 'ihr nicht' : Taste.who(b.d) + ' nicht') + '</small>' : '') + '</div></div>'; }).join('') + '</div><button class="btn ghost wide" data-x="shop">' + ic('cart') + ' Was fehlt mir? → Einkaufsliste</button>' : '') +
     (r.st ? '<h4>Zubereitung</h4><div class="steps">' + esc(r.st).replace(/\n/g, '<br>') + '</div>' : '') +
@@ -3974,6 +4045,8 @@ ACT.rcOpen = a => {
   sh.el.addEventListener('click', async e => {
     const b = e.target.closest('[data-x]'); if (!b) return;
     if (b.dataset.x === 'kcal') Kcal.sheet(r.id);
+    if (b.dataset.x === 'trok') Lock.need('x', () => { RcTest.keep(r.id); const bx = $('.tr-box', sh.el); if (bx) bx.remove(); });
+    if (b.dataset.x === 'trno') Lock.need('x', () => { sh.close(); RcTest.drop(r.id); });
     if (b.dataset.x === 'imgweb') Lock.need('x', () => rcImgSearch(r.t, async (u, by) => { const id = 'r' + uid(); await Blobs.put(id, u); Store.upd('rc/' + r.id, { img: id, ib: by || null }); sh.close(); toast('📷 Bild übernommen'); setTimeout(() => ACT.rcOpen({ dataset: { r: r.id } }), 300); }));
     if (b.dataset.x === 'shop') shopSheet([{ r: r.id }]);
     if (b.dataset.x === 'share') rcShare(Rc.get(r.id) || r);
@@ -4027,7 +4100,7 @@ function rcForm(id) {
   f.addEventListener('submit', async e => {
     e.preventDefault(); const v = F.read(f); if (!v.t.trim()) { f.t.focus(); return; }
     if (newImg) { if (img) Blobs.del(img); img = 'r' + uid(); await Blobs.put(img, newImg); }
-    const rid = id || uid(), nr = { t: v.t.trim(), ka: RK.some(k => k[0] === v.ka) ? v.ka : rcKind({ t: v.t }), ic: v.ic || '🍽️', min: +v.min || undefined, por: +v.por || undefined, ing: v.ing.trim(), st: v.st.trim(), no: (v.no || '').trim() || undefined, img: img || undefined, ib: newImg ? f._imgBy || undefined : img && r && r.ib || undefined, src: /^https:\/\//.test(v.src || '') ? v.src : undefined, at: r ? r.at : Date.now() };
+    const rid = id || uid(), nr = { t: v.t.trim(), ka: RK.some(k => k[0] === v.ka) ? v.ka : rcKind({ t: v.t }), ic: v.ic || '🍽️', min: +v.min || undefined, por: +v.por || undefined, ing: v.ing.trim(), st: v.st.trim(), no: (v.no || '').trim() || undefined, img: img || undefined, ib: newImg ? f._imgBy || undefined : img && r && r.ib || undefined, src: /^https:\/\//.test(v.src || '') ? v.src : undefined, at: r ? r.at : Date.now(), tr: r ? (Rc.trial(r) ? 1 : r.tr === 0 ? 0 : undefined) : undefined };
     const kh = Kcal.hash(nr), kcn = Math.round(+v.kc);
     if (kcn > 0 && kcn <= 5000) Object.assign(nr, { kc: kcn, kcs: 'hand' });
     else if (webOk()) Object.assign(nr, { kc: f._kcWeb, kcs: 'web', kch: kh });
@@ -8155,14 +8228,16 @@ const MealAI = {
     const td = Dt.today(), ages = M.kids().filter(k => k.b && +k.b.slice(0, 4) > 1900).map(k => { let a = +td.slice(0, 4) - +k.b.slice(0, 4); if (td.slice(5) < k.b.slice(5)) a--; return a; });
     return { n: M.people().length || 4, k: ages };
   },
-  /* Rezepte mit Sachen, die ihr nicht mögt, gehen gar nicht erst an Claude */
-  ctx() { const rs = Rc.all().filter(r => !Taste.bad(r) && !['g', 's'].includes(rcKind(r))); return { rs, dis: Taste.forAI(), rc: rs.map(r => ({ t: r.t, min: +r.min || null, ing: Rc.ings(r).map(x => qParse(x).t).slice(0, 12).join(', ') })) }; },
+  /* Rezepte mit Sachen, die ihr nicht mögt, gehen gar nicht erst an Claude – und was noch „zum Testen“ ist, zählt nicht zu euren Rezepten */
+  ctx() { const rs = Rc.mine().filter(r => !Taste.bad(r) && !['g', 's'].includes(rcKind(r))); return { rs, dis: Taste.forAI(), rc: rs.map(r => ({ t: r.t, min: +r.min || null, ing: Rc.ings(r).map(x => qParse(x).t).slice(0, 12).join(', ') })) }; },
   /* wie viel ist an dem Tag am Nachmittag/Abend los? (nur eine Zahl geht an Claude) */
   busy(d) { return Math.min(3, Cal.day(d, { all: true }).filter(it => !it.ad && it.src !== 'bday' && it.s.slice(11, 16) >= '15:00' && it.s.slice(11, 16) <= '19:30').length); },
+  /* neue Idee von Claude → erst auf die Liste „Zum Testen“ (tr: 1), nicht gleich zu den eigenen Rezepten; dieselbe Idee nicht doppelt anlegen */
   saveNew(n) {
+    const same = Rc.tests().find(r => norm(r.t) === norm(n.t)); if (same) return same.id;
     const id = uid();
     const ing = (n.ing || []).join('\n'), kc = Math.round(+n.kcal) || 0;
-    Store.set('rc/' + id, JSON.parse(JSON.stringify({ t: n.t, ka: rcKind({ t: n.t }), ic: n.ic || rcEmoji(n.t) || '🍽️', min: n.min || undefined, por: n.por || undefined, ing, st: (n.st || []).join('\n'), kcal: kc || undefined, ...(kc >= 15 && kc <= 3000 ? { kc, kcs: 'ki', kch: Kcal.hash({ ing }) } : {}), ai: 1, at: Date.now() })));
+    Store.set('rc/' + id, JSON.parse(JSON.stringify({ t: n.t, ka: rcKind({ t: n.t }), ic: n.ic || rcEmoji(n.t) || '🍽️', min: n.min || undefined, por: n.por || undefined, ing, st: (n.st || []).join('\n'), kcal: kc || undefined, ...(kc >= 15 && kc <= 3000 ? { kc, kcs: 'ki', kch: Kcal.hash({ ing }) } : {}), ai: 1, tr: 1, at: Date.now() })));
     return id;
   },
   /* kleines Rezept-Fenster für neue Ideen */
@@ -8236,7 +8311,7 @@ function planResult(res, ctx) {
       '<button type="button" class="mrow-t pl-t" data-v="' + i + '"><b>' + esc(title(x)) + (x.n ? ' <span class="new">NEU</span>' : '') + '</b><small>' + esc([mins(x) ? mins(x) + ' Min' : '', x.kcal ? 'ca. ' + x.kcal + ' kcal' : '', x.w].filter(Boolean).join(' · ')) + '</small>' + (warn(x) ? '<small class="pl-warn">👎 ' + esc(warn(x)) + '</small>' : '') + (off(x) ? '<small class="pl-warn">' + KE[want[x.d + x.s]] + ' ' + off(x) + '</small>' : '') + '</button>' +
       '<button type="button" class="ib" data-sw="' + i + '" aria-label="Anderes Gericht">🔄</button><button type="button" class="ib" data-rm="' + i + '" aria-label="' + (x.on ? 'Weglassen' : 'Doch nehmen') + '">' + (x.on ? '✕' : '↩') + '</button></div>' +
       (x.ask ? '<div class="pl-why"><span>Warum nicht „' + esc(x.ask.t) + '“?</span><button type="button" class="btn ghost sm" data-nope="' + i + '">👎 Mag ich nicht</button><button type="button" class="btn ghost sm" data-once="' + i + '">Nur diesmal</button></div>' : '')).join('') +
-      (res.note ? '<p class="hint pl-note">✨ ' + esc(res.note) + '</p>' : '') + '<p class="hint">Neue Ideen werden beim Übernehmen als Rezept gespeichert.</p>';
+      (res.note ? '<p class="hint pl-note">✨ ' + esc(res.note) + '</p>' : '') + (rows.some(x => x.on && x.n) ? '<p class="hint pl-tr">🧪 Neue Ideen kommen erst auf die Liste <b>„Zum Testen“</b> (unter Rezepte) – zu deinen Rezepten erst, wenn sie schmecken.</p>' : '');
     const n = rows.filter(x => x.on).length; ok.disabled = !n; ok.textContent = n ? plural(n, 'Gericht', 'Gerichte') + ' übernehmen' : 'Übernehmen';
   };
   s.el.addEventListener('click', async e => {
@@ -8260,7 +8335,7 @@ function planResult(res, ctx) {
       for (const x of rows) { if (!x.on) continue; const id = x.rid || (neu++, MealAI.saveNew(x.n)); Store.set('ml/' + x.d + '/' + x.s, { r: id }); n++; }
       Act.log('ml', 'hat mit Claude ' + plural(n, 'Gericht', 'Gerichte') + ' für die Woche eingeplant');
       s.close(); Snd.ok();
-      toast('✓ ' + plural(n, 'Gericht', 'Gerichte') + ' eingeplant' + (neu ? ', ' + plural(neu, 'neues Rezept', 'neue Rezepte') + ' gespeichert' : ''), { ms: 8000, act: 'Was fehlt?', fn: () => ACT.esShop() });
+      toast('✓ ' + plural(n, 'Gericht', 'Gerichte') + ' eingeplant' + (neu ? ' · ' + plural(neu, 'neues Rezept', 'neue Rezepte') + ' zum Testen vorgemerkt' : ''), { ms: 8000, act: 'Was fehlt?', fn: () => ACT.esShop() });
     });
   });
   /* Lernen: was weggelassen oder getauscht wird, kann man mit 👎 begründen; zweimal dasselbe → nicht mehr vorschlagen? */
@@ -8335,9 +8410,9 @@ async function fridgeRun(pics, extra) {
         let sl = cand.find(k => !Meal.get(td, k));
         if (!sl) sl = await UI.choose('Heute statt …', cand.map(k => ({ t: SLOT_N[k] + ' – statt „' + Meal.label(Meal.get(td, k)) + '“', v: k, pri: k === 'd' })));
         if (!sl) return;
-        const id = x.rid || (x.rid = MealAI.saveNew(x.n));
+        const neu = !x.rid, id = x.rid || (x.rid = MealAI.saveNew(x.n));
         Store.set('ml/' + td + '/' + sl, { r: id }); Act.log('ml', 'hat „' + Meal.label({ r: id }) + '“ für heute eingeplant');
-        s.close(); Snd.ok(); toast('✓ Für heute ' + SLOT_N[sl] + ' eingeplant', x.fehlt && x.fehlt.length ? { ms: 8000, act: 'Was fehlt?', fn: () => shopSheet([{ r: id }]) } : { ms: 4000 });
+        s.close(); Snd.ok(); toast('✓ Für heute ' + SLOT_N[sl] + ' eingeplant' + (neu ? ' · Rezept zum Testen vorgemerkt' : ''), x.fehlt && x.fehlt.length ? { ms: 8000, act: 'Was fehlt?', fn: () => shopSheet([{ r: id }]) } : { ms: 4000 });
       });
     });
   } catch (x) { const l = $('.rcsload', s.el); if (l) l.remove(); st.textContent = x.message; }
