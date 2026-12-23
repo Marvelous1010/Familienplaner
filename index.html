@@ -1462,17 +1462,45 @@ body.wide .wk-list{display:grid;grid-template-columns:1fr 1fr}body.wide .wk-list
 /* „Wo gibt’s das?“: Ergebnis-Kasten oben im Einkaufs-Blatt + deutlichere Zeile unter der Zutat */
 .shop-sum{display:flex;flex-direction:column;gap:4px;background:var(--acc2);border-radius:14px;padding:10px 13px;margin:8px 0 4px;font-size:14px;line-height:1.4;color:var(--ink)}.shop-sum small{color:var(--ink2);font-size:12.5px}.shop-sum.none{background:var(--bg2)}
 .shop-hi{display:block;color:var(--ink2);font-weight:700}
+
+/* Jahresübersicht bei Urlaub: Monate als kleine Kalender mit Wochentagen und Tageszahlen (ersetzt die Leiste mit 31 Kästchen je Monat) */
+.url-y{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 14px;flex-direction:initial}.url-y.n1{grid-template-columns:minmax(0,1fr)}
+@media(min-width:700px){.url-y,.url-y.n1{grid-template-columns:repeat(4,minmax(0,1fr))}}@media(min-width:1100px){.url-y,.url-y.n1{grid-template-columns:repeat(6,minmax(0,1fr));gap:16px 18px}}
+.url-yr{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;align-items:stretch;align-content:start}
+.url-yr>b{grid-column:1/-1;font-size:14.5px;font-weight:800;color:var(--ink);padding:0 2px 4px}.url-yr.now>b{color:var(--acc)}.url-yr.past{opacity:.6}
+.url-yr>i{font-style:normal;font-size:9.5px;font-weight:700;color:var(--ink3);text-align:center;padding-bottom:1px;overflow:hidden}.url-yr>i.we{opacity:.65}
+.url-yr>span{height:auto;aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:6px;font-size:11.5px;font-weight:650;line-height:1;color:var(--ink2);font-variant-numeric:tabular-nums}
+.url-yr>span.we{color:var(--ink3)}.url-yr>span.fe{color:#5b4300}.url-yr>span.ho{color:#7f1d1d;font-weight:800}.url-yr>span.u{color:#fff;font-weight:800}.url-yr>span.td{font-weight:900}
+[data-theme=dark] .url-yr>span.fe,[data-theme=dark] .url-yr>span.ho{color:#fff}
+.url-y.n1 .url-yr>span{font-size:14px;border-radius:9px}.url-y.n1 .url-yr>i{font-size:11.5px}.url-y.n1 .url-yr>b{font-size:17px}
+.url-past{display:block;margin:10px 0 0;font-size:13.5px}
+@media(max-width:560px){.url-yr{grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}.url-yr>b{font-size:14.5px}.url-yr>span{border-radius:6px}}
+@media(min-width:700px){.url-y.n1 .url-yr>span{font-size:11.5px;border-radius:6px}.url-y.n1 .url-yr>i{font-size:9.5px}.url-y.n1 .url-yr>b{font-size:14.5px}}
+
+/* Farben im Urlaubs-Kalender – überall dieselben (Jahr, Monat groß, Erklärung darunter) und jede Farbe heißt nur eins:
+   Farbe der Person = Urlaub · Gelb = Kinder haben frei · Orange = noch niemand zu Hause · Grün = Homeoffice/Betreuung · Rot = Feiertag · Rahmen = heute */
+.url-yr>span.fe,.url-mg>button.fe,.url-leg i.fe{background:#fef3c7;color:#713f12}.url-yr>span.fe.we,.url-mg>button.fe.we{background:#fde9a8;color:#713f12}
+.url-yr>span.ho:not(.x),.url-mg>button.ho:not(.x),.url-leg i.ho{background:#fca5a5;color:#7f1d1d}
+.url-yr>span.b:not(.x),.url-mg>button.b:not(.x),.url-leg i.b{background:#86efac;color:#14532d;box-shadow:none}
+.url-yr>span.op:not(.x),.url-mg>button.op:not(.x),.url-leg i.op{background:#fb923c;color:#431407;box-shadow:none}
+.url-yr>span.u:not(.x),.url-mg>button.u:not(.x){color:#fff}.url-yr>span.u.fe::after,.url-mg>button.u.fe::after{content:none}
+.url-leg i.td{background:var(--card2);outline:2px solid var(--ink);outline-offset:-1px}
+[data-theme=dark] .url-yr>span.fe,[data-theme=dark] .url-mg>button.fe,[data-theme=dark] .url-leg i.fe{background:#4d3b0e;color:#fcd34d}[data-theme=dark] .url-yr>span.fe.we,[data-theme=dark] .url-mg>button.fe.we{background:#5c4712;color:#fcd34d}
+[data-theme=dark] .url-yr>span.ho:not(.x),[data-theme=dark] .url-mg>button.ho:not(.x),[data-theme=dark] .url-leg i.ho{background:#b91c1c;color:#fff}
+[data-theme=dark] .url-yr>span.b:not(.x),[data-theme=dark] .url-mg>button.b:not(.x),[data-theme=dark] .url-leg i.b{background:#15803d;color:#fff;box-shadow:none}
+[data-theme=dark] .url-yr>span.op:not(.x),[data-theme=dark] .url-mg>button.op:not(.x),[data-theme=dark] .url-leg i.op{background:#f97316;color:#1c0a00;box-shadow:none}
+[data-theme=dark] .url-yr>span.u:not(.x),[data-theme=dark] .url-mg>button.u:not(.x){color:#fff}
 </style>
 </head>
 <body>
-<!-- Familienplaner · Version 1.23.0 · Stand 23.12.2026 21:31 -->
+<!-- Familienplaner · Version 1.23.1 · Stand 23.12.2026 22:00 -->
 <div class="app"><nav id="rail"></nav><div id="main"><header id="top"></header><section id="view"></section><nav id="tabs"></nav></div></div>
 <button id="fab" aria-label="Neu" style="display:none"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
 <div id="sheets"></div><div id="toasts"></div>
 <script>
 'use strict';
 /* ===== Familienplaner · Kern ===== */
-const APP_V = '1.23.0', APP_STAND = '23.12.2026 21:31', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
+const APP_V = '1.23.1', APP_STAND = '23.12.2026 22:00', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -14631,7 +14659,7 @@ const Bk = {
 };
 
 /* Bereiche, die man einzeln zurückholen kann */
-const BK_PARTS = [['cal', 'Termine, Erinnerungen, Wecker, Stundenplan', ['ev', 'rm', 'al', 'tt']], ['tk', 'Aufgaben, Sterne & Belohnungen', ['tk', 'dn', 'lg', 'rw', 'ln', 'lnc']], ['ls', 'Listen', ['ls']],
+const BK_PARTS = [['cal', 'Termine, Erinnerungen, Wecker, Stundenplan', ['ev', 'rm', 'al', 'tt']], ['tk', 'Aufgaben, Sterne & Belohnungen', ['tk', 'dn', 'lg', 'rw', 'ln', 'lnc']], ['ls', 'Listen', ['ls', 'pk']],
   ['rc', 'Rezepte, Essensplan & Kalorien', ['rc', 'ml', 'mn', 'mb', 'kt']], ['fam', 'Familie, Notfall-Karte & Einstellungen', ['mem', 'set', 'meta', 'cal', 'nf']]];
 /* bleibt beim Zurückholen von „Alles“, wie es jetzt ist: Geräte, Mitteilungs-Anmeldungen, Kameras, Neuigkeiten, Papierkorb */
 const BK_KEEP = ['dev', 'push', 'cam', 'act', 'tr'];
@@ -14963,23 +14991,26 @@ const Url = {
       : '<b>' + this.num(used) + '</b> ' + (used === 1 ? 'Urlaubstag' : 'Urlaubstage') + ' verplant';
     return '<div class="url-p">' + av(p, 34) + '<div class="url-pt"><span><b>' + esc(p.n) + '</b> ' + txt + '</span>' + (tot ? '<i class="url-bar"><i style="width:' + clamp(Math.round(used / tot * 100), 0, 100) + '%;background:' + p.c + '"></i></i>' : '') + '</div></div>';
   },
+  /* Jahresübersicht: jeder Monat als kleiner Kalender mit Wochentagen und Tageszahlen (die frühere Leiste mit 31 winzigen Kästchen je Monat war am Handy nicht zu lesen).
+     Im laufenden Jahr geht es beim aktuellen Monat los – die vergangenen Monate kommen auf Wunsch dazu. */
   grid(y) {
-    const ps = this.parents(), um = this.umap(y), fm = this.fmap(y), today = Dt.today();
-    let h = '<div class="url-y"><div class="url-yr hd"><b></b>' + Array.from({ length: 31 }, (_, i) => '<span>' + ((i + 1) % 5 === 0 || i === 0 ? i + 1 : '') + '</span>').join('') + '</div>';
-    for (let m = 1; m <= 12; m++) {
-      h += '<div class="url-yr"><b data-act="urlDay" data-d="' + y + '-' + pad(m) + '-01" data-mo="1">' + Dt.MONS[m - 1].replace('.', '') + '</b>';
-      for (let d = 1; d <= 31; d++) {
-        if (d > Dt.dim(y, m)) { h += '<span class="x"></span>'; continue; }
+    const ps = this.parents(), um = this.umap(y), fm = this.fmap(y), today = Dt.today(), cur = String(y) === today.slice(0, 4) ? +today.slice(5, 7) : 0, all = cur < 2 || !!UI.p.allm, n = all ? 12 : 13 - cur;
+    let h = '<div class="url-y n' + Math.min(n, 3) + '">';
+    for (let m = all ? 1 : cur; m <= 12; m++) {
+      const first = y + '-' + pad(m) + '-01';
+      h += '<div class="url-yr' + (cur && m < cur ? ' past' : '') + (m === cur ? ' now' : '') + '"><b data-act="urlDay" data-d="' + first + '" data-mo="1">' + Dt.MON[m - 1] + '</b>' + Dt.WDS.map((w, k) => '<i' + (k > 4 ? ' class="we"' : '') + '>' + w + '</i>').join('') + '<span class="x"></span>'.repeat(Dt.dow(first) - 1);
+      for (let d = 1; d <= Dt.dim(y, m); d++) {
         const ds = y + '-' + pad(m) + '-' + pad(d), hl = hol(ds), who = ps.filter(p => um[ds] && um[ds].has(p.id));
         const cls = [Dt.dow(ds) > 5 ? 'we' : '', hl && hl.t === 'h' ? 'ho' : '', fm[ds] ? 'fe' : '', who.length ? 'u' : '', this.open(ds, um, fm) ? 'op' : '', !who.length && um[ds] && um[ds].has('_b') && this.work(ds) ? 'b' : '', ds === today ? 'td' : ''].filter(Boolean).join(' ');
         const bg = !who.length ? '' : who.length === 1 ? 'background:' + who[0].c : 'background:linear-gradient(180deg,' + who.map((p, i) => p.c + ' ' + Math.round(i * 100 / who.length) + '% ' + Math.round((i + 1) * 100 / who.length) + '%').join(',') + ')';
         const tip = Dt.fmt(ds, 'day') + (hl && hl.t === 'h' ? ' · ' + hl.n : '') + (fm[ds] ? ' · ' + fm[ds] : '') + (who.length ? ' · Urlaub ' + who.map(p => p.n).join(', ') : '');
-        h += '<span class="' + cls + '" data-act="urlDay" data-d="' + ds + '"' + (bg ? ' style="' + bg + '"' : '') + ' title="' + esc(tip) + '"></span>';
+        h += '<span class="' + cls + '" data-act="urlDay" data-d="' + ds + '"' + (bg ? ' style="' + bg + '"' : '') + ' title="' + esc(tip) + '">' + d + '</span>';
       }
       h += '</div>';
     }
-    return h + '</div><p class="hint url-tip">' + (UI.wide ? 'Tipp: Monat oder Tag antippen – dann siehst du ihn groß und was an jedem Tag los ist.' : 'Tipp: Kalender antippen – dann siehst du den Monat groß und was an jedem Tag los ist. Für einen bestimmten Monat links auf seinen Namen tippen.') + '</p><div class="url-leg">' + ps.map(p => '<span><i class="u" style="background:' + p.c + '"></i>Urlaub ' + esc(p.n) + '</span>').join('') +
-      '<span><i class="fe"></i>Kinder haben frei</span><span><i class="op"></i>noch niemand zu Hause</span><span><i class="b"></i>Homeoffice / Betreuung</span><span><i class="ho"></i>Feiertag</span></div>';
+    return h + '</div>' + (cur > 1 ? '<button type="button" class="lnk url-past" data-act="urlPast">' + (all ? 'Vergangene Monate ausblenden' : (cur === 2 ? 'Januar' : 'Januar bis ' + Dt.MON[cur - 2]) + ' auch zeigen') + '</button>' : '') +
+      '<p class="hint url-tip">Tipp: Monat oder Tag antippen – dann siehst du ihn groß und was an jedem Tag los ist.</p><div class="url-leg">' + ps.map(p => '<span><i class="u" style="background:' + p.c + '"></i>Urlaub ' + esc(p.n) + '</span>').join('') +
+      '<span><i class="fe"></i>Kinder haben frei</span><span><i class="op"></i>noch niemand zu Hause</span><span><i class="b"></i>Homeoffice / Betreuung</span><span><i class="ho"></i>Feiertag</span><span><i class="td"></i>Heute</span></div>';
   }
 };
 
@@ -15080,12 +15111,9 @@ Url.monthSheet = function (d0, onlyMonth) {
   draw();
   return sh;
 };
-ACT.urlDay = a => {
-  let d = a.dataset.d; const t = Dt.today(), r = a.getBoundingClientRect ? a.getBoundingClientRect() : null;
-  /* am Handy sind die Kästchen winzig – wer dort auf einen schon vergangenen Monat des laufenden Jahres tippt, will den Kalender groß sehen: beim heutigen Tag öffnen */
-  if (!a.dataset.mo && r && r.width && r.width < 20 && d.slice(0, 4) === t.slice(0, 4) && d.slice(0, 7) < t.slice(0, 7)) d = t;
-  Url.monthSheet(d, !!a.dataset.mo);
-};
+ACT.urlDay = a => Url.monthSheet(a.dataset.d, !!a.dataset.mo);
+/* im laufenden Jahr: die schon vergangenen Monate ein- und ausblenden */
+ACT.urlPast = () => { UI.p.allm = UI.p.allm ? 0 : 1; UI.render(); };
 /* „x Tage offen“ angetippt: die Tage mit Datum, als Abschnitte – jeder mit Knopf zum Eintragen */
 ACT.urlOpen = () => {
   const y = Url.year(), st = Url.stretches(Url.openDays(y)), can = Url.canEdit();
@@ -15535,7 +15563,7 @@ const Pack = {
     if (id) {
       const p = this.get(id), old = p.i || {}, x = p.x || {};
       for (const k of Object.keys(items)) { if (x[k]) delete items[k]; else if (old[k]) items[k] = { ...items[k], ...(old[k].d ? { d: 1 } : {}), ...(old[k].nm ? { n: old[k].n, nm: 1 } : {}), ...(old[k].tm ? { t: old[k].t, tm: 1 } : {}) }; }
-      for (const [k, o] of Object.entries(old)) if (!items[k] && (o.o || o.d)) items[k] = o;
+      for (const [k, o] of Object.entries(old)) if (!items[k] && (o.o || o.d) && !(o.g === 'p' && !(v.who || []).includes(o.m))) items[k] = o;      // wer nicht mehr mitfährt, braucht auch nichts mehr
       Store.upd('pk/' + id, pkClean({ t: v.t, s: v.s, e: v.e, who: v.who, q, i: items }));
     } else {
       id = uid(); Store.set('pk/' + id, pkClean({ t: v.t, s: v.s, e: v.e, ev: v.ev || undefined, who: v.who, q, i: items, at: Date.now(), by: D.m || '' }));
