@@ -1168,17 +1168,107 @@ body.wide .hweek .hcard>b{padding-right:12px}
 .zt-g b{text-align:center;color:var(--ink3);font-weight:700}.zt-g i{font-style:normal;color:var(--ink3);align-self:center}
 .zt-g span{min-height:26px;border-radius:7px;padding:4px 5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#1D1F24;font-weight:600}.zt-g span:empty{border:1px dashed var(--line)}
 .ztlnk{display:block;text-align:left;margin:0 0 10px;font-size:14px}
+
+/* Lernspiele beim Tier („Tier-Schule“) – ohne Schrift: Tier, Tafel auf der Wiese, große Antwort-Karten */
+.ln{position:fixed;inset:0;z-index:49;display:flex;flex-direction:column;gap:10px;color:#1D1F24;background:#BFE6FF;padding:calc(10px + env(safe-area-inset-top)) 14px calc(16px + env(safe-area-inset-bottom));user-select:none;-webkit-user-select:none;touch-action:manipulation;animation:fadein .25s;overflow:hidden}
+.ln-sky{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,#8FD0FF 0%,#C4EAFF 50%,#EAF8FF 78%)}
+.ln-sun{position:absolute;right:8%;top:12%;width:84px;height:84px;border-radius:50%;background:radial-gradient(circle,#FFF4B8 0,#FFD84D 60%,#FFC629 100%);box-shadow:0 0 0 14px rgba(255,220,90,.25),0 0 0 30px rgba(255,220,90,.12)}
+.ln-cl{position:absolute;width:150px;height:46px;border-radius:40px;background:#fff;opacity:.92}
+.ln-cl::before,.ln-cl::after{content:'';position:absolute;background:#fff;border-radius:50%}.ln-cl::before{width:66px;height:66px;left:22px;top:-30px}.ln-cl::after{width:50px;height:50px;left:76px;top:-20px}
+.ln-cl.c1{left:7%;top:17%}.ln-cl.c2{left:56%;top:9%;transform:scale(.7);opacity:.75}
+.ln-top,.ln-scene,.ln-ans{position:relative}
+.ln-top{display:flex;align-items:center;gap:10px;flex:none;z-index:2}
+.ln-x,.ln-say{width:56px;height:56px;border-radius:50%;background:#fff;box-shadow:0 4px 10px rgba(0,0,0,.16);display:flex;align-items:center;justify-content:center;font-size:27px;flex:none;color:#1D1F24}.ln-x .ic{width:28px;height:28px}
+.ln-x:active,.ln-say:active{transform:scale(.92)}.ln.nosnd .ln-say{opacity:.4}
+.ln-dots{flex:1;display:flex;justify-content:center;gap:12px;align-items:center;min-height:30px}.ln-dots>i{width:24px;height:24px;border-radius:50%;background:rgba(255,255,255,.75);border:3px solid #fff;transition:transform .2s,background .2s}
+.ln-dots>i.ok{background:#58B368}.ln-dots>i.now{background:#F2A93B;transform:scale(1.25)}
+/* Wiese: beginnt immer ein Stück über den Füßen von Tier und Tafel und reicht bis unter die Antworten */
+.ln-scene{flex:1;min-height:0;display:flex;align-items:flex-end;justify-content:center;gap:30px;width:100%;max-width:1040px;margin:0 auto}
+.ln-ground{position:absolute;left:-60vw;right:-60vw;top:calc(100% - 92px);height:150vh;border-radius:50% 50% 0 0/120px 120px 0 0;background:linear-gradient(180deg,#96DA70 0,#6CC050 90px,#58AE42 320px);pointer-events:none}
+.ln-ground i{position:absolute;top:34px;font-style:normal;font-size:30px}.ln-ground .f1{left:calc(50% - 470px)}.ln-ground .f2{left:calc(50% + 40px);top:58px;font-size:26px}.ln-ground .f3{left:calc(50% + 450px);top:40px}
+.ln-pet{position:relative;flex:none;height:100%;max-height:310px;aspect-ratio:1;z-index:1}
+.ln-art{position:relative;width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:190px;line-height:1;transform-origin:50% 90%}
+.ln-art .pa-svg{width:100%;height:100%}.ln-art .pf-av{width:84%;height:84%}.ln-art .pf-av + i{position:absolute;top:0;right:6%;font-size:.36em;font-style:normal}
+.ln-pet.talk .ln-art{animation:lntalk .46s ease-in-out infinite alternate}@keyframes lntalk{from{transform:rotate(-1.6deg) scale(1)}to{transform:rotate(1.6deg) scale(1.03)}}
+.ln-pet .ln-art.hop{animation:lnhop .6s}@keyframes lnhop{0%,100%{transform:none}30%{transform:translateY(-28px) rotate(-6deg)}60%{transform:translateY(0) rotate(4deg)}}
+.ln-bub{position:absolute;z-index:1;top:4%;right:-2%;background:#fff;border-radius:20px 20px 20px 4px;padding:12px 14px;display:flex;gap:6px;opacity:0;transform:scale(.5);transform-origin:0 100%;transition:opacity .18s,transform .18s;box-shadow:0 4px 10px rgba(0,0,0,.16)}
+.ln-pet.talk .ln-bub{opacity:1;transform:none}.ln-bub i{width:10px;height:10px;border-radius:50%;background:#8D929B;animation:lnbub .9s infinite}.ln-bub i:nth-child(2){animation-delay:.15s}.ln-bub i:nth-child(3){animation-delay:.3s}
+@keyframes lnbub{0%,60%,100%{transform:none;opacity:.5}30%{transform:translateY(-6px);opacity:1}}
+/* Tafel auf zwei Holzbeinen */
+.ln-stand{position:relative;z-index:1;flex:1;min-width:0;max-width:640px;height:100%;max-height:360px;display:flex;flex-direction:column;padding-bottom:56px;background:linear-gradient(#93643A,#7E5330) 16% 100%/15px 90px no-repeat,linear-gradient(#93643A,#7E5330) 84% 100%/15px 90px no-repeat}
+.ln-board{position:relative;flex:1;min-height:0;background:#2F5F4F;border:12px solid #B8834E;border-radius:22px;box-shadow:inset 0 0 0 3px rgba(0,0,0,.2),inset 0 0 70px rgba(0,0,0,.2),0 10px 22px rgba(0,0,0,.22);display:flex;align-items:center;justify-content:center;padding:16px}
+.ln-board::after{content:'';position:absolute;left:12%;right:12%;bottom:-24px;height:11px;border-radius:6px;background:#9B6B3D;box-shadow:0 3px 6px rgba(0,0,0,.2)}
+.ln-bd{display:flex;align-items:center;justify-content:center;width:100%;color:#F7F7F2}
+.ln-things{display:grid;grid-template-columns:repeat(var(--k,5),auto);gap:8px 12px;font-size:62px;line-height:1.05;justify-content:center}.ln-things.m5,.ln-things.m3{font-size:74px;gap:8px 16px}
+.ln-things span{display:inline-block;transition:transform .2s}.ln-things span.ln-cnt{transform:scale(1.4)}
+.ln-things.sm{font-size:36px;gap:4px 6px}.ln-things.sm.m5{font-size:46px}.ln-things.sm.m3{font-size:58px;gap:6px 10px}
+.ln-ask{font-size:112px;line-height:1;display:flex;align-items:center;gap:16px}.ln-ask b{font-size:.85em;font-weight:900;color:#F7F7F2;opacity:.92}.ln-ask .ln-ico{width:120px;height:120px}
+.ln-pic{font-size:140px;line-height:1.05}
+.ln-plus{display:flex;align-items:center;gap:18px}.ln-plus>b{font-size:60px;font-weight:900;color:#F7F7F2}.ln-plus .ln-things.sm,.ln-plus .ln-things.sm.m5{font-size:32px}.ln-plus .ln-things.sm.m3{font-size:56px}
+.ln-row{display:flex;gap:10px;justify-content:center;align-items:center;width:100%}.ln-row>span{flex:none;width:min(66px,calc((100% - (var(--n,8) - 1) * 10px) / var(--n,8)));aspect-ratio:1;display:flex;align-items:center;justify-content:center}.ln-row svg{width:100%;height:100%}
+.ln-row .q{border:4px dashed rgba(255,255,255,.85);border-radius:16px}.ln-row .q b{font-size:30px;font-weight:900;color:#fff}
+.ln-shape.chalk{width:150px;height:150px;stroke:#F7F7F2;stroke-width:5;stroke-dasharray:10 8}
+.ln-blob{width:140px;height:140px;border-radius:46% 54% 52% 48%/50% 46% 54% 50%;border:6px solid rgba(255,255,255,.9)}
+.ln-tally{display:flex;gap:16px;font-size:88px;line-height:1}.ln-tally .off{filter:grayscale(1) brightness(1.7);opacity:.3}
+.ln-win{font-size:150px;line-height:1;animation:pop .5s}
+.ln-ans{flex:none;display:flex;justify-content:center;align-items:center;width:100%;max-width:1040px;margin:0 auto;min-height:150px}
+.ln-opts{display:flex;gap:18px;justify-content:center;width:100%}
+.ln-o{flex:1;min-width:0;max-width:220px;min-height:150px;border-radius:28px;background:#FFFDF6;border:5px solid #fff;box-shadow:0 6px 0 rgba(0,0,0,.16),0 10px 20px rgba(0,0,0,.12);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:10px;transition:transform .12s,opacity .25s;color:#1D1F24}
+.ln-o:active{transform:translateY(4px)}.ln-o svg{width:100%;max-width:118px;height:auto;max-height:128px}
+.ln-opts.two .ln-o{max-width:340px;min-height:176px}
+.ln-emo{font-size:88px;line-height:1}.ln-num{font-size:82px;font-weight:900;line-height:1}
+.ln-pips{display:grid;grid-template-columns:repeat(var(--k,5),11px);gap:5px}.ln-pips i{width:11px;height:11px;border-radius:50%;background:#F2A93B}
+.ln-o.yes{border-color:#58B368;background:#E6F7EA;animation:lnhop .6s}
+.ln-o.no{animation:lnno .5s;border-color:#F3B4A8}@keyframes lnno{0%,100%{transform:none}25%{transform:translateX(-9px)}75%{transform:translateX(9px)}}
+.ln-o.out{opacity:.38;pointer-events:none;box-shadow:0 2px 0 rgba(0,0,0,.12)}
+.ln-o.tip{border-color:#F2A93B;animation:lnpulse 1s infinite}@keyframes lnpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+.ln-menu{display:flex;flex-wrap:wrap;justify-content:center;gap:16px;width:100%;max-width:860px;--per:4}
+.ln-menu.n5,.ln-menu.n6{max-width:660px;--per:3}
+.ln-g{flex:none;width:calc((100% - (var(--per) - 1) * 16px) / var(--per));aspect-ratio:1.4;border-radius:28px;background:#FFFDF6;border:5px solid #fff;box-shadow:0 6px 0 rgba(0,0,0,.16),0 10px 20px rgba(0,0,0,.12);font-size:66px;line-height:1;display:flex;align-items:center;justify-content:center;transition:transform .12s}
+.ln-g:nth-child(8n+1){background:#FFF3C4}.ln-g:nth-child(8n+2){background:#FFE0EC}.ln-g:nth-child(8n+3){background:#DDF3FF}.ln-g:nth-child(8n+4){background:#E2F7D8}.ln-g:nth-child(8n+5){background:#EBE4FF}.ln-g:nth-child(8n+6){background:#FFE8D2}.ln-g:nth-child(8n+7){background:#D9F5F0}.ln-g:nth-child(8n+8){background:#FDE2E2}
+.ln-g:active{transform:translateY(4px)}.ln-g.sel{border-color:#F2A93B;transform:scale(1.06)}.ln-g .ln-ico{width:76px;height:76px;display:block}
+.ln-menu.fin .ln-g{width:170px}
+/* Sicherheitsnetz: der Tafel-Inhalt wird nie breiter als die Tafel (bei ungewöhnlichen Bildschirmgrößen) */
+.ln-board{container-type:inline-size}
+@supports (width:1cqw){
+  .ln-things{font-size:min(62px,14cqw)}.ln-things.m5,.ln-things.m3{font-size:min(74px,13cqw)}
+  .ln-plus .ln-things.sm,.ln-plus .ln-things.sm.m5,.ln-plus .ln-things.sm.m3{font-size:min(58px,calc((100cqw - var(--res,124px)) / (var(--m,5) * 2.62)))}.ln-plus>b{font-size:min(60px,10cqw)}
+  .ln-pic{font-size:min(140px,30cqw)}.ln-ask{font-size:min(112px,24cqw)}
+  .ln-tally{font-size:min(88px,calc((100cqw - (var(--n,3) - 1) * 16px) / (var(--n,3) * 1.32)))}
+}
+/* Tablet hochkant: Tier steht über der Tafel */
+@media (min-width:761px) and (max-aspect-ratio:1/1){
+  .ln-scene{flex-direction:column;align-items:center;justify-content:flex-end;gap:0}.ln-pet{height:260px;max-height:none;margin-bottom:-16px}.ln-stand{flex:none;width:100%;height:360px}
+}
+@media (max-width:760px){
+  .ln{gap:8px;padding-left:10px;padding-right:10px}
+  .ln-scene{flex-direction:column;align-items:center;gap:0;justify-content:flex-end}.ln-ground{top:calc(100% - 120px);border-radius:50% 50% 0 0/70px 70px 0 0}.ln-ground i{display:none}
+  .ln-pet{flex:0 1 190px;height:auto;min-height:84px;max-height:190px;margin-bottom:-14px}.ln-art{font-size:120px}.ln-bub{right:-22%;top:10%}
+  .ln-stand{flex:none;width:100%;height:auto;max-height:none;padding-bottom:22px;background:none}.ln-board{flex:none;min-height:172px;border-width:9px;padding:12px}.ln-board::after{bottom:-18px;height:9px}
+  .ln-things{font-size:40px;gap:5px 7px}.ln-things.m5,.ln-things.m3{font-size:46px;gap:5px 7px}.ln-things.sm,.ln-things.sm.m5{font-size:22px;gap:2px}.ln-things.sm.m3{font-size:40px;gap:3px 5px}
+  .ln-plus{gap:8px;--res:66px}.ln-plus>b{font-size:36px}.ln-plus .ln-things.sm,.ln-plus .ln-things.sm.m5{font-size:20px}.ln-plus .ln-things.sm.m3{font-size:30px}
+  .ln-ask{font-size:84px}.ln-ask .ln-ico{width:90px;height:90px}.ln-pic{font-size:104px}
+  .ln-row{gap:6px}.ln-row>span{width:min(40px,calc((100% - (var(--n,8) - 1) * 6px) / var(--n,8)))}.ln-row.long{flex-wrap:wrap}.ln-row.long>span{width:34px}.ln-row .q{border-width:3px;border-radius:10px}.ln-row .q b{font-size:20px}.ln-shape.chalk,.ln-blob{width:112px;height:112px}.ln-tally{font-size:62px;gap:10px}.ln-win{font-size:112px}
+  .ln-ans{min-height:132px}.ln-opts{gap:10px}.ln-o{min-height:118px;border-radius:22px;border-width:4px;padding:8px}.ln-o svg{max-width:84px;max-height:96px}.ln-num{font-size:60px}.ln-emo{font-size:60px}
+  .ln-pips{grid-template-columns:repeat(var(--k,5),8px);gap:4px}.ln-pips i{width:8px;height:8px}
+  .ln-opts.four{display:grid;grid-template-columns:1fr 1fr}.ln-opts.four .ln-o{max-width:none;min-height:104px}.ln-opts.two .ln-o{min-height:150px}
+  .ln-menu{gap:10px}.ln-g{width:calc((100% - (var(--per) - 1) * 10px) / var(--per));aspect-ratio:1;border-radius:22px;border-width:4px;font-size:44px}.ln-g .ln-ico{width:52px;height:52px}.ln-menu.fin .ln-g{width:120px}
+  @supports (width:1cqw){.ln-plus .ln-things.sm,.ln-plus .ln-things.sm.m5,.ln-plus .ln-things.sm.m3{font-size:min(34px,calc((100cqw - var(--res)) / (var(--m,5) * 2.62)))}.ln-tally{font-size:min(62px,calc((100cqw - (var(--n,3) - 1) * 10px) / (var(--n,3) * 1.32)))}}
+}
+@media (max-height:660px) and (min-width:761px){.ln-stand{padding-bottom:40px}.ln-ground{top:calc(100% - 70px)}.ln-o{min-height:112px}.ln-opts.two .ln-o{min-height:132px}.ln-num{font-size:60px}.ln-emo{font-size:64px}.ln-o svg{max-height:92px}.ln-g{aspect-ratio:2;font-size:50px}.ln-g .ln-ico{width:58px;height:58px}.ln-ans{min-height:112px}
+  .ln-things.sm{font-size:28px}.ln-things.sm.m5{font-size:34px}.ln-things.sm.m3{font-size:44px}}
+@media (max-height:540px) and (min-width:761px){.ln-things{font-size:44px}.ln-things.m5,.ln-things.m3{font-size:54px}.ln-ask{font-size:84px}.ln-ask .ln-ico{width:90px;height:90px}.ln-pic{font-size:96px}.ln-tally{font-size:64px}.ln-win{font-size:100px}.ln-shape.chalk,.ln-blob{width:104px;height:104px}.ln-plus .ln-things.sm,.ln-plus .ln-things.sm.m5{font-size:24px}.ln-plus .ln-things.sm.m3{font-size:40px}.ln-plus>b{font-size:44px}.ln-row>span{width:min(46px,calc((100% - (var(--n,8) - 1) * 10px) / var(--n,8)))}}
 </style>
 </head>
 <body>
-<!-- Familienplaner · Version 1.19.3 · Stand 23.12.2026 09:14 -->
+<!-- Familienplaner · Version 1.19.4 · Stand 23.12.2026 10:39 -->
 <div class="app"><nav id="rail"></nav><div id="main"><header id="top"></header><section id="view"></section><nav id="tabs"></nav></div></div>
 <button id="fab" aria-label="Neu" style="display:none"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
 <div id="sheets"></div><div id="toasts"></div>
 <script>
 'use strict';
 /* ===== Familienplaner · Kern ===== */
-const APP_V = '1.19.3', APP_STAND = '23.12.2026 09:14', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
+const APP_V = '1.19.4', APP_STAND = '23.12.2026 10:39', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -5400,6 +5490,7 @@ V.hilfe = {
       q('Haushaltsplan, Aufgaben teilen und verschieben', '<p>Aufgaben → <b>🏠 Woche</b> zeigt, wer in dieser Woche was im Haushalt macht. Mit <b>🏠 Standard-Aufgaben</b> kreuzt ihr an, was bei euch anfällt (Staubsaugen, Bad putzen, Müll …) – jede mit passendem Rhythmus, auch alle 2 oder 4 Wochen.</p><p><b>Wer macht das?</b> Eine Person antippen = nur diese Person. Mehrere antippen = teilen: <b>gemeinsam</b> (einer reicht), <b>jeder für sich</b> oder <b>reihum</b> (jedes Mal ist die nächste Person dran). Niemand angetippt = <b>offen</b>: Wer Zeit hat, macht es – diese Aufgaben stehen bei „Alle“. Sterne sind bei jeder Aufgabe möglich; es bekommt sie, wer abhakt.</p><p><b>⋮ an jeder Aufgabe</b> (nur Eltern): an jemand anderen geben, auf einen anderen Tag schieben – „nur an diesem Tag“ oder „immer“ –, alles bearbeiten oder löschen. Jede Änderung lässt sich direkt rückgängig machen.</p>') +
       q('Kids-Modus', '<p>Mehr → <b>Kids-Modus</b> (am Tablet auch links unten „Kids“). Dann sehen die Kinder ihre Aufgaben groß zum Abhaken, was als Nächstes kommt und was es zu essen gibt. <b>Vorlesen</b> liest den Tag vor, bei <b>Frag mich!</b> fragen sie per Stimme, zum Beispiel „Wann ist Fußball?“ oder „Wie oft muss ich noch schlafen bis Weihnachten?“. Die Antworten kommen aus eurem Familienplaner, ohne KI und ohne Kosten.</p><p>Ausschalten: unten rechts auf „Eltern“ tippen. Mit Eltern-PIN geht das nur mit der PIN. Damit die Kinder auch nicht aus der App herauskommen: App anheften (siehe „So bleibt die App immer vorne“).</p>', 'kids') +
       q('Haustier füttern, streicheln, spielen', '<p>Im Kids-Modus aufs Tier tippen – es hat ein eigenes Zimmer. Dort lebt es: atmet, hüpft, läuft herum, gähnt abends und schläft nachts.</p><ul><li><b>Füttern:</b> Essen aufs Tier ziehen oder antippen. Jeden Tag 2 Portionen, für jede erledigte Aufgabe eine mehr. Jedes Tier hat ein Lieblingsessen.</li><li><b>Streicheln:</b> mit dem Finger übers Tier – Herzchen und sein eigenes Geräusch. Dreimal schnell tippen kitzelt.</li><li><b>Ball, Baden, Bürsten, Tricks</b> – neue Tricks, Kleidung und Zuhause (Strand, Schloss, Unterwasser, Weltraum) kommen mit den Leveln, ohne Sterne auszugeben.</li><li><b>Hunger, Liebe, Spaß</b> sinken tagsüber langsam. Das Tier wird nie krank – es vermisst die Kinder höchstens.</li><li><b>Spieltreff:</b> alle Tiere zusammen auf der Wiese.</li></ul>') +
+      q('Lernspiele beim Tier', '<p>Im Tierzimmer auf <b>🎓</b> tippen: Das Tier wird zum Lehrer und fragt mit seiner Stimme – ganz ohne Schrift. An der Tafel steht die Aufgabe als Bild, geantwortet wird durch Antippen.</p><ul><li><b>Spiele:</b> Zählen, Farben, Formen, Mehr oder weniger, Was passt nicht, Reihen fortsetzen, Buchstaben (ab 5) und Plus rechnen (ab 6).</li><li><b>Schwierigkeit:</b> richtet sich nach dem Alter (Geburtstag unter Familie & Profile) und passt sich an – klappt eine Runde ohne Fehler, wird es beim nächsten Mal etwas schwerer, bei vielen Fehlern leichter.</li><li><b>Sterne:</b> Eine Runde hat fünf Aufgaben. Für eine geschaffte Runde gibt es einen Stern, höchstens drei am Tag. Wie viele es am Tag gibt (0 bis 5), stellt ihr unter Mehr → Kids-Modus ein.</li><li><b>Ohne Schimpfen:</b> Bei einer falschen Antwort hilft das Tier, nach dem zweiten Versuch zeigt es die richtige.</li></ul><p>Nachts schläft das Tier – dann wird nicht gelernt. Ist der Ton am Gerät aus, zeigt die Tafel bei Farben und Formen ein Bild als Hilfe.</p>') +
       q('Sternen-Haustier', '<p>Im Kids-Modus hat jedes Kind ein eigenes Tier (Drache, Hund, Einhorn …). Es schlüpft nach 5 Sternen aus dem Ei und wächst mit allen Sternen, die das Kind je verdient – Einlösen macht es nicht kleiner. Ab Level 4, 6, 10 und 15 gibt es etwas zum Anziehen. Abzeichen: 7-Tage-Serie, Zahnputz-Profi, Frühaufsteher, Ordnungs-Held, Leseratte, 50/100/500 Sterne. Ausschalten: Mehr → Kids-Modus.</p>') +
       q('Sprachbefehle', '<p>Am Tablet links auf <b>Sprechen</b> tippen (am Handy auf „Heute“ oben das Mikrofon). „Milch und Eier auf die Einkaufsliste“, „Schrauben auf die Baumarkt-Liste“ und Fragen wie „Was gibt es heute zu essen?“ versteht die App selbst. Termine, Aufgaben und Essen („Trag Freitag 15 Uhr Zahnarzt mit Mia ein“) versteht Claude, wenn unter Mehr → Einstellungen → Claude „Sprachbefehle mit Claude verstehen“ an ist. Alles lässt sich mit <b>Rückgängig</b> zurücknehmen.</p>') +
       q('Woche planen & Was koche ich?', '<p>Essen → Wochenplan → <b>✨ Woche planen</b>: Wünsche wählen (gesund, kalorienarm, vegetarisch, schnell …) und bei <b>„Wie oft pro Woche?“</b> einstellen, wie oft es Fleisch, Fisch und Vegetarisches geben soll (z. B. 5× Fleisch, 1× Fisch, 1× vegetarisch – was schon geplant ist, zählt mit). Claude füllt die freien Mahlzeiten mit euren Rezepten und neuen Ideen. Einzelne Gerichte mit 🔄 tauschen oder weglassen, dann übernehmen und „Was fehlt?“ auf die Einkaufsliste. <b>📷 Was koche ich?</b>: Foto vom Kühlschrank – Claude schlägt passende Gerichte vor.</p><p><b>👎 Was ihr nicht mögt</b> merkt sich der Familienplaner – genau mit der Form: „Tomaten nicht ganz und nicht in Stücken“ heißt, Tomatenmark und Tomatensoße bleiben okay. Gelernt wird beim Weglassen oder Tauschen im Plan („Warum? 👎 Mag ich nicht“), am Rezept mit 👎 oder per Sprache: „Ich mag keine ganzen Tomaten, aber Tomatenmark geht“. Rezepte damit bekommen ein 👎 und gehen nicht mehr in den Plan.</p>') +
@@ -7133,6 +7224,7 @@ V.kids = {
       (M.kids().length ? '<div class="pet-adm kstars"><label class="lbl">⭐ Sterne der Kinder</label>' + M.kids().map(k => '<div class="row"><span class="grow">' + av(k, 26) + ' <b>' + esc(k.n) + '</b> · ⭐ ' + Pts.bal(k.id) + '</span><button class="btn ghost sm" data-act="ptEdit" data-m="' + k.id + '">＋ Geben</button><button class="btn ghost sm" data-act="ptEdit" data-m="' + k.id + '" data-minus="1">－ Abziehen</button></div>').join('') + '<p class="hint">Hier oder unter „Punkte“: Sterne geben, abziehen oder auf 0 setzen.</p></div>' : '') +
       F.sw('pets', setting('pets', true), '🐉 Sternen-Haustier', 'Jedes Kind hat ein Tier, das mit den Sternen wächst – mit Levels und Abzeichen') +
       F.sw('petFoto', setting('petFoto', true) !== false, '📷 Echte Tierfotos', 'Die Tiere als echte Fotos statt gezeichnet, mit vielen Spielen. Fotos von Wikimedia Commons (freie Lizenzen) – beim ersten Mal braucht es Internet') +
+      (setting('pets', true) ? '<label class="lbl">🎓 Lernspiele beim Tier – Sterne am Tag<select class="inp" name="lnmax">' + [[0, 'Keine Sterne (nur spielen)'], [1, '1 Stern'], [2, '2 Sterne'], [3, '3 Sterne'], [5, '5 Sterne']].map(([v, t]) => '<option value="' + v + '"' + (v === Lern.max() ? ' selected' : '') + '>' + t + '</option>').join('') + '</select></label><p class="hint">Im Tierzimmer auf 🎓: Zählen, Farben, Formen, Buchstaben und mehr – ohne Schrift, das Tier fragt. Für jede geschaffte Runde (5 Aufgaben) gibt es einen Stern, bis die Zahl hier erreicht ist.</p>' : '') +
       F.sw('petLive', setting('petLive', true) !== false, '🐾 Tiere bewegen sich', 'Die Tiere laufen auf einer echten Wiese herum, holen den Ball und fressen aus der Hand. Aus = ruhiges Foto (für ältere Tablets)') +
       (typeof Pet !== 'undefined' && setting('pets', true) && M.kids().length ? '<div class="pet-adm"><label class="lbl">Die Tiere der Kinder</label>' + M.kids().map(k => { const p = Pet.get(k.id); if (!p) return '<button class="btn ghost" data-act="petPick" data-m="' + k.id + '">' + esc(k.n) + ': Tier aussuchen</button>'; const i = Pet.info(k.id); return '<button class="btn ghost" data-act="petInfo" data-m="' + k.id + '">' + (p.e || '🥚') + ' ' + esc(k.n) + ': ' + esc(p.n || 'Tier') + ' · Level ' + i.L + '</button>'; }).join('') + '<p class="hint">Name, Level, Abzeichen, Bildnachweis der Fotos und Tier oder Name ändern. Bei den Kindern selbst gibt es bei den Tieren keine Schrift – die Tiere sprechen alles.</p></div>' : '') + '</div>' +
       '<div class="card set"><h4>🔊 Stimme</h4><label class="lbl">Sprechtempo<select class="inp" name="krate">' + RATES.map(([v, t]) => '<option value="' + v + '"' + (v === cur ? ' selected' : '') + '>' + t + '</option>').join('') + '</select></label><p class="hint">Gilt für alle Geräte – Tablet und Handys. Auch die Tiere sprechen so schnell.</p>' +
@@ -7155,6 +7247,7 @@ V.kids = {
       if (t.name === 'krate') { const v = +t.value; D.kRate = v; saveDev(); Store.set('set/kRate', v); Say.say('So schnell spreche ich jetzt. Ist das gut so?'); }
       if (t.name === 'pets') { const v = t.checked; Lock.need('x', () => Store.set('set/pets', v)).then(() => { t.checked = !!setting('pets', true); }); }
       if (t.name === 'petFoto') { const v = t.checked; Lock.need('x', () => Store.set('set/petFoto', v)).then(() => { t.checked = setting('petFoto', true) !== false; }); }
+      if (t.name === 'lnmax') { const v = +t.value; Lock.need('x', () => Store.set('set/lnMax', v)).then(() => { t.value = String(Lern.max()); }); }
       if (t.name === 'petLive') { const v = t.checked; Lock.need('x', () => Store.set('set/petLive', v)).then(() => { t.checked = setting('petLive', true) !== false; }); }
       if (t.id === 'kvoice') { D.kVoice = t.value || null; saveDev(); Say.say('Hallo! So klinge ich jetzt.'); }
     });
@@ -12369,6 +12462,236 @@ const LVR = {
   };
 })();
 
+/* ===== Lernspiele beim Tier („Tier-Schule“): Zählen, Farben, Formen, Mehr/Weniger, Was passt nicht, Reihen, Buchstaben, Plus =====
+   Ohne Schrift – das Tier fragt mit seiner Stimme; an der Tafel steht die Aufgabe als Bild, die Antworten sind Bilder, Farben, Formen, Zahlen oder Buchstaben.
+   Eine Runde hat fünf Aufgaben. Für eine geschaffte Runde gibt es einen Stern (höchstens set/lnMax am Tag, Standard 3).
+   Die Schwierigkeit richtet sich nach dem Alter und passt sich an: ln/<kind>/<spiel> = −1 … +2 (leichter … schwerer). */
+const LN_THINGS = [['🍎', 'Apfel', 'Äpfel', 'ein'], ['🍌', 'Banane', 'Bananen', 'eine'], ['🐟', 'Fisch', 'Fische', 'ein'], ['⭐', 'Stern', 'Sterne', 'ein'], ['🧸', 'Teddy', 'Teddys', 'ein'], ['🚗', 'Auto', 'Autos', 'ein'],
+  ['🎈', 'Luftballon', 'Luftballons', 'ein'], ['🌸', 'Blume', 'Blumen', 'eine'], ['🦋', 'Schmetterling', 'Schmetterlinge', 'ein'], ['🐞', 'Marienkäfer', 'Marienkäfer', 'ein']];
+const LN_COL = [['rot', '#E53935'], ['blau', '#1E88E5'], ['gelb', '#FDD835'], ['grün', '#43A047'], ['orange', '#FB8C00'], ['lila', '#8E24AA'], ['rosa', '#F48FB1'], ['braun', '#795548'], ['schwarz', '#212121'], ['weiß', '#FFFFFF']];
+const LN_SHAPE = [['kreis', 'der Kreis', '<circle cx="50" cy="50" r="40"/>'], ['quadrat', 'das Quadrat', '<rect x="12" y="12" width="76" height="76" rx="4"/>'], ['dreieck', 'das Dreieck', '<path d="M50 10 92 88H8z"/>'],
+  ['stern', 'der Stern', '<path d="M50 6l12.4 27.6 30 3.2-22.4 20.2 6.3 29.6L50 71.4 23.7 86.6 30 57 7.6 36.8l30-3.2z"/>'], ['herz', 'das Herz', '<path d="M50 88C20 66 8 50 8 33a21 21 0 0 1 42-4 21 21 0 0 1 42 4c0 17-12 33-42 55z"/>'], ['rechteck', 'das Rechteck', '<rect x="6" y="26" width="88" height="48" rx="4"/>'],
+  ['oval', 'das Oval', '<ellipse cx="50" cy="50" rx="44" ry="27"/>'], ['raute', 'die Raute', '<path d="M50 6 88 50 50 94 12 50z"/>'], ['sechseck', 'das Sechseck', '<path d="M28 12h44l22 38-22 38H28L6 50z"/>']];
+const LN_ABC = [['🍎', 'Apfel'], ['🍌', 'Banane'], ['🦖', 'Dino'], ['🐘', 'Elefant'], ['🐟', 'Fisch'], ['🦒', 'Giraffe'], ['🐶', 'Hund'], ['🦔', 'Igel'], ['🐱', 'Katze'], ['🦁', 'Löwe'], ['🐭', 'Maus'], ['👃', 'Nase'], ['👵', 'Oma'], ['🐧', 'Pinguin'], ['🚀', 'Rakete'], ['☀️', 'Sonne'], ['🐯', 'Tiger'], ['🦉', 'Uhu'], ['🐋', 'Wal'], ['🦓', 'Zebra']];
+/* Was passt nicht? – Gruppen mit Namen fürs Vorsprechen */
+const LN_CAT = [
+  { k: 'tier', neg: 'kein Tier', it: [['🐶', 'Der Hund'], ['🐱', 'Die Katze'], ['🐭', 'Die Maus'], ['🐰', 'Der Hase'], ['🐻', 'Der Bär'], ['🐷', 'Das Schwein'], ['🐮', 'Die Kuh'], ['🐸', 'Der Frosch'], ['🐵', 'Der Affe'], ['🐔', 'Das Huhn']] },
+  { k: 'obst', neg: 'kein Obst', it: [['🍎', 'Der Apfel'], ['🍌', 'Die Banane'], ['🍓', 'Die Erdbeere'], ['🍇', 'Die Traube'], ['🍐', 'Die Birne'], ['🍊', 'Die Orange'], ['🍒', 'Die Kirsche'], ['🍉', 'Die Melone']] },
+  { k: 'fahr', neg: 'kein Fahrzeug', it: [['🚗', 'Das Auto'], ['🚌', 'Der Bus'], ['🚲', 'Das Fahrrad'], ['🚂', 'Die Eisenbahn'], ['✈️', 'Das Flugzeug'], ['🚀', 'Die Rakete'], ['⛵', 'Das Segelboot'], ['🚜', 'Der Traktor'], ['🚒', 'Das Feuerwehrauto']] },
+  { k: 'kleid', neg: 'nichts zum Anziehen', it: [['👕', 'Das T-Shirt'], ['👖', 'Die Hose'], ['🧦', 'Die Socke'], ['🧢', 'Die Mütze'], ['👟', 'Der Schuh'], ['🧤', 'Der Handschuh'], ['👗', 'Das Kleid'], ['🧣', 'Der Schal']] },
+  { k: 'gemuese', neg: 'kein Gemüse', it: [['🥕', 'Die Möhre'], ['🥦', 'Der Brokkoli'], ['🌽', 'Der Mais'], ['🥒', 'Die Gurke'], ['🍅', 'Die Tomate'], ['🥔', 'Die Kartoffel']] }];
+const LN_NUM = ['null', 'eins', 'zwei', 'drei', 'vier', 'fünf', 'sechs', 'sieben', 'acht', 'neun', 'zehn', 'elf', 'zwölf', 'dreizehn', 'vierzehn', 'fünfzehn', 'sechzehn', 'siebzehn', 'achtzehn', 'neunzehn', 'zwanzig'];
+const LN_ROW_ICON = '<svg viewBox="0 0 100 100" class="ln-ico"><circle cx="20" cy="34" r="14" fill="#E53935"/><circle cx="50" cy="34" r="14" fill="#1E88E5"/><circle cx="80" cy="34" r="14" fill="#E53935"/><circle cx="20" cy="70" r="14" fill="#1E88E5"/><circle cx="50" cy="70" r="14" fill="#E53935"/><circle cx="80" cy="70" r="13" fill="none" stroke="#6B7280" stroke-width="4" stroke-dasharray="7 6"/></svg>';
+/* [Schlüssel, Bild, gesprochener Name, ab Alter, Name im Sterne-Verlauf] */
+const LN_GAMES = [['count', '🔢', 'Zählen', 0, 'Zählen'], ['color', '🎨', 'Farben', 0, 'Farben'], ['shape', '🔺', 'Formen', 0, 'Formen'], ['more', '⚖️', 'Mehr oder weniger', 0, 'Mehr oder weniger'],
+  ['odd', '🧩', 'Was passt nicht', 4, 'Was passt nicht'], ['row', LN_ROW_ICON, 'Reihen', 5, 'Reihen'], ['abc', '🔤', 'Buchstaben', 5, 'ABC'], ['plus', '➕', 'Plus rechnen', 6, 'Plus rechnen']];
+const LN_PRAISE = ['Richtig!', 'Super!', 'Genau!', 'Toll gemacht!', 'Klasse!', 'Prima!', 'Jawoll!'];
+const Lern = {
+  el: null, kid: null, q: null, n: 0, okN: 0, game: '', lock: false, seq: 0, hint: false, dead: 0, pend: false, ROUND: 5,
+  rnd: n => Math.floor(Math.random() * n),
+  pick(a, n) { const l = a.slice(), o = []; while (o.length < n && l.length) o.push(l.splice(this.rnd(l.length), 1)[0]); return o; },
+  mix(a) { return this.pick(a, a.length); },
+  cap: s => s.charAt(0).toUpperCase() + s.slice(1),
+  age(kid) { const k = M.get(kid); if (!k || !k.b || +k.b.slice(0, 4) < 1900) return 6; const td = Dt.today(); let a = +td.slice(0, 4) - +k.b.slice(0, 4); if (td.slice(5) < k.b.slice(5)) a--; return a; },
+  /* so viele Lern-Sterne gibt es am Tag (Eltern stellen es im Kids-Modus ein; 0 = keine) */
+  max() { const v = +setting('lnMax', 3); return isNaN(v) ? 3 : Math.max(0, Math.min(5, Math.round(v))); },
+  today(kid) { const td = Dt.today(); return Object.values(S().lg || {}).filter(x => x && x.m === kid && x.ln && Dt.ymd(new Date(x.at)) === td).length; },
+  lv(kid, g) { const v = +getP(S(), 'ln/' + kid + '/' + g) || 0; return Math.max(-1, Math.min(2, Math.round(v))); },
+  /* Alter für die Schwierigkeit: echtes Alter, je Spiel etwas leichter oder schwerer */
+  eff(kid, g) { return Math.max(3, Math.min(9, this.age(kid) + this.lv(kid, g))); },
+  /* Plus kommt früher dazu, wenn das Zählen schon richtig gut klappt */
+  games(kid) { const a = this.age(kid); return LN_GAMES.filter(g => a >= g[3] || (g[0] === 'plus' && a >= 5 && this.lv(kid, 'count') >= 1)); },
+  voice() { return typeof Say !== 'undefined' && Say.ok() && D.snd !== false; },
+
+  /* ---- Bilder ---- */
+  shape(i, col, cls) { return '<svg viewBox="0 0 100 100" class="ln-shape' + (cls ? ' ' + cls : '') + '" fill="' + col + '" stroke="rgba(0,0,0,.28)" stroke-width="3" stroke-linejoin="round">' + LN_SHAPE[i][2] + '</svg>'; },
+  balloon(col) { return '<svg viewBox="0 0 100 130" class="ln-ball"><path d="M50 4C24 4 8 24 8 48c0 26 22 46 38 50l-4 8h16l-4-8c16-4 38-24 38-50C92 24 76 4 50 4z" fill="' + col + '" stroke="rgba(0,0,0,.3)" stroke-width="3"/><path d="M50 106q-8 10 0 22" fill="none" stroke="rgba(0,0,0,.4)" stroke-width="2.5"/><ellipse cx="34" cy="30" rx="9" ry="14" fill="rgba(255,255,255,.45)"/></svg>'; },
+  /* m = die größte Menge, die gerade zu sehen ist: wenige Dinge werden größer gezeigt (m3 bis 3, m5 bis 5) – alle Gruppen einer Aufgabe gleich groß */
+  things(e, n, cls, m) { m = m || n; return '<div class="ln-things' + (cls ? ' ' + cls : '') + (m <= 3 ? ' m3' : m <= 5 ? ' m5' : '') + '" style="--k:' + Math.min(5, n) + '">' + ('<span>' + e + '</span>').repeat(n) + '</div>'; },
+  /* Zahl – für die Kleinen mit Punkten darunter, die man abzählen kann */
+  digit(n, pips) { return '<b class="ln-num">' + n + '</b>' + (pips ? '<span class="ln-pips" style="--k:' + Math.min(5, n) + '">' + '<i></i>'.repeat(n) + '</span>' : ''); },
+  nums(n, lo, top) { const s = new Set([n]); for (let g = 0; s.size < 3 && g < 200; g++) { const x = n + this.rnd(5) - 2; if (x >= lo && x <= top) s.add(x); } for (let x = lo; s.size < 3 && x <= top; x++) s.add(x); return [...s].sort((a, b) => a - b); },
+  ask(pic) { return '<div class="ln-ask">' + pic + '<b>?</b></div>'; },
+
+  /* ---- eine Aufgabe: was das Tier sagt, was an der Tafel steht, die Antworten und welche stimmt ---- */
+  make(game, a) {
+    const th = LN_THINGS[this.rnd(LN_THINGS.length)], cap = this.cap;
+    if (game === 'count') {
+      const hi = a <= 3 ? 3 : a <= 4 ? 5 : a <= 6 ? 10 : 12, n = 1 + this.rnd(hi), o = this.nums(n, 1, hi + 1);
+      return { say: 'Wie viele ' + th[2] + ' siehst du?', show: this.things(th[0], n), opts: o.map(x => this.digit(x, a <= 5)), right: o.indexOf(n), yes: (n === 1 ? cap(th[3]) + ' ' + th[1] : cap(LN_NUM[n]) + ' ' + th[2]) + '!', help: 'Zähl mit mir: ' + LN_NUM.slice(1, n + 1).join(', ') + '.', count: n };
+    }
+    if (game === 'color') {
+      const cs = this.pick(LN_COL.slice(0, a <= 4 ? 6 : 10), a <= 4 ? 3 : 4), r = this.rnd(cs.length);
+      return { say: 'Welcher Luftballon ist ' + cs[r][0] + '?', opts: cs.map(c => this.balloon(c[1])), right: r, yes: 'Dieser Luftballon ist ' + cs[r][0] + '!', help: 'Schau noch mal. Welcher ist ' + cs[r][0] + '?', tip: '<div class="ln-blob" style="background:' + cs[r][1] + '"></div>', big: 1, four: cs.length > 3 };
+    }
+    if (game === 'shape') {
+      const ix = this.pick(LN_SHAPE.map((_, i) => i).slice(0, a <= 4 ? 4 : a <= 6 ? 6 : 9), a >= 7 ? 4 : 3), r = this.rnd(ix.length), col = LN_COL[[0, 1, 3, 4, 5][this.rnd(5)]][1], nm = LN_SHAPE[ix[r]][1];
+      return { say: 'Wo ist ' + nm + '?', opts: ix.map(i => this.shape(i, col)), right: r, yes: 'Das ist ' + nm + '!', help: 'Schau noch mal. Wo ist ' + nm + '?', tip: this.shape(ix[r], 'none', 'chalk'), big: 1, four: ix.length > 3 };
+    }
+    if (game === 'more') {
+      const top = a <= 4 ? 5 : a <= 6 ? 10 : 12, x = 1 + this.rnd(top), ys = [];
+      for (let y = 1; y <= top; y++) { const d = Math.abs(x - y); if (d >= (a <= 4 ? 2 : 1) && (a < 7 || d <= 3)) ys.push(y); }
+      const y = ys[this.rnd(ys.length)], less = a >= 5 && this.rnd(2) === 1, big = Math.max(x, y), small = Math.min(x, y);
+      return { say: 'Wo sind ' + (less ? 'weniger' : 'mehr') + ' ' + th[2] + '?', opts: [this.things(th[0], x, 'sm', big), this.things(th[0], y, 'sm', big)], right: (less ? x < y : x > y) ? 0 : 1,
+        yes: less ? (small === 1 ? 'Eins ist' : cap(LN_NUM[small]) + ' sind') + ' weniger als ' + LN_NUM[big] + '.' : cap(LN_NUM[big]) + ' sind mehr als ' + LN_NUM[small] + '.', help: 'Zähl beide noch mal. Wo sind ' + (less ? 'weniger' : 'mehr') + '?', tip: this.ask(less ? '🔽' : '🔼'), big: 1, two: 1 };
+    }
+    if (game === 'odd') {
+      let cs = this.pick(LN_CAT, 2); for (let g = 0; g < 20 && a < 7 && cs.every(c => c.k === 'obst' || c.k === 'gemuese'); g++) cs = this.pick(LN_CAT, 2);   // Obst gegen Gemüse erst für die Großen
+      const A = this.pick(cs[0].it, 3), B = this.pick(cs[1].it, 1)[0], all = this.mix(A.concat([B]));
+      return { say: 'Was passt nicht dazu?', opts: all.map(x => '<span class="ln-emo">' + x[0] + '</span>'), right: all.indexOf(B), yes: B[1] + ' ist ' + cs[0].neg + '.', help: 'Drei gehören zusammen. Eins ist anders.', big: 1, four: 1 };
+    }
+    if (game === 'row') {
+      const pat = a <= 5 ? 'AB' : this.pick(a >= 7 ? ['AAB', 'ABB', 'ABC', 'AABB', 'ABCB'] : ['AB', 'AAB', 'ABB', 'ABC'], 1)[0], byShape = a >= 6 && this.rnd(2) === 1;
+      const cols = this.pick(LN_COL.slice(0, 6), 3), shp = this.pick([0, 1, 2, 3, 4], 3);
+      const sym = j => byShape ? { h: this.shape(shp[j], cols[j][1]), n: LN_SHAPE[shp[j]][1] } : { h: this.shape(0, cols[j][1]), n: cols[j][0] }, S3 = [sym(0), sym(1), sym(2)];
+      const L = pat.length * 2 + this.rnd(pat.length), ix = c => c.charCodeAt(0) - 65, seq = Array.from({ length: L }, (_, j) => ix(pat[j % pat.length])), nx = ix(pat[L % pat.length]), order = this.mix([0, 1, 2]);
+      return { say: 'Was kommt als Nächstes?', show: '<div class="ln-row' + (L + 1 > 9 ? ' long' : '') + '" style="--n:' + (L + 1) + '">' + seq.map(j => '<span>' + S3[j].h + '</span>').join('') + '<span class="q"><b>?</b></span></div>', opts: order.map(j => S3[j].h), right: order.indexOf(nx),
+        yes: 'Jetzt kommt ' + S3[nx].n + '.', help: 'Sag die Reihe laut: ' + seq.map(j => S3[j].n).join(', ') + ' …', big: 1 };
+    }
+    if (game === 'abc') {
+      const ws = this.pick(LN_ABC, a >= 7 ? 4 : 3), r = this.rnd(ws.length);
+      return { say: 'Womit fängt ' + ws[r][1] + ' an?', show: '<div class="ln-pic">' + ws[r][0] + '</div>', opts: ws.map(w => '<b class="ln-num">' + w[1][0] + '</b>'), right: r, yes: ws[r][1] + ' fängt mit ' + ws[r][1][0] + ' an!', help: 'Hör genau hin: ' + ws[r][1] + '.', four: ws.length > 3 };
+    }
+    const m = a >= 8 ? 9 : a <= 5 ? 3 : 5, x = 1 + this.rnd(m), y = 1 + this.rnd(m), o = this.nums(x + y, 2, 2 * m);
+    return { say: cap(LN_NUM[x]) + ' plus ' + LN_NUM[y] + '. Wie viele sind das zusammen?', show: '<div class="ln-plus" style="--m:' + Math.min(5, Math.max(x, y)) + '">' + this.things(th[0], x, 'sm', Math.max(x, y)) + '<b>+</b>' + this.things(th[0], y, 'sm', Math.max(x, y)) + '</div>', opts: o.map(v => this.digit(v)), right: o.indexOf(x + y),
+      yes: cap(LN_NUM[x]) + ' plus ' + LN_NUM[y] + ' ist ' + LN_NUM[x + y] + '!', help: 'Zähl alle zusammen.', count: x + y };
+  },
+
+  /* ---- Fenster ---- */
+  open(kid) {
+    const k = M.get(kid), i = Pet.info(kid); if (!k || !i.p) return;
+    this.close(true); this.kid = kid; this.seq++; this.dead = 0; this.hint = !this.voice();
+    const el = this.el = document.createElement('div'); el.id = 'lernen'; el.className = 'ln' + (this.hint ? ' nosnd' : ''); el.style.setProperty('--c', k.c);
+    el.innerHTML = '<div class="ln-sky"><i class="ln-sun"></i><i class="ln-cl c1"></i><i class="ln-cl c2"></i></div>' +
+      '<div class="ln-top"><button class="ln-x" data-x="back" aria-label="Zurück">' + ic('l') + '</button><div class="ln-dots"></div><button class="ln-say" data-x="again" aria-label="Noch einmal hören">🔊</button></div>' +
+      '<div class="ln-scene"><div class="ln-ground"><i class="f1">🌼</i><i class="f2">🌷</i><i class="f3">🌼</i></div><div class="ln-pet"><div class="ln-bub"><i></i><i></i><i></i></div><div class="ln-art">' + Pet.art(i, { px: 300 }) + '</div></div>' +
+      '<div class="ln-stand"><div class="ln-board"><div class="ln-bd"></div></div></div></div><div class="ln-ans"></div>';
+    document.body.appendChild(el);
+    el.addEventListener('click', e => this.tap(e));
+    /* das Zimmer darunter ruht so lange (die bewegte Wiese rechnet nicht weiter); nach 4 Minuten ohne Tippen geht es von selbst zurück */
+    this.room(true); this.last = Date.now(); clearInterval(this._iv);
+    this._iv = setInterval(() => { if (!this.el) return clearInterval(this._iv); if (Date.now() - this.last > 4 * 60000 || (typeof Night !== 'undefined' && Night.on)) this.close(false, true); }, 15000);
+    this.menu(true);
+  },
+  room(pause) { try { const S = typeof PetRoom !== 'undefined' && PetRoom.isOpen() && PetRoom.lv && PetRoom.lv.S; if (S) pause ? S.pause() : S.resume(); } catch (e) { } },
+  close(quiet, idle) {
+    this.seq++; const had = !!this.el; if (this.el) { this.el.remove(); this.el = null; }
+    this.q = null; this.lock = false; this.game = ''; const pend = this.pend; this.pend = false; clearInterval(this._iv);
+    if (!had) return;
+    try { Say.stop(); } catch (e) { }
+    this.room(false);
+    /* zurück im Tierzimmer: jetzt freut sich das Tier über die neuen Sterne und wächst */
+    if (!quiet && typeof PetRoom !== 'undefined' && PetRoom.isOpen()) { if (!idle) PetRoom.touch(); if (pend) PetRoom.changed(); }
+  },
+  after(ms, fn) { const s = this.seq; setTimeout(() => { if (this.el && this.seq === s) fn(); }, ms); },
+  talk(on) { const p = this.el && $('.ln-pet', this.el); if (p) p.classList.toggle('talk', !!on); },
+  hop() { const a = this.el && $('.ln-art', this.el); if (!a) return; a.classList.remove('hop'); void a.offsetWidth; a.classList.add('hop'); clearTimeout(this._ht); this._ht = setTimeout(() => a.classList.remove('hop'), 650); },
+  /* Bild-Hilfen an der Tafel, wenn das Gerät nicht sprechen kann oder stumm ist */
+  hints() { if (this.hint) return; this.hint = true; if (this.el) { this.el.classList.add('nosnd'); if (this.q) this.board(this.q.tip || this.q.show || this.ask(this.icon())); } },
+  /* Das Tier spricht (mit seiner Stimme). Es geht auch dann weiter, wenn die Stimme hängt, fehlt oder kein „fertig“ meldet. */
+  say(t, done) {
+    const s = this.seq, n = this._sn = (this._sn || 0) + 1; let fired = false;
+    const fin = () => { if (fired) return; fired = true; if (n === this._sn) this.talk(false); if (done && this.el && this.seq === s) done(); };
+    if (!this.voice()) { this.hints(); setTimeout(fin, done ? 700 : 0); return; }
+    this.talk(true);
+    Say.say(t, () => { this.dead = 0; fin(); }, { pitch: typeof PetVoice !== 'undefined' ? PetVoice.pitch(Pet.info(this.kid)) : 1.3 });
+    const my = Say._n, speaking = () => { try { return speechSynthesis.speaking || speechSynthesis.pending; } catch (e) { return false; } };
+    setTimeout(() => { if (fired || my !== Say._n) return; if (speaking()) { this.dead = 0; return; } if (t.length >= 16 && ++this.dead >= 2) this.hints(); fin(); }, 1400);
+    setTimeout(fin, (2200 + t.length * 95) / Math.min(1, Say.rate()));
+  },
+  icon() { return (LN_GAMES.find(g => g[0] === this.game) || [0, '🎓'])[1]; },
+  board(html) { const b = this.el && $('.ln-bd', this.el); if (b) b.innerHTML = html; },
+  answers(html) { const a = this.el && $('.ln-ans', this.el); if (a) a.innerHTML = html; },
+  dots() { const d = this.el && $('.ln-dots', this.el); if (d) d.innerHTML = this.game ? Array.from({ length: this.ROUND }, (_, i) => '<i class="' + (i < this.n ? 'ok' : i === this.n ? 'now' : '') + '"></i>').join('') : ''; },
+  /* Auswahl der Spiele – nur Bilder; beim Antippen sagt das Tier, was es ist. An der Tafel: die Lern-Sterne von heute. */
+  menu(first) {
+    this.seq++; this.game = ''; this.q = null; this.lock = false; this.el.dataset.s = 'menu';
+    const kid = this.kid, k = M.get(kid), max = this.max(), got = Math.min(max, this.today(kid)), gs = this.games(kid);
+    this.dots();
+    this.board(max ? '<div class="ln-tally" style="--n:' + max + '" aria-label="' + got + ' von ' + max + ' Lern-Sternen heute">' + '<span>⭐</span>'.repeat(got) + '<span class="off">⭐</span>'.repeat(max - got) + '</div>' : '<div class="ln-ask">🎓</div>');
+    this.answers('<div class="ln-menu n' + gs.length + '">' + gs.map(g => '<button class="ln-g" data-g="' + g[0] + '" aria-label="' + g[2] + '"><span>' + g[1] + '</span></button>').join('') + '</div>');
+    this.prompt = 'Was wollen wir lernen?'; this.say(first ? 'Hallo ' + k.n + '! ' + this.prompt : this.prompt);
+  },
+  start(game) { this.seq++; this.game = game; this.n = 0; this.okN = 0; this.el.dataset.s = 'play'; this.next(); },
+  next() {
+    if (this.n >= this.ROUND) return this.done();
+    const q = this.make(this.game, this.eff(this.kid, this.game)); this.lock = false;
+    this.show(q); this.say(q.say);
+  },
+  /* eine Aufgabe zeigen: Tafel und Antwort-Karten */
+  show(q) {
+    this.q = q; q.tries = 0; this.dots();
+    this.board((this.hint && q.tip) || q.show || this.ask(this.icon()));
+    this.answers('<div class="ln-opts' + (q.big ? ' big' : '') + (q.two ? ' two' : '') + (q.four ? ' four' : '') + '">' + q.opts.map((o, i) => '<button class="ln-o" data-o="' + i + '">' + o + '</button>').join('') + '</div>');
+  },
+  tap(e) {
+    const x = e.target.closest('[data-x]'), g = e.target.closest('[data-g]'), o = e.target.closest('[data-o]');
+    this.last = Date.now(); if (typeof PetRoom !== 'undefined' && PetRoom.isOpen()) PetRoom.touch();
+    if (x) {
+      if (x.dataset.x === 'again') return this.say(this.q ? this.q.say : this.prompt || 'Was wollen wir lernen?');
+      if (x.dataset.x === 'menu' || this.game) return this.menu();
+      return this.close();
+    }
+    if (g) {
+      const G = LN_GAMES.find(y => y[0] === g.dataset.g); if (!G || this.lock) return;
+      this.lock = true; Snd.ok(); g.classList.add('sel');
+      return this.say(G[2] + '!', () => this.start(G[0]));
+    }
+    if (!o || this.lock || !this.q || o.classList.contains('out')) return;
+    const q = this.q, i = +o.dataset.o;
+    if (i === q.right) {
+      this.lock = true; o.classList.remove('tip'); o.classList.add('yes'); Snd.pling(); this.hop();
+      const r = o.getBoundingClientRect(); confetti(r.left + r.width / 2, r.top + r.height / 2, ['#F2A93B', '#58B368', '#3AA0E0', '#ffffff']);
+      const pi = Pet.info(this.kid); if (!pi.egg && this.snd && Math.random() < .5) { try { this.snd.voice(pi.p.e); } catch (e) { } }
+      if (!q.tries) this.okN++; this.n++; this.dots();
+      this.say(LN_PRAISE[this.rnd(LN_PRAISE.length)] + ' ' + q.yes, () => this.after(350, () => this.next()));
+    } else {
+      q.tries++; o.classList.add('no'); const s = this.seq; setTimeout(() => { if (this.seq === s) { o.classList.remove('no'); o.classList.add('out'); } }, 550); Snd.tone(330, 0, .16, 'sine', .16, 250);
+      /* nach dem zweiten Fehlversuch zeigt das Tier die richtige Antwort – geschimpft wird nie */
+      if (q.tries >= 2) { const y = $('.ln-o[data-o="' + q.right + '"]', this.el); if (y) y.classList.add('tip'); }
+      if (q.count && q.tries === 1) $$('.ln-bd .ln-things span', this.el).forEach((sp, k) => setTimeout(() => { if (this.seq !== s) return; sp.classList.add('ln-cnt'); setTimeout(() => sp.classList.remove('ln-cnt'), 520); }, 1500 + 700 * k / Math.min(1, Say.rate())));
+      this.say((q.tries === 1 ? 'Fast! ' : 'Noch mal! ') + q.help);
+    }
+  },
+  /* Runde geschafft: das Tier feiert; einen Stern gibt es für die ersten Runden am Tag. Danach wird es je nach Ergebnis leichter oder schwerer. */
+  done() {
+    const kid = this.kid, k = M.get(kid), G = LN_GAMES.find(g => g[0] === this.game) || LN_GAMES[0], star = this.today(kid) < this.max(), lv = this.lv(kid, G[0]);
+    const nl = this.okN >= this.ROUND ? Math.min(2, lv + 1) : this.okN <= 2 ? Math.max(-1, lv - 1) : lv;
+    this.q = null; this.lock = false; this.el.dataset.s = 'done';
+    if (star) Store.set('lg/' + uid(), { m: kid, p: 1, r: 'Lernspiel: ' + G[4], ic: '🎓', at: Date.now(), ty: 'b', ln: 1 });
+    if (nl !== lv) Store.set('ln/' + kid + '/' + G[0], nl);
+    Snd.fanfare(); confetti(innerWidth / 2, innerHeight / 3, [k.c, '#F2A93B', '#58B368', '#3AA0E0']); this.hop();
+    this.n = this.ROUND; this.dots();
+    this.board('<div class="ln-win">' + (star ? '⭐' : '🎉') + '</div>');
+    this.answers('<div class="ln-menu fin"><button class="ln-g" data-g="' + G[0] + '" aria-label="Noch einmal"><span>🔁</span></button><button class="ln-g" data-x="menu" aria-label="Anderes Spiel"><span>🎓</span></button></div>');
+    this.prompt = (this.okN >= this.ROUND ? 'Alles richtig! ' : 'Geschafft! ') + (star ? 'Dafür bekommst du einen Stern.' : 'Das hast du toll gemacht.') + (nl > lv ? ' Du wirst immer besser!' : '');
+    this.say(this.prompt);
+  }
+};
+/* Der Knopf „🎓“ kommt in die Leiste des Tierzimmers (auch beim Ei – Lernen hilft beim Schlüpfen), nicht in den Spieltreff.
+   Solange gelernt wird, ist das Tierzimmer darunter still: keine Sprüche und Geräusche dazwischen; die Freude über neue Sterne kommt beim Zurückgehen. */
+{
+  const ab0 = PetRoom.actBtns;
+  PetRoom.actBtns = function (A) { return ab0.call(this, A.some(a => a[0] === 'badges') && !A.some(a => a[0] === 'learn') ? [A[0], ['learn', '🎓', 'Lernen']].concat(A.slice(1)) : A); };
+  document.addEventListener('click', e => {
+    const b = e.target.closest && e.target.closest('#petroom .pr-a[data-x="learn"]'); if (!b) return;
+    const R = PetRoom; if (!R.kid) return;
+    if ((R.lv && R.lv.game) || (R.pf && R.pf.game)) return;     // mitten im Suchspiel oder Nickerchen entscheidet das Zimmer (wie bei den anderen Knöpfen)
+    e.stopPropagation(); e.preventDefault(); R.touch();
+    if (R.night()) return R.say('Psst … morgen lernen wir wieder.', false);
+    Lern.open(R.kid);
+  }, true);
+  const ch0 = PetRoom.changed, tk0 = PetRoom.tick, sy0 = PetRoom.say, pv0 = PetVoice.say;
+  PetRoom.changed = function () { if (Lern.el) { Lern.pend = true; return; } return ch0.apply(this, arguments); };
+  PetRoom.tick = function () { if (Lern.el) return; return tk0.apply(this, arguments); };
+  PetRoom.say = function (t, v, o) { if (Lern.el) { o && o.done && o.done(); return; } return sy0.apply(this, arguments); };
+  PetVoice.say = function () { if (Lern.el) return false; return pv0.apply(this, arguments); };
+  document.addEventListener('visibilitychange', () => { if (Lern.el && !document.hidden) setTimeout(() => Lern.el && Lern.room(true), 0); });
+  /* die eigenen Tierlaute (Freude bei „richtig“) laufen über eine Kopie – das Zimmer selbst bleibt stumm */
+  Lern.snd = Object.assign({}, PetSnd);
+  for (const k of Object.keys(PetSnd)) { const f = PetSnd[k]; if (typeof f === 'function') PetSnd[k] = function () { if (Lern.el) return; return f.apply(this, arguments); }; }
+}
+
 /* ===== Müllkalender: Abfuhrtermine automatisch vom Bergischen Abfallwirtschaftsverband (AbfallNavi) – Overath und Umgebung.
    Termine stehen als ganztägige Einträge im Kalender, am Vorabend kommt eine Erinnerung (Tablet + Handys). ===== */
 const MU_STY = [[/rest/i, '⚫', '#4B5563', 'die Restmülltonne'], [/bio/i, '🟤', '#8B5E34', 'die Biotonne'], [/papier|pappe|\bppk\b/i, '🔵', '#2563EB', 'die Papiertonne'],
@@ -13421,7 +13744,7 @@ const Bk = {
 };
 
 /* Bereiche, die man einzeln zurückholen kann */
-const BK_PARTS = [['cal', 'Termine, Erinnerungen, Wecker, Stundenplan', ['ev', 'rm', 'al', 'tt']], ['tk', 'Aufgaben, Sterne & Belohnungen', ['tk', 'dn', 'lg', 'rw']], ['ls', 'Listen', ['ls']],
+const BK_PARTS = [['cal', 'Termine, Erinnerungen, Wecker, Stundenplan', ['ev', 'rm', 'al', 'tt']], ['tk', 'Aufgaben, Sterne & Belohnungen', ['tk', 'dn', 'lg', 'rw', 'ln']], ['ls', 'Listen', ['ls']],
   ['rc', 'Rezepte, Essensplan & Kalorien', ['rc', 'ml', 'mn', 'mb', 'kt']], ['fam', 'Familie, Notfall-Karte & Einstellungen', ['mem', 'set', 'meta', 'cal', 'nf']]];
 /* bleibt beim Zurückholen von „Alles“, wie es jetzt ist: Geräte, Mitteilungs-Anmeldungen, Kameras, Neuigkeiten, Papierkorb */
 const BK_KEEP = ['dev', 'push', 'cam', 'act', 'tr'];
