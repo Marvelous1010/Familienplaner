@@ -1063,14 +1063,14 @@ ol.steps{margin:0 0 10px;padding-left:20px;line-height:1.45}ol.steps li{margin:4
 </style>
 </head>
 <body>
-<!-- Familienplaner · Version 1.18.2 · Stand 23.12.2026 02:27 -->
+<!-- Familienplaner · Version 1.18.3 · Stand 23.12.2026 03:58 -->
 <div class="app"><nav id="rail"></nav><div id="main"><header id="top"></header><section id="view"></section><nav id="tabs"></nav></div></div>
 <button id="fab" aria-label="Neu" style="display:none"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
 <div id="sheets"></div><div id="toasts"></div>
 <script>
 'use strict';
 /* ===== Familienplaner · Kern ===== */
-const APP_V = '1.18.2', APP_STAND = '23.12.2026 02:27', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
+const APP_V = '1.18.3', APP_STAND = '23.12.2026 03:58', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -3786,6 +3786,15 @@ const Kcal = (() => {
     return !!(String(r.t || '').trim() || Rc.ings(r).length);
   }
   const okAi = (r, x) => !!(r && x && has(x.kc) && +x.kc <= 4000 && (+x.kc >= 10 || rcKind(r) === 'g'));
+  /* Sicherung gegen doppeltes Rechnen: Von selbst fragt ein Gerät Claude für ein Rezept (in genau dieser Form) höchstens zweimal am Tag –
+     egal, was schiefgeht. Von Hand („Jetzt berechnen“, „Claude genau rechnen lassen“) geht es immer. Gezählt wird nur, wenn Claude
+     wirklich gefragt wurde (nicht bei „kein Netz“ oder „Guthaben leer“). */
+  const ASKMAX = 2; let askMem = null;
+  const askLog = () => { const d = Dt.today(); if (!askMem || askMem.d !== d) { try { const o = JSON.parse(localStorage.getItem('fp_kcask') || 'null'); askMem = o && o.d === d && o.m ? o : { d, m: {} }; } catch (e) { askMem = { d, m: {} }; } } return askMem; };
+  const askKey = r => r.id + '|' + qhash(r) + '|' + (+r.por || 0);
+  const asked = r => askLog().m[askKey(r)] || 0;
+  function askNote(list) { const o = askLog(); for (const r of list) { const k = askKey(r); o.m[k] = (o.m[k] || 0) + 1; } try { localStorage.setItem('fp_kcask', JSON.stringify(o)); } catch (e) { } }
+  const sid = id => String(id).replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40);
   const glOf = r => { const c = calc(r); return c.gl ? c.por : 0; };
   function aiSave(r, x, twice) {
     const p = +r.por || 0, pc = pieces(r), gl = glOf(r), n = Math.round(+x.n) || 0, alt = n > 0 && n !== p;
@@ -3820,7 +3829,7 @@ const Kcal = (() => {
   async function batch(force) {
     if (bb || typeof AI === 'undefined' || !AI.on() || !Store.ready || !D.fk || (!force && berr && Date.now() - berrAt < 10 * 60000)) return;
     const cl = getP(S(), 'set/kcb'); if (cl && cl.by !== D.id && Date.now() - (cl.at || 0) < 3 * 60000) return;
-    const todo = Rc.all().filter(r => wants(r, force)); if (!todo.length) { berr = ''; emit(); return; }
+    const todo = Rc.all().filter(r => wants(r, force) && (force || asked(r) < ASKMAX)); if (!todo.length) { berr = ''; emit(); return; }
     bb = { n: todo.length, done: 0 }; berr = ''; Store.set('set/kcb', { at: Date.now(), by: D.id }); emit();
     /* Pakete: höchstens 6 Rezepte und rund 70 Zutatenzeilen – so bleibt jede Antwort kurz und vollständig */
     const parts = []; let cur = [], ln = 0;
@@ -3833,14 +3842,15 @@ const Kcal = (() => {
       const u = {};
       try {
         const j = await AI.call({ a: 'kcal', list: part.map(r => aiItem(Rc.get(r.id))) }, 150000), got = new Map((j.r || []).map(x => [x.id, x]));
+        askNote(part);
         for (const r of part) {
-          const x = got.get(r.id), now = Rc.get(r.id); if (!now) continue;
+          const x = got.get(r.id) || got.get(sid(r.id)), now = Rc.get(r.id); if (!now) continue;
           if (okAi(now, x)) { for (const [k, v] of Object.entries(aiSave(now, x))) u['rc/' + r.id + '/' + k] = v; if (apart(now, x)) check.push({ id: r.id, x }); }
           else if (last) fail(u, r.id); else again.push(r);
         }
       } catch (e) {
         berr = e.message || 'Claude ist gerade nicht erreichbar'; berrAt = Date.now();
-        if (HARD.includes(e.st)) stop = true; else if (last) part.forEach(r => fail(u, r.id)); else again.push(...part);
+        if (HARD.includes(e.st)) stop = true; else { askNote(part); if (last) part.forEach(r => fail(u, r.id)); else again.push(...part); }
       }
       if (Object.keys(u).length) Store.upd('', u);
     };
@@ -3849,6 +3859,8 @@ const Kcal = (() => {
       bb.done = Math.min(bb.n, bb.done + part.length); Store.set('set/kcb', { at: Date.now(), by: D.id }); emit(); await pause(700);
     }
     for (const r of again.slice(0, 15)) { if (stop) break; await run([r], true); Store.set('set/kcb', { at: Date.now(), by: D.id }); emit(); await pause(500); }
+    /* mehr als 15 ohne Antwort: Da stimmt etwas Grundsätzliches nicht – der Rest pausiert wie nach einem Fehlversuch, statt beim nächsten Öffnen wieder dranzukommen */
+    if (!stop && again.length > 15) { const u = {}; again.slice(15).forEach(r => fail(u, r.id)); Store.upd('', u); }
     /* Gegenprobe für Rezepte, bei denen App und Claude weit auseinanderliegen (höchstens 25 je Durchgang) */
     for (const it of check.slice(0, 25)) {
       if (stop) break; const r = Rc.get(it.id); if (!r || !fresh(r)) continue;
@@ -3862,7 +3874,7 @@ const Kcal = (() => {
   const soon = (ms = 1500) => { clearTimeout(btm); btm = setTimeout(() => batch(), ms); };
   const missing = () => Rc.all().filter(r => !get(r));
   /* Rezepte, die Claude noch nicht (oder nach einer Änderung noch nicht wieder) durchgerechnet hat */
-  const pending = () => typeof AI !== 'undefined' && AI.on() ? Rc.all().filter(r => wants(r)).length : 0;
+  const pending = () => typeof AI !== 'undefined' && AI.on() ? Rc.all().filter(r => wants(r) && asked(r) < ASKMAX).length : 0;
   function status() {
     if (bb) return '🔥 Claude rechnet die Kalorien durch … ' + bb.done + ' von ' + bb.n;
     const miss = missing().length, pend = pending(), ai = typeof AI !== 'undefined' && AI.on();
@@ -3881,14 +3893,14 @@ const Kcal = (() => {
     if (!ai) return base;
     if (bb || busy || q.some(x => x.id === r.id)) return base + ' – Claude rechnet gerade';
     if (r.kcf && r.kcv === KCV) return base + ' – Claude hat es um ' + Dt.hm(new Date(r.kcf)) + ' Uhr nicht geschafft';
-    return base + ' – Claude rechnet es gleich aus';
+    return base + (asked(r) >= ASKMAX ? ' – Claude hat es heute schon versucht' : ' – Claude rechnet es gleich aus');
   }
   /* Claude rechnet nach, wenn Zutaten unbekannt sind (einmal pro Rezept und Zutaten, höchstens 12 pro Sitzung) */
   const tried = new Set(), q = [], aiRows = new Map(); let busy = false, used = 0;
   function need(r, force) {
     if (!r || !r.id || typeof AI === 'undefined' || !AI.on()) return false;
     const h = hash(r), k = r.id + h + qhash(r) + '|' + (+r.por || 0); if (!force && (tried.has(k) || r.kcs === 'hand')) return false;
-    if (!force && (bb || !wants(r))) return false;
+    if (!force && (bb || !wants(r) || asked(r) >= ASKMAX)) return false;
     if (used >= 12 && !force) return false;
     tried.add(k); q.push({ id: r.id, h, force }); pump(); return true;
   }
@@ -3896,7 +3908,7 @@ const Kcal = (() => {
     if (busy || !q.length) return; busy = true; const it = q.shift(); used++;
     try {
       const r = Rc.get(it.id); if (r && hash(r) === it.h) {   // (Namen der Zutaten unverändert)
-        const x = aiItem(r), j = await AI.call({ a: 'kcal', ing: x.ing, por: x.por, t: x.t, ka: x.ka, pc: x.pc, gl: x.gl }, 60000);
+        const x = aiItem(r); let j; try { j = await AI.call({ a: 'kcal', ing: x.ing, por: x.por, t: x.t, ka: x.ka, pc: x.pc, gl: x.gl }, 60000); askNote([r]); } catch (e) { if (!HARD.includes(e.st)) askNote([r]); throw e; }
         if (okAi(r, j)) {
           let pick = j, twice = false;
           /* weit weg von der eigenen Rechnung und vom Wert der Rezeptseite → noch einmal fragen, dann entscheiden (siehe settle) */
@@ -3940,7 +3952,7 @@ const Kcal = (() => {
   /* am Wand-Tablet jede Stunde nachsehen, ob neue Rezepte Kalorien brauchen */
   setInterval(() => { if (typeof isWall === 'function' && isWall()) soon(500); }, 3600e3);
   setTimeout(() => { if (typeof isWall === 'function' && isWall()) soon(500); }, 30000);
-  return { find, line, calc, get, hash, need, sheet, fmt, per, unit, pieces, SRC, wants, why, missing, pending, fresh, batch, soon, status, busy: () => !!bb };
+  return { find, line, calc, get, hash, need, sheet, fmt, per, unit, pieces, SRC, wants, why, missing, pending, fresh, asked, batch, soon, status, busy: () => !!bb };
 })();
 
 /* ===== Kalorien-Tagebuch: Essen fotografieren oder aus vorhandenen Fotos wählen, eintippen, aus Rezepten – für die Erwachsenen =====
