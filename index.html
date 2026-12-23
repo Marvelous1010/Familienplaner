@@ -1362,6 +1362,7 @@ body.wide .subbar .calseg{flex:none}body.wide .subbar .calseg button{flex:none;p
 .care-k .chip{padding:4px 13px}.caref .care-p{margin:0}.care-box b.ok{color:#15803d}[data-theme=dark] .care-box b.ok{color:#4ade80}
 .evkind .chip{padding:4px 8px;justify-content:center;white-space:nowrap;gap:4px}
 /* Monat groß: „Heute“ neben dem Monatsnamen, darunter Knöpfe für alles, was man an dem Tag eintragen kann */
+.ib.dim{opacity:.3}.url-later{margin:14px 0 2px;padding-top:10px;border-top:1px dashed var(--line);font-size:12.5px;font-weight:700;color:var(--ink2);letter-spacing:.02em}
 .url-mc{display:flex;align-items:center;gap:8px;min-width:0}.url-mt{min-height:30px;padding:0 10px;font-size:13px;border-radius:10px}
 .url-ma{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:12px 0 2px}.url-ma>span{grid-column:1/-1;font-size:12.5px;font-weight:700;color:var(--ink2)}
 .url-ma .btn{justify-content:center;padding:0 6px;white-space:nowrap;min-width:0}.care-wd[hidden]{display:none}
@@ -1423,14 +1424,14 @@ body.wide .subbar .calseg{flex:none}body.wide .subbar .calseg button{flex:none;p
 </style>
 </head>
 <body>
-<!-- Familienplaner · Version 1.22.0 · Stand 23.12.2026 19:55 -->
+<!-- Familienplaner · Version 1.22.1 · Stand 23.12.2026 20:14 -->
 <div class="app"><nav id="rail"></nav><div id="main"><header id="top"></header><section id="view"></section><nav id="tabs"></nav></div></div>
 <button id="fab" aria-label="Neu" style="display:none"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
 <div id="sheets"></div><div id="toasts"></div>
 <script>
 'use strict';
 /* ===== Familienplaner · Kern ===== */
-const APP_V = '1.22.0', APP_STAND = '23.12.2026 19:55', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
+const APP_V = '1.22.1', APP_STAND = '23.12.2026 20:14', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -14720,7 +14721,14 @@ function ztResult(j) {
 const URL_X = [[1, 'ganzer Tag'], [.5, 'halber Tag'], [0, 'frei']];
 const Url = {
   y: 0,
-  year() { return this.y || +Dt.today().slice(0, 4); },
+  /* Geplant wird das laufende Jahr – ab Dezember kommt das nächste dazu. Spätere Jahre zeigt die Seite noch nicht (sonst steht man mitten im Winter vor
+     50 „offenen“ Tagen in zwei Jahren). Eintragen geht trotzdem für jedes Datum, und was schon für später eingetragen ist, steht unten in der Liste. */
+  maxYear() { const t = Dt.today(); return +t.slice(0, 4) + (+t.slice(5, 7) >= 12 ? 1 : 0); },
+  year() { return Math.min(this.y || +Dt.today().slice(0, 4), this.maxYear()); },
+  /* nach dem Speichern: zum Jahr des Eintrags wechseln – aber nie über das letzte gezeigte Jahr hinaus */
+  show(d) { const y = +d.slice(0, 4); if (y <= this.maxYear()) this.y = y; return y > this.maxYear() ? ' – für ' + y : ''; },
+  /* Jahre, aus denen Vorschläge kommen: das Jahr des Eintrags und das danach, soweit sie schon gezeigt werden */
+  sugYears(y0) { const m = this.maxYear(); return y0 > m ? [y0] : [y0, y0 + 1].filter(y => y <= m); },
   parents() { const p = M.parents(); return p.length ? p : M.people().filter(m => m.r !== 'k'); },
   canEdit() { return isWall() || !D.m || !M.get(D.m) || M.get(D.m).r !== 'k'; },
   /* Urlaub, Homeoffice und Betreuung tragen nur die Eltern ein – auf einem Kinder-Handy auch dann nicht, wenn keine Eltern-PIN gesetzt ist */
@@ -14843,7 +14851,7 @@ const Url = {
 
 V.urlaub = {
   /* gehört zum Kalender: oben dieselbe Umschaltung (Monat · Woche · Tag · Liste · Urlaub), links ist „Kalender“ markiert */
-  title() { const y = Url.year(); return '<button class="ib" data-act="urlYear" data-n="-1" aria-label="Jahr zurück">' + ic('l') + '</button><h2 class="calt">' + (UI.wide ? 'Urlaub & Ferien ' : 'Urlaub ') + '<span class="url-yb">' + y + '</span></h2><button class="ib" data-act="urlYear" data-n="1" aria-label="Jahr vor">' + ic('r') + '</button>'; },
+  title() { const y = Url.year(); return '<button class="ib" data-act="urlYear" data-n="-1" aria-label="Jahr zurück">' + ic('l') + '</button><h2 class="calt">' + (UI.wide ? 'Urlaub & Ferien ' : 'Urlaub ') + '<span class="url-yb">' + y + '</span></h2><button class="ib' + (y >= Url.maxYear() ? ' dim' : '') + '" data-act="urlYear" data-n="1" aria-label="Jahr vor">' + ic('r') + '</button>'; },
   tools() {
     return (calBarTop() ? calSeg('u') : '') + (Url.canEdit() ? '<button class="btn pri" data-act="urlPlus" aria-label="Eintragen">' + ic('plus') + (UI.wide ? ' Eintragen' : '') + '</button>' : '');
   },
@@ -14853,7 +14861,7 @@ V.urlaub = {
     const openAll = Url.openDays(y).length;
     const row = e => {
       const s = Url.s(e), en = Url.e(e), w = Url.who(e), costs = w.map(id => Url.cost(id, s, en)), same = costs.every(c => c === costs[0]);
-      return '<button class="url-row' + (en < today ? ' past' : '') + '" data-act="urlEdit" data-id="' + e.id + '"><span class="url-rd"><b>' + esc(Url.span(s, en)) + '</b><small>' + (Dt.diff(s, en) + 1) + ' Tage' + (s > today ? ' · ' + Dt.until(s) : en >= today ? ' · läuft gerade' : '') + '</small></span>' +
+      return '<button class="url-row' + (en < today ? ' past' : '') + '" data-act="urlEdit" data-id="' + e.id + '"><span class="url-rd"><b>' + esc(Url.span(s, en)) + (s.slice(0, 4) !== String(y) && s.slice(0, 4) === en.slice(0, 4) ? ' ' + s.slice(0, 4) : '') + '</b><small>' + (Dt.diff(s, en) + 1) + ' Tage' + (s > today ? ' · ' + Dt.until(s) : en >= today ? ' · läuft gerade' : '') + '</small></span>' +
         '<span class="url-rt"><b>' + esc(e.z || 'Urlaub') + '</b><small>' + (same ? esc(joinDe(w.map(id => M.name(id)))) + ' · ' + (w.length > 1 ? 'je ' : '') + Url.days(costs[0] || 0) : w.map((id, i) => esc(M.name(id)) + ' ' + Url.num(costs[i])).join(' · ') + ' Urlaubstage') + '</small></span>' +
         '<span class="url-av">' + w.map(id => av(M.get(id), 26)).join('') + '</span></button>';
     };
@@ -14862,11 +14870,14 @@ V.urlaub = {
       return '<div class="url-per' + (past ? ' past' : '') + '"><span class="url-pe">' + (p.k === 'f' ? '🏖️' : '🚪') + '</span><div class="url-pd"><b>' + esc(p.t) + '</b><small>' + esc(Url.span(p.s, p.e)) + ' · ' + plural(p.n, 'Werktag', 'Werktage') + '</small></div>' +
         (past ? '' : p.open.length ? '<span class="url-st op" title="' + esc(Url.openTxt(p.open)) + '">' + (p.open.length === p.n ? 'noch offen' : p.open.length + ' von ' + p.n + ' offen' + (p.open.length <= 5 || Url.stretches(p.open.map(d => ({ d, t: '' }))).length === 1 ? ' · ' + esc(Url.openTxt(p.open)) : '')) + '</span>' + (Url.canEdit() ? '<button class="btn sm" data-act="urlPlus" data-s="' + fo.s + '" data-e="' + fo.e + '">Eintragen</button>' : '') : '<span class="url-st ok">✓ abgedeckt</span>') + '</div>';
     };
+    /* was schon für spätere Jahre eingetragen ist (die Seite zeigt sie noch nicht), bleibt hier erreichbar */
+    const lim = y + '-12-31', later = y === Url.maxYear() ? [...Ev.all().filter(e => e.u && e.s && Url.s(e) > lim).map(e => [Url.s(e), row(e)]), ...Ev.all().filter(e => e.b && CARE[e.b] && e.s && Url.s(e) > lim).map(e => [Url.s(e), Url.careRow(e)])].sort((x, z) => (x[0] < z[0] ? -1 : 1)) : [];
     return '<div class="url">' + (calBarTop() ? '' : '<div class="subbar">' + calSeg('u') + '</div>') +
       '<div class="card"><h4>🧳 Urlaubstage ' + y + (Url.canEdit() ? '<button class="lnk hlnk" data-act="urlCfg">Anspruch & Arbeitstage ›</button>' : '') + '</h4>' + ps.map(p => Url.bar(p, y)).join('') +
         (ps.every(p => !Url.cfg(p.id, y).n) && Url.canEdit() ? '<p class="hint">Tipp: Unter „Anspruch & Arbeitstage“ die Urlaubstage im Jahr eintragen – dann steht hier, wie viele noch frei sind.</p>' : '') + '</div>' +
       '<div class="card"><h4>📅 Das Jahr ' + y + (openAll ? '<button type="button" class="url-openall" data-act="urlOpen">' + (UI.wide ? plural(openAll, 'freier Tag', 'freie Tage') + ' der Kinder noch offen' : plural(openAll, 'Tag', 'Tage') + ' offen') + ' ›</button>' : '') + '</h4>' + Url.grid(y) + '</div>' +
-      '<div class="url-cols"><div class="card"><h4>🏖️ Urlaub, Homeoffice & Betreuung</h4>' + (list.length || care.length ? '<div class="url-list">' + [...list.map(e => [Url.s(e), row(e)]), ...care.map(e => [Url.s(e), Url.careRow(e)])].sort((x, z) => (x[0] < z[0] ? -1 : 1)).map(x => x[1]).join('') + '</div>' : '<p class="hint">Für ' + y + ' ist noch kein Urlaub eingetragen.' + (Url.canEdit() ? ' Tippe ' + (UI.wide ? 'rechts' : 'unten') + ' bei den Ferien auf „Eintragen“ – oder oben auf das Plus.' : '') + '</p>') + '</div>' +
+      '<div class="url-cols"><div class="card"><h4>🏖️ Urlaub, Homeoffice & Betreuung</h4>' + (list.length || care.length ? '<div class="url-list">' + [...list.map(e => [Url.s(e), row(e)]), ...care.map(e => [Url.s(e), Url.careRow(e)])].sort((x, z) => (x[0] < z[0] ? -1 : 1)).map(x => x[1]).join('') + '</div>' : '<p class="hint">Für ' + y + ' ist noch kein Urlaub eingetragen.' + (Url.canEdit() ? ' Tippe ' + (UI.wide ? 'rechts' : 'unten') + ' bei den Ferien auf „Eintragen“ – oder oben auf das Plus.' : '') + '</p>') +
+        (later.length ? '<p class="url-later">Für später schon eingetragen</p><div class="url-list">' + later.map(x => x[1]).join('') + '</div>' : '') + '</div>' +
       '<div class="card"><h4>🎒 Wann die Kinder frei haben</h4>' + (per.length ? per.map(pRow).join('') : '<p class="hint">' + (Fer.has() ? 'Für ' + y + ' sind keine Ferien hinterlegt.' : 'Schulferien erscheinen hier, sobald unter Einstellungen → Kalender verbinden das Bundesland gewählt ist.') + '</p>') +
         '<p class="hint">Kita- und Schul-Schließtage kommen aus dem Kalender (Termin mit „🚪 Kita oder Schule ist zu“ oder Zettel-Foto).</p></div></div>' +
       (br.length ? '<div class="card"><h4>🌉 Brückentage ' + y + '</h4><div class="url-br">' + br.map(b => '<div class="url-per' + (b.d < today ? ' past' : '') + '"><span class="url-pe">🌉</span><div class="url-pd"><b>' + esc(Dt.fmt(b.d, 'day')) + '</b><small>' + esc(b.h) + ' ist am ' + Dt.WD[Dt.dow(b.hd) - 1] + ' – 1 Urlaubstag, 4 Tage frei (' + esc(Url.span(b.s, b.e)) + ')</small></div>' +
@@ -14874,7 +14885,11 @@ V.urlaub = {
       '</div>';
   }
 };
-ACT.urlYear = a => { Url.y = clamp(Url.year() + (+a.dataset.n || 0), 2024, 2035); UI.render(); };
+ACT.urlYear = a => {
+  const n = +a.dataset.n || 0, max = Url.maxYear();
+  if (n > 0 && Url.year() >= max) { toast('Das Jahr ' + (max + 1) + ' kommt im Dezember ' + max + ' dazu. Eintragen kannst du trotzdem schon alles.', { ms: 4500 }); return; }
+  Url.y = clamp(Url.year() + n, 2024, max); UI.render();
+};
 /* welche Tage sind das? kurz als Text: „4. – 6. Jan“, „Fr, 14. Mai“ */
 Url.openTxt = function (days) { const st = this.stretches(days.map(d => ({ d, t: '' }))); return st.slice(0, 2).map(x => this.span(x.s, x.e)).join(', ') + (st.length > 2 ? ' …' : ''); };
 /* Was ist an diesem Tag los? (für die große Monatsansicht) */
@@ -14958,10 +14973,10 @@ function urlForm(o = {}) {
   const sel = ev ? Url.who(ev) : (D.m && !isWall() && ps.some(p => p.id === D.m) ? [D.m] : ps.map(p => p.id));
   const y0 = +s0.slice(0, 4), today = Dt.today();
   /* Vorschläge: die nächsten Zeiten, in denen die Kinder frei haben (zuerst die noch offenen), dann Brückentage */
-  const per = [...Url.periods(y0), ...Url.periods(y0 + 1)].filter(p => p.e >= today).filter((p, i, l) => l.findIndex(x => x.s === p.s && x.t === p.t) === i);
+  const sy = Url.sugYears(y0), per = sy.flatMap(y => Url.periods(y)).filter(p => p.e >= today).filter((p, i, l) => l.findIndex(x => x.s === p.s && x.t === p.t) === i);
   const yr = d => (d.slice(0, 4) !== String(y0) ? ' ' + d.slice(0, 4) : '');
   const sug = [...per.filter(p => p.open.length).slice(0, 6).map(p => ({ t: p.t, s: p.s, e: p.e, sub: Url.span(p.s, p.e) + (p.s.slice(0, 4) === p.e.slice(0, 4) ? yr(p.s) : '') + (p.open.length < p.n ? ' · ' + p.open.length + ' offen' : ''), k: p.k })),
-    ...[...Url.bridges(y0), ...Url.bridges(y0 + 1)].filter(b => b.d >= today).slice(0, 3).map(b => ({ t: 'Brückentag', s: b.d, e: b.d, sub: Dt.fmt(b.d, 'day') + yr(b.d) + ' · ' + b.h, k: 'b' }))];
+    ...sy.flatMap(y => Url.bridges(y)).filter(b => b.d >= today).slice(0, 3).map(b => ({ t: 'Brückentag', s: b.d, e: b.d, sub: Dt.fmt(b.d, 'day') + yr(b.d) + ' · ' + b.h, k: 'b' }))];
   const html = '<form class="frm urlf" autocomplete="off">' +
     '<label class="lbl">Wer hat Urlaub?</label><div class="chips mem" data-f="m" data-multi="1">' + ps.map(m => '<button type="button" class="chip" data-v="' + m.id + '" aria-pressed="' + sel.includes(m.id) + '" style="' + mcol(m) + '">' + av(m, 24) + '<span>' + esc(m.n) + '</span></button>').join('') + '</div>' +
     '<div class="grid2"><label class="lbl">Erster Urlaubstag<input class="inp" type="date" name="s" value="' + s0 + '"></label><label class="lbl">Letzter Urlaubstag<input class="inp" type="date" name="e" value="' + e0 + '"></label></div>' +
@@ -15004,7 +15019,7 @@ function urlForm(o = {}) {
     const out = JSON.parse(JSON.stringify({ t: '🏖️ Urlaub' + (v.z ? ': ' + v.z : ''), s: v.s, e: v.e, ad: true, m: v.m, u: 1, z: v.z || undefined, cd: v.cd || undefined, rem: -1, by: (ev && ev.by) || D.m || '', at: (ev && ev.at) || Date.now() }));
     Store.set('ev/' + (ev ? ev.id : uid()), out); sh.close(); Snd.ok();
     Act.log('ev', (ev ? 'hat den Urlaub geändert (' : 'hat Urlaub eingetragen (') + Url.span(v.s, v.e) + (v.z ? ', ' + v.z : '') + ')');
-    Url.y = +v.s.slice(0, 4); toast(ev ? 'Gespeichert' : 'Urlaub eingetragen ✓ – steht auch im Kalender'); if (UI.cur === 'urlaub') UI.render();
+    const late = Url.show(v.s); toast((ev ? 'Gespeichert' : 'Urlaub eingetragen ✓ – steht auch im Kalender') + late); if (UI.cur === 'urlaub') UI.render();
   });
   draw();
 }
@@ -15058,8 +15073,8 @@ Url.careSpan = function (e) { const wd = this.careWd(e); return this.span(this.s
 Url.careTitle = function (v) { return v.b === 'h' ? '🏠 Homeoffice: ' + joinDe(v.bp.map(id => M.name(id))) : CARE[v.b][0] + ' Betreuung: ' + (v.bw || CARE[v.b][1]); };
 /* Zeile in der Liste „Urlaub, Homeoffice & Betreuung“ */
 Url.careRow = function (e) {
-  const s = this.s(e), en = this.careEnd(e), today = Dt.today(), n = this.careDays(e, s, en).filter(d => this.work(d)).length, wd = this.careWd(e), ho = e.b === 'h';
-  return '<button class="url-row care' + (en < today ? ' past' : '') + '" data-act="careEdit" data-id="' + e.id + '"><span class="url-rd"><b>' + esc(this.span(s, en)) + '</b><small>' + plural(n, 'Werktag', 'Werktage') + (s > today ? ' · ' + Dt.until(s) : en >= today ? ' · läuft gerade' : '') + '</small></span>' +
+  const s = this.s(e), en = this.careEnd(e), today = Dt.today(), n = this.careDays(e, s, en).filter(d => this.work(d)).length, wd = this.careWd(e), ho = e.b === 'h', yr = s.slice(0, 4) !== String(this.year()) && s.slice(0, 4) === en.slice(0, 4) ? ' ' + s.slice(0, 4) : '';
+  return '<button class="url-row care' + (en < today ? ' past' : '') + '" data-act="careEdit" data-id="' + e.id + '"><span class="url-rd"><b>' + esc(this.span(s, en)) + yr + '</b><small>' + plural(n, 'Werktag', 'Werktage') + (s > today ? ' · ' + Dt.until(s) : en >= today ? ' · läuft gerade' : '') + '</small></span>' +
     '<span class="url-rt"><b>' + (ho ? '🏠 Homeoffice' : CARE[e.b][0] + ' ' + esc(this.careName(e))) + '</b><small>' + (ho ? esc(this.careWho(e)) : 'Betreuung') + (wd ? ' · nur ' + wd.map(w => Dt.WDS[w - 1]).join(', ') : '') + '</small></span>' +
     '<span class="url-av">' + (ho ? (e.bp || []).map(id => M.get(id)).filter(Boolean).map(m => av(m, 26)).join('') : '<i class="url-cb">✓</i>') + '</span></button>';
 };
@@ -15086,7 +15101,7 @@ function careForm(o = {}) {
   const wd0 = (ev && Url.careWd(ev)) || [1, 2, 3, 4, 5], bp0 = ev && ev.bp && ev.bp.length ? ev.bp : (D.m && !isWall() && ps.some(p => p.id === D.m) ? [D.m] : ps.length === 1 ? [ps[0].id] : []);
   const y0 = +s0.slice(0, 4);
   /* Vorschläge: die nächsten offenen Abschnitte (dort ist noch niemand zu Hause) */
-  const sug = ev ? [] : Url.stretches([...Url.openDays(y0), ...Url.openDays(y0 + 1)]).slice(0, 6);
+  const sug = ev ? [] : Url.stretches(Url.sugYears(y0).flatMap(y => Url.openDays(y))).slice(0, 6);
   const PH = { o: 'optional, z. B. Oma Gisela', f: 'optional, z. B. Fußballcamp', s: 'z. B. Tante Petra oder die Nachbarin' };
   const html = '<form class="frm caref" autocomplete="off">' +
     (ho ? '<label class="lbl">Wer arbeitet zu Hause?</label><div class="chips mem care-p" data-f="bp" data-multi="1">' + ps.map(m => '<button type="button" class="chip" data-v="' + m.id + '" aria-pressed="' + bp0.includes(m.id) + '" style="' + mcol(m) + '">' + av(m, 24) + '<span>' + esc(m.n) + '</span></button>').join('') + '</div>' :
@@ -15151,7 +15166,7 @@ function careForm(o = {}) {
     const out = JSON.parse(JSON.stringify({ t: Url.careTitle(v), s, e: all ? v.e : s, ad: true, m: ho ? v.bp : kids, b: v.b, bw: ho ? undefined : (v.bw || undefined), bp: ho ? v.bp : undefined, rep, ex: rep && ev && ev.ex ? ev.ex : undefined, rem: -1, by: (ev && ev.by) || D.m || '', at: (ev && ev.at) || Date.now() }));
     Store.set('ev/' + (ev ? ev.id : uid()), out); sh.close(); Snd.ok();
     Act.log('ev', (ev ? 'hat ' + nm + ' geändert (' : 'hat ' + nm + ' eingetragen (') + (ho ? Url.careWho(out) : Url.careName(out)) + ', ' + Url.span(v.s, v.e) + ')');
-    Url.y = +v.s.slice(0, 4); toast(ev ? 'Gespeichert' : nm + ' eingetragen ✓ – steht auch im Kalender'); if (UI.cur === 'urlaub') UI.render();
+    const late = Url.show(v.s); toast((ev ? 'Gespeichert' : nm + ' eingetragen ✓ – steht auch im Kalender') + late); if (UI.cur === 'urlaub') UI.render();
   });
   draw();
 }
