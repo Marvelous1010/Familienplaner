@@ -1490,17 +1490,22 @@ body.wide .wk-list{display:grid;grid-template-columns:1fr 1fr}body.wide .wk-list
 [data-theme=dark] .url-yr>span.b:not(.x),[data-theme=dark] .url-mg>button.b:not(.x),[data-theme=dark] .url-leg i.b{background:#15803d;color:#fff;box-shadow:none}
 [data-theme=dark] .url-yr>span.op:not(.x),[data-theme=dark] .url-mg>button.op:not(.x),[data-theme=dark] .url-leg i.op{background:#f97316;color:#1c0a00;box-shadow:none}
 [data-theme=dark] .url-yr>span.u:not(.x),[data-theme=dark] .url-mg>button.u:not(.x){color:#fff}
+
+/* Taschengeld statt Sterne: Umschalter oben auf der Punkte-Seite, „Auszahlen“ an der Karte, Beispiel im Blatt */
+.pt-mode{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px}.pt-mode small{color:var(--ink3);font-size:13px}.pt-mode .chips{margin:0}
+.pc-pay{align-self:flex-start;padding:4px 0 0}.pt-ex{display:flex;flex-direction:column;gap:6px;margin:10px 0 2px;font-size:14.5px}.pt-ex span{display:flex;align-items:center;gap:6px}
+.ptpay .row .inp{flex:1;min-width:0}.tk-geld{font-weight:500;color:var(--ink3)}
 </style>
 </head>
 <body>
-<!-- Familienplaner · Version 1.23.1 · Stand 23.12.2026 22:00 -->
+<!-- Familienplaner · Version 1.24.0 · Stand 23.12.2026 22:23 -->
 <div class="app"><nav id="rail"></nav><div id="main"><header id="top"></header><section id="view"></section><nav id="tabs"></nav></div></div>
 <button id="fab" aria-label="Neu" style="display:none"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
 <div id="sheets"></div><div id="toasts"></div>
 <script>
 'use strict';
 /* ===== Familienplaner · Kern ===== */
-const APP_V = '1.23.1', APP_STAND = '23.12.2026 22:00', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
+const APP_V = '1.24.0', APP_STAND = '23.12.2026 22:23', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -2086,7 +2091,18 @@ const Tk = {
 const Pts = {
   bal(mid) { let s = 0; for (const v of Object.values(S().lg || {})) if (v.m === mid) s += +v.p || 0; return s; },
   hist(mid) { return Object.entries(S().lg || {}).map(([id, v]) => ({ id, ...v })).filter(v => !mid || v.m === mid).sort((a, b) => b.at - a.at); },
-  rewards() { return Object.entries(S().rw || {}).map(([id, v]) => ({ id, ...v })).sort((a, b) => (+a.c || 0) - (+b.c || 0)); }
+  rewards() { return Object.entries(S().rw || {}).map(([id, v]) => ({ id, ...v })).sort((a, b) => (+a.c || 0) - (+b.c || 0)); },
+  /* Taschengeld statt Sterne (umschaltbar): gezählt wird weiter in Sternen, gezeigt wird Geld – ein Stern ist „cent“ Cent wert. Beim Umschalten geht nichts verloren. */
+  cfg() { const g = setting('geld', null); return g && typeof g === 'object' ? g : {}; },
+  money() { return !!this.cfg().on; },
+  cent() { const c = +this.cfg().c; return [5, 10, 20, 50, 100].includes(c) ? c : 10; },
+  eur(n) { const c = Math.round((+n || 0) * this.cent()), a = Math.abs(c); return (c < 0 ? '−' : '') + Math.floor(a / 100) + ',' + String(a % 100).padStart(2, '0') + ' €'; },
+  /* ein Betrag zum Anzeigen: „⭐ 12“ oder „1,20 €“ · kurz (für Aufgaben): „2⭐“ oder „20 ct“ / „1,50 €“ */
+  f(n) { return this.money() ? this.eur(n) : '⭐ ' + (+n || 0); },
+  short(n) { if (!this.money()) return (+n || 0) + '⭐'; const c = Math.round((+n || 0) * this.cent()); return c < 100 ? c + ' ct' : this.eur(n); },
+  icon() { return this.money() ? '💶' : '⭐'; },
+  /* Euro-Eingabe („1,50“) → Sterne; 0, wenn es keine Zahl ist */
+  stars(txt) { const v = parseFloat(String(txt || '').replace(',', '.')); return isFinite(v) && v > 0 ? Math.max(1, Math.round(v * 100 / this.cent())) : 0; }
 };
 
 /* --- Listen & Einkauf --- */
@@ -2878,7 +2894,7 @@ function taskSummary() {
   const d = Dt.today(), ppl = M.people();
   const rows = ppl.map(m => { const ts = Tk.forMember(m.id, d), done = ts.filter(t => Tk.isDone(t, d, m.id)).length; return { m, n: ts.length, done }; }).filter(r => r.n);
   if (!rows.length) return '<div class="card"><h4>' + ic('check') + ' Aufgaben</h4><div class="empty sm">Heute keine Aufgaben. <button class="lnk" data-act="go" data-v="aufgaben">Aufgaben anlegen</button></div></div>';
-  return '<div class="card"><h4>' + ic('check') + ' Aufgaben heute</h4>' + rows.map(r => '<button class="tsum" data-act="go" data-v="aufgaben" data-p=\'{"m":"' + r.m.id + '"}\'>' + av(r.m, 34) + '<span class="tsn"><b>' + esc(r.m.n) + '</b><span class="bar"><i style="width:' + Math.round(r.done / r.n * 100) + '%;background:' + r.m.c + '"></i></span></span><span class="tsc">' + (r.done === r.n ? '🎉' : r.done + '/' + r.n) + '</span><span class="pts">⭐ ' + Pts.bal(r.m.id) + '</span></button>').join('') + '</div>';
+  return '<div class="card"><h4>' + ic('check') + ' Aufgaben heute</h4>' + rows.map(r => '<button class="tsum" data-act="go" data-v="aufgaben" data-p=\'{"m":"' + r.m.id + '"}\'>' + av(r.m, 34) + '<span class="tsn"><b>' + esc(r.m.n) + '</b><span class="bar"><i style="width:' + Math.round(r.done / r.n * 100) + '%;background:' + r.m.c + '"></i></span></span><span class="tsc">' + (r.done === r.n ? '🎉' : r.done + '/' + r.n) + '</span><span class="pts">' + Pts.f(Pts.bal(r.m.id)) + '</span></button>').join('') + '</div>';
 }
 function mealCard() {
   const d = Dt.today(), sl = Meal.slots(), rows = sl.map(([k, t, e]) => { const v = Meal.get(d, k), n = Meal.dessert(d, k); return v || n ? '<div class="meal"><span>' + e + ' ' + t + '</span><b>' + (v ? Meal.icon(v) + ' ' + esc(Meal.label(v)) : '') + (n ? '<small class="meal-n">' + (v ? ' + ' : '') + '🍮 ' + esc(Meal.label(n)) + '</small>' : '') + '</b></div>' : ''; }).join('') +
@@ -3432,7 +3448,7 @@ function taskCard(t, d, mid) {
   const overdue = t.k === 'o' && t.d && t.d < d && !done;
   return '<div class="tcw"><button class="tcard' + (done ? ' done' : '') + (overdue ? ' late' : '') + '" data-act="tick" data-t="' + t.id + '" data-m="' + mid + '" data-d="' + d + '" style="--c:' + (m ? m.c : '#8C919B') + '">' +
     '<span class="te">' + esc(t.ic || '✅') + '</span><span class="tt"><b>' + esc(t.t) + '</b><small>' + [overdue ? 'überfällig seit ' + Dt.fmt(t.d, 'dm') : t.k === 'o' && t.d ? 'bis ' + Dt.fmt(t.d, 'day') : '', t.sh && Tk.members(t, d).length > 1 ? 'gemeinsam – einer reicht' : '', Tk.rot(t).length > 1 ? '🔁 diese Woche dran' : '', open && Tk.isHH(t) ? 'wer Zeit hat' : '', t.rt ? '⏰ ' + t.rt : ''].filter(Boolean).join(' · ') + '</small></span>' +
-    (+t.p ? '<span class="tp">+' + t.p + '⭐</span>' : '') + (done && who.length && who[0] !== mid ? av(M.get(who[0]), 26) : '') + '<span class="tchk">' + ic('check') + '</span></button>' + tkMore(t, d, mid) + '</div>';
+    (+t.p ? '<span class="tp">+' + Pts.short(t.p) + '</span>' : '') + (done && who.length && who[0] !== mid ? av(M.get(who[0]), 26) : '') + '<span class="tchk">' + ic('check') + '</span></button>' + tkMore(t, d, mid) + '</div>';
 }
 function taskColumn(m, d) {
   const ts = m.id === '_all' ? Tk.all().filter(t => Tk.onDay(t, d) && Tk.open(t, d)) : Tk.forMember(m.id, d);
@@ -3444,7 +3460,7 @@ function taskColumn(m, d) {
   const once = open.filter(t => t.k !== 'r'); if (once.length) h += '<div class="tsec"><h5>📌 Erledigen</h5>' + once.map(t => taskCard(t, d, m.id)).join('') + '</div>';
   if (fin.length) h += '<details class="tdone" data-m="' + m.id + '"' + (UI.p.tdo && UI.p.tdo[m.id + d] ? ' open' : '') + '><summary>✓ Erledigt (' + fin.length + ')</summary>' + fin.map(t => taskCard(t, d, m.id)).join('') + '</details>';
   const pct = ts.length ? Math.round(done / ts.length * 100) : 0;
-  return '<div class="tcol" style="--c:' + m.c + '"><div class="tch">' + av(m, UI.wide ? 46 : 40) + '<div><b>' + esc(m.n) + '</b><small>' + (ts.length ? done + ' von ' + ts.length + ' erledigt' : 'nichts zu tun') + '</small></div>' + (m.id !== '_all' ? '<span class="tpts">⭐ ' + Pts.bal(m.id) + '</span>' : '') + '</div>' +
+  return '<div class="tcol" style="--c:' + m.c + '"><div class="tch">' + av(m, UI.wide ? 46 : 40) + '<div><b>' + esc(m.n) + '</b><small>' + (ts.length ? done + ' von ' + ts.length + ' erledigt' : 'nichts zu tun') + '</small></div>' + (m.id !== '_all' ? '<span class="tpts">' + (Pts.money() ? '💶 ' : '') + Pts.f(Pts.bal(m.id)) + '</span>' : '') + '</div>' +
     (ts.length ? '<div class="tprog"><i style="width:' + pct + '%"></i></div>' : '') + (h || '<div class="empty sm">Frei! 🎈</div>') + (ts.length && done === ts.length ? '<div class="alldone">🎉 Alles geschafft!</div>' : '') + '</div>';
 }
 
@@ -3497,7 +3513,7 @@ function tkManage() {
   const all = Tk.all();
   if (!all.length) return '<div class="empty big"><p>Noch keine Aufgaben.</p><div class="row c"><button class="btn pri" data-act="tkTpl">Vorlagen nutzen</button><button class="btn ghost" data-act="hhCat">🏠 Haushalt</button><button class="btn ghost" data-act="tkNew">Eigene Aufgabe</button></div></div>';
   const who = t => Tk.rot(t).length > 1 ? Tk.rot(t) : Tk.members(t).filter(x => x !== '_all');
-  const row = t => '<div class="mrow"><span class="te sm">' + esc(t.ic || '✅') + '</span><div class="mrow-t"><b>' + esc(t.t) + '</b><small>' + (t.k === 'r' ? Tk.when(t) + ' · ' + (TOD.find(x => x[0] === (t.tod || ''))[1]) : (t.d ? 'bis ' + Dt.fmt(t.d, 'day') : 'einmalig')) + (Tk.rot(t).length > 1 ? ' · 🔁 reihum' : !who(t).length ? ' · wer Zeit hat' : '') + (+t.p ? ' · ' + t.p + ' ⭐' : '') + (t.rt ? ' · ⏰ ' + t.rt : '') + '</small></div>' + avs(who(t), 24) + '<button class="ib" data-act="tkEdit" data-t="' + t.id + '">' + ic('edit') + '</button><button class="ib" data-act="tkDel" data-t="' + t.id + '">' + ic('trash') + '</button></div>';
+  const row = t => '<div class="mrow"><span class="te sm">' + esc(t.ic || '✅') + '</span><div class="mrow-t"><b>' + esc(t.t) + '</b><small>' + (t.k === 'r' ? Tk.when(t) + ' · ' + (TOD.find(x => x[0] === (t.tod || ''))[1]) : (t.d ? 'bis ' + Dt.fmt(t.d, 'day') : 'einmalig')) + (Tk.rot(t).length > 1 ? ' · 🔁 reihum' : !who(t).length ? ' · wer Zeit hat' : '') + (+t.p ? ' · ' + (Pts.money() ? Pts.short(t.p) : t.p + ' ⭐') : '') + (t.rt ? ' · ⏰ ' + t.rt : '') + '</small></div>' + avs(who(t), 24) + '<button class="ib" data-act="tkEdit" data-t="' + t.id + '">' + ic('edit') + '</button><button class="ib" data-act="tkDel" data-t="' + t.id + '">' + ic('trash') + '</button></div>';
   const hh = all.filter(t => Tk.isHH(t)), r = all.filter(t => t.k === 'r' && !Tk.isHH(t)), o = all.filter(t => t.k !== 'r' && !Tk.isHH(t));
   return '<div class="manage"><div class="row"><button class="btn pri" data-act="tkNew">' + ic('plus') + ' Neue Aufgabe</button><button class="btn ghost" data-act="tkTpl">Vorlagen</button><button class="btn ghost" data-act="hhCat">🏠 Haushalt</button></div>' +
     (hh.length ? '<h4>🏠 Haushaltsplan</h4><div class="card list">' + hh.map(row).join('') + '</div>' : '') +
@@ -3518,7 +3534,7 @@ function hhCard(t, d, mid, ms, fix) {
   const did = done && any ? Tk.whoDid(t, d).filter(x => M.get(x)) : [], show = did.length ? did : open ? [] : ms, m = M.get(show[0]);
   const lbl = !show.length ? 'offen' : show.length === 1 ? esc(M.name(show[0])) : 'einer reicht';
   return '<div class="tcw hcw"><button class="hcard' + (done ? ' done' : '') + (!done && !fix && d < td ? ' late' : '') + (d > td ? ' fut' : '') + '" ' + (fix ? 'disabled' : 'data-act="tick"') + ' data-t="' + t.id + '" data-m="' + mid + '" data-d="' + d + '"' + (any ? ' data-any="1"' : '') + ' style="--c:' + (m ? m.c : '#8C919B') + '">' +
-    '<span class="he">' + esc(t.ic || '✅') + '</span><b>' + esc(t.t) + '</b><span class="hw' + (show.length > 1 ? ' multi' : '') + '">' + (show.length ? avs(show, 22) : '<i class="hq">?</i>') + '<span><span class="hl">' + lbl + '</span>' + (Tk.rot(t).length > 1 ? ' 🔁' : '') + (+t.p ? ' <i>' + t.p + '⭐</i>' : '') + '</span></span><span class="tchk">' + ic('check') + '</span></button>' + tkMore(t, d, mid) + '</div>';
+    '<span class="he">' + esc(t.ic || '✅') + '</span><b>' + esc(t.t) + '</b><span class="hw' + (show.length > 1 ? ' multi' : '') + '">' + (show.length ? avs(show, 22) : '<i class="hq">?</i>') + '<span><span class="hl">' + lbl + '</span>' + (Tk.rot(t).length > 1 ? ' 🔁' : '') + (+t.p ? ' <i>' + Pts.short(t.p) + '</i>' : '') + '</span></span><span class="tchk">' + ic('check') + '</span></button>' + tkMore(t, d, mid) + '</div>';
 }
 function hhPlan() {
   const list = Tk.all().filter(t => Tk.isHH(t)), w = hhWeek(), td = Dt.today(), cur = w === Dt.weekStart(td);
@@ -3605,7 +3621,7 @@ function tkMenu(id, d, mid) {
 }
 /* Karte, hinter der mehrere Personen stehen können: festhalten, wer es war */
 function tickWho(t, cand, fn) {
-  const sh = Sheet.open({ title: 'Wer hat es gemacht?', small: true, html: '<div class="whog">' + cand.map(m => '<button class="who" data-m="' + m.id + '" style="--c:' + m.c + '">' + av(m, 58) + '<b>' + esc(m.n) + '</b>' + (+t.p ? '<small>+' + t.p + ' ⭐</small>' : '') + '</button>').join('') + '</div>' });
+  const sh = Sheet.open({ title: 'Wer hat es gemacht?', small: true, html: '<div class="whog">' + cand.map(m => '<button class="who" data-m="' + m.id + '" style="--c:' + m.c + '">' + av(m, 58) + '<b>' + esc(m.n) + '</b>' + (+t.p ? '<small>+' + (Pts.money() ? Pts.short(t.p) : t.p + ' ⭐') + '</small>' : '') + '</button>').join('') + '</div>' });
   sh.el.addEventListener('click', e => { const b = e.target.closest('.who'); if (!b) return; sh.close(); fn(b.dataset.m); });
 }
 ACT.hhNew = a => Lock.need('x', () => tkForm(null, { hh: 1, wd: [+a.dataset.wd], p: 0 }));
@@ -3616,7 +3632,7 @@ ACT.hhCat = () => Lock.need('x', () => {
     Object.entries(HH).map(([g, l]) => '<h4>' + g + '</h4><div class="tplg">' + l.map(([e, n, wd, iv], i) => { const has = have.has(norm(n)); return '<label class="tpl' + (has ? ' has' : '') + '"><input type="checkbox" data-g="' + g + '" data-i="' + i + '"' + (has ? ' disabled' : '') + '><span>' + e + ' ' + n + '</span><small>' + (has ? '✓ im Plan' : hhWhen(wd, iv)) + '</small></label>'; }).join('') + '</div>').join('') +
     '<h4>Wer macht das?</h4>' + F.seg('wm', [['o', 'Offen – wer Zeit hat'], ['r', '🔁 Reihum'], ['f', 'Feste Person']], 'o') +
     '<div class="hh-ms" hidden>' + F.members(M.parents().map(m => m.id), { people: true }) + '</div><p class="hint" data-h="wm"></p>' +
-    F.sw('st', false, '⭐ Mit Sternen', 'Wer die Aufgabe abhakt, bekommt Sterne – gedacht für Kinder, die mithelfen') +
+    F.sw('st', false, Pts.money() ? '💶 Mit Taschengeld' : '⭐ Mit Sternen', Pts.money() ? 'Wer die Aufgabe abhakt, bekommt Geld gutgeschrieben – gedacht für Kinder, die mithelfen' : 'Wer die Aufgabe abhakt, bekommt Sterne – gedacht für Kinder, die mithelfen') +
     '<div class="row end sticky"><button class="btn pri" data-x="1" disabled>Erst Aufgaben antippen</button></div>';
   const sh = Sheet.open({ title: '🏠 Haushalt: Standard-Aufgaben', html, wide: UI.wide }), ok = $('[data-x="1"]', sh.el), st = $('input[name="st"]', sh.el); let touched = false;
   const sync = () => {
@@ -3657,7 +3673,7 @@ ACT.tick = a => {
     if (done) {
       const m = M.get(mid);
       Snd.pling(); confetti(cx, cy, m ? [m.c, '#F2A93B', '#ffffff'] : null);
-      if (+t.p && m) toast('+' + t.p + ' ⭐ für ' + esc(m.n));
+      if (+t.p && m) toast('+' + (Pts.money() ? Pts.eur(t.p) : t.p + ' ⭐') + ' für ' + esc(m.n));
       if (m) { const ts = Tk.forMember(mid, d); if (ts.length > 1 && ts.some(x => x.id === t.id) && ts.every(x => Tk.isDone(x, d, mid))) setTimeout(() => { Snd.fanfare(); confetti(innerWidth / 2, innerHeight / 3, [m.c, '#F2A93B', '#58B368', '#3AA0E0']); toast('🎉 ' + esc(m.n) + ' hat alles geschafft!'); }, 450); }
     }
   };
@@ -3683,7 +3699,7 @@ function tkForm(id, pre) {
     '<label class="lbl">Wer macht das?</label>' + F.members(rot0.length ? rot0 : (src.m || []), { people: true }) + '<p class="hint" data-h="who"></p>' +
     '<div class="mmrow"><label class="lbl">Wie teilt ihr euch die Aufgabe?</label>' + F.seg('mm', [['one', 'Gemeinsam – einer reicht'], ['each', 'Jeder für sich'], ['rot', '🔁 Reihum']], mm0) + '<p class="hint" data-h="mm"></p>' +
     '<div class="rotrow"><label class="lbl" data-h="rn">Diese Woche ist dran</label><div class="seg chips mem" data-f="rn" data-multi="0"></div></div></div>' +
-    '<label class="lbl">Sterne</label><div class="row stepper"><button type="button" class="ib" data-st="-1">−</button><input class="inp num" type="number" name="p" min="0" max="500" value="' + (+src.p || 0) + '"><button type="button" class="ib" data-st="1">+</button><span class="hint">⭐ · 0 = keine</span></div>' +
+    '<label class="lbl">' + (Pts.money() ? 'Sterne <small class="tk-geld">1 Stern = ' + Pts.short(1) + '</small>' : 'Sterne') + '</label><div class="row stepper"><button type="button" class="ib" data-st="-1">−</button><input class="inp num" type="number" name="p" min="0" max="500" value="' + (+src.p || 0) + '"><button type="button" class="ib" data-st="1">+</button><span class="hint">⭐ · 0 = keine</span></div>' +
     '<label class="lbl">Art</label>' + F.seg('k', [['r', 'Routine (wiederkehrend)'], ['o', 'Einmalig']], src.k || 'r') +
     '<div class="k-r"><label class="lbl">An welchen Tagen?</label>' + F.days(src.wd && src.wd.length ? src.wd : [1, 2, 3, 4, 5, 6, 7]) +
     '<label class="lbl">Wie oft?</label>' + F.seg('iv', [['1', 'Jede Woche'], ['2', 'Alle 2 Wochen'], ['3', 'Alle 3'], ['4', 'Alle 4']], String(iv0)) +
@@ -3747,7 +3763,7 @@ function tkForm(id, pre) {
 }
 ACT.tkTpl = () => Lock.need('x', () => {
   const html = '<p class="hint">Häkchen setzen, Personen wählen, fertig.</p><label class="lbl">Für wen?</label>' + F.members(M.kids().map(k => k.id), { people: true }) +
-    Object.entries(TPL).map(([g, l]) => '<h4>' + g + '</h4><div class="tplg">' + l.map(([e, n, p, tod], i) => '<label class="tpl"><input type="checkbox" data-g="' + g + '" data-i="' + i + '"' + (g === 'Haushalt' || g === 'Schule' ? '' : ' checked') + '><span>' + e + ' ' + n + '</span><small>' + p + ' ⭐</small></label>').join('') + '</div>').join('') +
+    Object.entries(TPL).map(([g, l]) => '<h4>' + g + '</h4><div class="tplg">' + l.map(([e, n, p, tod], i) => '<label class="tpl"><input type="checkbox" data-g="' + g + '" data-i="' + i + '"' + (g === 'Haushalt' || g === 'Schule' ? '' : ' checked') + '><span>' + e + ' ' + n + '</span><small>' + (Pts.money() ? Pts.short(p) : p + ' ⭐') + '</small></label>').join('') + '</div>').join('') +
     '<div class="row end sticky"><button class="btn pri" data-x="1">Übernehmen</button></div>';
   const sh = Sheet.open({ title: 'Vorlagen für Aufgaben', html, wide: UI.wide });
   $('[data-x="1"]', sh.el).onclick = () => {
@@ -3762,21 +3778,24 @@ ACT.tkTpl = () => Lock.need('x', () => {
 const RTPL = [['🍦', 'Eis essen', 20], ['📺', '30 Min. Fernsehen', 15], ['🎮', '30 Min. Spielen am Tablet', 20], ['🍕', 'Lieblingsessen wünschen', 40], ['🌙', 'Länger aufbleiben', 30], ['🎬', 'Kinoabend', 100], ['🎁', 'Kleine Überraschung', 60], ['🏊', 'Ausflug ins Schwimmbad', 120]];
 V.punkte = {
   title() { return '<h2>' + (UI.wide ? 'Punkte & Belohnungen' : 'Punkte') + '</h2>'; },
-  tools() { return '<button class="btn ghost' + (UI.wide ? '' : ' sm') + '" data-act="ptBonus">± Sterne</button><button class="btn pri' + (UI.wide ? '' : ' sm') + '" data-act="rwNew">' + ic('plus') + (UI.wide ? ' Belohnung' : '') + '</button>'; },
+  tools() { return '<button class="btn ghost' + (UI.wide ? '' : ' sm') + '" data-act="ptBonus">' + (Pts.money() ? '± Geld' : '± Sterne') + '</button><button class="btn pri' + (UI.wide ? '' : ' sm') + '" data-act="rwNew">' + ic('plus') + (UI.wide ? ' Belohnung' : '') + '</button>'; },
   render() {
-    const ppl = M.people(), rws = Pts.rewards(), sel = UI.p.hm || '';
+    const ppl = M.people(), rws = Pts.rewards(), sel = UI.p.hm || '', mon = Pts.money();
     if (!ppl.length) return '<div class="empty">Lege zuerst Personen an.</div>';
     const cards = ppl.map(m => {
       const b = Pts.bal(m.id), next = rws.find(r => +r.c > b), pr = next ? Math.round(b / +next.c * 100) : 100;
-      return '<div class="pcard" style="--c:' + m.c + '">' + av(m, 52) + '<div class="pc-t"><b>' + esc(m.n) + '</b><span class="pbig">⭐ ' + b + '</span>' + (next ? '<small>Noch ' + (+next.c - b) + ' bis ' + esc(next.ic || '') + ' ' + esc(next.t) + '</small><span class="bar"><i style="width:' + pr + '%;background:' + m.c + '"></i></span>' : rws.length ? '<small>Genug für alle Belohnungen! 🎉</small>' : '') + '</div>' +
-        '<div class="pc-btn"><button class="ib" data-act="ptEdit" data-m="' + m.id + '" aria-label="Sterne geben an ' + esc(m.n) + '">＋</button><button class="ib" data-act="ptEdit" data-m="' + m.id + '" data-minus="1" aria-label="Sterne abziehen bei ' + esc(m.n) + '">－</button></div></div>';
+      return '<div class="pcard" style="--c:' + m.c + '">' + av(m, 52) + '<div class="pc-t"><b>' + esc(m.n) + '</b><span class="pbig">' + (mon ? '💶 ' + Pts.eur(b) : '⭐ ' + b) + '</span>' + (next ? '<small>Noch ' + (mon ? Pts.eur(+next.c - b) : (+next.c - b)) + ' bis ' + esc(next.ic || '') + ' ' + esc(next.t) + '</small><span class="bar"><i style="width:' + pr + '%;background:' + m.c + '"></i></span>' : rws.length ? '<small>Genug für alle Belohnungen! 🎉</small>' : '') + (mon && b > 0 ? '<button type="button" class="lnk pc-pay" data-act="ptPay" data-m="' + m.id + '">Auszahlen ›</button>' : '') + '</div>' +
+        '<div class="pc-btn"><button class="ib" data-act="ptEdit" data-m="' + m.id + '" aria-label="' + (mon ? 'Geld' : 'Sterne') + ' geben an ' + esc(m.n) + '">＋</button><button class="ib" data-act="ptEdit" data-m="' + m.id + '" data-minus="1" aria-label="' + (mon ? 'Geld' : 'Sterne') + ' abziehen bei ' + esc(m.n) + '">－</button></div></div>';
     }).join('');
-    const rw = rws.length ? '<div class="rgrid">' + rws.map(r => { const can = ppl.some(m => Pts.bal(m.id) >= +r.c); return '<div class="rcard' + (can ? ' can' : '') + '"><span class="re">' + esc(r.ic || '🎁') + '</span><b>' + esc(r.t) + '</b><span class="rc">⭐ ' + (+r.c) + '</span><div class="row c"><button class="btn sm ' + (can ? 'pri' : 'ghost') + '" data-act="redeem" data-r="' + r.id + '"' + (can ? '' : ' disabled') + '>Einlösen</button><button class="ib sm" data-act="rwEdit" data-r="' + r.id + '">' + ic('edit') + '</button></div></div>'; }).join('') + '</div>'
+    const rw = rws.length ? '<div class="rgrid">' + rws.map(r => { const can = ppl.some(m => Pts.bal(m.id) >= +r.c); return '<div class="rcard' + (can ? ' can' : '') + '"><span class="re">' + esc(r.ic || '🎁') + '</span><b>' + esc(r.t) + '</b><span class="rc">' + Pts.f(+r.c) + '</span><div class="row c"><button class="btn sm ' + (can ? 'pri' : 'ghost') + '" data-act="redeem" data-r="' + r.id + '"' + (can ? '' : ' disabled') + '>Einlösen</button><button class="ib sm" data-act="rwEdit" data-r="' + r.id + '">' + ic('edit') + '</button></div></div>'; }).join('') + '</div>'
       : '<div class="empty">Noch keine Belohnungen. <button class="btn pri" data-act="rwTpl">Vorschläge übernehmen</button></div>';
     const hist = Pts.hist(sel).slice(0, 40);
     const hh = '<div class="chips seg hfilter">' + '<button class="chip" aria-pressed="' + (!sel) + '" data-act="ptHist" data-m="">Alle</button>' + ppl.map(m => '<button class="chip" aria-pressed="' + (sel === m.id) + '" data-act="ptHist" data-m="' + m.id + '">' + av(m, 20) + ' ' + esc(m.n) + '</button>').join('') + '</div>' +
-      (hist.length ? '<div class="card list">' + hist.map(h => '<div class="mrow">' + av(M.get(h.m), 28) + '<div class="mrow-t"><b>' + esc(h.ic || (h.ty === 'r' ? '🎁' : h.ty === 'b' ? '✨' : '✅')) + ' ' + esc(h.r || '') + '</b><small>' + new Date(h.at).toLocaleString('de-DE', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) + (h.ty === 'r' ? ' · eingelöst' : h.ty === 'z' ? ' · auf 0 gesetzt' : h.ty === 'b' ? (h.p < 0 ? ' · Abzug' : ' · Bonus') : '') + '</small></div><span class="hp ' + (h.p < 0 ? 'neg' : '') + '">' + (h.p > 0 ? '+' : '') + h.p + '</span><button class="ib sm" data-act="ptDel" data-id="' + h.id + '">' + ic('trash') + '</button></div>').join('') + '</div>' : '<div class="empty sm">Noch keine Punkte gesammelt.</div>');
-    return '<div class="punkte"><div class="pcards">' + cards + '</div><h4>' + ic('gift') + ' Belohnungen</h4>' + rw + '<h4>Verlauf</h4>' + hh + '</div>';
+      (hist.length ? '<div class="card list">' + hist.map(h => '<div class="mrow">' + av(M.get(h.m), 28) + '<div class="mrow-t"><b>' + esc(h.ic || (h.ty === 'r' ? '🎁' : h.ty === 'a' ? '💶' : h.ty === 'b' ? '✨' : '✅')) + ' ' + esc(h.r || '') + '</b><small>' + new Date(h.at).toLocaleString('de-DE', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) + (h.ty === 'r' ? ' · eingelöst' : h.ty === 'a' ? ' · ausgezahlt' : h.ty === 'z' ? ' · auf 0 gesetzt' : h.ty === 'b' ? (h.p < 0 ? ' · Abzug' : ' · Bonus') : '') + '</small></div><span class="hp ' + (h.p < 0 ? 'neg' : '') + '">' + (h.p > 0 ? '+' : '') + (mon ? Pts.eur(h.p) : h.p) + '</span><button class="ib sm" data-act="ptDel" data-id="' + h.id + '">' + ic('trash') + '</button></div>').join('') + '</div>' : '<div class="empty sm">Noch keine Punkte gesammelt.</div>');
+    /* umschaltbar: Sterne oder Taschengeld – gezählt wird dasselbe, nur die Anzeige ändert sich */
+    const mode = '<div class="pt-mode"><div class="chips seg"><button type="button" class="chip" data-act="ptMode" data-v="0" aria-pressed="' + !mon + '">⭐ Sterne</button><button type="button" class="chip" data-act="ptMode" data-v="1" aria-pressed="' + mon + '">💶 Taschengeld</button></div>' +
+      (mon ? '<small>1 Stern = ' + Pts.short(1) + ' · <button type="button" class="lnk" data-act="ptMode" data-v="1">ändern</button></small>' : '') + '</div>';
+    return '<div class="punkte">' + mode + '<div class="pcards">' + cards + '</div><h4>' + ic('gift') + ' Belohnungen</h4>' + rw + '<h4>Verlauf</h4>' + hh + '</div>';
   }
 };
 ACT.ptHist = a => { UI.p.hm = a.dataset.m; UI.render(); };
@@ -3784,42 +3803,43 @@ ACT.redeem = async a => {
   const r = (S().rw || {})[a.dataset.r]; if (!r) return;
   const can = M.people().filter(m => Pts.bal(m.id) >= +r.c); if (!can.length) return;
   let mid = can.length === 1 ? can[0].id : D.m && can.find(m => m.id === D.m) && !isWall() ? D.m : null;
-  if (!mid) { mid = await UI.choose('Wer löst ein?', can.map(m => ({ t: av(m, 26) + ' ' + esc(m.n) + ' <small>(⭐ ' + Pts.bal(m.id) + ')</small>', v: m.id }))); if (!mid) return; }
+  if (!mid) { mid = await UI.choose('Wer löst ein?', can.map(m => ({ t: av(m, 26) + ' ' + esc(m.n) + ' <small>(' + Pts.f(Pts.bal(m.id)) + ')</small>', v: m.id }))); if (!mid) return; }
   Lock.need('redeem', async () => {
-    if (!await UI.confirm(esc(M.name(mid)) + ' löst <b>' + esc(r.ic || '') + ' ' + esc(r.t) + '</b> für ⭐ ' + r.c + ' ein?', { ok: 'Einlösen' })) return;
+    if (!await UI.confirm(esc(M.name(mid)) + ' löst <b>' + esc(r.ic || '') + ' ' + esc(r.t) + '</b> für ' + Pts.f(r.c) + ' ein?', { ok: 'Einlösen' })) return;
     Store.set('lg/' + uid(), { m: mid, p: -Math.abs(+r.c), r: r.t, ic: r.ic || '🎁', at: Date.now(), ty: 'r' });
     Snd.fanfare(); confetti(innerWidth / 2, innerHeight / 2.5, [M.c(mid), '#F2A93B', '#E0603F', '#3AA0E0']); toast('🎁 Viel Spaß, ' + esc(M.name(mid)) + '!');
   });
 };
-ACT.ptDel = a => Lock.need('x', async () => { const h = (S().lg || {})[a.dataset.id]; if (!h) return; if (await UI.confirm('Eintrag „' + esc(h.r) + '“ (' + h.p + ' ⭐) aus dem Verlauf löschen?', { ok: 'Löschen', danger: true })) Store.del('lg/' + a.dataset.id); });
+ACT.ptDel = a => Lock.need('x', async () => { const h = (S().lg || {})[a.dataset.id]; if (!h) return; if (await UI.confirm('Eintrag „' + esc(h.r) + '“ (' + Pts.f(h.p) + ') aus dem Verlauf löschen?', { ok: 'Löschen', danger: true })) Store.del('lg/' + a.dataset.id); });
 /* Sterne geben, abziehen oder auf 0 setzen – ein Blatt für alles (Eltern, mit PIN).
    Abziehen geht nie unter 0. „Auf 0 setzen“ bucht einen Ausgleich (steht im Verlauf, lässt sich dort wieder löschen); das Tier schrumpft dadurch nicht. */
 function ptSheet(mid, minus) {
   const ppl = M.people(); if (!ppl.length) { toast('Lege zuerst Personen an'); return; }
   const first = mid || (ppl.length === 1 ? ppl[0].id : ''); let dir = minus ? -1 : 1;
-  const sh = Sheet.open({ title: 'Sterne geben oder abziehen', small: true, html: '<form class="frm ptf"><label class="lbl">Wer?</label>' + F.members(first ? [first] : [], { people: true, multi: false }) +
+  const mon = Pts.money(), eu = n => (n * Pts.cent() / 100).toFixed(2).replace('.', ','), rd = v => mon ? Pts.stars(v) : Math.abs(Math.round(+v || 0));      // im Taschengeld-Modus tippt man Euro, gebucht werden Sterne
+  const sh = Sheet.open({ title: mon ? 'Geld geben oder abziehen' : 'Sterne geben oder abziehen', small: true, html: '<form class="frm ptf"><label class="lbl">Wer?</label>' + F.members(first ? [first] : [], { people: true, multi: false }) +
     '<div class="chips seg ptdir"><button type="button" class="chip" data-dir="1" aria-pressed="' + (dir > 0) + '">＋ Geben</button><button type="button" class="chip" data-dir="-1" aria-pressed="' + (dir < 0) + '">－ Abziehen</button></div>' +
-    '<label class="lbl">Wie viele?</label><div class="chips ptn">' + [1, 2, 5, 10, 20].map(n => '<button type="button" class="chip" data-n="' + n + '" aria-pressed="' + (n === 5) + '">' + n + '</button>').join('') +
-    '<input class="inp num" type="number" name="p" value="5" min="1" max="999" inputmode="numeric" aria-label="Anzahl Sterne"></div>' +
+    '<label class="lbl">' + (mon ? 'Wie viel? (in Euro)' : 'Wie viele?') + '</label><div class="chips ptn">' + [1, 2, 5, 10, 20].map(n => '<button type="button" class="chip" data-n="' + n + '" aria-pressed="' + (n === 5) + '">' + (mon ? Pts.short(n) : n) + '</button>').join('') +
+    (mon ? '<input class="inp num" type="text" name="p" value="' + eu(5) + '" inputmode="decimal" maxlength="7" aria-label="Betrag in Euro">' : '<input class="inp num" type="number" name="p" value="5" min="1" max="999" inputmode="numeric" aria-label="Anzahl Sterne">') + '</div>' +
     '<input class="inp" name="r" placeholder="Wofür? (muss nicht sein)" maxlength="60"><p class="hint ptnow"></p>' +
     '<div class="row end wrap"><button type="button" class="btn ghost" data-x="zero">Auf 0 setzen</button><button class="btn pri" data-x="go">Buchen</button></div></form>' });
   const f = $('form', sh.el), who = () => F.read(f).m || '';
-  const show = () => { const m = who(), b = m ? Pts.bal(m) : 0; $('.ptnow', f).textContent = m ? M.name(m) + ' hat gerade ⭐ ' + b + '.' : 'Erst antippen, um wen es geht.'; $('[data-x="go"]', f).textContent = dir > 0 ? 'Geben' : 'Abziehen'; $('[data-x="zero"]', f).disabled = !m || !b; };
+  const show = () => { const m = who(), b = m ? Pts.bal(m) : 0; $('.ptnow', f).textContent = m ? M.name(m) + ' hat gerade ' + Pts.f(b) + '.' : 'Erst antippen, um wen es geht.'; $('[data-x="go"]', f).textContent = dir > 0 ? 'Geben' : 'Abziehen'; $('[data-x="zero"]', f).disabled = !m || !b; };
   show();
   f.addEventListener('click', e => {
     const d = e.target.closest('[data-dir]'), n = e.target.closest('[data-n]'), z = e.target.closest('[data-x="zero"]');
     if (d) { dir = +d.dataset.dir; $$('[data-dir]', f).forEach(x => x.setAttribute('aria-pressed', x === d)); }
-    if (n) { f.p.value = n.dataset.n; $$('[data-n]', f).forEach(x => x.setAttribute('aria-pressed', x === n)); }
-    if (z) { const m = who(), b = m ? Pts.bal(m) : 0; if (!m || !b) return; UI.confirm('Die Sterne von <b>' + esc(M.name(m)) + '</b> auf 0 setzen? Jetzt sind es ⭐ ' + b + '.<br><small>Das Tier bleibt, wie es ist. Im Verlauf lässt sich das wieder löschen.</small>', { ok: 'Auf 0 setzen', danger: true }).then(ok => { if (!ok) return; Store.set('lg/' + uid(), { m, p: -b, r: 'Auf 0 gesetzt', ic: '0️⃣', at: Date.now(), ty: 'z' }); sh.close(); toast('⭐ 0 für ' + esc(M.name(m))); }); }
+    if (n) { f.p.value = mon ? eu(+n.dataset.n) : n.dataset.n; $$('[data-n]', f).forEach(x => x.setAttribute('aria-pressed', x === n)); }
+    if (z) { const m = who(), b = m ? Pts.bal(m) : 0; if (!m || !b) return; UI.confirm((mon ? 'Das Guthaben von <b>' : 'Die Sterne von <b>') + esc(M.name(m)) + '</b> auf 0 setzen? Jetzt sind es ' + Pts.f(b) + '.<br><small>Das Tier bleibt, wie es ist. Im Verlauf lässt sich das wieder löschen.</small>', { ok: 'Auf 0 setzen', danger: true }).then(ok => { if (!ok) return; Store.set('lg/' + uid(), { m, p: -b, r: 'Auf 0 gesetzt', ic: '0️⃣', at: Date.now(), ty: 'z' }); sh.close(); toast(Pts.f(0) + ' für ' + esc(M.name(m))); }); }
     show(); setTimeout(show, 0);     // (die Auswahl der Person wird erst nach diesem Klick umgestellt)
   });
-  f.addEventListener('input', () => { $$('[data-n]', f).forEach(x => x.setAttribute('aria-pressed', x.dataset.n === String(f.p.value))); });
+  f.addEventListener('input', () => { $$('[data-n]', f).forEach(x => x.setAttribute('aria-pressed', x.dataset.n === String(mon ? rd(f.p.value) : f.p.value))); });
   f.addEventListener('submit', e => {
-    e.preventDefault(); const v = F.read(f), m = v.m; let p = Math.min(999, Math.abs(Math.round(+v.p || 0)));
-    if (!m) { toast('Bitte eine Person wählen'); return; } if (!p) { toast('Bitte eine Zahl eintragen'); return; }
-    if (dir < 0) { const b = Math.max(0, Pts.bal(m)); if (!b) { toast(esc(M.name(m)) + ' hat keine Sterne, die man abziehen könnte', { bad: true }); return; } p = Math.min(p, b); }
+    e.preventDefault(); const v = F.read(f), m = v.m; let p = Math.min(mon ? 9999 : 999, rd(v.p));
+    if (!m) { toast('Bitte eine Person wählen'); return; } if (!p) { toast(mon ? 'Bitte einen Betrag eintragen, z. B. 0,50' : 'Bitte eine Zahl eintragen'); return; }
+    if (dir < 0) { const b = Math.max(0, Pts.bal(m)); if (!b) { toast(esc(M.name(m)) + (mon ? ' hat kein Guthaben, das man abziehen könnte' : ' hat keine Sterne, die man abziehen könnte'), { bad: true }); return; } p = Math.min(p, b); }
     Store.set('lg/' + uid(), { m, p: dir * p, r: v.r.trim() || (dir > 0 ? 'Bonus' : 'Abzug'), ic: dir > 0 ? '✨' : '➖', at: Date.now(), ty: 'b' });
-    sh.close(); if (dir > 0) Snd.pling(); toast((dir > 0 ? '+' : '−') + p + ' ⭐ für ' + esc(M.name(m)));
+    sh.close(); if (dir > 0) Snd.pling(); toast((dir > 0 ? '+' : '−') + (mon ? Pts.eur(p) : p + ' ⭐') + ' für ' + esc(M.name(m)));
   });
 }
 ACT.ptBonus = () => Lock.need('x', () => ptSheet());
@@ -3828,14 +3848,44 @@ ACT.rwNew = () => Lock.need('x', () => rwForm());
 ACT.rwEdit = a => Lock.need('x', () => rwForm(a.dataset.r));
 function rwForm(id) {
   const r = id ? (S().rw || {})[id] : null;
-  const sh = Sheet.open({ title: r ? 'Belohnung bearbeiten' : 'Neue Belohnung', small: true, html: '<form class="frm"><div class="row">' + F.emoji(r ? r.ic : '🎁', 'belohnung') + '<input class="inp big" name="t" placeholder="z. B. Eis essen" value="' + esc(r ? r.t : '') + '" maxlength="60"></div><label class="lbl">Kostet ⭐<input class="inp num" type="number" name="c" min="1" max="9999" value="' + (r ? r.c : 30) + '"></label><div class="row end">' + (r ? '<button type="button" class="btn ghost" data-x="del">' + ic('trash') + ' Löschen</button>' : '') + '<button class="btn pri">Speichern</button></div></form>' });
+  const sh = Sheet.open({ title: r ? 'Belohnung bearbeiten' : 'Neue Belohnung', small: true, html: '<form class="frm"><div class="row">' + F.emoji(r ? r.ic : '🎁', 'belohnung') + '<input class="inp big" name="t" placeholder="z. B. Eis essen" value="' + esc(r ? r.t : '') + '" maxlength="60"></div><label class="lbl">' + (Pts.money() ? 'Kostet (in Euro)<input class="inp num" type="text" inputmode="decimal" maxlength="7" name="c" value="' + ((r ? +r.c : 30) * Pts.cent() / 100).toFixed(2).replace('.', ',') + '">' : 'Kostet ⭐<input class="inp num" type="number" name="c" min="1" max="9999" value="' + (r ? r.c : 30) + '">') + '</label><div class="row end">' + (r ? '<button type="button" class="btn ghost" data-x="del">' + ic('trash') + ' Löschen</button>' : '') + '<button class="btn pri">Speichern</button></div></form>' });
   const f = $('form', sh.el);
-  f.addEventListener('submit', e => { e.preventDefault(); const v = F.read(f); if (!v.t.trim()) return; Store.set('rw/' + (id || uid()), { t: v.t.trim(), ic: v.ic || '🎁', c: clamp(+v.c || 1, 1, 9999) }); sh.close(); });
+  f.addEventListener('submit', e => { e.preventDefault(); const v = F.read(f); if (!v.t.trim()) return; Store.set('rw/' + (id || uid()), { t: v.t.trim(), ic: v.ic || '🎁', c: clamp((Pts.money() ? Pts.stars(v.c) : +v.c) || 1, 1, 9999) }); sh.close(); });
   const del = $('[data-x="del"]', f); if (del) del.onclick = async () => { if (await UI.confirm('Belohnung löschen?', { ok: 'Löschen', danger: true })) { Store.del('rw/' + id); sh.close(); } };
 }
 ACT.rwTpl = () => Lock.need('x', () => {
-  const sh = Sheet.open({ title: 'Belohnungs-Vorschläge', small: true, html: '<div class="tplg">' + RTPL.map(([e, t, c], i) => '<label class="tpl"><input type="checkbox" data-i="' + i + '" checked><span>' + e + ' ' + t + '</span><small>' + c + ' ⭐</small></label>').join('') + '</div><p class="hint">Punkte kannst du danach anpassen.</p><div class="row end"><button class="btn pri" data-x="1">Übernehmen</button></div>' });
+  const sh = Sheet.open({ title: 'Belohnungs-Vorschläge', small: true, html: '<div class="tplg">' + RTPL.map(([e, t, c], i) => '<label class="tpl"><input type="checkbox" data-i="' + i + '" checked><span>' + e + ' ' + t + '</span><small>' + (Pts.money() ? Pts.eur(c) : c + ' ⭐') + '</small></label>').join('') + '</div><p class="hint">Punkte kannst du danach anpassen.</p><div class="row end"><button class="btn pri" data-x="1">Übernehmen</button></div>' });
   $('[data-x="1"]', sh.el).onclick = () => { const u = {}; let n = 0; for (const cb of $$('input:checked', sh.el)) { const [e, t, c] = RTPL[+cb.dataset.i]; u['rw/' + uid() + n++] = { t, ic: e, c }; } if (n) Store.upd('', u); sh.close(); };
+});
+
+/* ===== Taschengeld statt Sterne – per Knopf umschaltbar. Gezählt wird weiter in Sternen (nichts geht verloren), gezeigt wird Geld. ===== */
+ACT.ptMode = a => Lock.need('x', () => {
+  const want = a && a.dataset && a.dataset.v === '1', cur = Pts.cfg();
+  if (!want) { if (!Pts.money()) return; Store.set('set/geld', { ...cur, on: 0 }); toast('⭐ Wieder Sterne', { act: 'Rückgängig', fn: () => Store.set('set/geld', { ...cur, on: 1 }) }); return; }
+  const kids = M.kids().length ? M.kids() : M.people(), VAL = [[5, '5 ct'], [10, '10 ct'], [20, '20 ct'], [50, '50 ct'], [100, '1 €']];
+  const ex = c => kids.slice(0, 4).map(m => '<span>' + av(m, 22) + ' ' + esc(m.n) + ': ⭐ ' + Pts.bal(m.id) + ' → <b>' + (Math.round(Pts.bal(m.id) * c) / 100).toFixed(2).replace('.', ',') + ' €</b></span>').join('');
+  const sh = Sheet.open({ title: '💶 Taschengeld statt Sterne', small: true, cls: 'ptmode', html: '<form class="frm"><p class="hint">Alles bleibt, wie es ist – nur steht überall Geld statt Sterne: bei den Aufgaben, beim Guthaben, bei den Belohnungen. Zurück zu Sternen geht jederzeit.</p>' +
+    '<label class="lbl">Wie viel ist ein Stern wert?</label>' + F.seg('c', VAL, Pts.cent()) + '<div class="pt-ex"></div>' +
+    '<p class="hint">Eine Aufgabe mit 2 Sternen bringt dann <b class="pt-ex2"></b>. Lernspiele geben im Taschengeld-Modus kein Geld.</p>' +
+    '<div class="row end"><button type="button" class="btn ghost" data-x="0">Abbrechen</button><button class="btn pri">' + (Pts.money() ? 'Speichern' : 'Auf Taschengeld umstellen') + '</button></div></form>' });
+  const f = $('form', sh.el), draw = () => { const c = +F.read(f).c || 10; $('.pt-ex', f).innerHTML = ex(c); $('.pt-ex2', f).textContent = (2 * c < 100 ? 2 * c + ' ct' : (2 * c / 100).toFixed(2).replace('.', ',') + ' €'); };
+  f.addEventListener('chips', draw); draw(); $('[data-x="0"]', f).onclick = () => sh.close();
+  f.addEventListener('submit', e => { e.preventDefault(); const c = +F.read(f).c || 10; Store.set('set/geld', { on: 1, c }); sh.close(); Snd.ok(); toast('💶 Ab jetzt Taschengeld – 1 Stern = ' + (c < 100 ? c + ' ct' : '1 €')); });
+});
+/* Auszahlen: das Kind bekommt Geld in die Hand, das Guthaben in der App wird kleiner */
+ACT.ptPay = a => Lock.need('x', () => {
+  const m = M.get(a.dataset.m), b = m ? Math.max(0, Pts.bal(m.id)) : 0; if (!m || !b) return;
+  const eu = n => (n * Pts.cent() / 100).toFixed(2).replace('.', ',');
+  const sh = Sheet.open({ title: '💶 Auszahlen an ' + esc(m.n), small: true, cls: 'ptpay', html: '<form class="frm"><p class="hint">' + esc(m.n) + ' hat gerade <b>' + Pts.eur(b) + '</b>. Was du auszahlst, geht vom Guthaben ab und steht im Verlauf.</p>' +
+    '<label class="lbl">Wie viel? (in Euro)</label><div class="row"><input class="inp num" type="text" inputmode="decimal" maxlength="7" name="p" value="' + eu(b) + '"><button type="button" class="btn ghost sm" data-x="all">Alles</button></div>' +
+    '<div class="row end"><button type="button" class="btn ghost" data-x="0">Abbrechen</button><button class="btn pri">Auszahlen</button></div></form>' });
+  const f = $('form', sh.el);
+  f.addEventListener('click', e => { const x = e.target.closest('[data-x]'); if (!x) return; if (x.dataset.x === '0') sh.close(); else f.p.value = eu(b); });
+  f.addEventListener('submit', e => {
+    e.preventDefault(); const p = Math.min(b, Pts.stars(f.p.value)); if (!p) { toast('Bitte einen Betrag eintragen, z. B. 2,00', { bad: true }); return; }
+    const id = uid(); Store.set('lg/' + id, { m: m.id, p: -p, r: 'Ausgezahlt', ic: '💶', at: Date.now(), ty: 'a' }); sh.close(); Snd.ok();
+    toast('💶 ' + Pts.eur(p) + ' an ' + esc(m.n) + ' ausgezahlt', { ms: 6000, act: 'Rückgängig', fn: () => Store.del('lg/' + id) });
+  });
 });
 
 /* ===== Ansicht: Essensplan & Rezepte ===== */
@@ -5868,6 +5918,7 @@ V.hilfe = {
       q('Kids-Modus', '<p><b>Einschalten</b> geht von jeder Seite: am Tablet links unten das kleine Gesicht 🙂 neben dem Schloss (es bleibt auf jeder Seite im Bild), am Handy klein ganz rechts in der unteren Leiste „Kids“ (oder Mehr → Kids-Modus). <b>Ausschalten:</b> im Kids-Modus das kleine Schloss oben rechts – mit der Eltern-PIN. Dann sehen die Kinder ihre Aufgaben groß zum Abhaken, was als Nächstes kommt und was es zu essen gibt. <b>Vorlesen</b> liest den Tag vor, bei <b>Frag mich!</b> fragen sie per Stimme, zum Beispiel „Wann ist Fußball?“ oder „Wie oft muss ich noch schlafen bis Weihnachten?“. Die Antworten kommen aus eurem Familienplaner, ohne KI und ohne Kosten.</p><p><b>Ausschalten:</b> unten rechts auf „Eltern“ tippen – im Tierzimmer, im Spieltreff und bei den Lernspielen auf das kleine Schloss oben. Mit Eltern-PIN geht das nur mit der PIN. Damit die Kinder auch nicht aus der App herauskommen: App anheften (siehe „So bleibt die App immer vorne“).</p>', 'kids') +
       q('Haustier füttern, streicheln, spielen', '<p>Im Kids-Modus aufs Tier tippen – es hat ein eigenes Zimmer. Dort lebt es: atmet, hüpft, läuft herum, gähnt abends und schläft nachts.</p><ul><li><b>Füttern:</b> Essen aufs Tier ziehen oder antippen. Jeden Tag 2 Portionen, für jede erledigte Aufgabe eine mehr. Jedes Tier hat ein Lieblingsessen.</li><li><b>Streicheln:</b> mit dem Finger übers Tier – Herzchen und sein eigenes Geräusch. Dreimal schnell tippen kitzelt.</li><li><b>Ball, Baden, Bürsten, Tricks</b> – neue Tricks, Kleidung und Zuhause (Strand, Schloss, Unterwasser, Weltraum) kommen mit den Leveln, ohne Sterne auszugeben.</li><li><b>Hunger, Liebe, Spaß</b> sinken tagsüber langsam. Das Tier wird nie krank – es vermisst die Kinder höchstens.</li><li><b>Spieltreff:</b> alle Tiere zusammen auf der Wiese.</li></ul>') +
       q('Lernspiele beim Tier', '<p>Im Tierzimmer auf <b>🎓</b> tippen: Das Tier wird zum Lehrer und fragt mit seiner Stimme – ganz ohne Schrift. An der Tafel steht die Aufgabe als Bild, geantwortet wird durch Antippen.</p><ul><li><b>21 Spiele in vier Farben:</b> Zahlen (gelb): Zählen, Mehr oder weniger, Zahlen suchen, Zahlenreihe, Plus, Minus, Malnehmen, Uhr. Sehen (rosa): Farben, Formen, Groß und klein, Schatten, Reihen. Denken (grün): Suchen, Gefühle, Was passt nicht, Paare finden, Jahreszeiten. Buchstaben (blau): Anfangsbuchstaben, Buchstaben suchen, Silben klatschen.</li><li><b>Einstellen (Eltern):</b> ⚙️ oben in der Spiele-Auswahl oder Mehr → Kids-Modus → „Lernspiele einstellen“. Je Kind: Schwierigkeit (automatisch nach Alter oder „Aufgaben wie für 3 bis 9 Jahre“), „Passt sich an“ und welche Spiele es sieht. Für alle: Aufgaben pro Runde (3, 5, 8, 10), Sterne am Tag und Sprechtempo.</li><li><b>Schwierigkeit:</b> Ohne eigene Einstellung richtet sie sich nach dem Alter (Geburtstag unter Familie & Profile) und passt sich an – klappt eine Runde ohne Fehler, wird es beim nächsten Mal etwas schwerer, bei vielen Fehlern leichter.</li><li><b>Sterne:</b> Für eine geschaffte Runde gibt es einen Stern, höchstens drei am Tag (einstellbar von 0 bis 5).</li><li><b>Ohne Schimpfen:</b> Bei einer falschen Antwort hilft das Tier, nach dem zweiten Versuch zeigt es die richtige.</li><li><b>Stimme:</b> Beim Lernen spricht das Tier langsamer und ruhiger als sonst – wie langsam, stellt ihr bei „Sprechtempo beim Lernen“ ein.</li></ul><p>Nachts schläft das Tier – dann wird nicht gelernt. Ist der Ton am Gerät aus, zeigt die Tafel bei manchen Spielen ein Bild als Hilfe.</p>') +
+      q('Taschengeld statt Sterne', '<p>Mehr → <b>Punkte & Belohnungen</b>: oben steht der Umschalter <b>⭐ Sterne | 💶 Taschengeld</b>. Beim Umstellen legst du fest, was ein Stern wert ist (5 ct bis 1 €) – danach steht überall Geld: beim Guthaben, bei den Belohnungen, im Verlauf, bei den Aufgaben („+20 ct“) und in der Kinder-Ansicht. Gezählt wird weiter in Sternen, deshalb geht beim Umschalten nichts verloren und du kannst jederzeit zurück.</p><p><b>Auszahlen ›</b> an der Karte eines Kindes: Der Betrag geht vom Guthaben ab und steht im Verlauf. Mit <b>± Geld</b> gibst du etwas dazu oder ziehst etwas ab. Lernspiele geben im Taschengeld-Modus kein Geld; das Tierzimmer zeigt weiter Sterne.</p>') +
       q('Sternen-Haustier', '<p>Im Kids-Modus hat jedes Kind ein eigenes Tier (Drache, Hund, Einhorn …). Es schlüpft nach 5 Sternen aus dem Ei und wächst mit allen Sternen, die das Kind je verdient – Einlösen macht es nicht kleiner. Ab Level 4, 6, 10 und 15 gibt es etwas zum Anziehen. Abzeichen: 7-Tage-Serie, Zahnputz-Profi, Frühaufsteher, Ordnungs-Held, Leseratte, 50/100/500 Sterne. Ausschalten: Mehr → Kids-Modus.</p>') +
       q('Sprachbefehle', '<p>Am Tablet links auf <b>Sprechen</b> tippen (am Handy auf „Heute“ oben das Mikrofon). „Milch und Eier auf die Einkaufsliste“, „Schrauben auf die Baumarkt-Liste“ und Fragen wie „Was gibt es heute zu essen?“ versteht die App selbst. Termine, Aufgaben und Essen („Trag Freitag 15 Uhr Zahnarzt mit Mia ein“) versteht Claude, wenn unter Mehr → Einstellungen → Claude „Sprachbefehle mit Claude verstehen“ an ist. Alles lässt sich mit <b>Rückgängig</b> zurücknehmen.</p>') +
       q('Woche planen & Was koche ich?', '<p>Essen → Wochenplan → <b>✨ Woche planen</b>: Wünsche wählen (gesund, kalorienarm, vegetarisch, schnell …) und bei <b>„Wie oft pro Woche?“</b> einstellen, wie oft es Fleisch, Fisch und Vegetarisches geben soll (z. B. 5× Fleisch, 1× Fisch, 1× vegetarisch – was schon geplant ist, zählt mit). Claude füllt die freien Mahlzeiten mit euren Rezepten und neuen Ideen. Einzelne Gerichte mit 🔄 tauschen oder weglassen, dann übernehmen und „Was fehlt?“ auf die Einkaufsliste. <b>📷 Was koche ich?</b>: Foto vom Kühlschrank – Claude schlägt passende Gerichte vor.</p><p><b>👎 Was ihr nicht mögt</b> merkt sich der Familienplaner – genau mit der Form: „Tomaten nicht ganz und nicht in Stücken“ heißt, Tomatenmark und Tomatensoße bleiben okay. Gelernt wird beim Weglassen oder Tauschen im Plan („Warum? 👎 Mag ich nicht“), am Rezept mit 👎 oder per Sprache: „Ich mag keine ganzen Tomaten, aber Tomatenmark geht“. Rezepte damit bekommen ein 👎 und gehen nicht mehr in den Plan.</p>') +
@@ -7369,6 +7420,7 @@ const KQ = {
     const buy = /\b(belohnung|belohnungen|einlosen|holen|kaufen|bekommen|kriegen)\b/.test(qn);
     return ks.map(k => {
       const b = Pts.bal(k.id), nx = rw.find(r => +r.c > b), can = rw.filter(r => +r.c <= b);
+      if (Pts.money()) { const e = n => Pts.eur(n).replace(' €', ' Euro'); let t = (you ? 'Du hast ' : k.n + ' hat ') + e(b) + '.'; if (buy && can.length) t += ' Damit ' + (you ? 'kannst du dir' : 'kann sich ' + k.n) + ' holen: ' + joinDe(can.slice(-3).map(r => r.t)) + '.'; else if (nx) t += ' Für „' + nx.t + '“ ' + (you ? 'fehlen dir' : 'fehlen') + ' noch ' + e(+nx.c - b) + '.'; return t + ' 💶'; }
       let t = (you ? 'Du hast ' : k.n + ' hat ') + b + (b === 1 ? ' Stern.' : ' Sterne.');
       if (buy && can.length) t += ' Damit ' + (you ? 'kannst du dir' : 'kann sich ' + k.n) + ' holen: ' + joinDe(can.slice(-3).map(r => r.t)) + '.';
       else if (nx) t += ' Für „' + nx.t + '“ ' + (you ? 'fehlen dir' : 'fehlen') + ' noch ' + (+nx.c - b) + '.';
@@ -7382,7 +7434,7 @@ const KQ = {
       const ts = Kids.tasks(k.id, d), open = ts.filter(t => !Tk.isDone(t, d, k.id)), pts = open.reduce((a, t) => a + (+t.p || 0), 0), list = this.more(open.map(t => t.t), 6);
       if (!ts.length) return you ? 'Du hast ' + w + ' keine Aufgaben – Zeit zum Spielen! 🎈' : k.n + ' hat ' + w + ' keine Aufgaben.';
       if (!open.length) return you ? 'Du hast schon alles geschafft. Super gemacht! 🎉' : k.n + ' hat schon alles geschafft! 🎉';
-      return (you ? 'Du musst ' : k.n + ' muss ') + (w === 'heute' ? 'noch' : w) + ': ' + list + '.' + (pts ? (you ? ' Das gibt ' : ' Dafür gibt es ') + pts + (pts === 1 ? ' Stern!' : ' Sterne!') + ' ⭐' : '');
+      return (you ? 'Du musst ' : k.n + ' muss ') + (w === 'heute' ? 'noch' : w) + ': ' + list + '.' + (pts ? (you ? ' Das gibt ' : ' Dafür gibt es ') + (Pts.money() ? Pts.eur(pts).replace(' €', ' Euro') + '! 💶' : pts + (pts === 1 ? ' Stern!' : ' Sterne!') + ' ⭐') : '');
     }).join(' ');
   },
   school(s, day) {
@@ -7563,13 +7615,13 @@ const Kids = {
   kidHtml(k, d) {
     const ts = this.tasks(k.id, d), open = ts.filter(t => !Tk.isDone(t, d, k.id)).length;
     return '<div class="kd-kid" style="--c:' + k.c + '"><button class="kd-kh" data-act="kidsSayKid" data-m="' + k.id + '">' + av(k, 58) + '<span class="kd-kn"><b>' + esc(k.n) + '</b><small>' +
-      (ts.length ? (open ? 'Noch ' + open + (open === 1 ? ' Aufgabe' : ' Aufgaben') + ' · 🔊' : 'Alles geschafft! 🎉') : 'Heute frei 🎈') + '</small></span><span class="kd-stars">⭐ ' + Pts.bal(k.id) + '</span></button>' + (typeof Pet !== 'undefined' && setting('pets', true) ? Pet.card(k) : '') +
+      (ts.length ? (open ? 'Noch ' + open + (open === 1 ? ' Aufgabe' : ' Aufgaben') + ' · 🔊' : 'Alles geschafft! 🎉') : 'Heute frei 🎈') + '</small></span><span class="kd-stars">' + (Pts.money() ? '💶 ' : '') + Pts.f(Pts.bal(k.id)) + '</span></button>' + (typeof Pet !== 'undefined' && setting('pets', true) ? Pet.card(k) : '') +
       '<div class="kd-tasks">' + (ts.length ? ts.map(t => this.taskHtml(t, d, k.id)).join('') : '<div class="kd-free">Keine Aufgaben – Zeit zum Spielen! 🎈</div>') + '</div></div>';
   },
   taskHtml(t, d, mid) {
     const done = Tk.isDone(t, d, mid), by = done && t.sh ? Tk.whoDid(t, d).filter(x => x !== mid) : [];
     return '<button class="kd-task' + (done ? ' done' : '') + '" data-act="tick" data-t="' + t.id + '" data-m="' + mid + '" data-d="' + d + '"><span class="e">' + esc(t.ic || '✅') + '</span><span class="t">' + esc(t.t) +
-      (by.length ? '<small>von ' + esc(M.name(by[0])) + ' erledigt</small>' : '') + '</span>' + (+t.p && !done ? '<span class="pt">+' + (+t.p) + ' ⭐</span>' : '') + '<span class="ck"></span></button>';
+      (by.length ? '<small>von ' + esc(M.name(by[0])) + ' erledigt</small>' : '') + '</span>' + (+t.p && !done ? '<span class="pt">+' + (Pts.money() ? Pts.short(+t.p) : (+t.p) + ' ⭐') + '</span>' : '') + '<span class="ck"></span></button>';
   },
   nextHtml(now) {
     const its = this.nextItems(now, 3), m = this.meal(now);
@@ -7702,7 +7754,7 @@ V.kids = {
     return '<div class="settings"><div class="card set"><h4>🧒 Kids-Modus</h4><p>Große Ansicht für die Kinder: Aufgaben abhaken, Sterne sammeln, <b>Vorlesen</b> und <b>„Frag mich!“</b>. Der Rest der App ist so lange gesperrt.</p>' +
       '<button class="btn pri" data-act="kidsOn">🧒 Kids-Modus einschalten</button>' +
       '<p class="hint">Einschalten kann jeder. ' + (Lock.on() ? 'Ausschalten geht nur mit der Eltern-PIN.' : 'Beim Einschalten kannst du eine Eltern-PIN festlegen, dann können nur Eltern ihn wieder ausschalten.') + '</p>' +
-      (M.kids().length ? '<div class="pet-adm kstars"><label class="lbl">⭐ Sterne der Kinder</label>' + M.kids().map(k => '<div class="row"><span class="grow">' + av(k, 26) + ' <b>' + esc(k.n) + '</b> · ⭐ ' + Pts.bal(k.id) + '</span><button class="btn ghost sm" data-act="ptEdit" data-m="' + k.id + '">＋ Geben</button><button class="btn ghost sm" data-act="ptEdit" data-m="' + k.id + '" data-minus="1">－ Abziehen</button></div>').join('') + '<p class="hint">Hier oder unter „Punkte“: Sterne geben, abziehen oder auf 0 setzen.</p></div>' : '') +
+      (M.kids().length ? '<div class="pet-adm kstars"><label class="lbl">⭐ Sterne der Kinder</label>' + M.kids().map(k => '<div class="row"><span class="grow">' + av(k, 26) + ' <b>' + esc(k.n) + '</b> · ' + Pts.f(Pts.bal(k.id)) + '</span><button class="btn ghost sm" data-act="ptEdit" data-m="' + k.id + '">＋ Geben</button><button class="btn ghost sm" data-act="ptEdit" data-m="' + k.id + '" data-minus="1">－ Abziehen</button></div>').join('') + '<p class="hint">Hier oder unter „Punkte“: Sterne geben, abziehen oder auf 0 setzen.</p></div>' : '') +
       F.sw('pets', setting('pets', true), '🐉 Sternen-Haustier', 'Jedes Kind hat ein Tier, das mit den Sternen wächst – mit Levels und Abzeichen') +
       F.sw('petFoto', setting('petFoto', true) !== false, '📷 Echte Tierfotos', 'Die Tiere als echte Fotos statt gezeichnet, mit vielen Spielen. Fotos von Wikimedia Commons (freie Lizenzen) – beim ersten Mal braucht es Internet') +
       (setting('pets', true) ? '<label class="lbl">🎓 Lernspiele beim Tier – Sterne am Tag<select class="inp" name="lnmax">' + [[0, 'Keine Sterne (nur spielen)'], [1, '1 Stern'], [2, '2 Sterne'], [3, '3 Sterne'], [5, '5 Sterne']].map(([v, t]) => '<option value="' + v + '"' + (v === Lern.max() ? ' selected' : '') + '>' + t + '</option>').join('') + '</select></label><p class="hint">Im Tierzimmer auf 🎓: Zählen, Farben, Formen, Buchstaben und mehr – ohne Schrift, das Tier fragt. Für jede geschaffte Runde gibt es einen Stern, bis die Zahl hier erreicht ist.</p>' +
@@ -13349,7 +13401,7 @@ const Lern = {
     const kid = this.kid, k = M.get(kid), G = LN_G[this.game] || LN_GAMES[0], star = this.today(kid) < this.max(), lv = this.lv(kid, G.k), all = this.okN >= this.total;
     const nl = !this.adapt(kid) ? lv : all ? Math.min(2, lv + 1) : this.okN <= this.total * .4 ? Math.max(-1, lv - 1) : lv;
     this.q = null; this.mem = null; this.lock = false; this.el.dataset.s = 'done';
-    if (star) Store.set('lg/' + uid(), { m: kid, p: 1, r: 'Lernspiel: ' + G.log, ic: '🎓', at: Date.now(), ty: 'b', ln: 1 });
+    if (star && !Pts.money()) Store.set('lg/' + uid(), { m: kid, p: 1, r: 'Lernspiel: ' + G.log, ic: '🎓', at: Date.now(), ty: 'b', ln: 1 });      // im Taschengeld-Modus gibt es fürs Spielen kein Geld
     if (nl !== lv) Store.set('ln/' + kid + '/' + G.k, nl);
     Snd.fanfare(); confetti(innerWidth / 2, innerHeight / 3, [k.c, '#F2A93B', '#58B368', '#3AA0E0']); this.hop();
     this.n = this.total; this.dots();
