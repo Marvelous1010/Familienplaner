@@ -1385,14 +1385,14 @@ body.wide .subbar .calseg{flex:none}body.wide .subbar .calseg button{flex:none;p
 </style>
 </head>
 <body>
-<!-- Familienplaner · Version 1.21.1 · Stand 23.12.2026 17:08 -->
+<!-- Familienplaner · Version 1.21.2 · Stand 23.12.2026 17:28 -->
 <div class="app"><nav id="rail"></nav><div id="main"><header id="top"></header><section id="view"></section><nav id="tabs"></nav></div></div>
 <button id="fab" aria-label="Neu" style="display:none"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
 <div id="sheets"></div><div id="toasts"></div>
 <script>
 'use strict';
 /* ===== Familienplaner · Kern ===== */
-const APP_V = '1.21.1', APP_STAND = '23.12.2026 17:08', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
+const APP_V = '1.21.2', APP_STAND = '23.12.2026 17:28', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -5835,7 +5835,7 @@ const AppleIn = {
     if (!t || getP(S(), 'ind/' + e.id)) { Store.upd('', u); return; }
     const ln = String(e.l || '').replace(/\s+/g, ' ').trim().slice(0, 40), lists = Ls.all(), who = e.m && M.get(e.m) ? e.m : '';
     /* Apple-Listen „… Termine“ → gleichnamige Liste mit Datum (wird angelegt), mit Datum zusätzlich in den Kalender;
-       „… Aufgaben“ / To-do → nur in den Reiter Aufgaben (Dennis' Wunsch, keine Liste); alle anderen wie bisher */
+       „… Aufgaben“ / To-do → nur in den Reiter Aufgaben (so gewünscht, keine Liste); alle anderen wie bisher */
     const nl = norm(ln), isEv = /termin|kalender|calendar|appointment/.test(nl), isTk = !isEv && /aufgabe|to-?do|task|erledig/.test(nl);
     let l = ln ? lists.find(x => norm(x.t) === norm(ln)) : null;
     if (!l && !isEv && !isTk && /einkauf|shopping|grocer|lebensmittel|supermarkt/i.test(ln)) l = lists.find(x => x.k === 'shop' && !x.sec);
@@ -6378,6 +6378,18 @@ const Acc = {
   /* Wer gleicht regelmäßig ab? Das Wand-Tablet – ohne aktives Tablet jedes Handy. Doppelt ist harmlos. */
   lead() { if (isWall()) return true; return !Object.entries(S().dev || {}).some(([id, d]) => id !== D.id && d && d.ro === 'wall' && Date.now() - (d.seen || 0) < 10 * 60000); },
   hasPush() { return Object.values(this.all()).some(a => a && ((a.g && (a.g.push || a.g.pm)) || (a.i && (a.i.push || a.i.pm)))); },
+  /* Familientermine nur in EINEN Kalender je Person. Wer Google UND iCloud verbunden hat, sieht am iPhone beide Kalender – dort stünde alles doppelt
+     (Kalender „Familienplaner“ einmal unter Gmail, einmal unter iCloud). Der iPhone-Kalender (iCloud) gewinnt: der Google-Schalter geht aus, die Zwischenstation räumt die Kopien bei Google weg.
+     Wer wirklich beide will, schaltet Google bewusst wieder ein (acc/<m>/g/pboth). */
+  both(m) { const a = this.all()[m]; return !!(a && a.g && a.i && a.g.push && a.i.push && a.i.pc && !a.i.pe && !a.i.err && !a.g.err && a.g.sc && a.g.sc.cal); },   // iCloud muss wirklich eintragen können
+  dedupe() {
+    if (!D.fk) return;
+    const u = {}, who = [];
+    for (const [m, a] of Object.entries(this.all())) if (this.both(m) && !a.g.pboth && (this.lead() || D.m === m)) { u['acc/' + m + '/g/push'] = 0; u['acc/' + m + '/g/pauto'] = Date.now(); who.push(m); }
+    if (!who.length) return;
+    Store.upd('', u); this.soon('push', '', 1500);
+    if (who.includes(D.m)) toast('Deine Familientermine stehen ab jetzt nur noch im iPhone-Kalender. Zusätzlich im Google Kalender wären sie am iPhone doppelt zu sehen – die Kopien dort verschwinden gleich.', { ms: 11000 });
+  },
   soon(what, m = '', ms = 1500) { const k = what + '|' + m; clearTimeout(this.t[k]); this.t[k] = setTimeout(() => this.run(what, m), ms); },
   async run(what, m = '') {
     const k = what + '|' + m; if (this.busy[k] || !navigator.onLine || !Push.worker() || !D.fk) return; this.busy[k] = 1;
@@ -6405,6 +6417,7 @@ const Acc = {
     Store.on(p => {
       if (!p || p[0] === '#') return;
       if (/^ev(\/|$)/.test(p) && this.hasPush() && this.lead()) this.soon('push', '', 5000);
+      if (p === '/' || /^acc(\/|$)/.test(p)) { clearTimeout(this._dd); this._dd = setTimeout(() => { try { this.dedupe(); } catch (e) { } }, 1500); }
       if (p === '/' || /^acc(\/|$)/.test(p)) for (const [m, a] of Object.entries(this.all())) {
         const at = a && a.g && a.g.at; if (!at || seen[m] === at) continue;
         const fresh = seen[m] !== undefined || Date.now() - at < 120000; seen[m] = at;
@@ -6503,7 +6516,7 @@ V.konten = {
       if (g.err === 'exp') h += '<div class="note bad">Google möchte die Verbindung einmal bestätigen.</div><a class="btn pri wide" href="' + esc(Acc.startUrl(mid)) + '" target="_blank" data-ext="1">' + ic('g') + ' Google neu verbinden</a>';
       const sc = g.sc || {}, nc = calsOf('g', mid).length, nl = Ls.all().filter(l => l.ext && l.ext.k === 'g' && l.ext.m === mid).length;
       h += '<p class="accmail">' + esc(g.e || '') + '</p>';
-      h += sc.cal ? '<div class="accline">' + ic('cal') + '<span>' + plural(nc, 'Kalender', 'Kalender') + ' werden angezeigt</span><button class="lnk" data-act="go" data-v="kalverb">auswählen ›</button></div>' + accSw('g', 'push', g.push, 'Familientermine im Google Kalender', 'eigener Kalender „Familienplaner“ – dort ändern oder löschen geht auch, kommt zurück') : '<div class="accline off">' + ic('cal') + '<span>Kalender nicht erlaubt</span></div>';
+      h += sc.cal ? '<div class="accline">' + ic('cal') + '<span>' + plural(nc, 'Kalender', 'Kalender') + ' werden angezeigt</span><button class="lnk" data-act="go" data-v="kalverb">auswählen ›</button></div>' + accSw('g', 'push', g.push, 'Familientermine im Google Kalender', i && i.push && !i.err && !g.push ? 'aus, weil sie schon im iPhone-Kalender stehen – sonst wären sie am iPhone doppelt' : g.push && i && i.push && !i.err ? 'stehen auch im iPhone-Kalender – am iPhone siehst du sie deshalb doppelt' : 'eigener Kalender „Familienplaner“ – dort ändern oder löschen geht auch, kommt zurück') : '<div class="accline off">' + ic('cal') + '<span>Kalender nicht erlaubt</span></div>';
       h += sc.tasks ? accSw('g', 'tk', g.tk !== 0, 'Google Aufgaben als Listen', g.tk !== 0 ? plural(nl, 'Liste', 'Listen') + ' · abhaken geht in beide Richtungen' : '') : '<div class="accline off">' + ic('list') + '<span>Aufgaben nicht erlaubt</span></div>';
       h += sc.mail ? accSw('g', 'ml', g.ml !== 0, 'Termine aus E-Mails vorschlagen', 'nur Vorschläge – nur du siehst sie, eingetragen wird erst mit einem Tipp') : '<div class="accline off">' + ic('mail') + '<span>E-Mails nicht erlaubt</span></div>';
       if (!sc.cal || !sc.tasks || !sc.mail) h += '<p class="hint">Etwas fehlt? <a class="lnk" href="' + esc(Acc.startUrl(mid)) + '" target="_blank" data-ext="1">Nochmal verbinden</a> und alle Häkchen setzen.</p>';
@@ -6551,7 +6564,15 @@ ACT.sclEdit = () => Lock.need('x', async () => { if (await UI.confirm('Den gespe
 document.addEventListener('change', e => {
   const el = e.target; if (!el.dataset || !el.dataset.accsw) return;
   const [k, f] = el.dataset.accsw.split('/'), m = UI.p.km, on = el.checked;
-  Lock.need('x', () => {
+  Lock.need('x', async () => {
+    if (f === 'push') {
+      const a = Acc.all()[m] || {}, oth = k === 'g' ? a.i : a.g, othOn = !!(oth && oth.push && !oth.err);
+      if (k === 'g' && on && othOn) {                                   // beide an = am iPhone alles doppelt → nur auf ausdrücklichen Wunsch
+        if (!await UI.confirm('Die Familientermine stehen schon im iPhone-Kalender. Wenn du sie zusätzlich in den Google Kalender eintragen lässt, siehst du am iPhone jeden Termin doppelt. Trotzdem einschalten?', { ok: 'Trotzdem einschalten' })) { el.checked = false; return; }
+        Store.upd('', { ['acc/' + m + '/g/push']: 1, ['acc/' + m + '/g/pboth']: 1, ['acc/' + m + '/g/pauto']: null }); Acc.soon('push', '', 800); return;
+      }
+      if (k === 'g' && !on) { Store.upd('', { ['acc/' + m + '/g/push']: 0, ['acc/' + m + '/g/pboth']: null }); Acc.soon('push', '', 800); return; }
+    }
     Store.set('acc/' + m + '/' + k + '/' + f, on ? 1 : 0);
     if (f === 'push') Acc.soon('push', '', 800);
     if (f === 'tk') { if (on) Acc.soon('tasks', m, 500); else { const u = {}; for (const l of Ls.all()) if (l.ext && l.ext.k === 'g' && l.ext.m === m) u['ls/' + l.id] = null; Store.upd('', u); } }
