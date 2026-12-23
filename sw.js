@@ -1,5 +1,5 @@
-/* Familienplaner · Offline-Speicher & Mitteilungen · Version 1.19.5 · Stand 23.12.2026 11:06 */
-const V = '1.19.5', C = 'fp-' + V;
+/* Familienplaner · Offline-Speicher & Mitteilungen · Version 1.20.0 · Stand 23.12.2026 14:24 */
+const V = '1.20.0', C = 'fp-' + V;
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('fp-') && k !== C).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
@@ -29,5 +29,7 @@ self.addEventListener('push', e => {
 });
 self.addEventListener('notificationclick', e => {
   e.notification.close();
-  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(l => { for (const c of l) if ('focus' in c) return c.focus(); return self.clients.openWindow((e.notification.data && e.notification.data.url) || './'); }));
+  const tag = e.notification.tag || '', url = (e.notification.data && e.notification.data.url) || './';
+  /* offene App nach vorn holen und ihr sagen, welche Mitteilung angetippt wurde (Haustür → Kamera zeigen); sonst mit der Adresse der Mitteilung öffnen */
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(l => { for (const c of l) if ('focus' in c) { try { c.postMessage({ fp: 'nclick', tag, url }); } catch (x) { } return c.focus(); } return self.clients.openWindow(url); }));
 });
