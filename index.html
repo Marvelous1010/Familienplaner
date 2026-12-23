@@ -1131,17 +1131,34 @@ body.wide .hweek .hcard>b{padding-right:12px}
 /* Sicherungen und Papierkorb */
 .bkst{margin:0 0 10px}.bkl{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:16px;overflow:hidden}.bkl .mrow{background:none}.bkl .mrow .ic{width:18px;height:18px;color:var(--ink3)}.bkp{margin-top:4px;padding-left:6px;border-left:3px solid var(--line)}
 .trl .mrow small{white-space:normal}
+
+/* Notfall- und Babysitter-Karte */
+.nf{display:grid;grid-template-columns:1fr;gap:12px;max-width:1000px;margin:0 auto}body.wide .nf{grid-template-columns:1fr 1fr;align-items:start}
+.nf-col{display:flex;flex-direction:column;gap:12px;min-width:0}.nf .card h4{margin-bottom:10px}
+.nf-big{display:flex;align-items:center;gap:14px;padding:12px 16px;border-radius:18px;color:#fff;text-decoration:none;margin-bottom:8px}.nf-big.red{background:#D93025}.nf-big.blue{background:#1A56B0}
+.nf-big b{font-size:38px;font-weight:900;letter-spacing:.5px;line-height:1;min-width:86px}.nf-big span{display:flex;flex-direction:column;font-weight:750;font-size:16.5px}.nf-big small{font-weight:600;opacity:.92;font-size:13px}
+.nf-adr{border:2px dashed var(--line);border-radius:16px;padding:10px 14px;display:flex;flex-direction:column;gap:2px;align-items:flex-start}
+.nf-adr small{color:var(--ink3);font-weight:650}.nf-adr b{font-size:21px;line-height:1.25}.nf-adr span{color:var(--ink2);font-size:14.5px}
+.nf-row{display:flex;align-items:center;gap:11px;padding:9px 0;border-bottom:1px solid var(--line)}.nf-row:last-child{border-bottom:0}.nf-row>span{font-size:24px;width:32px;text-align:center;flex:none}
+.nf-row>div{flex:1;min-width:0;display:flex;flex-direction:column}.nf-row b{font-weight:700}.nf-row small{color:var(--ink3);font-size:13px}
+.nf-tel{flex:none;font-weight:850;font-size:17px;color:var(--acc);text-decoration:none;padding:8px 12px;border-radius:12px;background:var(--card2);white-space:nowrap;font-variant-numeric:tabular-nums}
+.nf-kid{display:flex;gap:11px;padding:8px 0;border-bottom:1px solid var(--line)}.nf-kid:last-child{border-bottom:0}.nf-kid>div{flex:1;min-width:0}
+.nf-kid b{font-size:16.5px}.nf-kid b small{font-weight:600;color:var(--ink3)}.nf-kid p,.nf-txt{margin:3px 0 0;line-height:1.45}.nf-kid small{color:var(--ink3)}
+.nf-w{display:flex;gap:14px;align-items:center}.nf-w .qr{width:132px;height:132px;flex:none;background:#fff;border-radius:12px;padding:7px}.nf-w .qr svg{width:100%;height:100%;display:block}
+.nf-w>div:last-child{display:flex;flex-direction:column;gap:3px;min-width:0}.nf-w small{color:var(--ink3)}.nf-w b{font-size:18px;overflow-wrap:anywhere}.nf-w code{font-size:16px;font-weight:700;background:var(--card2);padding:5px 9px;border-radius:9px;overflow-wrap:anywhere;align-self:flex-start}
+.nf-form h4{margin:16px 0 6px}.nf-form>.inp{margin-bottom:7px;width:100%}.nf-form textarea.inp{width:100%}
+.nf-crow{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) auto;gap:6px;margin-bottom:9px}.nf-crow [data-k="x"]{grid-column:1/3;grid-row:2}.nf-crow .ib{grid-row:1/3;grid-column:3;align-self:center}
 </style>
 </head>
 <body>
-<!-- Familienplaner · Version 1.19.1 · Stand 23.12.2026 08:20 -->
+<!-- Familienplaner · Version 1.19.2 · Stand 23.12.2026 08:46 -->
 <div class="app"><nav id="rail"></nav><div id="main"><header id="top"></header><section id="view"></section><nav id="tabs"></nav></div></div>
 <button id="fab" aria-label="Neu" style="display:none"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
 <div id="sheets"></div><div id="toasts"></div>
 <script>
 'use strict';
 /* ===== Familienplaner · Kern ===== */
-const APP_V = '1.19.1', APP_STAND = '23.12.2026 08:20', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
+const APP_V = '1.19.2', APP_STAND = '23.12.2026 08:46', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -5007,7 +5024,7 @@ setInterval(() => Wake.sync(), 30000);
 /* ===== Mehr: Stundenplan, Wecker, Erinnerungen, Familie, Kalender verbinden, Handys verbinden, Einstellungen, Hilfe ===== */
 /* Mehr: nur noch die Sachen für die Familie – alles zum Einrichten liegt unter Einstellungen */
 const MORE_FAM = [['punkte', 'Punkte & Belohnungen', '⭐', 1], ['fotos', 'Fotos & Bilderrahmen', '🖼️', 1], ['kameras', 'Kameras', '📷', 1], ['pinnwand', 'Pinnwand', '📝'], ['abstimmen', 'Abstimmungen', '🗳️'], ['kids', 'Kids-Modus', '🧒'], ['muell', 'Müllkalender', '🗑️'],
-  ['stundenplan', 'Stundenplan', '🗓️'], ['wecker', 'Wecker', '⏰'], ['erinnerungen', 'Erinnerungen', '🔔'], ['neu', 'Was ist neu', '✨']];
+  ['stundenplan', 'Stundenplan', '🗓️'], ['wecker', 'Wecker', '⏰'], ['erinnerungen', 'Erinnerungen', '🔔'], ['notfall', 'Notfall & Babysitter', '🆘'], ['neu', 'Was ist neu', '✨']];
 const SET_HUB = [['Familie', [['familie', '👨‍👩‍👧‍👦', 'Familie & Profile', 'Namen, Farben, Geburtstage'], ['kids', '🧒', 'Kids-Modus & Eltern-PIN', 'Was die Kinder dürfen']]],
   ['Verbinden', [['handy', '📱', 'Handys verbinden', 'iPhone per QR-Code'], ['konten', '🔗', 'Konten verbinden', 'Google, iCloud, E-Mail'], ['kalverb', '📅', 'Kalender verbinden', 'Abos und Feiertage'],
     ['apple', '🍎', 'iPhone-Erinnerungen', 'Kurzbefehl & Automation'], ['kameras', '📷', 'Kameras (EZVIZ)', 'Zugang & Klingel'], ['claude', '✨', 'Claude (KI)', 'Schlüssel & Sprachbefehle']]]];
@@ -5332,6 +5349,7 @@ V.hilfe = {
       q('Müllkalender', '<p>Mehr → <b>Müllkalender</b> → Ort, Straße und Hausnummer wählen. Die Abfuhrtermine kommen vom Bergischen Abfallwirtschaftsverband (AbfallNavi) und stehen im Kalender. Am Vorabend erinnert das Tablet und schickt eine Mitteilung aufs Handy. Frag auch „Welcher Müll kommt morgen?“.</p>') +
       q('Klingel → Kamera', '<p>Kameras → <b>🔔 Klingel</b> → die Klingel-Kamera ankreuzen. Klingelt es, zeigt das Tablet sofort das Live-Bild im Vollbild (auch nachts und im Kids-Modus) und schließt es von selbst wieder. Mit „Probe-Klingeln“ testen, mit „Letzte Meldungen ansehen“ prüfen, was EZVIZ meldet.</p>') +
       q('Geheime Geschenklisten', '<p>Liste anlegen → Art „Geschenkliste“ → auswählen, wer sie sehen darf. Sie erscheint nur auf diesen Handys, am Tablet bleibt sie versteckt (außer ihr erlaubt sie mit Eltern-PIN).</p>') +
+      q('Notfall & Babysitter', '<p>Mehr → <b>🆘 Notfall & Babysitter</b>: eine Karte für alle, die auf die Kinder aufpassen. Oben stehen 112 und 110 und eure Adresse (das fragt die Leitstelle zuerst), darunter Giftnotruf, ärztlicher Bereitschaftsdienst und Apotheken-Notdienst. Am Handy ruft ein Tipp auf die Nummer direkt an.</p><p>Mit <b>Bearbeiten</b> (nur Eltern) tragt ihr ein, wen man erreicht, was jedes Kind braucht (Schlafenszeit, Essen, Kuscheltier) und was sonst gut zu wissen ist. Wer möchte, hinterlegt das <b>Gäste-WLAN</b> – daraus wird ein Code zum Scannen.</p>') +
       q('Sicherung & Papierkorb', '<p><b>Automatische Sicherung:</b> Jede Nacht wird alles gesichert (ohne Fotos) – das Tablet an der Wand macht das ab 3 Uhr, sonst das erste Handy am Vormittag. Aufbewahrt werden 7 Tage. Unter Mehr → Einstellungen → Daten → <b>🛟 Sicherungen ansehen</b> holst du einen Stand zurück: alles oder nur einen Bereich (z. B. nur die Rezepte). Vorher wird der jetzige Stand gesichert – du kannst also wieder zurück.</p><p><b>🗑️ Papierkorb:</b> Gelöschte Termine, Aufgaben, Listen, Rezepte, Erinnerungen, Wecker, Belohnungen und Personen bleiben 30 Tage im Papierkorb (Einstellungen → Daten) und lassen sich mit einem Tipp zurückholen.</p>') +
       q('Offline', '<p>Alles bleibt ohne Internet sichtbar. Änderungen werden gemerkt und automatisch übertragen, sobald wieder Internet da ist (oben/links steht dann „x warten“).</p>') +
       q('Wenn etwas nicht klappt', '<p>Mehr → Einstellungen → Daten → <b>Fehlerprotokoll</b> → Kopieren, und an Claude schicken.</p>') + '</div>';
@@ -13343,7 +13361,7 @@ const Bk = {
 
 /* Bereiche, die man einzeln zurückholen kann */
 const BK_PARTS = [['cal', 'Termine, Erinnerungen, Wecker, Stundenplan', ['ev', 'rm', 'al', 'tt']], ['tk', 'Aufgaben, Sterne & Belohnungen', ['tk', 'dn', 'lg', 'rw']], ['ls', 'Listen', ['ls']],
-  ['rc', 'Rezepte, Essensplan & Kalorien', ['rc', 'ml', 'mn', 'mb', 'kt']], ['fam', 'Familie & Einstellungen', ['mem', 'set', 'meta', 'cal']]];
+  ['rc', 'Rezepte, Essensplan & Kalorien', ['rc', 'ml', 'mn', 'mb', 'kt']], ['fam', 'Familie, Notfall-Karte & Einstellungen', ['mem', 'set', 'meta', 'cal', 'nf']]];
 /* bleibt beim Zurückholen von „Alles“, wie es jetzt ist: Geräte, Mitteilungs-Anmeldungen, Kameras, Neuigkeiten, Papierkorb */
 const BK_KEEP = ['dev', 'push', 'cam', 'act', 'tr'];
 ACT.bkNow = () => Lock.need('x', async () => { try { toast('Sichere …'); await Bk.save(Bk.key(), 'hand'); toast('Sicherung gespeichert ✓'); if (Sheet.stack.length) ACT.bkList(); } catch (e) { toast(esc(e.message), { bad: true }); } });
@@ -13418,6 +13436,69 @@ V.papierkorb = {
 ACT.trBack = a => Lock.need('x', () => { const x = (S().tr || {})[a.dataset.id]; if (x && Trash.restore(a.dataset.id)) { Snd.ok(); toast('„' + esc(x.t || 'Eintrag') + '“ ist wieder da ✓'); } });
 ACT.trKill = a => Lock.need('x', async () => { const x = (S().tr || {})[a.dataset.id]; if (!x) return; if (await UI.confirm('„' + esc(x.t || 'Eintrag') + '“ endgültig löschen? Das lässt sich nicht rückgängig machen.', { ok: 'Endgültig löschen', danger: true })) Trash.purge([a.dataset.id]); });
 ACT.trEmpty = () => Lock.need('x', async () => { const l = Trash.all(); if (!l.length) return; if (await UI.confirm('Papierkorb leeren? ' + plural(l.length, 'Eintrag wird', 'Einträge werden') + ' endgültig gelöscht.', { ok: 'Leeren', danger: true })) { Trash.purge(Object.keys(S().tr || {})); toast('Papierkorb geleert'); } });
+
+/* ===== Notfall- und Babysitter-Karte: Notrufnummern, unsere Adresse, wen man erreicht, was die Kinder brauchen, Gäste-WLAN =====
+   Lesen darf jeder (dafür ist die Karte da), ändern nur die Eltern. Am Handy sind alle Nummern zum Antippen. */
+/* Giftnotruf je Bundesland (7 Zentralen, rund um die Uhr; geprüft Dez. 2026) */
+const GIFT = { NW: ['Bonn', '0228 19240'], BW: ['Freiburg', '0761 19240'], BY: ['München', '089 19240'], BE: ['Berlin', '030 19240'], BB: ['Berlin', '030 19240'],
+  HB: ['Göttingen', '0551 19240'], HH: ['Göttingen', '0551 19240'], NI: ['Göttingen', '0551 19240'], SH: ['Göttingen', '0551 19240'],
+  HE: ['Mainz', '06131 19240'], RP: ['Mainz', '06131 19240'], SL: ['Mainz', '06131 19240'], MV: ['Erfurt', '0361 730730'], SN: ['Erfurt', '0361 730730'], ST: ['Erfurt', '0361 730730'], TH: ['Erfurt', '0361 730730'] };
+const Nf = {
+  d() { return S().nf || {}; },
+  contacts() { return Object.entries(this.d().c || {}).map(([id, v]) => ({ id, ...v })).sort((a, b) => (a.o || 0) - (b.o || 0)); },
+  tel(n) { return String(n || '').replace(/[^\d+]/g, ''); },
+  /* Nummer zum Antippen (am Handy ruft das an) */
+  call(n, cls) { return '<a class="nf-tel ' + (cls || '') + '" href="tel:' + esc(this.tel(n)) + '">' + esc(n) + '</a>'; },
+  gift() { return GIFT[setting('bl', '') || 'NW'] || GIFT.NW; },
+  wifi() { const w = this.d().w || {}; return w.s ? 'WIFI:T:' + (w.p ? 'WPA' : 'nopass') + ';S:' + String(w.s).replace(/([\\;,:"])/g, '\\$1') + ';' + (w.p ? 'P:' + String(w.p).replace(/([\\;,:"])/g, '\\$1') + ';' : '') + ';' : ''; }
+};
+V.notfall = {
+  title() { return backBtn() + '<h2>Notfall & Babysitter</h2>'; },
+  tools() { return '<button class="btn ghost" data-act="nfEdit">' + ic('edit') + (UI.wide ? ' Bearbeiten' : '') + '</button>'; },
+  render() {
+    const d = Nf.d(), g = Nf.gift(), cs = Nf.contacts(), kids = M.kids(), w = d.w || {}, adr = [d.a1, d.a2].filter(Boolean);
+    const big = (n, t, s, cls) => '<a class="nf-big ' + cls + '" href="tel:' + Nf.tel(n) + '"><b>' + n + '</b><span>' + t + '<small>' + s + '</small></span></a>';
+    const empty = !adr.length && !cs.length && !d.txt && !Object.keys(d.k || {}).length && !w.s;
+    return '<div class="nf">' +
+      '<div class="nf-col"><div class="card nf-sos"><h4>🚨 Im Notfall</h4>' + big('112', 'Feuerwehr & Rettungsdienst', 'bei Lebensgefahr, Unfall, Feuer', 'red') + big('110', 'Polizei', 'Einbruch, Gefahr, Unfall ohne Verletzte', 'blue') +
+        '<div class="nf-adr">' + (adr.length ? '<small>Am Telefon sagen: Wo sind wir?</small><b>' + adr.map(esc).join('<br>') + '</b>' + (d.a3 ? '<span>' + esc(d.a3) + '</span>' : '') : '<small>Unsere Adresse fehlt noch – beim Notruf ist sie das Wichtigste.</small><button class="lnk" data-act="nfEdit">Adresse eintragen</button>') + '</div></div>' +
+      '<div class="card nf-more"><h4>☎️ Wenn es nicht lebensbedrohlich ist</h4>' +
+        '<div class="nf-row"><span>☠️</span><div><b>Giftnotruf ' + g[0] + '</b><small>Etwas Giftiges verschluckt? Rund um die Uhr</small></div>' + Nf.call(g[1]) + '</div>' +
+        '<div class="nf-row"><span>🩺</span><div><b>Ärztlicher Bereitschaftsdienst</b><small>Arztpraxis zu, aber es kann nicht warten</small></div>' + Nf.call('116 117') + '</div>' +
+        '<div class="nf-row"><span>💊</span><div><b>Apotheken-Notdienst</b><small>Welche Apotheke hat jetzt offen? Vom Handy: 22 8 33</small></div>' + Nf.call('0800 00 22833') + '</div></div></div>' +
+      '<div class="nf-col"><div class="card"><h4>📞 Wen ihr erreicht</h4>' + (cs.length ? cs.map(c => '<div class="nf-row"><span>' + esc(c.ic || '👤') + '</span><div><b>' + esc(c.n) + '</b>' + (c.x ? '<small>' + esc(c.x) + '</small>' : '') + '</div>' + (c.tel ? Nf.call(c.tel) : '') + '</div>').join('') : '<div class="empty sm">Noch niemand eingetragen. <button class="lnk" data-act="nfEdit">Nummern eintragen</button></div>') + '</div>' +
+      (kids.length ? '<div class="card"><h4>🧒 Die Kinder</h4>' + kids.map(k => { const t = (d.k || {})[k.id]; return '<div class="nf-kid">' + av(k, 38) + '<div><b>' + esc(k.n) + Nf_age(k) + '</b>' + (t ? '<p>' + esc(t).replace(/\n/g, '<br>') + '</p>' : '<small>Noch nichts eingetragen (Schlafenszeit, Essen, was hilft beim Einschlafen …)</small>') + '</div></div>'; }).join('') + '</div>' : '') +
+      (d.txt ? '<div class="card"><h4>🏠 Gut zu wissen</h4><p class="nf-txt">' + esc(d.txt).replace(/\n/g, '<br>') + '</p></div>' : '') +
+      (w.s ? '<div class="card nf-wifi"><h4>📶 Gäste-WLAN</h4><div class="nf-w"><div class="qr">' + QR.svg(Nf.wifi()) + '</div><div><small>Mit der Handy-Kamera scannen – oder von Hand:</small><b>' + esc(w.s) + '</b>' + (w.p ? '<code>' + esc(w.p) + '</code>' : '<span>ohne Passwort</span>') + '</div></div></div>' : '') +
+      (empty ? '<p class="hint c">Tippe oben auf „Bearbeiten“ und trage ein, was ein Babysitter oder die Großeltern wissen müssen.</p>' : '') + '</div></div>';
+  }
+};
+function Nf_age(k) { if (!k.b || +k.b.slice(0, 4) < 1900) return ''; const td = Dt.today(); let a = +td.slice(0, 4) - +k.b.slice(0, 4); if (td.slice(5) < k.b.slice(5)) a--; return a >= 0 && a < 18 ? ' <small>(' + a + ')</small>' : ''; }
+ACT.nfEdit = () => Lock.need('x', () => {
+  const d = Nf.d(), cs = Nf.contacts(), kids = M.kids(), w = d.w || {};
+  const crow = c => '<div class="nf-crow" data-id="' + esc(c.id || '') + '"><input class="inp" data-k="n" placeholder="Name, z. B. Oma Gisela" value="' + esc(c.n || '') + '" maxlength="40"><input class="inp" data-k="tel" type="tel" inputmode="tel" placeholder="Telefon" value="' + esc(c.tel || '') + '" maxlength="24"><input class="inp" data-k="x" placeholder="Hinweis (optional), z. B. wohnt nebenan" value="' + esc(c.x || '') + '" maxlength="60"><button type="button" class="ib" data-x="rm" aria-label="Entfernen">' + ic('trash') + '</button></div>';
+  const html = '<form class="frm nf-form">' +
+    '<h4>Unsere Adresse</h4><p class="hint">Steht groß auf der Karte – beim Notruf fragt die Leitstelle zuerst, wo ihr seid.</p><input class="inp" name="a1" placeholder="Straße und Hausnummer" value="' + esc(d.a1 || '') + '" maxlength="60" autocomplete="off"><input class="inp" name="a2" placeholder="PLZ und Ort" value="' + esc(d.a2 || '') + '" maxlength="60" autocomplete="off"><input class="inp" name="a3" placeholder="Hinweis für den Rettungsdienst (optional), z. B. Eingang hinten" value="' + esc(d.a3 || '') + '" maxlength="80">' +
+    '<h4>Wen erreicht man?</h4><div class="nf-cl">' + (cs.length ? cs : [{}, {}]).map(crow).join('') + '</div><button type="button" class="btn ghost sm" data-x="add">' + ic('plus') + ' Noch jemand</button>' +
+    (kids.length ? '<h4>Die Kinder</h4>' + kids.map(k => '<label class="lbl">' + esc(k.n) + '<textarea class="inp" name="k_' + k.id + '" rows="3" maxlength="600" placeholder="Schlafenszeit, Essen, Kuscheltier, was sie nicht dürfen …">' + esc((d.k || {})[k.id] || '') + '</textarea></label>').join('') : '') +
+    '<h4>Gut zu wissen</h4><textarea class="inp" name="txt" rows="4" maxlength="1200" placeholder="Fernseher, Heizung, Schlüssel, Haustier, wann wir zurück sind …">' + esc(d.txt || '') + '</textarea>' +
+    '<h4>Gäste-WLAN (optional)</h4><p class="hint">Daraus wird ein Code zum Scannen. Das Passwort steht dann offen auf der Karte und wird wie alles andere bei euren Familiendaten gespeichert – nimm deshalb das Gäste-WLAN, nicht euer eigenes.</p><input class="inp" name="ws" placeholder="Name des WLANs" value="' + esc(w.s || '') + '" maxlength="40" autocomplete="off" autocapitalize="off"><input class="inp" name="wp" placeholder="Passwort des Gäste-WLANs" value="' + esc(w.p || '') + '" maxlength="64" autocomplete="off" autocapitalize="off" spellcheck="false">' +
+    '<div class="row end sticky"><button type="button" class="btn ghost" data-x="0">Abbrechen</button><button class="btn pri">Speichern</button></div></form>';
+  const sh = Sheet.open({ title: 'Notfall-Karte bearbeiten', html, wide: UI.wide }), f = $('form', sh.el), cl = $('.nf-cl', f);
+  f.addEventListener('click', e => {
+    const b = e.target.closest('[data-x]'); if (!b) return;
+    if (b.dataset.x === '0') sh.close();
+    else if (b.dataset.x === 'add') { cl.insertAdjacentHTML('beforeend', crow({})); const i = $('.nf-crow:last-child input', cl); if (i) i.focus(); }
+    else if (b.dataset.x === 'rm') b.closest('.nf-crow').remove();
+  });
+  f.addEventListener('submit', e => {
+    e.preventDefault(); const v = F.read(f), c = {}, k = {}; let o = 0;
+    for (const r of $$('.nf-crow', cl)) { const g = x => $('[data-k="' + x + '"]', r).value.trim(); if (!g('n') && !g('tel')) continue; c[r.dataset.id || uid() + o] = JSON.parse(JSON.stringify({ n: g('n') || g('tel'), tel: g('tel') || undefined, x: g('x') || undefined, o: o++ })); }
+    for (const kid of kids) { const t = String(v['k_' + kid.id] || '').trim(); if (t) k[kid.id] = t; }
+    const out = { a1: v.a1.trim(), a2: v.a2.trim(), a3: v.a3.trim(), txt: v.txt.trim(), c, k, w: v.ws.trim() ? { s: v.ws.trim(), p: v.wp } : null, at: Date.now() };
+    Store.set('nf', JSON.parse(JSON.stringify(out))); sh.close(); Snd.ok(); toast('Notfall-Karte gespeichert ✓');
+  });
+});
 
 /* ===== Einrichtung (Familie anlegen / verbinden) und Start ===== */
 const ALPHA = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
