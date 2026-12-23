@@ -1134,14 +1134,14 @@ body.wide .hweek .hcard>b{padding-right:12px}
 </style>
 </head>
 <body>
-<!-- Familienplaner · Version 1.19.0 · Stand 23.12.2026 07:46 -->
+<!-- Familienplaner · Version 1.19.1 · Stand 23.12.2026 08:20 -->
 <div class="app"><nav id="rail"></nav><div id="main"><header id="top"></header><section id="view"></section><nav id="tabs"></nav></div></div>
 <button id="fab" aria-label="Neu" style="display:none"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
 <div id="sheets"></div><div id="toasts"></div>
 <script>
 'use strict';
 /* ===== Familienplaner · Kern ===== */
-const APP_V = '1.19.0', APP_STAND = '23.12.2026 07:46', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
+const APP_V = '1.19.1', APP_STAND = '23.12.2026 08:20', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -3578,7 +3578,7 @@ ACT.rcOpen = a => {
     if (b.dataset.x === 'nope') tasteSheet({ dish: r });
     if (b.dataset.x === 'ok' && badG) { Taste.delDish(badG.k); b.closest('.ta-note').remove(); toast('„' + esc(r.t) + '“ darf wieder in den Plan'); }
     if (b.dataset.x === 'edit') Lock.need('x', () => { sh.close(); rcForm(r.id); });
-    if (b.dataset.x === 'del') Lock.need('x', async () => { if (await UI.confirm('Rezept „' + esc(r.t) + '“ löschen?', { ok: 'Löschen', danger: true })) { Store.del('rc/' + r.id); if (r.img) Blobs.del(r.img); sh.close(); } });
+    if (b.dataset.x === 'del') Lock.need('x', async () => { if (await UI.confirm('Rezept „' + esc(r.t) + '“ löschen?', { ok: 'Löschen', danger: true })) { Store.del('rc/' + r.id); sh.close(); toast('Gelöscht – liegt 30 Tage im Papierkorb'); } });
     if (b.dataset.x === 'plan') {
       const p = Sheet.open({ title: 'Einplanen', small: true, html: '<form class="frm"><label class="lbl">Tag<input class="inp" type="date" name="d" value="' + Dt.today() + '"></label>' + F.seg('s', Meal.slots().map(([k, t, e]) => [k, e + ' ' + t]), Meal.slots().find(x => x[0] === 'd') ? 'd' : Meal.slots()[0][0]) + '<div class="row end"><button class="btn pri">Einplanen</button></div></form>' });
       $('form', p.el).addEventListener('submit', ev => { ev.preventDefault(); const v = F.read(p.el); Lock.need('ls', () => { Store.set('ml/' + v.d + '/' + v.s, { r: r.id }); Act.log('ml', 'hat „' + r.t + '“ für ' + relLow(v.d) + ' eingeplant'); p.close(); sh.close(); toast('Eingeplant für ' + Dt.fmt(v.d, 'day')); }); });
@@ -4742,7 +4742,7 @@ ACT.liTog = a => Lock.need('ls', () => {
     /* abgehakt: verknüpfter Kalender-Termin wird gelöscht („muss bei beiden raus“) */
     const ev = it.ev && getP(S(), 'ev/' + it.ev);
     Store.upd(p, { x: true, xt: Date.now(), xb: D.m || '', ...(ev ? { evb: ev } : {}), ...gx }); Snd.tone(1100, 0, .08, 'sine', .15);
-    if (ev) { Store.del('ev/' + it.ev); toast('Abgehakt – auch aus dem Kalender genommen', { act: 'Rückgängig', fn: () => ACT.liTog(a) }); }
+    if (ev) { Store.set('ev/' + it.ev, null); toast('Abgehakt – auch aus dem Kalender genommen', { act: 'Rückgängig', fn: () => ACT.liTog(a) }); }
   }
   gxSoon(l);
 });
@@ -4800,7 +4800,7 @@ function liEvSync(it, upd) {
   else { u.s = upd.due; u.e = upd.due; u.ad = true; }
   Store.upd('ev/' + it.ev, u);
 }
-ACT.liClear = a => Lock.need('ls', async () => { const l = Ls.get(a.dataset.l), u = {}, evs = []; for (const i of Ls.items(l).filter(i => i.x)) { u['i/' + i.id] = null; if (l.ext && i.gid) u['dx/' + i.gid] = 1; if (i.ev && getP(S(), 'ev/' + i.ev)) evs.push(i.ev); } if (!Object.keys(u).length) return; if (await UI.confirm('Alle erledigten Einträge löschen?' + (l.ext ? ' (Auch in Google Aufgaben.)' : ''), { ok: 'Löschen', danger: true })) { Store.upd('ls/' + l.id, u); for (const id of evs) Store.del('ev/' + id); gxSoon(l); } });
+ACT.liClear = a => Lock.need('ls', async () => { const l = Ls.get(a.dataset.l), u = {}, evs = []; for (const i of Ls.items(l).filter(i => i.x)) { u['i/' + i.id] = null; if (l.ext && i.gid) u['dx/' + i.gid] = 1; if (i.ev && getP(S(), 'ev/' + i.ev)) evs.push(i.ev); } if (!Object.keys(u).length) return; if (await UI.confirm('Alle erledigten Einträge löschen?' + (l.ext ? ' (Auch in Google Aufgaben.)' : ''), { ok: 'Löschen', danger: true })) { Store.upd('ls/' + l.id, u); for (const id of evs) Store.set('ev/' + id, null); gxSoon(l); } });
 ACT.lsNew = () => Lock.need('x', () => lsForm());
 ACT.lsMenu = a => {
   const l = Ls.get(a.dataset.l);
@@ -5237,7 +5237,10 @@ V.einstellungen = {
     h += sec(ic('link') + ' Zwischenstation (Push & Google/Apple/Outlook)',
       '<p class="hint">Einmal bei Cloudflare einrichten (Anleitung kam mit der App). Danach hier die Adresse eintragen – sie gilt für alle Geräte.</p><div class="row"><input class="inp" id="wurl" placeholder="https://familie.….workers.dev" value="' + esc(w) + '"><button class="btn ghost" data-act="workerSave">Prüfen & speichern</button></div>' + (w ? '<p class="hint">✓ eingerichtet</p>' : ''));
     h += sec(ic('qr') + ' Familiencode', '<div class="fcode sm">' + esc((D.code || '').slice(0, 4) + '-' + (D.code || '').slice(4)) + '</div><button class="btn ghost" data-act="go" data-v="handy">Handys verbinden / Geräte</button>');
+    const bk = setting('bk', null), trN = Trash.all().length;
     h += sec(ic('dl') + ' Daten',
+      '<p class="bkst">🛟 <b>Automatische Sicherung</b> jede Nacht, 7 Tage aufbewahrt (ohne Fotos). ' + (bk && bk.at ? 'Zuletzt: ' + Dt.fmt(Dt.ymd(new Date(bk.at)), 'rel').toLowerCase() + ', ' + Dt.hm(new Date(bk.at)) + ' Uhr.' : 'Die erste entsteht heute Nacht.') + '</p>' +
+      '<div class="row wrap"><button class="btn ghost" data-act="bkList">🛟 Sicherungen ansehen</button><button class="btn ghost" data-act="go" data-v="papierkorb">🗑️ Papierkorb' + (trN ? ' (' + trN + ')' : '') + '</button></div>' +
       '<div class="row wrap"><button class="btn ghost" data-act="backup">' + ic('dl') + ' Sicherung herunterladen</button><label class="btn ghost">' + ic('up') + ' Sicherung einspielen<input type="file" accept=".json,application/json" hidden id="restore"></label><button class="btn ghost" data-act="reload">' + ic('refresh') + ' App neu laden</button></div>' +
       '<details><summary>Fehlerprotokoll (' + Log.list.length + ')</summary><pre class="log">' + esc(Log.list.slice(0, 40).join('\n') || 'Keine Fehler 👍') + '</pre><button class="btn ghost sm" data-act="logCopy">' + ic('copy') + ' Kopieren</button></details>' +
       '<details><summary>Gerät abmelden</summary><p class="hint">Entfernt die Familie nur von diesem Gerät. Die Daten bleiben für alle anderen erhalten.</p><button class="btn danger" data-act="leave">Von diesem Gerät abmelden</button></details>');
@@ -5329,6 +5332,7 @@ V.hilfe = {
       q('Müllkalender', '<p>Mehr → <b>Müllkalender</b> → Ort, Straße und Hausnummer wählen. Die Abfuhrtermine kommen vom Bergischen Abfallwirtschaftsverband (AbfallNavi) und stehen im Kalender. Am Vorabend erinnert das Tablet und schickt eine Mitteilung aufs Handy. Frag auch „Welcher Müll kommt morgen?“.</p>') +
       q('Klingel → Kamera', '<p>Kameras → <b>🔔 Klingel</b> → die Klingel-Kamera ankreuzen. Klingelt es, zeigt das Tablet sofort das Live-Bild im Vollbild (auch nachts und im Kids-Modus) und schließt es von selbst wieder. Mit „Probe-Klingeln“ testen, mit „Letzte Meldungen ansehen“ prüfen, was EZVIZ meldet.</p>') +
       q('Geheime Geschenklisten', '<p>Liste anlegen → Art „Geschenkliste“ → auswählen, wer sie sehen darf. Sie erscheint nur auf diesen Handys, am Tablet bleibt sie versteckt (außer ihr erlaubt sie mit Eltern-PIN).</p>') +
+      q('Sicherung & Papierkorb', '<p><b>Automatische Sicherung:</b> Jede Nacht wird alles gesichert (ohne Fotos) – das Tablet an der Wand macht das ab 3 Uhr, sonst das erste Handy am Vormittag. Aufbewahrt werden 7 Tage. Unter Mehr → Einstellungen → Daten → <b>🛟 Sicherungen ansehen</b> holst du einen Stand zurück: alles oder nur einen Bereich (z. B. nur die Rezepte). Vorher wird der jetzige Stand gesichert – du kannst also wieder zurück.</p><p><b>🗑️ Papierkorb:</b> Gelöschte Termine, Aufgaben, Listen, Rezepte, Erinnerungen, Wecker, Belohnungen und Personen bleiben 30 Tage im Papierkorb (Einstellungen → Daten) und lassen sich mit einem Tipp zurückholen.</p>') +
       q('Offline', '<p>Alles bleibt ohne Internet sichtbar. Änderungen werden gemerkt und automatisch übertragen, sobald wieder Internet da ist (oben/links steht dann „x warten“).</p>') +
       q('Wenn etwas nicht klappt', '<p>Mehr → Einstellungen → Daten → <b>Fehlerprotokoll</b> → Kopieren, und an Claude schicken.</p>') + '</div>';
   }
@@ -8044,19 +8048,19 @@ const Cmd = {
         const id = uid(); Store.set('ev/' + id, ev);
         const when = Dt.fmt(a.d, 'day') + (ad ? '' : ', ' + a.s + ' Uhr');
         Act.log('ev', 'hat „' + ev.t + '“ per Sprache eingetragen (' + when + ')');
-        done.push({ ic: '📅', t: esc(ev.t) + ' · ' + when + (m.length ? ' · ' + esc(joinDe(m.map(x => M.name(x)))) : ''), say: ev.t + ' am ' + Dt.fmt(a.d, 'dayLong') + (ad ? '' : ' um ' + timeWords(a.s)) + ' steht im Kalender', undo: () => Store.del('ev/' + id) });
+        done.push({ ic: '📅', t: esc(ev.t) + ' · ' + when + (m.length ? ' · ' + esc(joinDe(m.map(x => M.name(x)))) : ''), say: ev.t + ' am ' + Dt.fmt(a.d, 'dayLong') + (ad ? '' : ' um ' + timeWords(a.s)) + ' steht im Kalender', undo: () => Store.set('ev/' + id, null) });
       } else if (a.t === 'aufgabe') {
         const m = [...new Set((a.m || []).map(x => this.who(x)).filter(Boolean))];
         const tk = JSON.parse(JSON.stringify({ t: a.ti, ic: kEmoji(a.ti) || '✅', m, p: 0, k: 'o', d: a.d || undefined, rt: a.rt || undefined, o: Date.now() % 1e7 }));
         const id = uid(); Store.set('tk/' + id, tk); Act.log('tk', 'hat die Aufgabe „' + tk.t + '“ per Sprache angelegt');
-        done.push({ ic: tk.ic, t: 'Aufgabe: ' + esc(tk.t) + (a.d ? ' · ' + Dt.fmt(a.d, 'day') : '') + (a.rt ? ' · Erinnerung ' + a.rt : '') + (m.length ? ' · ' + esc(joinDe(m.map(x => M.name(x)))) : ''), say: (a.rt ? 'Ich erinnere ' + (m.length === 1 && m[0] === D.m ? 'dich' : m.length ? joinDe(m.map(x => M.name(x))) : 'euch') + (a.d ? ' ' + dayWord(a.d) : '') + ' um ' + timeWords(a.rt) + ' an: ' : 'Neue Aufgabe: ') + tk.t, undo: () => Store.del('tk/' + id) });
+        done.push({ ic: tk.ic, t: 'Aufgabe: ' + esc(tk.t) + (a.d ? ' · ' + Dt.fmt(a.d, 'day') : '') + (a.rt ? ' · Erinnerung ' + a.rt : '') + (m.length ? ' · ' + esc(joinDe(m.map(x => M.name(x)))) : ''), say: (a.rt ? 'Ich erinnere ' + (m.length === 1 && m[0] === D.m ? 'dich' : m.length ? joinDe(m.map(x => M.name(x))) : 'euch') + (a.d ? ' ' + dayWord(a.d) : '') + ' um ' + timeWords(a.rt) + ' an: ' : 'Neue Aufgabe: ') + tk.t, undo: () => Store.set('tk/' + id, null) });
       } else if (a.t === 'wunsch') {
         const k = M.get(a.k), w = Wish.parse('ich wünsche mir ' + a.x); if (!k || !w) continue;
         const r = Wish.add(k.id, w);
         done.push({ ic: '🎁', t: esc(w.x) + ' → Wunschzettel ' + esc(k.n), say: w.x + ' steht auf ' + k.n + 's Wunschzettel', undo: () => r && r.id && Store.del('ls/' + r.lid + '/i/' + r.id) });
       } else if (a.t === 'zettel') {
         const to = a.to ? [this.who(a.to)].filter(Boolean) : [], id = Note.add({ t: this.cap(a.x), c: 'y', to, say: true, exp: new Date(new Date().setHours(23, 59, 0, 0)).getTime() });
-        done.push({ ic: '📝', t: 'Zettel' + (to.length ? ' für ' + esc(M.name(to[0])) : ' ans Tablet') + ': ' + esc(this.cap(a.x)), say: 'Der Zettel hängt am Tablet', undo: () => Store.del('nt/' + id) });
+        done.push({ ic: '📝', t: 'Zettel' + (to.length ? ' für ' + esc(M.name(to[0])) : ' ans Tablet') + ': ' + esc(this.cap(a.x)), say: 'Der Zettel hängt am Tablet', undo: () => Store.set('nt/' + id, null) });
       } else if (a.t === 'magnicht' && a.x) {
         const w = a.w || [...new Set((a.m || []).map(x => this.who(x)).filter(Boolean))], f = (a.f || []).filter(x => TF.some(y => y[0] === x));
         const k = Taste.key(a.x), old = (Taste.raw().d || {})[k];
@@ -13298,6 +13302,123 @@ const Pflege = {
 };
 setInterval(() => Pflege.run(), 30 * 60000); setTimeout(() => Pflege.run(), 60000);
 
+/* ===== Automatische Sicherung (jede Nacht, die letzten 7 Tage) und Papierkorb (30 Tage) =====
+   Die Sicherungen liegen neben den Fotos (nicht im laufenden Abgleich) – so lädt sie kein Gerät mit, solange niemand sie ansieht.
+   Der Papierkorb liegt bei den Daten, damit Zurückholen auf jedem Gerät und auch ohne Internet geht. */
+const Bk = {
+  KEEP: 7, busy: false,
+  /* Köpfe (Datum, Zahlen) und Inhalte liegen getrennt: die Liste ist eine kleine Abfrage, der Inhalt wird nur zum Zurückholen geladen */
+  url(p) { return DB_URL + '/k/' + D.pk + '/bk/' + p + '.json'; },
+  key() { return 'v' + Date.now() + uid().replace(/[^A-Za-z0-9]/g, '').slice(-4); },
+  count(s) { const n = k => Object.keys(s[k] || {}).length; return { ev: n('ev'), tk: n('tk'), ls: n('ls'), rc: n('rc'), mem: n('mem') }; },
+  async save(key, why) {
+    if (!D.pk || !navigator.onLine) throw new Error('Gerade keine Verbindung');
+    const s = S(), head = { at: Date.now(), v: APP_V, by: D.id || '', why: why || '', n: this.count(s) };
+    const txt = JSON.stringify(s);                                                       // als ein Text abgelegt (schnell); nur ein sehr großer Stand wird als Baum gespeichert
+    let r = await fetch(this.url('d/' + key), { method: 'PUT', body: new Blob([txt]).size < 9e6 ? JSON.stringify(txt) : txt }); if (!r.ok) throw new Error('Sicherung fehlgeschlagen (' + r.status + ')');
+    r = await fetch(this.url('h/' + key), { method: 'PUT', body: JSON.stringify(head) }); if (!r.ok) throw new Error('Sicherung fehlgeschlagen (' + r.status + ')');
+    return head;
+  },
+  async list() {
+    const r = await fetch(this.url('h')); if (!r.ok) throw new Error('Sicherungen nicht erreichbar (' + r.status + ')');
+    return Object.entries((await r.json()) || {}).map(([k, h]) => ({ k, ...(h || {}) })).sort((a, b) => (b.at || 0) - (a.at || 0));
+  },
+  async load(key) { const r = await fetch(this.url('d/' + key)); if (!r.ok) throw new Error('Sicherung nicht erreichbar (' + r.status + ')'); const s = await r.json(); if (!s) throw new Error('Diese Sicherung ist leer'); return typeof s === 'string' ? JSON.parse(s) : s; },
+  /* aufbewahrt werden 7 Tage – Nächte genauso wie Sicherungen von Hand und „vor dem Zurückholen“ */
+  async prune() {
+    try { const lim = Date.now() - this.KEEP * 864e5; for (const b of await this.list()) if (!b.at || b.at < lim) { await fetch(this.url('d/' + b.k), { method: 'DELETE' }); await fetch(this.url('h/' + b.k), { method: 'DELETE' }); } } catch (e) { }
+  },
+  /* einmal pro Nacht: das Tablet an der Wand ab 3 Uhr, sonst das erste Handy ab 9 Uhr – wer zuerst kommt, trägt sich ein */
+  async tick() {
+    if (this.busy || !Store.ready || !D.pk || !navigator.onLine || setting('bkoff', false)) return;
+    const td = Dt.today(), h = new Date().getHours(), last = (setting('bk', null) || {}).d || '';
+    if (last >= td || h < (isWall() ? 3 : 9) || !Object.keys(S().mem || {}).length) return;
+    this.busy = true;
+    try { await this.save(td, 'auto'); Store.set('set/bk', { d: td, at: Date.now(), by: D.id || '' }); this.prune(); }
+    catch (e) { Log.add('Sicherung: ' + (e.message || e)); }
+    this.busy = false;
+  },
+  init() { setTimeout(() => this.tick(), 45000); setInterval(() => this.tick(), 10 * 60000); setTimeout(() => Trash.prune(), 60000); setInterval(() => Trash.prune(), 6 * 3600e3); }
+};
+
+/* Bereiche, die man einzeln zurückholen kann */
+const BK_PARTS = [['cal', 'Termine, Erinnerungen, Wecker, Stundenplan', ['ev', 'rm', 'al', 'tt']], ['tk', 'Aufgaben, Sterne & Belohnungen', ['tk', 'dn', 'lg', 'rw']], ['ls', 'Listen', ['ls']],
+  ['rc', 'Rezepte, Essensplan & Kalorien', ['rc', 'ml', 'mn', 'mb', 'kt']], ['fam', 'Familie & Einstellungen', ['mem', 'set', 'meta', 'cal']]];
+/* bleibt beim Zurückholen von „Alles“, wie es jetzt ist: Geräte, Mitteilungs-Anmeldungen, Kameras, Neuigkeiten, Papierkorb */
+const BK_KEEP = ['dev', 'push', 'cam', 'act', 'tr'];
+ACT.bkNow = () => Lock.need('x', async () => { try { toast('Sichere …'); await Bk.save(Bk.key(), 'hand'); toast('Sicherung gespeichert ✓'); if (Sheet.stack.length) ACT.bkList(); } catch (e) { toast(esc(e.message), { bad: true }); } });
+ACT.bkList = () => Lock.need('x', async () => {
+  Sheet.closeAll();
+  const sh = Sheet.open({ title: '🛟 Sicherungen', html: '<p class="hint">Jede Nacht wird automatisch gesichert (ohne Fotos). Aufbewahrt werden die letzten 7 Tage.</p><div class="bkl"><div class="empty sm">Lade …</div></div><div class="row end sticky"><button class="btn ghost" data-act="bkNow">Jetzt sichern</button></div>', wide: UI.wide });
+  const box = $('.bkl', sh.el);
+  try {
+    const l = await Bk.list();
+    box.innerHTML = l.length ? l.map(b => { const n = b.n || {}; return '<button class="mrow bkrow" data-k="' + esc(b.k) + '"><span class="te sm">' + (b.why === 'vor' ? '↩️' : b.why === 'hand' ? '✋' : '🌙') + '</span><div class="mrow-t"><b>' + (b.at ? Dt.fmt(Dt.ymd(new Date(b.at)), 'rel') + ', ' + Dt.hm(new Date(b.at)) + ' Uhr' : esc(b.k)) + '</b><small>' + (b.why === 'vor' ? 'vor dem Zurückholen · ' : b.why === 'hand' ? 'von Hand · ' : '') + [plural(n.ev || 0, 'Termin', 'Termine'), plural(n.tk || 0, 'Aufgabe', 'Aufgaben'), plural(n.ls || 0, 'Liste', 'Listen'), plural(n.rc || 0, 'Rezept', 'Rezepte')].join(' · ') + '</small></div>' + ic('r') + '</button>'; }).join('') : '<div class="empty sm">Noch keine Sicherung. Die erste entsteht heute Nacht – oder jetzt mit „Jetzt sichern“.</div>';
+  } catch (e) { box.innerHTML = '<div class="empty sm">' + esc(e.message) + '</div>'; }
+  box.addEventListener('click', e => { const b = e.target.closest('.bkrow'); if (b) bkRestore(b.dataset.k, $('.mrow-t b', b).textContent); });
+});
+function bkRestore(key, label) {
+  const sh = Sheet.open({ title: '↩️ Zurückholen', small: true, html: '<p>Sicherung von <b>' + esc(label) + '</b></p><label class="lbl">Was soll zurück?</label>' + F.sw('all', true, 'Alles', 'Der ganze Stand von damals') + '<div class="bkp" hidden>' + BK_PARTS.map(([k, t]) => F.sw('p_' + k, false, t)).join('') + '</div>' +
+    '<p class="hint">Die gewählten Bereiche werden auf allen Geräten durch den Stand der Sicherung ersetzt. Vorher wird der jetzige Stand automatisch gesichert – du kannst also wieder zurück.</p><div class="row end sticky"><button class="btn ghost" data-x="0">Abbrechen</button><button class="btn danger" data-x="1">Zurückholen</button></div>' });
+  $('[data-x="0"]', sh.el).onclick = () => sh.close();
+  sh.el.addEventListener('change', () => { $('.bkp', sh.el).hidden = F.read(sh.el).all; });
+  $('[data-x="1"]', sh.el).onclick = async e => {
+    const v = F.read(sh.el), parts = v.all ? [] : BK_PARTS.filter(([k]) => v['p_' + k]); if (!v.all && !parts.length) { toast('Bitte mindestens einen Bereich wählen'); return; }
+    const btn = e.currentTarget; btn.disabled = true; btn.textContent = 'Hole zurück …';
+    try {
+      const data = await Bk.load(key); await Bk.save(Bk.key(), 'vor');
+      const u = {}, roots = v.all ? [...new Set(Object.keys(S()).concat(Object.keys(data)))].filter(r => !BK_KEEP.includes(r)) : parts.flatMap(p => p[2]);
+      for (const r of roots) u[r] = data[r] == null ? null : data[r];
+      if (u.set) u.set = { ...u.set, bk: setting('bk', null) };                        // der Merker „heute schon gesichert“ bleibt – sonst würde die Nacht-Sicherung von heute überschrieben
+      Store.upd('', JSON.parse(JSON.stringify(u))); Sheet.closeAll(); Snd.ok(); toast('Zurückgeholt: ' + (v.all ? 'alles' : esc(joinDe(parts.map(p => p[1])))), { ms: 7000 }); Act.log('set', 'hat eine Sicherung zurückgeholt (' + label + ')');
+    } catch (x) { toast(esc(x.message), { bad: true }); btn.disabled = false; btn.textContent = 'Zurückholen'; }
+  };
+}
+
+/* ===== Papierkorb: Gelöschtes bleibt 30 Tage und lässt sich zurückholen ===== */
+const Trash = {
+  DAYS: 30,
+  RX: /^(ev|tk|rc|rm|rw|al|mem|ls)\/[^/]+$/,                      // Zettel und Abstimmungen sind von sich aus kurzlebig – die kommen nicht hinein
+  LBL: { ev: ['Termin', '📅'], tk: ['Aufgabe', '✅'], rc: ['Rezept', '🍽️'], rm: ['Erinnerung', '🔔'], rw: ['Belohnung', '🎁'], al: ['Wecker', '⏰'], nt: ['Zettel', '📝'], mem: ['Person', '🙂'], pl: ['Abstimmung', '🗳️'], ls: ['Liste', '🛒'] },
+  name(k, v) { return String(v.t || v.n || v.q || (k === 'al' ? (v.h || '') + ' Uhr' : '') || '').replace(/\s+/g, ' ').trim().slice(0, 80); },
+  /* vor dem Löschen eine Kopie ablegen */
+  keep(path) {
+    if (!this.RX.test(path)) return; const v = getP(S(), path); if (v == null || typeof v !== 'object') return;
+    const k = path.split('/')[0];
+    Store.set('tr/' + uid(), JSON.parse(JSON.stringify({ p: path, k, v, t: this.name(k, v), at: Date.now(), by: (!isWall() && D.m) || '' })));
+  },
+  /* was noch im Papierkorb liegt – ohne das, was inzwischen wieder da ist (z. B. über „Rückgängig“) */
+  all() { return Object.entries(S().tr || {}).map(([id, x]) => ({ id, ...x })).filter(x => x && x.p && getP(S(), x.p) == null).sort((a, b) => b.at - a.at); },
+  left(x) { return Math.max(0, this.DAYS - Math.floor((Date.now() - x.at) / 864e5)); },
+  restore(id) { const x = (S().tr || {})[id]; if (!x) return false; if (getP(S(), x.p) == null) Store.set(x.p, x.v); Store.set('tr/' + id, null); return true; },
+  /* endgültig weg: jetzt erst wird auch das Foto eines Rezepts gelöscht (vorher könnte man es ja noch zurückholen) */
+  purge(ids) {
+    const u = {};
+    for (const id of ids) { const x = (S().tr || {})[id]; if (!x) continue; u['tr/' + id] = null; if (x.k === 'rc' && x.v && x.v.img && getP(S(), x.p) == null) Blobs.del(x.v.img); }
+    if (Object.keys(u).length) Store.upd('', u);
+  },
+  prune() {
+    if (!Store.ready) return; const lim = Date.now() - this.DAYS * 864e5, old = [], back = {};
+    for (const [id, x] of Object.entries(S().tr || {})) { if (!x || !x.p || getP(S(), x.p) != null) back['tr/' + id] = null; else if (!x.at || x.at < lim) old.push(id); }
+    if (Object.keys(back).length) Store.upd('', back);                                   // ist wieder da (z. B. über „Rückgängig“): nur den Zettel im Papierkorb entfernen
+    this.purge(old);
+  }
+};
+{ const del0 = Store.del.bind(Store); Store.del = p => { try { Trash.keep(p); } catch (e) { } del0(p); }; }
+V.papierkorb = {
+  title() { return '<button class="ib" data-act="go" data-v="einstellungen" aria-label="zurück">' + ic('l') + '</button><h2>Papierkorb</h2>'; },
+  tools() { return Trash.all().length ? '<button class="btn ghost" data-act="trEmpty">Leeren</button>' : ''; },
+  render() {
+    const l = Trash.all();
+    if (!l.length) return '<div class="empty big"><div class="hh-ill">🗑️</div><p>Der Papierkorb ist leer.</p><p class="hint">Gelöschte Termine, Aufgaben, Listen, Rezepte, Erinnerungen und mehr bleiben hier 30 Tage und lassen sich zurückholen.</p></div>';
+    return '<p class="hint">Gelöschtes bleibt 30 Tage. Tippe auf „Zurückholen“, dann ist es wieder da – auf allen Geräten.</p><div class="card list trl">' + l.map(x => { const L = Trash.LBL[x.k] || ['Eintrag', '📄'], who = x.by && M.get(x.by);
+      return '<div class="mrow"><span class="te sm">' + esc((x.v && x.v.ic) || L[1]) + '</span><div class="mrow-t"><b>' + esc(x.t || L[0]) + '</b><small>' + L[0] + ' · ' + Dt.fmt(Dt.ymd(new Date(x.at)), 'rel').toLowerCase() + (who ? ' von ' + esc(who.n) : '') + ' gelöscht · noch ' + plural(Trash.left(x), 'Tag', 'Tage') + '</small></div><button class="btn ghost sm" data-act="trBack" data-id="' + x.id + '">Zurückholen</button><button class="ib" data-act="trKill" data-id="' + x.id + '" aria-label="Endgültig löschen">' + ic('trash') + '</button></div>'; }).join('') + '</div>';
+  }
+};
+ACT.trBack = a => Lock.need('x', () => { const x = (S().tr || {})[a.dataset.id]; if (x && Trash.restore(a.dataset.id)) { Snd.ok(); toast('„' + esc(x.t || 'Eintrag') + '“ ist wieder da ✓'); } });
+ACT.trKill = a => Lock.need('x', async () => { const x = (S().tr || {})[a.dataset.id]; if (!x) return; if (await UI.confirm('„' + esc(x.t || 'Eintrag') + '“ endgültig löschen? Das lässt sich nicht rückgängig machen.', { ok: 'Endgültig löschen', danger: true })) Trash.purge([a.dataset.id]); });
+ACT.trEmpty = () => Lock.need('x', async () => { const l = Trash.all(); if (!l.length) return; if (await UI.confirm('Papierkorb leeren? ' + plural(l.length, 'Eintrag wird', 'Einträge werden') + ' endgültig gelöscht.', { ok: 'Leeren', danger: true })) { Trash.purge(Object.keys(S().tr || {})); toast('Papierkorb geleert'); } });
+
 /* ===== Einrichtung (Familie anlegen / verbinden) und Start ===== */
 const ALPHA = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 function genCode() { const r = crypto.getRandomValues(new Uint8Array(8)); return [...r].map(b => ALPHA[b % ALPHA.length]).join(''); }
@@ -13440,7 +13561,7 @@ function start() {
   Act.init(); AppleIn.init(); Cam.init(); Acc.init(); CamDash.init();
   const v = D.start || 'heute'; UI.go(V[v] ? v : 'heute');
   Store.connect(); Store.watch(); Alerts.init(); Idle.init(); Wake.sync();
-  Kids.init(); Cmd.init(); Muell.init(); Bell.init(); Mit.init();
+  Kids.init(); Cmd.init(); Muell.init(); Bell.init(); Mit.init(); Bk.init();
   Store.on(p => { if (p && p[0] !== '#') { Push.sync(); if (p === '/' || /^cal/.test(p)) Ext.refresh(); } });
   setTimeout(() => { Wx.refresh(); Ext.refresh(); devBeat(true); Push.sync(true); if (Push.worker() && D.pushOn) Push.reg(); }, 1500);
   /* Mitteilungs-Anmeldung prüfen: nach dem Start und am Tablet alle 6 Stunden (abgelaufene Anmeldungen erneuern sich selbst) */
