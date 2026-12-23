@@ -1148,17 +1148,37 @@ body.wide .hweek .hcard>b{padding-right:12px}
 .nf-w>div:last-child{display:flex;flex-direction:column;gap:3px;min-width:0}.nf-w small{color:var(--ink3)}.nf-w b{font-size:18px;overflow-wrap:anywhere}.nf-w code{font-size:16px;font-weight:700;background:var(--card2);padding:5px 9px;border-radius:9px;overflow-wrap:anywhere;align-self:flex-start}
 .nf-form h4{margin:16px 0 6px}.nf-form>.inp{margin-bottom:7px;width:100%}.nf-form textarea.inp{width:100%}
 .nf-crow{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) auto;gap:6px;margin-bottom:9px}.nf-crow [data-k="x"]{grid-column:1/3;grid-row:2}.nf-crow .ib{grid-row:1/3;grid-column:3;align-self:center}
+
+/* Schulferien: Band im Kalender, „frei“ im Stundenplan */
+:root{--fer:#178F81;--fer2:#DDF3F0}[data-theme=dark]{--fer:#3CCFBE;--fer2:#12302D}
+.holtag.fe{background:var(--fer2);color:var(--fer)}.holtag.fe b{font-weight:800}
+.mcell.fer{box-shadow:inset 0 -5px 0 var(--fer)}.pc.fer{box-shadow:inset 0 -3px 0 var(--fer);border-radius:12px 12px 3px 3px}.tg-dh.fer{box-shadow:inset 0 -4px 0 var(--fer)}
+.mch .hl.fe{color:var(--fer)}
+.ttl .ttoff{background:var(--fer2);color:var(--fer);font-weight:750}
+.ttfree{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}.ttfree span{background:var(--fer2);color:var(--fer);padding:6px 12px;border-radius:99px;font-size:14px;font-weight:600}
+.ttfe{max-width:520px;margin:10px auto 0}
+
+/* Zettel fotografieren: gefundene Termine und Stundenplan */
+.zt-l{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.zt-r{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:14px;padding:8px 10px;background:var(--card2)}.zt-r.off{opacity:.5}
+.zt-r label{flex:1;min-width:0;display:flex;gap:10px;align-items:flex-start;cursor:pointer}.zt-r input{width:20px;height:20px;accent-color:var(--acc);margin-top:2px;flex:none}
+.zt-r label span{display:flex;flex-direction:column;min-width:0}.zt-r b{font-weight:700}.zt-r small{color:var(--ink3);font-size:13px}
+.zt-f{flex:none;font-size:12.5px;font-weight:700;padding:6px 10px;border-radius:99px;border:1.5px solid var(--line);color:var(--ink3)}.zt-f.on{background:var(--fer2);color:var(--fer);border-color:var(--fer)}
+.zt-tt{margin-top:14px}.zt-g{display:grid;grid-template-columns:26px repeat(5,minmax(0,1fr));gap:3px;margin:8px 0;font-size:12.5px}
+.zt-g b{text-align:center;color:var(--ink3);font-weight:700}.zt-g i{font-style:normal;color:var(--ink3);align-self:center}
+.zt-g span{min-height:26px;border-radius:7px;padding:4px 5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#1D1F24;font-weight:600}.zt-g span:empty{border:1px dashed var(--line)}
+.ztlnk{display:block;text-align:left;margin:0 0 10px;font-size:14px}
 </style>
 </head>
 <body>
-<!-- Familienplaner · Version 1.19.2 · Stand 23.12.2026 08:46 -->
+<!-- Familienplaner · Version 1.19.3 · Stand 23.12.2026 09:14 -->
 <div class="app"><nav id="rail"></nav><div id="main"><header id="top"></header><section id="view"></section><nav id="tabs"></nav></div></div>
 <button id="fab" aria-label="Neu" style="display:none"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
 <div id="sheets"></div><div id="toasts"></div>
 <script>
 'use strict';
 /* ===== Familienplaner · Kern ===== */
-const APP_V = '1.19.2', APP_STAND = '23.12.2026 08:46', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
+const APP_V = '1.19.3', APP_STAND = '23.12.2026 09:14', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -1535,6 +1555,20 @@ function holidays(y) {
   return (_hol[key] = r);
 }
 const hol = d => holidays(+d.slice(0, 4))[d] || null;
+/* Schulferien: erster bis letzter Ferientag. NRW laut Ferienordnung des Schulministeriums (Stand Dez. 2026, bis Sommer 2030). */
+const FERIEN = { NW: [['Sommerferien', '2026-07-20', '2026-09-01'], ['Herbstferien', '2026-10-17', '2026-10-31'], ['Weihnachtsferien', '2026-12-23', '2027-01-06'],
+  ['Osterferien', '2027-03-22', '2027-04-03'], ['Pfingstferien', '2027-05-18', '2027-05-18'], ['Sommerferien', '2027-07-19', '2027-08-31'], ['Herbstferien', '2027-10-23', '2027-11-06'], ['Weihnachtsferien', '2027-12-24', '2028-01-08'],
+  ['Osterferien', '2028-04-10', '2028-04-22'], ['Sommerferien', '2028-07-10', '2028-08-22'], ['Herbstferien', '2028-10-23', '2028-11-04'], ['Weihnachtsferien', '2028-12-21', '2029-01-05'],
+  ['Osterferien', '2029-03-26', '2029-04-07'], ['Pfingstferien', '2029-05-22', '2029-05-22'], ['Sommerferien', '2029-07-02', '2029-08-14'], ['Herbstferien', '2029-10-15', '2029-10-27'], ['Weihnachtsferien', '2029-12-20', '2030-01-04'],
+  ['Osterferien', '2030-04-15', '2030-04-27'], ['Sommerferien', '2030-06-24', '2030-08-06']] };
+const Fer = {
+  has() { return !!FERIEN[setting('bl', '')]; },
+  on() { return this.has() && setting('ferien', true) !== false; },
+  list() { return this.on() ? FERIEN[setting('bl', '')].map(f => ({ t: f[0], s: f[1], e: f[2] })) : []; },
+  at(d) { return this.list().find(f => d >= f.s && d <= f.e) || null; },
+  between(a, b) { return this.list().filter(f => f.e >= a && f.s <= b); },
+  span(f) { return f.s === f.e ? Dt.fmt(f.s, 'dm') : (f.s.slice(0, 7) === f.e.slice(0, 7) ? +f.s.slice(8) + '.' : Dt.fmt(f.s, 'dm')) + ' – ' + Dt.fmt(f.e, 'dm'); }
+};
 
 /* --- Termine (eigene) mit Wiederholungen --- */
 const REP_TXT = { d: 'Täglich', w: 'Wöchentlich', m: 'Monatlich', y: 'Jährlich' };
@@ -1845,7 +1879,17 @@ const Meal = {
 const DEF_PER = [['08:00', '08:45'], ['08:50', '09:35'], ['09:55', '10:40'], ['10:45', '11:30'], ['11:45', '12:30'], ['12:35', '13:20'], ['13:30', '14:15'], ['14:20', '15:05']].map(([a, b]) => ({ a, b }));
 const Tt = {
   get(mid) { const t = getP(S(), 'tt/' + mid) || {}; return { per: t.per && t.per.length ? t.per : DEF_PER, d: t.d || {} }; },
-  day(mid, d) { const w = Dt.dow(d); if (w > 5) return []; const t = this.get(mid); const row = t.d[w] || []; return t.per.map((p, i) => ({ ...p, n: i + 1, f: row[i] || '' })).filter(x => x.f); },
+  /* gelten die Schulferien für dieses Kind? Ohne Angabe: ab 6 Jahren ja (Schule), darunter nein (Kita hat eigene Schließtage) */
+  fer(mid) { const v = getP(S(), 'tt/' + mid + '/fe'); if (v != null) return !!v; const m = M.get(mid); if (!m || !m.b || +m.b.slice(0, 4) < 1900) return true; const td = Dt.today(); let a = +td.slice(0, 4) - +m.b.slice(0, 4); if (td.slice(5) < m.b.slice(5)) a--; return a >= 6; },
+  /* hat das Kind an diesem Tag frei? Feiertag, ein eingetragener freier Tag (Kita zu, beweglicher Ferientag …) oder Schulferien */
+  off(mid, d) {
+    const h = hol(d); if (h && h.t === 'h') return { t: h.n, ic: '🎉', k: 'h' };
+    const e = Object.values(S().ev || {}).find(v => v && v.fr && v.s && v.s.slice(0, 10) <= d && (v.e || v.s).slice(0, 10) >= d && (!v.m || !v.m.length || v.m.includes(mid)));
+    if (e) return { t: e.t, ic: '🚪', k: 'f' };
+    const f = Fer.at(d); if (f && this.fer(mid)) return { t: f.t, ic: '🏖️', k: 'fe' };
+    return null;
+  },
+  day(mid, d) { const w = Dt.dow(d); if (w > 5 || this.off(mid, d)) return []; const t = this.get(mid); const row = t.d[w] || []; return t.per.map((p, i) => ({ ...p, n: i + 1, f: row[i] || '' })).filter(x => x.f); },
   color(sub) { let h = 0; for (const c of norm(sub)) h = (h * 31 + c.charCodeAt(0)) % 360; return 'hsl(' + h + ' 70% 88%)'; },
   hasAny(mid) { const t = getP(S(), 'tt/' + mid); return !!(t && t.d && Object.values(t.d).some(r => (r || []).some(Boolean))); }
 };
@@ -2494,7 +2538,11 @@ function shopCard() {
 }
 function ttCard() {
   const d = Dt.today(); if (Dt.dow(d) > 5) return '';
-  const rows = M.list().filter(m => Tt.hasAny(m.id)).map(m => { const l = Tt.day(m.id, d); return l.length ? '<div class="ttrow">' + av(m, 26) + '<div class="ttl">' + l.map(x => '<span style="background:' + Tt.color(x.f) + '">' + x.n + '. ' + esc(x.f) + '</span>').join('') + '</div></div>' : ''; }).join('');
+  const rows = M.list().filter(m => Tt.hasAny(m.id)).map(m => {
+    const off = Tt.off(m.id, d), l = Tt.day(m.id, d);                                     // Ferien, Feiertag oder ein eingetragener freier Tag: statt der Fächer steht „frei“
+    return off ? '<div class="ttrow">' + av(m, 26) + '<div class="ttl"><span class="ttoff">' + off.ic + ' frei – ' + esc(off.t) + '</span></div></div>'
+      : l.length ? '<div class="ttrow">' + av(m, 26) + '<div class="ttl">' + l.map(x => '<span style="background:' + Tt.color(x.f) + '">' + x.n + '. ' + esc(x.f) + '</span>').join('') + '</div></div>' : '';
+  }).join('');
   return rows ? '<div class="card" data-act="go" data-v="stundenplan"><h4>' + ic('timetable') + ' Stundenplan heute</h4>' + rows + '</div>' : '';
 }
 function nextAlarmCard() {
@@ -2520,8 +2568,9 @@ V.heute = {
     UI.items = {};
     const d = Dt.today(), tm = Dt.add(d, 1), h = hol(d);
     const todayItems = Cal.day(d), tomItems = Cal.day(tm);
-    const agToday = '<div class="card grow"><h4>' + ic('cal') + ' Heute <small>' + Dt.fmt(d, 'day') + '</small>' + (h ? '<span class="holtag ' + h.t + '">' + esc(h.n) + '</span>' : '') + '</h4>' + agList(todayItems, d, 'Heute ist nichts eingetragen') + '</div>';
-    const agTom = '<div class="card"><h4>Morgen <small>' + Dt.fmt(tm, 'day') + '</small>' + (hol(tm) ? '<span class="holtag ' + hol(tm).t + '">' + esc(hol(tm).n) + '</span>' : '') + '</h4>' + agList(tomItems, tm, 'Morgen ist noch frei') + '</div>';
+    const fe = Fer.at(d), feT = Fer.at(tm);
+    const agToday = '<div class="card grow"><h4>' + ic('cal') + ' Heute <small>' + Dt.fmt(d, 'day') + '</small>' + (h ? '<span class="holtag ' + h.t + '">' + esc(h.n) + '</span>' : fe ? '<span class="holtag fe">🏖️ ' + fe.t + '</span>' : '') + '</h4>' + agList(todayItems, d, 'Heute ist nichts eingetragen') + '</div>';
+    const agTom = '<div class="card"><h4>Morgen <small>' + Dt.fmt(tm, 'day') + '</small>' + (hol(tm) ? '<span class="holtag ' + hol(tm).t + '">' + esc(hol(tm).n) + '</span>' : feT && !fe ? '<span class="holtag fe">🏖️ ' + feT.t + ' beginnen</span>' : '') + '</h4>' + agList(tomItems, tm, 'Morgen ist noch frei') + '</div>';
     if (UI.wide) {
       return '<div class="heute">' +
         '<div class="hcol"><div class="card clockcard"><div id="bigclock" class="big">' + Dt.hm(new Date()) + '</div><div class="bdate">' + Dt.fmt(d, 'dayLong') + '</div>' + (h ? '<div class="holtag ' + h.t + '">' + esc(h.n) + '</div>' : '') + '</div>' + wxCard() + Mit.cards() + rmCard(true) + newsCard(3) + cdCard() + '</div>' +
@@ -2570,8 +2619,8 @@ function monthWide(d) {
     for (let c = 0; c < 7; c++) {
       const day = Dt.add(a, c), hl = hol(day), sg = items.filter(it => !it.ad && it.s.slice(0, 10) === day && it.e.slice(0, 10) === day);
       let show = sg, more = hidden[c]; if (sg.length > maxL) { show = sg.slice(0, Math.max(0, maxL - 1)); more += sg.length - show.length; }
-      cells += '<div class="mcell' + (day.slice(0, 7) !== ms.slice(0, 7) ? ' other' : '') + (day === td ? ' today' : '') + (c > 4 ? ' we' : '') + holCls(hl) + '" data-act="calDay" data-d="' + day + '" style="--lanes:' + shown + '">' +
-        '<div class="mch"><span class="num">' + (+day.slice(8, 10)) + (day.slice(8, 10) === '01' ? '. ' + Dt.MONS[+day.slice(5, 7) - 1] : '') + '</span>' + (hl ? '<span class="hl ' + hl.t + '">' + esc(hl.n) + '</span>' : '') + Wx.mini(day) + '</div>' +
+      cells += '<div class="mcell' + (day.slice(0, 7) !== ms.slice(0, 7) ? ' other' : '') + (day === td ? ' today' : '') + (c > 4 ? ' we' : '') + holCls(hl) + ferCls(day) + '" data-act="calDay" data-d="' + day + '" style="--lanes:' + shown + '">' +
+        '<div class="mch"><span class="num">' + (+day.slice(8, 10)) + (day.slice(8, 10) === '01' ? '. ' + Dt.MONS[+day.slice(5, 7) - 1] : '') + '</span>' + (hl ? '<span class="hl ' + hl.t + '">' + esc(hl.n) + '</span>' : (fe => fe && (day === fe.s || c === 0) ? '<span class="hl fe">🏖️ ' + fe.t + '</span>' : '')(Fer.at(day))) + Wx.mini(day) + '</div>' +
         '<div class="mlist">' + show.map(singleHtml).join('') + (more ? '<span class="mmore">+' + more + ' weitere</span>' : '') + '</div></div>';
     }
     h += '<div class="mweek"><div class="mcells">' + cells + '</div>' + bars.filter(br => br.lane < shown).map(barHtml).join('') + '</div>';
@@ -2581,10 +2630,14 @@ function monthWide(d) {
 
 /* Feiertage: gesetzliche (hol) rot hinterlegt, besondere Tage (spc: Heiligabend, Silvester, Muttertag, Karneval) dezent */
 const holCls = hl => hl ? (hl.t === 'h' ? ' hol' : ' spc') : '';
+/* Schulferien: ein Band am unteren Rand des Tages */
+const ferCls = day => Fer.at(day) ? ' fer' : '';
+const ferTags = (a, b) => Fer.between(a, b).map(f => '<span class="holtag fe">🏖️ ' + f.t + ' <b>' + Fer.span(f) + '</b></span>').join('');
 /* die Feiertage eines Zeitraums als Zeile – dort, wo im Raster kein Platz für den Namen ist */
 function holLine(a, b, act) {
   const l = []; for (let d = a; d <= b; d = Dt.add(d, 1)) { const h = hol(d); if (h) l.push([d, h]); }
-  return l.length ? '<div class="holline">' + l.map(([d, h]) => '<button type="button" class="holtag ' + h.t + '" data-act="' + act + '"' + (act === 'calGo' ? ' data-v="d"' : '') + ' data-d="' + d + '"><b>' + Dt.WDS[(Dt.dow(d) + 6) % 7] + ' ' + (+d.slice(8, 10)) + '.</b> ' + esc(h.n) + '</button>').join('') + '</div>' : '';
+  const ft = ferTags(a, b);
+  return l.length || ft ? '<div class="holline">' + ft + l.map(([d, h]) => '<button type="button" class="holtag ' + h.t + '" data-act="' + act + '"' + (act === 'calGo' ? ' data-v="d"' : '') + ' data-d="' + d + '"><b>' + Dt.WDS[(Dt.dow(d) + 6) % 7] + ' ' + (+d.slice(8, 10)) + '.</b> ' + esc(h.n) + '</button>').join('') + '</div>' : '';
 }
 
 function monthPhone(d) {
@@ -2594,7 +2647,7 @@ function monthPhone(d) {
   for (let i = 0; i < weeks * 7; i++) {
     const day = Dt.add(ws0, i), hl = hol(day), cov = items.filter(it => it.s.slice(0, 10) <= day && it.e.slice(0, 10) >= day);
     const dots = [...new Set(cov.map(it => Cal.colors(it)[0]))].slice(0, 4);
-    g += '<button class="pc' + (day.slice(0, 7) !== ms.slice(0, 7) ? ' other' : '') + (day === td ? ' today' : '') + (day === d ? ' sel' : '') + holCls(hl) + (i % 7 > 4 ? ' we' : '') + '" data-act="calSel" data-d="' + day + '"' + (hl ? ' title="' + esc(hl.n) + '"' : '') + '><span class="num">' + (+day.slice(8, 10)) + '</span><span class="dots">' + dots.map(c => '<i style="background:' + c + '"></i>').join('') + '</span></button>';
+    g += '<button class="pc' + (day.slice(0, 7) !== ms.slice(0, 7) ? ' other' : '') + (day === td ? ' today' : '') + (day === d ? ' sel' : '') + holCls(hl) + ferCls(day) + (i % 7 > 4 ? ' we' : '') + '" data-act="calSel" data-d="' + day + '"' + (hl ? ' title="' + esc(hl.n) + '"' : '') + '><span class="num">' + (+day.slice(8, 10)) + '</span><span class="dots">' + dots.map(c => '<i style="background:' + c + '"></i>').join('') + '</span></button>';
   }
   const hl = hol(d), dayItems = Cal.day(d);
   return '<div class="pmonth" id="swipe"><div class="mhead">' + Dt.WDS.map(w => '<span>' + w + '</span>').join('') + '</div><div class="pgrid">' + g + '</div>' + holLine(ms, me, 'calSel') + '</div>' +
@@ -2620,7 +2673,7 @@ const zoomHH = () => D.zoom || (UI.wide ? 52 : 46);
 function weekGrid(d) {
   const a = Dt.weekStart(d), days = [...Array(7)].map((_, i) => Dt.add(a, i)), b = days[6], items = Cal.items(a, b), td = Dt.today();
   const { bars, lanes } = barsFor(items, a, b);
-  return (UI.wide ? '' : holLine(a, b, 'calGo')) + '<div class="tg" style="--hh:' + zoomHH() + 'px;--cols:7"><div class="tg-head"><div class="gut"></div>' + days.map((day, i) => { const hl = hol(day); return '<button class="tg-dh' + (day === td ? ' today' : '') + holCls(hl) + '" data-act="calGo" data-v="d" data-d="' + day + '"><span>' + Dt.WDS[i] + '</span><b>' + (+day.slice(8, 10)) + '</b>' + Wx.mini(day) + (hl && UI.wide ? '<em>' + esc(hl.n) + '</em>' : '') + '</button>'; }).join('') + '</div>' +
+  return (UI.wide ? '' : holLine(a, b, 'calGo')) + '<div class="tg" style="--hh:' + zoomHH() + 'px;--cols:7"><div class="tg-head"><div class="gut"></div>' + days.map((day, i) => { const hl = hol(day); return '<button class="tg-dh' + (day === td ? ' today' : '') + holCls(hl) + ferCls(day) + '" data-act="calGo" data-v="d" data-d="' + day + '"><span>' + Dt.WDS[i] + '</span><b>' + (+day.slice(8, 10)) + '</b>' + Wx.mini(day) + (hl && UI.wide ? '<em>' + esc(hl.n) + '</em>' : '') + '</button>'; }).join('') + '</div>' +
     '<div class="tg-ad"><div class="gut"><small>ganzt.</small></div><div class="tg-adarea" style="height:' + (Math.max(1, lanes) * 21 + 4) + 'px">' + bars.map(barHtml).join('') + '</div></div>' +
     '<div class="tg-body" data-keep="tg"><div class="tg-in">' + hourGut() + '<div class="tg-cols">' + days.map((day, i) => '<div class="tg-col' + (i > 4 ? ' we' : '') + holCls(hol(day)) + '" data-act="calSlot" data-d="' + day + '">' + tgEvents(items, day) + nowLine(day) + '</div>').join('') + '</div></div></div></div>';
 }
@@ -2633,7 +2686,7 @@ function dayGrid(d) {
     const none = items.filter(it => !(it.m || []).length); if (none.length || !cols.length) cols.unshift({ m: { id: '_all', n: 'Familie', c: '#8C919B' }, items: none });
   } else cols = [{ m: null, items }];
   const hl = hol(d), w = Wx.day(d);
-  const info = '<div class="dinfo">' + (hl ? '<span class="holtag ' + hl.t + '">' + esc(hl.n) + '</span>' : '') + (w ? '<span class="pill">' + Wx.icon(w.c) + ' ' + esc(Wx.text(w.c)) + ' · ' + w.hi + '° / ' + w.lo + '°' + (w.pp != null ? ' · 💧' + w.pp + '%' : '') + '</span>' : '') + '</div>';
+  const info = '<div class="dinfo">' + (hl ? '<span class="holtag ' + hl.t + '">' + esc(hl.n) + '</span>' : '') + ferTags(d, d) + (w ? '<span class="pill">' + Wx.icon(w.c) + ' ' + esc(Wx.text(w.c)) + ' · ' + w.hi + '° / ' + w.lo + '°' + (w.pp != null ? ' · 💧' + w.pp + '%' : '') + '</span>' : '') + '</div>';
   const ad = c => c.items.filter(it => it.ad || it.s.slice(0, 10) !== it.e.slice(0, 10));
   const maxAd = Math.max(1, ...cols.map(c => ad(c).length));
   return info + '<div class="tg day" style="--hh:' + zoomHH() + 'px;--cols:' + cols.length + '">' +
@@ -2671,8 +2724,9 @@ V.kalender = {
   },
   tools() {
     const v = calV();
-    if (!UI.wide) return v !== 'l' ? '<button class="btn sm ghost" data-act="calToday">Heute</button>' : '';
-    return calSeg(v) + (v !== 'l' ? '<button class="btn sm ghost" data-act="calToday">Heute</button>' : '') + calZoom(v) + '<button class="btn pri" data-act="evNew">' + ic('plus') + ' Termin</button>';
+    const zt = '<button class="btn sm ghost" data-act="ztNew" aria-label="Zettel fotografieren">📄' + (UI.wide ? ' Zettel-Foto' : '') + '</button>';
+    if (!UI.wide) return v !== 'l' ? '<button class="btn sm ghost" data-act="calToday">Heute</button>' : '';      // am Handy ist oben kein Platz: der Zettel-Knopf steht im Blatt „Neuer Termin“ und unter „+“
+    return calSeg(v) + (v !== 'l' ? '<button class="btn sm ghost" data-act="calToday">Heute</button>' : '') + calZoom(v) + zt + '<button class="btn pri" data-act="evNew">' + ic('plus') + ' Termin</button>';
   },
   render() {
     UI.items = {};
@@ -2728,7 +2782,7 @@ ACT.calDay = (a, e) => {
   const d = a.dataset.d, items = Cal.day(d), hl = hol(d), w = Wx.day(d);
   UI.items = UI.items || {};
   const s = Sheet.open({
-    title: Dt.fmt(d, 'relLong'), html: '<div class="dinfo">' + (hl ? '<span class="holtag ' + hl.t + '">' + esc(hl.n) + '</span>' : '') + (w ? '<span class="pill">' + Wx.icon(w.c) + ' ' + esc(Wx.text(w.c)) + ' · ' + w.hi + '° / ' + w.lo + '°</span>' : '') + '</div>' + agList(items, d, 'An diesem Tag ist nichts eingetragen.') +
+    title: Dt.fmt(d, 'relLong'), html: '<div class="dinfo">' + (hl ? '<span class="holtag ' + hl.t + '">' + esc(hl.n) + '</span>' : '') + ferTags(d, d) + (w ? '<span class="pill">' + Wx.icon(w.c) + ' ' + esc(Wx.text(w.c)) + ' · ' + w.hi + '° / ' + w.lo + '°</span>' : '') + '</div>' + agList(items, d, 'An diesem Tag ist nichts eingetragen.') +
       '<div class="row end"><button class="btn ghost" data-act="calGo" data-v="d" data-d="' + d + '">Tagesansicht</button><button class="btn pri" data-act="evNew" data-d="' + d + '">' + ic('plus') + ' Termin</button></div>'
   });
   s.el.addEventListener('click', ev => { if (ev.target.closest('[data-act="calGo"],[data-act="evNew"]')) s.close(); }, true);
@@ -2886,13 +2940,15 @@ function evForm(o = {}) {
     '<label class="lbl">Ort<input class="inp" name="loc" value="' + esc(src.loc || '') + '" placeholder="optional, z. B. Schule oder Köln"></label>' +
     '<label class="lbl">Notiz<textarea class="inp" name="no" rows="2" placeholder="optional">' + esc(src.no || '') + '</textarea></label>' +
     F.sw('cd', !!src.cd, 'Countdown anzeigen', 'Zählt auf der Startseite die Tage herunter') +
+    '<div class="frrow">' + F.sw('fr', !!src.fr, '🚪 Kita oder Schule ist zu', 'Im Stundenplan steht an dem Tag „frei“ (für die gewählten Kinder)') + '</div>' +
     (canPush ? F.sw('nt', setting('notify', true), 'Andere per Mitteilung informieren') : '') +
     '<div class="row end sticky"><button type="button" class="btn ghost" data-x="0">Abbrechen</button><button type="submit" class="btn pri">' + (ev ? 'Speichern' : 'Eintragen') + '</button></div></form>';
-  const sh = Sheet.open({ title: ev ? (one ? 'Diesen Termin ändern' : 'Termin bearbeiten') : 'Neuer Termin', html, wide: UI.wide });
+  const sh = Sheet.open({ title: ev ? (one ? 'Diesen Termin ändern' : 'Termin bearbeiten') : 'Neuer Termin', html: (ev ? '' : '<button type="button" class="lnk ztlnk" data-zt="1">📄 Lieber einen Zettel fotografieren? Claude liest die Termine heraus.</button>') + html, wide: UI.wide });
+  { const zl = $('[data-zt]', sh.el); if (zl) zl.onclick = () => { sh.close(); ACT.ztNew(); }; }
   const f = $('form', sh.el);
   const sync = () => {
     const v = F.read(f), adOn = v.ad;
-    $$('.tm', f).forEach(x => x.hidden = adOn); $('.pvwho', f).hidden = !v.pv;
+    $$('.tm', f).forEach(x => x.hidden = adOn); $('.pvwho', f).hidden = !v.pv; { const fr = $('.frrow', f); if (fr) fr.hidden = !adOn; }
     if (!one) {
       const cus = v.rp === 'c';
       $('.rp-c', f).hidden = !cus; $('.rp-w', f).hidden = !(v.rp === 'w' || v.rp === 'w2' || (cus && v.ru === 'w'));
@@ -2910,7 +2966,7 @@ function evForm(o = {}) {
     const v = F.read(f); if (!v.t.trim()) { f.t.focus(); return; }
     let ns = v.ad ? v.sd : v.sd + 'T' + (v.st || '00:00'), ne = v.ad ? v.ed : v.ed + 'T' + (v.et || '00:00');
     if (ne < ns) { if (v.ad) ne = ns; else { toast('Das Ende liegt vor dem Beginn', { bad: true }); return; } }
-    const out = { t: v.t.trim(), s: ns, e: ne, ad: !!v.ad, m: (v.m || []).filter(x => x !== '_all'), rem: +v.rem, loc: v.loc.trim(), no: v.no.trim(), cd: !!v.cd, by: (ev && ev.by) || D.m || '', at: (ev && ev.at) || Date.now() };
+    const out = { t: v.t.trim(), s: ns, e: ne, ad: !!v.ad, m: (v.m || []).filter(x => x !== '_all'), rem: +v.rem, loc: v.loc.trim(), no: v.no.trim(), cd: !!v.cd, ...(v.fr && v.ad ? { fr: 1 } : {}), by: (ev && ev.by) || D.m || '', at: (ev && ev.at) || Date.now() };
     if (v.pv) { const vs = (v.vis || []).filter(x => x && x !== '_all'); if (vs.length) out.vis = vs; else if (D.m) out.vis = [D.m]; else { toast('Bitte auswählen, wer den privaten Termin sehen darf', { bad: true }); return; } }
     if (ev && ev.src) out.src = ev.src;
     if (!one) {
@@ -5051,7 +5107,7 @@ const backBtn = () => '<button class="ib" data-act="go" data-v="mehr" aria-label
 /* --- Stundenplan --- */
 V.stundenplan = {
   title() { return backBtn() + '<h2>Stundenplan</h2>'; },
-  tools() { return '<button class="btn ghost" data-act="ttPer">' + ic('clock') + (UI.wide ? ' Zeiten' : '') + '</button>'; },
+  tools() { return '<button class="btn ghost" data-act="ztNew" aria-label="Stundenplan oder Zettel fotografieren">📷' + (UI.wide ? ' Foto vom Plan' : '') + '</button><button class="btn ghost" data-act="ttPer">' + ic('clock') + (UI.wide ? ' Zeiten' : '') + '</button>'; },
   render() {
     const ppl = M.kids().length ? M.kids() : M.people(); if (!ppl.length) return '<div class="empty">Lege zuerst Personen an.</div>';
     const mid = UI.p.tm && M.get(UI.p.tm) ? UI.p.tm : ppl[0].id, t = Tt.get(mid), wd = Dt.dow(Dt.today());
@@ -5059,10 +5115,14 @@ V.stundenplan = {
     let h = '<div class="mselect">' + ppl.map(m => '<button class="msel' + (m.id === mid ? ' on' : '') + '" data-act="ttPick" data-m="' + m.id + '" style="--c:' + m.c + '">' + av(m, 36) + '<span>' + esc(m.n) + '</span></button>').join('') + '</div>';
     h += '<div class="ttgrid"><div class="tth"><span></span>' + Dt.WDS.slice(0, 5).map((d, i) => '<span class="' + (i + 1 === wd ? 'today' : '') + '">' + (UI.wide ? Dt.WD[i] : d) + '</span>').join('') + '</div>';
     t.per.forEach((p, i) => { h += '<div class="ttr"><span class="ttp"><b>' + (i + 1) + '.</b><small>' + p.a + '<br>' + p.b + '</small></span>' + [1, 2, 3, 4, 5].map(w => { const f = (t.d[w] || [])[i] || ''; return '<button class="ttc' + (w === wd ? ' today' : '') + '" data-act="ttCell" data-w="' + w + '" data-i="' + i + '"' + (f ? ' style="background:' + Tt.color(f) + '"' : '') + '>' + esc(f) + '</button>'; }).join('') + '</div>'; });
-    return h + '</div><p class="hint c">Tippe auf ein Feld, um das Fach einzutragen.</p>';
+    /* freie Tage dieser Woche (Ferien, Feiertag, Kita/Schule zu) stehen über dem Plan – der Plan selbst bleibt die normale Woche */
+    const ws = Dt.weekStart(Dt.today()), offs = [1, 2, 3, 4, 5].map(i => [Dt.add(ws, i - 1), Tt.off(mid, Dt.add(ws, i - 1))]).filter(x => x[1]);
+    const note = offs.length ? '<div class="ttfree">' + (offs.length === 5 && offs.every(x => x[1].t === offs[0][1].t) ? '<span>' + offs[0][1].ic + ' Diese Woche frei: <b>' + esc(offs[0][1].t) + '</b></span>' : offs.map(([d, o]) => '<span>' + o.ic + ' ' + Dt.WDS[Dt.dow(d) - 1] + ' frei: <b>' + esc(o.t) + '</b></span>').join('')) + '</div>' : '';
+    return note + h + '</div>' + (Fer.on() ? '<div class="ttfe" data-act="ttFe">' + F.sw('ttfe', Tt.fer(mid), 'In den Schulferien frei', 'Aus für Kita-Kinder – die haben eigene Schließtage') + '</div>' : '') + '<p class="hint c">Tippe auf ein Feld, um das Fach einzutragen.</p>';
   }
 };
 ACT.ttPick = a => { UI.p.tm = a.dataset.m; UI.render(); };
+ACT.ttFe = () => Lock.need('x', () => { const mid = UI.p.tm; if (mid) Store.set('tt/' + mid + '/fe', !Tt.fer(mid)); });
 ACT.ttCell = a => Lock.need('x', () => {
   const mid = UI.p.tm, w = a.dataset.w, i = +a.dataset.i, t = Tt.get(mid), cur = (t.d[w] || [])[i] || '';
   const subs = new Set(); for (const m of Object.values(S().tt || {})) for (const r of Object.values(m.d || {})) for (const x of Object.values(r || {})) if (x) subs.add(x);
@@ -5247,7 +5307,7 @@ V.einstellungen = {
       '<label class="lbl">Familienname<input class="inp" data-setname="1" value="' + esc(getP(S(), 'meta/name') || '') + '" maxlength="40"></label>' +
       '<label class="lbl">Ort fürs Wetter</label><div class="row"><input class="inp" id="cityq" placeholder="Ort suchen …" value="' + esc(city ? city.n : '') + '"><button class="btn ghost" data-act="citySearch">' + ic('search') + '</button></div><div id="cityres"></div>' +
       '<label class="lbl">Bundesland (Feiertage)<select class="inp" data-set="bl">' + '<option value="">– nur bundesweite –</option>' + Object.entries(BL).map(([k, v]) => '<option value="' + k + '"' + (setting('bl', '') === k ? ' selected' : '') + '>' + v + '</option>').join('') + '</select></label>' +
-      F.sw('karn', setting('karn', false), 'Karnevalstage anzeigen', 'Weiberfastnacht, Rosenmontag …') + F.sw('fruh', setting('fruh', false), 'Frühstück im Essensplan') + F.sw('notify', setting('notify', true), 'Bei neuen Terminen die anderen benachrichtigen'));
+      (Fer.has() ? F.sw('ferien', setting('ferien', true) !== false, 'Schulferien anzeigen', 'Im Kalender als Band, im Stundenplan als „frei“') : '') + F.sw('karn', setting('karn', false), 'Karnevalstage anzeigen', 'Weiberfastnacht, Rosenmontag …') + F.sw('fruh', setting('fruh', false), 'Frühstück im Essensplan') + F.sw('notify', setting('notify', true), 'Bei neuen Terminen die anderen benachrichtigen'));
     h += sec(ic('lock') + ' Kindersicherung',
       (Lock.on() ? '<p>Eltern-PIN ist <b>aktiv</b>. Einstellungen, Löschen, Aufgaben/Belohnungen bearbeiten und geheime Listen brauchen die PIN.</p><div class="row"><button class="btn ghost" data-act="pinSet">PIN ändern</button><button class="btn ghost" data-act="pinOff">PIN entfernen</button></div><label class="lbl">Ohne PIN dürfen Kinder …</label>' + F.sw('k_ev', kids.ev !== false, 'Termine eintragen') + F.sw('k_ls', kids.ls !== false, 'Listen & Essensplan bearbeiten') + F.sw('k_rd', !!kids.rd, 'Belohnungen selbst einlösen')
         : '<p>Mit einer Eltern-PIN können Kinder am Tablet nur abhaken und ansehen – Einstellungen und Löschen bleiben gesperrt.</p><button class="btn pri" data-act="pinSet">Eltern-PIN festlegen</button>'));
@@ -5275,7 +5335,7 @@ V.einstellungen = {
       if (nm === 'keep') { D.keep = t.checked; saveDev(); Wake.sync(); }
       if (nm === 'non' || nm === 'nblack' || nm === 'noff') { D.night = { ...(D.night || {}), [{ non: 'on', nblack: 'black', noff: 'off' }[nm]]: t.checked }; saveDev(); $$('.nightrow', el).forEach(r => r.hidden = !(D.night || {}).on); Night.check(); }
       if (t.dataset.night) { D.night = { ...(D.night || {}), [t.dataset.night]: t.value }; saveDev(); Night.check(); }
-      if (['karn', 'fruh', 'notify'].includes(nm)) Lock.need('x', () => Store.set('set/' + nm, t.checked));
+      if (['karn', 'fruh', 'notify', 'ferien'].includes(nm)) Lock.need('x', () => Store.set('set/' + nm, t.checked));
       if (/^k_/.test(nm)) Lock.need('x', () => Store.set('set/kids/' + nm.slice(2), t.checked));
       if (t.dataset.devname) { D.nm = t.value.trim(); saveDev(); devBeat(); }
       if (t.dataset.setname) Lock.need('x', () => Store.set('meta/name', t.value.trim() || 'Familie'));
@@ -5349,6 +5409,7 @@ V.hilfe = {
       q('Müllkalender', '<p>Mehr → <b>Müllkalender</b> → Ort, Straße und Hausnummer wählen. Die Abfuhrtermine kommen vom Bergischen Abfallwirtschaftsverband (AbfallNavi) und stehen im Kalender. Am Vorabend erinnert das Tablet und schickt eine Mitteilung aufs Handy. Frag auch „Welcher Müll kommt morgen?“.</p>') +
       q('Klingel → Kamera', '<p>Kameras → <b>🔔 Klingel</b> → die Klingel-Kamera ankreuzen. Klingelt es, zeigt das Tablet sofort das Live-Bild im Vollbild (auch nachts und im Kids-Modus) und schließt es von selbst wieder. Mit „Probe-Klingeln“ testen, mit „Letzte Meldungen ansehen“ prüfen, was EZVIZ meldet.</p>') +
       q('Geheime Geschenklisten', '<p>Liste anlegen → Art „Geschenkliste“ → auswählen, wer sie sehen darf. Sie erscheint nur auf diesen Handys, am Tablet bleibt sie versteckt (außer ihr erlaubt sie mit Eltern-PIN).</p>') +
+      q('Schulferien, freie Tage & Zettel fotografieren', '<p><b>Schulferien</b> (NRW bis 2030) stehen im Kalender als grünes Band unter den Tagen – abschaltbar unter Einstellungen → Allgemein. Im Stundenplan steht in den Ferien und an Feiertagen „frei“. Bei Kita-Kindern gelten die Schulferien nicht: unter Stundenplan → „In den Schulferien frei“ je Kind umstellen.</p><p><b>Freie Tage</b> (Kita zu, beweglicher Ferientag, Betriebsausflug): als ganztägigen Termin eintragen und „🚪 Kita oder Schule ist zu“ einschalten – dann steht der Tag auch im Stundenplan als frei.</p><p><b>📄 Zettel fotografieren</b>: im Blatt „Neuer Termin“, unter „+“ auf der Startseite oder im Stundenplan über 📷. Claude liest die Termine vom Foto, markiert Schließtage als frei und erkennt auch einen Stundenplan. Du siehst alles vorher, hakst an, was stimmt, und wählst, für wen es ist. Die Fotos werden nicht gespeichert.</p>') +
       q('Notfall & Babysitter', '<p>Mehr → <b>🆘 Notfall & Babysitter</b>: eine Karte für alle, die auf die Kinder aufpassen. Oben stehen 112 und 110 und eure Adresse (das fragt die Leitstelle zuerst), darunter Giftnotruf, ärztlicher Bereitschaftsdienst und Apotheken-Notdienst. Am Handy ruft ein Tipp auf die Nummer direkt an.</p><p>Mit <b>Bearbeiten</b> (nur Eltern) tragt ihr ein, wen man erreicht, was jedes Kind braucht (Schlafenszeit, Essen, Kuscheltier) und was sonst gut zu wissen ist. Wer möchte, hinterlegt das <b>Gäste-WLAN</b> – daraus wird ein Code zum Scannen.</p>') +
       q('Sicherung & Papierkorb', '<p><b>Automatische Sicherung:</b> Jede Nacht wird alles gesichert (ohne Fotos) – das Tablet an der Wand macht das ab 3 Uhr, sonst das erste Handy am Vormittag. Aufbewahrt werden 7 Tage. Unter Mehr → Einstellungen → Daten → <b>🛟 Sicherungen ansehen</b> holst du einen Stand zurück: alles oder nur einen Bereich (z. B. nur die Rezepte). Vorher wird der jetzige Stand gesichert – du kannst also wieder zurück.</p><p><b>🗑️ Papierkorb:</b> Gelöschte Termine, Aufgaben, Listen, Rezepte, Erinnerungen, Wecker, Belohnungen und Personen bleiben 30 Tage im Papierkorb (Einstellungen → Daten) und lassen sich mit einem Tipp zurückholen.</p>') +
       q('Offline', '<p>Alles bleibt ohne Internet sichtbar. Änderungen werden gemerkt und automatisch übertragen, sobald wieder Internet da ist (oben/links steht dann „x warten“).</p>') +
@@ -13500,6 +13561,81 @@ ACT.nfEdit = () => Lock.need('x', () => {
   });
 });
 
+/* ===== Zettel fotografieren: Kita-Schließtage, Elternbrief, Vereins-Termine oder Stundenplan =====
+   Claude liest das Blatt, die App zeigt alles zum Auswählen – eingetragen wird nur, was angehakt ist.
+   Freie Tage (Kita/Schule zu) stehen danach im Kalender und im Stundenplan als „frei“. Die Fotos werden nicht gespeichert. */
+ACT.ztNew = () => Lock.need('ev', () => {
+  if (!AI.on()) {
+    const s0 = Sheet.open({ title: '📷 Zettel fotografieren', cls: 'fridgeintro', small: true, html: '<div class="fi-top"><span class="fi-e">📄📅</span><b>Zettel von Kita, Schule oder Verein</b><p>Claude liest die Termine vom Foto und trägt sie nach deinem Okay in den Kalender ein.</p></div><button class="btn pri wide" data-x="ai">✨ Dafür Claude verbinden</button><p class="hint c">Einmal verbinden unter Mehr → Einstellungen → Claude.</p>' });
+    s0.el.addEventListener('click', e => { if (e.target.closest('[data-x="ai"]')) { s0.close(); UI.go('claude'); } });
+    return;
+  }
+  const pics = [];
+  const s = Sheet.open({ title: '📷 Zettel fotografieren', cls: 'fridgeintro', html:
+    '<div class="fi-top"><span class="fi-e">📄📅</span><b>Zettel von Kita, Schule oder Verein</b><p>Fotografiere das Blatt – Claude liest die Termine heraus. Schließtage und freie Tage kommen in den Kalender und stehen im Stundenplan als „frei“. Ist ein Stundenplan darauf, kannst du ihn übernehmen. Du siehst alles vorher und wählst aus.</p></div>' +
+    '<div class="fi-btns"><label class="btn ghost fi-pl">📷 Foto machen<input type="file" accept="image/*" capture="environment" hidden></label><label class="btn ghost fi-pl">🖼️ Aus Fotos wählen<input type="file" accept="image/*" multiple hidden></label></div>' +
+    '<div class="fi-pics"></div><p class="hint c">Bis zu 4 Seiten, gerade und gut beleuchtet. Die Fotos gehen nur an Claude und werden nicht gespeichert.</p>' +
+    '<div class="row end sticky"><button type="button" class="btn pri wide" data-x="go" disabled>✨ Termine herauslesen</button></div>' });
+  const grid = $('.fi-pics', s.el), go = $('[data-x="go"]', s.el);
+  const draw = () => { grid.innerHTML = pics.map((u, i) => '<div class="fi-pic"><img src="' + u + '" alt="Seite ' + (i + 1) + '"><button type="button" class="ib fi-del" data-del="' + i + '" aria-label="Foto entfernen">' + ic('x') + '</button></div>').join(''); go.disabled = !pics.length; go.textContent = '✨ Termine herauslesen' + (pics.length > 1 ? ' (' + pics.length + ' Seiten)' : ''); };
+  s.el.addEventListener('change', async e => {
+    const inp = e.target.closest('input[type=file]'); if (!inp) return; const fl = [...inp.files].filter(x => /^image\//.test(x.type || 'image/')); inp.value = '';
+    for (const f of fl) { if (pics.length >= 4) { toast('Höchstens 4 Seiten'); break; } try { pics.push(shrink(await loadImg(f), 2000, .85).url); } catch (x) { toast(esc(x.message), { bad: true }); } }
+    draw();
+  });
+  s.el.addEventListener('click', async e => {
+    const del = e.target.closest('[data-del]'); if (del) { pics.splice(+del.dataset.del, 1); draw(); return; }
+    if (!e.target.closest('[data-x="go"]') || !pics.length) return;
+    go.disabled = true; go.textContent = '✨ Claude liest …';
+    try { const j = await AI.call({ a: 'zettel', img: pics, td: Dt.today() }, 150000); s.close(); ztResult(j); }
+    catch (x) { toast(esc(x.message), { ms: 7000, bad: true }); draw(); }
+  });
+});
+function ztResult(j) {
+  const kids = M.kids().length ? M.kids() : M.people(), one = kids.length === 1 ? [kids[0].id] : [];
+  const evs = Object.values(S().ev || {}), has = x => evs.some(v => v && v.s && v.s.slice(0, 10) === x.d && norm(v.t) === norm(x.t));
+  const rows = (j.termine || []).map(x => ({ ...x, dup: has(x), on: !has(x) })).sort((a, b) => a.d.localeCompare(b.d));
+  const when = x => (x.e ? Dt.fmt(x.d, 'dm') + ' – ' + Dt.fmt(x.e, 'dm') : Dt.fmt(x.d, 'day')) + (x.von && !x.e ? ' · ' + x.von + (x.bis ? '–' + x.bis : '') + ' Uhr' : '');
+  const tt = j.tt, n = tt ? Math.max(...Object.values(tt.d).map(r => r.length), 0) : 0;
+  const html = (rows.length ? '<label class="lbl">Für wen sind die Termine?</label>' + F.members(one, { people: true }) + '<p class="hint">Niemand ausgewählt = für alle.</p><div class="zt-l"></div>' : '') +
+    (tt ? '<div class="zt-tt"><h4>🗓️ Auf dem Zettel ist ein Stundenplan</h4>' + (kids.length > 1 ? '<label class="lbl">Für wen?</label>' + F.seg('tm', kids.map(k => [k.id, esc(k.n)]), '') : '') +
+      '<div class="zt-g" style="--n:' + n + '"><span></span>' + Dt.WDS.slice(0, 5).map(d => '<b>' + d + '</b>').join('') + Array.from({ length: n }, (_, i) => '<i>' + (i + 1) + '.</i>' + ['1', '2', '3', '4', '5'].map(w => { const f = (tt.d[w] || [])[i] || ''; return '<span' + (f ? ' style="background:' + Tt.color(f) + '"' : '') + '>' + esc(f) + '</span>'; }).join('')).join('') + '</div>' +
+      F.sw('ttok', false, 'Diesen Stundenplan übernehmen', 'Ersetzt den bisherigen Plan des Kindes') + '</div>' : '') +
+    (j.unsicher ? '<p class="hint zt-u">⚠️ Nicht sicher gelesen: ' + esc(j.unsicher) + '</p>' : '') + '<p class="hint">Bitte kurz mit dem Zettel vergleichen – eingetragen wird nur, was angehakt ist.</p>' +
+    '<div class="row end sticky"><button class="btn ghost" data-x="0">Verwerfen</button><button class="btn pri" data-x="1">Eintragen</button></div>';
+  const s = Sheet.open({ title: '📄 ' + esc(j.titel || 'Vom Zettel gelesen'), cls: 'ztres', html, wide: UI.wide }), box = $('.zt-l', s.el), ok = $('[data-x="1"]', s.el);
+  const draw = () => {
+    if (box) box.innerHTML = rows.map((x, i) => '<div class="zt-r' + (x.on ? '' : ' off') + '"><label><input type="checkbox" data-i="' + i + '"' + (x.on ? ' checked' : '') + '><span><b>' + esc(x.t) + '</b><small>' + when(x) + (x.ort ? ' · ' + esc(x.ort) : '') + (x.dup ? ' · steht schon im Kalender' : '') + (x.info ? '<br>' + esc(x.info) : '') + '</small></span></label>' +
+      '<button type="button" class="zt-f' + (x.frei ? ' on' : '') + '" data-fr="' + i + '" aria-pressed="' + !!x.frei + '" title="Kita oder Schule ist an dem Tag zu">🚪 ' + (x.frei ? 'frei' : 'kein freier Tag') + '</button></div>').join('');
+    const c = rows.filter(x => x.on).length, t = tt && F.read(s.el).ttok;
+    ok.disabled = !c && !t; ok.textContent = c || t ? [c ? plural(c, 'Termin', 'Termine') : '', t ? 'Stundenplan' : ''].filter(Boolean).join(' + ') + ' eintragen' : 'Eintragen';
+  };
+  draw();
+  s.el.addEventListener('change', e => { const cb = e.target.closest('input[data-i]'); if (cb) rows[+cb.dataset.i].on = cb.checked; draw(); });
+  s.el.addEventListener('chips', draw);
+  s.el.addEventListener('click', e => {
+    const f = e.target.closest('[data-fr]'); if (f) { const x = rows[+f.dataset.fr]; x.frei = !x.frei; draw(); return; }
+    const b = e.target.closest('[data-x]'); if (!b) return; if (b.dataset.x === '0') return s.close();
+    const v = F.read(s.el), ms = (v.m || []).filter(x => x !== '_all'), tm = kids.length === 1 ? kids[0].id : v.tm;
+    if (tt && v.ttok && !tm) { toast('Bitte wählen, für wen der Stundenplan ist', { bad: true }); return; }
+    const u = {}; let c = 0;
+    for (const x of rows) {
+      if (!x.on) continue; const timed = x.von && !x.e;
+      u['ev/' + uid() + c] = JSON.parse(JSON.stringify({ t: x.t, s: timed ? x.d + 'T' + x.von : x.d, e: timed ? (x.bis && x.bis > x.von ? x.d + 'T' + x.bis : Dt.addMin(x.d + 'T' + x.von, 60)) : (x.e || x.d), ad: timed ? undefined : true, rem: timed ? 60 : undefined,
+        m: ms, fr: x.frei && !timed ? 1 : undefined, loc: x.ort || undefined, no: x.info || undefined, by: D.m || '', at: Date.now(), src: 'zettel' })); c++;
+    }
+    if (tt && v.ttok) {
+      const old = getP(S(), 'tt/' + tm) || {}, per = tt.per.length >= n ? tt.per.slice(0, n) : Array.from({ length: n }, (_, i) => tt.per[i] || (old.per || [])[i] || DEF_PER[i] || { a: '', b: '' });
+      const d = {}; for (const w of ['1', '2', '3', '4', '5']) d[w] = Array.from({ length: n }, (_, i) => (tt.d[w] || [])[i] || '');
+      u['tt/' + tm] = JSON.parse(JSON.stringify({ per, d, ...(old.fe != null ? { fe: old.fe } : {}) }));
+    }
+    Store.upd('', u); s.close(); Snd.ok();
+    const fr = rows.filter(x => x.on && x.frei).length;
+    toast('✓ ' + [c ? plural(c, 'Termin', 'Termine') + ' eingetragen' + (fr ? ' (' + fr + ' davon frei)' : '') : '', tt && v.ttok ? 'Stundenplan für ' + esc(M.name(tm)) + ' übernommen' : ''].filter(Boolean).join(', '), { ms: 7000 });
+    if (c) Act.log('ev', 'hat ' + plural(c, 'Termin', 'Termine') + ' von einem Zettel eingetragen' + (j.titel ? ' (' + j.titel + ')' : ''));
+  });
+}
+
 /* ===== Einrichtung (Familie anlegen / verbinden) und Start ===== */
 const ALPHA = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 function genCode() { const r = crypto.getRandomValues(new Uint8Array(8)); return [...r].map(b => ALPHA[b % ALPHA.length]).join(''); }
@@ -13662,7 +13798,8 @@ function fabMenu() {
   if (c === 'aufgaben') return ACT.tkNew();
   if (c === 'listen') { const i = $('[data-k="ladd"]'); if (i) { i.focus(); return; } return ACT.lsNew(); }
   if (c === 'essen') return UI.p.tab === 'rez' ? ACT.rcNew() : UI.p.tab === 'kal' ? ACT.ktPhoto() : ACT.esShop();
-  UI.choose('Neu', [{ t: '📅 Termin', v: 'ev' }, { t: '✅ Aufgabe', v: 'tk' }, { t: '🛒 Auf die Einkaufsliste', v: 'ls' }, { t: '🔔 Erinnerung', v: 'rm' }, { t: '📷 Fotos', v: 'ph' }]).then(v => {
+  UI.choose('Neu', [{ t: '📅 Termin', v: 'ev' }, { t: '✅ Aufgabe', v: 'tk' }, { t: '🛒 Auf die Einkaufsliste', v: 'ls' }, { t: '🔔 Erinnerung', v: 'rm' }, { t: '📄 Zettel fotografieren (Termine)', v: 'zt' }, { t: '📷 Fotos', v: 'ph' }]).then(v => {
+    if (v === 'zt') ACT.ztNew();
     if (v === 'ev') ACT.evNew({ dataset: {} }); if (v === 'tk') ACT.tkNew(); if (v === 'rm') ACT.rmNew();
     if (v === 'ls') { const l = Ls.shop()[0]; if (!l) return; UI.prompt('Was fehlt?', '', { ph: 'z. B. 2 l Milch', ok: 'Hinzufügen' }).then(t => { if (t) Lock.need('ls', () => { Ls.add(l.id, t); toast('Auf „' + esc(l.t) + '“ ✓'); }); }); }
     if (v === 'ph') { const i = document.createElement('input'); i.type = 'file'; i.accept = 'image/*'; i.multiple = true; i.onchange = () => phUpload([...i.files]); i.click(); }
