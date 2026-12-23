@@ -60,12 +60,15 @@ body.fillview #view{overflow:hidden;display:flex;flex-direction:column;padding-b
 .ib{display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:13px;color:var(--ink2);flex:none;font-size:17px;font-weight:700}.ib:active{background:var(--bg2)}.ib.pri{background:var(--acc);color:#fff}.ib.sm{width:34px;height:34px}
 .inp{width:100%;min-height:46px;padding:10px 13px;border-radius:13px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:16px;outline:none}
 .inp:focus{border-color:var(--acc);box-shadow:0 0 0 3px var(--acc2)}textarea.inp{resize:vertical;line-height:1.4}
+/* iPhone: Datums- und Uhrzeitfelder mit dem System-Aussehen halten sich nicht an die Breite (ragen rechts aus dem Blatt) – darum wie ein normales Feld zeichnen */
+input.inp[type=date],input.inp[type=time],input.inp[type=datetime-local],input.inp[type=month]{-webkit-appearance:none;appearance:none;min-width:0;max-width:100%}
+input.inp::-webkit-date-and-time-value{text-align:left;min-height:1.25em}
 select.inp{appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--ink3) 50%),linear-gradient(135deg,var(--ink3) 50%,transparent 50%);background-position:calc(100% - 18px) 50%,calc(100% - 13px) 50%;background-size:5px 5px;background-repeat:no-repeat;padding-right:34px}
 .inp.big{font-size:19px;font-weight:600}.inp.huge{font-size:34px;text-align:center;font-weight:700;min-height:66px;font-variant-numeric:tabular-nums}.inp.num{width:90px;text-align:center}.inp.sm{min-height:36px;padding:4px 30px 4px 10px;font-size:14px;width:auto}.inp.code{letter-spacing:.12em;text-transform:uppercase}.inp.c{text-align:center}
 .lbl{display:flex;flex-direction:column;gap:6px;font-size:13.5px;font-weight:650;color:var(--ink2);margin-top:12px}.lbl .row{margin:0}
 .row{display:flex;align-items:center;gap:8px}.row.end{justify-content:flex-end;margin-top:16px;flex-wrap:wrap}.row.c{justify-content:center}.row.wrap{flex-wrap:wrap}.row .sp{flex:1}
 .row.sticky{position:sticky;bottom:-16px;background:linear-gradient(transparent,var(--card) 30%);padding:18px 0 6px;margin-top:8px}
-.grid2{display:grid;grid-template-columns:1fr;gap:4px}.hint{color:var(--ink3);font-size:13.5px;margin:6px 0}.hint.c,.c{text-align:center}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr);gap:4px}.grid2>*{min-width:0}.hint{color:var(--ink3);font-size:13.5px;margin:6px 0}.hint.c,.c{text-align:center}
 .empty{color:var(--ink3);text-align:center;padding:30px 16px;font-size:15px}.empty.sm{padding:10px 6px;font-size:14px;text-align:left}.empty.big{padding:48px 20px}.empty.big>.ic{width:46px;height:46px;opacity:.5}.empty p{max-width:420px;margin:10px auto 16px}
 .card{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);padding:14px 15px;margin-bottom:12px}.card h4{display:flex;align-items:center;gap:7px;font-size:15px;margin-bottom:10px;color:var(--ink)}.card h4 small{color:var(--ink3);font-weight:500}.card h4 .ic{width:19px;height:19px;color:var(--acc)}
 .card.list{padding:4px 0}.card.warn{background:#FFF4DC;color:#6B4B00}[data-theme=dark] .card.warn{background:#3A2E14;color:#F2D58C}
@@ -102,7 +105,7 @@ h4{font-size:15px;margin:18px 2px 9px}
 .sh-head{display:flex;align-items:center;gap:8px;padding:12px 10px 6px 18px;flex:none}.sh-head h3{flex:1;font-size:18px}.sh-body{overflow-y:auto;padding:4px 18px calc(18px + var(--safe-b));-webkit-overflow-scrolling:touch}
 body.wide .sheet-wrap{align-items:center}body.wide .sheet{width:560px;max-width:94vw;border-radius:24px;transform:translateY(30px) scale(.97);opacity:0;transition:transform .2s,opacity .2s;max-height:88vh}body.wide .sheet-wrap.in .sheet{transform:none;opacity:1}
 body.wide .sheet.wide{width:820px}body.wide .sheet.small{width:430px}
-body.wide .grid2{grid-template-columns:1fr 1fr;gap:12px}
+body.wide .grid2{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .cmsg{font-size:16px;margin:4px 0 6px}.choices{display:flex;flex-direction:column;gap:8px}.choices .btn{justify-content:flex-start;min-height:52px}
 #toasts{position:fixed;left:0;right:0;bottom:calc(150px + var(--safe-b));display:flex;flex-direction:column;align-items:center;gap:8px;z-index:90;pointer-events:none}body.wide #toasts{bottom:30px}
 .toast{display:flex;align-items:center;gap:12px;background:#24272D;color:#fff;padding:11px 16px;border-radius:14px;box-shadow:var(--sh2);font-weight:600;font-size:15px;opacity:0;transform:translateY(12px);transition:.25s;pointer-events:auto;max-width:92vw}.toast.in{opacity:1;transform:none}.toast.bad{background:var(--bad)}.toast button{color:#FFB199;font-weight:700}.toast .ic{width:18px;height:18px}
@@ -130,6 +133,8 @@ body.wide .grid2{grid-template-columns:1fr 1fr;gap:12px}
 /* Kalender */
 .fbar{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;flex:none;scrollbar-width:none}.fbar::-webkit-scrollbar{display:none}
 .fchip{display:inline-flex;align-items:center;gap:6px;padding:3px 12px 3px 3px;border-radius:99px;background:var(--card);border:1.5px solid var(--c);font-weight:650;font-size:13.5px;flex:none}.fchip.off{opacity:.4;border-color:var(--line);filter:grayscale(1)}
+.fchip.fset{padding:3px 12px 3px 9px;min-height:32px;--c:var(--line);color:var(--ink2);cursor:pointer}.fchip.fset .ic{width:17px;height:17px}.fchip.fset.act{--c:var(--acc);color:var(--acc);background:var(--acc2)}
+.calfs .chips{margin-top:8px}.calfs-w{margin-bottom:2px}.calfs-w .chip{flex:1}.calfs-k .chip{padding:4px 13px}
 .calt{min-width:0}
 .month{flex:1;display:flex;flex-direction:column;background:var(--card);border-radius:var(--r);box-shadow:var(--sh);overflow:hidden;min-height:0}
 .mhead{display:grid;grid-template-columns:repeat(7,1fr);font-size:12.5px;font-weight:700;color:var(--ink3);text-transform:uppercase;letter-spacing:.04em;border-bottom:1px solid var(--line);flex:none}.mhead span{padding:8px 8px 6px}.mhead .we{color:var(--acc)}
@@ -1350,6 +1355,16 @@ body.wide .subbar .calseg{flex:none}body.wide .subbar .calseg button{flex:none;p
 .url-md{margin-top:12px;padding:12px 14px;border-radius:14px;background:var(--card2)}.url-md h4{margin:0 0 6px;font-size:16px}.url-md p{margin:5px 0;font-size:14.5px;line-height:1.4}.url-md .row{margin-top:10px;gap:8px}
 .url-md b.ok{color:#15803d}[data-theme=dark] .url-md b.ok{color:#4ade80}.url-mev{color:var(--ink2)}
 .url-pb{display:flex;gap:6px;flex:none}.url-ol .ok{color:#15803d;font-weight:700}
+/* Betreuung: grüner Rand = jemand passt auf (statt orange = noch niemand zu Hause) */
+.url-yr>span.b{box-shadow:inset 0 0 0 2px #16a34a}.url-mg>button.b{box-shadow:inset 0 0 0 3px #16a34a}.url-leg i.b{box-shadow:inset 0 0 0 2px #16a34a}
+[data-theme=dark] .url-yr>span.b,[data-theme=dark] .url-leg i.b{box-shadow:inset 0 0 0 2px #4ade80}[data-theme=dark] .url-mg>button.b{box-shadow:inset 0 0 0 3px #4ade80}
+.url-cb{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:rgba(34,197,94,.16);color:#15803d;font-style:normal;font-weight:900;font-size:14px}[data-theme=dark] .url-cb{color:#4ade80}
+.care-k .chip{padding:4px 13px}.caref .care-p{margin:0}.care-box b.ok{color:#15803d}[data-theme=dark] .care-box b.ok{color:#4ade80}
+.evkind .chip{padding:4px 8px;justify-content:center;white-space:nowrap;gap:4px}
+/* Monat groß: „Heute“ neben dem Monatsnamen, darunter Knöpfe für alles, was man an dem Tag eintragen kann */
+.url-mc{display:flex;align-items:center;gap:8px;min-width:0}.url-mt{min-height:30px;padding:0 10px;font-size:13px;border-radius:10px}
+.url-ma{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:12px 0 2px}.url-ma>span{grid-column:1/-1;font-size:12.5px;font-weight:700;color:var(--ink2)}
+.url-ma .btn{justify-content:center;padding:0 6px;white-space:nowrap;min-width:0}.care-wd[hidden]{display:none}
 .url-p{display:flex;align-items:center;gap:11px;padding:7px 0}.url-p+.url-p{border-top:1px solid var(--line)}
 .url-pt{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px;font-size:14.5px;color:var(--ink2)}.url-pt b{color:var(--ink)}.url-pt b.ok{color:#15803d}.url-pt b.bad,.urlf b.bad{color:#dc2626}
 .url-pt small{font-size:12.5px}
@@ -1397,7 +1412,7 @@ body.wide .subbar .calseg{flex:none}body.wide .subbar .calseg button{flex:none;p
 .url-per{display:grid;grid-template-columns:28px minmax(0,1fr) auto;column-gap:10px;row-gap:5px;align-items:center}
 .url-per .url-pe{grid-column:1;grid-row:1 / span 2;align-self:start;margin-top:2px}.url-per .url-pd{grid-column:2;grid-row:1}
 .url-per .url-st{grid-column:2;grid-row:2;justify-self:start}.url-per>.btn,.url-per>.url-pb{grid-column:3;grid-row:1 / span 2}.url-per>.url-pb{flex-direction:column}
-.url-mg{gap:4px}.url-mg>button{height:42px}}
+.url-mg{gap:4px}.url-mg>button{height:42px}.evkind{display:grid;grid-template-columns:1fr 1fr;gap:6px}.evkind .chip{font-size:15px;min-height:40px;min-width:0}.url-ma{grid-template-columns:1fr 1fr}.url-ma [data-cal]{grid-column:1/-1;justify-self:start;padding:0 12px}}
 
 /* ===== Sofort-Erkennung: Hinweis-Leiste im groß geschalteten Band ===== */
 .cdt.md .cdt-n b::after{content:" ⚡";font-size:.9em}
@@ -1408,14 +1423,14 @@ body.wide .subbar .calseg{flex:none}body.wide .subbar .calseg button{flex:none;p
 </style>
 </head>
 <body>
-<!-- Familienplaner · Version 1.21.3 · Stand 23.12.2026 17:50 -->
+<!-- Familienplaner · Version 1.22.0 · Stand 23.12.2026 19:55 -->
 <div class="app"><nav id="rail"></nav><div id="main"><header id="top"></header><section id="view"></section><nav id="tabs"></nav></div></div>
 <button id="fab" aria-label="Neu" style="display:none"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
 <div id="sheets"></div><div id="toasts"></div>
 <script>
 'use strict';
 /* ===== Familienplaner · Kern ===== */
-const APP_V = '1.21.3', APP_STAND = '23.12.2026 17:50', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
+const APP_V = '1.22.0', APP_STAND = '23.12.2026 19:55', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -1887,20 +1902,22 @@ const Cal = {
   items(from, to, opt = {}) {
     const hid = opt.all ? new Set() : this.hidden(), res = [];
     const visible = ms => !ms || !ms.length ? !hid.has('_all') : ms.some(m => !hid.has(m));
+    /* Arten von Einträgen (Termine, Urlaub, Homeoffice, Betreuung, Geburtstage, Müll, andere Kalender) blendet nur der Kalender selbst aus (opt.kinds) – „Heute“ & Co. zeigen alles */
+    const kind = k => !!opt.kinds && hid.has(k);
     for (const ev of Ev.seen()) {
       if (!ev.s) continue;
-      if (!visible(ev.m)) continue;
+      if (!visible(ev.m) || kind(ev.u ? '_u' : ev.b === 'h' ? '_ho' : ev.b ? '_ca' : '_ev')) continue;
       for (const o of Ev.occ(ev, from, to)) res.push({ key: ev.id + '|' + o.d, src: 'fam', id: ev.id, ev, t: ev.t, s: o.s, e: o.e, ad: o.ad, d: o.d, m: ev.m || [], loc: ev.loc, no: ev.no, cd: ev.cd });
     }
     for (const m of M.list()) {
-      if (!m.b || hid.has(m.id)) continue;
+      if (!m.b || hid.has(m.id) || kind('_bd')) continue;
       for (let y = +from.slice(0, 4); y <= +to.slice(0, 4); y++) {
         let d = y + m.b.slice(4); if (d.slice(5) === '02-29' && Dt.dim(y, 2) < 29) d = y + '-02-28';
         if (d >= from && d <= to) { const age = y - +m.b.slice(0, 4); res.push({ key: 'bd|' + m.id + '|' + y, src: 'bday', t: '🎂 ' + m.n + (+m.b.slice(0, 4) > 1900 && age > 0 ? ' wird ' + age : ''), s: d, e: d, ad: true, d, m: [m.id] }); }
       }
     }
-    if (typeof Muell !== 'undefined' && !hid.has('_all') && !hid.has('_mu')) for (const it of Muell.items(from, to)) res.push(it);
-    if (typeof Ext !== 'undefined') for (const it of Ext.items(from, to)) { if (it.m && it.m.length && !visible(it.m)) continue; if ((!it.m || !it.m.length) && hid.has('_all')) continue; res.push(it); }
+    if (typeof Muell !== 'undefined' && !hid.has('_all') && !kind('_mu')) for (const it of Muell.items(from, to)) res.push(it);
+    if (typeof Ext !== 'undefined' && !kind('_x')) for (const it of Ext.items(from, to)) { if (it.m && it.m.length && !visible(it.m)) continue; if ((!it.m || !it.m.length) && hid.has('_all')) continue; res.push(it); }
     res.sort((a, b) => (a.s.slice(0, 10) < b.s.slice(0, 10) ? -1 : a.s.slice(0, 10) > b.s.slice(0, 10) ? 1 : (b.ad - a.ad) || (a.s < b.s ? -1 : a.s > b.s ? 1 : 0)));
     return res;
   },
@@ -2462,7 +2479,7 @@ const IC = {
   cam: '<rect x="2.5" y="6" width="13.5" height="12" rx="2.8"/><path d="m16 10.4 5.5-3.2v9.6L16 13.6"/>', spark: '<path d="M12 3.5 13.8 9l5.7 1.5-5.7 1.6L12 17.5l-1.8-5.4-5.7-1.6L10.2 9z"/><path d="M19 3v3M17.5 4.5h3M5 17v3M3.5 18.5h3"/>',
   max: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>', stop: '<rect x="6.5" y="6.5" width="11" height="11" rx="2.2"/>', g: '<path d="M20.5 12.2a8.5 8.5 0 1 1-2.5-6"/><path d="M12.5 12.2h8"/>', cloud: '<path d="M7 18.5h10.2a4.1 4.1 0 0 0 .5-8.2 6 6 0 0 0-11.5 1.2A3.6 3.6 0 0 0 7 18.5z"/>', mail: '<rect x="3" y="5.5" width="18" height="13" rx="2.6"/><path d="m3.6 7.2 8.4 6 8.4-6"/>', plug: '<path d="M9 3v5M15 3v5M6.5 8h11v3.2a5.5 5.5 0 0 1-11 0zM12 16.7V21"/>', apple: '<path d="M9 4.5h6M9 9.5h9M9 14.5h9M9 19.5h6"/><path d="m3.5 4.5 1 1 2-2M3.5 9.5l1 1 2-2"/><circle cx="4.8" cy="14.6" r="1.3"/><circle cx="4.8" cy="19.6" r="1.3"/>',
   mic: '<rect x="9" y="2.8" width="6" height="11.4" rx="3"/><path d="M5.6 11.2a6.4 6.4 0 0 0 12.8 0M12 17.6v3.4M8.6 21h6.8"/>',
-  moon: '<path d="M20 14.5A8.5 8.5 0 1 1 9.5 4 7 7 0 0 0 20 14.5z"/>', kid: '<circle cx="12" cy="13" r="8.5"/><path d="M8.6 15.2c.9 1.3 2.1 1.9 3.4 1.9s2.5-.6 3.4-1.9"/><path d="M9 11.2h.01M15 11.2h.01"/><path d="M12 4.5c-1.2-1.6.3-3 1.6-2.2"/>', copy: '<rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V5.5A2.5 2.5 0 0 0 13.5 3h-8A2.5 2.5 0 0 0 3 5.5v8A2.5 2.5 0 0 0 5.5 16H8"/>'
+  moon: '<path d="M20 14.5A8.5 8.5 0 1 1 9.5 4 7 7 0 0 0 20 14.5z"/>', filter: '<path d="M4 5.5h16l-6.2 7.4v5.6l-3.6 1.6v-7.2z"/>', kid: '<circle cx="12" cy="13" r="8.5"/><path d="M8.6 15.2c.9 1.3 2.1 1.9 3.4 1.9s2.5-.6 3.4-1.9"/><path d="M9 11.2h.01M15 11.2h.01"/><path d="M12 4.5c-1.2-1.6.3-3 1.6-2.2"/>', copy: '<rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V5.5A2.5 2.5 0 0 0 13.5 3h-8A2.5 2.5 0 0 0 3 5.5v8A2.5 2.5 0 0 0 5.5 16H8"/>'
 };
 const ic = (n, c = '') => '<svg class="ic ' + c + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (IC[n] || '') + '</svg>';
 
@@ -2680,7 +2697,12 @@ document.addEventListener('click', e => {
   if (a && !a.disabled) { const fn = ACT[a.dataset.act]; if (fn) { e.preventDefault(); try { fn(a, e); } catch (x) { Log.add('Aktion ' + a.dataset.act + ': ' + x.message); toast('Fehler: ' + esc(x.message), { bad: true }); } } }
 });
 
-ACT.go = a => { Sheet.closeAll(); UI.go(a.dataset.v, a.dataset.p ? JSON.parse(a.dataset.p) : {}); };
+ACT.go = a => {
+  Sheet.closeAll(); const p = a.dataset.p ? JSON.parse(a.dataset.p) : {};
+  if (typeof Bell !== 'undefined' && a.dataset.v !== 'kameras') Bell.userClose();                // wer vom Tür-Bild woanders hin tippt, hat es gesehen
+  if (a.dataset.nav === 'kalender' && UI.cur === 'kalender') { p.d = Dt.today(); p.v = ''; UI._tgKey = null; }   // „Kalender“ antippen zeigt immer heute – auch wenn man schon dort ist und weggeblättert hat
+  UI.go(a.dataset.v, p);
+};
 ACT.emoPick = a => {
   const set = EMO[a.dataset.set] || EMO.aufgabe, inp = a.nextElementSibling;
   const s = Sheet.open({ title: 'Symbol wählen', small: true, html: '<div class="emo-grid">' + set.map(x => '<button type="button" data-e="' + x + '">' + x + '</button>').join('') + '</div><label class="lbl">Oder eigenes Emoji eintippen</label><div class="row"><input class="inp" id="emoin" maxlength="8" placeholder="z. B. 🦕"><button class="btn pri" id="emook">OK</button></div>' });
@@ -2820,7 +2842,7 @@ V.heute = {
   render() {
     UI.items = {};
     const d = Dt.today(), tm = Dt.add(d, 1), h = hol(d);
-    const todayItems = Cal.day(d), tomItems = Cal.day(tm);
+    const todayItems = Cal.day(d, { all: true }), tomItems = Cal.day(tm, { all: true });        // „Heute“ zeigt immer alles – der Filter (Personen, Arten) gilt nur im Kalender
     const fe = Fer.at(d), feT = Fer.at(tm);
     const agToday = '<div class="card grow"><h4>' + ic('cal') + ' Heute <small>' + Dt.fmt(d, 'day') + '</small>' + (h ? '<span class="holtag ' + h.t + '">' + esc(h.n) + '</span>' : fe ? '<span class="holtag fe">🏖️ ' + fe.t + '</span>' : '') + '</h4>' + agList(todayItems, d, 'Heute ist nichts eingetragen') + '</div>';
     const agTom = '<div class="card"><h4>Morgen <small>' + Dt.fmt(tm, 'day') + '</small>' + (hol(tm) ? '<span class="holtag ' + hol(tm).t + '">' + esc(hol(tm).n) + '</span>' : feT && !fe ? '<span class="holtag fe">🏖️ ' + feT.t + ' beginnen</span>' : '') + '</h4>' + agList(tomItems, tm, 'Morgen ist noch frei') + '</div>';
@@ -2838,15 +2860,44 @@ document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.da
 
 /* ===== Ansicht: Kalender (Monat, Woche, Tag, Liste) ===== */
 const CVIEWS = [['m', 'Monat'], ['w', 'Woche'], ['d', 'Tag'], ['l', 'Liste']];
-const calV = () => D.calView || 'm';
+const calV = () => UI.p.v || D.calView || 'm';                    // UI.p.v: Ansicht nur für diesen Besuch (z. B. „Tag im Kalender“) – die gemerkte bleibt
 const calD = () => UI.p.d || Dt.today();
 
+/* Filter: Was zeigt der Kalender? Personen wie bisher (D.hide, antippbar in der Leiste) – dazu Arten von Einträgen und „Nur meine“. Gilt je Gerät. */
+const CALK = { kinds: 1 };
+const CAL_KINDS = [['_ev', '📅 Termine'], ['_u', '🏖️ Urlaub'], ['_ho', '🏠 Homeoffice'], ['_ca', '👵 Betreuung'], ['_bd', '🎂 Geburtstage'], ['_mu', '🗑️ Müll'], ['_x', '📱 iPhone- & Google-Kalender']];
+const calKindsOff = () => { const h = Cal.hidden(); return CAL_KINDS.filter(([k]) => h.has(k)).length; };
+/* „Nur meine“: alle anderen Personen und „Ohne Person“ ausgeblendet (nur am eigenen Handy sinnvoll) */
+const calMine = () => { const me = !isWall() && D.m && M.get(D.m) ? D.m : ''; if (!me) return null; const h = Cal.hidden(), oth = M.list().filter(m => m.id !== me).map(m => m.id); return { me, oth, on: !h.has(me) && h.has('_all') && oth.every(id => h.has(id)) }; };
 function filterBar() {
   const hid = Cal.hidden(), ms = M.list();
   if (!ms.length) return '';
-  return '<div class="fbar">' + ms.map(m => '<button class="fchip' + (hid.has(m.id) ? ' off' : '') + '" data-act="calFilter" data-m="' + m.id + '" style="--c:' + m.c + '">' + av(m, UI.wide ? 26 : 24) + '<span>' + esc(m.n) + '</span></button>').join('') +
+  const nOff = calKindsOff(), mine = calMine();
+  return '<div class="fbar"><button class="fchip fset' + (nOff || (mine && mine.on) ? ' act' : '') + '" data-act="calFilterSet">' + ic('filter') + '<span>Filter' + (mine && mine.on ? ' · nur meine' : '') + (nOff ? ' · ' + nOff + ' aus' : '') + '</span></button>' +
+    ms.map(m => '<button class="fchip' + (hid.has(m.id) ? ' off' : '') + '" data-act="calFilter" data-m="' + m.id + '" style="--c:' + m.c + '">' + av(m, UI.wide ? 26 : 24) + '<span>' + esc(m.n) + '</span></button>').join('') +
     '<button class="fchip' + (hid.has('_all') ? ' off' : '') + '" data-act="calFilter" data-m="_all" style="--c:#8C919B"><span class="av" style="width:24px;height:24px;background:#8C919B;font-size:12px">👪</span><span>Ohne Person</span></button></div>';
 }
+ACT.calFilterSet = () => {
+  const sh = Sheet.open({ title: 'Was zeigt der Kalender?', html: '<div class="frm calfs"></div>' }), box = $('.calfs', sh.el);
+  const draw = () => {
+    const h = Cal.hidden(), mine = calMine(), ms = M.list(), allOn = !ms.some(m => h.has(m.id)) && !h.has('_all');
+    box.innerHTML = '<label class="lbl">Wessen Einträge?</label>' +
+      (mine ? '<div class="chips seg calfs-w"><button type="button" class="chip" data-w="all" aria-pressed="' + allOn + '">Alle</button><button type="button" class="chip" data-w="me" aria-pressed="' + mine.on + '">Nur meine</button></div>' : '') +
+      '<div class="chips mem calfs-m">' + ms.map(m => '<button type="button" class="chip" data-h="' + m.id + '" aria-pressed="' + !h.has(m.id) + '" style="' + mcol(m) + '">' + av(m, 24) + '<span>' + esc(m.n) + '</span></button>').join('') +
+      '<button type="button" class="chip" data-h="_all" aria-pressed="' + !h.has('_all') + '"><span>👪 Ohne Person</span></button></div>' +
+      '<label class="lbl">Was soll zu sehen sein?</label><div class="chips calfs-k">' + CAL_KINDS.map(([k, t]) => '<button type="button" class="chip" data-h="' + k + '" aria-pressed="' + !h.has(k) + '">' + t + '</button>').join('') + '</div>' +
+      '<p class="hint">Antippen blendet ein oder aus. Feiertage und Ferien bleiben immer markiert. Der Filter gilt nur auf diesem Gerät – „Heute“ zeigt weiter alles.</p>' +
+      '<div class="row end sticky"><button type="button" class="btn ghost" data-x="reset"' + (h.size ? '' : ' disabled') + '>Alles zeigen</button><button type="button" class="btn pri" data-x="ok">Fertig</button></div>';
+  };
+  const save = h => { D.hide = [...h]; saveDev(); draw(); UI.render(); };
+  box.addEventListener('click', e => {
+    const w = e.target.closest('[data-w]'), c = e.target.closest('[data-h]'), x = e.target.closest('[data-x]'), h = Cal.hidden();
+    if (w) { const ids = M.list().map(m => m.id); for (const id of [...ids, '_all']) h.delete(id); if (w.dataset.w === 'me') { for (const id of ids) if (id !== D.m) h.add(id); h.add('_all'); } return save(h); }
+    if (c) { const k = c.dataset.h; h.has(k) ? h.delete(k) : h.add(k); return save(h); }
+    if (x) { if (x.dataset.x === 'reset') return save(new Set()); sh.close(); }
+  });
+  draw();
+};
 function barsFor(items, a, b) {
   const bars = items.filter(it => (it.ad || it.s.slice(0, 10) !== it.e.slice(0, 10)) && it.s.slice(0, 10) <= b && it.e.slice(0, 10) >= a)
     .map(it => { const s = it.s.slice(0, 10) < a ? a : it.s.slice(0, 10), e = it.e.slice(0, 10) > b ? b : it.e.slice(0, 10); return { it, c0: Dt.diff(a, s), c1: Dt.diff(a, e), cont: it.s.slice(0, 10) < a, more: it.e.slice(0, 10) > b }; })
@@ -2860,7 +2911,7 @@ const singleHtml = it => '<button class="ms" data-act="evOpen" data-key="' + esc
 
 function monthWide(d) {
   const ms = Dt.monthStart(d), ws0 = Dt.weekStart(ms), me = Dt.add(Dt.addMonths(ms, 1), -1);
-  const weeks = Math.ceil((Dt.diff(ws0, me) + 1) / 7), to = Dt.add(ws0, weeks * 7 - 1), items = Cal.items(ws0, to), td = Dt.today();
+  const weeks = Math.ceil((Dt.diff(ws0, me) + 1) / 7), to = Dt.add(ws0, weeks * 7 - 1), items = Cal.items(ws0, to, CALK), td = Dt.today();
   const vh = (($('#view') && $('#view').clientHeight) || 700) - 48 - 30 - 12 - (calBarTop() ? 0 : 46), rowH = Math.max(64, Math.floor(vh / weeks));
   let h = '<div class="month" style="--rows:' + weeks + '"><div class="mhead">' + Dt.WDS.map((w, i) => '<span' + (i > 4 ? ' class="we"' : '') + '>' + Dt.WD[i] + '</span>').join('') + '</div><div class="mweeks">';
   for (let w = 0; w < weeks; w++) {
@@ -2895,14 +2946,14 @@ function holLine(a, b, act) {
 
 function monthPhone(d) {
   const ms = Dt.monthStart(d), ws0 = Dt.weekStart(ms), me = Dt.add(Dt.addMonths(ms, 1), -1);
-  const weeks = Math.ceil((Dt.diff(ws0, me) + 1) / 7), to = Dt.add(ws0, weeks * 7 - 1), items = Cal.items(ws0, to), td = Dt.today();
+  const weeks = Math.ceil((Dt.diff(ws0, me) + 1) / 7), to = Dt.add(ws0, weeks * 7 - 1), items = Cal.items(ws0, to, CALK), td = Dt.today();
   let g = '';
   for (let i = 0; i < weeks * 7; i++) {
     const day = Dt.add(ws0, i), hl = hol(day), cov = items.filter(it => it.s.slice(0, 10) <= day && it.e.slice(0, 10) >= day);
     const dots = [...new Set(cov.map(it => Cal.colors(it)[0]))].slice(0, 4);
     g += '<button class="pc' + (day.slice(0, 7) !== ms.slice(0, 7) ? ' other' : '') + (day === td ? ' today' : '') + (day === d ? ' sel' : '') + holCls(hl) + ferCls(day) + (i % 7 > 4 ? ' we' : '') + '" data-act="calSel" data-d="' + day + '"' + (hl ? ' title="' + esc(hl.n) + '"' : '') + '><span class="num">' + (+day.slice(8, 10)) + '</span><span class="dots">' + dots.map(c => '<i style="background:' + c + '"></i>').join('') + '</span></button>';
   }
-  const hl = hol(d), dayItems = Cal.day(d);
+  const hl = hol(d), dayItems = Cal.day(d, CALK);
   return '<div class="pmonth" id="swipe"><div class="mhead">' + Dt.WDS.map(w => '<span>' + w + '</span>').join('') + '</div><div class="pgrid">' + g + '</div>' + holLine(ms, me, 'calSel') + '</div>' +
     '<div class="pday"><h4>' + Dt.fmt(d, 'relLong') + ' ' + Wx.mini(d) + (hl ? '<span class="holtag ' + hl.t + '">' + esc(hl.n) + '</span>' : '') + '</h4>' + agList(dayItems, d, 'Keine Termine') +
     '<button class="btn ghost wide" data-act="evNew" data-d="' + d + '">' + ic('plus') + ' Termin am ' + Dt.fmt(d, 'dm') + '</button></div>';
@@ -2924,7 +2975,7 @@ const hourGut = () => '<div class="gut">' + [...Array(24)].map((_, h) => h ? '<s
 const zoomHH = () => D.zoom || (UI.wide ? 52 : 46);
 
 function weekGrid(d) {
-  const a = Dt.weekStart(d), days = [...Array(7)].map((_, i) => Dt.add(a, i)), b = days[6], items = Cal.items(a, b), td = Dt.today();
+  const a = Dt.weekStart(d), days = [...Array(7)].map((_, i) => Dt.add(a, i)), b = days[6], items = Cal.items(a, b, CALK), td = Dt.today();
   const { bars, lanes } = barsFor(items, a, b);
   return (UI.wide ? '' : holLine(a, b, 'calGo')) + '<div class="tg" style="--hh:' + zoomHH() + 'px;--cols:7"><div class="tg-head"><div class="gut"></div>' + days.map((day, i) => { const hl = hol(day); return '<button class="tg-dh' + (day === td ? ' today' : '') + holCls(hl) + ferCls(day) + '" data-act="calGo" data-v="d" data-d="' + day + '"><span>' + Dt.WDS[i] + '</span><b>' + (+day.slice(8, 10)) + '</b>' + Wx.mini(day) + (hl && UI.wide ? '<em>' + esc(hl.n) + '</em>' : '') + '</button>'; }).join('') + '</div>' +
     '<div class="tg-ad"><div class="gut"><small>ganzt.</small></div><div class="tg-adarea" style="height:' + (Math.max(1, lanes) * 21 + 4) + 'px">' + bars.map(barHtml).join('') + '</div></div>' +
@@ -2932,7 +2983,7 @@ function weekGrid(d) {
 }
 
 function dayGrid(d) {
-  const items = Cal.day(d), hid = Cal.hidden();
+  const items = Cal.day(d, CALK), hid = Cal.hidden();
   let cols;
   if (UI.wide) {
     cols = M.list().filter(m => !hid.has(m.id)).map(m => ({ m, items: items.filter(it => (it.m || []).includes(m.id)) }));
@@ -2950,7 +3001,7 @@ function dayGrid(d) {
 
 function agendaView() {
   const q = norm(UI.p.q || ''), n = UI.p.n || 60, from = q ? Dt.add(Dt.today(), -365) : Dt.today(), to = q ? Dt.add(Dt.today(), 540) : Dt.add(Dt.today(), n);
-  let items = Cal.items(from, to);
+  let items = Cal.items(from, to, CALK);
   if (q) items = items.filter(it => norm(it.t + ' ' + (it.loc || '') + ' ' + (it.no || '')).includes(q));
   const byDay = new Map();
   for (const it of items) { const d = it.s.slice(0, 10) < from ? from : it.s.slice(0, 10); if (!byDay.has(d)) byDay.set(d, []); byDay.get(d).push(it); }
@@ -3019,7 +3070,7 @@ function pinchZoom(body, tg) {
 ACT.calView = a => {
   const v = a.dataset.v;
   if (v === 'u') return UI.go('urlaub');                                  // „Urlaub“ merkt sich der Kalender nicht als Ansicht – zurück geht es in die letzte
-  D.calView = v; saveDev();
+  D.calView = v; saveDev(); delete UI.p.v;
   if (UI.cur !== 'kalender') return UI.go('kalender');
   UI.render();
 };
@@ -3029,7 +3080,7 @@ ACT.calNav = a => {
   UI.p.d = v === 'm' ? (() => { const m = Dt.addMonths(d, n); const day = Math.min(+d.slice(8, 10), Dt.dim(+m.slice(0, 4), +m.slice(5, 7))); return m.slice(0, 8) + pad(day); })() : Dt.add(d, v === 'w' ? 7 * n : n);
   UI.render();
 };
-ACT.calGo = a => { D.calView = a.dataset.v; saveDev(); UI.p.d = a.dataset.d; UI.render(); };
+ACT.calGo = a => { D.calView = a.dataset.v; saveDev(); delete UI.p.v; UI.p.d = a.dataset.d; UI.render(); };
 ACT.calSel = a => { UI.p.d = a.dataset.d; UI.render(); };
 ACT.calMore = () => { UI.p.n = (UI.p.n || 60) + 60; UI.render(); };
 ACT.calFilter = a => { const h = new Set(D.hide || []), m = a.dataset.m; h.has(m) ? h.delete(m) : h.add(m); D.hide = [...h]; saveDev(); UI.render(); };
@@ -3042,7 +3093,7 @@ ACT.calSlot = (a, e) => {
 };
 ACT.calDay = (a, e) => {
   if (e.target.closest('.ms,.mbar')) return;
-  const d = a.dataset.d, items = Cal.day(d), hl = hol(d), w = Wx.day(d);
+  const d = a.dataset.d, items = Cal.day(d, CALK), hl = hol(d), w = Wx.day(d);
   UI.items = UI.items || {};
   const s = Sheet.open({
     title: Dt.fmt(d, 'relLong'), html: '<div class="dinfo">' + (hl ? '<span class="holtag ' + hl.t + '">' + esc(hl.n) + '</span>' : '') + ferTags(d, d) + (w ? '<span class="pill">' + Wx.icon(w.c) + ' ' + esc(Wx.text(w.c)) + ' · ' + w.hi + '° / ' + w.lo + '°</span>' : '') + '</div>' + agList(items, d, 'An diesem Tag ist nichts eingetragen.') +
@@ -3076,7 +3127,7 @@ function evDetail(it) {
   if (it.src === 'ics') h += '<div class="irow">' + ic(xc ? (xc.src === 'g' ? 'g' : 'cloud') : 'link') + '<span>Aus „' + esc(it.calName || 'Kalender') + '“' + (!xc ? ' – dort bearbeiten' : xc.ro ? xw + ' – nur zum Ansehen' : xw + ' – Änderungen gehen direkt dorthin und aufs Handy') + '</span></div>';
   if (ev && ev.by && M.get(ev.by)) h += '<div class="irow sub">Eingetragen von ' + esc(M.name(ev.by)) + (ev.at ? ' · ' + new Date(ev.at).toLocaleDateString('de-DE') : '') + '</div>';
   h += '</div>';
-  if (ev) h += '<div class="row end"><button class="btn ghost" data-x="del">' + ic('trash') + ' Löschen</button><button class="btn ghost" data-x="copy">' + ic('copy') + ' Kopieren</button><button class="btn pri" data-x="edit">' + ic('edit') + ' Bearbeiten</button></div>';
+  if (ev) h += '<div class="row end"><button class="btn ghost" data-x="del">' + ic('trash') + ' Löschen</button>' + (ev.u || ev.b ? '' : '<button class="btn ghost" data-x="copy">' + ic('copy') + ' Kopieren</button>') + '<button class="btn pri" data-x="edit">' + ic('edit') + ' Bearbeiten</button></div>';
   if (it.src === 'bday') h += '<div class="row end"><button class="btn ghost" data-x="prof">Profil öffnen</button></div>';
   if (it.src === 'muell') h += '<div class="row end"><button class="btn ghost" data-x="muell">🗑️ Müllkalender</button></div>';
   if (xc && !xc.ro) h += '<div class="row end"><button class="btn ghost" data-x="xdel">' + ic('trash') + ' Löschen</button><button class="btn pri" data-x="xedit">' + ic('edit') + ' Bearbeiten</button></div>';
@@ -3086,7 +3137,7 @@ function evDetail(it) {
     const b = e.target.closest('[data-x]'); if (!b) return;
     if (b.dataset.x === 'edit') Lock.need('ev', async () => {
       let mode = 'all';
-      if (ev.rep && ev.rep.f) { mode = await UI.choose('Wiederholenden Termin bearbeiten', [{ t: 'Nur diesen Termin', v: 'one' }, { t: 'Alle Termine der Serie', v: 'all', pri: true }]); if (!mode) return; }
+      if (ev.rep && ev.rep.f && !ev.b && !ev.u) { mode = await UI.choose('Wiederholenden Termin bearbeiten', [{ t: 'Nur diesen Termin', v: 'one' }, { t: 'Alle Termine der Serie', v: 'all', pri: true }]); if (!mode) return; }
       s.close(); evForm({ id: ev.id, mode, occ: it.d, occS: it.s, occE: it.e });
     });
     if (b.dataset.x === 'copy') Lock.need('ev', () => { s.close(); evForm({ copy: ev, preset: { s: it.s, e: it.e, ad: it.ad, m: ev.m } }); });
@@ -3177,10 +3228,18 @@ function xForm(it, c, mode) {
 /* --- Termin anlegen / bearbeiten --- */
 ACT.evNew = a => Lock.need('ev', () => { const d = (a.dataset && a.dataset.d) || (UI.cur === 'kalender' ? calD() : Dt.today()); const h = new Date().getHours() + 1; const s = d + 'T' + pad(clamp(h, 7, 22)) + ':00'; evForm({ preset: { s, e: Dt.addMin(s, 60), ad: false, m: D.m && !isWall() ? [D.m] : [] } }); });
 /* oben im Blatt: Termin oder Urlaub? (nur für Eltern – Kinder tragen keinen Urlaub ein) */
-const evKind = cur => '<div class="chips seg evkind"><button type="button" class="chip" data-k="ev" aria-pressed="' + (cur === 'ev') + '">📅 Termin</button><button type="button" class="chip" data-k="url" aria-pressed="' + (cur === 'url') + '">🏖️ Urlaub</button></div>';
+const evKind = cur => '<div class="chips seg evkind">' + [['ev', '📅 Termin'], ['url', '🏖️ Urlaub'], ['ho', '🏠 Homeoffice'], ['care', '👵 Betreuung']].map(([k, t]) => '<button type="button" class="chip" data-k="' + k + '" aria-pressed="' + (cur === k) + '">' + t + '</button>').join('') + '</div>';
+/* Umschalten schließt das Blatt und öffnet das andere – mit dem Datum, das gerade drinsteht */
+function evKindWire(sh, cur, dates) {
+  for (const b of $$('.evkind [data-k]', sh.el)) b.onclick = () => {
+    const k = b.dataset.k; if (k === cur) return;
+    const { s, e } = dates(); sh.close();
+    if (k === 'ev') ACT.evNew({ dataset: { d: s } }); else if (k === 'url') ACT.urlNew({ dataset: { s, e } }); else ACT.careNew({ dataset: k === 'ho' ? { s, e, k: 'h' } : { s, e } });
+  };
+}
 function evForm(o = {}) {
   /* Urlaub hat sein eigenes Blatt (wer, von–bis, Urlaubstage, Vorschläge aus den Ferien) */
-  if (o.id && typeof urlForm === 'function') { const x = Ev.get(o.id); if (x && x.u) return Lock.need('x', () => urlForm({ id: o.id })); }
+  if (o.id && typeof urlForm === 'function') { const x = Ev.get(o.id); if (x && x.u) return Url.gate(() => urlForm({ id: o.id })); if (x && x.b && typeof careForm === 'function') return Url.gate(() => careForm({ id: o.id })); }
   const ev = o.id ? Ev.get(o.id) : null, src = ev || o.copy || {}, one = o.mode === 'one';
   const p = o.preset || {}, ad = ev ? !!ev.ad : !!(o.copy ? o.copy.ad : p.ad);
   let s = one ? o.occS : (ev ? ev.s : p.s), e = one ? o.occE : (ev ? ev.e : p.e);
@@ -3214,7 +3273,7 @@ function evForm(o = {}) {
   const sh = Sheet.open({ title: ev ? (one ? 'Diesen Termin ändern' : 'Termin bearbeiten') : 'Neuer Termin', html: (canUrl ? evKind('ev') : '') + (ev ? '' : '<button type="button" class="lnk ztlnk" data-zt="1">📄 Lieber einen Zettel fotografieren? Claude liest die Termine heraus.</button>') + html, wide: UI.wide });
   { const zl = $('[data-zt]', sh.el); if (zl) zl.onclick = () => { sh.close(); ACT.ztNew(); }; }
   const f = $('form', sh.el);
-  { const ub = $('.evkind [data-k="url"]', sh.el); if (ub) ub.onclick = () => { const v = F.read(f), s = v.sd || Dt.today(); sh.close(); ACT.urlNew({ dataset: { s, e: v.ed && v.ed > s ? v.ed : s, from: 'ev' } }); }; }
+  evKindWire(sh, 'ev', () => { const v = F.read(f), s = v.sd || Dt.today(); return { s, e: v.ed && v.ed > s ? v.ed : s }; });
   const sync = () => {
     const v = F.read(f), adOn = v.ad;
     $$('.tm', f).forEach(x => x.hidden = adOn); $('.pvwho', f).hidden = !v.pv; { const fr = $('.frrow', f); if (fr) fr.hidden = !adOn; }
@@ -5677,8 +5736,9 @@ V.hilfe = {
       q('Rezepte übernehmen, umrechnen, teilen', '<p><b>Online:</b> Bei „Online suchen“ oder „Link einfügen“ siehst du zuerst eine <b>Vorschau</b>. Nach „Übernehmen“ stehen im Rezept die Fotos und der Text der Seite: anderes Foto antippen, Text markieren → kopieren → bei Zutaten oder Zubereitung auf <b>📋 Einfügen</b>. „🌐 Original“ öffnet die Seite.</p><p><b>Kochbuch:</b> „📷 Kochbuch-Fotos“ – jede Seite nacheinander fotografieren (bis 6), dann „Rezept lesen“. Eine Seite mit Bild vom Gericht kann gleich das Rezeptfoto sein.</p><p><b>Portionen:</b> Änderst du die Zahl, fragt die App, ob alle Mengen umgerechnet werden sollen.</p><p><b>Teilen:</b> im Rezept auf 📤 – mit Foto oder als Text, z. B. per WhatsApp.</p><p><b>🌐 Online-Bild:</b> beim Foto auf „Online-Bild“ – die App sucht freie, schöne Fotos passend zum Namen, du tippst eins an.</p><p><b>🔥 Kalorien:</b> rechnet die App selbst aus den Zutaten (pro Portion). Kennt sie eine Zutat nicht, rechnet Claude nach. Antippen zeigt, was wie viel bringt – dort kannst du den Wert auch selbst eintragen.</p><p><b>Arten:</b> 🍽️ Essen, 🍮 Nachtisch, 🧁 Backen, 🍹 Getränke, 🥣 Soßen. Was du bei „Art“ wählst, bleibt so – auch ein Rezept aus „Backen“ kannst du als Mittagessen einplanen.</p>') +
       q('Backen & Nachtisch', '<p>Rezepte haben eine Art: 🍽️ Essen, 🍮 Nachtisch, 🧁 Backen (Kuchen, Kekse, Brot), 🍹 Getränke oder 🥣 Soßen / Dips – unter Essen → Rezepte oben filtern. Neue Rezepte bekommen die Art automatisch, wenn der Name es verrät („Zimtsterne“, „Vanillepudding“).</p><p><b>Nachtisch:</b> im Wochenplan auf eine Mahlzeit tippen → oben „🍮 Nachtisch“. <b>Backen:</b> unter dem Wochenplan „🧁 Backen planen“, Tag wählen, Rezept antippen. „Was fehlt?“ sammelt die Zutaten für alles zusammen.</p>') +
       q('Müllkalender', '<p>Mehr → <b>Müllkalender</b> → Ort, Straße und Hausnummer wählen. Die Abfuhrtermine kommen vom Bergischen Abfallwirtschaftsverband (AbfallNavi) und stehen im Kalender. Am Vorabend erinnert das Tablet und schickt eine Mitteilung aufs Handy. Frag auch „Welcher Müll kommt morgen?“.</p>') +
-      q('Klingel → Kamera', '<p>Kameras → <b>🔔 Klingel</b> → die Haustür-Kamera ankreuzen. Klingelt es oder kommt jemand ins Bild, zeigt das Tablet das Live-Bild im Vollbild (auch nachts und im Kids-Modus) und schließt es von selbst wieder. Das Tablet fragt dafür alle 10 Sekunden bei EZVIZ nach – meist dauert es 5 bis 20 Sekunden. Schneller geht es nur im Bezahl-Tarif von EZVIZ (dort schickt EZVIZ die Meldung selbst).</p><p><b>Aufs Handy:</b> Unter „Auch als Mitteilung aufs Handy von …“ die Personen antippen. Auf deren Handy müssen die Mitteilungen des Familienplaners eingeschaltet sein (Mehr → Einstellungen). Antippen der Mitteilung öffnet gleich die Kamera.</p><p>Mit „Probe-Klingeln“ testen, mit „🔎 Prüfen“ sehen, was EZVIZ meldet. Stempelt EZVIZ die Meldungen versetzt (Kamera-Uhr mit Sommerzeit), rechnet der Familienplaner das von selbst zurück.</p><p><b>Wer war an der Tür?</b> Auf der Kameras-Seite zeigt der Knopf die Besuche von heute, gestern und vorgestern – mit dem Foto der Meldung, wenn EZVIZ eines mitliefert.</p><p><b>⚡ Sofort-Erkennung (Versuch):</b> In den Klingel-Einstellungen einschaltbar. Das Tablet wertet dann das laufende Haustür-Bild im Band auf „Heute“ selbst aus und zeigt es bei Bewegung sofort groß, ohne auf EZVIZ zu warten. Es erkennt jede Bewegung (auch Autos, Schatten, Regen) – bei zu vielen Fehlalarmen die Empfindlichkeit auf „wenig“ stellen oder wieder ausschalten.</p>') +
-      q('Urlaub & Ferien', '<p>Im <b>Kalender</b> oben auf den Reiter <b>🏖️ Urlaub</b> (neben Monat, Woche, Tag, Liste). Eintragen geht auch überall, wo ein Termin entsteht: im Blatt „Neuer Termin“ oben von <b>📅 Termin</b> auf <b>🏖️ Urlaub</b> umschalten. Eltern tragen so ihren Urlaub ein – er steht dann auch im Kalender. Beim Eintragen gibt es <b>Vorschläge</b>: Schulferien, Tage, an denen Kita oder Schule zu ist, und Brückentage. Antippen füllt die Daten aus.</p><p>Die <b>Jahresübersicht</b> zeigt Ferien, Feiertage und den Urlaub jedes Elternteils. Orange umrandet sind Werktage, an denen die Kinder frei haben, aber noch niemand zu Hause ist.</p><p>Unter „Anspruch & Arbeitstage“ die Urlaubstage im Jahr, einen Rest aus dem Vorjahr und die Arbeitstage eintragen – dann rechnet der Familienplaner aus, wie viele Tage ein Urlaub kostet (Feiertage zählen nicht) und wie viele noch frei sind.</p>') +
+      q('Klingel → Kamera', '<p>Kameras → <b>🔔 Klingel</b> → die Haustür-Kamera ankreuzen. Klingelt es oder kommt jemand ins Bild, zeigt das Tablet das Live-Bild im Vollbild (auch nachts und im Kids-Modus) und schließt es von selbst wieder. Das Tablet fragt dafür alle 10 Sekunden bei EZVIZ nach – meist dauert es 5 bis 20 Sekunden. Schneller geht es nur im Bezahl-Tarif von EZVIZ (dort schickt EZVIZ die Meldung selbst).</p><p><b>Aufs Handy:</b> Unter „Auch als Mitteilung aufs Handy von …“ die Personen antippen. Auf deren Handy müssen die Mitteilungen des Familienplaners eingeschaltet sein (Mehr → Einstellungen). Antippen der Mitteilung öffnet gleich die Kamera. Ein Besuch gibt eine Mitteilung: Solange an der Tür weiter Bewegung gemeldet wird, kommt keine zweite – ein Klingeln kommt immer.</p><p><b>Weggeklickt bleibt weg:</b> Schließt du das Tür-Bild am Tablet von Hand, springt es für denselben Besuch nicht noch einmal auf (bis dort zwei Minuten Ruhe war, höchstens zehn Minuten). Ein Klingeln zeigt es trotzdem sofort. Schließt sich das Bild von selbst, gilt das nicht.</p><p>Mit „Probe-Klingeln“ testen, mit „🔎 Prüfen“ sehen, was EZVIZ meldet. Stempelt EZVIZ die Meldungen versetzt (Kamera-Uhr mit Sommerzeit), rechnet der Familienplaner das von selbst zurück.</p><p><b>Wer war an der Tür?</b> Auf der Kameras-Seite zeigt der Knopf die Besuche von heute, gestern und vorgestern – mit dem Foto der Meldung, wenn EZVIZ eines mitliefert.</p><p><b>⚡ Sofort-Erkennung (Versuch):</b> In den Klingel-Einstellungen einschaltbar. Das Tablet wertet dann das laufende Haustür-Bild im Band auf „Heute“ selbst aus und zeigt es bei Bewegung sofort groß, ohne auf EZVIZ zu warten. Es erkennt jede Bewegung (auch Autos, Schatten, Regen) – bei zu vielen Fehlalarmen die Empfindlichkeit auf „wenig“ stellen oder wieder ausschalten.</p>') +
+      q('Kalender-Filter', '<p>Im Kalender steht vor den Personen der Knopf <b>Filter</b>. Dort wählst du, was der Kalender zeigt: <b>Alle</b> oder <b>Nur meine</b> Einträge, einzelne Personen – und welche Arten: Termine, Urlaub, Homeoffice, Betreuung, Geburtstage, Müll, iPhone- und Google-Kalender. Der Knopf zeigt, wenn etwas ausgeblendet ist. Der Filter gilt nur auf diesem Gerät; „Heute“ zeigt weiter alles. Feiertage und Ferien bleiben immer markiert.</p>') +
+      q('Urlaub & Ferien', '<p>Im <b>Kalender</b> oben auf den Reiter <b>🏖️ Urlaub</b> (neben Monat, Woche, Tag, Liste). Eintragen geht auch überall, wo ein Termin entsteht: im Blatt „Neuer Termin“ oben von <b>📅 Termin</b> auf <b>🏖️ Urlaub</b>, <b>🏠 Homeoffice</b> oder <b>👵 Betreuung</b> umschalten. Eltern tragen so ihren Urlaub ein – er steht dann auch im Kalender. Beim Eintragen gibt es <b>Vorschläge</b>: Schulferien, Tage, an denen Kita oder Schule zu ist, und Brückentage. Antippen füllt die Daten aus.</p><p>Die <b>Jahresübersicht</b> zeigt Ferien, Feiertage und den Urlaub jedes Elternteils. Orange umrandet sind Werktage, an denen die Kinder frei haben, aber noch niemand zu Hause ist. Antippen zeigt den Monat groß – dort lässt sich für jeden Tag alles eintragen.</p><p><b>Homeoffice und Betreuung:</b> Arbeitet ein Elternteil zu Hause, passen Oma und Opa auf oder gibt es ein Ferienprogramm, dann <b>🏠 Homeoffice</b> oder <b>👵 Betreuung</b> eintragen (auch nur für bestimmte Wochentage). Die Tage sind dann grün umrandet, gelten als abgedeckt und kosten keinen Urlaubstag. Homeoffice geht an jedem Tag, auch ohne Ferien.</p><p>Unter „Anspruch & Arbeitstage“ die Urlaubstage im Jahr, einen Rest aus dem Vorjahr und die Arbeitstage eintragen – dann rechnet der Familienplaner aus, wie viele Tage ein Urlaub kostet (Feiertage zählen nicht) und wie viele noch frei sind.</p>') +
       q('Geheime Geschenklisten', '<p>Liste anlegen → Art „Geschenkliste“ → auswählen, wer sie sehen darf. Sie erscheint nur auf diesen Handys, am Tablet bleibt sie versteckt (außer ihr erlaubt sie mit Eltern-PIN).</p>') +
       q('Schulferien, freie Tage & Zettel fotografieren', '<p><b>Schulferien</b> (NRW bis 2030) stehen im Kalender als grünes Band unter den Tagen – abschaltbar unter Einstellungen → Allgemein. Im Stundenplan steht in den Ferien und an Feiertagen „frei“. Bei Kita-Kindern gelten die Schulferien nicht: unter Stundenplan → „In den Schulferien frei“ je Kind umstellen.</p><p><b>Freie Tage</b> (Kita zu, beweglicher Ferientag, Betriebsausflug): als ganztägigen Termin eintragen und „🚪 Kita oder Schule ist zu“ einschalten – dann steht der Tag auch im Stundenplan als frei.</p><p><b>📄 Zettel fotografieren</b>: im Blatt „Neuer Termin“, unter „+“ auf der Startseite oder im Stundenplan über 📷. Claude liest die Termine vom Foto, markiert Schließtage als frei und erkennt auch einen Stundenplan. Du siehst alles vorher, hakst an, was stimmt, und wählst, für wen es ist. Die Fotos werden nicht gespeichert.</p>') +
       q('Notfall & Babysitter', '<p>Mehr → <b>🆘 Notfall & Babysitter</b>: eine Karte für alle, die auf die Kinder aufpassen. Oben stehen 112 und 110 und eure Adresse (das fragt die Leitstelle zuerst), darunter Giftnotruf, ärztlicher Bereitschaftsdienst und Apotheken-Notdienst. Am Handy ruft ein Tipp auf die Nummer direkt an.</p><p>Mit <b>Bearbeiten</b> (nur Eltern) tragt ihr ein, wen man erreicht, was jedes Kind braucht (Schlafenszeit, Essen, Kuscheltier) und was sonst gut zu wissen ist. Wer möchte, hinterlegt das <b>Gäste-WLAN</b> – daraus wird ein Code zum Scannen.</p>') +
@@ -6261,7 +6321,7 @@ const Cam = {
   stop(hard, msg, quiet) {
     const L = this.live; if (!L && !hard) return;
     this.kill();
-    if (hard) { this.live = null; if (this.el) { this.el.classList.remove('max'); $('.cl-ov', this.el).hidden = false; } document.body.classList.remove('camon'); if (!quiet && UI.cur === 'kameras') UI.render(); return; }
+    if (hard) { this.live = null; if (this.el) { this.el.classList.remove('max'); $('.cl-ov', this.el).hidden = false; const bb = $('.cl-bell', this.el); if (bb) bb.classList.remove('in'); } document.body.classList.remove('camon'); if (!quiet && UI.cur === 'kameras') UI.render(); return; }
     L.paused = true; L.ok = false; this.status(msg || 'Live-Bild beendet');
     const ov = $('.cl-ov', this.el); ov.classList.add('paused'); $('.cl-btns', ov).innerHTML = '<button class="btn pri" data-act="camRetry">' + ic('play') + ' Weiter ansehen</button>';
     this.bar();
@@ -6337,7 +6397,7 @@ V.kameras = {
 };
 ACT.camPlay = a => Cam.play(a.dataset.id);
 ACT.camRetry = () => { const L = Cam.live; if (L) Cam.play(L.id, 'again'); };
-ACT.camClose = () => Cam.stop(true);
+ACT.camClose = () => { if (typeof Bell !== 'undefined') Bell.userClose(); Cam.stop(true); };     // Tür-Hinweis von Hand geschlossen → derselbe Besuch bleibt still
 ACT.camPrev = () => Cam.step(-1);
 ACT.camNext = () => Cam.step(1);
 ACT.camMax = () => { if (!Cam.el) return; const on = Cam.el.classList.toggle('max'); const b = $('[data-act="camMax"] span', Cam.el); if (b) b.textContent = on ? 'Verkleinern' : 'Vollbild'; };
@@ -6404,7 +6464,10 @@ const Acc = {
   /* Familientermine nur in EINEN Kalender je Person. Wer Google UND iCloud verbunden hat, sieht am iPhone beide Kalender – dort stünde alles doppelt
      (Kalender „Familienplaner“ einmal unter Gmail, einmal unter iCloud). Der iPhone-Kalender (iCloud) gewinnt: der Google-Schalter geht aus, die Zwischenstation räumt die Kopien bei Google weg.
      Wer wirklich beide will, schaltet Google bewusst wieder ein (acc/<m>/g/pboth). */
-  both(m) { const a = this.all()[m]; return !!(a && a.g && a.i && a.g.push && a.i.push && a.i.pc && !a.i.pe && !a.i.err && !a.g.err && a.g.sc && a.g.sc.cal); },   // iCloud muss wirklich eintragen können
+  /* trägt der iPhone-Kalender dieser Person wirklich ein? (iCloud muss einen Zielkalender haben und ohne Fehler laufen) · iAny: irgendeiner in der Familie */
+  iOn(m) { const a = this.all()[m]; return !!(a && a.i && a.i.push && a.i.pc && !a.i.pe && !a.i.err); },
+  iAny() { return Object.keys(this.all()).some(m => this.iOn(m)); },
+  both(m) { const a = this.all()[m]; return !!(a && a.g && a.g.push && !a.g.err && a.g.sc && a.g.sc.cal && this.iOn(m)); },   // die Zwischenstation schaltet nach derselben Regel
   dedupe() {
     if (!D.fk) return;
     const u = {}, who = [];
@@ -6461,7 +6524,7 @@ const Acc = {
     const today = Dt.today();
     return Object.entries(S().sg || {}).map(([id, v]) => ({ id, ...v })).filter(s => s.m === m && s.d >= today && !this.dupe(s)).sort((a, b) => (a.d + (a.s || '')).localeCompare(b.d + (b.s || '')));
   },
-  dupe(s) { const n = norm(s.t); if (!n) return false; return Cal.day(s.d).some(it => { const t = norm(it.t || ''); return t && (t.includes(n) || n.includes(t)) && (!s.s || it.ad || String(it.s).slice(11, 16) === s.s); }); }
+  dupe(s) { const n = norm(s.t); if (!n) return false; return Cal.day(s.d, { all: true }).some(it => { const t = norm(it.t || ''); return t && (t.includes(n) || n.includes(t)) && (!s.s || it.ad || String(it.s).slice(11, 16) === s.s); }); }
 };
 
 /* Google-Termine (JSON) → ICS-Text, damit die vorhandene Kalender-Logik (Serien, Ausnahmen, Zeitzonen) greift */
@@ -6539,7 +6602,8 @@ V.konten = {
       if (g.err === 'exp') h += '<div class="note bad">Google möchte die Verbindung einmal bestätigen.</div><a class="btn pri wide" href="' + esc(Acc.startUrl(mid)) + '" target="_blank" data-ext="1">' + ic('g') + ' Google neu verbinden</a>';
       const sc = g.sc || {}, nc = calsOf('g', mid).length, nl = Ls.all().filter(l => l.ext && l.ext.k === 'g' && l.ext.m === mid).length;
       h += '<p class="accmail">' + esc(g.e || '') + '</p>';
-      h += sc.cal ? '<div class="accline">' + ic('cal') + '<span>' + plural(nc, 'Kalender', 'Kalender') + ' werden angezeigt</span><button class="lnk" data-act="go" data-v="kalverb">auswählen ›</button></div>' + accSw('g', 'push', g.push, 'Familientermine im Google Kalender', i && i.push && !i.err && !g.push ? 'aus, weil sie schon im iPhone-Kalender stehen – sonst wären sie am iPhone doppelt' : g.push && i && i.push && !i.err ? 'stehen auch im iPhone-Kalender – am iPhone siehst du sie deshalb doppelt' : 'eigener Kalender „Familienplaner“ – dort ändern oder löschen geht auch, kommt zurück') : '<div class="accline off">' + ic('cal') + '<span>Kalender nicht erlaubt</span></div>';
+      h += sc.cal ? '<div class="accline">' + ic('cal') + '<span>' + plural(nc, 'Kalender', 'Kalender') + ' werden angezeigt</span><button class="lnk" data-act="go" data-v="kalverb">auswählen ›</button></div>' + accSw('g', 'push', g.push, 'Familientermine im Google Kalender', Acc.iOn(mid) && !g.push ? 'aus, weil sie schon im iPhone-Kalender stehen – sonst wären sie am iPhone doppelt' + (g.pz ? ' · Kopien bei Google entfernt ✓' : ' · Kopien bei Google werden entfernt …') : g.push && Acc.iOn(mid) ? 'stehen auch im iPhone-Kalender – am iPhone siehst du sie deshalb doppelt' : g.push && Acc.iAny() ? 'eigener Kalender „Familienplaner“ · Ist dieses Google-Konto auch auf einem iPhone eingerichtet, das schon den iPhone-Kalender zeigt? Dann hier ausschalten – sonst steht dort alles doppelt' : 'eigener Kalender „Familienplaner“ – dort ändern oder löschen geht auch, kommt zurück') : '<div class="accline off">' + ic('cal') + '<span>Kalender nicht erlaubt</span></div>';
+      if (sc.cal && !g.push && Acc.iOn(mid)) h += '<p class="hint acc-tip">Am iPhone noch doppelt? In der Kalender-App unten auf <b>Kalender</b> tippen und die Liste nach unten ziehen – dann lädt das iPhone den Google-Kalender neu.</p>';
       h += sc.tasks ? accSw('g', 'tk', g.tk !== 0, 'Google Aufgaben als Listen', g.tk !== 0 ? plural(nl, 'Liste', 'Listen') + ' · abhaken geht in beide Richtungen' : '') : '<div class="accline off">' + ic('list') + '<span>Aufgaben nicht erlaubt</span></div>';
       h += sc.mail ? accSw('g', 'ml', g.ml !== 0, 'Termine aus E-Mails vorschlagen', 'nur Vorschläge – nur du siehst sie, eingetragen wird erst mit einem Tipp') : '<div class="accline off">' + ic('mail') + '<span>E-Mails nicht erlaubt</span></div>';
       if (!sc.cal || !sc.tasks || !sc.mail) h += '<p class="hint">Etwas fehlt? <a class="lnk" href="' + esc(Acc.startUrl(mid)) + '" target="_blank" data-ext="1">Nochmal verbinden</a> und alle Häkchen setzen.</p>';
@@ -6555,7 +6619,7 @@ V.konten = {
     else {
       if (i.err === 'auth') h += '<div class="note bad">Das App-Passwort gilt nicht mehr.</div><button class="btn pri wide" data-act="iGo">' + ic('cloud') + ' iCloud neu verbinden</button>';
       h += '<p class="accmail">' + esc(i.e || '') + '</p><div class="accline">' + ic('cal') + '<span>' + plural(calsOf('i', mid).length, 'Kalender', 'Kalender') + ' werden angezeigt</span><button class="lnk" data-act="go" data-v="kalverb">auswählen ›</button></div>' +
-        accSw('i', 'push', i.push, 'Familientermine im iPhone-Kalender', 'eigener Kalender „Familienplaner“ – am iPhone ändern, löschen, neu eintragen: kommt zurück');
+        accSw('i', 'push', i.push, 'Familientermine im iPhone-Kalender', 'eigener Kalender „Familienplaner“ – am iPhone ändern, löschen, neu eintragen: kommt zurück' + (i.push && i.pm && Object.keys(i.pm).length ? ' · ' + plural(Object.keys(i.pm).length, 'Eintrag', 'Einträge') + ' dort' : ''));
       if (i.pe && i.push) h += '<div class="note">' + esc(i.pe) + '</div>';
       h += '<div class="row wrap"><button class="btn ghost sm" data-act="accSync" data-m="' + mid + '">' + ic('refresh') + ' Jetzt abgleichen</button><button class="btn ghost sm" data-act="accOff" data-k="i" data-m="' + mid + '">Trennen</button></div>';
     }
@@ -6589,8 +6653,7 @@ document.addEventListener('change', e => {
   const [k, f] = el.dataset.accsw.split('/'), m = UI.p.km, on = el.checked;
   Lock.need('x', async () => {
     if (f === 'push') {
-      const a = Acc.all()[m] || {}, oth = k === 'g' ? a.i : a.g, othOn = !!(oth && oth.push && !oth.err);
-      if (k === 'g' && on && othOn) {                                   // beide an = am iPhone alles doppelt → nur auf ausdrücklichen Wunsch
+      if (k === 'g' && on && Acc.iOn(m)) {                                   // beide an = am iPhone alles doppelt → nur auf ausdrücklichen Wunsch
         if (!await UI.confirm('Die Familientermine stehen schon im iPhone-Kalender. Wenn du sie zusätzlich in den Google Kalender eintragen lässt, siehst du am iPhone jeden Termin doppelt. Trotzdem einschalten?', { ok: 'Trotzdem einschalten' })) { el.checked = false; return; }
         Store.upd('', { ['acc/' + m + '/g/push']: 1, ['acc/' + m + '/g/pboth']: 1, ['acc/' + m + '/g/pauto']: null }); Acc.soon('push', '', 800); return;
       }
@@ -13442,6 +13505,9 @@ const Bell = {
   hint(r, age) {
     let id = camId(r.s, r.ch); if (!Cam.get(id)) id = this.cfg().c.find(x => (Cam.get(x) || {}).s === r.s) || id;
     const c = Cam.get(id); if (!c || (Cam.live && Cam.live.id === id)) return;
+    /* ein Besuch = ein Hinweis: kommen weiter Meldungen (Abstand unter 2 Minuten), bleibt es still – Klingeln kommt immer */
+    const now = Date.now(), H = this._hint || (this._hint = {}), v = H[id], same = !this.isRing(r) && !!v && now - v.l < BELL_QUIET && now - v.p < BELL_QCAP;
+    H[id] = { p: same ? v.p : now, l: now }; if (same) return;
     const m = Math.round(age / 60000), door = BELL_RX.test(c.n || '');
     toast((this.isRing(r) ? '🔔 Es hat geklingelt' : door ? '👀 Jemand an der Haustür' : '👀 Bewegung: ' + esc(c.n)) + ' · ' + (m < 1 ? 'gerade eben' : 'vor ' + m + ' Min.'), { act: 'Ansehen', fn: () => Cam.play(id), ms: 15000 });
   },
@@ -13481,7 +13547,8 @@ const Bell = {
       const base = !this.based; this.based = true;
       const fresh = cand.filter(a => !this.seen.has(a.id) && (c.all || this.isRing(a)) && (base ? near(a, 90000) : j.open ? near(a, 10 * 60000) : true));
       al.forEach(a => this.mark(a.id));
-      const hit = fresh.sort((x, y) => y.at - x.at)[0];
+      /* Klingeln geht vor; was zu einem eben von Hand weggeklickten Besuch gehört, bleibt still (siehe Bell.quiet) */
+      const fr = fresh.sort((x, y) => y.at - x.at), hit = fr.find(a => this.isRing(a)) || fr.find(a => !this.quiet(this.camOf(a), a));
       if (hit) {
         this.ring({ ...hit, ago: Math.max(0, now - hit.at) }).catch(e => Log.add('Klingel: ' + e.message));
         try { Store.set('cam/ring', JSON.parse(JSON.stringify({ id: hit.id, s: hit.s, ch: hit.ch, ty: hit.ty, n: hit.n, at: hit.at, pic: hit.pic || undefined, src: 'tab', w: Date.now() }))); } catch (e) { }
@@ -13496,8 +13563,8 @@ const Bell = {
     finally { this.busy = false; }
   },
   async ring(a, test) {
-    let id = camId(a.s, a.ch); if (!Cam.get(id)) id = this.cfg().c.find(x => (Cam.get(x) || {}).s === a.s) || id;
-    const c = Cam.get(id); if (!c) return;
+    const id = this.camOf(a), c = Cam.get(id); if (!c) return;
+    if (!test && this.quiet(id, a)) return;                          // eben von Hand weggeklickt: derselbe Besuch springt nicht noch einmal auf
     /* Sofort-Erkennung ist an und das Haustür-Bild läuft schon im Band: einfach groß schalten – kein neuer Verbindungsaufbau */
     if (!test && this.mdFor(id) && this.dashRing(id, a)) return;
     const ring = this.isRing(a), door = BELL_RX.test(c.n || ''), sec = +this.cfg().sec || 180;
@@ -13583,6 +13650,27 @@ Bell.report = function (j) {
   return head + '<br>' + L.join('<br>') + '<br><small class="bell-raw">' + esc(hm(now) + ' · ' + T.join(' · ') + ' · use ' + (j.use || 0) + (j.lim ? ' · lim ' + j.lim.c + '@' + hm(+j.lim.at) : '') + ' · tp ' + (cr.tp ? hm(cr.tp) : '-') + ' · t ' + (cr.t ? hm(cr.t) : '-')) + '</small>';
 };
 
+/* ---- Von Hand weggeklickt = Ruhe für diesen Besuch ----
+   Wer den Hinweis „Jemand an der Tür“ schließt, hat es gesehen: dasselbe springt nicht noch einmal auf. Ruhe gilt für diese Kamera, solange dort weiter
+   Bewegung/Meldungen kommen (bis 2 Minuten nach der letzten, mindestens 2 Minuten, höchstens 10) – und für alles, was schon vor dem Wegklicken passiert ist
+   (EZVIZ stellt manches erst spät in die Liste). Ein Klingeln kommt immer durch. Schließt sich das Bild von selbst, gilt das nicht. */
+const BELL_QUIET = 120000, BELL_QCAP = 600000;
+Bell.camOf = function (a) { let id = camId(a.s, a.ch); if (!Cam.get(id)) id = this.cfg().c.find(x => (Cam.get(x) || {}).s === a.s) || id; return id; };
+Bell.dismiss = function (id) { if (!id) return; const now = Date.now(); this._off = { id, at: now, until: now + BELL_QUIET, cap: now + BELL_QCAP }; };
+Bell.quiet = function (id, a) {
+  const o = this._off; if (!o || o.id !== id) return false;
+  const now = Date.now(), at = a && +a.at ? +a.at : now;
+  if (now - o.at > 20 * 60000) { this._off = null; return false; }
+  if (a && this.isRing(a)) { this._off = null; return false; }                                 // es klingelt: immer zeigen
+  if (a && !a.local && at <= o.at + 3000 && at > o.at - 20 * 60000) return true;               // war schon vor dem Wegklicken (späte Meldung desselben Besuchs)
+  if (now > o.until) return false;
+  o.until = Math.min(o.cap, Math.max(o.until, now + BELL_QUIET));
+  return true;
+};
+/* zeigt das Einzelbild gerade einen Tür-Hinweis? → Kennung der Kamera (für „von Hand geschlossen“) */
+Bell.shown = function () { return typeof Cam !== 'undefined' && Cam.el && Cam.live && $('.cl-bell.in', Cam.el) ? Cam.live.id : ''; };
+Bell.userClose = function () { const id = this.shown(); if (!id) return; this.dismiss(id); clearTimeout(this.to); this._pic = null; };
+
 /* ---- Sofort-Erkennung im Live-Bild (nur Wand-Tablet, abschaltbar): Das Haustür-Bild läuft im Band auf „Heute“ dauerhaft mit;
    der Player-Rahmen meldet Bewegung (CAM_MD) → das Bild springt sofort groß, ohne auf EZVIZ zu warten. Erkennt jede Bewegung
    (auch Autos, Schatten, Regen) – darum einstellbare Empfindlichkeit. Meldet EZVIZ kurz darauf „Person“ oder „Klingel“, wird der
@@ -13593,6 +13681,7 @@ Bell.motion = function (id, f) {
   if (!this.mdFor(id)) return;
   this._md = { at: Date.now(), f, id };
   if (this._dash && this._dash.id === id) { this.dashKeep(30000); return; }                    // läuft schon groß: noch etwas offen lassen
+  if (this.quiet(id, { local: 1, at: Date.now() })) return;                                    // eben von Hand weggeklickt: solange sich dort weiter etwas bewegt, bleibt es still
   if (Date.now() - (this._mdRing || 0) < 45000 || Cam.live || Sheet.stack.length) return;      // eben erst gezeigt · Einzelbild offen · jemand tippt gerade etwas ein
   if (this.dashRing(id, { ty: 0, at: Date.now(), local: 1 })) this._mdRing = Date.now();
 };
@@ -13616,6 +13705,7 @@ Bell.dashRing = function (id, a) {
 Bell.dashKeep = function (ms) { const d = this._dash; if (!d) return; d.until = Math.min(d.cap, Math.max(d.until, Date.now() + ms)); clearTimeout(this._dashT); this._dashT = setTimeout(() => this.dashEnd(), Math.max(400, d.until - Date.now())); };
 Bell.dashEnd = function (byUser) {
   clearTimeout(this._dashT); const d = this._dash; if (!d) return; this._dash = null;
+  if (byUser) this.dismiss(d.id);
   const b = CamDash.el && $('.cd-bell', CamDash.el); if (b) b.remove();
   if (!byUser) { CamDash.full = false; CamDash.sel = ''; CamDash.mute = true; CamDash.sound(); CamDash.sync(); }
 };
@@ -14633,6 +14723,8 @@ const Url = {
   year() { return this.y || +Dt.today().slice(0, 4); },
   parents() { const p = M.parents(); return p.length ? p : M.people().filter(m => m.r !== 'k'); },
   canEdit() { return isWall() || !D.m || !M.get(D.m) || M.get(D.m).r !== 'k'; },
+  /* Urlaub, Homeoffice und Betreuung tragen nur die Eltern ein – auf einem Kinder-Handy auch dann nicht, wenn keine Eltern-PIN gesetzt ist */
+  gate(fn) { if (!this.canEdit()) { toast('Das tragen die Eltern ein'); return; } return Lock.need('x', fn); },
   cfg(mid, y) {
     const c = getP(S(), 'set/url/' + mid) || {}, yy = (c.y && c.y[y || this.year()]) || {};
     return { n: +c.n || 0, r: +yy.r || 0, wd: Array.isArray(c.wd) && c.wd.length ? c.wd.map(Number) : [1, 2, 3, 4, 5], x: c.x == null ? 1 : +c.x };
@@ -14662,6 +14754,8 @@ const Url = {
   umap(y) {
     const m = {}, a = (y - 1) + '-12-01', b = (y + 1) + '-01-31';
     for (const e of Ev.all()) if (e.u && e.s && this.s(e) <= b && this.e(e) >= a) { const w = this.who(e); for (let d = this.s(e) < a ? a : this.s(e), g = 0; d <= this.e(e) && d <= b && g < 500; d = Dt.add(d, 1), g++) (m[d] = m[d] || new Set()) && w.forEach(x => m[d].add(x)); }
+    /* Betreuung (Oma, Ferienprogramm, Homeoffice …): der Tag bekommt das Zeichen „_b“ – damit ist er nicht mehr „offen“ */
+    for (const e of Ev.all()) if (e.b && e.s) for (const d of this.careDays(e, a, b)) (m[d] = m[d] || new Set()).add('_b');
     return m;
   },
   /* Tag → warum die Kinder frei haben (Ferien oder „Kita/Schule zu“) */
@@ -14675,6 +14769,7 @@ const Url = {
   /* Kinder frei, Werktag – und niemand von den Eltern zu Hause */
   open(d, um, fm) {
     if (!fm[d] || !this.work(d) || d < Dt.today()) return false;        // vergangene Tage sind nicht mehr „offen"
+    if (um[d] && um[d].has('_b')) return false;                         // jemand passt auf (Betreuung eingetragen)
     return !this.parents().some(p => (um[d] && um[d].has(p.id)) || !this.cfg(p.id, +d.slice(0, 4)).wd.includes(Dt.dow(d)));
   },
   /* Zeiten, in denen die Kinder frei haben: Ferien und „zu“-Tage, mit Werktagen und offenen Tagen */
@@ -14734,15 +14829,15 @@ const Url = {
       for (let d = 1; d <= 31; d++) {
         if (d > Dt.dim(y, m)) { h += '<span class="x"></span>'; continue; }
         const ds = y + '-' + pad(m) + '-' + pad(d), hl = hol(ds), who = ps.filter(p => um[ds] && um[ds].has(p.id));
-        const cls = [Dt.dow(ds) > 5 ? 'we' : '', hl && hl.t === 'h' ? 'ho' : '', fm[ds] ? 'fe' : '', who.length ? 'u' : '', this.open(ds, um, fm) ? 'op' : '', ds === today ? 'td' : ''].filter(Boolean).join(' ');
+        const cls = [Dt.dow(ds) > 5 ? 'we' : '', hl && hl.t === 'h' ? 'ho' : '', fm[ds] ? 'fe' : '', who.length ? 'u' : '', this.open(ds, um, fm) ? 'op' : '', !who.length && um[ds] && um[ds].has('_b') && this.work(ds) ? 'b' : '', ds === today ? 'td' : ''].filter(Boolean).join(' ');
         const bg = !who.length ? '' : who.length === 1 ? 'background:' + who[0].c : 'background:linear-gradient(180deg,' + who.map((p, i) => p.c + ' ' + Math.round(i * 100 / who.length) + '% ' + Math.round((i + 1) * 100 / who.length) + '%').join(',') + ')';
         const tip = Dt.fmt(ds, 'day') + (hl && hl.t === 'h' ? ' · ' + hl.n : '') + (fm[ds] ? ' · ' + fm[ds] : '') + (who.length ? ' · Urlaub ' + who.map(p => p.n).join(', ') : '');
         h += '<span class="' + cls + '" data-act="urlDay" data-d="' + ds + '"' + (bg ? ' style="' + bg + '"' : '') + ' title="' + esc(tip) + '"></span>';
       }
       h += '</div>';
     }
-    return h + '</div><p class="hint url-tip">Tipp: Monat oder Tag antippen – dann siehst du ihn groß und was an jedem Tag los ist.</p><div class="url-leg">' + ps.map(p => '<span><i class="u" style="background:' + p.c + '"></i>Urlaub ' + esc(p.n) + '</span>').join('') +
-      '<span><i class="fe"></i>Kinder haben frei</span><span><i class="op"></i>noch niemand zu Hause</span><span><i class="ho"></i>Feiertag</span></div>';
+    return h + '</div><p class="hint url-tip">' + (UI.wide ? 'Tipp: Monat oder Tag antippen – dann siehst du ihn groß und was an jedem Tag los ist.' : 'Tipp: Kalender antippen – dann siehst du den Monat groß und was an jedem Tag los ist. Für einen bestimmten Monat links auf seinen Namen tippen.') + '</p><div class="url-leg">' + ps.map(p => '<span><i class="u" style="background:' + p.c + '"></i>Urlaub ' + esc(p.n) + '</span>').join('') +
+      '<span><i class="fe"></i>Kinder haben frei</span><span><i class="op"></i>noch niemand zu Hause</span><span><i class="b"></i>Homeoffice / Betreuung</span><span><i class="ho"></i>Feiertag</span></div>';
   }
 };
 
@@ -14750,10 +14845,10 @@ V.urlaub = {
   /* gehört zum Kalender: oben dieselbe Umschaltung (Monat · Woche · Tag · Liste · Urlaub), links ist „Kalender“ markiert */
   title() { const y = Url.year(); return '<button class="ib" data-act="urlYear" data-n="-1" aria-label="Jahr zurück">' + ic('l') + '</button><h2 class="calt">' + (UI.wide ? 'Urlaub & Ferien ' : 'Urlaub ') + '<span class="url-yb">' + y + '</span></h2><button class="ib" data-act="urlYear" data-n="1" aria-label="Jahr vor">' + ic('r') + '</button>'; },
   tools() {
-    return (calBarTop() ? calSeg('u') : '') + (Url.canEdit() ? '<button class="btn pri" data-act="urlNew">' + ic('plus') + (UI.wide ? ' Urlaub' : '') + '</button>' : '');
+    return (calBarTop() ? calSeg('u') : '') + (Url.canEdit() ? '<button class="btn pri" data-act="urlPlus" aria-label="Eintragen">' + ic('plus') + (UI.wide ? ' Eintragen' : '') + '</button>' : '');
   },
   render() {
-    const y = Url.year(), ps = Url.parents(), list = Url.list(y), per = Url.periods(y), br = Url.bridges(y), today = Dt.today(), um = Url.umap(y);
+    const y = Url.year(), ps = Url.parents(), list = Url.list(y), care = Url.careList(y), per = Url.periods(y), br = Url.bridges(y), today = Dt.today(), um = Url.umap(y);
     if (!ps.length) return '<div class="empty big"><span class="tle">🏖️</span><p>Lege zuerst unter Einstellungen → Familie & Profile die Eltern an.</p></div>';
     const openAll = Url.openDays(y).length;
     const row = e => {
@@ -14765,13 +14860,13 @@ V.urlaub = {
     const pRow = p => {
       const past = p.e < today, fo = Url.firstOpen(p);
       return '<div class="url-per' + (past ? ' past' : '') + '"><span class="url-pe">' + (p.k === 'f' ? '🏖️' : '🚪') + '</span><div class="url-pd"><b>' + esc(p.t) + '</b><small>' + esc(Url.span(p.s, p.e)) + ' · ' + plural(p.n, 'Werktag', 'Werktage') + '</small></div>' +
-        (past ? '' : p.open.length ? '<span class="url-st op" title="' + esc(Url.openTxt(p.open)) + '">' + (p.open.length === p.n ? 'noch offen' : p.open.length + ' von ' + p.n + ' offen' + (p.open.length <= 5 || Url.stretches(p.open.map(d => ({ d, t: '' }))).length === 1 ? ' · ' + esc(Url.openTxt(p.open)) : '')) + '</span>' + (Url.canEdit() ? '<button class="btn sm" data-act="urlNew" data-s="' + fo.s + '" data-e="' + fo.e + '">Urlaub</button>' : '') : '<span class="url-st ok">✓ abgedeckt</span>') + '</div>';
+        (past ? '' : p.open.length ? '<span class="url-st op" title="' + esc(Url.openTxt(p.open)) + '">' + (p.open.length === p.n ? 'noch offen' : p.open.length + ' von ' + p.n + ' offen' + (p.open.length <= 5 || Url.stretches(p.open.map(d => ({ d, t: '' }))).length === 1 ? ' · ' + esc(Url.openTxt(p.open)) : '')) + '</span>' + (Url.canEdit() ? '<button class="btn sm" data-act="urlPlus" data-s="' + fo.s + '" data-e="' + fo.e + '">Eintragen</button>' : '') : '<span class="url-st ok">✓ abgedeckt</span>') + '</div>';
     };
     return '<div class="url">' + (calBarTop() ? '' : '<div class="subbar">' + calSeg('u') + '</div>') +
       '<div class="card"><h4>🧳 Urlaubstage ' + y + (Url.canEdit() ? '<button class="lnk hlnk" data-act="urlCfg">Anspruch & Arbeitstage ›</button>' : '') + '</h4>' + ps.map(p => Url.bar(p, y)).join('') +
         (ps.every(p => !Url.cfg(p.id, y).n) && Url.canEdit() ? '<p class="hint">Tipp: Unter „Anspruch & Arbeitstage“ die Urlaubstage im Jahr eintragen – dann steht hier, wie viele noch frei sind.</p>' : '') + '</div>' +
       '<div class="card"><h4>📅 Das Jahr ' + y + (openAll ? '<button type="button" class="url-openall" data-act="urlOpen">' + (UI.wide ? plural(openAll, 'freier Tag', 'freie Tage') + ' der Kinder noch offen' : plural(openAll, 'Tag', 'Tage') + ' offen') + ' ›</button>' : '') + '</h4>' + Url.grid(y) + '</div>' +
-      '<div class="url-cols"><div class="card"><h4>🏖️ Eingetragener Urlaub</h4>' + (list.length ? '<div class="url-list">' + list.map(row).join('') + '</div>' : '<p class="hint">Für ' + y + ' ist noch kein Urlaub eingetragen.' + (Url.canEdit() ? ' Tippe unten bei den Ferien auf „Urlaub“ – oder oben auf „Urlaub eintragen“.' : '') + '</p>') + '</div>' +
+      '<div class="url-cols"><div class="card"><h4>🏖️ Urlaub, Homeoffice & Betreuung</h4>' + (list.length || care.length ? '<div class="url-list">' + [...list.map(e => [Url.s(e), row(e)]), ...care.map(e => [Url.s(e), Url.careRow(e)])].sort((x, z) => (x[0] < z[0] ? -1 : 1)).map(x => x[1]).join('') + '</div>' : '<p class="hint">Für ' + y + ' ist noch kein Urlaub eingetragen.' + (Url.canEdit() ? ' Tippe ' + (UI.wide ? 'rechts' : 'unten') + ' bei den Ferien auf „Eintragen“ – oder oben auf das Plus.' : '') + '</p>') + '</div>' +
       '<div class="card"><h4>🎒 Wann die Kinder frei haben</h4>' + (per.length ? per.map(pRow).join('') : '<p class="hint">' + (Fer.has() ? 'Für ' + y + ' sind keine Ferien hinterlegt.' : 'Schulferien erscheinen hier, sobald unter Einstellungen → Kalender verbinden das Bundesland gewählt ist.') + '</p>') +
         '<p class="hint">Kita- und Schul-Schließtage kommen aus dem Kalender (Termin mit „🚪 Kita oder Schule ist zu“ oder Zettel-Foto).</p></div></div>' +
       (br.length ? '<div class="card"><h4>🌉 Brückentage ' + y + '</h4><div class="url-br">' + br.map(b => '<div class="url-per' + (b.d < today ? ' past' : '') + '"><span class="url-pe">🌉</span><div class="url-pd"><b>' + esc(Dt.fmt(b.d, 'day')) + '</b><small>' + esc(b.h) + ' ist am ' + Dt.WD[Dt.dow(b.hd) - 1] + ' – 1 Urlaubstag, 4 Tage frei (' + esc(Url.span(b.s, b.e)) + ')</small></div>' +
@@ -14791,8 +14886,10 @@ Url.dayInfo = function (d) {
   for (const e of Ev.all().filter(x => x.u && x.s && this.s(x) <= d && this.e(x) >= d))
     L.push('🏖️ Urlaub: <b>' + esc(joinDe(this.who(e).map(id => M.name(id)))) + '</b> · ' + esc(this.span(this.s(e), this.e(e))) + (e.z ? ' · ' + esc(e.z) : '') + (this.canEdit() ? ' <button type="button" class="lnk" data-ed="' + e.id + '">ändern</button>' : ''));
   if (!we && !hd) { const off = ps.filter(p => !this.cfg(p.id, y).wd.includes(Dt.dow(d))); if (off.length) L.push('🏠 ' + esc(joinDe(off.map(p => p.n))) + (off.length > 1 ? ' arbeiten' : ' arbeitet') + ' an diesem Wochentag nicht'); }
-  if (fm[d] && this.work(d) && d >= Dt.today()) L.push(this.open(d, um, fm) ? '<b class="url-warn">⚠️ Noch niemand zu Hause</b>' : '<b class="ok">✓ Es ist jemand zu Hause</b>');
-  return { L, evs: Cal.day(d).filter(it => !(it.ev && it.ev.u)), open: this.open(d, um, fm) };
+  for (const e of this.careAt(d)) L.push(this.careLine(e) + ' · ' + esc(this.careSpan(e)) + (this.canEdit() ? ' <button type="button" class="lnk" data-ced="' + e.id + '">ändern</button>' : ''));
+  const home = ps.some(p => (um[d] && um[d].has(p.id)) || !this.cfg(p.id, y).wd.includes(Dt.dow(d)));
+  if (fm[d] && this.work(d) && d >= Dt.today()) L.push(this.open(d, um, fm) ? '<b class="url-warn">⚠️ Noch niemand zu Hause</b>' : home ? '<b class="ok">✓ Es ist jemand zu Hause</b>' : this.careAt(d).some(e => e.b === 'h') ? '<b class="ok">✓ Es ist jemand zu Hause (Homeoffice)</b>' : '<b class="ok">✓ Die Kinder sind betreut</b>');
+  return { L, evs: Cal.day(d, { all: true }).filter(it => !(it.ev && (it.ev.u || it.ev.b))), open: this.open(d, um, fm) };
 };
 /* Monat groß: jeder Tag antippbar, darunter steht, was an dem Tag los ist */
 Url.monthSheet = function (d0, onlyMonth) {
@@ -14802,46 +14899,57 @@ Url.monthSheet = function (d0, onlyMonth) {
   const box = $('.url-m', sh.el);
   const draw = () => {
     const y = +ym.slice(0, 4), m = +ym.slice(5, 7), um = this.umap(y), fm = this.fmap(y), ps = this.parents(), first = ym + '-01', n = Dt.dim(y, m), today = Dt.today();
-    let h = '<div class="url-mh"><button type="button" class="ib" data-mv="-1" aria-label="Monat zurück">' + ic('l') + '</button><b>' + esc(Dt.fmt(first, 'month')) + '</b><button type="button" class="ib" data-mv="1" aria-label="Monat vor">' + ic('r') + '</button></div>' +
+    let h = '<div class="url-mh"><button type="button" class="ib" data-mv="-1" aria-label="Monat zurück">' + ic('l') + '</button><span class="url-mc"><b>' + esc(Dt.fmt(first, 'month')) + '</b>' + (ym !== today.slice(0, 7) ? '<button type="button" class="btn sm ghost url-mt" data-td="1">Heute</button>' : '') + '</span><button type="button" class="ib" data-mv="1" aria-label="Monat vor">' + ic('r') + '</button></div>' +
       '<div class="url-mg">' + Dt.WDS.map((w, i) => '<i class="' + (i > 4 ? 'we' : '') + '">' + w + '</i>').join('') + '<span class="x"></span>'.repeat(Dt.dow(first) - 1);
     for (let d = 1; d <= n; d++) {
       const ds = ym + '-' + pad(d), hl = hol(ds), who = ps.filter(p => um[ds] && um[ds].has(p.id));
-      const cls = [Dt.dow(ds) > 5 ? 'we' : '', hl && hl.t === 'h' ? 'ho' : '', fm[ds] ? 'fe' : '', who.length ? 'u' : '', this.open(ds, um, fm) ? 'op' : '', ds === today ? 'td' : '', ds === cur ? 'sel' : '', ds < today ? 'past' : ''].filter(Boolean).join(' ');
+      const cls = [Dt.dow(ds) > 5 ? 'we' : '', hl && hl.t === 'h' ? 'ho' : '', fm[ds] ? 'fe' : '', who.length ? 'u' : '', this.open(ds, um, fm) ? 'op' : '', !who.length && um[ds] && um[ds].has('_b') && this.work(ds) ? 'b' : '', ds === today ? 'td' : '', ds === cur ? 'sel' : '', ds < today ? 'past' : ''].filter(Boolean).join(' ');
       const st = !who.length ? '' : (who.length === 1 ? 'background:' + who[0].c : 'background:linear-gradient(180deg,' + who.map((p, i) => p.c + ' ' + Math.round(i * 100 / who.length) + '% ' + Math.round((i + 1) * 100 / who.length) + '%').join(',') + ')') + ';color:' + onCol(who[0].c);
       h += '<button type="button" class="' + cls + '" data-d="' + ds + '"' + (st ? ' style="' + st + '"' : '') + '>' + d + '</button>';
     }
-    const inf = this.dayInfo(cur);
-    h += '</div><div class="url-leg">' + ps.map(p => '<span><i class="u" style="background:' + p.c + '"></i>Urlaub ' + esc(p.n) + '</span>').join('') + '<span><i class="fe"></i>Kinder haben frei</span><span><i class="op"></i>noch niemand zu Hause</span><span><i class="ho"></i>Feiertag</span></div>' +
+    const inf = this.dayInfo(cur), hasU = ps.some(p => um[cur] && um[cur].has(p.id));
+    h += '</div><div class="url-leg">' + ps.map(p => '<span><i class="u" style="background:' + p.c + '"></i>Urlaub ' + esc(p.n) + '</span>').join('') + '<span><i class="fe"></i>Kinder haben frei</span><span><i class="op"></i>noch niemand zu Hause</span><span><i class="b"></i>Homeoffice / Betreuung</span><span><i class="ho"></i>Feiertag</span></div>' +
       '<div class="url-md"><h4>' + esc(Dt.fmt(cur, 'dayLong')) + '</h4>' + inf.L.filter(Boolean).map(x => '<p>' + x + '</p>').join('') +
       (inf.evs.length ? '<p class="url-mev"><b>' + plural(inf.evs.length, 'Termin', 'Termine') + ':</b> ' + inf.evs.slice(0, 4).map(it => esc((it.ad ? '' : it.s.slice(11) + ' ') + it.t)).join(' · ') + (inf.evs.length > 4 ? ' …' : '') + '</p>' : '') +
-      '<div class="row wrap">' + (this.canEdit() && cur >= today ? '<button type="button" class="btn ' + (um[cur] && um[cur].size ? 'ghost' : 'pri') + ' sm" data-new="' + cur + '">' + ic('plus') + (um[cur] && um[cur].size ? ' Weiteren Urlaub eintragen' : ' Urlaub ab diesem Tag') + '</button>' : '') + '<button type="button" class="btn ghost sm" data-cal="' + cur + '">' + ic('cal') + ' Tag im Kalender</button></div></div>';
+      '<div class="url-ma">' + (this.canEdit() ? '<span>Eintragen:</span><button type="button" class="btn sm' + (inf.open ? ' pri' : '') + '" data-new="' + cur + '">🏖️ Urlaub</button>' +
+        (cur >= today ? '<button type="button" class="btn sm" data-newc="' + cur + '" data-k="h">🏠 Homeoffice</button><button type="button" class="btn sm" data-newc="' + cur + '">👵 Betreuung</button>' : '') + '<button type="button" class="btn sm" data-newe="' + cur + '">📅 Termin</button>' : '') +
+        '<button type="button" class="btn ghost sm" data-cal="' + cur + '">' + ic('cal') + ' Tag im Kalender</button></div></div>';
     box.innerHTML = h;
   };
   box.addEventListener('click', e => {
     const mv = e.target.closest('[data-mv]'); if (mv) { ym = Dt.addMonths(ym + '-01', +mv.dataset.mv).slice(0, 7); const t = Dt.today(); cur = t.slice(0, 7) === ym ? t : ym + '-01'; draw(); return; }
     const dd = e.target.closest('.url-mg [data-d]'); if (dd) { cur = dd.dataset.d; draw(); return; }
     const ed = e.target.closest('[data-ed]'); if (ed) { sh.close(); ACT.urlEdit({ dataset: { id: ed.dataset.ed } }); return; }
+    const ce = e.target.closest('[data-ced]'); if (ce) { sh.close(); ACT.careEdit({ dataset: { id: ce.dataset.ced } }); return; }
+    const td = e.target.closest('[data-td]'); if (td) { cur = Dt.today(); ym = cur.slice(0, 7); draw(); return; }
+    const ne = e.target.closest('[data-newe]'); if (ne) { sh.close(); ACT.evNew({ dataset: { d: cur } }); return; }
+    const nc = e.target.closest('[data-newc]'); if (nc) { sh.close(); const p = this.periods(+cur.slice(0, 4)).find(x => x.open.includes(cur)), st = p ? this.stretches(p.open.filter(x => x >= cur).map(d => ({ d, t: '' })))[0] : null; ACT.careNew({ dataset: Object.assign({ s: cur, e: st && st.s === cur ? st.e : cur }, nc.dataset.k ? { k: nc.dataset.k } : {}) }); return; }
     const nw = e.target.closest('[data-new]'); if (nw) { sh.close(); const p = this.periods(+cur.slice(0, 4)).find(x => x.open.includes(cur)), st = p ? this.stretches(p.open.filter(x => x >= cur).map(d => ({ d, t: '' })))[0] : null; ACT.urlNew({ dataset: { s: cur, e: st && st.s === cur ? st.e : cur } }); return; }
-    const cl = e.target.closest('[data-cal]'); if (cl) { sh.close(); D.calView = 'd'; saveDev(); UI.go('kalender', { d: cl.dataset.cal }); }
+    const cl = e.target.closest('[data-cal]'); if (cl) { sh.close(); UI.go('kalender', { d: cl.dataset.cal, v: 'd' }); }      // nur dieses Mal als Tag – die gemerkte Kalender-Ansicht bleibt
   });
   draw();
   return sh;
 };
-ACT.urlDay = a => Url.monthSheet(a.dataset.d, !!a.dataset.mo);
+ACT.urlDay = a => {
+  let d = a.dataset.d; const t = Dt.today(), r = a.getBoundingClientRect ? a.getBoundingClientRect() : null;
+  /* am Handy sind die Kästchen winzig – wer dort auf einen schon vergangenen Monat des laufenden Jahres tippt, will den Kalender groß sehen: beim heutigen Tag öffnen */
+  if (!a.dataset.mo && r && r.width && r.width < 20 && d.slice(0, 4) === t.slice(0, 4) && d.slice(0, 7) < t.slice(0, 7)) d = t;
+  Url.monthSheet(d, !!a.dataset.mo);
+};
 /* „x Tage offen“ angetippt: die Tage mit Datum, als Abschnitte – jeder mit Knopf zum Eintragen */
 ACT.urlOpen = () => {
   const y = Url.year(), st = Url.stretches(Url.openDays(y)), can = Url.canEdit();
-  const sh = Sheet.open({ title: '⚠️ Noch niemand zu Hause – ' + y, wide: UI.wide, html: '<div class="frm url-ol"><p class="hint">An diesen Werktagen haben die Kinder frei, aber kein Elternteil hat Urlaub oder ohnehin frei.</p>' +
+  const sh = Sheet.open({ title: '⚠️ Noch niemand zu Hause – ' + y, wide: UI.wide, html: '<div class="frm url-ol"><p class="hint">An diesen Werktagen haben die Kinder frei, aber kein Elternteil hat Urlaub oder ohnehin frei – und es ist weder Homeoffice noch eine Betreuung eingetragen.</p>' +
     (st.length ? st.map(x => '<div class="url-per"><span class="url-pe">📅</span><div class="url-pd"><b>' + esc(x.s === x.e ? Dt.fmt(x.s, 'dayLong') : Dt.fmt(x.s, 'day') + ' – ' + Dt.fmt(x.e, 'day')) + '</b><small>' + plural(x.n, 'Werktag', 'Werktage') + (x.t ? ' · ' + esc(x.t) : '') + '</small></div>' +
-      '<span class="url-pb"><button type="button" class="btn sm ghost" data-show="' + x.s + '">Ansehen</button>' + (can ? '<button type="button" class="btn sm" data-s="' + x.s + '" data-e="' + x.e + '">Urlaub</button>' : '') + '</span></div>').join('') : '<p class="ok">✓ In ' + y + ' ist an allen freien Tagen der Kinder jemand zu Hause.</p>') + '</div>' });
+      '<span class="url-pb"><button type="button" class="btn sm ghost" data-show="' + x.s + '">Ansehen</button>' + (can ? '<button type="button" class="btn sm" data-s="' + x.s + '" data-e="' + x.e + '">Eintragen</button>' : '') + '</span></div>').join('') : '<p class="ok">✓ In ' + y + ' ist an allen freien Tagen der Kinder jemand zu Hause.</p>') + '</div>' });
   sh.el.addEventListener('click', e => {
-    const b = e.target.closest('[data-s]'); if (b) { sh.close(); ACT.urlNew({ dataset: { s: b.dataset.s, e: b.dataset.e } }); return; }
+    const b = e.target.closest('[data-s]'); if (b) { sh.close(); Url.pick(b.dataset.s, b.dataset.e); return; }
     const v = e.target.closest('[data-show]'); if (v) { sh.close(); Url.monthSheet(v.dataset.show); }
   });
 };
-ACT.urlNew = a => Lock.need('x', () => urlForm({ s: a && a.dataset && a.dataset.s, e: a && a.dataset && a.dataset.e }));
+ACT.urlNew = a => Url.gate(() => urlForm({ s: a && a.dataset && a.dataset.s, e: a && a.dataset && a.dataset.e }));
 ACT.urlAdd = () => ACT.urlNew({ dataset: UI.cur === 'kalender' ? { s: calD(), e: calD() } : {} });      // aus dem „+“-Menü
-ACT.urlEdit = a => Lock.need('x', () => urlForm({ id: a.dataset.id }));
+ACT.urlEdit = a => Url.gate(() => urlForm({ id: a.dataset.id }));
 
 function urlForm(o = {}) {
   const ev = o.id ? Ev.get(o.id) : null, ps = Url.parents();
@@ -14864,7 +14972,7 @@ function urlForm(o = {}) {
     '<div class="row end sticky">' + (ev ? '<button type="button" class="btn ghost" data-x="del">Löschen</button><span class="sp"></span>' : '') + '<button type="button" class="btn ghost" data-x="0">Abbrechen</button><button type="submit" class="btn pri">' + (ev ? 'Speichern' : 'Eintragen') + '</button></div></form>';
   const sh = Sheet.open({ title: ev ? '🏖️ Urlaub ändern' : '🏖️ Urlaub eintragen', html: (ev ? '' : evKind('url')) + html, wide: UI.wide });
   const f = $('form', sh.el), box = $('.url-cost', f);
-  { const tb = $('.evkind [data-k="ev"]', sh.el); if (tb) tb.onclick = () => { const d = (F.read(f).s || s0); sh.close(); ACT.evNew({ dataset: { d } }); }; }
+  evKindWire(sh, 'url', () => { const v = F.read(f), s = v.s || s0; return { s, e: v.e && v.e > s ? v.e : s }; });
   const read = () => { const v = F.read(f); let s = v.s || s0, e = v.e || s; if (e < s) e = s; return { s, e, m: (v.m || []).filter(x => ps.some(p => p.id === x)), z: (v.z || '').trim(), cd: !!v.cd }; };
   const draw = () => {
     const v = read(), n = Dt.diff(v.s, v.e) + 1, y = +v.s.slice(0, 4);
@@ -14902,7 +15010,7 @@ function urlForm(o = {}) {
 }
 
 /* Anspruch, Arbeitstage und die Regel für Heiligabend/Silvester je Elternteil */
-ACT.urlCfg = () => Lock.need('x', () => {
+ACT.urlCfg = () => Url.gate(() => {
   const y = Url.year(), ps = Url.parents();
   const sh = Sheet.open({ title: 'Urlaubstage & Arbeitstage', wide: UI.wide, html: '<form class="frm urlc">' + ps.map(p => { const c = Url.cfg(p.id, y); return '<div class="url-cf" data-id="' + p.id + '"><h4>' + av(p, 26) + ' ' + esc(p.n) + '</h4>' +
     '<div class="grid2"><label class="lbl">Urlaubstage im Jahr<input class="inp" type="number" data-k="n" min="0" max="60" step="0.5" value="' + (c.n || '') + '" placeholder="z. B. 30" inputmode="decimal"></label>' +
@@ -14924,6 +15032,129 @@ ACT.urlCfg = () => Lock.need('x', () => {
     Store.upd('', u); sh.close(); toast('Gespeichert'); UI.render();
   });
 });
+
+/* ===== Homeoffice & Betreuung: Wer ist da, wenn die Kinder frei haben? =====
+   Homeoffice (ein Elternteil arbeitet zu Hause), Oma & Opa, ein Ferienprogramm oder jemand anders – der Tag gilt dann als abgedeckt
+   (nicht mehr „noch niemand zu Hause“), ohne dass jemand Urlaub nehmen muss. Gespeichert als ganztägiger Termin mit b: Art – steht damit auch im Kalender.
+   b: h = Homeoffice (bp = wer) · o = Oma & Opa / Familie · f = Ferienprogramm · s = jemand anders (bw = wer/was genau, frei).
+   Homeoffice lässt sich an jedem Tag eintragen, auch ohne Ferien. Nur an bestimmten Wochentagen (z. B. dienstags und donnerstags):
+   als wöchentliche Wiederholung (rep.wd) bis zum letzten Tag (rep.u) – so zeigt der Kalender genau diese Tage. */
+const CARE = { o: ['👵', 'Oma & Opa'], f: ['🏕️', 'Ferienprogramm'], s: ['🤝', 'Jemand anders'], h: ['🏠', 'Homeoffice'] };
+Url.careEnd = function (e) { const r = e.rep; return r && r.f === 'w' ? (r.u || this.s(e)) : this.e(e); };
+Url.careWd = function (e) { const r = e.rep; return r && r.f === 'w' && r.wd && r.wd.length ? r.wd.map(Number).sort() : null; };
+/* Tage, die dieser Eintrag abdeckt (zwischen a und b); einzeln gestrichene Tage (im Kalender „nur diesen Termin löschen“) zählen nicht */
+Url.careDays = function (e, a, b) {
+  const out = [], s = this.s(e), end = this.careEnd(e), wd = this.careWd(e);
+  for (let d = s < a ? a : s, g = 0; d <= end && d <= b && g < 800; d = Dt.add(d, 1), g++) if ((!wd || wd.includes(Dt.dow(d))) && !(e.ex && e.ex[d])) out.push(d);
+  return out;
+};
+Url.careList = function (y) { const a = y + '-01-01', b = y + '-12-31'; return Ev.all().filter(e => e.b && CARE[e.b] && e.s && this.s(e) <= b && this.careEnd(e) >= a).sort((x, z) => (x.s < z.s ? -1 : 1)); };
+Url.careAt = function (d) { return Ev.all().filter(e => e.b && CARE[e.b] && e.s && this.s(e) <= d && this.careEnd(e) >= d && this.careDays(e, d, d).length); };
+Url.careWho = function (e) { return joinDe((e.bp || []).map(id => M.name(id)).filter(Boolean)); };
+Url.careName = function (e) { return e.b === 'h' ? 'Homeoffice ' + this.careWho(e) : (e.bw || CARE[e.b][1]); };
+/* Zeile für „Was ist an dem Tag los“ */
+Url.careLine = function (e) { return e.b === 'h' ? '🏠 Homeoffice: <b>' + esc(this.careWho(e)) + '</b>' : CARE[e.b][0] + ' Betreuung: <b>' + esc(this.careName(e)) + '</b>'; };
+Url.careSpan = function (e) { const wd = this.careWd(e); return this.span(this.s(e), this.careEnd(e)) + (wd ? ' · nur ' + wd.map(w => Dt.WDS[w - 1]).join(', ') : ''); };
+Url.careTitle = function (v) { return v.b === 'h' ? '🏠 Homeoffice: ' + joinDe(v.bp.map(id => M.name(id))) : CARE[v.b][0] + ' Betreuung: ' + (v.bw || CARE[v.b][1]); };
+/* Zeile in der Liste „Urlaub, Homeoffice & Betreuung“ */
+Url.careRow = function (e) {
+  const s = this.s(e), en = this.careEnd(e), today = Dt.today(), n = this.careDays(e, s, en).filter(d => this.work(d)).length, wd = this.careWd(e), ho = e.b === 'h';
+  return '<button class="url-row care' + (en < today ? ' past' : '') + '" data-act="careEdit" data-id="' + e.id + '"><span class="url-rd"><b>' + esc(this.span(s, en)) + '</b><small>' + plural(n, 'Werktag', 'Werktage') + (s > today ? ' · ' + Dt.until(s) : en >= today ? ' · läuft gerade' : '') + '</small></span>' +
+    '<span class="url-rt"><b>' + (ho ? '🏠 Homeoffice' : CARE[e.b][0] + ' ' + esc(this.careName(e))) + '</b><small>' + (ho ? esc(this.careWho(e)) : 'Betreuung') + (wd ? ' · nur ' + wd.map(w => Dt.WDS[w - 1]).join(', ') : '') + '</small></span>' +
+    '<span class="url-av">' + (ho ? (e.bp || []).map(id => M.get(id)).filter(Boolean).map(m => av(m, 26)).join('') : '<i class="url-cb">✓</i>') + '</span></button>';
+};
+/* „Was möchtest du eintragen?“ – überall dort, wo auf der Urlaubs-Seite ein Plus steht (nicht nur Urlaub) */
+Url.pick = function (s, e) {
+  const can = this.canEdit(), ds = s ? { s, e: e || s } : {}, past = !!s && (e || s) < Dt.today(), o = [];
+  if (can) o.push({ t: '🏖️ Urlaub', v: 'u' });
+  if (can && !past) o.push({ t: '🏠 Homeoffice', v: 'h' }, { t: '👵 Betreuung – Oma, Ferienprogramm …', v: 'c' });
+  o.push({ t: '📅 Termin', v: 'e' });
+  if (o.length === 1) return ACT.evNew({ dataset: s ? { d: s } : {} });
+  UI.choose('Was möchtest du eintragen?', o, s ? { msg: esc(s === ds.e ? Dt.fmt(s, 'dayLong') : this.span(s, ds.e)) } : {}).then(v => {
+    if (v === 'u') ACT.urlNew({ dataset: ds }); else if (v === 'h') ACT.careNew({ dataset: Object.assign({ k: 'h' }, ds) }); else if (v === 'c') ACT.careNew({ dataset: ds }); else if (v === 'e') ACT.evNew({ dataset: s ? { d: s } : {} });
+  });
+};
+ACT.urlPlus = a => Url.pick(a && a.dataset && a.dataset.s, a && a.dataset && a.dataset.e);
+ACT.careNew = a => Url.gate(() => careForm({ s: a && a.dataset && a.dataset.s, e: a && a.dataset && a.dataset.e, k: a && a.dataset && a.dataset.k }));
+ACT.careEdit = a => Url.gate(() => careForm({ id: a.dataset.id }));
+
+function careForm(o = {}) {
+  const ev = o.id ? Ev.get(o.id) : null, ps = Url.parents(), today = Dt.today();
+  if (o.id && !ev) return;
+  const ho = ev ? ev.b === 'h' : o.k === 'h';                       // Homeoffice hat sein eigenes, kürzeres Blatt
+  const s0 = ev ? Url.s(ev) : (o.s || today), e0 = ev ? Url.careEnd(ev) : (o.e || o.s || s0), kind0 = ev ? ev.b : 'o';
+  const wd0 = (ev && Url.careWd(ev)) || [1, 2, 3, 4, 5], bp0 = ev && ev.bp && ev.bp.length ? ev.bp : (D.m && !isWall() && ps.some(p => p.id === D.m) ? [D.m] : ps.length === 1 ? [ps[0].id] : []);
+  const y0 = +s0.slice(0, 4);
+  /* Vorschläge: die nächsten offenen Abschnitte (dort ist noch niemand zu Hause) */
+  const sug = ev ? [] : Url.stretches([...Url.openDays(y0), ...Url.openDays(y0 + 1)]).slice(0, 6);
+  const PH = { o: 'optional, z. B. Oma Gisela', f: 'optional, z. B. Fußballcamp', s: 'z. B. Tante Petra oder die Nachbarin' };
+  const html = '<form class="frm caref" autocomplete="off">' +
+    (ho ? '<label class="lbl">Wer arbeitet zu Hause?</label><div class="chips mem care-p" data-f="bp" data-multi="1">' + ps.map(m => '<button type="button" class="chip" data-v="' + m.id + '" aria-pressed="' + bp0.includes(m.id) + '" style="' + mcol(m) + '">' + av(m, 24) + '<span>' + esc(m.n) + '</span></button>').join('') + '</div>' :
+      '<label class="lbl">Wer passt auf?</label><div class="chips care-k" data-f="b" data-multi="0">' + ['o', 'f', 's'].map(k => '<button type="button" class="chip" data-v="' + k + '" aria-pressed="' + (k === kind0) + '">' + CARE[k][0] + ' ' + CARE[k][1] + '</button>').join('') + '</div>' +
+      '<label class="lbl care-w">Wer genau?<input class="inp" name="bw" value="' + esc((ev && ev.bw) || '') + '" maxlength="40"></label>') +
+    '<div class="grid2"><label class="lbl">Erster Tag<input class="inp" type="date" name="s" value="' + s0 + '"></label><label class="lbl">Letzter Tag<input class="inp" type="date" name="e" value="' + e0 + '"></label></div>' +
+    '<div class="care-wd"><label class="lbl">An welchen Tagen?</label><div class="chips days" data-f="wd" data-multi="1">' + [1, 2, 3, 4, 5].map(w => '<button type="button" class="chip" data-v="' + w + '" aria-pressed="' + wd0.includes(w) + '">' + Dt.WDS[w - 1] + '</button>').join('') + '</div></div>' +
+    '<div class="url-cost care-box"></div>' +
+    (sug.length ? '<label class="lbl">Vorschläge – hier ist noch niemand zu Hause</label><div class="url-sug">' + sug.map(x => '<button type="button" class="url-sg" data-s="' + x.s + '" data-e="' + x.e + '"><b>' + esc(Url.span(x.s, x.e)) + (x.s.slice(0, 4) !== String(y0) ? ' ' + x.s.slice(0, 4) : '') + '</b><small>' + plural(x.n, 'Werktag', 'Werktage') + (x.t ? ' · ' + esc(x.t) : '') + '</small></button>').join('') + '</div>' : '') +
+    '<div class="row end sticky">' + (ev ? '<button type="button" class="btn ghost" data-x="del">Löschen</button><span class="sp"></span>' : '') + '<button type="button" class="btn ghost" data-x="0">Abbrechen</button><button type="submit" class="btn pri">' + (ev ? 'Speichern' : 'Eintragen') + '</button></div></form>';
+  const kd = ho ? 'ho' : 'care', nm = ho ? 'Homeoffice' : 'Betreuung';
+  const sh = Sheet.open({ title: (ho ? '🏠 ' : '👵 ') + nm + (ev ? ' ändern' : ' eintragen'), html: (ev ? '' : evKind(kd)) + html, wide: UI.wide });
+  const f = $('form', sh.el), box = $('.care-box', f);
+  evKindWire(sh, kd, () => { const v = F.read(f), s = v.s || s0; return { s, e: v.e && v.e > s ? v.e : s }; });
+  const read = () => {
+    const v = F.read(f); let s = v.s || s0, e = v.e || s; if (e < s) e = s;
+    const one = s === e, wd = one ? [1, 2, 3, 4, 5] : (v.wd || []).map(Number).filter(w => w >= 1 && w <= 5).sort();   // ein einzelner Tag: Wochentage spielen keine Rolle
+    return { b: ho ? 'h' : (['o', 'f', 's'].includes(v.b) ? v.b : 'o'), bw: (v.bw || '').trim(), bp: (v.bp || []).filter(x => ps.some(p => p.id === x)), s, e, wd, one };
+  };
+  /* welche Tage deckt das ab – und wie viele davon wären sonst offen? (ohne diesen Eintrag gerechnet) */
+  const cover = v => {
+    const days = []; for (let d = v.s, g = 0; d <= v.e && g < 400; d = Dt.add(d, 1), g++) if ((v.one || v.wd.includes(Dt.dow(d))) && Url.work(d)) days.push(d);
+    const fms = {}, fm = d => { const y = +d.slice(0, 4); return (fms[y] || (fms[y] = Url.fmap(y)))[d]; }, free = days.filter(fm);
+    const others = Ev.all().filter(x => (!ev || x.id !== ev.id)), home = d => Url.parents().some(p => others.some(x => x.u && Url.s(x) <= d && Url.e(x) >= d && Url.who(x).includes(p.id)) || !Url.cfg(p.id, +d.slice(0, 4)).wd.includes(Dt.dow(d)));
+    const cared = d => others.some(x => x.b && CARE[x.b] && Url.s(x) <= d && Url.careEnd(x) >= d && Url.careDays(x, d, d).length);
+    return { days, free, need: free.filter(d => d >= today && !home(d) && !cared(d)) };
+  };
+  const bad = v => !v.wd.length ? 'Bitte mindestens einen Wochentag antippen.' : ho && !v.bp.length ? 'Bitte antippen, wer zu Hause arbeitet.' : !ho && v.b === 's' && !v.bw ? 'Bitte kurz eintragen, wer aufpasst.' : Dt.diff(v.s, v.e) > 366 ? 'Bitte höchstens ein Jahr am Stück eintragen.' : '';
+  const draw = () => {
+    const v = read(), k = v.b;
+    if (!ho) { f.bw.placeholder = PH[k] || ''; $('.care-w', f).firstChild.textContent = k === 'f' ? 'Welches?' : 'Wer genau?'; }
+    $('.care-wd', f).hidden = v.one;
+    for (const b of $$('.url-sg', f)) b.classList.toggle('on', b.dataset.s === v.s && b.dataset.e === v.e);
+    const err = bad(v); if (err) { box.innerHTML = '<p class="url-warn">' + err + '</p>'; return; }
+    const c = cover(v);
+    box.innerHTML = '<p class="url-cs"><b>' + plural(c.days.length, 'Werktag', 'Werktage') + '</b> · ' + esc(v.one ? Dt.fmt(v.s, 'day') : Url.span(v.s, v.e)) + (!v.one && v.wd.length < 5 ? ' · nur ' + v.wd.map(w => Dt.WDS[w - 1]).join(', ') : '') + '</p>' +
+      (!c.days.length ? '<p class="url-warn">In dieser Zeit liegt kein passender Werktag.</p>' :
+        !c.free.length ? (ho ? '' : '<p class="hint">In dieser Zeit haben die Kinder laut Kalender gar nicht frei – eintragen geht trotzdem.</p>') :
+          '<p class="url-cl"><span>' + (c.need.length ? '<b class="ok">✓ Deckt ' + plural(c.need.length, 'offenen Tag', 'offene Tage') + ' ab</b>' + (ho ? ' – die Kinder sind dann betreut' : '') : 'An den freien Tagen der Kinder ist schon jemand zu Hause.') + (c.free.length > c.need.length && c.need.length ? ' · an ' + plural(c.free.length - c.need.length, 'weiteren freien Tag', 'weiteren freien Tagen') + ' ist ohnehin jemand da' : '') + '</span></p>') +
+      '<p class="hint">' + (ho ? 'Zählt nicht als Urlaub. Haben die Kinder an so einem Tag frei, gelten sie als betreut.' : 'Niemand muss dafür Urlaub nehmen – die Tage zählen nicht als Urlaubstage.') + '</p>';
+  };
+  f.s.addEventListener('change', () => { if (f.e.value < f.s.value) f.e.value = f.s.value; draw(); });
+  f.addEventListener('change', draw); f.addEventListener('chips', draw); f.addEventListener('input', draw);
+  f.addEventListener('click', async e => {
+    const g = e.target.closest('.url-sg'); if (g) { f.s.value = g.dataset.s; f.e.value = g.dataset.e; draw(); return; }
+    const b = e.target.closest('[data-x]'); if (!b) return;
+    if (b.dataset.x === '0') return sh.close();
+    if (b.dataset.x === 'del' && ev) {
+      if (!await UI.confirm((ho ? 'Das Homeoffice' : 'Die Betreuung') + ' „' + esc(ho ? Url.careWho(ev) : Url.careName(ev)) + ' · ' + esc(Url.careSpan(ev)) + '“ löschen?', { ok: 'Löschen', danger: true })) return;
+      const old = JSON.parse(JSON.stringify(S().ev[ev.id])); Store.set('ev/' + ev.id, null); sh.close();
+      Act.log('ev', 'hat ' + (ho ? 'das Homeoffice ' + Url.careWho(ev) : 'die Betreuung ' + Url.careName(ev)) + ' (' + Url.span(Url.s(ev), Url.careEnd(ev)) + ') gelöscht');
+      toast(nm + ' gelöscht', { act: 'Rückgängig', fn: () => Store.set('ev/' + ev.id, old) });
+    }
+  });
+  f.addEventListener('submit', e => {
+    e.preventDefault(); const v = read(), err = bad(v);
+    if (err) { toast(err.replace(/\.$/, ''), { bad: true }); return; }
+    /* nicht alle Werktage → wöchentliche Wiederholung an genau diesen Tagen; der erste Tag ist dann der erste passende */
+    let s = v.s, rep; const all = v.wd.length === 5;
+    if (!all) { for (let g = 0; g < 8 && !v.wd.includes(Dt.dow(s)); g++) s = Dt.add(s, 1); if (s > v.e) { toast('In dieser Zeit liegt keiner der gewählten Wochentage', { bad: true }); return; } rep = { f: 'w', i: 1, wd: v.wd, u: v.e }; }
+    const kids = M.kids().map(k => k.id);
+    const out = JSON.parse(JSON.stringify({ t: Url.careTitle(v), s, e: all ? v.e : s, ad: true, m: ho ? v.bp : kids, b: v.b, bw: ho ? undefined : (v.bw || undefined), bp: ho ? v.bp : undefined, rep, ex: rep && ev && ev.ex ? ev.ex : undefined, rem: -1, by: (ev && ev.by) || D.m || '', at: (ev && ev.at) || Date.now() }));
+    Store.set('ev/' + (ev ? ev.id : uid()), out); sh.close(); Snd.ok();
+    Act.log('ev', (ev ? 'hat ' + nm + ' geändert (' : 'hat ' + nm + ' eingetragen (') + (ho ? Url.careWho(out) : Url.careName(out)) + ', ' + Url.span(v.s, v.e) + ')');
+    Url.y = +v.s.slice(0, 4); toast(ev ? 'Gespeichert' : nm + ' eingetragen ✓ – steht auch im Kalender'); if (UI.cur === 'urlaub') UI.render();
+  });
+  draw();
+}
 
 /* ===== Einrichtung (Familie anlegen / verbinden) und Start ===== */
 const ALPHA = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
@@ -15087,9 +15318,9 @@ function fabMenu() {
   if (c === 'aufgaben') return ACT.tkNew();
   if (c === 'listen') { const i = $('[data-k="ladd"]'); if (i) { i.focus(); return; } return ACT.lsNew(); }
   if (c === 'essen') return UI.p.tab === 'rez' ? ACT.rcNew() : UI.p.tab === 'kal' ? ACT.ktPhoto() : ACT.esShop();
-  if (c === 'urlaub') return ACT.urlNew({ dataset: {} });
-  UI.choose('Neu', [{ t: '📅 Termin', v: 'ev' }].concat(typeof Url !== 'undefined' && Url.canEdit() && Url.parents().length ? [{ t: '🏖️ Urlaub', v: 'ur' }] : [], [{ t: '✅ Aufgabe', v: 'tk' }, { t: '🛒 Auf die Einkaufsliste', v: 'ls' }, { t: '🔔 Erinnerung', v: 'rm' }, { t: '📄 Zettel fotografieren (Termine)', v: 'zt' }, { t: '📷 Fotos', v: 'ph' }])).then(v => {
-    if (v === 'zt') ACT.ztNew(); if (v === 'ur') ACT.urlNew({ dataset: {} });
+  if (c === 'urlaub') return ACT.urlPlus({ dataset: {} });
+  UI.choose('Neu', [{ t: '📅 Termin', v: 'ev' }].concat(typeof Url !== 'undefined' && Url.canEdit() && Url.parents().length ? [{ t: '🏖️ Urlaub', v: 'ur' }, { t: '🏠 Homeoffice', v: 'ho' }, { t: '👵 Betreuung', v: 'ca' }] : [], [{ t: '✅ Aufgabe', v: 'tk' }, { t: '🛒 Auf die Einkaufsliste', v: 'ls' }, { t: '🔔 Erinnerung', v: 'rm' }, { t: '📄 Zettel fotografieren (Termine)', v: 'zt' }, { t: '📷 Fotos', v: 'ph' }])).then(v => {
+    if (v === 'zt') ACT.ztNew(); if (v === 'ur') ACT.urlNew({ dataset: {} }); if (v === 'ho') ACT.careNew({ dataset: { k: 'h' } }); if (v === 'ca') ACT.careNew({ dataset: {} });
     if (v === 'ev') ACT.evNew({ dataset: {} }); if (v === 'tk') ACT.tkNew(); if (v === 'rm') ACT.rmNew();
     if (v === 'ls') { const l = Ls.shop()[0]; if (!l) return; UI.prompt('Was fehlt?', '', { ph: 'z. B. 2 l Milch', ok: 'Hinzufügen' }).then(t => { if (t) Lock.need('ls', () => { Ls.add(l.id, t); toast('Auf „' + esc(l.t) + '“ ✓'); }); }); }
     if (v === 'ph') { const i = document.createElement('input'); i.type = 'file'; i.accept = 'image/*'; i.multiple = true; i.onchange = () => phUpload([...i.files]); i.click(); }
