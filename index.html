@@ -24,11 +24,21 @@ h1,h2,h3,h4,h5{margin:0;font-weight:700;letter-spacing:-.01em}
 a{color:var(--acc)}small{font-size:.8em}
 .ic{width:22px;height:22px;flex:none;vertical-align:middle}.ic.xs{width:15px;height:15px}
 .app{display:flex;height:100vh;height:100dvh;overflow:hidden}
-#rail{display:none;flex-direction:column;align-items:center;gap:2px;width:88px;padding:calc(10px + var(--safe-t)) 6px 10px;background:var(--card);border-right:1px solid var(--line);overflow-y:auto;flex:none}
+#rail{display:none;flex-direction:column;align-items:center;gap:2px;width:88px;padding:calc(10px + var(--safe-t)) 6px calc(8px + var(--safe-b));background:var(--card);border-right:1px solid var(--line);overflow:hidden;flex:none}
+.rail-nav{flex:1 1 auto;min-height:0;width:100%;display:flex;flex-direction:column;align-items:center;gap:2px;overflow-y:auto;scrollbar-width:none}.rail-nav::-webkit-scrollbar{display:none}
+.rail-ft{flex:none;width:100%;display:flex;flex-direction:column;align-items:center;gap:4px;padding-top:6px;border-top:1px solid var(--line)}
+.rail-ft .micbtn{padding:6px 2px;font-size:11px}.rail-ft .micbtn .ic{width:22px;height:22px}
+.rail-sm{display:flex;justify-content:center;gap:8px}
+.rb{position:relative;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:var(--ink3);flex:none}.rb::after{content:"";position:absolute;inset:-4px}
+.rb .ic{width:21px;height:21px}.rb span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.rb:active{transform:scale(.9);background:var(--bg)}
+.rail-ft .nv.sync,.rail-ft #syncbtn{flex-direction:row;justify-content:center;gap:5px;padding:3px 2px}.rail-ft .nv.sync .dot,.rail-ft #syncbtn .dot{margin:0;width:9px;height:9px;border-radius:50%;flex:none}
+@media (max-height:780px){body.wide #rail .logo{width:40px;height:40px;margin:2px 0 6px}body.wide .rail-nav .nv{padding:7px 2px}}
+@media (max-height:700px){body.wide .rail-nav{gap:0}body.wide .rail-nav .nv{padding:5px 2px;font-size:11px;gap:2px}body.wide .rail-nav .nv .ic{width:22px;height:22px}body.wide .rail-ft .micbtn{padding:4px 2px}body.wide .rail-ft{gap:3px;padding-top:4px}}
+@media (max-height:600px){body.wide #rail .logo{display:none}}
 #rail .logo{width:46px;height:46px;margin:4px 0 10px;cursor:pointer}.logo-svg{width:100%;height:100%}
 .nv{display:flex;flex-direction:column;align-items:center;gap:3px;width:76px;padding:9px 2px;border-radius:14px;color:var(--ink2);font-size:12px;font-weight:600}
 .nv .ic{width:25px;height:25px}.nv.on{background:var(--acc2);color:var(--acc)}.nv:active{transform:scale(.96)}
-.rail-sp{flex:1}.nv.sync .dot{width:11px;height:11px;border-radius:50%;background:var(--ink3);margin:6px 0 3px}.nv.sync.ok .dot{background:var(--ok)}.nv.sync.warn .dot{background:var(--warn)}.nv.sync.bad .dot{background:var(--bad)}.nv.sync .st{font-size:11px}
+.nv.sync .dot{width:11px;height:11px;border-radius:50%;background:var(--ink3);margin:6px 0 3px}.nv.sync.ok .dot{background:var(--ok)}.nv.sync.warn .dot{background:var(--warn)}.nv.sync.bad .dot{background:var(--bad)}.nv.sync .st{font-size:11px}
 .lockbtn.open{color:var(--ok)}
 #main{flex:1;display:flex;flex-direction:column;min-width:0;min-height:0}
 #top{display:flex;align-items:center;gap:10px;padding:calc(10px + var(--safe-t)) 14px 10px;min-height:58px;background:var(--bg);flex:none}
@@ -1291,25 +1301,91 @@ body.wide .hweek .hcard>b{padding-right:12px}
 .lng-i{font-size:19px;line-height:1;display:inline-flex}.lng-i svg{width:22px;height:22px}.lnbtn{gap:8px;margin-top:6px}
 
 /* Kids-Modus von überall: kleiner Knopf in der Handy-Leiste (ein) und kleines Schloss im Tierzimmer, Spieltreff und bei den Lernspielen (aus) */
-#tabs .tbk{min-width:44px;padding:4px 4px;opacity:.78}#tabs .tbk .tbi{width:40px}
+#tabs .tbk{flex:0 0 34px;min-width:34px;padding:4px 0;opacity:.55;font-size:9px;gap:1px;align-self:center}#tabs .tbk .tbi{width:30px;height:24px}#tabs .tbk .ic{width:17px;height:17px}
 .pr-kx,.ln-kx{display:none;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.72);align-items:center;justify-content:center;flex:none;color:#5B5F69}.pr-kx .ic,.ln-kx .ic{width:20px;height:20px}.pr-kx{margin-left:auto}
 body.kidsmode .pr-kx,body.kidsmode .ln-kx{display:flex}.pr-kx:active,.ln-kx:active{transform:scale(.9)}
 @media (max-width:760px){.ln-kx{width:36px;height:36px}}
 
-/* ===== Haustür aufs Handy: Knopf unter dem Klingel-Streifen (Eltern-Handy) ===== */
-.bell-me{margin:-4px 0 10px}
+/* ===== Haustür aufs Handy und Verlauf: Knöpfe unter dem Klingel-Streifen ===== */
+.bell-me{margin:-4px 0 10px;display:flex;flex-wrap:wrap;gap:8px}
+.bh-sum{margin:12px 0 6px;font-size:14.5px;color:var(--ink2)}.bh-sum b{color:var(--ink);font-size:16px}
+.bh-rows{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}
+.bh-row{display:flex;align-items:center;gap:12px;padding:8px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:inherit;font:inherit;text-align:left;cursor:pointer}
+.bh-img{width:108px;height:62px;border-radius:9px;object-fit:cover;background:#10141c;flex:none;display:flex;align-items:center;justify-content:center;color:#5b6474}
+.bh-img.ph svg{width:26px;height:26px}
+.bh-t{display:flex;flex-direction:column;min-width:0}.bh-t b{font-size:16px}.bh-t small{font-size:13px;color:var(--ink2)}
+.bh-big img{display:block;width:100%;max-height:70vh;object-fit:contain;border-radius:12px;background:#000}
+.bh-none{margin-top:14px}
 .bell-ph{margin-bottom:6px}
+
+/* ===== Urlaub & Ferien ===== */
+.url-yb{font-size:17px;font-weight:800;min-width:3.2em;text-align:center}
+.url .card h4 small.url-openall{margin-left:auto;font-weight:700;color:#c2410c;background:rgba(245,158,11,.16);padding:3px 9px;border-radius:99px;font-size:12.5px}
+.url-p{display:flex;align-items:center;gap:11px;padding:7px 0}.url-p+.url-p{border-top:1px solid var(--line)}
+.url-pt{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px;font-size:14.5px;color:var(--ink2)}.url-pt b{color:var(--ink)}.url-pt b.ok{color:#15803d}.url-pt b.bad,.urlf b.bad{color:#dc2626}
+.url-pt small{font-size:12.5px}
+.url-bar{display:block;height:8px;border-radius:99px;background:var(--card2);overflow:hidden}.url-bar>i{display:block;height:100%;border-radius:99px}
+.url-y{display:flex;flex-direction:column;gap:3px}
+.url-yr{display:grid;grid-template-columns:34px repeat(31,minmax(0,1fr));gap:2px;align-items:center}
+.url-yr>b{font-size:12px;font-weight:750;color:var(--ink2)}
+.url-yr>span{height:clamp(15px,2.6vw,26px);border-radius:4px;background:var(--card2);cursor:pointer;position:relative}
+.url-yr.hd>span{height:auto;background:none;font-size:10px;color:var(--ink3,var(--ink2));text-align:center;cursor:default}
+.url-yr>span.x{background:none;cursor:default}
+.url-yr>span.we{background:color-mix(in srgb,var(--ink) 13%,var(--card))}
+.url-yr>span.fe{background:#fde68a}.url-yr>span.fe.we{background:#f5d565}
+.url-yr>span.ho{background:#fca5a5}
+.url-yr>span.op{box-shadow:inset 0 0 0 2px #ea580c}
+.url-yr>span.u{box-shadow:none}
+.url-yr>span.u.fe::after{content:"";position:absolute;left:1px;right:1px;bottom:1px;height:3px;border-radius:2px;background:#fde68a}
+.url-yr>span.td{outline:2px solid var(--ink);outline-offset:1px;z-index:1}
+[data-theme=dark] .url-leg i.fe{background:#a16207}[data-theme=dark] .url-leg i.ho{background:#b91c1c}
+[data-theme=dark] .url-yr>span.fe{background:#a16207}[data-theme=dark] .url-yr>span.fe.we{background:#854d0e}[data-theme=dark] .url-yr>span.ho{background:#b91c1c}
+.url-leg{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:12.5px;color:var(--ink2)}
+.url-leg span{display:inline-flex;align-items:center;gap:6px}.url-leg i{width:14px;height:14px;border-radius:4px;background:var(--card2)}
+.url-leg i.fe{background:#fde68a}.url-leg i.ho{background:#fca5a5}.url-leg i.op{box-shadow:inset 0 0 0 2px #ea580c}
+.url-cols{display:grid;grid-template-columns:minmax(0,1fr);gap:0}.url-cols>*{min-width:0}
+@media(min-width:900px){.url-cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:start}}
+.url-list{display:flex;flex-direction:column}
+.url-row{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:10px 2px;background:none;border:0;border-top:1px solid var(--line);color:inherit;font:inherit;cursor:pointer}
+.url-row:first-child{border-top:0}.url-row.past{opacity:.55}
+.url-rd,.url-rt{display:flex;flex-direction:column;min-width:0}.url-rd{flex:0 0 42%}.url-rt{flex:1}
+.url-row b{font-size:15px}.url-row small{font-size:12.5px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.url-av{display:flex}.url-av>*{margin-left:-6px}
+.url-per{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line)}.url-per:first-of-type{border-top:0}.url-per.past{opacity:.5}
+.url-pe{font-size:22px;width:28px;text-align:center}.url-pd{flex:1;min-width:0;display:flex;flex-direction:column}.url-pd b{font-size:15px}.url-pd small{font-size:12.5px;color:var(--ink2)}
+.url-st{font-size:12.5px;font-weight:750;padding:4px 9px;border-radius:99px;white-space:nowrap}.url-st.ok{color:#15803d;background:rgba(34,197,94,.14)}.url-st.op{color:#c2410c;background:rgba(245,158,11,.18)}
+.url-cost{background:var(--card2);border-radius:14px;padding:10px 12px;margin:2px 0 4px}.url-cost p{margin:0}.url-cost .hint{margin-top:6px;font-size:12px}
+.url-cs{font-size:14px;color:var(--ink2);margin-bottom:6px!important}.url-cs b{color:var(--ink);font-size:16px}
+.url-cl{display:flex;align-items:center;gap:8px;font-size:14.5px;padding:3px 0}
+.url-warn{color:#c2410c;font-weight:700}
+.url-sug{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.url-sg{display:flex;flex-direction:column;gap:2px;text-align:left;padding:9px 11px;border-radius:13px;border:1.5px solid var(--line);background:var(--card);color:inherit;font:inherit;cursor:pointer}
+.url-sg b{font-size:14px}.url-sg small{font-size:12px;color:var(--ink2)}
+.url-sg.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,var(--card))}
+.url-cf{padding:6px 0 12px;border-bottom:1px solid var(--line);margin-bottom:10px}.url-cf h4{display:flex;align-items:center;gap:8px;margin:0 0 6px}
+@media(max-width:560px){.url-yr{grid-template-columns:26px repeat(31,minmax(0,1fr));gap:1px}.url-yr>b{font-size:10.5px}.url-yr>span{border-radius:3px}.url-rd{flex-basis:46%}}
+@media(max-width:560px){.url-row small{white-space:normal}.url-pd b{overflow-wrap:anywhere}
+.url-per{display:grid;grid-template-columns:28px minmax(0,1fr) auto;column-gap:10px;row-gap:5px;align-items:center}
+.url-per .url-pe{grid-column:1;grid-row:1 / span 2;align-self:start;margin-top:2px}.url-per .url-pd{grid-column:2;grid-row:1}
+.url-per .url-st{grid-column:2;grid-row:2;justify-self:start}.url-per .btn{grid-column:3;grid-row:1 / span 2}}
+
+/* ===== Sofort-Erkennung: Hinweis-Leiste im groß geschalteten Band ===== */
+.cdt.md .cdt-n b::after{content:" ⚡";font-size:.9em}
+.cd-bell{position:absolute;top:calc(14px + var(--safe-t,0px));left:50%;z-index:6;transform:translate(-50%,-140%);display:flex;align-items:center;gap:10px;background:rgba(224,96,63,.95);color:#fff;border-radius:99px;padding:10px 22px 10px 14px;box-shadow:0 10px 30px rgba(0,0,0,.35);transition:transform .35s cubic-bezier(.3,1.4,.5,1);white-space:nowrap}
+.cd-bell.in{transform:translate(-50%,0)}.cd-bell span{font-size:30px}.cd-bell b{font-size:20px;font-weight:900}.cd-bell small{font-size:14px;opacity:.9}
+#camdash:not(.full) .cd-bell{display:none}
+.bell-md{margin-top:10px}.bell-mdo{margin:6px 0 0}
 </style>
 </head>
 <body>
-<!-- Familienplaner · Version 1.20.0 · Stand 23.12.2026 14:24 -->
+<!-- Familienplaner · Version 1.21.0 · Stand 23.12.2026 15:48 -->
 <div class="app"><nav id="rail"></nav><div id="main"><header id="top"></header><section id="view"></section><nav id="tabs"></nav></div></div>
 <button id="fab" aria-label="Neu" style="display:none"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
 <div id="sheets"></div><div id="toasts"></div>
 <script>
 'use strict';
 /* ===== Familienplaner · Kern ===== */
-const APP_V = '1.20.0', APP_STAND = '23.12.2026 14:24', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
+const APP_V = '1.21.0', APP_STAND = '23.12.2026 15:48', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -2388,8 +2464,11 @@ const UI = {
     const set = () => { this.wide = mq.matches; document.body.classList.toggle('wide', this.wide); };
     set(); mq.addEventListener ? mq.addEventListener('change', () => { set(); this.render(); }) : mq.addListener(() => { set(); this.render(); });
     $('#rail').innerHTML = '<div class="logo" data-act="go" data-v="heute">' + LOGO + '</div>' +
-      NAV.map(([k, t, i]) => '<button class="nv" data-act="go" data-v="' + k + '" data-nav="' + k + '">' + ic(i) + '<span>' + t + '</span></button>').join('') +
-      '<div class="rail-sp"></div><button class="nv micbtn" data-act="voice" id="micbtn" hidden>' + ic('mic') + '<span>Sprechen</span></button><button class="nv kidsbtn" data-act="kidsOn" id="kidsbtn">' + ic('kid') + '<span>Kids</span></button><button class="nv lockbtn" data-act="lockToggle" id="lockbtn"></button><button class="nv" data-act="syncInfo" id="syncbtn"><span class="dot"></span><span class="st">Live</span></button>';
+      /* Menü darf bei wenig Höhe rollen – der Fuß (Sprechen, Kids, Schloss, Live) bleibt IMMER im Bild */
+      '<div class="rail-nav">' + NAV.map(([k, t, i]) => '<button class="nv" data-act="go" data-v="' + k + '" data-nav="' + k + '">' + ic(i) + '<span>' + t + '</span></button>').join('') + '</div>' +
+      '<div class="rail-ft"><button class="nv micbtn" data-act="voice" id="micbtn" hidden>' + ic('mic') + '<span>Sprechen</span></button>' +
+      '<div class="rail-sm"><button class="rb kidsbtn" data-act="kidsOn" id="kidsbtn" aria-label="Kids-Modus einschalten" title="Kids-Modus">' + ic('kid') + '<span>Kids</span></button><button class="rb lockbtn" data-act="lockToggle" id="lockbtn" aria-label="Eltern-Sperre"></button></div>' +
+      '<button class="nv" data-act="syncInfo" id="syncbtn"><span class="dot"></span><span class="st">Live</span></button></div>';
     $('#tabs').innerHTML = PHONE_NAV.map(k => { const n = NAV.find(x => x[0] === k); return '<button class="tb" data-act="go" data-v="' + k + '" data-nav="' + k + '"><span class="tbi">' + ic(n[2]) + '<i class="bdg" hidden></i></span><span>' + (NAV_SHORT[k] || n[1]) + '</span></button>'; }).join('') +
       /* kleiner Knopf auf jeder Seite: Kids-Modus einschalten (am Tablet steht „Kids“ links in der Leiste) */
       '<button class="tb tbk" data-act="kidsOn" aria-label="Kids-Modus einschalten"><span class="tbi">' + ic('kid') + '</span><span>Kids</span></button>';
@@ -2448,7 +2527,7 @@ const UI = {
     const [c, t] = map[st] || map.aus; b.className = 'nv sync ' + c; b.querySelector('.st').textContent = q && st !== 'live' ? q + ' warten' : t;
     document.body.dataset.sync = c;
     const lb = $('#lockbtn');
-    if (lb) { lb.style.display = Lock.on() ? '' : 'none'; lb.innerHTML = Lock.unlocked() ? ic('unlock') + '<span>Eltern</span>' : ic('lock') + '<span>Gesperrt</span>'; lb.classList.toggle('open', Lock.unlocked()); }
+    if (lb) { lb.style.display = Lock.on() ? '' : 'none'; lb.innerHTML = Lock.unlocked() ? ic('unlock') + '<span>Eltern</span>' : ic('lock') + '<span>Gesperrt</span>'; lb.classList.toggle('open', Lock.unlocked()); lb.title = Lock.unlocked() ? 'Eltern – offen (antippen zum Sperren)' : 'Gesperrt (antippen für die Eltern-PIN)'; }
   },
   tick() {
     const c = $('.tclock');
@@ -3051,6 +3130,8 @@ function xForm(it, c, mode) {
 /* --- Termin anlegen / bearbeiten --- */
 ACT.evNew = a => Lock.need('ev', () => { const d = (a.dataset && a.dataset.d) || (UI.cur === 'kalender' ? calD() : Dt.today()); const h = new Date().getHours() + 1; const s = d + 'T' + pad(clamp(h, 7, 22)) + ':00'; evForm({ preset: { s, e: Dt.addMin(s, 60), ad: false, m: D.m && !isWall() ? [D.m] : [] } }); });
 function evForm(o = {}) {
+  /* Urlaub hat sein eigenes Blatt (wer, von–bis, Urlaubstage, Vorschläge aus den Ferien) */
+  if (o.id && typeof urlForm === 'function') { const x = Ev.get(o.id); if (x && x.u) return Lock.need('x', () => urlForm({ id: o.id })); }
   const ev = o.id ? Ev.get(o.id) : null, src = ev || o.copy || {}, one = o.mode === 'one';
   const p = o.preset || {}, ad = ev ? !!ev.ad : !!(o.copy ? o.copy.ad : p.ad);
   let s = one ? o.occS : (ev ? ev.s : p.s), e = one ? o.occE : (ev ? ev.e : p.e);
@@ -5217,7 +5298,7 @@ setInterval(() => Wake.sync(), 30000);
 /* ===== Mehr: Stundenplan, Wecker, Erinnerungen, Familie, Kalender verbinden, Handys verbinden, Einstellungen, Hilfe ===== */
 /* Mehr: nur noch die Sachen für die Familie – alles zum Einrichten liegt unter Einstellungen */
 const MORE_FAM = [['punkte', 'Punkte & Belohnungen', '⭐', 1], ['fotos', 'Fotos & Bilderrahmen', '🖼️', 1], ['kameras', 'Kameras', '📷', 1], ['pinnwand', 'Pinnwand', '📝'], ['abstimmen', 'Abstimmungen', '🗳️'], ['kids', 'Kids-Modus', '🧒'], ['muell', 'Müllkalender', '🗑️'],
-  ['stundenplan', 'Stundenplan', '🗓️'], ['wecker', 'Wecker', '⏰'], ['erinnerungen', 'Erinnerungen', '🔔'], ['notfall', 'Notfall & Babysitter', '🆘'], ['neu', 'Was ist neu', '✨']];
+  ['stundenplan', 'Stundenplan', '🗓️'], ['urlaub', 'Urlaub & Ferien', '🏖️'], ['wecker', 'Wecker', '⏰'], ['erinnerungen', 'Erinnerungen', '🔔'], ['notfall', 'Notfall & Babysitter', '🆘'], ['neu', 'Was ist neu', '✨']];
 const SET_HUB = [['Familie', [['familie', '👨‍👩‍👧‍👦', 'Familie & Profile', 'Namen, Farben, Geburtstage'], ['kids', '🧒', 'Kids-Modus & Eltern-PIN', 'Was die Kinder dürfen']]],
   ['Verbinden', [['handy', '📱', 'Handys verbinden', 'iPhone per QR-Code'], ['konten', '🔗', 'Konten verbinden', 'Google, iCloud, E-Mail'], ['kalverb', '📅', 'Kalender verbinden', 'Abos und Feiertage'],
     ['apple', '🍎', 'iPhone-Erinnerungen', 'Kurzbefehl & Automation'], ['kameras', '📷', 'Kameras (EZVIZ)', 'Zugang & Klingel'], ['claude', '✨', 'Claude (KI)', 'Schlüssel & Sprachbefehle']]]];
@@ -5535,7 +5616,7 @@ V.hilfe = {
       q('Mitteilungen aufs Handy', '<p>Wecker, Erinnerungen und „neuer Termin“ kommen als Mitteilung aufs Handy, wenn die <b>Zwischenstation</b> eingerichtet ist. Auf dem iPhone geht das nur in der App vom Home-Bildschirm (nicht in Safari) und ab iOS 16.4.</p><p>Dann: Mehr → Einstellungen → Mitteilungen → <b>Einschalten</b>.</p>') +
       q('Aufgaben, Routinen & Punkte', '<p>Routinen wiederholen sich an den gewählten Tagen (z. B. Zähne putzen morgens und abends). Kinder haken am Tablet selbst ab und sammeln Sterne ⭐. Unter „Punkte“ tauschen sie Sterne gegen Belohnungen, die ihr festlegt.</p>') +
       q('Haushaltsplan, Aufgaben teilen und verschieben', '<p>Aufgaben → <b>🏠 Woche</b> zeigt, wer in dieser Woche was im Haushalt macht. Mit <b>🏠 Standard-Aufgaben</b> kreuzt ihr an, was bei euch anfällt (Staubsaugen, Bad putzen, Müll …) – jede mit passendem Rhythmus, auch alle 2 oder 4 Wochen.</p><p><b>Wer macht das?</b> Eine Person antippen = nur diese Person. Mehrere antippen = teilen: <b>gemeinsam</b> (einer reicht), <b>jeder für sich</b> oder <b>reihum</b> (jedes Mal ist die nächste Person dran). Niemand angetippt = <b>offen</b>: Wer Zeit hat, macht es – diese Aufgaben stehen bei „Alle“. Sterne sind bei jeder Aufgabe möglich; es bekommt sie, wer abhakt.</p><p><b>⋮ an jeder Aufgabe</b> (nur Eltern): an jemand anderen geben, auf einen anderen Tag schieben – „nur an diesem Tag“ oder „immer“ –, alles bearbeiten oder löschen. Jede Änderung lässt sich direkt rückgängig machen.</p>') +
-      q('Kids-Modus', '<p><b>Einschalten</b> geht von jeder Seite: am Tablet links unten „Kids“, am Handy ganz rechts in der unteren Leiste „Kids“ (oder Mehr → Kids-Modus). Dann sehen die Kinder ihre Aufgaben groß zum Abhaken, was als Nächstes kommt und was es zu essen gibt. <b>Vorlesen</b> liest den Tag vor, bei <b>Frag mich!</b> fragen sie per Stimme, zum Beispiel „Wann ist Fußball?“ oder „Wie oft muss ich noch schlafen bis Weihnachten?“. Die Antworten kommen aus eurem Familienplaner, ohne KI und ohne Kosten.</p><p><b>Ausschalten:</b> unten rechts auf „Eltern“ tippen – im Tierzimmer, im Spieltreff und bei den Lernspielen auf das kleine Schloss oben. Mit Eltern-PIN geht das nur mit der PIN. Damit die Kinder auch nicht aus der App herauskommen: App anheften (siehe „So bleibt die App immer vorne“).</p>', 'kids') +
+      q('Kids-Modus', '<p><b>Einschalten</b> geht von jeder Seite: am Tablet links unten das kleine Gesicht 🙂 neben dem Schloss (es bleibt auf jeder Seite im Bild), am Handy klein ganz rechts in der unteren Leiste „Kids“ (oder Mehr → Kids-Modus). <b>Ausschalten:</b> im Kids-Modus das kleine Schloss oben rechts – mit der Eltern-PIN. Dann sehen die Kinder ihre Aufgaben groß zum Abhaken, was als Nächstes kommt und was es zu essen gibt. <b>Vorlesen</b> liest den Tag vor, bei <b>Frag mich!</b> fragen sie per Stimme, zum Beispiel „Wann ist Fußball?“ oder „Wie oft muss ich noch schlafen bis Weihnachten?“. Die Antworten kommen aus eurem Familienplaner, ohne KI und ohne Kosten.</p><p><b>Ausschalten:</b> unten rechts auf „Eltern“ tippen – im Tierzimmer, im Spieltreff und bei den Lernspielen auf das kleine Schloss oben. Mit Eltern-PIN geht das nur mit der PIN. Damit die Kinder auch nicht aus der App herauskommen: App anheften (siehe „So bleibt die App immer vorne“).</p>', 'kids') +
       q('Haustier füttern, streicheln, spielen', '<p>Im Kids-Modus aufs Tier tippen – es hat ein eigenes Zimmer. Dort lebt es: atmet, hüpft, läuft herum, gähnt abends und schläft nachts.</p><ul><li><b>Füttern:</b> Essen aufs Tier ziehen oder antippen. Jeden Tag 2 Portionen, für jede erledigte Aufgabe eine mehr. Jedes Tier hat ein Lieblingsessen.</li><li><b>Streicheln:</b> mit dem Finger übers Tier – Herzchen und sein eigenes Geräusch. Dreimal schnell tippen kitzelt.</li><li><b>Ball, Baden, Bürsten, Tricks</b> – neue Tricks, Kleidung und Zuhause (Strand, Schloss, Unterwasser, Weltraum) kommen mit den Leveln, ohne Sterne auszugeben.</li><li><b>Hunger, Liebe, Spaß</b> sinken tagsüber langsam. Das Tier wird nie krank – es vermisst die Kinder höchstens.</li><li><b>Spieltreff:</b> alle Tiere zusammen auf der Wiese.</li></ul>') +
       q('Lernspiele beim Tier', '<p>Im Tierzimmer auf <b>🎓</b> tippen: Das Tier wird zum Lehrer und fragt mit seiner Stimme – ganz ohne Schrift. An der Tafel steht die Aufgabe als Bild, geantwortet wird durch Antippen.</p><ul><li><b>21 Spiele in vier Farben:</b> Zahlen (gelb): Zählen, Mehr oder weniger, Zahlen suchen, Zahlenreihe, Plus, Minus, Malnehmen, Uhr. Sehen (rosa): Farben, Formen, Groß und klein, Schatten, Reihen. Denken (grün): Suchen, Gefühle, Was passt nicht, Paare finden, Jahreszeiten. Buchstaben (blau): Anfangsbuchstaben, Buchstaben suchen, Silben klatschen.</li><li><b>Einstellen (Eltern):</b> ⚙️ oben in der Spiele-Auswahl oder Mehr → Kids-Modus → „Lernspiele einstellen“. Je Kind: Schwierigkeit (automatisch nach Alter oder „Aufgaben wie für 3 bis 9 Jahre“), „Passt sich an“ und welche Spiele es sieht. Für alle: Aufgaben pro Runde (3, 5, 8, 10), Sterne am Tag und Sprechtempo.</li><li><b>Schwierigkeit:</b> Ohne eigene Einstellung richtet sie sich nach dem Alter (Geburtstag unter Familie & Profile) und passt sich an – klappt eine Runde ohne Fehler, wird es beim nächsten Mal etwas schwerer, bei vielen Fehlern leichter.</li><li><b>Sterne:</b> Für eine geschaffte Runde gibt es einen Stern, höchstens drei am Tag (einstellbar von 0 bis 5).</li><li><b>Ohne Schimpfen:</b> Bei einer falschen Antwort hilft das Tier, nach dem zweiten Versuch zeigt es die richtige.</li><li><b>Stimme:</b> Beim Lernen spricht das Tier langsamer und ruhiger als sonst – wie langsam, stellt ihr bei „Sprechtempo beim Lernen“ ein.</li></ul><p>Nachts schläft das Tier – dann wird nicht gelernt. Ist der Ton am Gerät aus, zeigt die Tafel bei manchen Spielen ein Bild als Hilfe.</p>') +
       q('Sternen-Haustier', '<p>Im Kids-Modus hat jedes Kind ein eigenes Tier (Drache, Hund, Einhorn …). Es schlüpft nach 5 Sternen aus dem Ei und wächst mit allen Sternen, die das Kind je verdient – Einlösen macht es nicht kleiner. Ab Level 4, 6, 10 und 15 gibt es etwas zum Anziehen. Abzeichen: 7-Tage-Serie, Zahnputz-Profi, Frühaufsteher, Ordnungs-Held, Leseratte, 50/100/500 Sterne. Ausschalten: Mehr → Kids-Modus.</p>') +
@@ -5545,7 +5626,8 @@ V.hilfe = {
       q('Rezepte übernehmen, umrechnen, teilen', '<p><b>Online:</b> Bei „Online suchen“ oder „Link einfügen“ siehst du zuerst eine <b>Vorschau</b>. Nach „Übernehmen“ stehen im Rezept die Fotos und der Text der Seite: anderes Foto antippen, Text markieren → kopieren → bei Zutaten oder Zubereitung auf <b>📋 Einfügen</b>. „🌐 Original“ öffnet die Seite.</p><p><b>Kochbuch:</b> „📷 Kochbuch-Fotos“ – jede Seite nacheinander fotografieren (bis 6), dann „Rezept lesen“. Eine Seite mit Bild vom Gericht kann gleich das Rezeptfoto sein.</p><p><b>Portionen:</b> Änderst du die Zahl, fragt die App, ob alle Mengen umgerechnet werden sollen.</p><p><b>Teilen:</b> im Rezept auf 📤 – mit Foto oder als Text, z. B. per WhatsApp.</p><p><b>🌐 Online-Bild:</b> beim Foto auf „Online-Bild“ – die App sucht freie, schöne Fotos passend zum Namen, du tippst eins an.</p><p><b>🔥 Kalorien:</b> rechnet die App selbst aus den Zutaten (pro Portion). Kennt sie eine Zutat nicht, rechnet Claude nach. Antippen zeigt, was wie viel bringt – dort kannst du den Wert auch selbst eintragen.</p><p><b>Arten:</b> 🍽️ Essen, 🍮 Nachtisch, 🧁 Backen, 🍹 Getränke, 🥣 Soßen. Was du bei „Art“ wählst, bleibt so – auch ein Rezept aus „Backen“ kannst du als Mittagessen einplanen.</p>') +
       q('Backen & Nachtisch', '<p>Rezepte haben eine Art: 🍽️ Essen, 🍮 Nachtisch, 🧁 Backen (Kuchen, Kekse, Brot), 🍹 Getränke oder 🥣 Soßen / Dips – unter Essen → Rezepte oben filtern. Neue Rezepte bekommen die Art automatisch, wenn der Name es verrät („Zimtsterne“, „Vanillepudding“).</p><p><b>Nachtisch:</b> im Wochenplan auf eine Mahlzeit tippen → oben „🍮 Nachtisch“. <b>Backen:</b> unter dem Wochenplan „🧁 Backen planen“, Tag wählen, Rezept antippen. „Was fehlt?“ sammelt die Zutaten für alles zusammen.</p>') +
       q('Müllkalender', '<p>Mehr → <b>Müllkalender</b> → Ort, Straße und Hausnummer wählen. Die Abfuhrtermine kommen vom Bergischen Abfallwirtschaftsverband (AbfallNavi) und stehen im Kalender. Am Vorabend erinnert das Tablet und schickt eine Mitteilung aufs Handy. Frag auch „Welcher Müll kommt morgen?“.</p>') +
-      q('Klingel → Kamera', '<p>Kameras → <b>🔔 Klingel</b> → die Haustür-Kamera ankreuzen. Klingelt es oder kommt jemand ins Bild, zeigt das Tablet das Live-Bild im Vollbild (auch nachts und im Kids-Modus) und schließt es von selbst wieder. Das Tablet fragt dafür alle 10 Sekunden bei EZVIZ nach – meist dauert es 5 bis 20 Sekunden. Schneller geht es nur im Bezahl-Tarif von EZVIZ (dort schickt EZVIZ die Meldung selbst).</p><p><b>Aufs Handy:</b> Unter „Auch als Mitteilung aufs Handy von …“ die Personen antippen. Auf deren Handy müssen die Mitteilungen des Familienplaners eingeschaltet sein (Mehr → Einstellungen). Antippen der Mitteilung öffnet gleich die Kamera.</p><p>Mit „Probe-Klingeln“ testen, mit „🔎 Prüfen“ sehen, was EZVIZ meldet. Stempelt EZVIZ die Meldungen versetzt (Kamera-Uhr mit Sommerzeit), rechnet der Familienplaner das von selbst zurück.</p>') +
+      q('Klingel → Kamera', '<p>Kameras → <b>🔔 Klingel</b> → die Haustür-Kamera ankreuzen. Klingelt es oder kommt jemand ins Bild, zeigt das Tablet das Live-Bild im Vollbild (auch nachts und im Kids-Modus) und schließt es von selbst wieder. Das Tablet fragt dafür alle 10 Sekunden bei EZVIZ nach – meist dauert es 5 bis 20 Sekunden. Schneller geht es nur im Bezahl-Tarif von EZVIZ (dort schickt EZVIZ die Meldung selbst).</p><p><b>Aufs Handy:</b> Unter „Auch als Mitteilung aufs Handy von …“ die Personen antippen. Auf deren Handy müssen die Mitteilungen des Familienplaners eingeschaltet sein (Mehr → Einstellungen). Antippen der Mitteilung öffnet gleich die Kamera.</p><p>Mit „Probe-Klingeln“ testen, mit „🔎 Prüfen“ sehen, was EZVIZ meldet. Stempelt EZVIZ die Meldungen versetzt (Kamera-Uhr mit Sommerzeit), rechnet der Familienplaner das von selbst zurück.</p><p><b>Wer war an der Tür?</b> Auf der Kameras-Seite zeigt der Knopf die Besuche von heute, gestern und vorgestern – mit dem Foto der Meldung, wenn EZVIZ eines mitliefert.</p><p><b>⚡ Sofort-Erkennung (Versuch):</b> In den Klingel-Einstellungen einschaltbar. Das Tablet wertet dann das laufende Haustür-Bild im Band auf „Heute“ selbst aus und zeigt es bei Bewegung sofort groß, ohne auf EZVIZ zu warten. Es erkennt jede Bewegung (auch Autos, Schatten, Regen) – bei zu vielen Fehlalarmen die Empfindlichkeit auf „wenig“ stellen oder wieder ausschalten.</p>') +
+      q('Urlaub & Ferien', '<p>Mehr → <b>Urlaub & Ferien</b>. Eltern tragen hier ihren Urlaub ein – er steht dann auch im Kalender. Beim Eintragen gibt es <b>Vorschläge</b>: Schulferien, Tage, an denen Kita oder Schule zu ist, und Brückentage. Antippen füllt die Daten aus.</p><p>Die <b>Jahresübersicht</b> zeigt Ferien, Feiertage und den Urlaub jedes Elternteils. Orange umrandet sind Werktage, an denen die Kinder frei haben, aber noch niemand zu Hause ist.</p><p>Unter „Anspruch & Arbeitstage“ die Urlaubstage im Jahr, einen Rest aus dem Vorjahr und die Arbeitstage eintragen – dann rechnet der Familienplaner aus, wie viele Tage ein Urlaub kostet (Feiertage zählen nicht) und wie viele noch frei sind.</p>') +
       q('Geheime Geschenklisten', '<p>Liste anlegen → Art „Geschenkliste“ → auswählen, wer sie sehen darf. Sie erscheint nur auf diesen Handys, am Tablet bleibt sie versteckt (außer ihr erlaubt sie mit Eltern-PIN).</p>') +
       q('Schulferien, freie Tage & Zettel fotografieren', '<p><b>Schulferien</b> (NRW bis 2030) stehen im Kalender als grünes Band unter den Tagen – abschaltbar unter Einstellungen → Allgemein. Im Stundenplan steht in den Ferien und an Feiertagen „frei“. Bei Kita-Kindern gelten die Schulferien nicht: unter Stundenplan → „In den Schulferien frei“ je Kind umstellen.</p><p><b>Freie Tage</b> (Kita zu, beweglicher Ferientag, Betriebsausflug): als ganztägigen Termin eintragen und „🚪 Kita oder Schule ist zu“ einschalten – dann steht der Tag auch im Stundenplan als frei.</p><p><b>📄 Zettel fotografieren</b>: im Blatt „Neuer Termin“, unter „+“ auf der Startseite oder im Stundenplan über 📷. Claude liest die Termine vom Foto, markiert Schließtage als frei und erkennt auch einen Stundenplan. Du siehst alles vorher, hakst an, was stimmt, und wählst, für wen es ist. Die Fotos werden nicht gespeichert.</p>') +
       q('Notfall & Babysitter', '<p>Mehr → <b>🆘 Notfall & Babysitter</b>: eine Karte für alle, die auf die Kinder aufpassen. Oben stehen 112 und 110 und eure Adresse (das fragt die Leitstelle zuerst), darunter Giftnotruf, ärztlicher Bereitschaftsdienst und Apotheken-Notdienst. Am Handy ruft ein Tipp auf die Nummer direkt an.</p><p>Mit <b>Bearbeiten</b> (nur Eltern) tragt ihr ein, wen man erreicht, was jedes Kind braucht (Schlafenszeit, Essen, Kuscheltier) und was sonst gut zu wissen ist. Wer möchte, hinterlegt das <b>Gäste-WLAN</b> – daraus wird ein Code zum Scannen.</p>') +
@@ -5898,6 +5980,26 @@ const CAM_ERR = [
   [/service exception|stream retrieval|stream fetch|server/i, 'EZVIZ hat gerade ein Problem – gleich nochmal versuchen.', '']
 ];
 const camId = (s, ch) => (String(s) + '_' + (ch || 1)).replace(/[^A-Za-z0-9_-]/g, '_');
+/* Sofort-Erkennung (läuft im Rahmen des Players, nur wenn X.md gesetzt ist): Alle 400 ms wird das Bild klein (64×36) gelesen und mit einem
+   langsam mitlaufenden Hintergrund verglichen; oben (Uhrzeit) und unten (Name) bleibt ein Streifen außen vor. Weicht mehr als der Anteil
+   MD.f des Bildes deutlich ab (Helligkeit um mehr als MD.t), zweimal hintereinander → „motion“. Ist fast alles anders (Licht geht an,
+   Kamera schwenkt), wird neu eingemessen. Lässt sich das Bild nicht lesen (schwarz), wird ein Mitschnitt versucht – sonst „blind“. */
+const CAM_MD = 'var MD=X.md||null,mdC,mdG,mdBg,mdHit=0,mdBlind=0,mdVid=null,mdLast=0,mdSeen=0;' +
+  'function mdEl(){var v=document.getElementById("v");return mdVid||(v&&(v.querySelector("video")||v.querySelector("canvas")))}' +
+  'function mdTick(){if(!MD||!shown||!P)return;var el=mdEl();if(!el)return;try{' +
+  'if(!mdC){mdC=document.createElement("canvas");mdC.width=64;mdC.height=36;mdG=mdC.getContext("2d",{willReadFrequently:true})}' +
+  /* Farbe zählt mit (grüne Jacke vor brauner Tür ist gleich hell, aber nicht gleich): je Feld der größte Unterschied aus Rot, Grün, Blau */
+  'mdG.drawImage(el,0,0,64,36);var d=mdG.getImageData(0,5,64,28).data,n=d.length/4,cur=new Float32Array(n*3),sum=0,ch=0,i,j,m,a;' +
+  'for(i=0;i<n;i++){j=i*3;cur[j]=d[i*4];cur[j+1]=d[i*4+1];cur[j+2]=d[i*4+2];sum+=cur[j]+cur[j+1]+cur[j+2]}' +
+  'if(sum<n*9){if(++mdBlind===5&&!mdVid&&el.captureStream){try{mdVid=document.createElement("video");mdVid.muted=true;mdVid.playsInline=true;mdVid.srcObject=el.captureStream(4);mdVid.play()}catch(e){mdVid=null}}if(mdBlind===30)send({md:"blind"});return}' +
+  'mdBlind=0;if(!mdSeen){mdSeen=1;send({md:"ok"})}' +
+  'if(!mdBg){mdBg=cur;return}' +
+  'for(i=0;i<n;i++){j=i*3;m=Math.abs(cur[j]-mdBg[j]);a=Math.abs(cur[j+1]-mdBg[j+1]);if(a>m)m=a;a=Math.abs(cur[j+2]-mdBg[j+2]);if(a>m)m=a;if(m>MD.t)ch++}' +
+  'for(i=0;i<n*3;i++)mdBg[i]=mdBg[i]*.85+cur[i]*.15;' +
+  'var f=ch/n;if(f>.6){mdBg=cur;mdHit=0;return}' +
+  'if(f>=MD.f){if(++mdHit>=2&&Date.now()-mdLast>3000){mdLast=Date.now();send({motion:Math.round(f*1000)/10})}}else mdHit=0' +
+  '}catch(e){if(mdBlind<99){mdBlind=99;send({md:"blind"})}}}' +
+  'if(MD)setInterval(mdTick,400);';
 function camDoc(o, x = {}) {
   const O = JSON.stringify(o).replace(/</g, '\\u003c'), C = JSON.stringify(EZ_CDN), X = JSON.stringify(x);
   return '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>html,body{margin:0;height:100%;background:#000;overflow:hidden}#v{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0}#v canvas,#v video{width:100%!important;height:100%!important}#snd{position:absolute;left:12px;bottom:12px;z-index:9;border:0;border-radius:12px;background:rgba(0,0,0,.6);color:#fff;font:600 14px -apple-system,Roboto,sans-serif;padding:9px 13px;display:none}</style></head><body><div id="v"></div><button id="snd" type="button">🔇 Ton an</button><script>' +
@@ -5916,7 +6018,7 @@ function camDoc(o, x = {}) {
     'addEventListener("message",function(e){var d=e.data;if(d==="stop"&&P){try{P.stop()}catch(x){}try{P.destroy()}catch(x){}P=null}if(d&&d.fpUi&&P&&"mute" in d.fpUi){mute=!!d.fpUi.mute;try{mute?P.closeSound():P.openSound()}catch(x){}}});' +
     /* Wächter: bleibt die Uhrzeit im Bild länger als 20 s stehen, ist das Bild eingefroren → melden (nur wenn die Uhrzeit vorher sicher lief) */
     'setInterval(function(){if(!P||!shown||stalled||typeof P.getOSDTime!=="function")return;try{P.getOSDTime().then(function(r){var t=+(r&&r.data)||0;if(t>0&&t!==osd){if(osd>0)osdOk=1;osd=t;osdAt=Date.now()}}).catch(function(){})}catch(e){}if(osdOk&&Date.now()-osdAt>20000){stalled=1;send({stall:1})}},4000);' +
-    'load(0);<\/script></body></html>';
+    CAM_MD + 'load(0);<\/script></body></html>';
 }
 
 const Cam = {
@@ -6543,8 +6645,10 @@ const CamDash = {
     /* Plätze (höchstens mx gleichzeitig): zuerst die Kameras, die als online gelten, in ihrer Reihenfolge. Nur was dann noch frei ist,
        dürfen offline gemeldete Kameras zum Probieren nutzen – ein Versuch nimmt nie einem laufenden Bild den Platz weg. */
     const isOff = c => { const t = this.T[c.id]; return c.on === 0 && !(t && ((t.cur && t.cur.ok) || (t.okAt && Date.now() - t.okAt < 10 * 60000))); };
-    const mx = this.max();
-    let n = 0, free = mx - cams.filter(c => !isOff(c) && !(c.enc && !c.code)).length;
+    const mx = this.max(), md = c => typeof Bell !== 'undefined' && !!Bell.mdFor(c.id);
+    /* wer bekommt ein Live-Bild? in der Reihenfolge der Kameras – die Haustür mit Sofort-Erkennung zuerst (sie muss dauerhaft laufen) */
+    const first = new Set(); { let k = 0; for (const c of [...cams.filter(md), ...cams.filter(c => !md(c))]) if (k < mx && !isOff(c) && !(c.enc && !c.code)) { first.add(c.id); k++; } }
+    let free = mx - cams.filter(c => !isOff(c) && !(c.enc && !c.code)).length;
     cams.forEach((c, i) => {
       const t = this.T[c.id] || this.add(c); t.el.style.order = i; t.el.classList.toggle('sel', this.sel === c.id);
       const b = $('b', t.el); if (b.textContent !== c.n) b.textContent = c.n;
@@ -6557,8 +6661,9 @@ const CamDash = {
       /* EZVIZ meldet sie wieder online (Zwischenstation, alle 3 Minuten) → sofort verbinden, nicht den Rest der Wartezeit absitzen */
       if (t.wasOn === 0 && c.on === 1) { t.next = 0; t.fails = 0; t.err = 0; t.msg = ''; clearTimeout(t.rt); }
       t.wasOn = c.on;
-      const can = live && !(c.enc && !c.code) && (off ? free > 0 && (tryOff || !!t.cur || t.busy) : n < mx);
-      if (can) { if (off) free--; else n++; if (!t.cur && !t.busy && Date.now() >= t.next) { if (off) t.offTry = Date.now() + 180000; this.start(t); } }
+      const can = live && !(c.enc && !c.code) && (off ? free > 0 && (tryOff || !!t.cur || t.busy) : first.has(c.id));
+      if (t.cur && !!t.mdOn !== md(c)) { this.kill(t, 'cur'); t.next = 0; }                           // Sofort-Erkennung um- oder ausgeschaltet: Bild neu aufbauen
+      if (can) { if (off) free--; if (!t.cur && !t.busy && Date.now() >= t.next) { if (off) t.offTry = Date.now() + 180000; this.start(t); } }
       else if (t.cur || t.nxt || t.old) ['cur', 'nxt', 'old'].forEach(k => this.kill(t, k));
       const on = !!(t.cur && t.cur.ok);
       const msg = on ? '' : c.on === 0 ? (t.busy || t.cur ? 'Verbinde …' : 'offline – ich prüfe laufend, ob sie wieder da ist') : c.enc && !c.code ? '🔒 Code fehlt – antippen' : !live ? '' : !can ? 'Standbild (max. ' + mx + ' live' + (this.autoMax && Date.now() < this.autoUntil ? ' – EZVIZ bremst' : '') + ')' : (t.msg || 'Verbinde …');
@@ -6594,7 +6699,8 @@ const CamDash = {
     }
     if (this.T[t.id] !== t || !this.want()) { t.busy = false; return; }
     const fr = document.createElement('iframe'); fr.className = 'cdt-f' + (swap ? ' nxt' : ''); fr.title = 'Live ' + c.n; fr.setAttribute('allow', 'autoplay; fullscreen');
-    fr.srcdoc = camDoc({ accessToken: tok.t, url, env: { domain: tok.dom } }, { tile: 1 });
+    const mdc = !swap && typeof Bell !== 'undefined' ? Bell.mdFor(t.id) : null; if (!swap) { t.mdOn = !!mdc; t.md = ''; t.el.classList.remove('md'); }
+    fr.srcdoc = camDoc({ accessToken: tok.t, url, env: { domain: tok.dom } }, JSON.parse(JSON.stringify({ tile: 1, md: mdc || (swap && t.mdOn ? Bell.mdFor(t.id) : null) || undefined })));
     t.el.insertBefore(fr, $('.cdt-ov', t.el));
     const p = { fr, ok: false, t0: Date.now() }; t[swap ? 'nxt' : 'cur'] = p; t.busy = false;
     p.wd = setTimeout(() => { if (!p.ok) this.fail(t, p, 'Die Kamera antwortet gerade nicht'); }, 45000);
@@ -6649,7 +6755,9 @@ const CamDash = {
         { const cc = Cam.get(t.id); if (cc && cc.on === 0) Store.set('cam/c/' + t.id + '/on', 1); }   // läuft wieder → für alle Geräte „online“
         t.okAt = Date.now(); t.off7 = 0; t.fails = 0; t.msg = ''; t.err = 0; clearTimeout(t.rn); t.rn = setTimeout(() => this.renew(t), (6 + Math.random() * 2) * 3600e3);
         this.sound(); this.lvSoon(); this.sync();
-      } else if (m.stall && k === 'cur') this.renew(t, true);
+      } else if (m.motion && k === 'cur') { t.mdAt = Date.now(); t.mdF = m.motion; if (typeof Bell !== 'undefined') Bell.motion(t.id, m.motion); }
+      else if (m.md) { t.md = m.md; t.el.classList.toggle('md', m.md === 'ok'); }           // ⚡ am Namen: dieses Bild wird gerade ausgewertet
+      else if (m.stall && k === 'cur') this.renew(t, true);
       else if (m.err) this.fail(t, p, String(m.err));
       return;
     }
@@ -6661,7 +6769,7 @@ const CamDash = {
     if (b) {
       if (b.dataset.cd === 'full') { this.full = true; this.sel = ''; }
       else if (b.dataset.cd === 'snd') this.mute = !this.mute;
-      else { this.full = false; this.sel = ''; this.mute = true; }
+      else { this.full = false; this.sel = ''; this.mute = true; if (typeof Bell !== 'undefined') Bell.dashEnd(true); }
       this.sound(); this.sync(); return;
     }
     const el = e.target.closest('.cdt'); if (!el) return;
@@ -13278,7 +13386,7 @@ const Bell = {
     else { const bt = +getP(S(), 'cam/bell/t') || 0; st = bt && Date.now() - bt < 15 * 60000 ? ' · Tablet ist aus – die Zwischenstation prüft jede Minute (zuletzt ' + hm(bt) + ')' : ' · das Tablet hat sich noch nicht gemeldet'; }
     const r = getP(S(), 'cam/ring'), la = Math.max((dg && dg.last && dg.last.at) || 0, (r && this.mine().has(r) && (+r.w || +r.at)) || 0);
     if (la) st += ' · letzte Meldung ' + (Dt.ymd(new Date(la)) === Dt.today() ? '' : Dt.fmt(Dt.ymd(new Date(la)), 'dm') + ' ') + hm(la);
-    return '<div class="bell-chip" data-act="bellSet">' + (c.all ? '👀' : '🔔') + ' <b>' + esc(names.join(', ')) + '</b>: ' + (c.all ? 'kommt jemand ins Bild' : 'klingelt es') + ', zeigt das Tablet ' + (names.length > 1 ? 'die Kamera' : 'sie') + ' ' + (c.sec >= 60 ? Math.round(c.sec / 60) + ' Min.' : c.sec + ' Sek.') + ' lang' + st + '</div>' + (this.meCan() ? '<div class="bell-me">' + this.meBtn('btn sm ' + (this.meOn() ? 'pri' : 'ghost')) + '</div>' : '');
+    return '<div class="bell-chip" data-act="bellSet">' + (c.all ? '👀' : '🔔') + ' <b>' + esc(names.join(', ')) + '</b>: ' + (c.all ? 'kommt jemand ins Bild' : 'klingelt es') + ', zeigt das Tablet ' + (names.length > 1 ? 'die Kamera' : 'sie') + ' ' + (c.sec >= 60 ? Math.round(c.sec / 60) + ' Min.' : c.sec + ' Sek.') + ' lang' + st + '</div>' + '<div class="bell-me">' + (this.meCan() ? this.meBtn('btn sm ' + (this.meOn() ? 'pri' : 'ghost')) : '') + '<button type="button" class="btn sm ghost" data-act="bellHist">📜 Wer war an der Tür?</button></div>';
   },
   /* was das Tablet zuletzt gesehen hat – auch am Handy in den Einstellungen sichtbar */
   note(o) {
@@ -13318,6 +13426,8 @@ const Bell = {
   async ring(a, test) {
     let id = camId(a.s, a.ch); if (!Cam.get(id)) id = this.cfg().c.find(x => (Cam.get(x) || {}).s === a.s) || id;
     const c = Cam.get(id); if (!c) return;
+    /* Sofort-Erkennung ist an und das Haustür-Bild läuft schon im Band: einfach groß schalten – kein neuer Verbindungsaufbau */
+    if (!test && this.mdFor(id) && this.dashRing(id, a)) return;
     const ring = this.isRing(a), door = BELL_RX.test(c.n || ''), sec = +this.cfg().sec || 180;
     /* zeigt das Tablet diese Kamera schon groß: nur die Zeit verlängern, nicht noch einmal gongen */
     const shown = Cam.el && Cam.el.classList.contains('max') && Cam.live && Cam.live.id === id && $('.cl-bell.in', Cam.el);
@@ -13401,6 +13511,90 @@ Bell.report = function (j) {
   return head + '<br>' + L.join('<br>') + '<br><small class="bell-raw">' + esc(hm(now) + ' · ' + T.join(' · ') + ' · use ' + (j.use || 0) + (j.lim ? ' · lim ' + j.lim.c + '@' + hm(+j.lim.at) : '') + ' · tp ' + (cr.tp ? hm(cr.tp) : '-') + ' · t ' + (cr.t ? hm(cr.t) : '-')) + '</small>';
 };
 
+/* ---- Sofort-Erkennung im Live-Bild (nur Wand-Tablet, abschaltbar): Das Haustür-Bild läuft im Band auf „Heute“ dauerhaft mit;
+   der Player-Rahmen meldet Bewegung (CAM_MD) → das Bild springt sofort groß, ohne auf EZVIZ zu warten. Erkennt jede Bewegung
+   (auch Autos, Schatten, Regen) – darum einstellbare Empfindlichkeit. Meldet EZVIZ kurz darauf „Person“ oder „Klingel“, wird der
+   Hinweis nur noch umgeschrieben und angesagt. ---- */
+const BELL_MD = [null, { t: 30, f: .06 }, { t: 24, f: .03 }, { t: 18, f: .015 }];
+Bell.mdFor = function (id) { const c = this.cfg(); return isWall() && c.on && c.md && c.c.includes(id) ? BELL_MD[clamp(+c.ms || 2, 1, 3)] : null; };
+Bell.motion = function (id, f) {
+  if (!this.mdFor(id)) return;
+  this._md = { at: Date.now(), f, id };
+  if (this._dash && this._dash.id === id) { this.dashKeep(30000); return; }                    // läuft schon groß: noch etwas offen lassen
+  if (Date.now() - (this._mdRing || 0) < 45000 || Cam.live || Sheet.stack.length) return;      // eben erst gezeigt · Einzelbild offen · jemand tippt gerade etwas ein
+  if (this.dashRing(id, { ty: 0, at: Date.now(), local: 1 })) this._mdRing = Date.now();
+};
+Bell.dashRing = function (id, a) {
+  const c = Cam.get(id), t = typeof CamDash !== 'undefined' && CamDash.T ? CamDash.T[id] : null;
+  if (!c || !t || !t.cur || !t.cur.ok || !CamDash.want()) return false;
+  const ring = this.isRing(a), door = BELL_RX.test(c.n || ''), sec = +this.cfg().sec || 180, now = Date.now(), open = this._dash && this._dash.id === id;
+  if (!a.local) this.last = { ...a, seen: now };
+  Idle.last = now; Wake.poke();
+  if (!open) { CamDash.full = true; CamDash.sel = id; CamDash.sync(); this._dash = { id, t0: now, until: 0, cap: now + Math.max(3 * sec * 1000, 300000), local: !!a.local }; }
+  else if (a.local) { this.dashKeep(30000); return true; }
+  let b = $('.cd-bell', CamDash.el); if (!b) { b = document.createElement('div'); b.className = 'cd-bell'; CamDash.el.appendChild(b); }
+  b.innerHTML = '<span>' + (ring ? '🔔' : a.local ? '⚡' : '👀') + '</span><b>' + (ring ? 'Es klingelt' : a.local ? 'Bewegung an der Tür' : door ? 'Jemand an der Tür' : 'Bewegung') + '</b><small>' + esc(c.n) + ' · ' + Dt.hm(new Date(a.at || now)) + '</small>';
+  b.classList.remove('in'); void b.offsetWidth; b.classList.add('in');
+  /* Gong beim ersten Aufspringen und beim Klingeln; die Ansage erst, wenn EZVIZ es bestätigt (Person/Klingel) */
+  if (!open || ring) { Snd.chime(); if (ring) setTimeout(() => Snd.chime(), 1600); }
+  if (!a.local) { this._dash.local = false; this._dash.cap = now + Math.max(3 * sec * 1000, 300000); if (D.snd !== false && typeof Say !== 'undefined') setTimeout(() => Say.say(ring ? 'Es hat an der Tür geklingelt.' : door ? 'Da ist jemand an der Haustür.' : 'Bewegung bei ' + c.n + '.'), ring ? 2600 : 900); }
+  this.dashKeep(a.local ? Math.min(sec, 60) * 1000 : sec * 1000);
+  return true;
+};
+Bell.dashKeep = function (ms) { const d = this._dash; if (!d) return; d.until = Math.min(d.cap, Math.max(d.until, Date.now() + ms)); clearTimeout(this._dashT); this._dashT = setTimeout(() => this.dashEnd(), Math.max(400, d.until - Date.now())); };
+Bell.dashEnd = function (byUser) {
+  clearTimeout(this._dashT); const d = this._dash; if (!d) return; this._dash = null;
+  const b = CamDash.el && $('.cd-bell', CamDash.el); if (b) b.remove();
+  if (!byUser) { CamDash.full = false; CamDash.sel = ''; CamDash.mute = true; CamDash.sound(); CamDash.sync(); }
+};
+/* Stand für die Einstellungen: liest das Tablet das Haustür-Bild gerade? */
+Bell.mdState = function () {
+  const c = this.cfg(), id = c.c[0], t = id && typeof CamDash !== 'undefined' && CamDash.T ? CamDash.T[id] : null;
+  if (!isWall()) return 'Die Sofort-Erkennung arbeitet am Wand-Tablet, solange dort „Heute“ offen ist.';
+  if (!t || !t.cur || !t.cur.ok) return 'Das Haustür-Bild läuft gerade nicht im Band. Es läuft, sobald am Tablet „Heute“ offen ist (Kameras auf „Heute“: Live).';
+  if (t.md === 'blind') return '⚠️ Das Bild dieser Kamera lässt sich am Tablet nicht auswerten – die Sofort-Erkennung geht hier leider nicht. Die normale Meldung über EZVIZ läuft weiter.';
+  if (t.md !== 'ok') return 'Das Haustür-Bild läuft – die Auswertung startet gleich.';
+  return '✓ Läuft: Das Tablet wertet das Haustür-Bild aus.' + (this._md && this._md.id === id ? ' Zuletzt Bewegung um ' + Dt.hm(new Date(this._md.at)) + ' (' + String(this._md.f).replace('.', ',') + ' % des Bildes).' : ' Noch keine Bewegung gesehen.');
+};
+/* Haustür-Verlauf: Wer war heute, gestern, vorgestern an der Tür? Mit dem Foto der Meldung (wenn EZVIZ eines mitliefert).
+   Meldungen derselben Kamera innerhalb einer Minute gehören zu einem Besuch (EZVIZ schickt oft zwei Arten gleichzeitig). */
+Bell.histGroups = function (al) {
+  const out = [];
+  for (const a of al.slice().sort((x, y) => x.at - y.at)) {
+    const g = out[out.length - 1];
+    if (g && g.s === a.s && a.at - g.last < 60000) { g.last = a.at; g.n++; g.ring = g.ring || this.isRing(a); g.pic = g.pic || a.pic || ''; }
+    else out.push({ s: a.s, ch: a.ch, at: a.at, last: a.at, n: 1, ring: this.isRing(a), pic: a.pic || '' });
+  }
+  return out.reverse();
+};
+Bell.histHtml = function (al, day) {
+  const gs = this.histGroups(al), many = new Set(gs.map(g => g.s)).size > 1;
+  if (!gs.length) return '<p class="hint bh-none">' + (day ? 'An dem Tag' : 'Heute') + ' hat die Kamera niemanden gemeldet.</p>';
+  const name = g => { let id = camId(g.s, g.ch); if (!Cam.get(id)) id = this.cfg().c.find(x => (Cam.get(x) || {}).s === g.s) || id; const c = Cam.get(id); return { id, n: c ? c.n : g.s, door: !c || BELL_RX.test(c.n || '') }; };
+  return '<p class="bh-sum"><b>' + plural(gs.length, 'Besuch', 'Besuche') + '</b>' + (gs.some(g => g.ring) ? ' · ' + gs.filter(g => g.ring).length + '× geklingelt' : '') + '</p><div class="bh-rows">' + gs.map(g => { const c = name(g);
+    return '<button type="button" class="bh-row" data-id="' + esc(c.id) + '" data-at="' + g.at + '"' + (g.pic ? ' data-pic="' + esc(g.pic) + '"' : '') + '>' + (g.pic ? '<img class="bh-img" loading="lazy" referrerpolicy="no-referrer" alt="" src="' + esc(g.pic) + '">' : '<span class="bh-img ph">' + ic('cam') + '</span>') +
+      '<span class="bh-t"><b>' + Dt.hm(new Date(g.at)) + ' Uhr</b><small>' + (g.ring ? '🔔 Es hat geklingelt' : c.door ? '👀 Jemand an der Tür' : '👀 Bewegung') + (many ? ' · ' + esc(c.n) : '') + '</small></span></button>'; }).join('') + '</div>' +
+    (gs.some(g => g.pic) ? '' : '<p class="hint">EZVIZ liefert zu diesen Meldungen keine Fotos (z. B. weil bei der Kamera die Bildverschlüsselung an ist).</p>');
+};
+Bell.hist = function (day = 0) {
+  const sh = Sheet.open({ title: '📜 Wer war an der Tür?', wide: UI.wide, html: '<div class="frm bh">' + F.seg('day', [[0, 'Heute'], [1, 'Gestern'], [2, 'Vorgestern']], day) + '<div class="bh-list"></div></div>' });
+  const box = $('.bh-list', sh.el); let run = 0;
+  const load = async d => {
+    const my = ++run, d0 = Dt.ms(Dt.add(Dt.today(), -d)); box.innerHTML = '<p class="hint">Meldungen werden geholt …</p>';
+    try { const j = await Cam.call('hist', { from: d0, to: Math.min(Date.now(), d0 + 864e5 - 1) }); if (my === run) box.innerHTML = this.histHtml(j.al || [], d); }
+    catch (e) { if (my === run) box.innerHTML = '<p class="hint">⚠️ ' + esc(e.message) + '</p>'; }
+  };
+  sh.el.addEventListener('chips', () => load(+F.read(sh.el).day || 0));
+  sh.el.addEventListener('error', e => { const im = e.target; if (im && im.classList && im.classList.contains('bh-img')) { const ph = document.createElement('span'); ph.className = 'bh-img ph'; ph.innerHTML = ic('cam'); const r = im.closest('.bh-row'); if (r) delete r.dataset.pic; im.replaceWith(ph); } }, true);
+  sh.el.addEventListener('click', e => {
+    const r = e.target.closest('.bh-row'); if (!r) return;
+    const c = Cam.get(r.dataset.id), when = Dt.fmt(Dt.ymd(new Date(+r.dataset.at)), 'rel') + ', ' + Dt.hm(new Date(+r.dataset.at)) + ' Uhr';
+    const s2 = Sheet.open({ title: (c ? c.n + ' · ' : '') + when, wide: UI.wide, html: '<div class="bh-big">' + (r.dataset.pic ? '<img alt="" referrerpolicy="no-referrer" src="' + esc(r.dataset.pic) + '">' : '<p class="hint">Zu dieser Meldung gibt es kein Foto.</p>') + '</div><div class="row end"><button type="button" class="btn ghost" data-x="0">Schließen</button>' + (c ? '<button type="button" class="btn pri" data-x="live">' + ic('play') + ' Jetzt live ansehen</button>' : '') + '</div>' });
+    s2.el.addEventListener('click', ev => { const b = ev.target.closest('[data-x]'); if (!b) return; s2.close(); if (b.dataset.x === 'live') { sh.close(); Cam.play(r.dataset.id); } });
+  });
+  load(day);
+};
+ACT.bellHist = () => Bell.hist(0);
 /* Eltern schalten die Haustür-Meldung für ihr eigenes Handy selbst an und aus (Kameras-Seite und Mehr → Einstellungen → Mitteilungen) */
 Bell.meCan = () => { const m = !isWall() && D.m && M.get(D.m); return !!(m && m.r === 'p' && Bell.ready()); };
 Bell.meOn = () => Bell.meCan() && Bell.cfg().ph.includes(D.m);
@@ -13410,7 +13604,7 @@ ACT.bellMe = async a => {
   const c = Bell.cfg(), on = !c.ph.includes(D.m);
   if (on && !Push.active()) { if (a) a.disabled = true; try { await Push.enable(); } catch (e) { toast(esc(e.message), { bad: true, ms: 5000 }); if (a) a.disabled = false; return; } }
   const ph = on ? [...c.ph, D.m] : c.ph.filter(x => x !== D.m);
-  Store.set('set/bell', { on: c.on, c: c.c, all: c.all, sec: c.sec, ph, v: 2 });
+  Store.set('set/bell', JSON.parse(JSON.stringify({ on: c.on, c: c.c, all: c.all, sec: c.sec, ph, md: c.md || undefined, ms: c.md ? c.ms : undefined, v: 2 })));
   toast(on ? '👀 Kommt jemand an die Haustür, bekommst du eine Mitteilung – Antippen zeigt die Kamera' : 'Haustür-Meldungen auf dieses Handy sind aus'); UI.render();
 };
 /* Wer bekommt die Haustür-Meldung zusätzlich als Mitteilung aufs Handy? (Mitglieder mit eigenem Handy; gesendet von der Zwischenstation) */
@@ -13436,6 +13630,8 @@ ACT.bellSet = () => Lock.need('x', () => {
     '<label class="lbl">Wann?</label>' + F.seg('all', [['0', 'Nur beim Klingeln'], ['1', 'Auch wenn jemand ins Bild kommt']], c.all ? '1' : '0') +
     '<label class="lbl">Wie lange zeigen?</label>' + F.seg('sec', [[30, '30 Sek.'], [60, '1 Min.'], [120, '2 Min.'], [180, '3 Min.'], [300, '5 Min.']], c.sec) +
     Bell.phHtml(c) +
+    '<div class="bell-md">' + F.sw('md', !!c.md, '⚡ Sofort-Erkennung im Live-Bild (Versuch)', 'Das Tablet erkennt Bewegung selbst im laufenden Haustür-Bild und zeigt es sofort groß – noch bevor EZVIZ etwas meldet') +
+    '<div class="bell-mdo"><label class="lbl">Empfindlichkeit</label>' + F.seg('ms', [[1, 'wenig'], [2, 'mittel'], [3, 'viel']], clamp(+c.ms || 2, 1, 3)) + '<p class="hint">Erkennt jede Bewegung im Bild, auch Autos, Schatten oder Regen – nicht nur Menschen. Springt das Bild zu oft auf: „wenig“ wählen oder wieder ausschalten. <span class="bell-mds"></span></p></div></div>' +
     '<p class="hint">Das Tablet fragt tagsüber alle 10 Sekunden bei EZVIZ nach (nachts jede Minute), solange der Familienplaner offen ist – öfter erlaubt EZVIZ im kostenlosen Zugang auf Dauer nicht. Ist das Tablet aus, prüft die Zwischenstation jede Minute und schickt ihm eine Mitteilung. Kommt weiter jemand ins Bild, bleibt das Bild länger offen. Wichtig: In der EZVIZ-App muss bei dieser Kamera die <b>Bewegungs- bzw. Personen-Erkennung mit Benachrichtigung</b> an sein.</p>' +
     '<div class="bell-st hint"></div>' +
     '<div class="row wrap"><button type="button" class="btn" data-x="diag">🔎 Prüfen: Kommen Meldungen an?</button><button type="button" class="btn ghost" data-x="log">Letzte Meldungen</button><button type="button" class="btn ghost" data-x="test">Probe-Klingeln</button></div>' +
@@ -13445,7 +13641,9 @@ ACT.bellSet = () => Lock.need('x', () => {
   const dgTxt = dg && dg.at ? (dg.err ? '⚠️ ' + (dg.dev || 'Tablet') + ' um ' + Dt.hm(new Date(dg.at)) + ': ' + dg.err
     : '✓ ' + (dg.dev || 'Tablet') + ' hat zuletzt um ' + Dt.hm(new Date(dg.at)) + ' nachgesehen' + (dg.last ? ' · letzte Meldung der gewählten Kamera: ' + Dt.hm(new Date(dg.last.at)) + ' (Art ' + dg.last.ty + ')' : ' · noch keine Meldung der gewählten Kamera') + (dg.hit ? ' · zuletzt angezeigt: ' + Dt.hm(new Date(dg.hit)) : '')) : '';
   st.textContent = isWall() ? (Bell.err ? 'Letzter Fehler: ' + Bell.err : Bell.okAt ? 'Läuft · zuletzt nachgesehen um ' + Dt.hm(new Date(Bell.okAt)) : dgTxt) : (dgTxt || 'Das Live-Bild erscheint am Wand-Tablet. Das Tablet hat sich hier noch nicht gemeldet – ist der Familienplaner dort offen?');
-  const read = () => { const v = F.read(f); return { on: f.on.checked, c: $$('input[data-c]:checked', f).map(x => x.dataset.c), all: v.all === '1', sec: +v.sec || 180, ph: $$('.bell-ph .chip[aria-pressed="true"]', f).map(x => x.dataset.v), v: 2 }; };
+  const read = () => { const v = F.read(f); return JSON.parse(JSON.stringify({ on: f.on.checked, c: $$('input[data-c]:checked', f).map(x => x.dataset.c), all: v.all === '1', sec: +v.sec || 180, ph: $$('.bell-ph .chip[aria-pressed="true"]', f).map(x => x.dataset.v), md: f.md && f.md.checked ? true : undefined, ms: f.md && f.md.checked ? clamp(+v.ms || 2, 1, 3) : undefined, v: 2 })); };
+  const mdSync = () => { const o = $('.bell-mdo', f); if (o) { o.hidden = !f.md.checked; $('.bell-mds', f).textContent = c.md ? Bell.mdState() : ''; } };
+  if (f.md) { f.md.addEventListener('change', mdSync); mdSync(); }
   f.addEventListener('click', e => { const ch = e.target.closest('.bell-ph .chip'); if (ch) { ch.setAttribute('aria-pressed', ch.getAttribute('aria-pressed') === 'true' ? 'false' : 'true'); Bell.phNote(f); } });
   Bell.phNote(f);
   f.addEventListener('click', async e => {
@@ -13469,6 +13667,7 @@ ACT.bellSet = () => Lock.need('x', () => {
   f.addEventListener('submit', e => {
     e.preventDefault(); const v = read();
     if (v.on && !v.c.length) { toast('Bitte die Klingel-Kamera ankreuzen'); return; }
+    if (!Array.isArray(v.ph)) v.ph = [];
     Store.set('set/bell', v); sh.close(); toast(v.on ? (v.all ? '👀 Kommt jemand ins Bild, zeigt das Tablet die Kamera' : '🔔 Klingel → Kamera ist an') : 'Klingel → Kamera ist aus');
     Bell.since = Math.min(Bell.since, Date.now());
   });
@@ -14349,6 +14548,238 @@ function ztResult(j) {
     if (c) Act.log('ev', 'hat ' + plural(c, 'Termin', 'Termine') + ' von einem Zettel eingetragen' + (j.titel ? ' (' + j.titel + ')' : ''));
   });
 }
+
+/* ===== Urlaub & Ferien =====
+   Eltern tragen ihren Urlaub ein: ein ganztägiger Termin mit u: 1 – er steht damit im Kalender (und in den verbundenen Kalendern).
+   Vorschläge beim Eintragen: Schulferien (Fer), Tage, an denen Kita oder Schule zu ist (Termine mit fr), Brückentage.
+   Je Elternteil (set/url/<mitglied>): n = Urlaubstage im Jahr, wd = Arbeitstage (1 = Mo), x = was der 24.12. und 31.12. kostet (1, ½, 0),
+   y/<jahr>/r = Resturlaub aus dem Vorjahr → verplant / frei.
+   „Offen“ ist ein Werktag, an dem die Kinder frei haben, aber kein Elternteil Urlaub hat oder ohnehin nicht arbeitet. */
+const URL_X = [[1, 'ganzer Tag'], [.5, 'halber Tag'], [0, 'frei']];
+const Url = {
+  y: 0,
+  year() { return this.y || +Dt.today().slice(0, 4); },
+  parents() { const p = M.parents(); return p.length ? p : M.people().filter(m => m.r !== 'k'); },
+  canEdit() { return isWall() || !D.m || !M.get(D.m) || M.get(D.m).r !== 'k'; },
+  cfg(mid, y) {
+    const c = getP(S(), 'set/url/' + mid) || {}, yy = (c.y && c.y[y || this.year()]) || {};
+    return { n: +c.n || 0, r: +yy.r || 0, wd: Array.isArray(c.wd) && c.wd.length ? c.wd.map(Number) : [1, 2, 3, 4, 5], x: c.x == null ? 1 : +c.x };
+  },
+  s(e) { return e.s.slice(0, 10); }, e(e) { return (e.e || e.s).slice(0, 10); },
+  /* Urlaube, die das Jahr berühren */
+  list(y) { const a = y + '-01-01', b = y + '-12-31'; return Ev.all().filter(e => e.u && e.s && this.s(e) <= b && this.e(e) >= a).sort((x, z) => (x.s < z.s ? -1 : 1)); },
+  /* wer hat Urlaub? ohne Auswahl: alle Eltern */
+  who(e) { const ps = this.parents().map(p => p.id), m = (e.m || []).filter(x => ps.includes(x)); return m.length ? m : ps; },
+  /* kostet dieser Tag einen Urlaubstag? 0, ½ oder 1 */
+  day(mid, d, c) {
+    c = c || this.cfg(mid, +d.slice(0, 4));
+    if (!c.wd.includes(Dt.dow(d))) return 0;
+    const h = hol(d); if (h && h.t === 'h') return 0;
+    return /-12-(24|31)$/.test(d) ? c.x : 1;
+  },
+  cost(mid, s, e) { let n = 0; for (let d = s, g = 0; d <= e && g < 400; d = Dt.add(d, 1), g++) n += this.day(mid, d); return n; },
+  used(mid, y, skip) {
+    const a = y + '-01-01', b = y + '-12-31'; let n = 0;
+    for (const e of this.list(y)) if (e.id !== skip && this.who(e).includes(mid)) n += this.cost(mid, this.s(e) < a ? a : this.s(e), this.e(e) > b ? b : this.e(e));
+    return n;
+  },
+  num(n) { return String(Math.round(n * 2) / 2).replace('.', ','); },
+  days(n) { return this.num(n) + ' ' + (n === 1 ? 'Urlaubstag' : 'Urlaubstage'); },
+  span(s, e) { return s === e ? Dt.fmt(s, 'day') : (s.slice(0, 7) === e.slice(0, 7) ? +s.slice(8) + '.' : Dt.fmt(s, 'dm')) + ' – ' + Dt.fmt(e, 'dm') + (s.slice(0, 4) !== e.slice(0, 4) ? ' ' + e.slice(0, 4) : ''); },
+  /* Tag → wer hat Urlaub */
+  umap(y) {
+    const m = {}, a = (y - 1) + '-12-01', b = (y + 1) + '-01-31';
+    for (const e of Ev.all()) if (e.u && e.s && this.s(e) <= b && this.e(e) >= a) { const w = this.who(e); for (let d = this.s(e) < a ? a : this.s(e), g = 0; d <= this.e(e) && d <= b && g < 500; d = Dt.add(d, 1), g++) (m[d] = m[d] || new Set()) && w.forEach(x => m[d].add(x)); }
+    return m;
+  },
+  /* Tag → warum die Kinder frei haben (Ferien oder „Kita/Schule zu“) */
+  fmap(y) {
+    const m = {}, a = (y - 1) + '-12-01', b = (y + 1) + '-01-31';
+    for (const f of Fer.list()) if (f.s <= b && f.e >= a) for (let d = f.s < a ? a : f.s, g = 0; d <= f.e && d <= b && g < 500; d = Dt.add(d, 1), g++) m[d] = f.t;
+    for (const e of Ev.all()) if (e.fr && e.ad && e.s && this.s(e) <= b && this.e(e) >= a) for (let d = this.s(e) < a ? a : this.s(e), g = 0; d <= this.e(e) && d <= b && g < 500; d = Dt.add(d, 1), g++) m[d] = m[d] || e.t;
+    return m;
+  },
+  work(d) { const h = hol(d); return Dt.dow(d) <= 5 && !(h && h.t === 'h'); },
+  /* Kinder frei, Werktag – und niemand von den Eltern zu Hause */
+  open(d, um, fm) {
+    if (!fm[d] || !this.work(d)) return false;
+    return !this.parents().some(p => (um[d] && um[d].has(p.id)) || !this.cfg(p.id, +d.slice(0, 4)).wd.includes(Dt.dow(d)));
+  },
+  /* Zeiten, in denen die Kinder frei haben: Ferien und „zu“-Tage, mit Werktagen und offenen Tagen */
+  periods(y) {
+    const a = y + '-01-01', b = y + '-12-31', um = this.umap(y), fm = this.fmap(y), out = [];
+    const add = (t, s, e, k) => {
+      if (s > b || e < a) return;
+      const days = []; for (let d = s, g = 0; d <= e && g < 200; d = Dt.add(d, 1), g++) if (this.work(d)) days.push(d);
+      const open = days.filter(d => this.open(d, um, fm));
+      out.push({ t, s, e, k, n: days.length, open });
+    };
+    for (const f of Fer.list()) add(f.t, f.s, f.e, 'f');
+    for (const e of Ev.all()) if (e.fr && e.ad && e.s && !Fer.at(this.s(e))) add(e.t, this.s(e), this.e(e), 'z');
+    return out.sort((x, z) => (x.s < z.s ? -1 : 1));
+  },
+  /* Brückentage: Feiertag am Dienstag → Montag, am Donnerstag → Freitag (1 Urlaubstag = 4 Tage am Stück frei) */
+  bridges(y) {
+    const out = [];
+    for (const [d, h] of Object.entries(holidays(y))) {
+      if (h.t !== 'h') continue;
+      const w = Dt.dow(d), br = w === 2 ? Dt.add(d, -1) : w === 4 ? Dt.add(d, 1) : '';
+      if (br && this.work(br) && br.slice(0, 4) === String(y)) out.push({ d: br, h: h.n, hd: d, s: w === 2 ? Dt.add(d, -3) : d, e: w === 2 ? d : Dt.add(d, 3) });
+    }
+    return out.sort((x, z) => (x.d < z.d ? -1 : 1));
+  },
+  /* erster zusammenhängender offener Abschnitt einer Ferienzeit (für „Urlaub eintragen“) */
+  firstOpen(p) {
+    if (!p.open.length) return { s: p.s, e: p.e };
+    let s = p.open[0], e = s;
+    for (const d of p.open.slice(1)) { if (Dt.diff(e, d) <= 3) e = d; else break; }      // Wochenenden dazwischen zählen als zusammenhängend
+    return { s, e };
+  },
+  bar(p, y) {
+    const c = this.cfg(p.id, y), used = this.used(p.id, y), tot = c.n + c.r, left = tot - used;
+    const txt = tot ? '<b>' + this.num(used) + '</b> von ' + this.num(tot) + ' Tagen verplant · <b class="' + (left < 0 ? 'bad' : 'ok') + '">' + (left < 0 ? this.num(-left) + ' zu viel' : this.num(left) + ' frei') + '</b>' + (c.r ? ' <small>(mit ' + this.num(c.r) + ' Rest aus ' + (y - 1) + ')</small>' : '')
+      : '<b>' + this.num(used) + '</b> ' + (used === 1 ? 'Urlaubstag' : 'Urlaubstage') + ' verplant';
+    return '<div class="url-p">' + av(p, 34) + '<div class="url-pt"><span><b>' + esc(p.n) + '</b> ' + txt + '</span>' + (tot ? '<i class="url-bar"><i style="width:' + clamp(Math.round(used / tot * 100), 0, 100) + '%;background:' + p.c + '"></i></i>' : '') + '</div></div>';
+  },
+  grid(y) {
+    const ps = this.parents(), um = this.umap(y), fm = this.fmap(y), today = Dt.today();
+    let h = '<div class="url-y"><div class="url-yr hd"><b></b>' + Array.from({ length: 31 }, (_, i) => '<span>' + ((i + 1) % 5 === 0 || i === 0 ? i + 1 : '') + '</span>').join('') + '</div>';
+    for (let m = 1; m <= 12; m++) {
+      h += '<div class="url-yr"><b>' + Dt.MONS[m - 1].replace('.', '') + '</b>';
+      for (let d = 1; d <= 31; d++) {
+        if (d > Dt.dim(y, m)) { h += '<span class="x"></span>'; continue; }
+        const ds = y + '-' + pad(m) + '-' + pad(d), hl = hol(ds), who = ps.filter(p => um[ds] && um[ds].has(p.id));
+        const cls = [Dt.dow(ds) > 5 ? 'we' : '', hl && hl.t === 'h' ? 'ho' : '', fm[ds] ? 'fe' : '', who.length ? 'u' : '', this.open(ds, um, fm) ? 'op' : '', ds === today ? 'td' : ''].filter(Boolean).join(' ');
+        const bg = !who.length ? '' : who.length === 1 ? 'background:' + who[0].c : 'background:linear-gradient(180deg,' + who.map((p, i) => p.c + ' ' + Math.round(i * 100 / who.length) + '% ' + Math.round((i + 1) * 100 / who.length) + '%').join(',') + ')';
+        const tip = Dt.fmt(ds, 'day') + (hl && hl.t === 'h' ? ' · ' + hl.n : '') + (fm[ds] ? ' · ' + fm[ds] : '') + (who.length ? ' · Urlaub ' + who.map(p => p.n).join(', ') : '');
+        h += '<span class="' + cls + '" data-act="urlDay" data-d="' + ds + '"' + (bg ? ' style="' + bg + '"' : '') + ' title="' + esc(tip) + '"></span>';
+      }
+      h += '</div>';
+    }
+    return h + '</div><div class="url-leg">' + ps.map(p => '<span><i style="background:' + p.c + '"></i>Urlaub ' + esc(p.n) + '</span>').join('') +
+      '<span><i class="fe"></i>Kinder haben frei</span><span><i class="op"></i>noch niemand zu Hause</span><span><i class="ho"></i>Feiertag</span></div>';
+  }
+};
+
+V.urlaub = {
+  title() { return backBtn() + '<h2>' + (UI.wide ? 'Urlaub & Ferien' : 'Urlaub') + '</h2>'; },
+  tools() {
+    const y = Url.year();
+    return '<button class="ib" data-act="urlYear" data-n="-1" aria-label="Jahr zurück">' + ic('l') + '</button><b class="url-yb">' + y + '</b><button class="ib" data-act="urlYear" data-n="1" aria-label="Jahr vor">' + ic('r') + '</button>' +
+      (Url.canEdit() ? '<button class="btn pri" data-act="urlNew">' + ic('plus') + (UI.wide ? ' Urlaub eintragen' : '') + '</button>' : '');
+  },
+  render() {
+    const y = Url.year(), ps = Url.parents(), list = Url.list(y), per = Url.periods(y), br = Url.bridges(y), today = Dt.today(), um = Url.umap(y);
+    if (!ps.length) return '<div class="empty big"><span class="tle">🏖️</span><p>Lege zuerst unter Einstellungen → Familie & Profile die Eltern an.</p></div>';
+    const openAll = per.reduce((n, p) => n + p.open.length, 0);
+    const row = e => {
+      const s = Url.s(e), en = Url.e(e), w = Url.who(e), costs = w.map(id => Url.cost(id, s, en)), same = costs.every(c => c === costs[0]);
+      return '<button class="url-row' + (en < today ? ' past' : '') + '" data-act="urlEdit" data-id="' + e.id + '"><span class="url-rd"><b>' + esc(Url.span(s, en)) + '</b><small>' + (Dt.diff(s, en) + 1) + ' Tage' + (s > today ? ' · ' + Dt.until(s) : en >= today ? ' · läuft gerade' : '') + '</small></span>' +
+        '<span class="url-rt"><b>' + esc(e.z || 'Urlaub') + '</b><small>' + (same ? esc(joinDe(w.map(id => M.name(id)))) + ' · ' + (w.length > 1 ? 'je ' : '') + Url.days(costs[0] || 0) : w.map((id, i) => esc(M.name(id)) + ' ' + Url.num(costs[i])).join(' · ') + ' Urlaubstage') + '</small></span>' +
+        '<span class="url-av">' + w.map(id => av(M.get(id), 26)).join('') + '</span></button>';
+    };
+    const pRow = p => {
+      const past = p.e < today, fo = Url.firstOpen(p);
+      return '<div class="url-per' + (past ? ' past' : '') + '"><span class="url-pe">' + (p.k === 'f' ? '🏖️' : '🚪') + '</span><div class="url-pd"><b>' + esc(p.t) + '</b><small>' + esc(Url.span(p.s, p.e)) + ' · ' + plural(p.n, 'Werktag', 'Werktage') + '</small></div>' +
+        (past ? '' : p.open.length ? '<span class="url-st op">' + (p.open.length === p.n ? 'noch offen' : p.open.length + ' von ' + p.n + ' offen') + '</span>' + (Url.canEdit() ? '<button class="btn sm" data-act="urlNew" data-s="' + fo.s + '" data-e="' + fo.e + '">Urlaub</button>' : '') : '<span class="url-st ok">✓ abgedeckt</span>') + '</div>';
+    };
+    return '<div class="url">' +
+      '<div class="card"><h4>🧳 Urlaubstage ' + y + (Url.canEdit() ? '<button class="lnk hlnk" data-act="urlCfg">Anspruch & Arbeitstage ›</button>' : '') + '</h4>' + ps.map(p => Url.bar(p, y)).join('') +
+        (ps.every(p => !Url.cfg(p.id, y).n) && Url.canEdit() ? '<p class="hint">Tipp: Unter „Anspruch & Arbeitstage“ die Urlaubstage im Jahr eintragen – dann steht hier, wie viele noch frei sind.</p>' : '') + '</div>' +
+      '<div class="card"><h4>📅 Das Jahr ' + y + (openAll ? '<small class="url-openall">' + (UI.wide ? plural(openAll, 'freier Tag', 'freie Tage') + ' der Kinder noch offen' : plural(openAll, 'Tag', 'Tage') + ' offen') + '</small>' : '') + '</h4>' + Url.grid(y) + '</div>' +
+      '<div class="url-cols"><div class="card"><h4>🏖️ Eingetragener Urlaub</h4>' + (list.length ? '<div class="url-list">' + list.map(row).join('') + '</div>' : '<p class="hint">Für ' + y + ' ist noch kein Urlaub eingetragen.' + (Url.canEdit() ? ' Tippe unten bei den Ferien auf „Urlaub“ – oder oben auf „Urlaub eintragen“.' : '') + '</p>') + '</div>' +
+      '<div class="card"><h4>🎒 Wann die Kinder frei haben</h4>' + (per.length ? per.map(pRow).join('') : '<p class="hint">' + (Fer.has() ? 'Für ' + y + ' sind keine Ferien hinterlegt.' : 'Schulferien erscheinen hier, sobald unter Einstellungen → Kalender verbinden das Bundesland gewählt ist.') + '</p>') +
+        '<p class="hint">Kita- und Schul-Schließtage kommen aus dem Kalender (Termin mit „🚪 Kita oder Schule ist zu“ oder Zettel-Foto).</p></div></div>' +
+      (br.length ? '<div class="card"><h4>🌉 Brückentage ' + y + '</h4><div class="url-br">' + br.map(b => '<div class="url-per' + (b.d < today ? ' past' : '') + '"><span class="url-pe">🌉</span><div class="url-pd"><b>' + esc(Dt.fmt(b.d, 'day')) + '</b><small>' + esc(b.h) + ' ist am ' + Dt.WD[Dt.dow(b.hd) - 1] + ' – 1 Urlaubstag, 4 Tage frei (' + esc(Url.span(b.s, b.e)) + ')</small></div>' +
+        (b.d < today || !Url.canEdit() ? '' : ps.some(p => um[b.d] && um[b.d].has(p.id)) ? '<span class="url-st ok">✓ eingetragen</span>' : '<button class="btn sm" data-act="urlNew" data-s="' + b.d + '" data-e="' + b.d + '">Urlaub</button>') + '</div>').join('') + '</div></div>' : '') +
+      '</div>';
+  }
+};
+ACT.urlYear = a => { Url.y = clamp(Url.year() + (+a.dataset.n || 0), 2024, 2035); UI.render(); };
+ACT.urlDay = a => { if (!Url.canEdit()) return; const d = a.dataset.d, e = Ev.all().find(x => x.u && Url.s(x) <= d && Url.e(x) >= d); if (e) ACT.urlEdit({ dataset: { id: e.id } }); else ACT.urlNew({ dataset: { s: d, e: d } }); };
+ACT.urlNew = a => Lock.need('x', () => urlForm({ s: a && a.dataset && a.dataset.s, e: a && a.dataset && a.dataset.e }));
+ACT.urlEdit = a => Lock.need('x', () => urlForm({ id: a.dataset.id }));
+
+function urlForm(o = {}) {
+  const ev = o.id ? Ev.get(o.id) : null, ps = Url.parents();
+  if (o.id && !ev) return;
+  const s0 = ev ? Url.s(ev) : (o.s || Dt.add(Dt.today(), 14)), e0 = ev ? Url.e(ev) : (o.e || o.s || Dt.add(s0, 6));
+  const sel = ev ? Url.who(ev) : (D.m && !isWall() && ps.some(p => p.id === D.m) ? [D.m] : ps.map(p => p.id));
+  const y0 = +s0.slice(0, 4), today = Dt.today();
+  /* Vorschläge: die nächsten Zeiten, in denen die Kinder frei haben (zuerst die noch offenen), dann Brückentage */
+  const per = [...Url.periods(y0), ...Url.periods(y0 + 1)].filter(p => p.e >= today).filter((p, i, l) => l.findIndex(x => x.s === p.s && x.t === p.t) === i);
+  const yr = d => (d.slice(0, 4) !== String(y0) ? ' ' + d.slice(0, 4) : '');
+  const sug = [...per.filter(p => p.open.length).slice(0, 6).map(p => ({ t: p.t, s: p.s, e: p.e, sub: Url.span(p.s, p.e) + (p.s.slice(0, 4) === p.e.slice(0, 4) ? yr(p.s) : '') + (p.open.length < p.n ? ' · ' + p.open.length + ' offen' : ''), k: p.k })),
+    ...[...Url.bridges(y0), ...Url.bridges(y0 + 1)].filter(b => b.d >= today).slice(0, 3).map(b => ({ t: 'Brückentag', s: b.d, e: b.d, sub: Dt.fmt(b.d, 'day') + yr(b.d) + ' · ' + b.h, k: 'b' }))];
+  const html = '<form class="frm urlf" autocomplete="off">' +
+    '<label class="lbl">Wer hat Urlaub?</label><div class="chips mem" data-f="m" data-multi="1">' + ps.map(m => '<button type="button" class="chip" data-v="' + m.id + '" aria-pressed="' + sel.includes(m.id) + '" style="--c:' + m.c + '">' + av(m, 24) + '<span>' + esc(m.n) + '</span></button>').join('') + '</div>' +
+    '<div class="grid2"><label class="lbl">Erster Urlaubstag<input class="inp" type="date" name="s" value="' + s0 + '"></label><label class="lbl">Letzter Urlaubstag<input class="inp" type="date" name="e" value="' + e0 + '"></label></div>' +
+    '<div class="url-cost"></div>' +
+    (sug.length ? '<label class="lbl">Vorschläge – wann die Kinder frei haben</label><div class="url-sug">' + sug.map(x => '<button type="button" class="url-sg ' + x.k + '" data-s="' + x.s + '" data-e="' + x.e + '"><b>' + (x.k === 'b' ? '🌉 ' : x.k === 'z' ? '🚪 ' : '🏖️ ') + esc(x.t) + '</b><small>' + esc(x.sub) + '</small></button>').join('') + '</div>' : '') +
+    '<label class="lbl">Wohin geht es?<input class="inp" name="z" value="' + esc((ev && ev.z) || '') + '" placeholder="optional, z. B. Nordsee oder „zu Hause“" maxlength="50"></label>' +
+    F.sw('cd', !!(ev && ev.cd), 'Countdown auf der Startseite', 'Zählt die Tage bis zum Urlaub herunter') +
+    '<div class="row end sticky">' + (ev ? '<button type="button" class="btn ghost" data-x="del">Löschen</button><span class="sp"></span>' : '') + '<button type="button" class="btn ghost" data-x="0">Abbrechen</button><button type="submit" class="btn pri">' + (ev ? 'Speichern' : 'Eintragen') + '</button></div></form>';
+  const sh = Sheet.open({ title: ev ? '🏖️ Urlaub ändern' : '🏖️ Urlaub eintragen', html, wide: UI.wide });
+  const f = $('form', sh.el), box = $('.url-cost', f);
+  const read = () => { const v = F.read(f); let s = v.s || s0, e = v.e || s; if (e < s) e = s; return { s, e, m: (v.m || []).filter(x => ps.some(p => p.id === x)), z: (v.z || '').trim(), cd: !!v.cd }; };
+  const draw = () => {
+    const v = read(), n = Dt.diff(v.s, v.e) + 1, y = +v.s.slice(0, 4);
+    if (!v.m.length) { box.innerHTML = '<p class="url-warn">Bitte antippen, wer Urlaub hat.</p>'; return; }
+    if (n > 120) { box.innerHTML = '<p class="url-warn">Das sind ' + n + ' Tage – stimmt das Datum?</p>'; return; }
+    box.innerHTML = '<p class="url-cs"><b>' + plural(n, 'Tag', 'Tage') + '</b> · ' + esc(Dt.fmt(v.s, 'day')) + (n > 1 ? ' bis ' + esc(Dt.fmt(v.e, 'day')) : '') + '</p>' + v.m.map(id => {
+      const c = Url.cfg(id, y), cost = Url.cost(id, v.s, v.e), tot = c.n + c.r, left = tot - Url.used(id, y, ev && ev.id) - (v.s.slice(0, 4) === v.e.slice(0, 4) ? cost : Url.cost(id, v.s, y + '-12-31'));
+      const clash = Ev.all().some(x => x.u && (!ev || x.id !== ev.id) && Url.s(x) <= v.e && Url.e(x) >= v.s && Url.who(x).includes(id));
+      return '<p class="url-cl">' + av(M.get(id), 22) + '<span><b>' + esc(M.name(id)) + ':</b> ' + Url.days(cost) + (tot ? ' · danach ' + (left < 0 ? '<b class="bad">' + Url.num(-left) + ' zu viel</b>' : 'noch <b>' + Url.num(left) + '</b> frei') : '') + (clash ? ' <b class="bad">· hat da schon Urlaub</b>' : '') + '</span></p>';
+    }).join('') + '<p class="hint">Gezählt werden die Arbeitstage ohne Feiertage.</p>';
+    for (const b of $$('.url-sg', f)) b.classList.toggle('on', b.dataset.s === v.s && b.dataset.e === v.e);
+  };
+  f.s.addEventListener('change', () => { if (f.e.value < f.s.value) f.e.value = f.s.value; draw(); });
+  f.addEventListener('change', draw); f.addEventListener('chips', draw); f.addEventListener('input', e => { if (e.target.name !== 'z') draw(); });
+  f.addEventListener('click', async e => {
+    const g = e.target.closest('.url-sg'); if (g) { f.s.value = g.dataset.s; f.e.value = g.dataset.e; draw(); return; }
+    const b = e.target.closest('[data-x]'); if (!b) return;
+    if (b.dataset.x === '0') return sh.close();
+    if (b.dataset.x === 'del' && ev) {
+      if (!await UI.confirm('Den Urlaub „' + esc(Url.span(Url.s(ev), Url.e(ev))) + '“ löschen?', { ok: 'Löschen', danger: true })) return;
+      const old = JSON.parse(JSON.stringify(S().ev[ev.id])); Store.set('ev/' + ev.id, null); sh.close();
+      Act.log('ev', 'hat den Urlaub ' + Url.span(Url.s(ev), Url.e(ev)) + ' gelöscht');
+      toast('Urlaub gelöscht', { act: 'Rückgängig', fn: () => Store.set('ev/' + ev.id, old) });
+    }
+  });
+  f.addEventListener('submit', e => {
+    e.preventDefault(); const v = read();
+    if (!v.m.length) { toast('Bitte antippen, wer Urlaub hat', { bad: true }); return; }
+    const out = JSON.parse(JSON.stringify({ t: '🏖️ Urlaub' + (v.z ? ': ' + v.z : ''), s: v.s, e: v.e, ad: true, m: v.m, u: 1, z: v.z || undefined, cd: v.cd || undefined, rem: -1, by: (ev && ev.by) || D.m || '', at: (ev && ev.at) || Date.now() }));
+    Store.set('ev/' + (ev ? ev.id : uid()), out); sh.close(); Snd.ok();
+    Act.log('ev', (ev ? 'hat den Urlaub geändert (' : 'hat Urlaub eingetragen (') + Url.span(v.s, v.e) + (v.z ? ', ' + v.z : '') + ')');
+    Url.y = +v.s.slice(0, 4); toast(ev ? 'Gespeichert' : 'Urlaub eingetragen ✓ – steht auch im Kalender'); if (UI.cur === 'urlaub') UI.render();
+  });
+  draw();
+}
+
+/* Anspruch, Arbeitstage und die Regel für Heiligabend/Silvester je Elternteil */
+ACT.urlCfg = () => Lock.need('x', () => {
+  const y = Url.year(), ps = Url.parents();
+  const sh = Sheet.open({ title: 'Urlaubstage & Arbeitstage', wide: UI.wide, html: '<form class="frm urlc">' + ps.map(p => { const c = Url.cfg(p.id, y); return '<div class="url-cf" data-id="' + p.id + '"><h4>' + av(p, 26) + ' ' + esc(p.n) + '</h4>' +
+    '<div class="grid2"><label class="lbl">Urlaubstage im Jahr<input class="inp" type="number" data-k="n" min="0" max="60" step="0.5" value="' + (c.n || '') + '" placeholder="z. B. 30" inputmode="decimal"></label>' +
+    '<label class="lbl">Rest aus ' + (y - 1) + ' (für ' + y + ')<input class="inp" type="number" data-k="r" min="0" max="60" step="0.5" value="' + (c.r || '') + '" placeholder="0" inputmode="decimal"></label></div>' +
+    '<label class="lbl">Arbeitstage</label>' + F.days(c.wd, 'wd_' + p.id) +
+    '<label class="lbl">Heiligabend und Silvester kosten</label>' + F.seg('x_' + p.id, URL_X, c.x) + '</div>'; }).join('') +
+    '<p class="hint">Feiertage (' + esc(BL[setting('bl', '')] || 'bundesweit') + ') zählen nie als Urlaubstag.</p>' +
+    '<div class="row end sticky"><button type="button" class="btn ghost" data-x="0">Abbrechen</button><button type="submit" class="btn pri">Speichern</button></div></form>' });
+  const f = $('form', sh.el);
+  $('[data-x="0"]', f).onclick = () => sh.close();
+  f.addEventListener('submit', e => {
+    e.preventDefault(); const v = F.read(f), u = {};
+    for (const box of $$('.url-cf', f)) {
+      const id = box.dataset.id, num = k => clamp(Math.round((parseFloat(String($('[data-k="' + k + '"]', box).value).replace(',', '.')) || 0) * 2) / 2, 0, 99), wd = (v['wd_' + id] || []).map(Number).sort();
+      u['set/url/' + id + '/n'] = num('n') || null; u['set/url/' + id + '/y/' + y + '/r'] = num('r') || null;
+      u['set/url/' + id + '/wd'] = wd.length && wd.join() !== '1,2,3,4,5' ? wd : null;
+      u['set/url/' + id + '/x'] = v['x_' + id] == null || +v['x_' + id] === 1 ? null : +v['x_' + id];
+    }
+    Store.upd('', u); sh.close(); toast('Gespeichert'); UI.render();
+  });
+});
 
 /* ===== Einrichtung (Familie anlegen / verbinden) und Start ===== */
 const ALPHA = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
