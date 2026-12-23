@@ -1362,7 +1362,7 @@ body.wide .subbar .calseg{flex:none}body.wide .subbar .calseg button{flex:none;p
 .care-k .chip{padding:4px 13px}.caref .care-p{margin:0}.care-box b.ok{color:#15803d}[data-theme=dark] .care-box b.ok{color:#4ade80}
 .evkind .chip{padding:4px 8px;justify-content:center;white-space:nowrap;gap:4px}
 /* Monat groß: „Heute“ neben dem Monatsnamen, darunter Knöpfe für alles, was man an dem Tag eintragen kann */
-.ib.dim{opacity:.3}.url-later{margin:14px 0 2px;padding-top:10px;border-top:1px dashed var(--line);font-size:12.5px;font-weight:700;color:var(--ink2);letter-spacing:.02em}
+.ib.dim{opacity:.3}.plan-days .chip{min-width:0;padding:4px 10px;gap:3px}.plan-days .chip small{font-weight:600;opacity:.75}.ta-list .mrow{cursor:pointer}.ta-list .mrow .ib{width:38px;height:38px}.url-later{margin:14px 0 2px;padding-top:10px;border-top:1px dashed var(--line);font-size:12.5px;font-weight:700;color:var(--ink2);letter-spacing:.02em}
 .url-mc{display:flex;align-items:center;gap:8px;min-width:0}.url-mt{min-height:30px;padding:0 10px;font-size:13px;border-radius:10px}
 .url-ma{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:12px 0 2px}.url-ma>span{grid-column:1/-1;font-size:12.5px;font-weight:700;color:var(--ink2)}
 .url-ma .btn{justify-content:center;padding:0 6px;white-space:nowrap;min-width:0}.care-wd[hidden]{display:none}
@@ -1424,14 +1424,14 @@ body.wide .subbar .calseg{flex:none}body.wide .subbar .calseg button{flex:none;p
 </style>
 </head>
 <body>
-<!-- Familienplaner · Version 1.22.1 · Stand 23.12.2026 20:14 -->
+<!-- Familienplaner · Version 1.22.2 · Stand 23.12.2026 20:33 -->
 <div class="app"><nav id="rail"></nav><div id="main"><header id="top"></header><section id="view"></section><nav id="tabs"></nav></div></div>
 <button id="fab" aria-label="Neu" style="display:none"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
 <div id="sheets"></div><div id="toasts"></div>
 <script>
 'use strict';
 /* ===== Familienplaner · Kern ===== */
-const APP_V = '1.22.1', APP_STAND = '23.12.2026 20:14', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
+const APP_V = '1.22.2', APP_STAND = '23.12.2026 20:33', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -8179,11 +8179,13 @@ ACT.esPlan = () => Lock.need('ls', () => {
   if (!AI.on()) { { toast('Dafür zuerst Claude verbinden'); UI.go('claude'); return; } }
   const p = MealAI.pref(), a = esWeek(), from = a < Dt.today() ? Dt.today() : a;
   if (from > Dt.add(a, 6)) { toast('Diese Woche ist schon vorbei'); return; }
+  const pdays = []; for (let d = from; d <= Dt.add(a, 6); d = Dt.add(d, 1)) pdays.push(d);          // die Tage, die noch geplant werden können – einzeln abwählbar (eingeladen, unterwegs)
   const s = Sheet.open({ title: '✨ Woche planen', cls: 'plansheet', html: '<form class="frm">' +
     '<label class="lbl">Wie soll es sein?</label>' + chipsHtml('g', GOALS, p.g) +
     '<label class="lbl">Wie oft pro Woche?</label><div class="mixg">' + MIX.map(([k, e, n]) => '<label class="mixs">' + e + ' ' + n + '<select class="inp" name="mx_' + k + '">' + [['', 'egal'], ['0', 'gar nicht']].concat([1, 2, 3, 4, 5, 6, 7].map(i => [String(i), i + '×'])).map(([v, t]) => '<option value="' + v + '"' + (String(p.mix[k] ?? '') === v ? ' selected' : '') + '>' + t + '</option>').join('') + '</select></label>').join('') + '</div><p class="hint" data-h="mix"></p>' +
     '<label class="lbl">Was gar nicht?<input class="inp" name="no" maxlength="200" value="' + esc(p.no) + '" placeholder="z. B. keine Pilze, keine Nüsse"></label>' + tasteSum() +
     '<label class="lbl">Welche Mahlzeiten?</label>' + chipsHtml('sl', SLOTS.map(([k]) => [k, SLOT_N[k]]), p.sl) +
+    '<label class="lbl">An welchen Tagen?</label><div class="chips days plan-days" data-f="pd" data-multi="1">' + pdays.map(d => '<button type="button" class="chip" data-v="' + d + '" aria-pressed="true">' + Dt.WDS[Dt.dow(d) - 1] + ' <small>' + (+d.slice(8)) + '.</small></button>').join('') + '</div><p class="hint">Eingeladen oder unterwegs? Den Tag abwählen – dann bleibt er frei.</p>' +
     F.sw('neu', p.neu, 'Auch neue Ideen', 'Claude darf neue Gerichte mit Rezept vorschlagen') + F.sw('keep', p.keep, 'Schon Geplantes behalten', 'Nur freie Mahlzeiten werden gefüllt') +
     '<p class="hint">Plant KW ' + Dt.kw(a) + ' ab ' + (from === Dt.today() ? 'heute' : Dt.fmt(from, 'day')) + '. An Claude gehen nur eure Wünsche, was ihr nicht mögt (ohne Namen), Rezeptnamen mit Zutaten, die Anzahl der Personen und das Alter der Kinder.</p>' +
     '<div class="row end"><button type="button" class="btn ghost" data-x="0">Abbrechen</button><button class="btn pri">✨ Plan machen</button></div></form>' });
@@ -8200,10 +8202,11 @@ ACT.esPlan = () => Lock.need('ls', () => {
     e.preventDefault(); const v = F.read(f);
     const pref = { g: v.g || [], no: String(v.no || '').trim(), sl: (v.sl && v.sl.length ? v.sl : ['d']), neu: f.neu.checked, keep: f.keep.checked, mix: {} };
     for (const [k] of MIX) if (v['mx_' + k] !== '' && v['mx_' + k] != null) pref.mix[k] = clamp(+v['mx_' + k] || 0, 0, 7);
+    const pd = new Set(v.pd || []); if (!pd.size) { toast('Bitte mindestens einen Tag antippen', { bad: true }); return; }
     Store.set('set/mealpref', JSON.parse(JSON.stringify(pref)));
     const days = [];
-    for (let d = from; d <= Dt.add(a, 6); d = Dt.add(d, 1)) for (const [k] of SLOTS) if (pref.sl.includes(k) && !(pref.keep && Meal.get(d, k))) days.push({ d, s: k, busy: MealAI.busy(d) });
-    if (!days.length) { toast('In dieser Woche ist schon alles geplant'); return; }
+    for (const d of pdays) for (const [k] of SLOTS) if (pd.has(d) && pref.sl.includes(k) && !(pref.keep && Meal.get(d, k))) days.push({ d, s: k, busy: MealAI.busy(d) });
+    if (!days.length) { toast(pd.size < pdays.length ? 'An den gewählten Tagen ist schon alles geplant' : 'In dieser Woche ist schon alles geplant'); return; }
     const veg = pref.g.includes('vegi') || pref.g.includes('vegan'), mx = !veg && Object.keys(pref.mix).length ? MealAI.mixPlan(days, pref.mix, a, pref.sl) : null;
     btn.disabled = true; btn.textContent = '✨ Claude plant …';
     const c = MealAI.ctx();
@@ -8414,11 +8417,13 @@ const Taste = {
   },
   add(o) {
     const x = String(o.x || '').trim().replace(/^./, c => c.toUpperCase()); if (!x) return null;
-    const k = this.key(x), v = JSON.parse(JSON.stringify({ x, f: o.f && o.f.length && o.f.length < TF.length ? o.f : undefined, w: o.w && o.w.length ? o.w : undefined, at: Date.now() }));
+    const k = this.key(x), v = JSON.parse(JSON.stringify({ x, f: o.f && o.f.length && o.f.length < TF.length ? o.f : undefined, w: o.w && o.w.length ? o.w : undefined, at: o.at || Date.now() }));
     Store.set('set/taste/d/' + k, v); return k;
   },
   addDish(t, w) { const k = this.dkey(t); Store.set('set/taste/g/' + k, JSON.parse(JSON.stringify({ t, w: w && w.length ? w : undefined, at: Date.now() }))); Store.del('set/taste/sw/' + k); return k; },
   del(k) { Store.del('set/taste/d/' + k); },
+  /* löschen mit „Rückgängig“ (aus der Liste oder dem Ändern-Fenster); g = ganzes Gericht */
+  remove(k, g) { const p = 'set/taste/' + (g ? 'g' : 'd') + '/' + k, old = getP(S(), p); if (!old) return; const keep = JSON.parse(JSON.stringify(old)); Store.del(p); toast('Gelöscht: ' + esc(keep.x || keep.t || ''), { act: 'Rückgängig', fn: () => Store.set(p, keep), ms: 6000 }); },
   delDish(k) { Store.del('set/taste/g/' + k); },
   /* Lernen: wird dasselbe Gericht zweimal getauscht oder weggelassen, fragen wir, ob es nicht mehr kommen soll */
   swapped(t) { const k = this.dkey(t), n = (+((this.raw().sw || {})[k]) || 0) + 1; Store.set('set/taste/sw/' + k, n); return n; }
@@ -8428,15 +8433,16 @@ const Taste = {
 function tasteSheet(o = {}) {
   const dish = o.dish || null, raw = dish ? (Array.isArray(dish.ing) ? dish.ing : String(dish.ing || '').split('\n')) : [];
   const ings = [...new Set(raw.map(l => qParse(l).t.replace(/,.*$/, '').replace(/\(.*?\)/g, '').trim()).filter(x => x && x.length < 30))].slice(0, 14);
+  const ed = o.edit || null; if (ed) o = Object.assign({ x: ed.x, f: ed.f, w: ed.w && ed.w.length ? ed.w : ['_all'] }, o);
   const me = D.m && M.get(D.m) ? [D.m] : ['_all'];
-  const s = Sheet.open({ title: '👎 Was magst du nicht?', cls: 'tastesheet', small: true, html: '<form class="frm">' +
+  const s = Sheet.open({ title: ed ? '👎 Ändern' : '👎 Was magst du nicht?', cls: 'tastesheet', small: true, html: '<form class="frm">' +
     (dish ? '<label class="lbl">An „' + esc(dish.t) + '“</label><div class="chips ta-ing">' + ings.map(x => '<button type="button" class="chip" data-i="' + esc(x) + '">' + esc(x) + '</button>').join('') + '<button type="button" class="chip" data-dish="1">🍽️ Das ganze Gericht</button></div>' : '') +
     '<label class="lbl">Zutat<input class="inp" name="x" maxlength="40" value="' + esc(o.x || '') + '" placeholder="z. B. Tomaten, Pilze, Koriander" autocomplete="off"></label>' +
     '<label class="lbl">In welcher Form nicht?</label><div class="chips" data-f="tf" data-multi="1"><button type="button" class="chip" data-v="_all" aria-pressed="' + !(o.f && o.f.length) + '">In keiner Form</button>' +
     TF.map(([k, t]) => '<button type="button" class="chip" data-v="' + k + '" aria-pressed="' + !!(o.f && o.f.includes(k)) + '">' + t + '</button>').join('') + '</div>' +
     '<p class="hint ta-ok"></p><label class="lbl">Wer mag es nicht?</label>' + F.members(o.w && o.w.length ? o.w : me, { all: true, people: true }) +
     '<p class="hint">Claude plant dann nichts mehr damit, und eure Rezepte damit bekommen ein 👎.</p>' +
-    '<div class="row end sticky"><button type="button" class="btn ghost" data-x="0">Abbrechen</button><button class="btn pri">Merken</button></div></form>' });
+    '<div class="row end sticky">' + (ed ? '<button type="button" class="btn ghost" data-x="del">Löschen</button><span class="sp"></span>' : '') + '<button type="button" class="btn ghost" data-x="0">Abbrechen</button><button class="btn pri">' + (ed ? 'Speichern' : 'Merken') + '</button></div></form>' });
   const f = $('form', s.el), okp = $('.ta-ok', f);
   const sync = () => {
     const g = $('.chips[data-f="tf"]', f); if (!$$('.chip[aria-pressed="true"]', g).length) $('.chip[data-v="_all"]', g).setAttribute('aria-pressed', 'true');
@@ -8448,24 +8454,34 @@ function tasteSheet(o = {}) {
     const i = e.target.closest('[data-i]'); if (i) { f.x.value = i.dataset.i; $$('.ta-ing .chip', f).forEach(c => c.setAttribute('aria-pressed', c === i)); sync(); return; }
     const dd = e.target.closest('[data-dish]');
     if (dd) { const v = F.read(f), w = (v.m || []).filter(x => x !== '_all'); Taste.addDish(dish.t, w); s.close(); toast('👎 „' + esc(dish.t) + '“ kommt nicht mehr in den Plan', { ms: 4000 }); o.done && o.done(); return; }
+    if (e.target.closest('[data-x="del"]') && ed) { Taste.remove(ed.k); s.close(); o.done && o.done(); return; }
     if (e.target.closest('[data-x="0"]')) s.close();
   });
   f.addEventListener('submit', e => {
     e.preventDefault(); const v = F.read(f), x = f.x.value.trim(); if (!x) { f.x.focus(); return; }
     const fs = (v.tf || []).filter(y => y !== '_all'), w = (v.m || []).filter(y => y !== '_all');
-    Taste.add({ x, f: fs, w }); s.close(); Snd.ok();
-    toast('👎 Gemerkt: ' + esc(x) + ' ' + esc(Taste.text({ f: fs })), { ms: 5000 }); o.done && o.done();
+    const k = Taste.add({ x, f: fs, w, at: ed && ed.at }); if (ed && k && k !== ed.k) Taste.del(ed.k);                 // anderer Name = anderer Schlüssel: den alten Eintrag nicht stehen lassen
+    s.close(); Snd.ok();
+    toast((ed ? '👎 Geändert: ' : '👎 Gemerkt: ') + esc(x) + ' ' + esc(Taste.text({ f: fs })), { ms: 5000 }); o.done && o.done();
   });
-  if (!dish) setTimeout(() => f.x.focus(), 80);
+  if (!dish && !ed) setTimeout(() => f.x.focus(), 80);
   return s;
 }
 ACT.tasteAdd = () => tasteSheet();
+/* ein ganzes Gericht aus der Liste ändern: nur, wer es nicht mag (der Name gehört zum Rezept) */
+function tasteDishSheet(g, done) {
+  const s = Sheet.open({ title: '🍽️ ' + esc(g.t), cls: 'tastesheet', small: true, html: '<form class="frm"><p class="hint">Dieses Gericht kommt nicht mehr in den Plan.</p><label class="lbl">Wer mag es nicht?</label>' + F.members(g.w && g.w.length ? g.w : ['_all'], { all: true, people: true }) +
+    '<div class="row end sticky"><button type="button" class="btn ghost" data-x="del">Löschen</button><span class="sp"></span><button type="button" class="btn ghost" data-x="0">Abbrechen</button><button class="btn pri">Speichern</button></div></form>' });
+  const f = $('form', s.el);
+  f.addEventListener('click', e => { if (e.target.closest('[data-x="del"]')) { Taste.remove(g.k, true); s.close(); done && done(); } else if (e.target.closest('[data-x="0"]')) s.close(); });
+  f.addEventListener('submit', e => { e.preventDefault(); const w = (F.read(f).m || []).filter(y => y !== '_all'); Store.set('set/taste/g/' + g.k, JSON.parse(JSON.stringify({ t: g.t, w: w.length ? w : undefined, at: g.at || Date.now() }))); s.close(); Snd.ok(); toast('Gespeichert'); done && done(); });
+}
 /* --- Liste „Was wir nicht mögen“ --- */
 ACT.tasteList = () => {
   const draw = () => {
     const l = Taste.all(), g = Taste.dishes();
-    return (l.length || g.length ? '<div class="card list ta-list">' + l.map(d => '<div class="mrow"><span class="te sm">👎</span><div class="mrow-t"><b>' + esc(d.x) + '</b><small>' + esc(Taste.text(d)) + ' · ' + esc(Taste.who(d)) + '</small></div><button class="ib" data-del="' + esc(d.k) + '" aria-label="Löschen">' + ic('x') + '</button></div>').join('') +
-      g.map(d => '<div class="mrow"><span class="te sm">🍽️</span><div class="mrow-t"><b>' + esc(d.t) + '</b><small>ganzes Gericht · ' + esc(Taste.who(d)) + '</small></div><button class="ib" data-deld="' + esc(d.k) + '" aria-label="Löschen">' + ic('x') + '</button></div>').join('') + '</div>'
+    return (l.length || g.length ? '<div class="card list ta-list">' + l.map(d => '<div class="mrow" data-ed="' + esc(d.k) + '"><span class="te sm">👎</span><div class="mrow-t"><b>' + esc(d.x) + '</b><small>' + esc(Taste.text(d)) + ' · ' + esc(Taste.who(d)) + '</small></div><button class="ib" data-ed="' + esc(d.k) + '" aria-label="Ändern">' + ic('edit') + '</button><button class="ib" data-del="' + esc(d.k) + '" aria-label="Löschen">' + ic('x') + '</button></div>').join('') +
+      g.map(d => '<div class="mrow" data-edd="' + esc(d.k) + '"><span class="te sm">🍽️</span><div class="mrow-t"><b>' + esc(d.t) + '</b><small>ganzes Gericht · ' + esc(Taste.who(d)) + '</small></div><button class="ib" data-edd="' + esc(d.k) + '" aria-label="Ändern">' + ic('edit') + '</button><button class="ib" data-deld="' + esc(d.k) + '" aria-label="Löschen">' + ic('x') + '</button></div>').join('') + '</div><p class="hint">Antippen zum Ändern: Name, Form (ganz, in Stücken, als Soße …) und wer es nicht mag.</p>'
       : '<p class="hint">Noch nichts gemerkt. Beim Tauschen im Wochenplan, am Rezept (👎) oder per Sprache („Ich mag keine ganzen Tomaten“) lernt der Familienplaner dazu.</p>') +
       '<button class="btn ghost wide" data-x="add">' + ic('plus') + ' Etwas hinzufügen</button>';
   };
@@ -8474,8 +8490,10 @@ ACT.tasteList = () => {
   const off = Store.on(() => { if (body.isConnected) re(); });
   s.onClose = () => { if (typeof off === 'function') off(); };
   body.addEventListener('click', e => {
-    const a = e.target.closest('[data-del]'); if (a) { Taste.del(a.dataset.del); re(); return; }
-    const b = e.target.closest('[data-deld]'); if (b) { Taste.delDish(b.dataset.deld); re(); return; }
+    const a = e.target.closest('[data-del]'); if (a) { Taste.remove(a.dataset.del); re(); return; }
+    const b = e.target.closest('[data-deld]'); if (b) { Taste.remove(b.dataset.deld, true); re(); return; }
+    const ed = e.target.closest('[data-ed]'); if (ed) { const d = Taste.all().find(x => x.k === ed.dataset.ed); if (d) tasteSheet({ edit: d, done: re }); return; }
+    const eg = e.target.closest('[data-edd]'); if (eg) { const g = Taste.dishes().find(x => x.k === eg.dataset.edd); if (g) tasteDishSheet(g, re); return; }
     if (e.target.closest('[data-x="add"]')) tasteSheet({ done: re });
   });
 };
