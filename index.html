@@ -1494,18 +1494,22 @@ body.wide .wk-list{display:grid;grid-template-columns:1fr 1fr}body.wide .wk-list
 /* Taschengeld statt Sterne: Umschalter oben auf der Punkte-Seite, „Auszahlen“ an der Karte, Beispiel im Blatt */
 .pt-mode{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px}.pt-mode small{color:var(--ink3);font-size:13px}.pt-mode .chips{margin:0}
 .pc-pay{align-self:flex-start;padding:4px 0 0}.pt-ex{display:flex;flex-direction:column;gap:6px;margin:10px 0 2px;font-size:14.5px}.pt-ex span{display:flex;align-items:center;gap:6px}
-.ptpay .row .inp{flex:1;min-width:0}.tk-geld{font-weight:500;color:var(--ink3)}
+.ptpay .row .inp{flex:1;min-width:0}
+.pt-wk{display:flex;align-items:center;gap:12px;width:100%;text-align:left;margin:0 0 14px;padding:12px 14px;border:1.5px dashed var(--line);border-radius:16px;background:transparent;color:var(--ink);font:inherit;cursor:pointer}.pt-wk.on{border-style:solid;background:var(--card);box-shadow:var(--sh)}
+.pt-wk .pw-i{font-size:24px;line-height:1}.pt-wk .pw-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.pt-wk .pw-t b{font-size:15.5px}.pt-wk small{color:var(--ink3);font-size:13px;line-height:1.3}.pt-wk .pw-go{color:var(--acc);font-weight:650;font-size:14px;white-space:nowrap}
+.ptweek .pw-kid{display:grid;grid-template-columns:auto 1fr 96px auto;align-items:center;gap:2px 10px;margin:0 0 10px}.ptweek .pw-kid b{font-size:16px;min-width:0;overflow:hidden;text-overflow:ellipsis}.ptweek .pw-kid .inp{min-width:0;width:96px;text-align:right}.ptweek .pw-kid small{grid-column:2/-1;color:var(--ink3);font-size:13px}
+.ptweek .chips[data-f="d"]{flex-wrap:nowrap;gap:5px}.ptweek .chips[data-f="d"] .chip{flex:1;min-width:0;padding-left:0;padding-right:0;justify-content:center;text-align:center}.ptweek .pw-next{font-weight:600;color:var(--ink2)}.tk-geld{font-weight:500;color:var(--ink3)}
 </style>
 </head>
 <body>
-<!-- Familienplaner · Version 1.24.0 · Stand 23.12.2026 22:23 -->
+<!-- Familienplaner · Version 1.24.1 · Stand 23.12.2026 22:43 -->
 <div class="app"><nav id="rail"></nav><div id="main"><header id="top"></header><section id="view"></section><nav id="tabs"></nav></div></div>
 <button id="fab" aria-label="Neu" style="display:none"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
 <div id="sheets"></div><div id="toasts"></div>
 <script>
 'use strict';
 /* ===== Familienplaner · Kern ===== */
-const APP_V = '1.24.0', APP_STAND = '23.12.2026 22:23', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
+const APP_V = '1.24.1', APP_STAND = '23.12.2026 22:43', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -3791,11 +3795,11 @@ V.punkte = {
       : '<div class="empty">Noch keine Belohnungen. <button class="btn pri" data-act="rwTpl">Vorschläge übernehmen</button></div>';
     const hist = Pts.hist(sel).slice(0, 40);
     const hh = '<div class="chips seg hfilter">' + '<button class="chip" aria-pressed="' + (!sel) + '" data-act="ptHist" data-m="">Alle</button>' + ppl.map(m => '<button class="chip" aria-pressed="' + (sel === m.id) + '" data-act="ptHist" data-m="' + m.id + '">' + av(m, 20) + ' ' + esc(m.n) + '</button>').join('') + '</div>' +
-      (hist.length ? '<div class="card list">' + hist.map(h => '<div class="mrow">' + av(M.get(h.m), 28) + '<div class="mrow-t"><b>' + esc(h.ic || (h.ty === 'r' ? '🎁' : h.ty === 'a' ? '💶' : h.ty === 'b' ? '✨' : '✅')) + ' ' + esc(h.r || '') + '</b><small>' + new Date(h.at).toLocaleString('de-DE', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) + (h.ty === 'r' ? ' · eingelöst' : h.ty === 'a' ? ' · ausgezahlt' : h.ty === 'z' ? ' · auf 0 gesetzt' : h.ty === 'b' ? (h.p < 0 ? ' · Abzug' : ' · Bonus') : '') + '</small></div><span class="hp ' + (h.p < 0 ? 'neg' : '') + '">' + (h.p > 0 ? '+' : '') + (mon ? Pts.eur(h.p) : h.p) + '</span><button class="ib sm" data-act="ptDel" data-id="' + h.id + '">' + ic('trash') + '</button></div>').join('') + '</div>' : '<div class="empty sm">Noch keine Punkte gesammelt.</div>');
+      (hist.length ? '<div class="card list">' + hist.map(h => '<div class="mrow">' + av(M.get(h.m), 28) + '<div class="mrow-t"><b>' + esc(h.ic || (h.ty === 'r' ? '🎁' : h.ty === 'a' ? '💶' : h.ty === 'b' ? '✨' : '✅')) + ' ' + esc(h.r || '') + '</b><small>' + new Date(h.at).toLocaleString('de-DE', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) + (h.ty === 'r' ? ' · eingelöst' : h.ty === 'a' ? ' · ausgezahlt' : h.ty === 'z' ? ' · auf 0 gesetzt' : h.ty === 'w' ? ' · automatisch' : h.ty === 'b' ? (h.p < 0 ? ' · Abzug' : ' · Bonus') : '') + '</small></div><span class="hp ' + (h.p < 0 ? 'neg' : '') + '">' + (h.p > 0 ? '+' : '') + (mon ? Pts.eur(h.p) : h.p) + '</span><button class="ib sm" data-act="ptDel" data-id="' + h.id + '">' + ic('trash') + '</button></div>').join('') + '</div>' : '<div class="empty sm">Noch keine Punkte gesammelt.</div>');
     /* umschaltbar: Sterne oder Taschengeld – gezählt wird dasselbe, nur die Anzeige ändert sich */
     const mode = '<div class="pt-mode"><div class="chips seg"><button type="button" class="chip" data-act="ptMode" data-v="0" aria-pressed="' + !mon + '">⭐ Sterne</button><button type="button" class="chip" data-act="ptMode" data-v="1" aria-pressed="' + mon + '">💶 Taschengeld</button></div>' +
       (mon ? '<small>1 Stern = ' + Pts.short(1) + ' · <button type="button" class="lnk" data-act="ptMode" data-v="1">ändern</button></small>' : '') + '</div>';
-    return '<div class="punkte">' + mode + '<div class="pcards">' + cards + '</div><h4>' + ic('gift') + ' Belohnungen</h4>' + rw + '<h4>Verlauf</h4>' + hh + '</div>';
+    return '<div class="punkte">' + mode + (mon ? Wk.row() : '') + '<div class="pcards">' + cards + '</div><h4>' + ic('gift') + ' Belohnungen</h4>' + rw + '<h4>Verlauf</h4>' + hh + '</div>';
   }
 };
 ACT.ptHist = a => { UI.p.hm = a.dataset.m; UI.render(); };
@@ -3870,7 +3874,8 @@ ACT.ptMode = a => Lock.need('x', () => {
     '<div class="row end"><button type="button" class="btn ghost" data-x="0">Abbrechen</button><button class="btn pri">' + (Pts.money() ? 'Speichern' : 'Auf Taschengeld umstellen') + '</button></div></form>' });
   const f = $('form', sh.el), draw = () => { const c = +F.read(f).c || 10; $('.pt-ex', f).innerHTML = ex(c); $('.pt-ex2', f).textContent = (2 * c < 100 ? 2 * c + ' ct' : (2 * c / 100).toFixed(2).replace('.', ',') + ' €'); };
   f.addEventListener('chips', draw); draw(); $('[data-x="0"]', f).onclick = () => sh.close();
-  f.addEventListener('submit', e => { e.preventDefault(); const c = +F.read(f).c || 10; Store.set('set/geld', { on: 1, c }); sh.close(); Snd.ok(); toast('💶 Ab jetzt Taschengeld – 1 Stern = ' + (c < 100 ? c + ' ct' : '1 €')); });
+  f.addEventListener('submit', e => { e.preventDefault(); const c = +F.read(f).c || 10, now = Pts.cfg(), w = now.w && typeof now.w === 'object' ? (Pts.money() ? now.w : Wk.restart(now.w)) : null;     // (das feste Taschengeld bleibt erhalten; nach einer Pause zählt es erst ab heute wieder)
+    Store.set('set/geld', { ...now, on: 1, c, ...(w ? { w } : {}) }); sh.close(); Snd.ok(); toast('💶 Ab jetzt Taschengeld – 1 Stern = ' + (c < 100 ? c + ' ct' : '1 €')); });
 });
 /* Auszahlen: das Kind bekommt Geld in die Hand, das Guthaben in der App wird kleiner */
 ACT.ptPay = a => Lock.need('x', () => {
@@ -3885,6 +3890,93 @@ ACT.ptPay = a => Lock.need('x', () => {
     e.preventDefault(); const p = Math.min(b, Pts.stars(f.p.value)); if (!p) { toast('Bitte einen Betrag eintragen, z. B. 2,00', { bad: true }); return; }
     const id = uid(); Store.set('lg/' + id, { m: m.id, p: -p, r: 'Ausgezahlt', ic: '💶', at: Date.now(), ty: 'a' }); sh.close(); Snd.ok();
     toast('💶 ' + Pts.eur(p) + ' an ' + esc(m.n) + ' ausgezahlt', { ms: 6000, act: 'Rückgängig', fn: () => Store.del('lg/' + id) });
+  });
+});
+
+/* ===== Festes Taschengeld: jede Woche (oder jeden Monat) von selbst gutschreiben – nur im Taschengeld-Modus.
+   set/geld/w { on, f: 'w' Woche | 'm' Monat, d: Wochentag 1..7, k: { <Kind>: { a: Cent, s: zählt ab, l: zuletzt gebucht } } }
+   Gebucht wird unter einem festen Namen (lg/tg<Datum>_<Kind>): Buchen zwei Geräte gleichzeitig, entsteht trotzdem nur ein Eintrag.
+   „l“ merkt sich den letzten gebuchten Tag – ein Eintrag, den die Eltern im Verlauf löschen, kommt deshalb nicht wieder. ===== */
+const TG_AGE = [[5, 100, 200, 'w'], [7, 200, 300, 'w'], [9, 300, 400, 'w'], [11, 1500, 2500, 'm'], [13, 2000, 3000, 'm'], [15, 2500, 4500, 'm']];     // Richtwerte (Deutsches Jugendinstitut, Stand 2024): bis Alter, von, bis (in Cent), pro Woche oder Monat
+const Wk = {
+  cfg() { const w = Pts.cfg().w; return w && typeof w === 'object' ? w : {}; },
+  on() { return Pts.money() && !!this.cfg().on; },
+  freq() { return this.cfg().f === 'm' ? 'm' : 'w'; },
+  day() { const d = +this.cfg().d; return d >= 1 && d <= 7 ? d : 6; },
+  list() { const k = this.cfg().k || {}; return M.kids().filter(m => k[m.id] && +k[m.id].a > 0).map(m => [m, k[m.id]]); },
+  stars(a) { return Math.max(1, Math.round((+a || 0) / Pts.cent())); },
+  isDue(d, f, wd) { return f === 'm' ? d.slice(8) === '01' : Dt.dow(d) === wd; },
+  /* erster Tag, der noch nicht gebucht ist – höchstens 12 Wochen zurück (falls die App lange aus war, wird so viel nachgeholt) */
+  from(k, td) { let a = k && k.s ? k.s : td; if (k && k.l && k.l >= a) a = Dt.add(k.l, 1); const min = Dt.add(td, -84); return a < min ? min : a; },
+  dues(k, td, f, wd) { const out = []; for (let d = this.from(k, td); d <= td; d = Dt.add(d, 1)) if (this.isDue(d, f, wd)) out.push(d); return out; },
+  next(k, td, f, wd) { let d = this.from(k, td); for (let i = 0; i < 120; i++, d = Dt.add(d, 1)) if (this.isDue(d, f, wd)) return d; return ''; },
+  when(f, wd) { return f === 'm' ? 'jeden Monat am 1.' : 'jeden ' + Dt.WD[wd - 1]; },
+  nextTxt(d, td) { const n = Dt.diff(td, d); return n <= 0 ? 'heute' : n === 1 ? 'morgen' : Dt.fmt(d, 'day'); },
+  restart(w) { const td = Dt.today(), k = {}; for (const [id, v] of Object.entries(w.k || {})) k[id] = { ...v, s: td }; return { ...w, k }; },
+  hint(m, td) {
+    if (!m.b || +m.b.slice(0, 4) < 1901) return ''; let a = +td.slice(0, 4) - +m.b.slice(0, 4); if (td.slice(5) < m.b.slice(5)) a--;
+    const r = a < 0 ? null : TG_AGE.find(x => a <= x[0]); if (!r) return '';
+    const e = c => c % 100 ? (c / 100).toFixed(2).replace('.', ',') : String(c / 100);
+    return 'Richtwert ' + (a < 6 ? 'unter 6 Jahren' : 'mit ' + a + ' Jahren') + ': ' + e(r[1]) + '–' + e(r[2]) + ' € pro ' + (r[3] === 'm' ? 'Monat' : 'Woche');
+  },
+  /* Zeile auf der Punkte-Seite */
+  row() {
+    if (!M.kids().length) return '';
+    const ls = this.list(), td = Dt.today(), f = this.freq(), wd = this.day();
+    if (!this.cfg().on || !ls.length) return '<button type="button" class="pt-wk" data-act="ptWeek"><span class="pw-i">🗓️</span><span class="pw-t"><b>Festes Taschengeld</b><small>Jede Woche von selbst gutschreiben – für jedes Kind einstellbar</small></span><span class="pw-go">Einrichten ›</span></button>';
+    const nx = ls.map(([, k]) => this.next(k, td, f, wd)).filter(Boolean).sort()[0];
+    return '<button type="button" class="pt-wk on" data-act="ptWeek"><span class="pw-i">🗓️</span><span class="pw-t"><b>Taschengeld ' + this.when(f, wd) + '</b><small>' + ls.map(([m, k]) => esc(m.n) + ' ' + Pts.eur(this.stars(k.a))).join(' · ') + '</small>' + (nx ? '<small>Nächstes Mal: ' + this.nextTxt(nx, td) + '</small>' : '') + '</span><span class="pw-go">ändern ›</span></button>';
+  },
+  /* Buchen: nur mit frischem Stand vom Server, damit ein Gerät mit altem Stand nichts doppelt oder falsch bucht */
+  tick() {
+    if (!Store.ready || Store.status !== 'live' || !this.on()) return;
+    const td = Dt.today(), f = this.freq(), wd = this.day(), u = {}, got = [];
+    for (const [m, k] of this.list()) {
+      const ds = this.dues(k, td, f, wd); if (!ds.length) continue; const p = this.stars(k.a);
+      for (const d of ds) u['lg/tg' + d.replace(/-/g, '') + '_' + m.id] = { m: m.id, p, r: 'Taschengeld', ic: '💶', at: d === td ? Date.now() : new Date(d + 'T12:00:00').getTime(), ty: 'w' };
+      u['set/geld/w/k/' + m.id + '/l'] = ds[ds.length - 1]; got.push(esc(m.n) + ' +' + Pts.eur(p * ds.length));
+    }
+    if (!got.length) return;
+    Store.upd('', u); toast('💶 Taschengeld: ' + got.join(', '), { ms: 6000 });
+  },
+  init() {
+    Store.on(p => { const q = String(p || '').replace(/^\//, ''); if (q === '' || q === '#status' || q.startsWith('set')) { clearTimeout(this._c); this._c = setTimeout(() => this.tick(), 700); } });
+    setInterval(() => this.tick(), 60000); setTimeout(() => this.tick(), 4000);
+  }
+};
+ACT.ptWeek = () => Lock.need('x', () => {
+  const kids = M.kids(); if (!Pts.money() || !kids.length) return;
+  const k0 = Wk.cfg().k || {}, td = Dt.today(), eu = c => (c / 100).toFixed(2).replace('.', ',');
+  const hints = kids.map(m => Wk.hint(m, td));
+  const rows = kids.map((m, i) => { const k = k0[m.id]; return '<div class="pw-kid">' + av(m, 34) + '<b>' + esc(m.n) + '</b><input class="inp num" type="text" inputmode="decimal" maxlength="7" name="a_' + m.id + '" value="' + (k && +k.a > 0 ? eu(Wk.stars(k.a) * Pts.cent()) : '') + '" placeholder="0,00" aria-label="Betrag für ' + esc(m.n) + ' in Euro"><span>€</span>' + (hints[i] ? '<small>' + hints[i] + '</small>' : '') + '</div>'; }).join('');
+  const sh = Sheet.open({ title: '🗓️ Festes Taschengeld', small: true, cls: 'ptweek', html: '<form class="frm"><p class="hint">Die App schreibt das Taschengeld von selbst gut. Es steht dann beim Guthaben und im Verlauf.</p>' +
+    '<label class="lbl">Wie oft?</label>' + F.seg('f', [['w', 'Jede Woche'], ['m', 'Jeden Monat']], Wk.freq()) +
+    '<div class="pw-day"><label class="lbl">An welchem Tag?</label>' + F.seg('d', Dt.WDS.map((t, i) => [i + 1, t]), Wk.day()) + '</div><p class="hint pw-m1">Immer am 1. des Monats.</p>' +
+    '<label class="lbl">Wer bekommt wie viel? (in Euro)</label>' + rows + '<p class="hint">Feld leer lassen: Dieses Kind bekommt kein festes Taschengeld.' + (hints.some(Boolean) ? ' Richtwerte: Empfehlung des Deutschen Jugendinstituts (Stand 2024).' : '') + '</p><p class="hint pw-next"></p>' +
+    '<div class="row end wrap">' + (Wk.on() && Wk.list().length ? '<button type="button" class="btn ghost" data-x="off">Ausschalten</button>' : '') + '<button type="button" class="btn ghost" data-x="0">Abbrechen</button><button class="btn pri">Speichern</button></div></form>' });
+  const f = $('form', sh.el), val = () => { const v = F.read(f); return { v, fq: v.f === 'm' ? 'm' : 'w', d: clamp(+v.d || 6, 1, 7) }; };
+  /* was nach dem Speichern für ein Kind gilt: läuft es schon, bleibt alles; sonst zählt es ab heute */
+  const kNew = (m, cur, on) => { const o = cur[m.id]; return { s: on && o && +o.a > 0 ? o.s || td : td, ...(o && o.l ? { l: o.l } : {}) }; };
+  const draw = () => {
+    const { v, fq, d } = val(), cur = Wk.cfg().k || {}, on = Wk.on();
+    $('.pw-day', f).style.display = fq === 'm' ? 'none' : ''; $('.pw-m1', f).style.display = fq === 'm' ? '' : 'none';
+    const ns = kids.filter(m => Pts.stars(v['a_' + m.id])).map(m => Wk.next(kNew(m, cur, on), td, fq, d)).filter(Boolean).sort(), nx = ns[0] || Wk.next({ s: td }, td, fq, d);
+    $('.pw-next', f).textContent = 'Nächstes Mal: ' + (nx <= td ? 'heute, gleich nach dem Speichern' : Wk.nextTxt(nx, td)) + '.';
+  };
+  f.addEventListener('chips', draw); f.addEventListener('input', draw); draw();
+  f.addEventListener('click', e => {
+    const x = e.target.closest('[data-x]'); if (!x) return;
+    if (x.dataset.x === '0') { sh.close(); return; }
+    const w = Wk.cfg(); Store.set('set/geld/w', { ...w, on: 0 }); sh.close();
+    toast('Festes Taschengeld ist aus', { ms: 6000, act: 'Rückgängig', fn: () => Store.set('set/geld/w', { ...Wk.cfg(), on: 1 }) });
+  });
+  f.addEventListener('submit', e => {
+    e.preventDefault(); const { v, fq, d } = val(), cur = Wk.cfg().k || {}, on = Wk.on(), k = {};
+    for (const m of kids) { const st = Math.min(9999, Pts.stars(v['a_' + m.id])); if (st) k[m.id] = { a: st * Pts.cent(), ...kNew(m, cur, on) }; }
+    if (!Object.keys(k).length) { toast('Bitte bei mindestens einem Kind einen Betrag eintragen, z. B. 1,00', { bad: true }); return; }
+    Store.set('set/geld/w', { on: 1, f: fq, d, k }); sh.close(); Snd.ok();
+    toast('🗓️ Taschengeld ' + Wk.when(fq, d) + ': ' + kids.filter(m => k[m.id]).map(m => esc(m.n) + ' ' + Pts.eur(Wk.stars(k[m.id].a))).join(', '));
+    setTimeout(() => Wk.tick(), 300);
   });
 });
 
@@ -5918,7 +6010,7 @@ V.hilfe = {
       q('Kids-Modus', '<p><b>Einschalten</b> geht von jeder Seite: am Tablet links unten das kleine Gesicht 🙂 neben dem Schloss (es bleibt auf jeder Seite im Bild), am Handy klein ganz rechts in der unteren Leiste „Kids“ (oder Mehr → Kids-Modus). <b>Ausschalten:</b> im Kids-Modus das kleine Schloss oben rechts – mit der Eltern-PIN. Dann sehen die Kinder ihre Aufgaben groß zum Abhaken, was als Nächstes kommt und was es zu essen gibt. <b>Vorlesen</b> liest den Tag vor, bei <b>Frag mich!</b> fragen sie per Stimme, zum Beispiel „Wann ist Fußball?“ oder „Wie oft muss ich noch schlafen bis Weihnachten?“. Die Antworten kommen aus eurem Familienplaner, ohne KI und ohne Kosten.</p><p><b>Ausschalten:</b> unten rechts auf „Eltern“ tippen – im Tierzimmer, im Spieltreff und bei den Lernspielen auf das kleine Schloss oben. Mit Eltern-PIN geht das nur mit der PIN. Damit die Kinder auch nicht aus der App herauskommen: App anheften (siehe „So bleibt die App immer vorne“).</p>', 'kids') +
       q('Haustier füttern, streicheln, spielen', '<p>Im Kids-Modus aufs Tier tippen – es hat ein eigenes Zimmer. Dort lebt es: atmet, hüpft, läuft herum, gähnt abends und schläft nachts.</p><ul><li><b>Füttern:</b> Essen aufs Tier ziehen oder antippen. Jeden Tag 2 Portionen, für jede erledigte Aufgabe eine mehr. Jedes Tier hat ein Lieblingsessen.</li><li><b>Streicheln:</b> mit dem Finger übers Tier – Herzchen und sein eigenes Geräusch. Dreimal schnell tippen kitzelt.</li><li><b>Ball, Baden, Bürsten, Tricks</b> – neue Tricks, Kleidung und Zuhause (Strand, Schloss, Unterwasser, Weltraum) kommen mit den Leveln, ohne Sterne auszugeben.</li><li><b>Hunger, Liebe, Spaß</b> sinken tagsüber langsam. Das Tier wird nie krank – es vermisst die Kinder höchstens.</li><li><b>Spieltreff:</b> alle Tiere zusammen auf der Wiese.</li></ul>') +
       q('Lernspiele beim Tier', '<p>Im Tierzimmer auf <b>🎓</b> tippen: Das Tier wird zum Lehrer und fragt mit seiner Stimme – ganz ohne Schrift. An der Tafel steht die Aufgabe als Bild, geantwortet wird durch Antippen.</p><ul><li><b>21 Spiele in vier Farben:</b> Zahlen (gelb): Zählen, Mehr oder weniger, Zahlen suchen, Zahlenreihe, Plus, Minus, Malnehmen, Uhr. Sehen (rosa): Farben, Formen, Groß und klein, Schatten, Reihen. Denken (grün): Suchen, Gefühle, Was passt nicht, Paare finden, Jahreszeiten. Buchstaben (blau): Anfangsbuchstaben, Buchstaben suchen, Silben klatschen.</li><li><b>Einstellen (Eltern):</b> ⚙️ oben in der Spiele-Auswahl oder Mehr → Kids-Modus → „Lernspiele einstellen“. Je Kind: Schwierigkeit (automatisch nach Alter oder „Aufgaben wie für 3 bis 9 Jahre“), „Passt sich an“ und welche Spiele es sieht. Für alle: Aufgaben pro Runde (3, 5, 8, 10), Sterne am Tag und Sprechtempo.</li><li><b>Schwierigkeit:</b> Ohne eigene Einstellung richtet sie sich nach dem Alter (Geburtstag unter Familie & Profile) und passt sich an – klappt eine Runde ohne Fehler, wird es beim nächsten Mal etwas schwerer, bei vielen Fehlern leichter.</li><li><b>Sterne:</b> Für eine geschaffte Runde gibt es einen Stern, höchstens drei am Tag (einstellbar von 0 bis 5).</li><li><b>Ohne Schimpfen:</b> Bei einer falschen Antwort hilft das Tier, nach dem zweiten Versuch zeigt es die richtige.</li><li><b>Stimme:</b> Beim Lernen spricht das Tier langsamer und ruhiger als sonst – wie langsam, stellt ihr bei „Sprechtempo beim Lernen“ ein.</li></ul><p>Nachts schläft das Tier – dann wird nicht gelernt. Ist der Ton am Gerät aus, zeigt die Tafel bei manchen Spielen ein Bild als Hilfe.</p>') +
-      q('Taschengeld statt Sterne', '<p>Mehr → <b>Punkte & Belohnungen</b>: oben steht der Umschalter <b>⭐ Sterne | 💶 Taschengeld</b>. Beim Umstellen legst du fest, was ein Stern wert ist (5 ct bis 1 €) – danach steht überall Geld: beim Guthaben, bei den Belohnungen, im Verlauf, bei den Aufgaben („+20 ct“) und in der Kinder-Ansicht. Gezählt wird weiter in Sternen, deshalb geht beim Umschalten nichts verloren und du kannst jederzeit zurück.</p><p><b>Auszahlen ›</b> an der Karte eines Kindes: Der Betrag geht vom Guthaben ab und steht im Verlauf. Mit <b>± Geld</b> gibst du etwas dazu oder ziehst etwas ab. Lernspiele geben im Taschengeld-Modus kein Geld; das Tierzimmer zeigt weiter Sterne.</p>') +
+      q('Taschengeld statt Sterne', '<p>Mehr → <b>Punkte & Belohnungen</b>: oben steht der Umschalter <b>⭐ Sterne | 💶 Taschengeld</b>. Beim Umstellen legst du fest, was ein Stern wert ist (5 ct bis 1 €) – danach steht überall Geld: beim Guthaben, bei den Belohnungen, im Verlauf, bei den Aufgaben („+20 ct“) und in der Kinder-Ansicht. Gezählt wird weiter in Sternen, deshalb geht beim Umschalten nichts verloren und du kannst jederzeit zurück.</p><p><b>Auszahlen ›</b> an der Karte eines Kindes: Der Betrag geht vom Guthaben ab und steht im Verlauf. Mit <b>± Geld</b> gibst du etwas dazu oder ziehst etwas ab. Lernspiele geben im Taschengeld-Modus kein Geld; das Tierzimmer zeigt weiter Sterne.</p><p><b>Festes Taschengeld:</b> Unter dem Umschalter steht die Zeile <b>🗓️ Festes Taschengeld</b>. Dort stellst du ein, welches Kind wie viel bekommt – jede Woche an einem Wochentag deiner Wahl oder jeden Monat am 1. Die App schreibt das Geld dann von selbst gut (es steht im Verlauf mit „automatisch“). War die App ein paar Tage aus, holt sie die verpassten Wochen nach. Mit <b>Ausschalten</b> machst du Pause. Das Tier wächst vom festen Taschengeld nicht – nur von erledigten Aufgaben.</p>') +
       q('Sternen-Haustier', '<p>Im Kids-Modus hat jedes Kind ein eigenes Tier (Drache, Hund, Einhorn …). Es schlüpft nach 5 Sternen aus dem Ei und wächst mit allen Sternen, die das Kind je verdient – Einlösen macht es nicht kleiner. Ab Level 4, 6, 10 und 15 gibt es etwas zum Anziehen. Abzeichen: 7-Tage-Serie, Zahnputz-Profi, Frühaufsteher, Ordnungs-Held, Leseratte, 50/100/500 Sterne. Ausschalten: Mehr → Kids-Modus.</p>') +
       q('Sprachbefehle', '<p>Am Tablet links auf <b>Sprechen</b> tippen (am Handy auf „Heute“ oben das Mikrofon). „Milch und Eier auf die Einkaufsliste“, „Schrauben auf die Baumarkt-Liste“ und Fragen wie „Was gibt es heute zu essen?“ versteht die App selbst. Termine, Aufgaben und Essen („Trag Freitag 15 Uhr Zahnarzt mit Mia ein“) versteht Claude, wenn unter Mehr → Einstellungen → Claude „Sprachbefehle mit Claude verstehen“ an ist. Alles lässt sich mit <b>Rückgängig</b> zurücknehmen.</p>') +
       q('Woche planen & Was koche ich?', '<p>Essen → Wochenplan → <b>✨ Woche planen</b>: Wünsche wählen (gesund, kalorienarm, vegetarisch, schnell …) und bei <b>„Wie oft pro Woche?“</b> einstellen, wie oft es Fleisch, Fisch und Vegetarisches geben soll (z. B. 5× Fleisch, 1× Fisch, 1× vegetarisch – was schon geplant ist, zählt mit). Claude füllt die freien Mahlzeiten mit euren Rezepten und neuen Ideen. Einzelne Gerichte mit 🔄 tauschen oder weglassen, dann übernehmen und „Was fehlt?“ auf die Einkaufsliste. <b>📷 Was koche ich?</b>: Foto vom Kühlschrank – Claude schlägt passende Gerichte vor.</p><p><b>👎 Was ihr nicht mögt</b> merkt sich der Familienplaner – genau mit der Form: „Tomaten nicht ganz und nicht in Stücken“ heißt, Tomatenmark und Tomatensoße bleiben okay. Gelernt wird beim Weglassen oder Tauschen im Plan („Warum? 👎 Mag ich nicht“), am Rezept mit 👎 oder per Sprache: „Ich mag keine ganzen Tomaten, aber Tomatenmark geht“. Rezepte damit bekommen ein 👎 und gehen nicht mehr in den Plan.</p>') +
@@ -8911,7 +9003,7 @@ const Pet = {
   kind(e) { return (PET_ANIMALS.find(a => a[0] === e) || [e, 'Tier'])[1]; },
   earned(kid) {
     let e = 0;
-    for (const v of Object.values(S().lg || {})) if (v && v.m === kid && v.ty !== 'z') { if (v.ty === 'c') e += v.e != null ? +v.e || 0 : Math.max(0, +v.p || 0); else if (+v.p > 0) e += +v.p; }
+    for (const v of Object.values(S().lg || {})) if (v && v.m === kid && v.ty !== 'z' && v.ty !== 'w') { if (v.ty === 'c') e += v.e != null ? +v.e || 0 : Math.max(0, +v.p || 0); else if (+v.p > 0) e += +v.p; }
     return e;
   },
   need(L) { return 5 * (L - 1) * L / 2; },
@@ -8950,7 +9042,7 @@ const Pet = {
   stats(kid) {
     const days = new Set(); let zahn = 0, frueh = 0, ordnung = 0, lesen = 0;
     for (const v of Object.values(S().lg || {})) {
-      if (!v || v.m !== kid || !(+v.p > 0) || v.ty === 'c' || v.ty === 'z') continue;
+      if (!v || v.m !== kid || !(+v.p > 0) || v.ty === 'c' || v.ty === 'z' || v.ty === 'w') continue;
       const dt = new Date(v.at), n = KQ.n(v.r || ''); days.add(Dt.dt(dt).slice(0, 10));
       if (/zahn/.test(n)) zahn++;
       if (v.ty === 't' && dt.getHours() * 60 + dt.getMinutes() < 450) frueh++;
@@ -9347,7 +9439,7 @@ const PetLife = {
   /* Futter: jeden Tag 2 Portionen, für jede erledigte Aufgabe eine mehr */
   food(kid) {
     const d = Dt.today(), ft = getP(S(), 'pet/' + kid + '/ft') || {}, ate = ft.d === d ? +ft.n || 0 : 0; let got = 2;
-    for (const v of Object.values(S().lg || {})) if (v && v.m === kid && +v.p > 0 && v.ty !== 'c' && v.at && Dt.ymd(new Date(v.at)) === d) got++;
+    for (const v of Object.values(S().lg || {})) if (v && v.m === kid && +v.p > 0 && v.ty !== 'c' && v.ty !== 'w' && v.at && Dt.ymd(new Date(v.at)) === d) got++;
     return { got, ate, left: Math.max(0, got - ate) };
   },
   eat(kid) { const f = this.food(kid); Store.set('pet/' + kid + '/ft', { d: Dt.today(), n: f.ate + 1 }); },
@@ -14663,7 +14755,7 @@ const Pflege = {
     for (const [id, s] of Object.entries(S().sg || {})) if (!s || !s.d || s.d < Dt.add(Dt.today(), -1)) u['sg/' + id] = null;
     for (const [id, t] of Object.entries(S().tk || {})) if (t.k === 'o' && t.x && Object.keys(t.x).length && Object.values(t.x).every(ts => Date.now() - ts > 60 * 864e5)) u['tk/' + id] = null;
     const sums = {}, earn = {};
-    for (const [id, l] of Object.entries(S().lg || {})) if (l.at < cutLg && l.ty !== 'c') { sums[l.m] = (sums[l.m] || 0) + (+l.p || 0); if (+l.p > 0) earn[l.m] = (earn[l.m] || 0) + +l.p; u['lg/' + id] = null; }
+    for (const [id, l] of Object.entries(S().lg || {})) if (l.at < cutLg && l.ty !== 'c') { sums[l.m] = (sums[l.m] || 0) + (+l.p || 0); if (+l.p > 0 && l.ty !== 'w') earn[l.m] = (earn[l.m] || 0) + +l.p; u['lg/' + id] = null; }
     /* e = alle je verdienten Sterne (für das Haustier-Level), p = Kontostand */
     for (const [m, p] of Object.entries(sums)) { const cur = getP(S(), 'lg/c_' + m), e0 = cur ? (cur.e != null ? +cur.e || 0 : Math.max(0, +cur.p || 0)) : 0; u['lg/c_' + m] = { m, p: p + (cur ? +cur.p || 0 : 0), e: e0 + (earn[m] || 0), r: 'Punkte aus früheren Monaten', ic: '📦', at: cutLg, ty: 'c' }; }
     if (Object.keys(u).length) { Store.upd('', u); Log.add('Aufgeräumt: ' + Object.keys(u).length + ' alte Einträge'); }
@@ -15914,7 +16006,7 @@ function start() {
   Act.init(); AppleIn.init(); Cam.init(); Acc.init(); CamDash.init();
   const v = D.start || 'heute'; UI.go(V[v] ? v : 'heute');
   Store.connect(); Store.watch(); Alerts.init(); Idle.init(); Wake.sync();
-  Kids.init(); Cmd.init(); Muell.init(); Bell.init(); Mit.init(); Bk.init();
+  Kids.init(); Cmd.init(); Muell.init(); Bell.init(); Mit.init(); Bk.init(); Wk.init();
   Store.on(p => { if (p && p[0] !== '#') { Push.sync(); if (p === '/' || /^cal/.test(p)) Ext.refresh(); } });
   setTimeout(() => { Wx.refresh(); Ext.refresh(); devBeat(true); Push.sync(true); if (Push.worker() && D.pushOn) Push.reg(); }, 1500);
   /* Mitteilungs-Anmeldung prüfen: nach dem Start und am Tablet alle 6 Stunden (abgelaufene Anmeldungen erneuern sich selbst) */
