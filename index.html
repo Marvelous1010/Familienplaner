@@ -206,7 +206,9 @@ body:not(.wide) .tcol{min-width:0;max-width:none;border-radius:20px}
 .lcards{display:flex;flex-direction:column;gap:8px}.lcard{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:18px;background:var(--card);box-shadow:var(--sh);text-align:left;border:2px solid transparent}.lcard.on{border-color:var(--acc)}.lcard .le{font-size:28px}.lcard .lt{flex:1;display:flex;flex-direction:column}.lcard .lt small{color:var(--ink3)}.lcard.add{justify-content:center;color:var(--acc);font-weight:650;box-shadow:none;border:2px dashed var(--line);background:transparent}
 .lpage{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);padding:12px 14px 16px}
 .lhead{display:flex;align-items:center;gap:8px;margin-bottom:10px}.lhead .le{font-size:28px}.lhead h3{flex:1;font-size:20px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.ladd{display:flex;gap:6px;margin-bottom:8px}.lsug{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}.lsug .pill{background:var(--acc2);color:var(--acc);font-weight:650}
+.ladd{display:flex;gap:6px;margin-bottom:8px}.lsug{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}.lsug .pill{background:var(--acc2);color:var(--acc);font-weight:650}.lsug .pill.all{background:var(--card);color:var(--ink);border:1.5px solid var(--line);font-weight:750}
+.lh .lh-so{margin:10px 0 4px}.lh .lh-so .chip{flex:1}.lh-body{max-height:min(58vh,560px);overflow-y:auto;margin:0 -4px;padding:0 4px}.lh-row{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line);min-height:50px}.lh-row label{flex:1;display:flex;align-items:center;gap:12px;min-width:0;padding:8px 2px;cursor:pointer}.lh-row label span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:650}.lh-row label small{color:var(--ink3);font-weight:600;white-space:nowrap}.lh-row input[type=checkbox]{width:24px;height:24px;flex:none;accent-color:var(--acc)}.lh-row.on label{opacity:.5}.lh-row .inp.sm{width:auto;max-width:42%}.lh-row .ib.sm{flex:none;color:var(--ink3)}
+.lh .lgrp h5{display:flex;align-items:center;gap:8px}.lh .lgrp h5 .lnk{margin-left:auto;font-size:12.5px}.lh-more{margin-top:14px}.lh-more summary{font-weight:750;color:var(--ink2);padding:8px 2px;cursor:pointer}.lh-foot{position:sticky;bottom:0;padding-top:12px}
 .lgrp h5{font-size:13px;color:var(--ink3);margin:14px 4px 4px;font-weight:700}
 .li{display:flex;align-items:center;gap:10px;padding:4px 2px;border-bottom:1px solid var(--line);min-height:52px;background:var(--card)}.li:last-child{border-bottom:0}
 .lchk{width:32px;height:32px;border-radius:50%;border:2.5px solid var(--line);display:flex;align-items:center;justify-content:center;color:transparent;flex:none}.lchk .ic{width:20px;height:20px}
@@ -1066,14 +1068,14 @@ ol.steps{margin:0 0 10px;padding-left:20px;line-height:1.45}ol.steps li{margin:4
 </style>
 </head>
 <body>
-<!-- Familienplaner · Version 1.18.4 · Stand 23.12.2026 06:28 -->
+<!-- Familienplaner · Version 1.18.5 · Stand 23.12.2026 06:42 -->
 <div class="app"><nav id="rail"></nav><div id="main"><header id="top"></header><section id="view"></section><nav id="tabs"></nav></div></div>
 <button id="fab" aria-label="Neu" style="display:none"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
 <div id="sheets"></div><div id="toasts"></div>
 <script>
 'use strict';
 /* ===== Familienplaner · Kern ===== */
-const APP_V = '1.18.4', APP_STAND = '23.12.2026 06:28', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
+const APP_V = '1.18.5', APP_STAND = '23.12.2026 06:42', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -1607,9 +1609,9 @@ const CATKW = (() => {
     kuehl: 'milch joghurt quark käse butter sahne schlagsahne schmand creme frischkäse mozzarella feta gouda parmesan ei eier margarine pudding skyr buttermilch kefir aufstrich hummus tofu',
     fleisch: 'hähnchen hühnchen hähnchenbrust pute putenbrust rind rindfleisch schwein schnitzel hack hackfleisch gehacktes wurst würstchen schinken salami speck fisch lachs thunfisch garnelen bratwurst aufschnitt fleisch frikadellen gulasch',
     tk: 'tiefkühl tiefkühlpizza pommes eis speiseeis fischstäbchen tk-gemüse rahmspinat eiswürfel',
-    vorrat: 'nudeln spaghetti penne fusilli reis mehl zucker salz pfeffer öl olivenöl essig tomatenmark passata dosentomaten konserve linsen kichererbsen bohnen haferflocken müsli cornflakes honig marmelade nutella senf ketchup mayonnaise mayo brühe gewürz gewürze backpulver hefe kaffee tee kakao paniermehl sauce soße pesto',
-    suess: 'schokolade chips gummibärchen kekse süßigkeiten snack nüsse popcorn bonbons riegel waffeln salzstangen',
-    getr: 'wasser mineralwasser sprudel saft orangensaft apfelsaft cola limo limonade bier wein sekt schorle apfelschorle hafermilch sojamilch eistee energy alkohol schnaps likör eierlikör whisky whiskey wodka vodka gin korn prosecco aperol lillet glühwein radler kölsch pils weißwein rotwein rosé cocktail tonic tequila rum',
+    vorrat: 'nudeln spaghetti penne fusilli reis mehl zucker salz pfeffer öl olivenöl essig tomatenmark passata dosentomaten konserve linsen kichererbsen bohnen haferflocken müsli cornflakes honig marmelade nutella senf ketchup mayonnaise mayo brühe gewürz gewürze backpulver hefe kaffee tee kakao paniermehl sauce soße pesto maggi würze fondor streusel zuckerstreusel puddingpulver vanillezucker tortenguss gelatine kuvertüre backaroma sirup apfelmus oliven mais gewürzgurken erdnussbutter zimt paprikapulver curry kümmel muskat oregano semmelbrösel grieß couscous bulgur mandeln rosinen kokosmilch sojasoße worcester tabasco remoulade dressing croutons knödel kloßteig sauerkraut',
+    suess: 'schokolade chips gummibärchen kekse süßigkeiten snack nüsse popcorn bonbons riegel waffeln salzstangen lebkuchen plätzchen spekulatius dominosteine marzipan pralinen lakritz kaugummi erdnüsse flips cracker nachos',
+    getr: 'getränke getränk wasser mineralwasser sprudel saft orangensaft apfelsaft cola limo limonade bier wein sekt schorle apfelschorle hafermilch sojamilch eistee energy alkohol schnaps likör eierlikör whisky whiskey wodka vodka gin korn prosecco aperol lillet glühwein radler kölsch pils weißwein rotwein rosé cocktail tonic tequila rum',
     drog: 'klopapier toilettenpapier küchenrolle taschentücher spülmittel waschmittel weichspüler shampoo duschgel zahnpasta zahnbürste deo seife müllbeutel schwamm schwämme reiniger tabs spülmaschinentabs creme rasierer pflaster batterien glühbirne alufolie frischhaltefolie backpapier',
     baby: 'windeln feuchttücher babybrei schnuller fläschchen babynahrung'
   };
@@ -1656,18 +1658,30 @@ const Ls = {
     const ex = this.items(l).find(i => !i.x && norm(i.t) === norm(t));
     if (ex) { Store.upd('ls/' + lid + '/i/' + ex.id, { q: ex.q && q ? ex.q + ' + ' + q : (q || ex.q || ''), ...(l.ext ? { pg: 1 } : {}) }); gxSoon(l); return ex.id; }
     const id = uid(), it = { t, q, at: Date.now(), by: D.m || '', o: -Date.now(), ...extra }; delete it._nolog;
-    if (l.k === 'shop') it.c = extra.c || guessCat(t);
+    const hk = this.hkey(t), hp = getP(l, 'h/' + hk) || {};
+    /* Regal: ausdrücklich gewählt > beim letzten Mal zugeordnet > aus dem Namen geraten */
+    if (l.k === 'shop') it.c = extra.c || (hp.c && hp.c !== 'sonst' ? hp.c : guessCat(t));
     if (l.ext) it.pg = 1;
-    const u = {}; u['i/' + id] = it; u['h/' + norm(t).replace(/[.#$\[\]\/]/g, '_')] = { t, n: ((getP(l, 'h/' + norm(t).replace(/[.#$\[\]\/]/g, '_')) || {}).n || 0) + 1, c: it.c || '' };
+    const u = {}; u['i/' + id] = it; u['h/' + hk] = { t, n: (hp.n || 0) + 1, c: it.c || '', ...(hp.x ? { x: 1 } : {}) };
     Store.upd('ls/' + lid, u); gxSoon(l);
     if (typeof Act !== 'undefined' && !extra._nolog) Act.listAdd(l, t);
     return id;
   },
   /* „auf die Einkaufsliste“ bzw. „auf „Baumarkt““ */
   onText(l) { return /liste$/i.test(l.t || '') ? 'auf die ' + l.t : 'auf „' + (l.t || 'Liste') + '“'; },
-  frequent(l, n = 10) {
+  hkey(t) { return norm(t).replace(/[.#$\[\]\/]/g, '_'); },
+  /* Regal eines früher gekauften Eintrags – „Sonstiges“ wird neu geraten (die Wortliste wächst) */
+  hcat(h) { return h && h.c && h.c !== 'sonst' ? h.c : guessCat(h && h.t || ''); },
+  /* alles, was schon einmal auf dieser Liste stand: [{ k, t, n, c, x, on }] */
+  bought(l) {
     const open = new Set(this.items(l).filter(i => !i.x).map(i => norm(i.t)));
-    return Object.values(l.h || {}).filter(h => !open.has(norm(h.t))).sort((a, b) => b.n - a.n).slice(0, n);
+    return Object.entries(l.h || {}).filter(([, h]) => h && h.t).map(([k, h]) => ({ k, t: h.t, n: +h.n || 0, c: this.hcat(h), x: !!h.x, on: open.has(norm(h.t)) }));
+  },
+  /* Vorschläge „wieder kaufen“: das Häufigste, das gerade nicht draufsteht. Auf Einkaufslisten nur aus den Lebensmittel-Regalen
+     (kein „Geschenk“, keine „Handschuhe“) und nichts, was herausgenommen wurde. */
+  frequent(l, n = 10) {
+    const food = l.k === 'shop';
+    return this.bought(l).filter(h => !h.on && !h.x && (!food || h.c !== 'sonst')).sort((a, b) => b.n - a.n || a.t.localeCompare(b.t)).slice(0, n);
   }
 };
 
@@ -4291,7 +4305,9 @@ function listPage(l) {
   const so = l.so || (l.k === 'shop' ? 'cat' : 'man');
   let body = '';
   if (so === 'cat' && l.k === 'shop') {
-    for (const [c, n, e] of CATS) { const g = open.filter(i => (i.c || 'sonst') === c).sort((a, b) => a.t.localeCompare(b.t)); if (g.length) body += '<div class="lgrp"><h5>' + e + ' ' + n + '</h5>' + g.map(i => itemRow(l, i)).join('') + '</div>'; }
+    /* „Sonstiges“ wird beim Anzeigen neu geraten – die Wortliste kennt inzwischen mehr (z. B. Maggi, Streusel) */
+    const catOf = i => i.c && i.c !== 'sonst' ? i.c : guessCat(i.t);
+    for (const [c, n, e] of CATS) { const g = open.filter(i => catOf(i) === c).sort((a, b) => a.t.localeCompare(b.t)); if (g.length) body += '<div class="lgrp"><h5>' + e + ' ' + n + '</h5>' + g.map(i => itemRow(l, i)).join('') + '</div>'; }
   } else if (so === 'abc') body = open.sort((a, b) => a.t.localeCompare(b.t)).map(i => itemRow(l, i)).join('');
   else if (so === 'due') body = open.sort(liByDue).map(i => itemRow(l, i)).join('');
   else body = open.sort((a, b) => (a.o ?? 0) - (b.o ?? 0)).map(i => itemRow(l, i, true)).join('');
@@ -4301,7 +4317,7 @@ function listPage(l) {
     (UI.wide ? '<select class="inp sm" data-act-change="lsSort" data-l="' + l.id + '">' + (l.k === 'shop' ? '<option value="cat"' + (so === 'cat' ? ' selected' : '') + '>Nach Regal</option>' : '') + LSORT.map(([v, t]) => '<option value="' + v + '"' + (so === v ? ' selected' : '') + '>' + t[0].toUpperCase() + t.slice(1) + '</option>').join('') + '</select>' : '') +
     '<button class="ib" data-act="lsMenu" data-l="' + l.id + '">' + ic('more') + '</button></div>' +
     '<div class="ladd"><input class="inp" data-k="ladd" data-l="' + l.id + '" placeholder="' + (l.k === 'shop' ? 'Was fehlt? z. B. 2 l Milch' : l.k === 'gift' ? 'Geschenkidee …' : 'Neuer Punkt …') + '" enterkeyhint="done" autocomplete="off"><button class="ib pri" data-act="liAdd" data-l="' + l.id + '">' + ic('plus') + '</button></div>' +
-    (fr.length ? '<div class="lsug">' + fr.map(h => '<button class="pill" data-act="liSug" data-l="' + l.id + '" data-t="' + esc(h.t) + '">+ ' + esc(h.t) + '</button>').join('') + '</div>' : '') +
+    (fr.length || (l.k === 'shop' && Object.keys(l.h || {}).length) ? '<div class="lsug">' + (l.k === 'shop' ? '<button class="pill all" data-act="liHist" data-l="' + l.id + '">🧾 Alles Gekaufte</button>' : '') + fr.map(h => '<button class="pill" data-act="liSug" data-l="' + l.id + '" data-t="' + esc(h.t) + '">+ ' + esc(h.t) + '</button>').join('') + '</div>' : '') +
     '<div class="litems" data-l="' + l.id + '">' + (body || '<div class="empty sm">' + (done.length ? 'Alles erledigt 🎉' : 'Noch leer') + '</div>') + '</div>' +
     (done.length ? '<details class="ldone"' + (UI.p.dopen === l.id ? ' open' : '') + '><summary>✓ Erledigt (' + done.length + ')</summary>' + done.map(i => itemRow(l, i)).join('') + '<button class="btn ghost sm" data-act="liClear" data-l="' + l.id + '">' + ic('trash') + ' Erledigte löschen</button></details>' : '') + '</div>';
 }
@@ -4334,6 +4350,52 @@ ACT.liAdd = a => {
 };
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.dataset && e.target.dataset.k === 'ladd') { e.preventDefault(); ACT.liAdd({ dataset: { l: e.target.dataset.l } }); } });
 ACT.liSug = a => Lock.need('ls', () => { Ls.add(a.dataset.l, a.dataset.t); Snd.ok(); });
+/* 🧾 Alles Gekaufte: alles, was je auf der Einkaufsliste stand – sortiert, zum Ankreuzen (mehrere auf einmal) und zum Herausnehmen.
+   Vorgeschlagen wird nur, was in ein Lebensmittel-Regal gehört; alles andere steht unten unter „Nicht zugeordnet“. */
+ACT.liHist = a => Lock.need('ls', () => {
+  const lid = a.dataset.l; if (!Ls.get(lid)) return;
+  const pick = new Set(); let so = 'cat', q = '';
+  const sh = Sheet.open({ title: '🧾 Alles Gekaufte', html: '<div class="lh"><div class="agsearch"><span>' + ic('search') + '</span><input class="inp" data-x="q" placeholder="Suchen …" autocomplete="off"></div>' +
+    '<div class="chips seg lh-so">' + [['cat', 'Nach Regal'], ['abc', 'A–Z'], ['n', 'Am häufigsten']].map(([v, t]) => '<button type="button" class="chip" data-so="' + v + '" aria-pressed="' + (v === so) + '">' + t + '</button>').join('') + '</div>' +
+    '<div class="lh-body"></div><div class="lh-foot row end wrap"><button type="button" class="btn ghost" data-x="none" hidden>Auswahl aufheben</button><button type="button" class="btn pri" data-x="add" disabled>Auf die Liste</button></div></div>' });
+  const el = sh.el, body = $('.lh-body', el);
+  /* ein Feld im Verlauf ändern – der Name steht im Inhalt, nicht in der Adresse (Namen dürfen ? oder % enthalten) */
+  const hset = (k, f, v) => Store.upd('ls/' + lid, { ['h/' + k + '/' + f]: v });
+  const row = h => '<div class="lh-row' + (h.on ? ' on' : '') + '"><label><input type="checkbox" data-k="' + esc(h.k) + '"' + (pick.has(h.k) ? ' checked' : '') + (h.on ? ' disabled' : '') + '><span>' + esc(h.t) + '</span><small>' + (h.on ? 'steht schon drauf' : h.n > 1 ? h.n + '×' : '') + '</small></label><button type="button" class="ib sm" data-rm="' + esc(h.k) + '" aria-label="' + esc(h.t) + ' herausnehmen">' + ic('x') + '</button></div>';
+  const draw = () => {
+    const l = Ls.get(lid); if (!l) { sh.close(); return; }
+    const all = Ls.bought(l).filter(h => !q || norm(h.t).includes(q)), food = all.filter(h => !h.x && h.c !== 'sonst'), other = all.filter(h => !h.x && h.c === 'sonst'), out = all.filter(h => h.x);
+    for (const k of [...pick]) if (!food.concat(other).some(h => h.k === k && !h.on)) pick.delete(k);
+    const abc = (x, y) => x.t.localeCompare(y.t, 'de');
+    let h = '';
+    if (so === 'cat') { for (const [c, n, e] of CATS) { const g = food.filter(x => x.c === c).sort(abc); if (g.length) h += '<div class="lgrp"><h5>' + e + ' ' + n + ' <button type="button" class="lnk" data-grp="' + c + '">alle</button></h5>' + g.map(row).join('') + '</div>'; } }
+    else h = food.sort(so === 'abc' ? abc : (x, y) => y.n - x.n || abc(x, y)).map(row).join('');
+    if (!food.length) h = '<div class="empty sm">' + (q ? 'Nichts gefunden.' : 'Noch nichts gekauft, das in ein Lebensmittel-Regal gehört.') + '</div>';
+    if (other.length) h += '<details class="lh-more" data-d="other"' + (q ? ' open' : '') + '><summary>Nicht zugeordnet (' + other.length + ')</summary><p class="hint">Das wird nicht vorgeschlagen, weil es in kein Lebensmittel-Regal passt. Gehört etwas doch dazu, wähle das Regal.</p>' +
+      other.sort(abc).map(x => '<div class="lh-row"><label><input type="checkbox" data-k="' + esc(x.k) + '"' + (pick.has(x.k) ? ' checked' : '') + (x.on ? ' disabled' : '') + '><span>' + esc(x.t) + '</span></label><select class="inp sm" data-cat="' + esc(x.k) + '" aria-label="Regal für ' + esc(x.t) + '"><option value="">Regal …</option>' + CATS.filter(c => c[0] !== 'sonst').map(([c, n, e]) => '<option value="' + c + '">' + e + ' ' + n + '</option>').join('') + '</select><button type="button" class="ib sm" data-rm="' + esc(x.k) + '" aria-label="' + esc(x.t) + ' herausnehmen">' + ic('x') + '</button></div>').join('') + '</details>';
+    if (out.length) h += '<details class="lh-more" data-d="out"><summary>Herausgenommen (' + out.length + ')</summary>' + out.sort(abc).map(x => '<div class="lh-row"><label><span>' + esc(x.t) + '</span></label><button type="button" class="btn ghost sm" data-back="' + esc(x.k) + '">wieder aufnehmen</button></div>').join('') + '</details>';
+    const keep = new Set($$('details.lh-more', body).filter(d => d.open).map(d => d.dataset.d)), top = body.scrollTop; body.innerHTML = h; $$('details.lh-more', body).forEach(d => { if (keep.has(d.dataset.d)) d.open = true; }); body.scrollTop = top;
+    const b = $('[data-x="add"]', el); b.disabled = !pick.size; b.textContent = pick.size ? pick.size + ' auf die Liste' : 'Auf die Liste'; $('[data-x="none"]', el).hidden = !pick.size;
+  };
+  draw();
+  const off = Store.on(p => { if (el.isConnected && (p === '/' || String(p || '').startsWith('ls/' + lid))) draw(); });
+  sh.onClose = () => { if (typeof off === 'function') off(); };
+  el.addEventListener('input', e => { if (e.target.dataset.x === 'q') { q = norm(e.target.value || ''); draw(); } });
+  el.addEventListener('change', e => {
+    const t = e.target;
+    if (t.dataset.k) { t.checked ? pick.add(t.dataset.k) : pick.delete(t.dataset.k); draw(); }
+    if (t.dataset.cat && t.value) { hset(t.dataset.cat, 'c', t.value); toast('Regal gemerkt'); }
+  });
+  el.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return; const l = Ls.get(lid); if (!l) return;
+    if (b.dataset.so) { so = b.dataset.so; $$('[data-so]', el).forEach(x => x.setAttribute('aria-pressed', x === b)); draw(); }
+    else if (b.dataset.grp) { const g = Ls.bought(l).filter(h => !h.x && !h.on && h.c === b.dataset.grp && (!q || norm(h.t).includes(q))), allOn = g.every(h => pick.has(h.k)); g.forEach(h => allOn ? pick.delete(h.k) : pick.add(h.k)); draw(); }
+    else if (b.dataset.rm) { const k = b.dataset.rm, h = (l.h || {})[k]; if (!h) return; pick.delete(k); hset(k, 'x', 1); toast('„' + esc(h.t) + '“ wird nicht mehr vorgeschlagen', { act: 'Rückgängig', fn: () => hset(k, 'x', null) }); }
+    else if (b.dataset.back) hset(b.dataset.back, 'x', null);
+    else if (b.dataset.x === 'none') { pick.clear(); draw(); }
+    else if (b.dataset.x === 'add' && pick.size) { const hs = Ls.bought(l).filter(h => pick.has(h.k) && !h.on); hs.forEach(h => Ls.add(lid, h.t, h.c !== 'sonst' ? { c: h.c } : {})); Snd.ok(); sh.close(); toast('🛒 ' + hs.length + (hs.length === 1 ? ' Sache' : ' Sachen') + ' auf der Liste'); }
+  });
+});
 ACT.liTog = a => Lock.need('ls', () => {
   const p = 'ls/' + a.dataset.l + '/i/' + a.dataset.i, it = Store.get(p), l = Ls.get(a.dataset.l), gx = l && l.ext ? { pg: 1 } : {}; if (!it) return;
   if (it.x) {
@@ -4384,6 +4446,7 @@ ACT.liEdit = a => Lock.need('ls', () => {
       if (upd.vis) Store.upd('ls/' + lid + '/h', { [norm(it.t).replace(/[.#$\[\]\/]/g, '_')]: null });
       if (upd.vis && !Priv.ok(upd.vis)) toast('Privat gespeichert – hier nicht sichtbar');
     }
+    if (upd.c && upd.c !== (it.c || 'sonst') && (l.h || {})[Ls.hkey(upd.t)]) Store.upd('ls/' + lid, { ['h/' + Ls.hkey(upd.t) + '/c']: upd.c });
     liEvSync(it, upd);
     if (v.mv) { const mv = { ...it, ...upd }; for (const k of ['x', 'xt', 'xb', 'c', 'gid', 'pg', 'o']) delete mv[k]; if (Ls.get(v.mv).ext) mv.pg = 1; if (Ls.get(v.mv).k === 'shop') mv.c = upd.c || guessCat(upd.t); for (const k of Object.keys(mv)) if (mv[k] == null) delete mv[k]; const u = {}; u['ls/' + lid + '/i/' + a.dataset.i] = null; if (l.ext && it.gid) u['ls/' + lid + '/dx/' + it.gid] = 1; u['ls/' + v.mv + '/i/' + a.dataset.i] = mv; Store.upd('', u); gxSoon(l); gxSoon(Ls.get(v.mv)); toast('Verschoben'); } else { Store.upd(p, upd); gxSoon(l); } sh.close(); });
   const cb = $('[data-x="cal"]', f); if (cb) cb.onclick = () => { sh.close(); UI.go('kalender', { d: it.due }); };
