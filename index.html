@@ -1631,6 +1631,12 @@ body.wide .wk-list{display:grid;grid-template-columns:1fr 1fr}body.wide .wk-list
 .clx-go{width:46px;height:46px;border-radius:50%;font-size:18px;flex:none;border:0;cursor:pointer;color:var(--accink)}
 .clx-app{margin-top:2px}.clx-full{display:block;max-width:100%;max-height:74vh;margin:0 auto;border-radius:10px}
 .clx-hr{display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--line)}.clx-ho{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;text-align:left;background:none;border:0;padding:10px 2px;color:var(--ink);font:inherit;cursor:pointer}.clx-ho b{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.clx-ho small{color:var(--ink3);font-size:12.5px}
+/* Claude-Chat: Modell-Knopf oben und Auswahl-Fenster */
+.clx-tt{display:flex;flex-direction:column;min-width:0}.clx-tt h2{line-height:1.15}.clx-mo{align-self:flex-start;display:inline-flex;align-items:center;gap:4px;margin:0 0 -4px -6px;padding:4px 6px;border:0;border-radius:8px;background:none;color:var(--ink2);font:inherit;font-size:13.5px;font-weight:600;line-height:1.2;cursor:pointer;white-space:nowrap}.clx-mo i{font-style:normal;font-size:11px;opacity:.7;margin-left:1px}.clx-mo:active{background:var(--bg2)}
+.clx-ml{display:flex;flex-direction:column;gap:8px}.clx-mr{display:flex;align-items:flex-start;gap:12px;width:100%;text-align:left;padding:12px;border:1.5px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);font:inherit;cursor:pointer}
+.clx-mr.on{border-color:var(--acc);background:var(--acc2)}.clx-me{font-size:26px;line-height:1.1;flex:none;width:32px;text-align:center}.clx-mt{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.clx-mt b{font-size:16.5px}.clx-mt b small{font-weight:600;color:var(--ink3);font-size:13px;margin-left:4px}
+.clx-mt>span{font-size:14px;color:var(--ink2);line-height:1.35}.clx-mc{flex:none;width:24px;height:24px;border-radius:99px;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:900;font-size:13px;color:var(--accink)}.clx-mr.on .clx-mc{background:var(--acc);border-color:var(--acc)}
+.clxmsheet .hint{margin-top:12px}.clx-mn{font-size:12.5px;color:var(--ink3);align-self:center}
 textarea.clx-t{resize:none}.clx-b,.clx-src,.clx-e,.clx-n{-webkit-user-select:text;user-select:text}.clx-acts .lnk{text-decoration:none;color:var(--ink2)}
 /* Party-Rechner: Mengen verstellen, eigene Rezepte */
 .pty-w{display:flex;align-items:center;gap:4px;border-bottom:1px solid var(--line)}.pty-w .pty-r{border-bottom:0;flex:1;min-width:0;width:auto}.pty-adj{display:flex;align-items:center;gap:1px;flex:none}
@@ -1644,14 +1650,14 @@ textarea.clx-t{resize:none}.clx-b,.clx-src,.clx-e,.clx-n{-webkit-user-select:tex
 </style>
 </head>
 <body>
-<!-- Familienplaner · Version 1.33.1 · Stand 24.12.2026 07:08 -->
+<!-- Familienplaner · Version 1.34.0 · Stand 24.12.2026 07:29 -->
 <div class="app"><nav id="rail"></nav><div id="main"><header id="top"></header><section id="view"></section><nav id="tabs"></nav></div></div>
 <button id="fab" aria-label="Neu" style="display:none"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
 <div id="sheets"></div><div id="toasts"></div>
 <script>
 'use strict';
 /* ===== Familienplaner · Kern ===== */
-const APP_V = '1.33.1', APP_STAND = '24.12.2026 07:08', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
+const APP_V = '1.34.0', APP_STAND = '24.12.2026 07:29', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -5837,7 +5843,7 @@ setInterval(() => Wake.sync(), 30000);
 /* ===== Mehr: Stundenplan, Wecker, Erinnerungen, Familie, Kalender verbinden, Handys verbinden, Einstellungen, Hilfe ===== */
 /* Mehr: nur noch die Sachen für die Familie – alles zum Einrichten liegt unter Einstellungen */
 const MORE_FAM = [['punkte', 'Punkte & Belohnungen', '⭐', 1], ['fotos', 'Fotos & Bilderrahmen', '🖼️', 1], ['kameras', 'Kameras', '📷', 1], ['pinnwand', 'Pinnwand', '📝'], ['abstimmen', 'Abstimmungen', '🗳️'], ['kids', 'Kids-Modus', '🧒'], ['muell', 'Müllkalender', '🗑️'],
-  ['stundenplan', 'Stundenplan', '🗓️'], ['bringen', 'Bringen & Holen', '🚸'], ['drucken', 'Ausdrucken', '🖨️', 0, 'prnOpen'], ['krank', 'Krank-Protokoll', '🌡️', 0, 'krOpen'], ['party', 'Party-Rechner', '🎉'], ['shelly', 'Licht & Rollläden', '💡'], ['chat', 'Claude', '💬', 0, 'clOpen'], ['wecker', 'Wecker', '⏰'], ['erinnerungen', 'Erinnerungen', '🔔'], ['notfall', 'Notfall & Babysitter', '🆘'], ['neu', 'Was ist neu', '✨']];
+  ['stundenplan', 'Stundenplan', '🗓️'], ['bringen', 'Bringen & Holen', '🚸'], ['drucken', 'Ausdrucken', '🖨️', 0, 'prnOpen'], ['krank', 'Krank-Protokoll', '🌡️', 0, 'krOpen'], ['party', 'Party-Rechner', '🎉'], ['shelly', 'Licht & Rollläden', '💡'], ['chat', 'KI-Assistent', '🤖', 0, 'clOpen'], ['wecker', 'Wecker', '⏰'], ['erinnerungen', 'Erinnerungen', '🔔'], ['notfall', 'Notfall & Babysitter', '🆘'], ['neu', 'Was ist neu', '✨']];
 const SET_HUB = [['Familie', [['familie', '👨‍👩‍👧‍👦', 'Familie & Profile', 'Namen, Farben, Geburtstage'], ['kids', '🧒', 'Kids-Modus & Eltern-PIN', 'Was die Kinder dürfen']]],
   ['Verbinden', [['handy', '📱', 'Handys verbinden', 'iPhone per QR-Code'], ['konten', '🔗', 'Konten verbinden', 'Google, iCloud, E-Mail'], ['kalverb', '📅', 'Kalender verbinden', 'Abos und Feiertage'],
     ['apple', '🍎', 'iPhone-Erinnerungen', 'Kurzbefehl & Automation'], ['kameras', '📷', 'Kameras (EZVIZ)', 'Zugang & Klingel'], ['claude', '✨', 'Claude (KI)', 'Schlüssel & Sprachbefehle']]]];
@@ -6163,9 +6169,10 @@ V.hilfe = {
       q('Licht & Rollläden – Shelly schalten', '<p>Mehr → <b>💡 Licht & Rollläden</b>. Einmal verbinden: In der Shelly-App unter Einstellungen → Benutzereinstellungen → <b>Autorisierungs-Cloud-Schlüssel</b> stehen die Server-Adresse und der Schlüssel – beides im Familienplaner eintragen. Der Schlüssel wird versiegelt gespeichert. Danach <b>Geräte suchen</b>: ankreuzen, was dazukommen soll, und rechts antippen, was es ist: Licht oder etwas anderes (zum Beispiel eine Steckdose), Rollladen oder <b>Markise</b>.</p>' +
         '<p><b>Licht:</b> antippen schaltet um. <b>Rollladen:</b> ▲ hoch, ■ Stopp, ▼ runter – ein Tipp auf den Namen oder auf ⋯ öffnet die Höhe (Regler oder ¼, halb, ¾). <b>Umbenennen:</b> in diesem Fenster oben auf den Stift ✏️ – bei Lichtern genauso über ⋯. Dort stellt ihr auch um, ob etwas eine <b>Markise</b> ist (dann heißt es „raus“ und „rein“, und „Alle Rollläden“ lässt sie in Ruhe) oder ob es verkehrt herum fährt. Eine bestimmte Höhe geht nur, wenn der Rollladen in der Shelly-App eingemessen ist. Oben stehen Knöpfe für alle auf einmal.</p>' +
         '<p>Unter ⚙️ stellt ihr ein, ob beim Knopf <b>„Wir sind weg“</b> alle Lichter ausgehen und die Rollläden herunterfahren, und ob am Wand-Tablet ohne Eltern-PIN geschaltet werden darf. Geschaltet wird über Shellys Internet-Dienst – ohne Internet geht es nur an den Schaltern selbst. Nach einem neuen Shelly-Passwort braucht es einen neuen Schlüssel.</p>') +
-      q('Claude – fragen, Fotos und PDF auswerten', '<p>Mehr → <b>💬 Claude</b> (für die Eltern): ein Chat wie in der Claude-App. Du kannst tippen, mit 📷 ein Foto machen oder eine Seite abfotografieren, mit 🖼️ Bilder wählen und mit 📎 ein PDF oder eine Textdatei anhängen. <b>🌐 Internet</b> lässt Claude im Netz nachsehen (mit Quellen). <b>📅 Unser Plan</b> gibt Claude eure Termine der nächsten 14 Tage, die offenen Aufgaben von heute, die Einkaufsliste und den Essensplan mit – ohne private Termine und ohne Termine aus Google oder iCloud.</p>' +
-        '<p><b>Jeder hat seinen eigenen Verlauf:</b> Er liegt nur auf dem eigenen Gerät – niemand sonst in der Familie sieht ihn. Oben rechts: 🕘 frühere Chats, ＋ neuer Chat. Am Wand-Tablet merkt sich Claude nichts.</p>' +
-        '<p>Bezahlt wird aus dem API-Guthaben des Claude-Schlüssels (im Max-Abo ist jeden Monat welches dabei). Ist es aufgebraucht, macht Claude Pause – gekauft wird nie etwas. Dateien erstellen, lange Aufgaben und alles aus dem Abo gibt es in der Claude-App selbst; der Knopf dorthin steht auf der Seite.</p>') +
+      q('KI-Assistent – fragen, Fotos und Dateien auswerten', '<p>Mehr → <b>🤖 KI-Assistent</b> (für die Eltern): ein Chat mit künstlicher Intelligenz (dahinter steht Claude von Anthropic). Du kannst tippen, mit 📷 ein Foto machen oder eine Seite abfotografieren, mit 🖼️ Bilder wählen und mit 📎 eine Datei anhängen: PDF, Word (.docx), Excel (.xlsx) oder Text – bei Word und Excel liest das Gerät den Text heraus. <b>🌐 Internet</b> lässt die KI im Netz nachsehen (mit Quellen). <b>📅 Unser Plan</b> gibt der KI eure Termine der nächsten 14 Tage, die offenen Aufgaben von heute, die Einkaufsliste und den Essensplan mit – ohne private Termine und ohne Termine aus Google oder iCloud.</p>' +
+        '<p><b>Modell wählen:</b> Ein Tipp auf die kleine Zeile oben unter „KI-Assistent“ stellt um zwischen <b>Schnell</b>, <b>Normal</b>, <b>Gründlich</b> (für die Arbeit: Gesetze und Vorschriften, Personalfragen, lange Texte) und <b>Maximal</b>. Die Wahl bleibt auf dem Gerät. Stärkere Modelle verbrauchen das KI-Guthaben schneller (Gründlich etwa doppelt, Maximal etwa viermal so viel wie Normal). Bei Gesetzen schlägt die KI mit 🌐 Internet die aktuelle Fassung nach und nennt Paragraf und Quelle – verbindlich ist trotzdem nur der Gesetzestext selbst.</p>' +
+        '<p><b>Jeder hat seinen eigenen Verlauf:</b> Er liegt nur auf dem eigenen Gerät – niemand sonst in der Familie sieht ihn. Oben rechts: 🕘 frühere Chats, ＋ neuer Chat. Am Wand-Tablet merkt sich die KI nichts.</p>' +
+        '<p>Bezahlt wird aus dem API-Guthaben des Claude-Schlüssels (im Max-Abo ist jeden Monat welches dabei). Ist es aufgebraucht, macht die KI Pause – gekauft wird nie etwas. Dateien erstellen, lange Aufgaben und alles aus dem Abo gibt es in der Claude-App selbst; der Knopf dorthin steht auf der Seite.</p>') +
       q('Party-Rechner – wie viel brauchen wir?', '<p>Mehr → <b>🎉 Party-Rechner</b>: Anlass wählen (Grillen, Raclette, Brunch, Kaffee & Kuchen, Kindergeburtstag), Erwachsene und Kinder eintragen – darunter stehen die Mengen als Faustregel, aufgerundet wie man einkauft. Mit <b>−</b> und <b>+</b> passt ihr jede Menge an, ein Tipp auf die Zeile nimmt sie heraus.</p>' +
         '<p><b>Eigene Rezepte:</b> unter „📖 Dazu eigene Rezepte“ auf <b>Rezepte auswählen</b> tippen und so viele Gerichte ankreuzen, wie es geben soll (oben ein Suchfeld und ein Filter nach Art). Fehlt eins, findet <b>🌐 Online suchen</b> es im Internet: Es ist dann gleich für die Party dabei und steht unter Essen bei „Zum Testen“. Je Rezept die Portionen einstellen – die Zutaten werden umgerechnet und zusammengezählt. „📖 Nur eigene Rezepte“ rechnet ganz ohne Faustregeln. <b>🛒 Auf die Einkaufsliste</b> setzt alles Angehakte mit Menge auf eure Liste.</p>') +
       q('Bringen & Holen – wer bringt die Kinder, wer holt sie ab?', '<p>Mehr → <b>🚸 Bringen & Holen</b>. Unter <b>Jede Woche</b> trägst du für Montag bis Freitag ein, wer morgens bringt und wer abholt – ein Familienmitglied oder <b>Jemand anders</b> (z. B. Oma). Ist es an einem Tag einmal anders, tippst du unter <b>Diese Woche</b> oder <b>Nächste Woche</b> auf den Namen: Das gilt dann nur für diesen Tag (↩︎ „Wie jede Woche“ nimmt es zurück).</p><p>Auf <b>Heute</b> steht dann, wer heute bringt und abholt – am eigenen Handy mit „Du bringst“ / „Du holst ab“. Über die Uhr oben stellst du die Zeiten ein und für welche Kinder der Plan gilt. An freien Tagen (Feiertag, Kita zu, Ferien – wie im Stundenplan) entfällt es von selbst.</p>') +
@@ -9165,7 +9172,7 @@ V.claude = {
       '<li><b>Rezepte</b>: das Kochbuch-Foto, der eingefügte Text oder das Suchwort; bei „Wo gibt’s das?“ die Zutaten und eure Läden.</li>' +
       '<li><b>Woche planen</b> und <b>Was koche ich?</b>: eure Wünsche, was ihr nicht mögt (ohne Namen), eure Rezeptnamen mit Zutaten, die Zahl der Personen und das Alter der Kinder, je Tag eine Zahl, wie viel los ist, und das Kühlschrank-Foto.</li>' +
       '<li><b>Sprachbefehle</b> (nur wenn oben eingeschaltet): der gesprochene Satz, die Vornamen und die Listennamen.</li>' +
-      '<li><b>Claude unter „Mehr“</b>: was du dort schreibst und anhängst (Fotos, PDF, Textdateien) und der bisherige Chat. Nur mit dem Schalter „📅 Unser Plan“ zusätzlich: eure Termine der nächsten 14 Tage, die offenen Aufgaben von heute, die Einkaufsliste und der Essensplan – mit Vornamen.</li></ul>' +
+      '<li><b>KI-Assistent unter „Mehr“</b>: was du dort schreibst und anhängst (Fotos, PDF, Textdateien, bei Word und Excel der Text daraus) und der bisherige Chat. Nur mit dem Schalter „📅 Unser Plan“ zusätzlich: eure Termine der nächsten 14 Tage, die offenen Aufgaben von heute, die Einkaufsliste und der Essensplan – mit Vornamen.</li></ul>' +
       '<p class="hint">Termine und Aufgaben gehen nur an Claude, wenn jemand im Chat „Unser Plan“ einschaltet – sonst nie. Private Termine und eure Google- oder iCloud-Daten gehen nie an Claude.</p></div>' +
       (Ear.ok() ? '<div class="card set"><h4>🎙️ Sprachbefehle</h4><p>Am Tablet links auf <b>Sprechen</b> tippen, am Handy auf „Heute“ oben auf das Mikrofon.</p><button class="btn ghost" data-act="voice">' + ic('mic') + ' Jetzt ausprobieren</button></div>' : '') + '</div>';
   }
@@ -17194,12 +17201,25 @@ const Md = {
   }
 };
 
+/* Modelle zur Auswahl – die Schlüssel kennt die Zwischenstation: [Schlüssel, Zeichen, Name (kurz: er steht oben unter dem Seitennamen), Modell, wofür].
+   Die Kosten im Verhältnis stammen aus Anthropics Preisliste (Dezember 2026): Sonnet 2 $ / 10 $, Opus 4 $ / 20 $, Fable 8 $ / 40 $ je Million Zeichen-Einheiten. */
+const CL_MODELS = [
+  ['fast', '⚡', 'Schnell', 'Haiku 5.5', 'Kurze Fragen im Alltag. Antwortet am schnellsten und kostet am wenigsten.'],
+  ['good', '⚖️', 'Normal', 'Sonnet 5.6', 'Ausgewogen – gut für fast alles: Fragen, Texte, Fotos und PDF.'],
+  ['best', '🎓', 'Gründlich', 'Opus 5.6', 'Für die Arbeit: Gesetze und Vorschriften, Personalfragen, lange oder schwierige Texte. Kostet etwa doppelt so viel wie „Normal“.'],
+  ['top', '🏆', 'Maximal', 'Fable 5.2', 'Das stärkste Modell, für besonders knifflige Fälle. Kostet etwa viermal so viel wie „Normal“ und braucht länger.']
+];
 const Cl = {
   chat: null, draft: '', att: [], busy: false, live: null, ctl: null, _init: false, _watch: 0, _pt: 0, adding: 0,
   keep() { return !isWall() && !!D.m; },                                   // nur das eigene Gerät einer Person hebt den Verlauf auf
   kI() { return 'cl|' + String(D.fk).slice(0, 10) + '|' + D.m + '|idx'; },
   kC(id) { return 'cl|' + String(D.fk).slice(0, 10) + '|' + D.m + '|c|' + id; },
   web() { return LS.get('fp_cl_web', true) !== false; },
+  /* gewähltes Modell – merkt sich dieses Gerät (also jede Person für sich) */
+  model() { const k = LS.get('fp_cl_model', 'good'); return CL_MODELS.some(m => m[0] === k) ? k : 'good'; },
+  mInfo(k) { return CL_MODELS.find(m => m[0] === (k || this.model())) || CL_MODELS[1]; },
+  /* „claude-opus-5-6“ → „Opus 5.6“ (so meldet die Antwort, welches Modell wirklich geantwortet hat) */
+  moName(id) { const m = /^claude-([a-z]+)-(\d{1,2})(?:-(\d{1,2}))?(?:-|$)/.exec(String(id || '')); return m ? m[1].charAt(0).toUpperCase() + m[1].slice(1) + ' ' + m[2] + (m[3] ? '.' + m[3] : '') : ''; },
   plan() { return !!LS.get('fp_cl_plan', false); },
   fresh() { return { id: uid(), t: '', at: Date.now(), msgs: [] }; },
   async list() { return this.keep() ? ((await IDB.get(this.kI())) || []) : []; },
@@ -17230,7 +17250,7 @@ const Cl = {
   /* die Dateifelder liegen dauerhaft außerhalb der Seite: Wird die Seite neu gezeichnet, während der Datei-Dialog offen ist, geht die Auswahl nicht verloren */
   files() {
     if ($('#clx-files')) return; const box = document.createElement('div'); box.id = 'clx-files'; box.hidden = true;
-    box.innerHTML = [['cam', 'image/*', ' capture="environment"'], ['img', 'image/*', ' multiple'], ['doc', 'application/pdf,text/plain,text/csv,.pdf,.txt,.csv,.md', ' multiple']].map(([k, acc, extra]) => '<input type="file" id="clx-f-' + k + '" data-clf="' + k + '" accept="' + acc + '"' + extra + '>').join('');
+    box.innerHTML = [['cam', 'image/*', ' capture="environment"'], ['img', 'image/*', ' multiple'], ['doc', 'application/pdf,text/plain,text/csv,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,.pdf,.txt,.csv,.md,.docx,.xlsx', ' multiple']].map(([k, acc, extra]) => '<input type="file" id="clx-f-' + k + '" data-clf="' + k + '" accept="' + acc + '"' + extra + '>').join('');
     document.body.appendChild(box);
   },
   /* am Wand-Tablet nur, solange die Eltern-PIN eingegeben ist; Kinder-Geräte gar nicht */
@@ -17255,15 +17275,30 @@ const Cl = {
   /* Dateien anhängen: Fotos werden verkleinert, PDF und Text gehen, wie sie sind */
   async addFiles(files) {
     this.adding++; UI.render();
+    const long = name => '„' + esc(name) + '“ ist sehr lang – die KI bekommt den Anfang (etwa 20 Seiten). Für das Ganze: als PDF anhängen.';
     const b64 = f => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1] || ''); r.onerror = () => rej(new Error('nicht lesbar')); r.readAsDataURL(f); });
     for (const f of files) {
       if (this.att.length >= 8) { toast('Höchstens 8 Anhänge auf einmal'); break; }
-      const type = f.type || '', name = f.name || '';
+      const type = f.type || '', name = f.name || '', off = Office.kind(name, type);
       try {
         if (type === 'application/pdf' || /\.pdf$/i.test(name)) { if (f.size > 4.5e6) { toast('„' + esc(name) + '“ ist zu groß (höchstens etwa 4 MB). Tipp: nur die nötigen Seiten als PDF speichern.', { bad: true, ms: 8000 }); continue; } this.att.push({ ty: 'pdf', n: name || 'Dokument.pdf', mt: 'application/pdf', d: await b64(f), kb: Math.round(f.size / 1024) }); }
         else if (/^image\//.test(type) || /\.(jpe?g|png|heic|heif|webp|gif)$/i.test(name)) { const im = await loadImg(f); this.att.push({ ty: 'img', n: name || 'Foto', mt: 'image/jpeg', d: shrink(im, 1568, .85).url.split(',')[1], th: shrink(im, 200, .7).url }); }
-        else if (/^text\//.test(type) || /\.(txt|csv|md|json|log)$/i.test(name)) { if (f.size > 300000) { toast('„' + esc(name) + '“ ist zu lang für eine Textdatei', { bad: true }); continue; } this.att.push({ ty: 'txt', n: name || 'Text', t: await f.text() }); }
-        else toast('„' + esc(name || 'Die Datei') + '“ kann Claude hier nicht lesen. Es gehen Fotos, PDF und Textdateien – Word oder Excel bitte als PDF speichern.', { bad: true, ms: 9000 });
+        else if (/^text\//.test(type) || /\.(txt|csv|md|json|log)$/i.test(name)) {
+          if (f.size > 300000) { toast('„' + esc(name) + '“ ist zu lang für eine Textdatei', { bad: true }); continue; }
+          let t = await f.text(); if (t.length > Office.MAX) { t = t.slice(0, Office.MAX) + '\n[… hier abgeschnitten, die Datei ist länger]'; toast(long(name), { ms: 9000 }); }
+          this.att.push({ ty: 'txt', n: name || 'Text', t });
+        }
+        else if (off === 'docx' || off === 'xlsx') {
+          /* Word und Excel: Text auf dem Gerät herausholen – an Claude geht nur der Text */
+          const app = off === 'docx' ? 'Word' : 'Excel', pdf = ' Tipp: in ' + app + ' als PDF speichern und das PDF anhängen.';
+          if (!Office.can()) { toast(app + '-Dateien kann dieses Gerät nicht selbst öffnen.' + pdf, { bad: true, ms: 9000 }); continue; }
+          if (f.size > 15e6) { toast('„' + esc(name) + '“ ist zu groß.' + pdf, { bad: true, ms: 9000 }); continue; }
+          let r = null; try { r = await Office.read(f); } catch (e) { }
+          if (!r) { toast('„' + esc(name) + '“ ließ sich nicht lesen.' + pdf, { bad: true, ms: 9000 }); continue; }
+          if (!r.t) { toast('In „' + esc(name) + '“ steht kein Text.' + (off === 'docx' ? ' Ist es ein eingescanntes Dokument? Dann als PDF oder Foto anhängen.' : ''), { bad: true, ms: 9000 }); continue; }
+          this.att.push({ ty: 'txt', n: name, t: r.t, k: off === 'docx' ? 'w' : 'x' }); if (r.cut) toast(long(name), { ms: 9000 });
+        }
+        else toast('„' + esc(name || 'Die Datei') + '“ kann die KI hier nicht lesen. Es gehen Fotos, PDF, Word (.docx), Excel (.xlsx) und Textdateien – alles andere bitte als PDF speichern.', { bad: true, ms: 9000 });
       } catch (e) { toast('„' + esc(name || 'Die Datei') + '“ ließ sich nicht lesen', { bad: true }); }
     }
     this.adding--; UI.render();
@@ -17289,11 +17324,12 @@ const Cl = {
       this.wipe(); this.att = [];
     }
     const chat = this.chat;                                                // die Antwort gehört in diesen Chat – auch wenn inzwischen ein anderer offen ist
-    this.busy = true; this.live = { t: '', note: 'Claude liest …', src: [] }; this.ctl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    this.busy = true; this.live = { t: '', note: 'Die KI liest …', src: [], mk: this.model(), mo: '' }; this.ctl = typeof AbortController !== 'undefined' ? new AbortController() : null;
     UI.render(); this.bottom(true); this.save(chat);
     let fin; try { fin = await this.stream(); } catch (e) { fin = { err: (e && e.message) || 'Das hat nicht geklappt', st: (e && e.st) || 'err', stopped: !!(e && e.name === 'AbortError') }; }
     const lv = this.live, m = { r: 'a', t: lv.t.trim(), at: Date.now() }; this.live = null; this.busy = false; this.ctl = null;
     if (lv.src.length) m.src = lv.src.slice(0, 6);
+    const mo = this.moName(lv.mo); if (mo) { m.mo = mo; if (mo !== this.mInfo(lv.mk)[3]) m.mw = this.mInfo(lv.mk)[3]; }   // mw = gewünscht war ein anderes Modell
     if (fin.cut) m.cut = 1;
     if (fin.stopped) m.stop = 1; else if (fin.err) { m.err = fin.err; m.st = fin.st; }
     if (m.t || m.err) chat.msgs.push(m);
@@ -17302,23 +17338,24 @@ const Cl = {
   async stream() {
     const w = Push.worker(); if (!w) throw Object.assign(new Error('Zuerst die Zwischenstation einrichten (Mehr → Einstellungen)'), { st: 'off' });
     const lv = this.live, can = typeof ReadableStream !== 'undefined' && typeof TextDecoder !== 'undefined';
-    const body = { f: D.fk, a: 'chat', msgs: this.payload(this.chat), web: this.web() ? 1 : 0, ctx: this.plan() ? this.ctx() : '', stream: can ? 1 : 0 };
+    const body = { f: D.fk, a: 'chat', msgs: this.payload(this.chat), web: this.web() ? 1 : 0, ctx: this.plan() ? this.ctx() : '', model: lv.mk, stream: can ? 1 : 0 };
     let r; try { r = await fetch(w + '/ai', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(body), signal: this.ctl ? this.ctl.signal : undefined }); }
     catch (e) { if (e && e.name === 'AbortError') throw e; throw Object.assign(new Error('Keine Verbindung – bitte das Internet prüfen'), { st: 'net' }); }
     if (!r.ok || !/event-stream/.test(r.headers.get('content-type') || '') || !r.body || !r.body.getReader) {
       let j = {}; try { j = await r.json(); } catch (e) { }
-      if (!r.ok || j.err) throw Object.assign(new Error(j.err || 'Claude antwortet gerade nicht'), { st: j.st || 'err' });
-      lv.t = String(j.text || ''); lv.note = ''; for (const s of j.src || []) if (/^https?:\/\//.test(s.u || '')) lv.src.push({ u: s.u, t: s.t || '' });
+      if (!r.ok || j.err) throw Object.assign(new Error(j.err || 'Die KI antwortet gerade nicht'), { st: j.st || 'err' });
+      lv.t = String(j.text || ''); lv.note = ''; lv.mo = String(j.model || ''); for (const s of j.src || []) if (/^https?:\/\//.test(s.u || '')) lv.src.push({ u: s.u, t: s.t || '' });
       return { cut: !!j.cut };
     }
     const rd = r.body.getReader(), dec = new TextDecoder(), cited = [], found = []; let buf = '', stop = '', err = null, ended = false;
     const on = ev => {
       const t = ev.type;
-      if (t === 'content_block_start') {
+      if (t === 'message_start') { if (ev.message && ev.message.model) lv.mo = String(ev.message.model); }
+      else if (t === 'content_block_start') {
         const b = ev.content_block || {};
-        if (b.type === 'thinking' || b.type === 'redacted_thinking') { if (!lv.t) lv.note = 'Claude denkt nach …'; }
-        else if (b.type === 'server_tool_use') { if (lv.t && !/\n\s*$/.test(lv.t)) lv.t += '\n\n'; lv.note = '🔎 Claude sieht im Internet nach …'; }
-        else if (b.type === 'web_search_tool_result') { for (const x of (Array.isArray(b.content) ? b.content : [])) if (x && x.url) found.push({ u: String(x.url), t: String(x.title || '') }); lv.note = 'Claude liest die Treffer …'; }
+        if (b.type === 'thinking' || b.type === 'redacted_thinking') { if (!lv.t) lv.note = 'Die KI denkt nach …'; }
+        else if (b.type === 'server_tool_use') { if (lv.t && !/\n\s*$/.test(lv.t)) lv.t += '\n\n'; lv.note = '🔎 Die KI sieht im Internet nach …'; }
+        else if (b.type === 'web_search_tool_result') { for (const x of (Array.isArray(b.content) ? b.content : [])) if (x && x.url) found.push({ u: String(x.url), t: String(x.title || '') }); lv.note = 'Die KI liest die Treffer …'; }
         else if (b.type === 'text') { lv.note = ''; if (b.text) lv.t += b.text; }
         this.paintSoon();
       } else if (t === 'content_block_delta') {
@@ -17327,7 +17364,7 @@ const Cl = {
         else if (d.type === 'citations_delta' && d.citation && d.citation.url) cited.push({ u: String(d.citation.url), t: String(d.citation.title || '') });
       } else if (t === 'message_delta') { if (ev.delta && ev.delta.stop_reason) stop = ev.delta.stop_reason; }
       else if (t === 'message_stop') ended = true;
-      else if (t === 'error') { const e = ev.error || {}; err = Object.assign(new Error(/overloaded|rate_limit|timeout|api_error/.test(e.type || '') ? 'Claude ist gerade ausgelastet. Bitte gleich noch einmal.' : 'Claude hat mittendrin abgebrochen.'), { st: 'busy' }); }
+      else if (t === 'error') { const e = ev.error || {}; err = Object.assign(new Error(/overloaded|rate_limit|timeout|api_error/.test(e.type || '') ? 'Die KI ist gerade ausgelastet. Bitte gleich noch einmal.' : 'Die KI hat mittendrin abgebrochen.'), { st: 'busy' }); }
     };
     while (!err) {
       const x = await rd.read(); if (x.done) break;
@@ -17341,7 +17378,7 @@ const Cl = {
     if (cited.length) lv.src = lv.src.slice(0, Math.max(cited.length, 3));
     if (err) { try { rd.cancel(); } catch (e) { } throw err; }
     if (!ended && !stop) throw Object.assign(new Error('Die Verbindung ist abgebrochen.'), { st: 'net' });
-    if (stop === 'refusal' && !lv.t.trim()) throw Object.assign(new Error('Claude hat diese Anfrage nicht beantwortet.'), { st: 'err' });
+    if (stop === 'refusal' && !lv.t.trim()) throw Object.assign(new Error('Die KI hat diese Anfrage nicht beantwortet.'), { st: 'err' });
     return { cut: stop === 'max_tokens' };
   },
   /* während Claude schreibt: nur die letzte Blase neu zeichnen (höchstens alle 90 ms) */
@@ -17355,35 +17392,37 @@ const Cl = {
   attHtml(a, i, pend) {
     const x = pend ? '<button type="button" class="clx-ax" data-act="clAttDel" data-i="' + i + '" aria-label="Anhang entfernen">×</button>' : '';
     if (a.ty === 'img') return '<span class="clx-a img"' + (pend ? '' : ' data-act="clImg" data-m="' + i + '"') + '><img src="' + a.th + '" alt="' + esc(a.n || 'Foto') + '">' + x + '</span>';
-    return '<span class="clx-a doc"><b>' + (a.ty === 'pdf' ? '📄' : '📝') + '</b><span>' + esc(a.n || '') + '</span>' + x + '</span>';
+    return '<span class="clx-a doc"><b>' + (a.ty === 'pdf' ? '📄' : a.k === 'w' ? '📘' : a.k === 'x' ? '📊' : '📝') + '</b><span>' + esc(a.n || '') + '</span>' + x + '</span>';
   },
   msgHtml(m, i, last) {
     if (m.r === 'u') return '<div class="clx-m u">' + ((m.att || []).length ? '<div class="clx-as">' + m.att.map((a, k) => this.attHtml(a, i + ':' + k)).join('') + '</div>' : '') + (m.t ? '<div class="clx-b">' + esc(m.t).replace(/\n/g, '<br>') + '</div>' : '') + '</div>';
     const src = (m.src || []).length ? '<div class="clx-src"><b>Quellen</b>' + m.src.map(s => { let host = ''; try { host = new URL(s.u).hostname.replace(/^www\./, ''); } catch (e) { } return '<a href="' + esc(s.u) + '" target="_blank" rel="noopener noreferrer">' + esc(s.t || host) + (host ? '<small>' + esc(host) + '</small>' : '') + '</a>'; }).join('') + '</div>' : '';
     return '<div class="clx-m a' + (m.err ? ' bad' : '') + '">' + (m.t ? '<div class="clx-b clx-md">' + Md.html(m.t) + '</div>' : '') + src +
-      (m.cut ? '<p class="clx-n">Hier war die Antwort zu Ende, bevor Claude fertig war. Schreib „weiter“, dann geht es weiter.</p>' : '') + (m.stop ? '<p class="clx-n">Angehalten.</p>' : '') +
+      (m.cut ? '<p class="clx-n">Hier war die Antwort zu Ende, bevor die KI fertig war. Schreib „weiter“, dann geht es weiter.</p>' : '') + (m.stop ? '<p class="clx-n">Angehalten.</p>' : '') +
       (m.err ? '<p class="clx-e">' + esc(m.err) + '</p>' + (m.st === 'leer' ? '<p class="clx-n">Im Max-Abo ist jeden Monat API-Guthaben dabei: auf claude.ai unter Einstellungen → Abrechnung → „API credits“ mit der Organisation verknüpfen. Gekauft wird hier nie etwas.</p>' : '') : '') +
-      '<div class="clx-acts">' + (m.t ? '<button type="button" class="lnk" data-act="clCopy" data-i="' + i + '">Kopieren</button>' : '') + (last && (m.err || m.stop) && m.st !== 'cap' && m.st !== 'leer' ? '<button type="button" class="lnk" data-act="clRetry">Noch einmal</button>' : '') + '</div></div>';
+      (m.mw ? '<p class="clx-n">„' + esc(m.mw) + '“ gibt es für euer Konto gerade nicht – geantwortet hat ' + esc(m.mo) + '.</p>' : '') +
+      '<div class="clx-acts">' + (m.t ? '<button type="button" class="lnk" data-act="clCopy" data-i="' + i + '">Kopieren</button>' : '') + (m.mo && m.t ? '<span class="clx-mn">' + esc(m.mo) + '</span>' : '') + (last && (m.err || m.stop) && m.st !== 'cap' && m.st !== 'leer' ? '<button type="button" class="lnk" data-act="clRetry">Noch einmal</button>' : '') + '</div></div>';
   }
 };
 
-/* die Seite heißt „chat“ – „claude“ ist schon die Einstellungs-Seite „Claude (KI)“ */
+/* die Seite heißt „chat“ – „claude“ ist schon die Einstellungs-Seite „Claude (KI)“. Für die Familie heißt sie „KI-Assistent“ (so gewünscht), nicht „Claude“. */
 V.chat = {
-  title() { return backBtn() + '<h2>Claude</h2>'; },
+  /* unter dem Namen steht klein das gewählte Modell – ein Tipp darauf öffnet die Auswahl */
+  title() { const mi = Cl.mInfo(); return backBtn() + '<div class="clx-tt"><h2>KI-Assistent</h2>' + (AI.on() && Cl.allowed() ? '<button type="button" class="clx-mo" data-act="clModel" aria-label="Modell wählen – gerade: ' + mi[2] + '" title="Modell wählen">' + mi[1] + ' <span>' + mi[2] + '</span><i>▾</i></button>' : '') + '</div>'; },
   tools() { return AI.on() && Cl.allowed() ? (Cl.keep() ? '<button class="ib" data-act="clHist" aria-label="Frühere Chats">' + ic('clock') + '</button>' : '') + '<button class="ib" data-act="clNew" aria-label="Neuer Chat">' + ic('plus') + '</button>' : ''; },
   render() {
     const app = '<a class="btn ghost clx-app" href="https://claude.ai/new" target="_blank" rel="noopener">Claude-App öffnen</a>';
-    if (!Cl.allowed()) return '<div class="clx off"><div class="card"><h4>💬 Claude</h4><p>' + (Url.canEdit() ? 'Am Wand-Tablet ist Claude für die Eltern.' : 'Claude ist für die Eltern.') + '</p>' + (Url.canEdit() ? '<div class="row end"><button class="btn pri" data-act="clOpen">Eltern-PIN eingeben</button></div>' : '') + '</div></div>';
+    if (!Cl.allowed()) return '<div class="clx off"><div class="card"><h4>🤖 KI-Assistent</h4><p>' + (Url.canEdit() ? 'Am Wand-Tablet ist der KI-Assistent für die Eltern.' : 'Der KI-Assistent ist für die Eltern.') + '</p>' + (Url.canEdit() ? '<div class="row end"><button class="btn pri" data-act="clOpen">Eltern-PIN eingeben</button></div>' : '') + '</div></div>';
     if (!AI.on()) {
-      return '<div class="clx off"><div class="card"><h4>💬 Claude im Familienplaner</h4><p>Hier kannst du Claude alles fragen – tippen, ein Foto machen, eine Seite abfotografieren oder ein PDF anhängen.</p>' +
-        (Push.worker() ? '<p class="hint">Dafür muss Claude einmal verbunden sein (derselbe Schlüssel wie für „Frag mich!“ und die Rezepte).</p><div class="row end">' + app + '<button class="btn pri" data-act="aiSetup">Claude verbinden</button></div>'
+      return '<div class="clx off"><div class="card"><h4>🤖 KI-Assistent im Familienplaner</h4><p>Hier kannst du die KI alles fragen – tippen, ein Foto machen, eine Seite abfotografieren oder eine Datei anhängen (PDF, Word, Excel).</p>' +
+        (Push.worker() ? '<p class="hint">Dafür muss die KI einmal verbunden sein (derselbe Claude-Schlüssel wie für „Frag mich!“ und die Rezepte).</p><div class="row end">' + app + '<button class="btn pri" data-act="aiSetup">Claude verbinden</button></div>'
           : '<p class="hint">Dafür muss zuerst die Zwischenstation eingerichtet sein (Mehr → Einstellungen).</p><div class="row end">' + app + '</div>') + '</div></div>';
     }
     const c = Cl.chat, ms = c ? c.msgs : [], lv = Cl.live, st = AI.st();
     let h = '<div class="clx"><div class="clx-msgs" data-keep="clx">';
     if (!ms.length) {
-      h += '<div class="clx-hi"><div class="clx-logo">💬</div><h3>Was kann ich für dich tun?</h3><p>Frag, was du willst: tippen, ein Foto machen, eine Seite abfotografieren oder ein PDF anhängen.</p>' +
-        '<p class="hint">' + (Cl.keep() ? '🔒 Dein Verlauf liegt nur auf diesem Gerät. Niemand sonst in der Familie sieht ihn – auch nicht am Wand-Tablet.' : '🔒 Am Wand-Tablet merkt sich Claude nichts: Beim Verlassen der Seite ist der Chat weg.') + '</p>' +
+      h += '<div class="clx-hi"><div class="clx-logo">💬</div><h3>Was kann ich für dich tun?</h3><p>Frag, was du willst: tippen, ein Foto machen, eine Seite abfotografieren oder eine Datei anhängen (PDF, Word, Excel).</p>' +
+        '<p class="hint">' + (Cl.keep() ? '🔒 Dein Verlauf liegt nur auf diesem Gerät. Niemand sonst in der Familie sieht ihn – auch nicht am Wand-Tablet.' : '🔒 Am Wand-Tablet merkt sich die KI nichts: Beim Verlassen der Seite ist der Chat weg.') + '</p>' +
         (st === 'leer' ? '<p class="clx-e">' + esc(AI.stText()) + '</p>' : '') +
         '<p class="hint">Dateien bauen, lange Aufgaben und alles aus deinem Abo gibt es in der Claude-App:</p>' + app + '</div>';
     }
@@ -17392,9 +17431,9 @@ V.chat = {
     h += '</div><div class="clx-in">';
     if (Cl.att.length || Cl.adding) h += '<div class="clx-as pend">' + Cl.att.map((a, i) => Cl.attHtml(a, i, true)).join('') + (Cl.adding ? '<span class="clx-a doc"><span>lädt …</span></span>' : '') + '</div>';
     h += '<div class="clx-opt"><button type="button" class="chip" data-act="clOpt" data-o="web" aria-pressed="' + Cl.web() + '">🌐 Internet</button><button type="button" class="chip" data-act="clOpt" data-o="plan" aria-pressed="' + Cl.plan() + '">📅 Unser Plan</button>' +
-      '<span class="sp"></span>' + [['cam', '📷', 'Foto oder Seite aufnehmen'], ['img', '🖼️', 'Bilder auswählen'], ['doc', '📎', 'PDF oder Textdatei anhängen']]
+      '<span class="sp"></span>' + [['cam', '📷', 'Foto oder Seite aufnehmen'], ['img', '🖼️', 'Bilder auswählen'], ['doc', '📎', 'Datei anhängen: PDF, Word, Excel oder Text']]
         .map(([k, e, lab]) => '<label class="ib clx-pick" for="clx-f-' + k + '" aria-label="' + lab + '" title="' + lab + '">' + e + '</label>').join('') + '</div>' +
-      '<div class="clx-row"><textarea class="inp clx-t" data-k="cldraft" rows="1" maxlength="20000" placeholder="Frag Claude …" aria-label="Nachricht an Claude">' + esc(Cl.draft) + '</textarea>' +
+      '<div class="clx-row"><textarea class="inp clx-t" data-k="cldraft" rows="1" maxlength="20000" placeholder="Frag die KI …" aria-label="Nachricht an die KI">' + esc(Cl.draft) + '</textarea>' +
       (Cl.busy ? '<button type="button" class="ib pri clx-go" data-act="clStop" aria-label="Anhalten">■</button>' : '<button type="button" class="ib pri clx-go" data-act="clSend" aria-label="Senden">➤</button>') + '</div></div></div>';
     return h;
   },
@@ -17414,9 +17453,16 @@ ACT.clOpen = () => Url.gate(() => UI.go('chat'));
 ACT.clSend = () => { const t = $('#view .clx-t'); if (t) Cl.draft = t.value; Cl.send(); };
 ACT.clStop = () => Cl.stop();
 ACT.clRetry = () => { const ms = Cl.chat && Cl.chat.msgs; if (!ms || Cl.busy) return; const l = ms[ms.length - 1]; if (l && l.r === 'a' && (l.err || l.stop)) ms.pop(); if (ms.length && ms[ms.length - 1].r === 'u') Cl.send(true); };
+/* Modell wählen: gilt ab der nächsten Frage, bleibt auf diesem Gerät gemerkt */
+ACT.clModel = () => {
+  const cur = Cl.model(), sh = Sheet.open({ title: '🧠 Welches Modell soll antworten?', cls: 'clxmsheet', html: '<div class="clx-ml">' + CL_MODELS.map(([k, e, n, mo, d]) =>
+    '<button type="button" class="clx-mr' + (k === cur ? ' on' : '') + '" data-m="' + k + '" aria-pressed="' + (k === cur) + '"><span class="clx-me">' + e + '</span><span class="clx-mt"><b>' + n + ' <small>' + mo + '</small></b><span>' + d + '</span></span><i class="clx-mc">' + (k === cur ? '✓' : '') + '</i></button>').join('') + '</div>' +
+    '<p class="hint">Die Wahl gilt ab der nächsten Frage und bleibt auf diesem Gerät, bis du sie änderst. Jede Antwort geht von eurem KI-Guthaben ab – ein stärkeres Modell verbraucht es schneller. Gekauft wird nie etwas.</p>' });
+  sh.el.addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (!b) return; const mi = Cl.mInfo(b.dataset.m); LS.set('fp_cl_model', mi[0]); sh.close(); UI.render(); toast(mi[1] + ' Ab jetzt antwortet „' + mi[2] + '“ (' + mi[3] + ')'); });
+};
 ACT.clNew = () => { Cl.newChat(); const t = $('#view .clx-t'); if (t && !isWall()) t.focus(); };
 ACT.clAttDel = a => { Cl.att.splice(+a.dataset.i, 1); UI.render(); };
-ACT.clOpt = a => { const o = a.dataset.o === 'plan' ? 'plan' : 'web', v = !(o === 'plan' ? Cl.plan() : Cl.web()); LS.set('fp_cl_' + o, v); UI.render(); toast(o === 'plan' ? (v ? '📅 Claude bekommt jetzt mit jeder Frage eure Termine der nächsten 14 Tage, die offenen Aufgaben von heute, die Einkaufsliste und den Essensplan. Private Termine und Termine aus Google oder iCloud gehen nicht mit.' : 'Claude sieht euren Plan nicht mehr') : (v ? '🌐 Claude darf im Internet nachsehen' : 'Claude antwortet ohne Internet'), { ms: 4500 }); };
+ACT.clOpt = a => { const o = a.dataset.o === 'plan' ? 'plan' : 'web', v = !(o === 'plan' ? Cl.plan() : Cl.web()); LS.set('fp_cl_' + o, v); UI.render(); toast(o === 'plan' ? (v ? '📅 Die KI bekommt jetzt mit jeder Frage eure Termine der nächsten 14 Tage, die offenen Aufgaben von heute, die Einkaufsliste und den Essensplan. Private Termine und Termine aus Google oder iCloud gehen nicht mit.' : 'Die KI sieht euren Plan nicht mehr') : (v ? '🌐 Die KI darf im Internet nachsehen' : 'Die KI antwortet ohne Internet'), { ms: 4500 }); };
 ACT.clCopy = a => { const m = Cl.chat && Cl.chat.msgs[+a.dataset.i]; if (!m) return; (navigator.clipboard ? navigator.clipboard.writeText(m.t) : Promise.reject()).then(() => toast('Kopiert'), () => toast('Kopieren geht hier nicht – bitte den Text markieren', { bad: true })); };
 ACT.clImg = a => { const [mi, ai] = String(a.dataset.m).split(':').map(Number), m = Cl.chat && Cl.chat.msgs[mi], x = m && m.att && m.att[ai]; if (x && x.d) Sheet.open({ title: esc(x.n || 'Foto'), wide: true, cls: 'clxsheet', html: '<img class="clx-full" src="data:' + x.mt + ';base64,' + x.d + '" alt="">' }); };
 /* frühere Chats dieser Person auf diesem Gerät */
@@ -17435,6 +17481,146 @@ ACT.clHist = async () => {
     else if (e.target.closest('[data-x="0"]')) sh.close();
   });
   draw();
+};
+
+/* ===== Word und Excel lesen (für den Claude-Chat) =====
+   .docx und .xlsx sind ZIP-Dateien mit XML darin. Der Text wird auf dem Gerät herausgeholt (Entpacken kann der Browser selbst, ohne Zusatz-Bibliothek)
+   und geht als Text an Claude – Bilder, Aussehen und Formeln bleiben draußen. Word: Absätze, Überschriften, Aufzählungen, Tabellen, Fußnoten.
+   Excel: die sichtbaren Blätter als Zeilen „a | b | c“, Datum und Uhrzeit lesbar (nicht als Tageszahl), Prozent als Prozent.
+   Alte Formate (.doc, .xls) und anderes (PowerPoint, OpenOffice …) gehen nicht – die speichert man als PDF. */
+const Office = {
+  MAX: 60000,                                   // so viel Text nimmt die Zwischenstation je Anhang an
+  can() { return typeof DecompressionStream !== 'undefined' && typeof Response !== 'undefined'; },
+  kind(name, type) {
+    name = String(name || ''); type = String(type || '');
+    if (/\.docx$/i.test(name) || /wordprocessingml\.document/.test(type)) return 'docx';
+    if (/\.xlsx$/i.test(name) || /spreadsheetml\.sheet/.test(type)) return 'xlsx';
+    return /\.(doc|dot|docm|xls|xlsm|xlsb|ppt|pptx|odt|ods|odp|rtf|pages|numbers|key)$/i.test(name) || /msword|ms-excel|ms-powerpoint|opendocument|presentationml/.test(type) ? 'alt' : '';
+  },
+  /* Inhaltsverzeichnis am Ende der ZIP-Datei → { Name: { m Packart, cs gepackt, us entpackt, off Anfang } } */
+  dir(buf) {
+    const v = new DataView(buf), n = buf.byteLength; let e = -1;
+    for (let i = n - 22; i >= 0 && i >= n - 66000; i--) if (v.getUint32(i, true) === 0x06054b50) { e = i; break; }
+    if (e < 0) throw new Error('keine ZIP-Datei');
+    const cnt = v.getUint16(e + 10, true), out = {}, dec = new TextDecoder(); let p = v.getUint32(e + 16, true);
+    for (let k = 0; k < cnt && p + 46 <= n; k++) {
+      if (v.getUint32(p, true) !== 0x02014b50) break;
+      const nl = v.getUint16(p + 28, true), xl = v.getUint16(p + 30, true), cl = v.getUint16(p + 32, true);
+      out[dec.decode(new Uint8Array(buf, p + 46, nl))] = { m: v.getUint16(p + 10, true), cs: v.getUint32(p + 20, true), us: v.getUint32(p + 24, true), off: v.getUint32(p + 42, true) };
+      p += 46 + nl + xl + cl;
+    }
+    return out;
+  },
+  /* eine Datei aus dem ZIP als Text ('' wenn es sie nicht gibt) */
+  async file(buf, dir, name) {
+    const ent = dir[name]; if (!ent) return '';
+    if (ent.us > 40e6) throw new Error('zu groß');
+    const v = new DataView(buf); if (ent.off + 30 > buf.byteLength || v.getUint32(ent.off, true) !== 0x04034b50) throw new Error('ZIP beschädigt');
+    const start = ent.off + 30 + v.getUint16(ent.off + 26, true) + v.getUint16(ent.off + 28, true); if (start + ent.cs > buf.byteLength) throw new Error('ZIP beschädigt');
+    const raw = new Uint8Array(buf, start, ent.cs);
+    if (ent.m === 0) return new TextDecoder().decode(raw);
+    if (ent.m !== 8) throw new Error('unbekannte Packart');
+    const ds = new DecompressionStream('deflate-raw'), w = ds.writable.getWriter(); w.write(raw).catch(() => { }); w.close().catch(() => { });
+    return new TextDecoder().decode(await new Response(ds.readable).arrayBuffer());
+  },
+  /* XML-Zeichen zurück in Text */
+  ent(s) {
+    return String(s).replace(/&#x([0-9a-f]+);/gi, (m, h) => { try { return String.fromCodePoint(parseInt(h, 16)); } catch (e) { return ''; } }).replace(/&#(\d+);/g, (m, d) => { try { return String.fromCodePoint(+d); } catch (e) { return ''; } })
+      .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, '&');
+  },
+  attr(tag, name) { const m = new RegExp('(?:^|\\s)' + name + '="([^"]*)"').exec(tag); return m ? this.ent(m[1]) : ''; },
+  /* ein Word-XML (Dokument oder Fußnoten) → Text: Überschriften mit #, Aufzählungen mit –, Tabellenzeilen als „a | b“ */
+  wordText(xml) {
+    xml = String(xml).replace(/<mc:Fallback\b[\s\S]*?<\/mc:Fallback>/g, '');            // Textfelder stehen doppelt drin (neu und als Ersatz) – den Ersatz weglassen
+    const re = /<w:pStyle\s+w:val="([^"]*)"\s*\/>|<w:(numPr)\b|<w:t(?:\s[^>]*)?>([^<]*)<\/w:t>|<w:(tab|noBreakHyphen)\/>|<w:(br|cr)\b[^>]*\/>|<\/w:(p|tc|tr)>/g;
+    let out = '', cur = '', pre = '', m;
+    while ((m = re.exec(xml))) {
+      if (m[1] !== undefined) { const h = /^(?:heading|berschrift|überschrift|titel|title)\s*(\d)?/i.exec(m[1]); if (h) pre = '#'.repeat(clamp(+h[1] || 1, 1, 4)) + ' '; else if (/^(list\s*(bullet|number)|aufz|listennummer)/i.test(m[1])) pre = '– '; }
+      else if (m[2]) { if (!pre) pre = '– '; }
+      else if (m[3] !== undefined) cur += this.ent(m[3]);
+      else if (m[4]) cur += m[4] === 'tab' ? '\t' : '-';
+      else if (m[5]) cur += '\n';
+      else if (m[6] === 'p') { out += (cur.trim() ? pre + cur : '') + '\n'; cur = ''; pre = ''; }
+      else if (m[6] === 'tc') out = out.replace(/\n+$/, '') + '\u0001';
+      else if (m[6] === 'tr') out = out.replace(/\u0001$/, '') + '\u0002';
+    }
+    if (cur.trim()) out += pre + cur;
+    return out.replace(/\u0001/g, ' | ').replace(/\u0002/g, '\n').replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+  },
+  async docx(buf) {
+    const dir = this.dir(buf), main = await this.file(buf, dir, 'word/document.xml'); if (!main) throw new Error('kein Word-Dokument');
+    let t = this.wordText(main);
+    const fn = await this.file(buf, dir, 'word/footnotes.xml').catch(() => ''), ft = fn ? this.wordText(fn) : '';
+    if (ft) t += '\n\nFußnoten:\n' + ft;
+    return t;
+  },
+  /* Excel: Tageszahl → Datum/Uhrzeit (1900er-Zählung; d04 = Mappe zählt ab 1904) */
+  xlDate(n, d04) {
+    const ms = Math.round((n + (d04 ? 1462 : 0) - 25569) * 864e5), d = new Date(ms); if (isNaN(d)) return String(n);
+    const p = x => String(x).padStart(2, '0'), day = p(d.getUTCDate()) + '.' + p(d.getUTCMonth() + 1) + '.' + d.getUTCFullYear(), tm = p(d.getUTCHours()) + ':' + p(d.getUTCMinutes()), frac = Math.abs(n - Math.round(n)) > 1e-6;
+    return n < 1 ? tm : frac ? day + ' ' + tm : day;
+  },
+  xlNum(v) { const n = +v; if (!isFinite(n)) return String(v); return String(+n.toPrecision(12)).replace('.', ','); },
+  async xlsx(buf) {
+    const dir = this.dir(buf), wb = await this.file(buf, dir, 'xl/workbook.xml'); if (!wb) throw new Error('keine Excel-Mappe');
+    const d04 = /<workbookPr\b[^>]*\bdate1904="(1|true)"/.test(wb);
+    /* gemeinsame Texte */
+    const ss = [], sx = await this.file(buf, dir, 'xl/sharedStrings.xml');
+    for (const si of sx.split(/<si\b[^>]*>/).slice(1)) { const one = si.split('</si>')[0].replace(/<rPh\b[\s\S]*?<\/rPh>/g, ''); let t = ''; one.replace(/<t(?:\s[^>]*)?>([^<]*)<\/t>/g, (m, x) => { t += x; return ''; }); ss.push(this.ent(t)); }
+    /* Zahlenformate: Welche Zellen sind Datum/Uhrzeit, welche Prozent? */
+    const st = await this.file(buf, dir, 'xl/styles.xml'), custom = {}, kinds = [];
+    st.replace(/<numFmt\b[^>]*>/g, tag => { custom[this.attr(tag, 'numFmtId')] = this.attr(tag, 'formatCode'); return ''; });
+    /* eigenes Format: Texte in Anführungszeichen, [Farben/Währungen], \Zeichen, _Abstand und *Füllzeichen zählen nicht – bleiben Buchstaben für Tag, Monat, Jahr, Stunde, Sekunde übrig, ist es ein Datum oder eine Uhrzeit */
+    const isDate = id => {
+      const c = custom[id]; if (c === undefined) return (id >= 14 && id <= 22) || (id >= 27 && id <= 36) || (id >= 45 && id <= 47) || (id >= 50 && id <= 58);
+      const bare = c.replace(/"[^"]*"/g, '').replace(/\[[^\]]*\]/g, m => /^\[(h+|m+|s+)\]$/i.test(m) ? 'h' : '').replace(/\\./g, '').replace(/_./g, '').replace(/\*./g, '');
+      return !/^\s*(general|standard)\s*$/i.test(bare) && /[dmyhs]/i.test(bare);
+    };
+    const isPct = id => { const c = custom[id]; return c === undefined ? id === 9 || id === 10 : /%/.test(c.replace(/"[^"]*"/g, '')); };
+    const xfs = (/<cellXfs\b[^>]*>([\s\S]*?)<\/cellXfs>/.exec(st) || [])[1] || '';
+    xfs.replace(/<xf\b[^>]*>/g, tag => { const id = +this.attr(tag, 'numFmtId') || 0; kinds.push(isDate(id) ? 'd' : isPct(id) ? 'p' : ''); return ''; });
+    /* Blätter in der Reihenfolge der Mappe; versteckte bleiben draußen */
+    const rels = {}, rx = await this.file(buf, dir, 'xl/_rels/workbook.xml.rels');
+    rx.replace(/<Relationship\b[^>]*>/g, tag => { rels[this.attr(tag, 'Id')] = this.attr(tag, 'Target'); return ''; });
+    const sheets = []; wb.replace(/<sheet\b[^>]*>/g, tag => { if (!/^(hidden|veryHidden)$/.test(this.attr(tag, 'state'))) sheets.push({ n: this.attr(tag, 'name'), rid: this.attr(tag, 'r:id') }); return ''; });
+    let out = '', more = 0;
+    for (const [i, sh] of sheets.entries()) {
+      if (i >= 8 || out.length > this.MAX) { more++; continue; }
+      let path = String(rels[sh.rid] || 'worksheets/sheet' + (i + 1) + '.xml'); path = path.startsWith('/') ? path.slice(1) : 'xl/' + path.replace(/^\.\//, '');
+      const xml = await this.file(buf, dir, path); if (!xml) continue;
+      const lines = []; let cut = false;
+      for (const rowS of xml.split(/<row\b/).slice(1)) {
+        if (lines.length >= 3000) { cut = true; break; }
+        const row = rowS.split('</row>')[0], cells = []; let col = 0;
+        const reC = /<c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g; let m;
+        while ((m = reC.exec(row))) {
+          const at = m[1], body = m[2] || '', ref = this.attr(at, 'r'), t = this.attr(at, 't'), s = +this.attr(at, 's') || 0;
+          if (ref) { let c = 0; for (const ch of ref.replace(/\d+/g, '').toUpperCase()) c = c * 26 + (ch.charCodeAt(0) - 64); col = c - 1; }
+          const vm = /<v(?:\s[^>]*)?>([^<]*)<\/v>/.exec(body), raw = vm ? this.ent(vm[1]) : ''; let val = '';
+          if (t === 's') val = ss[+raw] !== undefined ? ss[+raw] : '';
+          else if (t === 'inlineStr') { body.replace(/<t(?:\s[^>]*)?>([^<]*)<\/t>/g, (mm, x) => { val += this.ent(x); return ''; }); }
+          else if (t === 'str' || t === 'e') val = raw;
+          else if (t === 'b') val = raw === '1' ? 'WAHR' : 'FALSCH';
+          else if (raw !== '') val = kinds[s] === 'd' && isFinite(+raw) ? this.xlDate(+raw, d04) : kinds[s] === 'p' && isFinite(+raw) ? this.xlNum(+raw * 100) + ' %' : this.xlNum(raw);
+          if (col < 200) cells[col] = String(val).replace(/\s*\n\s*/g, ' ').trim(); col++;
+        }
+        let last = cells.length - 1; while (last >= 0 && !cells[last]) last--;
+        if (last < 0) continue;
+        const line = []; for (let k = 0; k <= last; k++) line.push(cells[k] || ''); lines.push(line.join(' | '));
+      }
+      if (!lines.length) continue;
+      out += (out ? '\n\n' : '') + (sheets.length > 1 ? '## Blatt „' + sh.n + '“\n' : '') + lines.join('\n') + (cut ? '\n[… weitere Zeilen weggelassen]' : '');
+    }
+    if (more) out += '\n\n[' + plural(more, 'weiteres Blatt', 'weitere Blätter') + ' nicht gelesen]';
+    return out.trim();
+  },
+  /* Datei → { t Text, cut gekürzt? } */
+  async read(file) {
+    const k = this.kind(file.name, file.type), buf = await file.arrayBuffer();
+    let t = k === 'docx' ? await this.docx(buf) : await this.xlsx(buf), cut = false;
+    if (t.length > this.MAX) { t = t.slice(0, this.MAX) + '\n[… hier abgeschnitten, die Datei ist länger]'; cut = true; }
+    return { t, cut };
+  }
 };
 
 /* ===== Einrichtung (Familie anlegen / verbinden) und Start ===== */
