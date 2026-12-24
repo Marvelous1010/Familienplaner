@@ -1315,6 +1315,8 @@ body.kidsmode .pr-kx,body.kidsmode .ln-kx{display:flex}.pr-kx:active,.ln-kx:acti
 
 /* ===== Haustür aufs Handy und Verlauf: Knöpfe unter dem Klingel-Streifen ===== */
 .bell-me{margin:-4px 0 10px;display:flex;flex-wrap:wrap;gap:8px}
+.weg-ban{display:flex;align-items:center;flex-wrap:wrap;gap:10px 12px;margin:0 0 12px;padding:12px 14px;border-radius:16px;background:var(--acc2);border:1.5px solid var(--acc);color:var(--ink)}.weg-ban .wg-i{font-size:26px;line-height:1}.weg-ban .wg-t{flex:1;min-width:150px;display:flex;flex-direction:column;gap:2px}.weg-ban .wg-t b{font-size:16px}.weg-ban .wg-t small{color:var(--ink2);font-size:13px}.weg-ban .wg-b{display:flex;flex-wrap:wrap;gap:8px}
+.weg-row{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;margin:0 0 12px}.weg-row small{color:var(--ink3);font-size:13px}.wegsheet p{margin:0 0 10px}
 .bh-sum{margin:12px 0 6px;font-size:14.5px;color:var(--ink2)}.bh-sum b{color:var(--ink);font-size:16px}
 .bh-rows{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}
 .bh-row{display:flex;align-items:center;gap:12px;padding:8px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:inherit;font:inherit;text-align:left;cursor:pointer}
@@ -1502,14 +1504,14 @@ body.wide .wk-list{display:grid;grid-template-columns:1fr 1fr}body.wide .wk-list
 </style>
 </head>
 <body>
-<!-- Familienplaner · Version 1.25.0 · Stand 24.12.2026 01:09 -->
+<!-- Familienplaner · Version 1.26.0 · Stand 24.12.2026 01:28 -->
 <div class="app"><nav id="rail"></nav><div id="main"><header id="top"></header><section id="view"></section><nav id="tabs"></nav></div></div>
 <button id="fab" aria-label="Neu" style="display:none"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
 <div id="sheets"></div><div id="toasts"></div>
 <script>
 'use strict';
 /* ===== Familienplaner · Kern ===== */
-const APP_V = '1.25.0', APP_STAND = '24.12.2026 01:09', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
+const APP_V = '1.26.0', APP_STAND = '24.12.2026 01:28', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -2939,7 +2941,7 @@ function rmCard(always) {
 V.heute = {
   fab: true,
   title() { return UI.wide ? '<h2>' + esc(getP(S(), 'meta/name') || 'Familienplaner') + '</h2>' : '<h2>' + greet() + (M.me() ? ', ' + esc(M.me().n) : '') + '</h2><small>' + Dt.fmt(Dt.today(), 'dayLong') + '</small>'; },
-  tools() { return UI.wide ? '' : '<button class="ib" data-act="ntNew" aria-label="Zettel ans Tablet">📝</button>' + (typeof Ear !== 'undefined' && Ear.ok() ? '<button class="ib" data-act="voice" aria-label="Sprechen">' + ic('mic') + '</button>' : ''); },
+  tools() { const wg = typeof Weg !== 'undefined' ? Weg.tool() : ''; return UI.wide ? wg : wg + '<button class="ib" data-act="ntNew" aria-label="Zettel ans Tablet">📝</button>' + (typeof Ear !== 'undefined' && Ear.ok() ? '<button class="ib" data-act="voice" aria-label="Sprechen">' + ic('mic') + '</button>' : ''); },
   render() {
     UI.items = {};
     const d = Dt.today(), tm = Dt.add(d, 1), h = hol(d);
@@ -2949,11 +2951,11 @@ V.heute = {
     const agTom = '<div class="card"><h4>Morgen <small>' + Dt.fmt(tm, 'day') + '</small>' + (hol(tm) ? '<span class="holtag ' + hol(tm).t + '">' + esc(hol(tm).n) + '</span>' : feT && !fe ? '<span class="holtag fe">🏖️ ' + feT.t + ' beginnen</span>' : '') + '</h4>' + agList(tomItems, tm, 'Morgen ist noch frei') + '</div>';
     if (UI.wide) {
       return '<div class="heute">' +
-        '<div class="hcol"><div class="card clockcard"><div id="bigclock" class="big">' + Dt.hm(new Date()) + '</div><div class="bdate">' + Dt.fmt(d, 'dayLong') + '</div>' + (h ? '<div class="holtag ' + h.t + '">' + esc(h.n) + '</div>' : '') + '</div>' + wxCard() + Mit.cards() + rmCard(true) + newsCard(3) + cdCard() + '</div>' +
+        '<div class="hcol">' + (typeof Weg !== 'undefined' ? Weg.banner() : '') + '<div class="card clockcard"><div id="bigclock" class="big">' + Dt.hm(new Date()) + '</div><div class="bdate">' + Dt.fmt(d, 'dayLong') + '</div>' + (h ? '<div class="holtag ' + h.t + '">' + esc(h.n) + '</div>' : '') + '</div>' + wxCard() + Mit.cards() + rmCard(true) + newsCard(3) + cdCard() + '</div>' +
         '<div class="hcol">' + agToday + agTom + '</div>' +
         '<div class="hcol">' + taskSummary() + mealCard() + shopCard() + ttCard() + nextAlarmCard() + '</div></div>';
     }
-    return '<div class="pstack">' + accCard() + wxCard(true) + Mit.cards() + agToday + sgCard() + rmCard() + taskSummary() + mealCard() + shopCard() + newsCard(3) + cdCard() + ttCard() + agTom + nextAlarmCard() + camCard() + '</div>';
+    return '<div class="pstack">' + (typeof Weg !== 'undefined' ? Weg.banner() : '') + accCard() + wxCard(true) + Mit.cards() + agToday + sgCard() + rmCard() + taskSummary() + mealCard() + shopCard() + newsCard(3) + cdCard() + ttCard() + agTom + nextAlarmCard() + camCard() + '</div>';
   }
 };
 ACT.quickAdd = () => { const i = $('[data-k="hq"]'); if (!i || !i.value.trim()) return; Lock.need('ls', () => { Ls.add(i.dataset.l, i.value.trim()); i.value = ''; Snd.ok(); toast('Auf der Liste ✓'); }); };
@@ -6010,6 +6012,7 @@ V.hilfe = {
       q('Kids-Modus', '<p><b>Einschalten</b> geht von jeder Seite: am Tablet links unten das kleine Gesicht 🙂 neben dem Schloss (es bleibt auf jeder Seite im Bild), am Handy klein ganz rechts in der unteren Leiste „Kids“ (oder Mehr → Kids-Modus). <b>Ausschalten:</b> im Kids-Modus das kleine Schloss oben rechts – mit der Eltern-PIN. Dann sehen die Kinder ihre Aufgaben groß zum Abhaken, was als Nächstes kommt und was es zu essen gibt. <b>Vorlesen</b> liest den Tag vor, bei <b>Frag mich!</b> fragen sie per Stimme, zum Beispiel „Wann ist Fußball?“ oder „Wie oft muss ich noch schlafen bis Weihnachten?“. Die Antworten kommen aus eurem Familienplaner, ohne KI und ohne Kosten.</p><p><b>Ausschalten:</b> unten rechts auf „Eltern“ tippen – im Tierzimmer, im Spieltreff und bei den Lernspielen auf das kleine Schloss oben. Mit Eltern-PIN geht das nur mit der PIN. Damit die Kinder auch nicht aus der App herauskommen: App anheften (siehe „So bleibt die App immer vorne“).</p>', 'kids') +
       q('Haustier füttern, streicheln, spielen', '<p>Im Kids-Modus aufs Tier tippen – es hat ein eigenes Zimmer. Dort lebt es: atmet, hüpft, läuft herum, gähnt abends und schläft nachts.</p><ul><li><b>Füttern:</b> Essen aufs Tier ziehen oder antippen. Jeden Tag 2 Portionen, für jede erledigte Aufgabe eine mehr. Jedes Tier hat ein Lieblingsessen.</li><li><b>Streicheln:</b> mit dem Finger übers Tier – Herzchen und sein eigenes Geräusch. Dreimal schnell tippen kitzelt.</li><li><b>Ball, Baden, Bürsten, Tricks</b> – neue Tricks, Kleidung und Zuhause (Strand, Schloss, Unterwasser, Weltraum) kommen mit den Leveln, ohne Sterne auszugeben.</li><li><b>Hunger, Liebe, Spaß</b> sinken tagsüber langsam. Das Tier wird nie krank – es vermisst die Kinder höchstens.</li><li><b>Spieltreff:</b> alle Tiere zusammen auf der Wiese.</li></ul>') +
       q('Lernspiele beim Tier', '<p>Im Tierzimmer auf <b>🎓</b> tippen: Das Tier wird zum Lehrer und fragt mit seiner Stimme – ganz ohne Schrift. An der Tafel steht die Aufgabe als Bild, geantwortet wird durch Antippen.</p><ul><li><b>21 Spiele in vier Farben:</b> Zahlen (gelb): Zählen, Mehr oder weniger, Zahlen suchen, Zahlenreihe, Plus, Minus, Malnehmen, Uhr. Sehen (rosa): Farben, Formen, Groß und klein, Schatten, Reihen. Denken (grün): Suchen, Gefühle, Was passt nicht, Paare finden, Jahreszeiten. Buchstaben (blau): Anfangsbuchstaben, Buchstaben suchen, Silben klatschen.</li><li><b>Einstellen (Eltern):</b> ⚙️ oben in der Spiele-Auswahl oder Mehr → Kids-Modus → „Lernspiele einstellen“. Je Kind: Schwierigkeit (automatisch nach Alter oder „Aufgaben wie für 3 bis 9 Jahre“), „Passt sich an“ und welche Spiele es sieht. Für alle: Aufgaben pro Runde (3, 5, 8, 10), Sterne am Tag und Sprechtempo.</li><li><b>Schwierigkeit:</b> Ohne eigene Einstellung richtet sie sich nach dem Alter (Geburtstag unter Familie & Profile) und passt sich an – klappt eine Runde ohne Fehler, wird es beim nächsten Mal etwas schwerer, bei vielen Fehlern leichter.</li><li><b>Sterne:</b> Für eine geschaffte Runde gibt es einen Stern, höchstens drei am Tag (einstellbar von 0 bis 5).</li><li><b>Ohne Schimpfen:</b> Bei einer falschen Antwort hilft das Tier, nach dem zweiten Versuch zeigt es die richtige.</li><li><b>Stimme:</b> Beim Lernen spricht das Tier langsamer und ruhiger als sonst – wie langsam, stellt ihr bei „Sprechtempo beim Lernen“ ein.</li></ul><p>Nachts schläft das Tier – dann wird nicht gelernt. Ist der Ton am Gerät aus, zeigt die Tafel bei manchen Spielen ein Bild als Hilfe.</p>') +
+      q('Wir sind weg – alle Kameras melden aufs Handy', '<p>Auf <b>Heute</b> (oben, 🚗) und auf der <b>Kameras</b>-Seite gibt es den Knopf <b>🚗 Wir sind weg</b>. Solange er an ist, meldet <b>jede</b> Kamera, wenn sich etwas bewegt – nicht nur die Haustür – und die Mitteilung geht auf die Handys aller Eltern (dort müssen Mitteilungen an sein: Mehr → Einstellungen → Mitteilungen). Antippen zeigt die Kamera.</p><p>Wieder zu Hause: <b>🏠 Wir sind wieder da</b> antippen (am Wand-Tablet mit der Eltern-PIN, falls eine gesetzt ist). Unter <b>📜 Meldungen</b> seht ihr, was in der Zwischenzeit los war. Damit das klappt, müssen die Kameras in der EZVIZ-App Bewegungen melden. Bei vielen Kameras dauert es etwas länger, bis eine Meldung kommt (je Kamera etwa 10 Sekunden mehr), weil EZVIZ die Abfragen begrenzt.</p>') +
       q('Taschengeld statt Sterne', '<p>Mehr → <b>Punkte & Belohnungen</b>: oben steht der Umschalter <b>⭐ Sterne | 💶 Taschengeld</b>. Beim Umstellen legst du fest, was ein Stern wert ist (5 ct bis 1 €) – danach steht überall Geld: beim Guthaben, bei den Belohnungen, im Verlauf, bei den Aufgaben („+20 ct“) und in der Kinder-Ansicht. Gezählt wird weiter in Sternen, deshalb geht beim Umschalten nichts verloren und du kannst jederzeit zurück.</p><p><b>Auszahlen ›</b> an der Karte eines Kindes: Der Betrag geht vom Guthaben ab und steht im Verlauf. Mit <b>± Geld</b> gibst du etwas dazu oder ziehst etwas ab. Lernspiele geben im Taschengeld-Modus kein Geld; das Tierzimmer zeigt weiter Sterne.</p><p><b>Festes Taschengeld:</b> Unter dem Umschalter steht die Zeile <b>🗓️ Festes Taschengeld</b>. Dort stellst du ein, welches Kind wie viel bekommt – jede Woche an einem Wochentag deiner Wahl oder jeden Monat am 1. Die App schreibt das Geld dann von selbst gut (es steht im Verlauf mit „automatisch“). War die App ein paar Tage aus, holt sie die verpassten Wochen nach. Mit <b>Ausschalten</b> machst du Pause. Das Tier wächst vom festen Taschengeld nicht – nur von erledigten Aufgaben.</p>') +
       q('Sternen-Haustier', '<p>Im Kids-Modus hat jedes Kind ein eigenes Tier (Drache, Hund, Einhorn …). Es schlüpft nach 5 Sternen aus dem Ei und wächst mit allen Sternen, die das Kind je verdient – Einlösen macht es nicht kleiner. Ab Level 4, 6, 10 und 15 gibt es etwas zum Anziehen. Abzeichen: 7-Tage-Serie, Zahnputz-Profi, Frühaufsteher, Ordnungs-Held, Leseratte, 50/100/500 Sterne. Ausschalten: Mehr → Kids-Modus.</p>') +
       q('Sprachbefehle', '<p>Am Tablet links auf <b>Sprechen</b> tippen (am Handy auf „Heute“ oben das Mikrofon). „Milch und Eier auf die Einkaufsliste“, „Schrauben auf die Baumarkt-Liste“ und Fragen wie „Was gibt es heute zu essen?“ versteht die App selbst. Termine, Aufgaben und Essen („Trag Freitag 15 Uhr Zahnarzt mit Mia ein“) versteht Claude, wenn unter Mehr → Einstellungen → Claude „Sprachbefehle mit Claude verstehen“ an ist. Alles lässt sich mit <b>Rückgängig</b> zurücknehmen.</p>') +
@@ -6651,7 +6654,7 @@ V.kameras = {
     if (!Cam.cfg()) return Cam.setupHtml();
     const l = Cam.list(), o = Cam.opt();
     if (!l.length) return '<div class="empty big">' + ic('cam') + '<p>' + (Cam._listing ? 'Kameras werden geladen …' : 'Keine Kameras gefunden. Sind sie im selben EZVIZ-Konto wie der Entwicklerzugang?') + '</p><div class="row"><button class="btn pri" data-act="camList">' + ic('refresh') + ' Kameraliste laden</button><button class="btn ghost" data-act="camSet">' + ic('gear') + ' Einstellen</button></div></div>';
-    return (typeof Bell !== 'undefined' ? Bell.chip() : '') + '<div class="camgrid' + (l.length === 1 ? ' one' : '') + '">' + l.map(c => Cam.tile(c)).join('') + '</div>' +
+    return (typeof Weg !== 'undefined' ? Weg.banner() : '') + (typeof Bell !== 'undefined' ? Bell.chip() : '') + (typeof Weg !== 'undefined' && Weg.btn() ? '<div class="weg-row">' + Weg.btn('btn ghost') + '<small>Unterwegs? Dann melden alle Kameras aufs Handy.</small></div>' : '') + '<div class="camgrid' + (l.length === 1 ? ' one' : '') + '">' + l.map(c => Cam.tile(c)).join('') + '</div>' +
       '<p class="hint c">Antippen = Live-Bild' + (o.max ? ' · endet von selbst nach ' + o.max + ' Min.' : '') + ' · <button class="lnk" data-act="camApp">EZVIZ-App öffnen</button></p>';
   },
   after(vw) {
@@ -13742,10 +13745,13 @@ const Bell = {
   /* Haustür-Kameras von selbst erkennen (am Namen) */
   auto() { return typeof Cam !== 'undefined' && Cam.cfg() ? Cam.list(true).filter(x => BELL_RX.test(x.n || '')).map(x => x.id) : []; },
   /* ab 1.15 ist es an, sobald es eine Haustür-Kamera gibt – ältere Einstellungen (ohne v) waren nie bewusst eingeschaltet */
-  cfg() {
-    const s = setting('bell', null) || {};
-    if (!s.v) { const c = Array.isArray(s.c) && s.c.length ? s.c : this.auto(); return { on: c.length > 0, c, all: true, sec: Math.max(180, +s.sec || 0), v: 0, ph: [] }; }
-    return Object.assign({ on: false, c: [], all: true, sec: 180, ph: [] }, s, { ph: Array.isArray(s.ph) ? s.ph : [] });
+  cfg(raw) {
+    const s = setting('bell', null) || {}; let c;
+    if (!s.v) { const cc = Array.isArray(s.c) && s.c.length ? s.c : this.auto(); c = { on: cc.length > 0, c: cc, all: true, sec: Math.max(180, +s.sec || 0), v: 0, ph: [] }; }
+    else c = Object.assign({ on: false, c: [], all: true, sec: 180, ph: [] }, s, { ph: Array.isArray(s.ph) ? s.ph : [] });
+    /* „Wir sind weg“ (69w): alle Kameras zählen und jede Bewegung. raw = die gespeicherte Einstellung selbst – zum Bearbeiten und Speichern */
+    if (!raw && typeof Weg !== 'undefined' && Weg.on()) { const all = Weg.cams().map(x => x.id); if (all.length) c = Object.assign({}, c, { on: true, c: all, all: true, away: true }); }
+    return c;
   },
   ready() { const c = this.cfg(); return !!D.fk && Store.ready && !!Push.worker() && typeof Cam !== 'undefined' && !!Cam.cfg() && c.on && c.c.length > 0; },
   want() { return isWall() && this.ready() && document.visibilityState === 'visible'; },
@@ -13760,7 +13766,7 @@ const Bell = {
     if (/[?&]bell=/.test(location.search)) { try { history.replaceState(null, '', location.pathname); } catch (e) { } this.open(); }
     else setTimeout(() => this.fromStore(), 2500);   // App gerade geöffnet und es war eben jemand an der Tür → gleich zeigen
     /* die erkannte Haustür-Kamera einmal speichern, damit auch die Zwischenstation weiß, welche es ist */
-    setTimeout(() => { try { const s = setting('bell', null); if (isWall() && Store.ready && (!s || !s.v)) { const c = this.cfg(); if (c.c.length) Store.set('set/bell', { on: c.on, c: c.c, all: c.all, sec: c.sec, v: 2 }); } } catch (e) { } }, 15000);
+    setTimeout(() => { try { const s = setting('bell', null); if (isWall() && Store.ready && (!s || !s.v)) { const c = this.cfg(true); if (c.c.length) Store.set('set/bell', { on: c.on, c: c.c, all: c.all, sec: c.sec, v: 2 }); } } catch (e) { } }, 15000);
   },
   /* hat EZVIZ gerade eine Grenze gemeldet? (10007 = Tagesgrenze, 10029 = zu viele in einer Minute) */
   lim() { const l = getP(S(), 'cam/lim'); return l && l.c && l.at ? { c: String(l.c), age: Date.now() - +l.at } : null; },
@@ -13848,7 +13854,7 @@ const Bell = {
       const j = await Cam.call('alarms', { since: Date.now() - 10 * 60000, ss: [...my.ss], hb: hb ? 1 : undefined });
       if (hb) this._hb = Date.now();
       this.err = ''; this.code = ''; this.okAt = Date.now(); this.fails = 0;
-      const now = j.now || Date.now(), al = j.al || [], cand = al.filter(a => my.has(a) && !this.sys(a)), near = (a, ms) => Math.abs(now - a.at) < ms;
+      const now = j.now || Date.now(), al = j.al || [], home = c.away ? new Set(this.cfg(true).c) : null, cand = al.filter(a => my.has(a) && !this.sys(a) && (!home || Weg.counts(a, home.has(this.camOf(a))))), near = (a, ms) => Math.abs(now - a.at) < ms;
       /* Erste Abfrage nach dem Start: merken, was schon da war – nur ganz Frisches zeigen. Danach zählt jede neue Meldung,
          die EZVIZ ins Zeitfenster legt (ohne Zeitfenster – Liste von heute – nur, was nach der Uhr frisch ist). */
       const base = !this.based; this.based = true;
@@ -14070,7 +14076,7 @@ Bell.meOn = () => Bell.meCan() && Bell.cfg().ph.includes(D.m);
 Bell.meBtn = cls => Bell.meCan() ? '<button type="button" class="' + (cls || 'btn ghost') + '" data-act="bellMe">' + (Bell.meOn() ? '👀 Haustür aufs Handy: an ✓' : '👀 Haustür aufs Handy melden') + '</button>' : '';
 ACT.bellMe = async a => {
   if (!Bell.meCan()) return;
-  const c = Bell.cfg(), on = !c.ph.includes(D.m);
+  const c = Bell.cfg(true), on = !c.ph.includes(D.m);
   if (on && !Push.active()) { if (a) a.disabled = true; try { await Push.enable(); } catch (e) { toast(esc(e.message), { bad: true, ms: 5000 }); if (a) a.disabled = false; return; } }
   const ph = on ? [...c.ph, D.m] : c.ph.filter(x => x !== D.m);
   Store.set('set/bell', JSON.parse(JSON.stringify({ on: c.on, c: c.c, all: c.all, sec: c.sec, ph, md: c.md || undefined, ms: c.md ? c.ms : undefined, v: 2 })));
@@ -14090,7 +14096,7 @@ Bell.phNote = f => {
 };
 /* --- Einstellungen (Kameras → 🔔 Klingel) --- */
 ACT.bellSet = () => Lock.need('x', () => {
-  const c = Bell.cfg(), l = Cam.list(true);
+  const c = Bell.cfg(true), l = Cam.list(true);
   if (!l.length) { toast('Zuerst die Kameras laden'); return; }
   /* noch nichts eingerichtet: Haustür-/Klingel-Kamera schon vorschlagen */
   const sh = Sheet.open({ title: '🔔 Klingel & Bewegung → Kamera', html: '<form class="frm">' +
@@ -14479,6 +14485,57 @@ function newPhoneCard() {
     '<p class="hint">Konten, Claude, Kameras, Listen, Termine und Rezepte gehören der Familie, nicht dem Handy – die musst du nicht neu einrichten.</p></div>';
 }
 for (const k of ['handy', 'apple']) { const r0 = V[k] && V[k].render; if (r0) V[k].render = function () { return r0.apply(this, arguments) + newPhoneCard(); }; }
+
+/* ===== „Wir sind weg“: ein Knopf für unterwegs. Solange er an ist, zählen ALLE Kameras (nicht nur die Haustür), jede Bewegung wird gemeldet,
+   und die Mitteilung geht auf die Handys aller Eltern. Gespeichert unter set/weg { on, at, by }.
+   Die Klingel (69_klingel.js) nimmt dann alle Kameras; die Zwischenstation schickt die Mitteilung an alle Eltern (egal, wer sich die Haustür-Meldung sonst wünscht). ===== */
+const Weg = {
+  get() { const w = setting('weg', null); return w && typeof w === 'object' ? w : {}; },
+  on() { return !!this.get().on; },
+  /* die ersten 3 Minuten nach dem Einschalten melden die zusätzlichen Kameras noch nichts – so kommt die Familie in Ruhe aus dem Haus */
+  GRACE: 180000,
+  counts(a, home) { return !this.on() || home || (+a.at || 0) >= (+this.get().at || 0) + this.GRACE; },
+  cams() { return typeof Cam !== 'undefined' && Cam.cfg() ? Cam.list(true) : []; },
+  can() { return this.cams().length > 0 && typeof Push !== 'undefined' && !!Push.worker(); },
+  /* Eltern – und ob auf einem ihrer Handys Mitteilungen an sind */
+  phones() { const subs = getP(S(), 'push/subs') || {}, have = new Set(Object.values(subs).filter(s => s && s.s && s.m && s.m !== 'wall').map(s => s.m)); return M.parents().map(m => ({ m, ok: have.has(m.id) })); },
+  since() { const at = +this.get().at || 0; if (!at) return ''; const d = Dt.ymd(new Date(at)); return (d === Dt.today() ? '' : Dt.fmt(d, 'dm') + ' ') + Dt.hm(new Date(at)); },
+  /* Band auf „Heute“ und auf der Kameras-Seite, solange es an ist */
+  banner() {
+    if (!this.on()) return '';
+    const n = this.cams().length, s = this.since();
+    return '<div class="weg-ban"><span class="wg-i">🚗</span><span class="wg-t"><b>Wir sind weg</b><small>' + (s ? 'seit ' + s + ' · ' : '') + (n > 1 ? 'alle ' + n + ' Kameras melden' : n ? 'die Kamera meldet' : 'keine Kamera meldet') + ' aufs Handy</small></span>' +
+      '<span class="wg-b"><button type="button" class="btn sm ghost" data-act="bellHist">📜 Meldungen</button><button type="button" class="btn sm pri" data-act="wegOff">🏠 Wir sind wieder da</button></span></div>';
+  },
+  /* Knopf zum Einschalten: Kameras-Seite und oben auf „Heute“ */
+  btn(cls) { return this.can() && !this.on() ? '<button type="button" class="' + (cls || 'btn sm ghost') + '" data-act="wegOn">🚗 Wir sind weg</button>' : ''; },
+  tool() { return this.can() && !this.on() ? (UI.wide ? '<button class="btn ghost" data-act="wegOn">🚗 Wir sind weg</button>' : '<button class="ib" data-act="wegOn" aria-label="Wir sind weg">🚗</button>') : ''; }
+};
+ACT.wegOn = () => {
+  if (!Weg.can()) { toast('Dafür müssen zuerst die Kameras eingerichtet sein (Mehr → Kameras)'); return; }
+  if (Weg.on()) return;
+  const cams = Weg.cams(), ph = Weg.phones(), mine = !isWall() && D.m && M.get(D.m) && M.get(D.m).r === 'p', miss = ph.some(x => !x.ok);
+  const sh = Sheet.open({ title: '🚗 Wir sind weg', small: true, cls: 'wegsheet', html: '<div class="frm">' +
+    '<p>Solange das an ist, meldet <b>jede Kamera</b>, wenn sich etwas bewegt – als Mitteilung auf die Handys der Eltern. Antippen zeigt die Kamera.</p>' +
+    '<p class="hint wg-c">Kameras: ' + cams.map(c => esc(c.n)).join(', ') + '</p>' +
+    '<p class="hint wg-p">Mitteilung an: ' + (ph.length ? ph.map(x => esc(M.name(x.m.id)) + (x.ok ? ' ✓' : ' ✗')).join(' · ') : 'niemanden – es ist kein Elternteil angelegt') +
+    (miss ? '<br>✗ = dort sind die Mitteilungen noch aus. Am eigenen Handy: Mehr → Einstellungen → Mitteilungen.' : '') + '</p>' +
+    '<p class="hint">Die ersten 3 Minuten meldet noch nichts – so kommt ihr in Ruhe aus dem Haus. Die Kameras müssen dafür in der EZVIZ-App Bewegungen melden. Wieder zu Hause? Dann „Wir sind wieder da“ antippen.</p>' +
+    '<div class="row end"><button type="button" class="btn ghost" data-x="0">Abbrechen</button><button type="button" class="btn pri" data-x="1">Ja, wir sind weg</button></div></div>' });
+  sh.el.addEventListener('click', async e => {
+    const b = e.target.closest('[data-x]'); if (!b) return;
+    if (b.dataset.x === '0') { sh.close(); return; }
+    /* am eigenen Handy der Eltern: sind die Mitteilungen noch aus, gleich mit einschalten */
+    if (mine && !Push.active()) { b.disabled = true; try { await Push.enable(); } catch (err) { toast('Mitteilungen ließen sich nicht einschalten: ' + esc(err.message), { bad: true, ms: 6000 }); } b.disabled = false; }
+    Store.set('set/weg', { on: 1, at: Date.now(), by: D.m || 'wall' }); sh.close(); Snd.ok();
+    toast('🚗 Gute Fahrt! In 3 Minuten melden alle Kameras aufs Handy', { ms: 5000 }); UI.render();
+  });
+};
+/* Ausschalten: am Wand-Tablet nur mit der Eltern-PIN (falls eine gesetzt ist) – sonst könnte es jeder abstellen, der im Haus steht */
+ACT.wegOff = () => {
+  const go = () => { const w = Weg.get(); if (!w.on) return; Store.set('set/weg', { on: 0, at: Date.now(), by: D.m || 'wall' }); Snd.ok(); toast('🏠 Willkommen zurück – die Kameras melden wieder wie sonst', { ms: 6000, act: 'Rückgängig', fn: () => Store.set('set/weg', w) }); UI.render(); };
+  if (isWall()) Lock.need('x', go); else go();
+};
 
 /* ===== Erinnerungen & Wecker auf dem Gerät (Ton + Fenster) ===== */
 const Alerts = {
