@@ -1520,12 +1520,12 @@ body.wide .wk-list{display:grid;grid-template-columns:1fr 1fr}body.wide .wk-list
 .ptweek .chips[data-f="d"]{flex-wrap:nowrap;gap:5px}.ptweek .chips[data-f="d"] .chip{flex:1;min-width:0;padding-left:0;padding-right:0;justify-content:center;text-align:center}.ptweek .pw-next{font-weight:600;color:var(--ink2)}.tk-geld{font-weight:500;color:var(--ink3)}
 
 /* Lernspiele: kleine Sterne am Spiel = so viele Stufen ist es schon schwerer geworden; Eltern sehen die Zahl im Einstell-Blatt */
-.ln-g{position:relative}.ln-g .ln-lv{position:absolute;left:0;right:0;bottom:5px;text-align:center;font-style:normal;font-size:15px;line-height:1;letter-spacing:1px;color:#F2A93B;text-shadow:0 1px 0 rgba(0,0,0,.18);pointer-events:none}
+.ln-g{position:relative}.ln-g .ln-lv{position:absolute;left:0;right:0;bottom:4px;text-align:center;font-style:normal;font-size:21px;line-height:1;letter-spacing:1px;color:#F2A93B;text-shadow:0 1px 0 rgba(0,0,0,.25);pointer-events:none}@media(max-width:700px){.ln-g .ln-lv{font-size:13px;bottom:2px}}
 .lng-lv{font-size:11px;font-weight:800;margin-left:2px;opacity:.85}
 /* Familien-Memory: Mitspieler wählen (Bilder antippen, grüner Knopf), oben wer dran ist und wie viele Paare jeder hat */
 .fm-sel{display:flex;flex-wrap:wrap;gap:18px 20px;justify-content:center;align-items:center;padding:10px;width:100%}
 .fm-p{position:relative;border:0;background:none;padding:0;border-radius:50%;opacity:.45;filter:grayscale(.7);transition:opacity .15s,filter .15s,transform .12s;cursor:pointer;line-height:0}
-.fm-p.on{opacity:1;filter:none;box-shadow:0 0 0 6px #58B368}.fm-p:active{transform:scale(.94)}
+.fm-p.on{opacity:1;filter:none;box-shadow:0 0 0 4px #fff,0 0 0 9px #58B368}.fm-p:active{transform:scale(.94)}
 .fm-p i{position:absolute;right:-6px;top:-6px;width:32px;height:32px;border-radius:50%;background:#58B368;color:#fff;font:900 18px/32px var(--f);font-style:normal;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.3)}
 .fm-go{flex:none;width:100px;height:100px;border-radius:50%;border:5px solid #fff;background:#58B368;color:#fff;font-size:46px;line-height:1;padding:0 0 0 8px;box-shadow:0 6px 0 rgba(0,0,0,.16),0 10px 20px rgba(0,0,0,.12);cursor:pointer;margin-left:14px}.fm-go:active{transform:translateY(3px)}
 .fm-wait{font-size:54px;text-align:center;padding:30px;width:100%}
@@ -1554,14 +1554,14 @@ body.wide .wk-list{display:grid;grid-template-columns:1fr 1fr}body.wide .wk-list
 </style>
 </head>
 <body>
-<!-- Familienplaner · Version 1.29.0 · Stand 24.12.2026 03:56 -->
+<!-- Familienplaner · Version 1.30.0 · Stand 24.12.2026 04:31 -->
 <div class="app"><nav id="rail"></nav><div id="main"><header id="top"></header><section id="view"></section><nav id="tabs"></nav></div></div>
 <button id="fab" aria-label="Neu" style="display:none"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
 <div id="sheets"></div><div id="toasts"></div>
 <script>
 'use strict';
 /* ===== Familienplaner · Kern ===== */
-const APP_V = '1.29.0', APP_STAND = '24.12.2026 03:56', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
+const APP_V = '1.30.0', APP_STAND = '24.12.2026 04:31', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -6065,7 +6065,7 @@ V.hilfe = {
       q('Haushaltsplan, Aufgaben teilen und verschieben', '<p>Aufgaben → <b>🏠 Woche</b> zeigt, wer in dieser Woche was im Haushalt macht. Mit <b>🏠 Standard-Aufgaben</b> kreuzt ihr an, was bei euch anfällt (Staubsaugen, Bad putzen, Müll …) – jede mit passendem Rhythmus, auch alle 2 oder 4 Wochen.</p><p><b>Wer macht das?</b> Eine Person antippen = nur diese Person. Mehrere antippen = teilen: <b>gemeinsam</b> (einer reicht), <b>jeder für sich</b> oder <b>reihum</b> (jedes Mal ist die nächste Person dran). Niemand angetippt = <b>offen</b>: Wer Zeit hat, macht es – diese Aufgaben stehen bei „Alle“. Sterne sind bei jeder Aufgabe möglich; es bekommt sie, wer abhakt.</p><p><b>⋮ an jeder Aufgabe</b> (nur Eltern): an jemand anderen geben, auf einen anderen Tag schieben – „nur an diesem Tag“ oder „immer“ –, alles bearbeiten oder löschen. Jede Änderung lässt sich direkt rückgängig machen.</p>') +
       q('Kids-Modus', '<p><b>Einschalten</b> geht von jeder Seite: am Tablet links unten das kleine Gesicht 🙂 neben dem Schloss (es bleibt auf jeder Seite im Bild), am Handy klein ganz rechts in der unteren Leiste „Kids“ (oder Mehr → Kids-Modus). <b>Ausschalten:</b> im Kids-Modus das kleine Schloss oben rechts – mit der Eltern-PIN. Dann sehen die Kinder ihre Aufgaben groß zum Abhaken, was als Nächstes kommt und was es zu essen gibt. <b>Vorlesen</b> liest den Tag vor, bei <b>Frag mich!</b> fragen sie per Stimme, zum Beispiel „Wann ist Fußball?“ oder „Wie oft muss ich noch schlafen bis Weihnachten?“. Die Antworten kommen aus eurem Familienplaner, ohne KI und ohne Kosten.</p><p><b>Ausschalten:</b> unten rechts auf „Eltern“ tippen – im Tierzimmer, im Spieltreff und bei den Lernspielen auf das kleine Schloss oben. Mit Eltern-PIN geht das nur mit der PIN. Damit die Kinder auch nicht aus der App herauskommen: App anheften (siehe „So bleibt die App immer vorne“).</p>', 'kids') +
       q('Haustier füttern, streicheln, spielen', '<p>Im Kids-Modus aufs Tier tippen – es hat ein eigenes Zimmer. Dort lebt es: atmet, hüpft, läuft herum, gähnt abends und schläft nachts.</p><ul><li><b>Füttern:</b> Essen aufs Tier ziehen oder antippen. Jeden Tag 2 Portionen, für jede erledigte Aufgabe eine mehr. Jedes Tier hat ein Lieblingsessen.</li><li><b>Streicheln:</b> mit dem Finger übers Tier – Herzchen und sein eigenes Geräusch. Dreimal schnell tippen kitzelt.</li><li><b>Ball, Baden, Bürsten, Tricks</b> – neue Tricks, Kleidung und Zuhause (Strand, Schloss, Unterwasser, Weltraum) kommen mit den Leveln, ohne Sterne auszugeben.</li><li><b>Hunger, Liebe, Spaß</b> sinken tagsüber langsam. Das Tier wird nie krank – es vermisst die Kinder höchstens.</li><li><b>Spieltreff:</b> alle Tiere zusammen auf der Wiese.</li></ul>') +
-      q('Lernspiele beim Tier', '<p>Im Tierzimmer auf <b>🎓</b> tippen: Das Tier wird zum Lehrer und fragt mit seiner Stimme – ganz ohne Schrift. An der Tafel steht die Aufgabe als Bild, geantwortet wird durch Antippen.</p><ul><li><b>21 Spiele in vier Farben:</b> Zahlen (gelb): Zählen, Mehr oder weniger, Zahlen suchen, Zahlenreihe, Plus, Minus, Malnehmen, Uhr. Sehen (rosa): Farben, Formen, Groß und klein, Schatten, Reihen. Denken (grün): Suchen, Gefühle, Was passt nicht, Paare finden, Jahreszeiten. Buchstaben (blau): Anfangsbuchstaben, Buchstaben suchen, Silben klatschen.</li><li><b>Einstellen (Eltern):</b> ⚙️ oben in der Spiele-Auswahl oder Mehr → Kids-Modus → „Lernspiele einstellen“. Je Kind: Schwierigkeit (automatisch nach Alter oder „Aufgaben wie für 3 bis 9 Jahre“), „Passt sich an“ und welche Spiele es sieht. Für alle: Aufgaben pro Runde (3, 5, 8, 10), Sterne am Tag und Sprechtempo.</li><li><b>Schwierigkeit:</b> Ohne eigene Einstellung richtet sie sich nach dem Alter (Geburtstag unter Familie & Profile) und passt sich an – klappt eine Runde ohne Fehler, wird es beim nächsten Mal etwas schwerer, bei vielen Fehlern leichter.</li><li><b>Sterne:</b> Für eine geschaffte Runde gibt es einen Stern, höchstens drei am Tag (einstellbar von 0 bis 5).</li><li><b>Ohne Schimpfen:</b> Bei einer falschen Antwort hilft das Tier, nach dem zweiten Versuch zeigt es die richtige.</li><li><b>Stimme:</b> Beim Lernen spricht das Tier langsamer und ruhiger als sonst – wie langsam, stellt ihr bei „Sprechtempo beim Lernen“ ein.</li></ul><p>Nachts schläft das Tier – dann wird nicht gelernt. Ist der Ton am Gerät aus, zeigt die Tafel bei manchen Spielen ein Bild als Hilfe.</p>') +
+      q('Lernspiele beim Tier', '<p>Im Tierzimmer auf <b>🎓</b> tippen: Das Tier wird zum Lehrer und fragt mit seiner Stimme – ganz ohne Schrift. An der Tafel steht die Aufgabe als Bild, geantwortet wird durch Antippen.</p><ul><li><b>21 Spiele in vier Farben:</b> Zahlen (gelb): Zählen, Mehr oder weniger, Zahlen suchen, Zahlenreihe, Plus, Minus, Malnehmen, Uhr. Sehen (rosa): Farben, Formen, Groß und klein, Schatten, Reihen. Denken (grün): Suchen, Gefühle, Was passt nicht, Paare finden, Jahreszeiten. Buchstaben (blau): Anfangsbuchstaben, Buchstaben suchen, Silben klatschen.</li><li><b>Einstellen (Eltern):</b> ⚙️ oben in der Spiele-Auswahl oder Mehr → Kids-Modus → „Lernspiele einstellen“. Je Kind: Schwierigkeit (automatisch nach Alter oder „Aufgaben wie für 3 bis 9 Jahre“), „Passt sich an“ und welche Spiele es sieht. Für alle: Aufgaben pro Runde (3, 5, 8, 10), Sterne am Tag und Sprechtempo.</li><li><b>Schwierigkeit:</b> Ohne eigene Einstellung richtet sie sich nach dem Alter (Geburtstag unter Familie & Profile) und passt sich an – klappt eine Runde ohne Fehler, wird es beim nächsten Mal etwas schwerer, bei vielen Fehlern leichter.</li><li><b>Sterne:</b> Für eine geschaffte Runde gibt es einen Stern, höchstens drei am Tag (einstellbar von 0 bis 5).</li><li><b>Ohne Schimpfen:</b> Bei einer falschen Antwort hilft das Tier, nach dem zweiten Versuch zeigt es die richtige.</li><li><b>Stimme:</b> Beim Lernen spricht das Tier langsamer und ruhiger als sonst – wie langsam, stellt ihr bei „Sprechtempo beim Lernen“ ein.</li></ul><p>Nachts schläft das Tier – dann wird nicht gelernt. Ist der Ton am Gerät aus, zeigt die Tafel bei manchen Spielen ein Bild als Hilfe.</p><p><b>Von selbst schwerer:</b> Ist eine Runde geschafft (höchstens ein Fehlgriff), wird genau dieses Spiel beim nächsten Mal eine Stufe schwerer – bei sehr vielen Fehlgriffen wieder leichter. Die Kinder sehen dafür kleine Sterne am Spiel, Eltern die Stufe im Einstell-Blatt (⚙️). Dort lässt sich „Passt sich an“ auch ausschalten.</p><p><b>🖼️ Familien-Memory:</b> die letzte Kachel. Paare finden mit euren eigenen Fotos (aus „Fotos & Bilderrahmen“) – allein oder reihum zu mehreren: Bilder der Mitspieler antippen, dann der grüne Knopf. Wer ein Paar findet, ist noch einmal dran.</p>') +
       q('Ausdrucken – Wochenplan, Essensplan, Haushaltsplan', '<p>Mehr → <b>🖨️ Ausdrucken</b>: Wähle, was aufs Papier soll (Wochenplan mit allen Terminen, Essensplan, Haushaltsplan zum Abhaken) und welche Woche. Erst kommt die <b>Vorschau</b> – je Plan ein Blatt A4 quer. Tippe ein Blatt an, um es groß zu sehen.</p><p><b>🖨️ Drucken</b> öffnet den Druck-Dialog des Geräts. Dafür braucht es einen Drucker, den das Gerät kennt (WLAN-Drucker, AirPrint). In der iPhone-App vom Home-Bildschirm öffnet „Drucken“ stattdessen das Teilen-Menü – dort <b>Drucken</b> wählen. <b>📤 Teilen</b> gibt die Blätter als PDF weiter: an die Familie, in „Dateien“ oder per Nachricht.</p><p>Private Termine (nur für bestimmte Personen) kommen nicht aufs Blatt. Im Wochenplan steht unten auch, wer die Kinder bringt und abholt, wenn ihr das eingetragen habt.</p>') +
       q('Bringen & Holen – wer bringt die Kinder, wer holt sie ab?', '<p>Mehr → <b>🚸 Bringen & Holen</b>. Unter <b>Jede Woche</b> trägst du für Montag bis Freitag ein, wer morgens bringt und wer abholt – ein Familienmitglied oder <b>Jemand anders</b> (z. B. Oma). Ist es an einem Tag einmal anders, tippst du unter <b>Diese Woche</b> oder <b>Nächste Woche</b> auf den Namen: Das gilt dann nur für diesen Tag (↩︎ „Wie jede Woche“ nimmt es zurück).</p><p>Auf <b>Heute</b> steht dann, wer heute bringt und abholt – am eigenen Handy mit „Du bringst“ / „Du holst ab“. Über die Uhr oben stellst du die Zeiten ein und für welche Kinder der Plan gilt. An freien Tagen (Feiertag, Kita zu, Ferien – wie im Stundenplan) entfällt es von selbst.</p>') +
       q('Wir sind weg – alle Kameras melden aufs Handy', '<p>Auf <b>Heute</b> (oben, 🚗) und auf der <b>Kameras</b>-Seite gibt es den Knopf <b>🚗 Wir sind weg</b>. Solange er an ist, meldet <b>jede</b> Kamera, wenn sich etwas bewegt – nicht nur die Haustür – und die Mitteilung geht auf die Handys aller Eltern (dort müssen Mitteilungen an sein: Mehr → Einstellungen → Mitteilungen). Antippen zeigt die Kamera.</p><p>Wieder zu Hause: <b>🏠 Wir sind wieder da</b> antippen (am Wand-Tablet mit der Eltern-PIN, falls eine gesetzt ist). Unter <b>📜 Meldungen</b> seht ihr, was in der Zwischenzeit los war. Damit das klappt, müssen die Kameras in der EZVIZ-App Bewegungen melden. Bei vielen Kameras dauert es etwas länger, bis eine Meldung kommt (je Kamera etwa 10 Sekunden mehr), weil EZVIZ die Abfragen begrenzt.</p>') +
@@ -13247,7 +13247,7 @@ const Lern = {
   max() { const v = +setting('lnMax', 3); return isNaN(v) ? 3 : Math.max(0, Math.min(5, Math.round(v))); },
   len() { const v = +setting('lnRound', 5); return [3, 5, 8, 10].includes(v) ? v : 5; },
   today(kid) { const td = Dt.today(); return Object.values(S().lg || {}).filter(x => x && x.m === kid && x.ln && Dt.ymd(new Date(x.at)) === td).length; },
-  lv(kid, g) { const v = +getP(S(), 'ln/' + kid + '/' + g) || 0; return Math.max(-1, Math.min(2, Math.round(v))); },
+  lv(kid, g) { const v = +getP(S(), 'ln/' + kid + '/' + g) || 0; return Math.max(-2, Math.min(6, Math.round(v))); },
   /* Alter für die Schwierigkeit eines Spiels: Grundalter, je Spiel etwas leichter oder schwerer (wenn „Passt sich an“ an ist) */
   eff(kid, g) { return Math.max(3, Math.min(9, this.base(kid) + (this.adapt(kid) ? this.lv(kid, g) : 0))); },
   /* fürs Alter vorgesehen? Plus kommt schon mit 5 dazu, wenn das Zählen richtig gut klappt */
@@ -13470,15 +13470,16 @@ const Lern = {
   /* Auswahl der Spiele – nur Bilder, nach Gruppen eingefärbt; beim Antippen sagt das Tier, was es ist. An der Tafel: die Lern-Sterne von heute. */
   menu(first) {
     this.seq++; this.game = ''; this.q = null; this.mem = null; this.lock = false; this.el.dataset.s = 'menu'; delete this.el.dataset.gm;
-    const kid = this.kid, k = M.get(kid), max = this.max(), got = Math.min(max, this.today(kid)), gs = this.games(kid), n = gs.length;
+    const kid = this.kid, k = M.get(kid), max = this.max(), got = Math.min(max, this.today(kid)), gs = this.games(kid), fm = typeof FMem !== 'undefined', n = gs.length + (fm ? 1 : 0);
     this.dots();
     this.board(max ? '<div class="ln-tally" style="--n:' + max + '" aria-label="' + got + ' von ' + max + ' Lern-Sternen heute">' + '<span>⭐</span>'.repeat(got) + '<span class="off">⭐</span>'.repeat(max - got) + '</div>' : '<div class="ln-ask">🎓</div>');
-    this.answers('<div class="ln-menu n' + n + (n <= 8 ? ' n-s' : n <= 12 ? ' n-m' : n <= 18 ? ' n-l' : ' n-x') + '">' + gs.map(g => '<button class="ln-g" data-g="' + g.k + '" data-c="' + g.c + '" aria-label="' + g.n + '"><span>' + g.ic + '</span></button>').join('') + '</div>');
+    this.answers('<div class="ln-menu n' + n + (n <= 8 ? ' n-s' : n <= 12 ? ' n-m' : n <= 18 ? ' n-l' : ' n-x') + '">' + gs.map(g => { const up = this.adapt(kid) ? Math.max(0, this.lv(kid, g.k)) : 0; return '<button class="ln-g" data-g="' + g.k + '" data-c="' + g.c + '" aria-label="' + g.n + '"><span>' + g.ic + '</span>' + (up ? '<i class="ln-lv" aria-hidden="true">' + '★'.repeat(up) + '</i>' : '') + '</button>'; }).join('') + (fm ? '<button class="ln-g" data-g="fmem" data-c="f" aria-label="Familien-Memory"><span>🖼️</span></button>' : '') + '</div>');
     this.prompt = 'Was wollen wir lernen?'; this.say(first ? 'Hallo ' + k.n + '! ' + this.prompt : this.prompt);
   },
   start(game) {
     this.seq++; this.game = game; this.n = 0; this.okN = 0; this.total = this.len(); this.mem = null; this.el.dataset.s = 'play'; this.el.dataset.gm = game;
     if (game === 'pairs') return this.pairs();
+    if (game === 'fmem' && typeof FMem !== 'undefined') return FMem.setup();
     this.next();
   },
   next() {
@@ -13502,6 +13503,7 @@ const Lern = {
   },
   card(el) {
     const m = this.mem, i = +el.dataset.c; if (!m || this.lock || el.classList.contains('on')) return;
+    if (m.fm) return FMem.card(el);
     el.classList.add('on'); Snd.ok(); m.open.push(i); if (m.open.length < 2) return;
     const [x, y] = m.open, A = $('.ln-c[data-c="' + x + '"]', this.el), B = el, s = this.seq; m.open = [];
     if (m.cards[x] === m.cards[y]) {
@@ -13519,6 +13521,7 @@ const Lern = {
   tap(e) {
     const x = e.target.closest('[data-x]'), g = e.target.closest('[data-g]'), o = e.target.closest('[data-o]'), c = e.target.closest('[data-c].ln-c');
     this.last = Date.now(); if (typeof PetRoom !== 'undefined' && PetRoom.isOpen()) PetRoom.touch();
+    if (this.game === 'fmem' && typeof FMem !== 'undefined' && FMem.tap(e)) return;
     if (x) {
       if (x.dataset.x === 'again') return this.say(this.q ? this.q.say : this.prompt || 'Was wollen wir lernen?');
       if (x.dataset.x === 'set') { if (this.direct()) ACT.lnSet(); return; }
@@ -13550,7 +13553,10 @@ const Lern = {
   /* Runde geschafft: das Tier feiert; einen Stern gibt es für die ersten Runden am Tag. Danach wird es je nach Ergebnis leichter oder schwerer (wenn „Passt sich an“ an ist). */
   done() {
     const kid = this.kid, k = M.get(kid), G = LN_G[this.game] || LN_GAMES[0], star = this.today(kid) < this.max(), lv = this.lv(kid, G.k), all = this.okN >= this.total;
-    const nl = !this.adapt(kid) ? lv : all ? Math.min(2, lv + 1) : this.okN <= this.total * .4 ? Math.max(-1, lv - 1) : lv;
+    /* Runde geschafft (höchstens ein Fehlgriff) → dieses Spiel ist beim nächsten Mal eine Stufe schwerer; sehr viele Fehlgriffe → eine leichter.
+       Schwerer als „wie mit 9“ und leichter als „wie mit 3“ gibt es nicht. */
+    const good = this.okN >= Math.max(this.total - 1, Math.ceil(this.total * .8)), b = this.base(kid);
+    const nl = !this.adapt(kid) ? lv : good ? (b + lv < 9 ? Math.min(6, lv + 1) : lv) : this.okN <= this.total * .4 ? (b + lv > 3 ? Math.max(-2, lv - 1) : lv) : lv;
     this.q = null; this.mem = null; this.lock = false; this.el.dataset.s = 'done';
     if (star && !Pts.money()) Store.set('lg/' + uid(), { m: kid, p: 1, r: 'Lernspiel: ' + G.log, ic: '🎓', at: Date.now(), ty: 'b', ln: 1 });      // im Taschengeld-Modus gibt es fürs Spielen kein Geld
     if (nl !== lv) Store.set('ln/' + kid + '/' + G.k, nl);
@@ -13558,7 +13564,7 @@ const Lern = {
     this.n = this.total; this.dots();
     this.board('<div class="ln-win">' + (star ? '⭐' : '🎉') + '</div>');
     this.answers('<div class="ln-menu fin"><button class="ln-g" data-g="' + G.k + '" aria-label="Noch einmal"><span>🔁</span></button><button class="ln-g" data-x="menu" aria-label="Anderes Spiel"><span>🎓</span></button></div>');
-    this.prompt = (all ? 'Alles richtig! ' : 'Geschafft! ') + (star ? 'Dafür bekommst du einen Stern.' : 'Das hast du toll gemacht.') + (nl > lv ? ' Du wirst immer besser!' : '');
+    this.prompt = (all ? 'Alles richtig! ' : 'Geschafft! ') + (star ? 'Dafür bekommst du einen Stern.' : 'Das hast du toll gemacht.') + (nl > lv ? ' Du wirst immer besser! Beim nächsten Mal wird es ein bisschen schwerer.' : '');
     this.say(this.prompt);
   }
 };
@@ -13575,9 +13581,9 @@ function lnSheet(kid0) {
     return '<div class="lnset">' + (kids.length > 1 ? '<label class="lbl">Für welches Kind?</label>' + F.seg('kid', kids.map(x => [x.id, esc(x.n)]), k.id) : '') +
       '<div class="card set"><h4>' + av(k, 26) + ' ' + esc(k.n) + '</h4>' +
       '<label class="lbl">Schwierigkeit<select class="inp" name="a">' + opt([['', 'Automatisch nach Alter (' + (hasB ? Lern.age(k.id) + ' Jahre' : 'kein Geburtstag eingetragen – wie mit 6') + ')']].concat([3, 4, 5, 6, 7, 8, 9].map(x => [x, 'Aufgaben wie für ' + x + ' Jahre' + (x === 3 ? ' (am leichtesten)' : x === 9 ? ' (am schwersten)' : '')])), c.a || '') + '</select></label>' +
-      F.sw('ad', Lern.adapt(k.id), 'Passt sich an', 'Klappt eine Runde ohne Fehler, wird das Spiel beim nächsten Mal etwas schwerer – bei vielen Fehlern leichter') +
-      '<label class="lbl">Diese Spiele sieht ' + esc(k.n) + '</label><div class="chips lngs" data-f="g" data-multi="1">' + LN_GAMES.map(G => '<button type="button" class="chip" data-v="' + G.k + '" data-c="' + G.c + '" aria-pressed="' + Lern.shown(k.id, G.k) + '"><span class="lng-i">' + G.ic + '</span><span>' + G.t + '</span></button>').join('') + '</div>' +
-      '<p class="hint">Antippen schaltet ein Spiel ein oder aus. Ohne eigene Auswahl richtet es sich nach der Schwierigkeit oben.</p>' +
+      F.sw('ad', Lern.adapt(k.id), 'Passt sich an', 'Ist eine Runde geschafft (höchstens ein Fehler), wird dieses Spiel beim nächsten Mal eine Stufe schwerer – bei sehr vielen Fehlern wieder leichter') +
+      '<label class="lbl">Diese Spiele sieht ' + esc(k.n) + '</label><div class="chips lngs" data-f="g" data-multi="1">' + LN_GAMES.map(G => '<button type="button" class="chip" data-v="' + G.k + '" data-c="' + G.c + '" aria-pressed="' + Lern.shown(k.id, G.k) + '"><span class="lng-i">' + G.ic + '</span><span>' + G.t + '</span>' + (Lern.adapt(k.id) && Lern.lv(k.id, G.k) ? '<small class="lng-lv">' + (Lern.lv(k.id, G.k) > 0 ? '+' : '−') + Math.abs(Lern.lv(k.id, G.k)) + '</small>' : '') + '</button>').join('') + '</div>' +
+      '<p class="hint">Antippen schaltet ein Spiel ein oder aus. Ohne eigene Auswahl richtet es sich nach der Schwierigkeit oben. Die kleine Zahl zeigt, um wie viele Stufen ein Spiel schon schwerer (+) oder leichter (−) geworden ist – die Kinder sehen dafür Sterne am Spiel.</p>' +
       '<div class="row wrap lnbtn"><button type="button" class="btn ghost sm" data-x="auto">Spiele wieder nach Alter</button><button type="button" class="btn ghost sm" data-x="lv0">Stufen zurücksetzen</button></div></div>' +
       '<div class="card set"><h4>Für alle Kinder</h4><label class="lbl">Aufgaben pro Runde</label>' + F.seg('round', [[3, '3'], [5, '5'], [8, '8'], [10, '10']], Lern.len()) +
       '<label class="lbl">Sterne am Tag fürs Lernen</label>' + F.seg('max', [[0, 'Keine'], [1, '1'], [2, '2'], [3, '3'], [5, '5']], Lern.max()) +
@@ -13640,6 +13646,91 @@ function lnSheet(kid0) {
   Lern.snd = Object.assign({}, PetSnd);
   for (const k of Object.keys(PetSnd)) { const f = PetSnd[k]; if (typeof f === 'function') PetSnd[k] = function () { if (Lern.el) return; return f.apply(this, arguments); }; }
 }
+
+/* ===== Familien-Memory: Paare finden mit den eigenen Fotos – allein oder reihum mit zwei und mehr Spielern. =====
+   Steht als eigene Kachel hinter den Lernspielen der Kinder (kein Lernspiel mit Alters-Auswahl – ein Spiel für alle). Alles ohne Schrift: Mitspieler über ihre Bilder wählen, grüner Knopf = los.
+   Wer ein Paar findet, ist noch einmal dran; sonst kommt der Nächste. Bilder: Fotos aus „Fotos & Bilderrahmen“, dann die Bilder der
+   Familienmitglieder; reicht das nicht, füllen Tier- und Obstbilder auf. */
+LN_G.fmem = { k: 'fmem', ic: '🖼️', n: 'Familien-Memory', t: 'Familien-Memory', log: 'Familien-Memory', min: 3, max: 99, c: 'f' };
+const FMem = {
+  sel: null,                                                          // wer mitspielt – in dieser Reihenfolge wird gezogen
+  MAX: 6,
+  people() { return M.people(); },
+  /* so viele Paare: nach der Stufe des Kindes; zu mehreren mindestens 6 */
+  size(n) { const L = Lern, a = L.eff(L.kid, 'fmem'), n0 = a <= 4 ? 3 : a <= 6 ? 4 : a <= 8 ? 6 : 8; return n > 1 ? (n0 <= 4 ? 6 : 8) : n0; },
+  setup() {
+    const L = Lern; L.mem = null; L.q = null; L.lock = false; L.total = 0; L.n = 0; L.dots();
+    this.sel = (this.sel || []).filter(id => M.get(id)); if (!this.sel.length) this.sel = [L.kid];
+    L.board('<div class="ln-ask">🖼️</div>'); this.drawSel();
+    L.prompt = 'Wer spielt mit? Tippt eure Bilder an – und dann auf den grünen Knopf.'; L.say(L.prompt);
+  },
+  drawSel() {
+    const L = Lern;
+    L.answers('<div class="fm-sel">' + this.people().map(m => { const i = this.sel.indexOf(m.id); return '<button class="fm-p' + (i >= 0 ? ' on' : '') + '" data-fp="' + m.id + '" aria-label="' + esc(m.n) + '" aria-pressed="' + (i >= 0) + '">' + av(m, 84) + (i >= 0 ? '<i>' + (i + 1) + '</i>' : '') + '</button>'; }).join('') +
+      '<button class="fm-go" data-fx="go" aria-label="Los geht’s">▶</button></div>');
+    UI.blobs(L.el);
+  },
+  tap(e) {
+    const p = e.target.closest('[data-fp]'), go = e.target.closest('[data-fx]'), L = Lern;
+    if (p) { const id = p.dataset.fp, i = this.sel.indexOf(id); if (i >= 0) { if (this.sel.length > 1) this.sel.splice(i, 1); } else if (this.sel.length < this.MAX) this.sel.push(id); Snd.ok(); this.drawSel(); return true; }
+    if (go) { if (!L.lock) { Snd.ok(); this.begin(); } return true; }
+    return false;
+  },
+  /* n verschiedene Bilder: erst Familienfotos, dann die Bilder der Personen, zuletzt Bildchen */
+  async pics(n) {
+    const L = Lern, out = [], img = u => '<img src="' + u + '" alt="">';
+    const take = async ids => { for (const id of ids) { if (out.length >= n) return; try { const u = await Blobs.get(id); if (u && /^data:image\//.test(u)) out.push(img(u)); } catch (e) { } } };
+    await take(L.mix(Ph.all().filter(p => p.th).map(p => p.th)).slice(0, n * 2));
+    await take(L.mix(this.people().filter(m => m.img).map(m => m.img)));
+    for (const e of L.pick(LN_MEM, n)) { if (out.length >= n) break; out.push(e); }
+    return out;
+  },
+  async begin() {
+    const L = Lern, s = L.seq, pl = this.sel.slice(); L.lock = true; L.answers('<div class="fm-wait">⏳</div>');
+    const pics = await this.pics(this.size(pl.length)); if (!L.el || L.seq !== s || L.game !== 'fmem') return;
+    const ids = L.mix(pics.map((_, i) => i).concat(pics.map((_, i) => i)));
+    L.mem = { fm: 1, n: pics.length, cards: ids, open: [], miss: 0, who: 0, pl, got: pl.map(() => 0) };
+    L.total = pics.length; L.n = 0; L.lock = false; L.dots(); this.drawTop();
+    L.answers('<div class="ln-mem fm k' + ids.length + '">' + ids.map((p, i) => '<button class="ln-c" data-c="' + i + '" aria-label="Karte"><span class="ln-cb">🐾</span><span class="ln-cf">' + pics[p] + '</span></button>').join('') + '</div>');
+    L.prompt = pl.length > 1 ? M.name(pl[0]) + ' fängt an. Dreh zwei Karten um!' : 'Finde die Paare! Dreh immer zwei Karten um.'; L.say(L.prompt);
+  },
+  /* oben: wer spielt, wer dran ist (groß, mit Ring) und wie viele Paare jeder hat */
+  drawTop() {
+    const L = Lern, m = L.mem; if (!m) return;
+    L.board('<div class="fm-top">' + m.pl.map((id, i) => '<span class="fm-pl' + (i === m.who && m.pl.length > 1 ? ' now' : '') + '" data-pl="' + id + '">' + av(M.get(id), 64) + '<b>' + m.got[i] + '</b></span>').join('') + '</div>'); UI.blobs(L.el);
+  },
+  card(el) {
+    const L = Lern, m = L.mem, i = +el.dataset.c; if (!m || L.lock || el.classList.contains('on')) return;
+    el.classList.add('on'); Snd.ok(); m.open.push(i); if (m.open.length < 2) return;
+    const [x, y] = m.open, A = $('.ln-c[data-c="' + x + '"]', L.el), B = el, s = L.seq; m.open = [];
+    if (m.cards[x] === m.cards[y]) {
+      A.classList.add('ok'); B.classList.add('ok'); Snd.pling(); L.hop(); L.n++; m.got[m.who]++; L.dots(); this.drawTop();
+      const r = B.getBoundingClientRect(); confetti(r.left + r.width / 2, r.top + r.height / 2, ['#F2A93B', '#58B368', '#3AA0E0', '#ffffff']);
+      if (L.n < m.n) return;
+      L.lock = true; L.after(900, () => this.finish());
+    } else {
+      m.miss++; L.lock = true; Snd.tone(330, 0, .16, 'sine', .16, 250);
+      setTimeout(() => {
+        if (L.seq !== s || !L.el || L.mem !== m) return; A.classList.remove('on'); B.classList.remove('on'); L.lock = false;
+        if (m.pl.length > 1) { m.who = (m.who + 1) % m.pl.length; this.drawTop(); L.prompt = M.name(m.pl[m.who]) + ' ist dran.'; L.say(L.prompt); }
+      }, 1300);
+    }
+  },
+  finish() {
+    const L = Lern, m = L.mem; if (!m) return; const multi = m.pl.length > 1, best = Math.max(...m.got), win = m.pl.filter((_, i) => m.got[i] === best);
+    /* Lern-Stern für jedes Kind, das mitgespielt hat (bis zur Zahl am Tag; im Taschengeld-Modus gibt es fürs Spielen nichts) */
+    if (!Pts.money()) for (const id of m.pl) { const p = M.get(id); if (p && p.r === 'k' && L.today(id) < L.max()) Store.set('lg/' + uid(), { m: id, p: 1, r: 'Lernspiel: Familien-Memory', ic: '🎓', at: Date.now(), ty: 'b', ln: 1 }); }
+    /* allein gespielt: wenige Fehlgriffe → nächstes Mal mehr Karten, sehr viele → weniger */
+    if (!multi && L.adapt(L.kid)) { const lv = L.lv(L.kid, 'fmem'), b = L.base(L.kid), nl = m.miss <= m.n ? (b + lv < 9 ? Math.min(6, lv + 1) : lv) : m.miss > m.n * 3 ? (b + lv > 3 ? Math.max(-2, lv - 1) : lv) : lv; if (nl !== lv) Store.set('ln/' + L.kid + '/fmem', nl); }
+    L.q = null; L.mem = null; L.lock = false; L.el.dataset.s = 'done';
+    Snd.fanfare(); confetti(innerWidth / 2, innerHeight / 3, win.map(id => (M.get(id) || {}).c || '#F2A93B').concat(['#F2A93B', '#58B368', '#3AA0E0'])); L.hop();
+    L.n = L.total; L.dots();
+    L.board('<div class="fm-top fin">' + m.pl.map((id, i) => { const w = multi && m.got[i] === best; return '<span class="fm-pl' + (w ? ' win' : '') + '" data-pl="' + id + '">' + (w ? '<i class="fm-cr">👑</i>' : '') + av(M.get(id), 72) + '<b>' + m.got[i] + '</b></span>'; }).join('') + '</div>'); UI.blobs(L.el);
+    L.answers('<div class="ln-menu fin"><button class="ln-g" data-g="fmem" aria-label="Noch einmal"><span>🔁</span></button><button class="ln-g" data-x="menu" aria-label="Anderes Spiel"><span>🎓</span></button></div>');
+    L.prompt = !multi ? 'Geschafft! Alle Paare gefunden.' : win.length > 1 ? 'Unentschieden! ' + joinDe(win.map(id => M.name(id))) + ' haben gleich viele Paare.' : M.name(win[0]) + ' hat gewonnen! Toll gespielt, ihr alle.';
+    L.say(L.prompt);
+  }
+};
 
 /* ===== Müllkalender: Abfuhrtermine automatisch vom Bergischen Abfallwirtschaftsverband (AbfallNavi) – Overath und Umgebung.
    Termine stehen als ganztägige Einträge im Kalender, am Vorabend kommt eine Erinnerung (Tablet + Handys). ===== */
