@@ -1688,17 +1688,65 @@ textarea.clx-t{resize:none}.clx-b,.clx-src,.clx-e,.clx-n{-webkit-user-select:tex
 .hz-num{font-size:22px;font-weight:700;letter-spacing:.3px}.hz-ph{width:100%;justify-content:center;margin-top:4px}
 .hzread .hint.bad,.hzread .hint.bad .lnk{color:var(--bad)}.hzread .hint.bad{font-weight:600}.hzread .hint .lnk{padding:0;font-size:inherit;text-decoration:underline}
 @media (max-width:420px){.hf-ok span{display:none}.hf-ok{padding:7px 9px}.hf-due{gap:10px;padding:11px 12px}.hf-ic{width:40px;height:40px;font-size:22px}}
+
+/* ===== Anleitung mit Suche (Seite „Anleitung“ und Suchfeld auf „Mehr“) ===== */
+.msearch{margin:2px 0 12px}.msearch .inp,.helpl .agsearch .inp{min-height:48px;border-radius:16px}
+.mguide{margin-bottom:4px}
+.mfind .mrow-t b,.mfind .mrow-t small{white-space:normal}
+.mfind .mrow-t small,.help-s{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.35;margin-top:2px}
+mark{background:#FFE08A;color:inherit;border-radius:4px;padding:0 1px}
+[data-theme=dark] mark{background:#6B5412;color:#fff}
+.help-g{flex-wrap:nowrap;overflow-x:auto;margin:0 0 12px;padding-bottom:2px;scrollbar-width:none}.help-g::-webkit-scrollbar{display:none}
+.help-g .chip{flex:none;padding:4px 13px;white-space:nowrap}
+.help summary{display:flex;align-items:flex-start;gap:10px;cursor:pointer}
+.help summary:after{float:none;margin-left:auto;flex:none;line-height:1.1}
+.help-e{font-size:20px;line-height:1.25;flex:none;width:26px;text-align:center}
+.help-t{flex:1;min-width:0;display:flex;flex-direction:column}
+.help-s{color:var(--ink3);font-size:13px;font-weight:400}
+.help-b{margin-top:8px}.help-b p{margin:8px 0}.help-b p:first-child{margin-top:0}.help ul{padding-left:20px;line-height:1.55}
+.help-to{margin-top:12px}.help-to .btn .ic{width:16px;height:16px}
+.help-n{color:var(--ink3);font-size:13.5px;margin:0 4px 10px}
+.help-try{justify-content:center;margin-top:4px}.help-try .chip{padding:4px 13px}
+.helpl .mh{margin-top:18px}.helpl #hbody>.mh:first-child{margin-top:4px}
+
+/* ===== Auto-Ansicht (Gerät ist „Auto“): ruhig – kein Kids-Modus, nichts, das von selbst aufgeht ===== */
+body.car .kidsbtn,body.car .tbk{display:none}
+.su-car{margin-top:10px}.su-list{margin:6px 0 10px;padding-left:22px;line-height:1.6}.car-fix{margin:2px 0 10px}
+.car-note{margin-bottom:2px}
 </style>
 </head>
 <body>
-<!-- Familienplaner · Version 1.35.0 · Stand 24.12.2026 11:45 -->
+<!-- Familienplaner · Version 1.36.0 · Stand 24.12.2026 12:52 -->
 <div class="app"><nav id="rail"></nav><div id="main"><header id="top"></header><section id="view"></section><nav id="tabs"></nav></div></div>
 <button id="fab" aria-label="Neu" style="display:none"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
 <div id="sheets"></div><div id="toasts"></div>
 <script>
+/* Start-Wache (bewusst in altem JavaScript): startet die App nicht – etwa weil der Browser zu alt ist –, steht hier eine lesbare Meldung statt einer leeren Seite */
+(function () {
+  var err = '';
+  if (!Array.prototype.at) {
+    var at = function (i) { i = Math.trunc(i) || 0; if (i < 0) i += this.length; return i < 0 || i >= this.length ? undefined : this[i]; };
+    Object.defineProperty(Array.prototype, 'at', { value: at, writable: true, configurable: true });
+    Object.defineProperty(String.prototype, 'at', { value: function (i) { i = Math.trunc(i) || 0; if (i < 0) i += this.length; return i < 0 || i >= this.length ? undefined : this.charAt(i); }, writable: true, configurable: true });
+  }
+  window.addEventListener('error', function (e) { if (!window.__fpBoot && !err) err = (e && e.message) || ''; });
+  window.addEventListener('load', function () {
+    setTimeout(function () {
+      if (window.__fpBoot) return;
+      var m = /Chrom(?:e|ium)\/(\d+)/.exec(navigator.userAgent), d = document.createElement('div'), safe = function (s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'); };
+      d.id = 'oldbrowser';
+      d.style.cssText = 'position:fixed;left:0;top:0;right:0;bottom:0;background:#F6F3EE;color:#1D1F24;font:17px/1.5 system-ui,sans-serif;padding:40px 28px;z-index:99999;overflow:auto';
+      d.innerHTML = '<h2 style="margin:0 0 12px">Der Familienplaner startet in diesem Browser nicht</h2><p>Der Browser ist vermutlich zu alt' + (m ? ' (Chromium ' + m[1] + ')' : '') + '. Bitte das Gerät oder den Browser aktualisieren.</p>' +
+        '<p style="color:#6B6F78;font-size:14px;word-break:break-word">' + (err ? 'Fehler: ' + safe(err) + '<br>' : '') + safe(navigator.userAgent) + '</p>';
+      document.body.appendChild(d);
+    }, 1500);
+  });
+})();
+</script>
+<script>
 'use strict';
 /* ===== Familienplaner · Kern ===== */
-const APP_V = '1.35.0', APP_STAND = '24.12.2026 11:45', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
+const APP_V = '1.36.0', APP_STAND = '24.12.2026 12:52', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -1867,7 +1915,7 @@ const Snd = {
     } catch (e) { }
     return this.ctx;
   },
-  vol() { return D.snd === false ? 0 : (D.vol ?? 0.7); },
+  vol() { return D.snd === false || D.ro === 'car' ? 0 : (D.vol ?? 0.7); },                    // im Auto bleibt die App stumm
   tone(f, t0, dur, type = 'sine', v = 0.25, f2) {
     const c = this.ensure(); if (!c || !this.vol()) return;
     const o = c.createOscillator(), g = c.createGain(), t = c.currentTime + t0;
@@ -1887,6 +1935,7 @@ document.addEventListener('pointerdown', () => Snd.ensure(), { passive: true });
 
 /* ===== Konfetti ===== */
 function confetti(x, y, colors) {
+  if (D.ro === 'car') return;                                                                   // im Auto: nichts, was den Blick anzieht
   const cv = document.createElement('canvas'); cv.className = 'confetti';
   const W = cv.width = innerWidth, H = cv.height = innerHeight; document.body.appendChild(cv);
   const g = cv.getContext('2d'), cols = colors && colors.length ? colors : ['#E0603F', '#F2A93B', '#58B368', '#3AA0E0', '#8B5CF6'];
@@ -1904,6 +1953,13 @@ const D = LS.get('fp_dev', {});            // nur auf diesem Gerät: Code, Schl�
 if (!D.id) { D.id = uid(); LS.set('fp_dev', D); }
 const saveDev = () => LS.set('fp_dev', D);
 const isWall = () => D.ro === 'wall';
+/* Bildschirm im Auto (z. B. Tesla-Browser): gehört niemandem und bleibt still – nichts geht von selbst auf, kein Ton, keine Spiele */
+const isCar = () => D.ro === 'car';
+/* Bildschirm ohne Besitzer (Wand-Tablet oder Auto): Privates bleibt versteckt, Eltern-Bereiche brauchen die Eltern-PIN */
+const isShared = () => D.ro === 'wall' || D.ro === 'car';
+const isCarUA = () => /Tesla\/|QtCarBrowser/.test(navigator.userAgent);
+/* welcher Browser im Auto läuft (zum Nachsehen in den Einstellungen): „Chromium 120 · Tesla-Software 2026.32.5“ */
+const carInfo = () => { const ua = navigator.userAgent, c = /Chrom(?:e|ium)\/(\d+)/.exec(ua), t = /Tesla\/([\w.]+)/.exec(ua); return { v: c ? +c[1] : 0, t: (c ? 'Chromium ' + c[1] : 'unbekannt') + (t ? ' · Tesla-Software ' + t[1].split('-')[0] : '') }; };
 
 /* Pfad-Helfer: 'a/b/c' */
 function getP(o, p) { if (!p) return o; for (const k of p.split('/')) { if (o == null || typeof o !== 'object') return undefined; o = o[k]; } return o; }
@@ -2183,7 +2239,7 @@ const REP_TXT = { d: 'Täglich', w: 'Wöchentlich', m: 'Monatlich', y: 'Jährlic
 const visOf = v => (v && typeof v === 'object' ? Object.values(v) : []).filter(x => typeof x === 'string' && x);
 const Priv = {
   on(v) { return visOf(v).length > 0; },
-  ok(v) { const l = visOf(v); if (!l.length) return true; if (isWall()) return false; return !!(D.m && l.includes(D.m)); },
+  ok(v) { const l = visOf(v); if (!l.length) return true; if (isShared()) return false; return !!(D.m && l.includes(D.m)); },
   names(v) { return joinDe(visOf(v).map(x => M.name(x)).filter(Boolean)); }
 };
 const Ev = {
@@ -2945,12 +3001,12 @@ const UI = {
     document.body.dataset.view = this.cur; document.body.classList.remove('fillview');
     try {
       $('#top').innerHTML = '<div class="tt">' + (v.title ? v.title() : '') + '</div><div class="ttools">' + (v.tools ? v.tools() : '') + '</div>' + (this.wide ? '<div class="tclock" data-act="go" data-v="heute"></div>' : '');
-      vw.innerHTML = v.render();
-      v.after && v.after(vw);
+      /* soft(): die Ansicht zeichnet nur ihren Inhalt neu und lässt ein Suchfeld stehen, in dem gerade getippt wird (sonst klappt am Handy die Tastatur zu) */
+      if (v.soft && v.soft(vw)) this._soft = true; else { this._soft = false; vw.innerHTML = v.render(); v.after && v.after(vw); }
     } catch (e) { vw.innerHTML = '<div class="empty">Fehler beim Anzeigen: ' + esc(e.message) + '</div>'; Log.add('Ansicht ' + this.cur + ': ' + e.message + ' ' + (e.stack || '').split('\n')[1]); }
     vw.scrollTop = top;
     for (const el of $$('[data-keep]', vw)) { const s = keep[el.dataset.keep]; if (s) { el.scrollTop = s[0]; el.scrollLeft = s[1]; } }
-    if (fk) { const el = $('[data-k="' + fk.k + '"]', vw); if (el) { el.value = fk.v; el.focus(); try { el.setSelectionRange(fk.s, fk.e); } catch (e) { } } }
+    if (fk && !this._soft) { const el = $('[data-k="' + fk.k + '"]', vw); if (el) { el.value = fk.v; el.focus(); try { el.setSelectionRange(fk.s, fk.e); } catch (e) { } } }
     const tops = (this.wide ? NAV.map(n => n[0]) : PHONE_NAV).concat('listen', 'urlaub', 'packen'), nk = navKey(this.cur);
     for (const b of $$('[data-nav]')) b.classList.toggle('on', b.dataset.nav === nk || (b.dataset.nav === 'mehr' && !tops.includes(this.cur)));
     this.badges();
@@ -3111,7 +3167,7 @@ const Lock = {
   on() { return !!setting('pin', null); },
   unlocked() {
     if (!this.on()) return true;
-    if (!isWall()) { const me = M.me(); if (me && me.r === 'p') return true; }
+    if (!isShared()) { const me = M.me(); if (me && me.r === 'p') return true; }
     return Date.now() < this.until;
   },
   can(perm) {
@@ -5741,6 +5797,7 @@ const LsEv = {
   soon() { clearTimeout(this.t); this.t = setTimeout(() => this.sweep(), 1500); },
   sweep() {
     if (!D.fk || !Store.ready || Store.status !== 'live' || (typeof _newVer !== 'undefined' && _newVer)) return;
+    if (isCar()) return;                                                                        // das Auto räumt nicht für die Familie auf
     if (!isWall() && Object.entries(S().dev || {}).some(([id, d]) => id !== D.id && d && d.ro === 'wall' && Date.now() - (d.seen || 0) < 10 * 60000)) return;
     const evs = S().ev || {}, u = {};
     for (const l of Ls.all()) for (const i of Ls.items(l)) if (i.ev && !i.x && !evs[i.ev]) { const b = 'ls/' + l.id + '/i/' + i.id + '/'; u[b + 'x'] = true; u[b + 'xt'] = Date.now(); u[b + 'ev'] = null; if (l.ext) u[b + 'pg'] = 1; }
@@ -5847,7 +5904,7 @@ const phWaitLine = () => { const n = Math.ceil(Store.q.filter(o => o.m === 'blob
 Store.on(p => { if (p !== '#queue' && p !== '#status') return; const el = $('#view .phq'); if (el) { const t = phWaitLine(); el.textContent = t; el.hidden = !t; } });
 V.fotos = {
   title() { return '<h2>Fotos & Bilderrahmen</h2>'; },
-  tools() { return '<button class="btn ghost" data-act="frStart">' + ic('play') + (UI.wide ? ' Bilderrahmen' : '') + '</button><label class="btn pri" for="' + phPick() + '" aria-label="Fotos hinzufügen">' + ic('plus') + (UI.wide ? ' Fotos' : '') + '</label>'; },
+  tools() { return (isCar() ? '' : '<button class="btn ghost" data-act="frStart">' + ic('play') + (UI.wide ? ' Bilderrahmen' : '') + '</button>') + '<label class="btn pri" for="' + phPick() + '" aria-label="Fotos hinzufügen">' + ic('plus') + (UI.wide ? ' Fotos' : '') + '</label>'; },
   render() {
     const l = Ph.all(), fr = setting('frame', {});
     const set = '<div class="card frset"><h4>' + ic('photo') + ' Bilderrahmen</h4>' +
@@ -6013,7 +6070,7 @@ document.addEventListener('visibilitychange', () => Wake.sync());
 addEventListener('focus', () => Wake.sync()); addEventListener('pageshow', () => Wake.sync()); document.addEventListener('fullscreenchange', () => Wake.sync());
 setInterval(() => Wake.sync(), 30000);
 
-/* ===== Mehr: Stundenplan, Wecker, Erinnerungen, Familie, Kalender verbinden, Handys verbinden, Einstellungen, Hilfe ===== */
+/* ===== Mehr: Stundenplan, Wecker, Erinnerungen, Familie, Kalender verbinden, Handys verbinden, Einstellungen (die Anleitung liegt in 57h_hilfe.js) ===== */
 /* Mehr: nur noch die Sachen für die Familie – alles zum Einrichten liegt unter Einstellungen */
 const MORE_FAM = [['punkte', 'Punkte & Belohnungen', '⭐', 1], ['fotos', 'Fotos & Bilderrahmen', '🖼️', 1], ['kameras', 'Kameras', '📷', 1], ['pinnwand', 'Pinnwand', '📝'], ['abstimmen', 'Abstimmungen', '🗳️'], ['kids', 'Kids-Modus', '🧒'], ['muell', 'Müllkalender', '🗑️'], ['haus', 'Haus & Fristen', '🏠', 0, 'hfOpen'],
   ['stundenplan', 'Stundenplan', '🗓️'], ['bringen', 'Bringen & Holen', '🚸'], ['drucken', 'Ausdrucken', '🖨️', 0, 'prnOpen'], ['krank', 'Krank-Protokoll', '🌡️', 0, 'krOpen'], ['party', 'Party-Rechner', '🎉'], ['shelly', 'Licht & Rollläden', '💡'], ['chat', 'KI-Assistent', '🤖', 0, 'clOpen'], ['wecker', 'Wecker', '⏰'], ['erinnerungen', 'Erinnerungen', '🔔'], ['notfall', 'Notfall & Babysitter', '🆘'], ['neu', 'Was ist neu', '✨']];
@@ -6031,12 +6088,19 @@ function hubState(k) {
 V.mehr = {
   title() { return '<h2>Mehr</h2>'; },
   render() {
-    return '<div class="mehr"><h5 class="mh">Für die Familie</h5><div class="tiles">' + MORE_FAM.filter(x => !(x[3] && UI.wide)).map(([k, t, e, , act]) => '<button class="tile" data-act="' + (act || 'go') + '" data-v="' + k + '"><span class="tle">' + e + '</span><span>' + t + '</span></button>').join('') + '</div>' +
-      '<h5 class="mh">Einstellungen</h5><button class="setbig" data-act="go" data-v="einstellungen"><span class="sbe">⚙️</span><span class="sbt"><b>Einstellungen</b><small>Familie & Profile · Handys · Konten · Kalender · Claude · Gerät</small></span>' + ic('r') + '</button>' +
-      '<div class="card list"><button class="mrow" data-act="go" data-v="hilfe"><span class="hube">❓</span><div class="mrow-t"><b>Hilfe & Anleitung</b></div>' + ic('r') + '</button></div>' +
-      '<p class="hint c">Familienplaner ' + APP_V + ' · Stand ' + APP_STAND + '</p></div>';
-  }
+    return '<div class="mehr"><div class="agsearch msearch"><span>' + ic('search') + '</span><input class="inp" type="search" data-k="mq" placeholder="Suchen – z. B. Taschengeld" value="' + esc(UI.p.mq || '') + '" enterkeyhint="search" autocomplete="off" autocorrect="off" aria-label="Im Familienplaner suchen"></div>' +
+      '<div id="mbody">' + mehrBody() + '</div></div>';
+  },
+  soft(vw) { const i = $('[data-k="mq"]', vw), b = $('#mbody', vw); if (!i || !b || document.activeElement !== i) return false; if (i.value !== (UI.p.mq || '')) i.value = UI.p.mq || ''; b.innerHTML = mehrBody(); return true; }
 };
+/* Inhalt unter dem Suchfeld: ohne Suchwort die Kacheln, mit Suchwort die Treffer (Funktionen + Anleitung) */
+function mehrBody() {
+  const q = (UI.p.mq || '').trim(); if (q) return Find.html(q);
+  return '<div class="card list mguide"><button class="mrow" data-act="go" data-v="hilfe"><span class="hube">📖</span><div class="mrow-t"><b>Anleitung</b><small>Alles erklärt, Schritt für Schritt – mit Suche</small></div>' + ic('r') + '</button></div>' +
+    '<h5 class="mh">Für die Familie</h5><div class="tiles">' + MORE_FAM.filter(x => !(x[3] && UI.wide) && !(isCar() && x[0] === 'kids')).map(([k, t, e, , act]) => '<button class="tile" data-act="' + (act || 'go') + '" data-v="' + k + '"><span class="tle">' + e + '</span><span>' + t + '</span></button>').join('') + '</div>' +
+    '<h5 class="mh">Einstellungen</h5><button class="setbig" data-act="go" data-v="einstellungen"><span class="sbe">⚙️</span><span class="sbt"><b>Einstellungen</b><small>Familie & Profile · Handys · Konten · Kalender · Claude · Gerät</small></span>' + ic('r') + '</button>' +
+    '<p class="hint c">Familienplaner ' + APP_V + ' · Stand ' + APP_STAND + '</p>';
+}
 const backSet = () => '<button class="ib" data-act="go" data-v="einstellungen" aria-label="zurück">' + ic('l') + '</button>';
 const backBtn = () => '<button class="ib" data-act="go" data-v="mehr" aria-label="zurück">' + ic('l') + '</button>';
 
@@ -6207,7 +6271,7 @@ V.handy = {
   render() {
     const code = D.code || '', url = joinUrl(), devs = Object.entries(S().dev || {}).map(([id, v]) => ({ id, ...v })).sort((a, b) => (b.seen || 0) - (a.seen || 0));
     return '<div class="joinbox"><div class="qr">' + QR.svg(url) + '</div><div class="jtxt"><h3>Mit der Kamera scannen</h3><ol><li>iPhone-Kamera auf den Code richten und den Link antippen.</li><li>In Safari: <b>Teilen</b> ' + ic('share', 'xs') + ' → <b>Zum Home-Bildschirm</b>.</li><li>App öffnen, „Wer bist du?“ antippen – fertig. Alles ist automatisch verbunden.</li></ol><p>Oder in der App den Familiencode eingeben:</p><div class="fcode">' + esc(code.slice(0, 4) + '-' + code.slice(4)) + '</div><div class="row"><button class="btn ghost" data-act="shareJoin">' + ic('share') + ' Link senden</button></div></div></div>' +
-      '<h4>Verbundene Geräte</h4><div class="card list">' + devs.map(d => '<div class="mrow">' + ic(d.ro === 'wall' ? 'tablet' : 'phone') + '<div class="mrow-t"><b>' + esc(d.nm || (d.ro === 'wall' ? 'Tablet' : 'Handy')) + (d.id === D.id ? ' (dieses Gerät)' : '') + '</b><small>' + (d.m && M.get(d.m) ? esc(M.name(d.m)) + ' · ' : '') + (Date.now() - (d.seen || 0) < 6 * 60000 ? '🟢 gerade aktiv' : 'zuletzt ' + new Date(d.seen || 0).toLocaleString('de-DE', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })) + (d.v ? ' · v' + esc(d.v) : '') + (getP(S(), 'push/subs/' + d.id) ? ' · 🔔 Mitteilungen' : '') + '</small></div>' + (d.id !== D.id ? '<button class="ib" data-act="devDel" data-id="' + d.id + '">' + ic('trash') + '</button>' : '') + '</div>').join('') + '</div>' +
+      '<h4>Verbundene Geräte</h4><div class="card list">' + devs.map(d => '<div class="mrow">' + (d.ro === 'car' ? '<span class="hube">🚗</span>' : ic(d.ro === 'wall' ? 'tablet' : 'phone')) + '<div class="mrow-t"><b>' + esc(d.nm || (d.ro === 'wall' ? 'Tablet' : d.ro === 'car' ? 'Auto' : 'Handy')) + (d.id === D.id ? ' (dieses Gerät)' : '') + '</b><small>' + (d.m && M.get(d.m) ? esc(M.name(d.m)) + ' · ' : '') + (Date.now() - (d.seen || 0) < 6 * 60000 ? '🟢 gerade aktiv' : 'zuletzt ' + new Date(d.seen || 0).toLocaleString('de-DE', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })) + (d.v ? ' · v' + esc(d.v) : '') + (getP(S(), 'push/subs/' + d.id) ? ' · 🔔 Mitteilungen' : '') + '</small></div>' + (d.id !== D.id ? '<button class="ib" data-act="devDel" data-id="' + d.id + '">' + ic('trash') + '</button>' : '') + '</div>').join('') + '</div>' +
       '<p class="hint">Der Familiencode ist euer Schlüssel. Wer ihn kennt, sieht eure Daten – also nur an die Familie geben.</p>';
   }
 };
@@ -6220,15 +6284,20 @@ V.einstellungen = {
   render() {
     const me = M.me(), city = setting('city', null), kids = setting('kids', {}), n = D.night || {}, w = Push.worker();
     const sec = (t, body) => '<div class="card set"><h4>' + t + '</h4>' + body + '</div>';
-    let h = SET_HUB.map(([g, rows]) => '<h5 class="mh">' + g + '</h5><div class="card list hub">' + rows.map(([k, e, t, sub]) => { const st = hubState(k); return '<button class="mrow" data-act="go" data-v="' + k + '"><span class="hube">' + e + '</span><div class="mrow-t"><b>' + t + '</b><small>' + sub + '</small></div>' + (st ? '<span class="hubst">' + st + '</span>' : '') + ic('r') + '</button>'; }).join('') + '</div>').join('') + '<h5 class="mh">Dieses Gerät & App</h5>';
-    h += sec(ic(isWall() ? 'tablet' : 'phone') + ' Dieses Gerät',
-      '<label class="lbl">Gerät ist …</label>' + F.seg('ro', [['wall', '🖼️ Tablet an der Wand'], ['phone', '📱 Mein Handy']], D.ro || 'phone') +
-      '<div class="who"' + (isWall() ? ' hidden' : '') + '><label class="lbl">Wer bist du?</label>' + F.members(D.m ? [D.m] : [], { multi: false, name: 'me', people: true }) + '</div>' +
+    let h = SET_HUB.map(([g, rows]) => '<h5 class="mh">' + g + '</h5><div class="card list hub">' + rows.filter(([k]) => !(isCar() && k === 'kids')).map(([k, e, t, sub]) => { const st = hubState(k); return '<button class="mrow" data-act="go" data-v="' + k + '"><span class="hube">' + e + '</span><div class="mrow-t"><b>' + t + '</b><small>' + sub + '</small></div>' + (st ? '<span class="hubst">' + st + '</span>' : '') + ic('r') + '</button>'; }).join('') + '</div>').join('') + '<h5 class="mh">Dieses Gerät & App</h5>';
+    h += sec(ic(isShared() ? 'tablet' : 'phone') + ' Dieses Gerät',
+      (isCarUA() ? '<p class="car-fix">🚗 <b>Auto</b> – erkannt am Browser des Autos. Hier läuft immer die ruhige Auto-Ansicht.</p>'
+        : '<label class="lbl">Gerät ist …</label>' + F.seg('ro', [['wall', '🖼️ Tablet an der Wand'], ['phone', '📱 Mein Handy'], ['car', '🚗 Auto']], D.ro || 'phone')) +
+      '<div class="who"' + (isShared() ? ' hidden' : '') + '><label class="lbl">Wer bist du?</label>' + F.members(D.m ? [D.m] : [], { multi: false, name: 'me', people: true }) + '</div>' +
       '<label class="lbl">Gerätename<input class="inp" data-devname="1" value="' + esc(D.nm || '') + '" placeholder="z. B. Küchen-Tablet" maxlength="30"></label>' +
       '<label class="lbl">Startseite<select class="inp" data-dev="start">' + [['heute', 'Heute'], ['kalender', 'Kalender'], ['aufgaben', 'Aufgaben'], ['listen', 'Listen']].map(([v, t]) => '<option value="' + v + '"' + ((D.start || 'heute') === v ? ' selected' : '') + '>' + t + '</option>').join('') + '</select></label>' +
       '<label class="lbl">Aussehen<select class="inp" data-dev="theme">' + [['auto', 'Automatisch (wie das Gerät)'], ['light', 'Hell'], ['dark', 'Dunkel'], ['night', 'Hell, nachts dunkel']].map(([v, t]) => '<option value="' + v + '"' + ((D.theme || (isWall() ? 'night' : 'auto')) === v ? ' selected' : '') + '>' + t + '</option>').join('') + '</select></label>' +
-      '<label class="lbl">Lautstärke<span class="row"><input type="range" min="0" max="1" step="0.1" value="' + (D.snd === false ? 0 : (D.vol ?? .7)) + '" data-vol="1"><button class="btn ghost sm" data-act="sndTest">▶</button></span></label>') +
-      sec(ic('bell') + ' Mitteilungen auf diesem Gerät', Push.panel());
+      (isCar() ? '' : '<label class="lbl">Lautstärke<span class="row"><input type="range" min="0" max="1" step="0.1" value="' + (D.snd === false ? 0 : (D.vol ?? .7)) + '" data-vol="1"><button class="btn ghost sm" data-act="sndTest">▶</button></span></label>')) +
+      (isCar() ? sec('🚗 Im Auto', '<p>Dieser Bildschirm bleibt ruhig: Es geht nichts von selbst auf, es gibt keinen Ton, keinen Kids-Modus und keine Spiele. Private Termine und geheime Listen sind hier nicht zu sehen; Bereiche nur für die Eltern öffnen sich mit der Eltern-PIN.</p>' +
+        '<p class="hint">Gedacht für den Beifahrer. Wer fährt, schaut auf die Straße. Live-Bilder der Kameras zeigt das Auto nur im Stand.</p>' +
+        '<p class="hint car-br">Browser: ' + esc(carInfo().t) + (carInfo().v && carInfo().v < 111 ? ' – etwas älter, einzelne Farben können fehlen.' : '') + '</p>' +
+        '<button class="btn ghost" data-act="helpOpen" data-k="auto">📖 Anleitung: Im Auto nutzen</button>')
+        : sec(ic('bell') + ' Mitteilungen auf diesem Gerät', Push.panel()));
     if (isWall()) h += sec(ic('moon') + ' Tablet an der Wand',
       F.sw('keep', D.keep !== false, 'Bildschirm anlassen', 'Damit Kalender, Wecker und Erinnerungen immer laufen') +
       '<p class="hint wakest">Status: ' + esc(Wake.text()) + '</p>' +
@@ -6263,7 +6332,11 @@ V.einstellungen = {
   after(el) {
     el.addEventListener('chips', e => {
       const g = e.target.dataset.f, v = F.read(el);
-      if (g === 'ro') { D.ro = v.ro; saveDev(); devBeat(); applyTheme(); UI.render(); Wake.sync(); }
+      if (g === 'ro') {
+        D.ro = v.ro;
+        if (D.ro === 'car') { D.m = null; D.kids = false; if (!D.nm || D.nm === 'Tablet') D.nm = 'Auto'; } else if (D.nm === 'Auto') D.nm = D.ro === 'wall' ? 'Tablet' : null;
+        saveDev(); devBeat(true); applyTheme(); UI.render(); Wake.sync(); Push.updateMember();
+      }
       if (g === 'me') { D.m = v.me; saveDev(); devBeat(); Push.updateMember(); }
     });
     el.addEventListener('change', e => {
@@ -6312,70 +6385,351 @@ ACT.reload = () => location.reload();
 ACT.logCopy = () => navigator.clipboard.writeText(Log.list.join('\n') + '\n' + navigator.userAgent + '\nv' + APP_V).then(() => toast('Kopiert – schick es Claude'));
 ACT.leave = async () => { if (!await UI.confirm('Dieses Gerät abmelden? Du kannst dich jederzeit mit dem Familiencode wieder verbinden.', { ok: 'Abmelden', danger: true })) return; Store.del('dev/' + D.id); Store.del('push/subs/' + D.id); await sleep(800); Store.close(); LS.del('fp_s_' + D.fk); LS.del('fp_q_' + D.fk); for (const k of ['code', 'fk', 'pk', 'm', 'ro']) delete D[k]; saveDev(); location.href = location.pathname; };
 
-/* --- Hilfe --- */
-V.hilfe = {
-  title() { return backBtn() + '<h2>Hilfe & Anleitung</h2>'; },
-  render() {
-    const op = UI.p.open || '', q = (t, b, k) => '<details class="card help"' + (k && k === op ? ' open' : '') + '><summary><b>' + t + '</b></summary>' + b + '</details>';
-    return '<div class="helpl">' +
-      q('Tablet als Wandkalender einrichten (Android)', '<ol><li>In Chrome die Adresse der App öffnen.</li><li>Menü ⋮ → <b>App installieren</b> (oder „Zum Startbildschirm hinzufügen“).</li><li>App über das neue Symbol starten – sie läuft im Vollbild.</li><li>Unter Mehr → Einstellungen: <b>Tablet an der Wand</b> wählen, „Bildschirm anlassen“ und Nachtruhe einstellen.</li><li>Tablet dauerhaft am Ladekabel lassen und die Schritte unter „So bleibt die App immer vorne“ machen.</li></ol>') +
-      q('So bleibt die App immer vorne (kein Bildschirmschoner)', '<ol><li>Im Familienplaner: Mehr → Einstellungen → Gerät ist <b>Tablet an der Wand</b>, <b>Bildschirm anlassen</b> ist an. Dort steht auch, ob es gerade klappt („✓ Bildschirm bleibt an“).</li>' +
-        '<li>Android-Bildschirmschoner aus: Einstellungen → Anzeige → <b>Bildschirmschoner</b> → <b>Ohne</b>. (Samsung zeigt ihn sonst beim Laden.)</li>' +
-        '<li>Einstellungen → Anzeige → <b>Bildschirm-Timeout</b> auf das Maximum.</li>' +
-        '<li>Ganz sicher: Entwickleroptionen freischalten (Einstellungen → Tablet-Info → Softwareinformationen → 7× auf <b>Buildnummer</b> tippen). Dann unter Entwickleroptionen <b>„Aktiv lassen“</b> (manchmal „Wach bleiben“) einschalten – am Ladekabel geht der Bildschirm dann nie aus.</li>' +
-        '<li>App anheften: Einstellungen → Sicherheit und Datenschutz → Weitere Sicherheitseinstellungen → <b>App anheften</b> an. Danach „Zuletzt verwendet“ öffnen, oben auf das Familienplaner-Symbol tippen → <b>Diese App anheften</b>. Lösen: Zurück und Übersicht gleichzeitig gedrückt halten.</li>' +
-        '<li>Damit Android die App nicht schlafen legt: Einstellungen → Apps → Chrome → Akku → <b>Nicht eingeschränkt</b>.</li>' +
-        '<li>Nach einem Stromausfall startet Android keine Apps von selbst. Wer das möchte, braucht eine Kiosk-App (z. B. „Fully Kiosk Browser“), die beim Hochfahren den Familienplaner öffnet.</li></ol><p class="hint">Die Namen der Menüs können je nach Tablet etwas anders heißen.</p>', 'kiosk') +
-      q('Kameras (EZVIZ)', '<p>Links im Menü unter <b>Kameras</b>. Einmal AppKey und AppSecret von der EZVIZ-Entwicklerplattform eintragen (Anleitung steht dort), dann erscheinen alle Kameras mit Standbild. Antippen = Live-Bild, es endet von selbst nach ein paar Minuten (einstellbar).</p><p>Verschlüsselte Kameras brauchen ihren Verifizierungscode (6 Großbuchstaben auf dem Aufkleber). <b>Achtung:</b> EZVIZ gibt den Entwickler-Zugang nur 120 Tage kostenlos.</p>', 'cam') +
-      q('Termine & Erinnerungen vom iPhone', '<p>Alles, was ihr im Familienplaner eintragt, sehen sofort alle – auf dem Tablet erscheint unten kurz, wer was eingetragen hat. Unter Mehr → <b>Was ist neu</b> steht die Liste.</p><p><b>Kalender am Handy:</b> Mehr → Einstellungen → Konten verbinden. Danach stehen alle Familientermine im Kalender „Familienplaner“ am Handy – was ihr dort ändert, löscht oder neu eintragt, kommt in ein paar Minuten zurück. Termine aus euren Google- und iCloud-Kalendern könnt ihr hier antippen und direkt ändern oder löschen. <b>iPhone-Erinnerungen und Siri:</b> Mehr → Einstellungen → iPhone-Erinnerungen (Kurzbefehl einrichten).</p>', 'apple') +
-      q('iPhones verbinden', '<ol><li>Am Tablet: Mehr → Einstellungen → <b>Handys verbinden</b>.</li><li>Mit der iPhone-Kamera den QR-Code scannen und öffnen.</li><li>In Safari unten auf <b>Teilen</b> → <b>Zum Home-Bildschirm</b> → Hinzufügen.</li><li>App vom Home-Bildschirm öffnen und auswählen, wer du bist.</li></ol><p>Ohne QR-Code: Adresse in Safari öffnen, „Mit Familie verbinden“ und den Familiencode eintippen.</p>') +
-      q('Mitteilungen kommen nicht an?', '<p>Mehr → Einstellungen → „Mitteilungen auf diesem Gerät“ → <b>Test senden</b>. Der Test zeigt in vier Schritten, wo es hängt: Anmeldung, Test direkt auf dem Gerät, Test über die Zwischenstation und ob er angekommen ist. Darunter steht, was zu tun ist.</p><p>Abgelaufene Anmeldungen erneuert die App von selbst.</p>') +
-      q('Mitteilungen aufs Handy', '<p>Wecker, Erinnerungen und „neuer Termin“ kommen als Mitteilung aufs Handy, wenn die <b>Zwischenstation</b> eingerichtet ist. Auf dem iPhone geht das nur in der App vom Home-Bildschirm (nicht in Safari) und ab iOS 16.4.</p><p>Dann: Mehr → Einstellungen → Mitteilungen → <b>Einschalten</b>.</p>') +
-      q('Aufgaben, Routinen & Punkte', '<p>Routinen wiederholen sich an den gewählten Tagen (z. B. Zähne putzen morgens und abends). Kinder haken am Tablet selbst ab und sammeln Sterne ⭐. Unter „Punkte“ tauschen sie Sterne gegen Belohnungen, die ihr festlegt.</p>') +
-      q('Haushaltsplan, Aufgaben teilen und verschieben', '<p>Aufgaben → <b>🏠 Woche</b> zeigt, wer in dieser Woche was im Haushalt macht. Mit <b>🏠 Standard-Aufgaben</b> kreuzt ihr an, was bei euch anfällt (Staubsaugen, Bad putzen, Müll …) – jede mit passendem Rhythmus, auch alle 2 oder 4 Wochen.</p><p><b>Wer macht das?</b> Eine Person antippen = nur diese Person. Mehrere antippen = teilen: <b>gemeinsam</b> (einer reicht), <b>jeder für sich</b> oder <b>reihum</b> (jedes Mal ist die nächste Person dran). Niemand angetippt = <b>offen</b>: Wer Zeit hat, macht es. Gemeinsame und offene Aufgaben stehen <b>einmal</b> unter <b>„Gemeinsam“</b> – nicht bei jeder Person noch einmal. „Jeder für sich“ steht dagegen bei jeder Person einzeln. Sterne sind bei jeder Aufgabe möglich; es bekommt sie, wer abhakt.</p><p><b>⋮ an jeder Aufgabe</b> (nur Eltern): an jemand anderen geben, auf einen anderen Tag schieben – „nur an diesem Tag“ oder „immer“ –, alles bearbeiten oder löschen. Jede Änderung lässt sich direkt rückgängig machen.</p>') +
-      q('Kids-Modus', '<p><b>Einschalten</b> geht von jeder Seite: am Tablet links unten das kleine Gesicht 🙂 neben dem Schloss (es bleibt auf jeder Seite im Bild), am Handy klein ganz rechts in der unteren Leiste „Kids“ (oder Mehr → Kids-Modus). <b>Ausschalten:</b> im Kids-Modus das kleine Schloss oben rechts – mit der Eltern-PIN. Dann sehen die Kinder ihre Aufgaben groß zum Abhaken, was als Nächstes kommt und was es zu essen gibt. <b>Vorlesen</b> liest den Tag vor, bei <b>Frag mich!</b> fragen sie per Stimme, zum Beispiel „Wann ist Fußball?“ oder „Wie oft muss ich noch schlafen bis Weihnachten?“. Die Antworten kommen aus eurem Familienplaner, ohne KI und ohne Kosten.</p><p><b>Ausschalten:</b> unten rechts auf „Eltern“ tippen – im Tierzimmer, im Spieltreff und bei den Lernspielen auf das kleine Schloss oben. Mit Eltern-PIN geht das nur mit der PIN. Damit die Kinder auch nicht aus der App herauskommen: App anheften (siehe „So bleibt die App immer vorne“).</p>', 'kids') +
-      q('Haustier füttern, streicheln, spielen', '<p>Im Kids-Modus aufs Tier tippen – es hat ein eigenes Zimmer. Dort lebt es: atmet, hüpft, läuft herum, gähnt abends und schläft nachts.</p><ul><li><b>Füttern:</b> Essen aufs Tier ziehen oder antippen. Jeden Tag 2 Portionen, für jede erledigte Aufgabe eine mehr. Jedes Tier hat ein Lieblingsessen.</li><li><b>Streicheln:</b> mit dem Finger übers Tier – Herzchen und sein eigenes Geräusch. Dreimal schnell tippen kitzelt.</li><li><b>Ball, Baden, Bürsten, Tricks</b> – neue Tricks, Kleidung und Zuhause (Strand, Schloss, Unterwasser, Weltraum) kommen mit den Leveln, ohne Sterne auszugeben.</li><li><b>Hunger, Liebe, Spaß</b> sinken tagsüber langsam. Das Tier wird nie krank – es vermisst die Kinder höchstens.</li><li><b>Spieltreff:</b> alle Tiere zusammen auf der Wiese.</li></ul>') +
-      q('Lernspiele beim Tier', '<p>Im Tierzimmer auf <b>🎓</b> tippen: Das Tier wird zum Lehrer und fragt mit seiner Stimme – ganz ohne Schrift. An der Tafel steht die Aufgabe als Bild, geantwortet wird durch Antippen.</p><ul><li><b>21 Spiele in vier Farben:</b> Zahlen (gelb): Zählen, Mehr oder weniger, Zahlen suchen, Zahlenreihe, Plus, Minus, Malnehmen, Uhr. Sehen (rosa): Farben, Formen, Groß und klein, Schatten, Reihen. Denken (grün): Suchen, Gefühle, Was passt nicht, Paare finden, Jahreszeiten. Buchstaben (blau): Anfangsbuchstaben, Buchstaben suchen, Silben klatschen.</li><li><b>Einstellen (Eltern):</b> ⚙️ oben in der Spiele-Auswahl oder Mehr → Kids-Modus → „Lernspiele einstellen“. Je Kind: Schwierigkeit (automatisch nach Alter oder „Aufgaben wie für 3 bis 9 Jahre“), „Passt sich an“ und welche Spiele es sieht. Für alle: Aufgaben pro Runde (3, 5, 8, 10), Sterne am Tag und Sprechtempo.</li><li><b>Schwierigkeit:</b> Ohne eigene Einstellung richtet sie sich nach dem Alter (Geburtstag unter Familie & Profile) und passt sich an – klappt eine Runde ohne Fehler, wird es beim nächsten Mal etwas schwerer, bei vielen Fehlern leichter.</li><li><b>Sterne:</b> Für eine geschaffte Runde gibt es einen Stern, höchstens drei am Tag (einstellbar von 0 bis 5).</li><li><b>Ohne Schimpfen:</b> Bei einer falschen Antwort hilft das Tier, nach dem zweiten Versuch zeigt es die richtige.</li><li><b>Stimme:</b> Beim Lernen spricht das Tier langsamer und ruhiger als sonst – wie langsam, stellt ihr bei „Sprechtempo beim Lernen“ ein.</li></ul><p>Nachts schläft das Tier – dann wird nicht gelernt. Ist der Ton am Gerät aus, zeigt die Tafel bei manchen Spielen ein Bild als Hilfe.</p><p><b>Von selbst schwerer:</b> Ist eine Runde geschafft (höchstens ein Fehlgriff), wird genau dieses Spiel beim nächsten Mal eine Stufe schwerer – bei sehr vielen Fehlgriffen wieder leichter. Die Kinder sehen dafür kleine Sterne am Spiel, Eltern die Stufe im Einstell-Blatt (⚙️). Dort lässt sich „Passt sich an“ auch ausschalten.</p><p><b>🖼️ Familien-Memory:</b> die letzte Kachel. Paare finden mit euren eigenen Fotos – allein oder reihum zu mehreren: Bilder der Mitspieler antippen, dann der grüne Knopf. Wer ein Paar findet, ist noch einmal dran. Im Spiel sind nur die Fotos, die ihr unter „Fotos & Bilderrahmen“ hochgeladen habt (nicht die Profilbilder), jedes Motiv einmal – auch wenn ein Foto doppelt hochgeladen ist. Bei wenigen Fotos gibt es weniger Paare; erst unter drei Fotos helfen Tier- und Obstbilder aus.</p>') +
-      q('Ausdrucken – Wochenplan, Essensplan, Haushaltsplan', '<p>Mehr → <b>🖨️ Ausdrucken</b>: Wähle, was aufs Papier soll (Wochenplan mit allen Terminen, Essensplan, Haushaltsplan zum Abhaken) und welche Woche. Erst kommt die <b>Vorschau</b> – je Plan ein Blatt A4 quer. Tippe ein Blatt an, um es groß zu sehen.</p><p><b>🖨️ Drucken</b> öffnet den Druck-Dialog des Geräts. Dafür braucht es einen Drucker, den das Gerät kennt (WLAN-Drucker, AirPrint). In der iPhone-App vom Home-Bildschirm öffnet „Drucken“ stattdessen das Teilen-Menü – dort <b>Drucken</b> wählen. <b>📤 Teilen</b> gibt die Blätter als PDF weiter: an die Familie, in „Dateien“ oder per Nachricht.</p><p>Private Termine (nur für bestimmte Personen) kommen nicht aufs Blatt. Im Wochenplan steht unten auch, wer die Kinder bringt und abholt, wenn ihr das eingetragen habt.</p>') +
-      q('Krank-Protokoll – Fieber und Medizin mit Uhrzeit', '<p>Mehr → <b>🌡️ Krank-Protokoll</b> (nur für die Eltern, am Tablet hinter der Eltern-PIN): oben die Person wählen, dann <b>🌡️ Temperatur</b>, <b>💊 Medizin</b> oder <b>📝 Notiz</b> eintragen – jeweils mit Uhrzeit. Beide Eltern sehen sofort, was wann war.</p><p>Bei einer Medizin könnt ihr den <b>Abstand von der Packung</b> dazuschreiben (z. B. 6 Stunden). Dann steht oben „frühestens wieder ab …“, und wer dieselbe Medizin zu früh noch einmal eintragen will, wird gefragt. Die App schlägt selbst keine Mengen oder Abstände vor – sie rechnet nur mit eurer Angabe.</p><p>Ab zwei Messungen erscheint die <b>Fieberkurve</b> der letzten drei Tage. <b>📤 Verlauf für die Praxis</b> gibt alles als Text weiter. Einen Eintrag antippen: ändern oder löschen.</p>') +
-      q('Haus & Fristen – Wartung, Verträge, Garantien, Zähler', '<p>Mehr → <b>🏠 Haus &amp; Fristen</b> (nur für die Eltern, am Tablet hinter der Eltern-PIN). Oben steht, was <b>bald fällig</b> ist – rot heißt: in den nächsten zwei Wochen oder überfällig.</p>' +
-        '<ul><li><b>Haus – regelmäßig:</b> Heizung, Schornsteinfeger, Rauchmelder, Wasserfilter … Auf <b>✓ Erledigt</b> tippen: Das Datum wird festgehalten und der Eintrag rückt weiter (jedes Jahr, alle 6 Monate …). Das nächste Datum lässt sich dabei ändern.</li>' +
-        '<li><b>Frist / Vertrag:</b> ein Stichtag – TÜV, Versicherung, Handyvertrag, Ausweis. Bei „Vertrag kündbar“ rechnet <b>🧮 Stichtag ausrechnen</b> aus Vertragsende und Kündigungsfrist den letzten Tag aus. Maßgeblich bleibt, was im Vertrag steht.</li>' +
-        '<li><b>Garantie:</b> Kaufdatum und Dauer eintragen, Kassenbon fotografieren – die App zeigt, wie lange die Garantie noch läuft, und erinnert vor dem Ende.</li>' +
-        '<li><b>Zählerstände:</b> Strom, Wasser, Gas. Einmal im Monat erinnert die App ans Ablesen; die Balken zeigen den Verbrauch. Mit Claude genügt ein <b>Foto vom Zähler</b> – die Zahl wird vorgeschlagen, du bestätigst sie. Das Foto wird nicht gespeichert.</li></ul>' +
-        '<p><b>Erinnert</b> wird morgens um 9 Uhr auf den Handys der Eltern (so viele Tage vorher, wie beim Eintrag gewählt, und am Tag selbst) – an die Person, die sich kümmert, sonst an beide. Am Wand-Tablet klingelt dafür nichts; ob „Bald fällig“ dort auf „Heute“ steht, bestimmt der Schalter unten auf der Seite.</p>' +
-        '<p class="hint">Bitte keine Passwörter, Ausweis-, Karten- oder Kontonummern eintragen oder fotografieren – fürs Erinnern reicht das Datum. Gelöschtes liegt 30 Tage im Papierkorb.</p>') +
-      q('Licht & Rollläden – Shelly schalten', '<p>Mehr → <b>💡 Licht & Rollläden</b>. Einmal verbinden: In der Shelly-App unter Einstellungen → Benutzereinstellungen → <b>Autorisierungs-Cloud-Schlüssel</b> stehen die Server-Adresse und der Schlüssel – beides im Familienplaner eintragen. Der Schlüssel wird versiegelt gespeichert. Danach <b>Geräte suchen</b>: ankreuzen, was dazukommen soll, und rechts antippen, was es ist: Licht oder etwas anderes (zum Beispiel eine Steckdose), Rollladen oder <b>Markise</b>.</p>' +
-        '<p><b>Licht:</b> antippen schaltet um. <b>Rollladen:</b> ▲ hoch, ■ Stopp, ▼ runter – ein Tipp auf den Namen oder auf ⋯ öffnet die Höhe (Regler oder ¼, halb, ¾). <b>Umbenennen:</b> in diesem Fenster oben auf den Stift ✏️ – bei Lichtern genauso über ⋯. Dort stellt ihr auch um, ob etwas eine <b>Markise</b> ist (dann heißt es „raus“ und „rein“, und „Alle Rollläden“ lässt sie in Ruhe) oder ob es verkehrt herum fährt. Eine bestimmte Höhe geht nur, wenn der Rollladen in der Shelly-App eingemessen ist. Oben stehen Knöpfe für alle auf einmal.</p>' +
-        '<p>Unter ⚙️ stellt ihr ein, ob beim Knopf <b>„Wir sind weg“</b> alle Lichter ausgehen und die Rollläden herunterfahren, und ob am Wand-Tablet ohne Eltern-PIN geschaltet werden darf. Geschaltet wird über Shellys Internet-Dienst – ohne Internet geht es nur an den Schaltern selbst. Nach einem neuen Shelly-Passwort braucht es einen neuen Schlüssel.</p>') +
-      q('KI-Assistent – fragen, Fotos und Dateien auswerten', '<p>Mehr → <b>🤖 KI-Assistent</b> (für die Eltern): ein Chat mit künstlicher Intelligenz (dahinter steht Claude von Anthropic). Du kannst tippen, mit 📷 ein Foto machen oder eine Seite abfotografieren, mit 🖼️ Bilder wählen und mit 📎 eine Datei anhängen: PDF, Word (.docx), Excel (.xlsx) oder Text – bei Word und Excel liest das Gerät den Text heraus. <b>🌐 Internet</b> lässt die KI im Netz nachsehen (mit Quellen). <b>📅 Unser Plan</b> gibt der KI eure Termine der nächsten 14 Tage, die offenen Aufgaben von heute, die Einkaufsliste und den Essensplan mit – ohne private Termine und ohne Termine aus Google oder iCloud.</p>' +
-        '<p><b>Modell wählen:</b> Ein Tipp auf die kleine Zeile oben unter „KI-Assistent“ stellt um zwischen <b>Schnell</b>, <b>Normal</b>, <b>Gründlich</b> (für die Arbeit: Gesetze und Vorschriften, Personalfragen, lange Texte) und <b>Maximal</b>. Die Wahl bleibt auf dem Gerät. Stärkere Modelle verbrauchen das KI-Guthaben schneller (Gründlich etwa doppelt, Maximal etwa viermal so viel wie Normal). Bei Gesetzen schlägt die KI mit 🌐 Internet die aktuelle Fassung nach und nennt Paragraf und Quelle – verbindlich ist trotzdem nur der Gesetzestext selbst.</p>' +
-        '<p><b>Jeder hat seinen eigenen Verlauf:</b> Er liegt nur auf dem eigenen Gerät – niemand sonst in der Familie sieht ihn. Oben rechts: 🕘 frühere Chats, ＋ neuer Chat. Am Wand-Tablet merkt sich die KI nichts.</p>' +
-        '<p>Bezahlt wird aus dem API-Guthaben des Claude-Schlüssels (im Max-Abo ist jeden Monat welches dabei). Ist es aufgebraucht, macht die KI Pause – gekauft wird nie etwas. Dateien erstellen, lange Aufgaben und alles aus dem Abo gibt es in der Claude-App selbst; der Knopf dorthin steht auf der Seite.</p>') +
-      q('Party-Rechner – wie viel brauchen wir?', '<p>Mehr → <b>🎉 Party-Rechner</b>: Anlass wählen (Grillen, Raclette, Brunch, Kaffee & Kuchen, Kindergeburtstag), Erwachsene und Kinder eintragen – darunter stehen die Mengen als Faustregel, aufgerundet wie man einkauft. Mit <b>−</b> und <b>+</b> passt ihr jede Menge an, ein Tipp auf die Zeile nimmt sie heraus.</p>' +
-        '<p><b>Eigene Rezepte:</b> unter „📖 Dazu eigene Rezepte“ auf <b>Rezepte auswählen</b> tippen und so viele Gerichte ankreuzen, wie es geben soll (oben ein Suchfeld und ein Filter nach Art). Fehlt eins, findet <b>🌐 Online suchen</b> es im Internet: Es ist dann gleich für die Party dabei und steht unter Essen bei „Zum Testen“. Je Rezept die Portionen einstellen – die Zutaten werden umgerechnet und zusammengezählt. „📖 Nur eigene Rezepte“ rechnet ganz ohne Faustregeln. <b>🛒 Auf die Einkaufsliste</b> setzt alles Angehakte mit Menge auf eure Liste.</p>') +
-      q('Bringen & Holen – wer bringt die Kinder, wer holt sie ab?', '<p>Mehr → <b>🚸 Bringen & Holen</b>. Unter <b>Jede Woche</b> trägst du für Montag bis Freitag ein, wer morgens bringt und wer abholt – ein Familienmitglied oder <b>Jemand anders</b> (z. B. Oma). Ist es an einem Tag einmal anders, tippst du unter <b>Diese Woche</b> oder <b>Nächste Woche</b> auf den Namen: Das gilt dann nur für diesen Tag (↩︎ „Wie jede Woche“ nimmt es zurück).</p><p>Auf <b>Heute</b> steht dann, wer heute bringt und abholt – am eigenen Handy mit „Du bringst“ / „Du holst ab“. Über die Uhr oben stellst du die Zeiten ein und für welche Kinder der Plan gilt. An freien Tagen (Feiertag, Kita zu, Ferien – wie im Stundenplan) entfällt es von selbst.</p>') +
-      q('Wir sind weg – alle Kameras melden aufs Handy', '<p>Auf <b>Heute</b> (oben, 🚗) und auf der <b>Kameras</b>-Seite gibt es den Knopf <b>🚗 Wir sind weg</b>. Solange er an ist, meldet <b>jede</b> Kamera, wenn sich etwas bewegt – nicht nur die Haustür – und die Mitteilung geht auf die Handys aller Eltern (dort müssen Mitteilungen an sein: Mehr → Einstellungen → Mitteilungen). Antippen zeigt die Kamera.</p><p>Wieder zu Hause: <b>🏠 Wir sind wieder da</b> antippen (am Wand-Tablet mit der Eltern-PIN, falls eine gesetzt ist). Unter <b>📜 Meldungen</b> seht ihr, was in der Zwischenzeit los war. Damit das klappt, müssen die Kameras in der EZVIZ-App Bewegungen melden. Bei vielen Kameras dauert es etwas länger, bis eine Meldung kommt (je Kamera etwa 10 Sekunden mehr), weil EZVIZ die Abfragen begrenzt.</p>') +
-      q('Taschengeld statt Sterne', '<p>Mehr → <b>Punkte & Belohnungen</b>: oben steht der Umschalter <b>⭐ Sterne | 💶 Taschengeld</b>. Beim Umstellen legst du fest, was ein Stern wert ist (5 ct bis 1 €) – danach steht überall Geld: beim Guthaben, bei den Belohnungen, im Verlauf, bei den Aufgaben („+20 ct“) und in der Kinder-Ansicht. Gezählt wird weiter in Sternen, deshalb geht beim Umschalten nichts verloren und du kannst jederzeit zurück.</p><p><b>Auszahlen ›</b> an der Karte eines Kindes: Der Betrag geht vom Guthaben ab und steht im Verlauf. Mit <b>± Geld</b> gibst du etwas dazu oder ziehst etwas ab. Lernspiele geben im Taschengeld-Modus kein Geld; das Tierzimmer zeigt weiter Sterne.</p><p><b>Festes Taschengeld:</b> Unter dem Umschalter steht die Zeile <b>🗓️ Festes Taschengeld</b>. Dort stellst du ein, welches Kind wie viel bekommt – jede Woche an einem Wochentag deiner Wahl oder jeden Monat am 1. Die App schreibt das Geld dann von selbst gut (es steht im Verlauf mit „automatisch“). War die App ein paar Tage aus, holt sie die verpassten Wochen nach. Mit <b>Ausschalten</b> machst du Pause. Das Tier wächst vom festen Taschengeld nicht – nur von erledigten Aufgaben.</p>') +
-      q('Sternen-Haustier', '<p>Im Kids-Modus hat jedes Kind ein eigenes Tier (Drache, Hund, Einhorn …). Es schlüpft nach 5 Sternen aus dem Ei und wächst mit allen Sternen, die das Kind je verdient – Einlösen macht es nicht kleiner. Ab Level 4, 6, 10 und 15 gibt es etwas zum Anziehen. Abzeichen: 7-Tage-Serie, Zahnputz-Profi, Frühaufsteher, Ordnungs-Held, Leseratte, 50/100/500 Sterne. Ausschalten: Mehr → Kids-Modus.</p>') +
-      q('Sprachbefehle', '<p>Am Tablet links auf <b>Sprechen</b> tippen (am Handy auf „Heute“ oben das Mikrofon). „Milch und Eier auf die Einkaufsliste“, „Schrauben auf die Baumarkt-Liste“ und Fragen wie „Was gibt es heute zu essen?“ versteht die App selbst. Termine, Aufgaben und Essen („Trag Freitag 15 Uhr Zahnarzt mit Mia ein“) versteht Claude, wenn unter Mehr → Einstellungen → Claude „Sprachbefehle mit Claude verstehen“ an ist. Alles lässt sich mit <b>Rückgängig</b> zurücknehmen.</p>') +
-      q('Woche planen & Was koche ich?', '<p>Essen → Wochenplan → <b>✨ Woche planen</b>: Wünsche wählen (gesund, kalorienarm, vegetarisch, schnell …) und bei <b>„Wie oft pro Woche?“</b> einstellen, wie oft es Fleisch, Fisch und Vegetarisches geben soll (z. B. 5× Fleisch, 1× Fisch, 1× vegetarisch – was schon geplant ist, zählt mit). Claude füllt die freien Mahlzeiten mit euren Rezepten und neuen Ideen. Einzelne Gerichte mit 🔄 tauschen oder weglassen, dann übernehmen und „Was fehlt?“ auf die Einkaufsliste. <b>📷 Was koche ich?</b>: Foto vom Kühlschrank – Claude schlägt passende Gerichte vor.</p><p><b>👎 Was ihr nicht mögt</b> merkt sich der Familienplaner – genau mit der Form: „Tomaten nicht ganz und nicht in Stücken“ heißt, Tomatenmark und Tomatensoße bleiben okay. Gelernt wird beim Weglassen oder Tauschen im Plan („Warum? 👎 Mag ich nicht“), am Rezept mit 👎 oder per Sprache: „Ich mag keine ganzen Tomaten, aber Tomatenmark geht“. Rezepte damit bekommen ein 👎 und gehen nicht mehr in den Plan.</p>') +
-      q('Kalorien-Tagebuch: Essen fotografieren', '<p>Unter <b>Essen → Kalorien</b> trägt jeder Erwachsene ein, was er gegessen hat: <b>📷 Foto machen</b> oder <b>🖼️ Aus Fotos wählen</b> (auch mehrere ältere Fotos auf einmal – Tag und Uhrzeit nimmt die App aus dem Foto). Claude erkennt das Essen, schätzt Menge, kcal, Eiweiß, Kohlenhydrate und Fett. Mit ¼ ½ ¾ 1 1½ 2 stellst du ein, wie viel du davon gegessen hast.</p><p><b>✏️ Eintippen</b> („2 Brötchen mit Butter“) geht auch ohne Claude, <b>📖 Aus Rezepten</b> nimmt die kcal pro Portion eurer Rezepte, <b>🔁 Nochmal</b> trägt Gegessenes mit einem Tipp wieder ein. Aus jedem Essensfoto kann Claude mit <b>📖 Als Rezept</b> ein Rezept zum Nachkochen schreiben.</p><p>Unter <b>Tagesziel</b> legst du dein Ziel fest – dort kannst du dein Tagebuch auch nur auf deinen eigenen Geräten zeigen. Für Kinder gibt es kein Kalorien-Tagebuch.</p>') +
-      q('Rezepte übernehmen, umrechnen, teilen', '<p><b>Online:</b> Bei „Online suchen“ oder „Link einfügen“ siehst du zuerst eine <b>Vorschau</b>. Nach „Übernehmen“ stehen im Rezept die Fotos und der Text der Seite: anderes Foto antippen, Text markieren → kopieren → bei Zutaten oder Zubereitung auf <b>📋 Einfügen</b>. „🌐 Original“ öffnet die Seite.</p><p><b>Kochbuch:</b> „📷 Kochbuch-Fotos“ – jede Seite nacheinander fotografieren (bis 6), dann „Rezept lesen“. Eine Seite mit Bild vom Gericht kann gleich das Rezeptfoto sein.</p><p><b>Portionen:</b> Änderst du die Zahl, fragt die App, ob alle Mengen umgerechnet werden sollen.</p><p><b>Teilen:</b> im Rezept auf 📤 – mit Foto oder als Text, z. B. per WhatsApp.</p><p><b>🌐 Online-Bild:</b> beim Foto auf „Online-Bild“ – die App sucht freie, schöne Fotos passend zum Namen, du tippst eins an.</p><p><b>🔥 Kalorien:</b> rechnet die App selbst aus den Zutaten (pro Portion). Kennt sie eine Zutat nicht, rechnet Claude nach. Antippen zeigt, was wie viel bringt – dort kannst du den Wert auch selbst eintragen.</p><p><b>Arten:</b> 🍽️ Essen, 🍮 Nachtisch, 🧁 Backen, 🍹 Getränke, 🥣 Soßen. Was du bei „Art“ wählst, bleibt so – auch ein Rezept aus „Backen“ kannst du als Mittagessen einplanen.</p>') +
-      q('Backen & Nachtisch', '<p>Rezepte haben eine Art: 🍽️ Essen, 🍮 Nachtisch, 🧁 Backen (Kuchen, Kekse, Brot), 🍹 Getränke oder 🥣 Soßen / Dips – unter Essen → Rezepte oben filtern. Neue Rezepte bekommen die Art automatisch, wenn der Name es verrät („Zimtsterne“, „Vanillepudding“).</p><p><b>Nachtisch:</b> im Wochenplan auf eine Mahlzeit tippen → oben „🍮 Nachtisch“. <b>Backen:</b> unter dem Wochenplan „🧁 Backen planen“, Tag wählen, Rezept antippen. „Was fehlt?“ sammelt die Zutaten für alles zusammen.</p>') +
-      q('Müllkalender', '<p>Mehr → <b>Müllkalender</b> → Ort, Straße und Hausnummer wählen. Die Abfuhrtermine kommen vom Bergischen Abfallwirtschaftsverband (AbfallNavi) und stehen im Kalender. Am Vorabend erinnert das Tablet und schickt eine Mitteilung aufs Handy. Frag auch „Welcher Müll kommt morgen?“.</p>') +
-      q('Klingel → Kamera', '<p>Kameras → <b>🔔 Klingel</b> → die Haustür-Kamera ankreuzen. Klingelt es oder kommt jemand ins Bild, zeigt das Tablet das Live-Bild im Vollbild (auch nachts und im Kids-Modus) und schließt es von selbst wieder. Das Tablet fragt dafür alle 10 Sekunden bei EZVIZ nach – meist dauert es 5 bis 20 Sekunden. Schneller geht es nur im Bezahl-Tarif von EZVIZ (dort schickt EZVIZ die Meldung selbst).</p><p><b>Aufs Handy:</b> Unter „Auch als Mitteilung aufs Handy von …“ die Personen antippen. Auf deren Handy müssen die Mitteilungen des Familienplaners eingeschaltet sein (Mehr → Einstellungen). Antippen der Mitteilung öffnet gleich die Kamera. Ein Besuch gibt eine Mitteilung: Solange an der Tür weiter Bewegung gemeldet wird, kommt keine zweite – ein Klingeln kommt immer.</p><p><b>Weggeklickt bleibt weg:</b> Schließt du das Tür-Bild am Tablet von Hand, springt es für denselben Besuch nicht noch einmal auf (bis dort zwei Minuten Ruhe war, höchstens zehn Minuten). Ein Klingeln zeigt es trotzdem sofort. Schließt sich das Bild von selbst, gilt das nicht.</p><p>Mit „Probe-Klingeln“ testen, mit „🔎 Prüfen“ sehen, was EZVIZ meldet. Stempelt EZVIZ die Meldungen versetzt (Kamera-Uhr mit Sommerzeit), rechnet der Familienplaner das von selbst zurück.</p><p><b>Wer war an der Tür?</b> Auf der Kameras-Seite zeigt der Knopf die Besuche von heute, gestern und vorgestern – mit dem Foto der Meldung, wenn EZVIZ eines mitliefert.</p><p><b>⚡ Sofort-Erkennung (Versuch):</b> In den Klingel-Einstellungen einschaltbar. Das Tablet wertet dann das laufende Haustür-Bild im Band auf „Heute“ selbst aus und zeigt es bei Bewegung sofort groß, ohne auf EZVIZ zu warten. Es erkennt jede Bewegung (auch Autos, Schatten, Regen) – bei zu vielen Fehlalarmen die Empfindlichkeit auf „wenig“ stellen oder wieder ausschalten.</p>') +
-      q('Kalender-Filter', '<p>Im Kalender steht vor den Personen der Knopf <b>Filter</b>. Dort wählst du, was der Kalender zeigt: <b>Alle</b> oder <b>Nur meine</b> Einträge, einzelne Personen – und welche Arten: Termine, Urlaub, Homeoffice, Betreuung, Geburtstage, Müll, iPhone- und Google-Kalender. Der Knopf zeigt, wenn etwas ausgeblendet ist. Der Filter gilt nur auf diesem Gerät; „Heute“ zeigt weiter alles. Feiertage und Ferien bleiben immer markiert.</p>') +
-      q('Urlaub & Ferien', '<p>Im <b>Kalender</b> oben auf den Reiter <b>🏖️ Urlaub</b> (neben Monat, Woche, Tag, Liste). Eintragen geht auch überall, wo ein Termin entsteht: im Blatt „Neuer Termin“ oben von <b>📅 Termin</b> auf <b>🏖️ Urlaub</b>, <b>🏠 Homeoffice</b> oder <b>👵 Betreuung</b> umschalten. Eltern tragen so ihren Urlaub ein – er steht dann auch im Kalender. Beim Eintragen gibt es <b>Vorschläge</b>: Schulferien, Tage, an denen Kita oder Schule zu ist, und Brückentage. Antippen füllt die Daten aus.</p><p>Die <b>Jahresübersicht</b> zeigt Ferien, Feiertage und den Urlaub jedes Elternteils. Orange umrandet sind Werktage, an denen die Kinder frei haben, aber noch niemand zu Hause ist. Antippen zeigt den Monat groß – dort lässt sich für jeden Tag alles eintragen.</p><p><b>Homeoffice und Betreuung:</b> Arbeitet ein Elternteil zu Hause, passen Oma und Opa auf oder gibt es ein Ferienprogramm, dann <b>🏠 Homeoffice</b> oder <b>👵 Betreuung</b> eintragen (auch nur für bestimmte Wochentage). Die Tage sind dann grün umrandet, gelten als abgedeckt und kosten keinen Urlaubstag. Homeoffice geht an jedem Tag, auch ohne Ferien.</p><p>Unter „Anspruch & Arbeitstage“ die Urlaubstage im Jahr, einen Rest aus dem Vorjahr und die Arbeitstage eintragen – dann rechnet der Familienplaner aus, wie viele Tage ein Urlaub kostet (Feiertage zählen nicht) und wie viele noch frei sind.</p>') +
-      q('Packliste für die Reise', '<p>Im Kalender auf den Reiter <b>🏖️ Urlaub</b>, dort die Karte <b>🧳 Packlisten</b> → <b>Neue Liste</b> (oder im eingetragenen Urlaub auf „Packliste für diesen Urlaub“). Ein paar Fragen: wohin, wann, <b>wer fährt mit</b>, <b>warm oder kalt</b>, womit, wo ihr schlaft und was ihr vorhabt. Danach steht alles Nötige schon auf der Liste – für alle zusammen und für jede Person mit Stückzahl (nach Nächten), für kleine Kinder auch Windeln, Buggy und Kuscheltier.</p><p><b>Abhaken</b> kann jeder an seinem Gerät, auch die Kinder. Unter jedem Abschnitt: <b>„+ Eigenes dazu“</b> – das merkt sich die App und setzt es bei der nächsten Reise von selbst wieder drauf. Über die drei Punkte an einem Eintrag: Stückzahl ändern oder herausnehmen – <b>„Diesmal nicht“</b> oder <b>„Nie“</b> (dann wird es nicht mehr vorgeschlagen). Gestrichelte Knöpfe sind weitere Vorschläge.</p><p>Der Reiter <b>🚪 Vor der Abfahrt</b> hat die Aufgaben fürs Haus: Strom aus, Fenster zu, Müll raus, Kühlschrank, Heizung – und ein paar Tage vorher Ausweise, Tanken, Aufladen.</p>') +
-      q('Geheime Geschenklisten', '<p>Liste anlegen → Art „Geschenkliste“ → auswählen, wer sie sehen darf. Sie erscheint nur auf diesen Handys, am Tablet bleibt sie versteckt (außer ihr erlaubt sie mit Eltern-PIN).</p>') +
-      q('Schulferien, freie Tage & Zettel fotografieren', '<p><b>Schulferien</b> (NRW bis 2030) stehen im Kalender als grünes Band unter den Tagen – abschaltbar unter Einstellungen → Allgemein. Im Stundenplan steht in den Ferien und an Feiertagen „frei“. Bei Kita-Kindern gelten die Schulferien nicht: unter Stundenplan → „In den Schulferien frei“ je Kind umstellen.</p><p><b>Freie Tage</b> (Kita zu, beweglicher Ferientag, Betriebsausflug): als ganztägigen Termin eintragen und „🚪 Kita oder Schule ist zu“ einschalten – dann steht der Tag auch im Stundenplan als frei.</p><p><b>📄 Zettel fotografieren</b>: im Blatt „Neuer Termin“, unter „+“ auf der Startseite oder im Stundenplan über 📷. Claude liest die Termine vom Foto, markiert Schließtage als frei und erkennt auch einen Stundenplan. Du siehst alles vorher, hakst an, was stimmt, und wählst, für wen es ist. Die Fotos werden nicht gespeichert.</p>') +
-      q('Notfall & Babysitter', '<p>Mehr → <b>🆘 Notfall & Babysitter</b>: eine Karte für alle, die auf die Kinder aufpassen. Oben stehen 112 und 110 und eure Adresse (das fragt die Leitstelle zuerst), darunter Giftnotruf, ärztlicher Bereitschaftsdienst und Apotheken-Notdienst. Am Handy ruft ein Tipp auf die Nummer direkt an.</p><p>Mit <b>Bearbeiten</b> (nur Eltern) tragt ihr ein, wen man erreicht, was jedes Kind braucht (Schlafenszeit, Essen, Kuscheltier) und was sonst gut zu wissen ist. Wer möchte, hinterlegt das <b>Gäste-WLAN</b> – daraus wird ein Code zum Scannen.</p>') +
-      q('Sicherung & Papierkorb', '<p><b>Automatische Sicherung:</b> Jede Nacht wird alles gesichert (ohne Fotos) – das Tablet an der Wand macht das ab 3 Uhr, sonst das erste Handy am Vormittag. Aufbewahrt werden 7 Tage. Unter Mehr → Einstellungen → Daten → <b>🛟 Sicherungen ansehen</b> holst du einen Stand zurück: alles oder nur einen Bereich (z. B. nur die Rezepte). Vorher wird der jetzige Stand gesichert – du kannst also wieder zurück.</p><p><b>🗑️ Papierkorb:</b> Gelöschte Termine, Aufgaben, Listen, Rezepte, Erinnerungen, Wecker, Belohnungen und Personen bleiben 30 Tage im Papierkorb (Einstellungen → Daten) und lassen sich mit einem Tipp zurückholen.</p>') +
-      q('Offline', '<p>Alles bleibt ohne Internet sichtbar. Änderungen werden gemerkt und automatisch übertragen, sobald wieder Internet da ist (oben/links steht dann „x warten“).</p>') +
-      q('Wenn etwas nicht klappt', '<p>Mehr → Einstellungen → Daten → <b>Fehlerprotokoll</b> → Kopieren, und an Claude schicken.</p>') + '</div>';
+
+/* ===== Anleitung mit Suche: alle Erklärungen an einer Stelle, nach Themen geordnet – dazu das Suchfeld auf „Mehr“ ===== */
+/* Themen: [Schlüssel, Titel, Symbol] */
+const HELP_G = [['start', 'Erste Schritte', '🚀'], ['kal', 'Kalender & Termine', '📅'], ['auf', 'Aufgaben, Listen & Punkte', '✅'], ['essen', 'Essen & Rezepte', '🍽️'], ['alltag', 'Familie im Alltag', '🏡'],
+  ['kids', 'Kinder', '🧒'], ['haus', 'Haus & Technik', '🏠'], ['ki', 'Sprache & KI', '🤖'], ['verb', 'Verbinden', '🔗'], ['hilf', 'Daten & Probleme', '🛟']];
+/* Einträge – g: Thema, k: Schlüssel (UI.go('hilfe', { open: k })), e: Symbol, t: Titel, kw: weitere Suchwörter, to: [Name, Aktion, Ansicht, Parameter] = Knopf „… öffnen“, b: Text */
+const HELP = [
+  { g: 'start', k: 'aufbau', e: '🧭', t: 'So ist der Familienplaner aufgebaut',
+    kw: 'übersicht überblick menü navigation leiste start anfang erste schritte wo finde ich was ist wo bedienung plus knopf',
+    b: '<p>Am <b>Handy</b> steht unten die Leiste: <b>Heute</b>, <b>Kalender</b>, <b>Aufgaben</b> (dort auch die Listen), <b>Essen</b> und <b>Mehr</b>. Am <b>Tablet</b> steht dasselbe links im Menü, dazu Punkte, Fotos und Kameras.</p><ul><li><b>Heute:</b> Termine, Aufgaben, Essen und Wetter für den Tag.</li><li><b>Kalender:</b> Monat, Woche, Tag, Liste und Urlaub.</li><li><b>Aufgaben &amp; Listen:</b> Aufgaben und Routinen, der Haushaltsplan für die Woche, Einkaufs- und andere Listen.</li><li><b>Essen:</b> Wochenplan, Rezepte und Kalorien.</li><li><b>Mehr:</b> alles Weitere – und die Einstellungen.</li></ul><p>Was einer einträgt, sehen sofort alle. Der runde <b>Plus-Knopf</b> unten rechts legt etwas Neues an – auf „Heute“ fragt er, was es sein soll: Termin, Aufgabe, etwas für die Einkaufsliste, Erinnerung oder Fotos.</p><p>Oben auf „Mehr“ findest du mit dem <b>Suchfeld</b> jede Funktion und die passende Erklärung.</p>' },
+  { g: 'start', k: 'wand', e: '🖼️', t: 'Tablet als Wandkalender einrichten (Android)',
+    kw: 'installieren startbildschirm android chrome vollbild wandtablet küche aufhängen', to: ['Einstellungen', 'go', 'einstellungen'],
+    b: '<ol><li>In Chrome die Adresse der App öffnen.</li><li>Menü ⋮ → <b>App installieren</b> (oder „Zum Startbildschirm hinzufügen“).</li><li>App über das neue Symbol starten – sie läuft im Vollbild.</li><li>Unter Mehr → Einstellungen: <b>Tablet an der Wand</b> wählen, „Bildschirm anlassen“ und Nachtruhe einstellen.</li><li>Tablet dauerhaft am Ladekabel lassen und die Schritte unter „So bleibt die App immer vorne“ machen.</li></ol>' },
+  { g: 'start', k: 'kiosk', e: '📌', t: 'So bleibt die App immer vorne (kein Bildschirmschoner)',
+    kw: 'standby display geht aus schlafen anheften kiosk fully stromausfall bildschirm dunkel timeout wach bleiben', to: ['Einstellungen', 'go', 'einstellungen'],
+    b: '<ol><li>Im Familienplaner: Mehr → Einstellungen → Gerät ist <b>Tablet an der Wand</b>, <b>Bildschirm anlassen</b> ist an. Dort steht auch, ob es gerade klappt („✓ Bildschirm bleibt an“).</li><li>Android-Bildschirmschoner aus: Einstellungen → Anzeige → <b>Bildschirmschoner</b> → <b>Ohne</b>. (Samsung zeigt ihn sonst beim Laden.)</li><li>Einstellungen → Anzeige → <b>Bildschirm-Timeout</b> auf das Maximum.</li><li>Ganz sicher: Entwickleroptionen freischalten (Einstellungen → Tablet-Info → Softwareinformationen → 7× auf <b>Buildnummer</b> tippen). Dann unter Entwickleroptionen <b>„Aktiv lassen“</b> (manchmal „Wach bleiben“) einschalten – am Ladekabel geht der Bildschirm dann nie aus.</li><li>App anheften: Einstellungen → Sicherheit und Datenschutz → Weitere Sicherheitseinstellungen → <b>App anheften</b> an. Danach „Zuletzt verwendet“ öffnen, oben auf das Familienplaner-Symbol tippen → <b>Diese App anheften</b>. Lösen: Zurück und Übersicht gleichzeitig gedrückt halten.</li><li>Damit Android die App nicht schlafen legt: Einstellungen → Apps → Chrome → Akku → <b>Nicht eingeschränkt</b>.</li><li>Nach einem Stromausfall startet Android keine Apps von selbst. Wer das möchte, braucht eine Kiosk-App (z. B. „Fully Kiosk Browser“), die beim Hochfahren den Familienplaner öffnet.</li></ol><p class="hint">Die Namen der Menüs können je nach Tablet etwas anders heißen.</p>' },
+  { g: 'start', k: 'auto', e: '🚗', t: 'Im Auto nutzen (Tesla)',
+    kw: 'tesla auto fahrzeug wagen browser fahrt fahren beifahrer unterwegs bildschirm model', to: ['Einstellungen', 'go', 'einstellungen'],
+    b: '<p>Der Familienplaner läuft auch im Browser des Autos – zum Beispiel im Tesla.</p><ol><li>Im Auto den <b>Browser</b> öffnen und die Adresse des Familienplaners eintippen (dieselbe wie am Handy).</li><li><b>Mit meiner Familie verbinden</b> antippen und den Familiencode eingeben – 8 Zeichen, sie stehen unter Mehr → Einstellungen → Handys verbinden.</li><li>Im Tesla erkennt der Familienplaner das Auto von selbst: mit <b>Verstanden – los</b> bestätigen. In einem anderen Auto <b>🚗 Das ist ein Bildschirm im Auto</b> wählen.</li><li>Die Seite im Browser als <b>Favorit</b> speichern – dann ist sie beim nächsten Mal mit einem Tipp offen.</li></ol><p><b>Die Auto-Ansicht bleibt ruhig:</b> Es geht nichts von selbst auf, es gibt keinen Ton, keinen Kids-Modus und keine Spiele. Private Termine und geheime Listen sind nicht zu sehen; Bereiche nur für die Eltern öffnen sich mit der Eltern-PIN.</p><p><b>Während der Fahrt</b> ist die Ansicht für den Beifahrer gedacht – wer fährt, schaut auf die Straße. Videos spielt das Auto beim Fahren nicht ab, deshalb gibt es Live-Bilder der Kameras nur im Stand. Internet braucht das Auto auch unterwegs: über den Datentarif des Autos oder über den Hotspot des Handys (dann im Auto beim WLAN einstellen, dass die Verbindung beim Fahren bestehen bleibt).</p><p>Im Tesla ist die Auto-Ansicht fest. Jedes andere Gerät stellst du unter Mehr → Einstellungen → Dieses Gerät → „Gerät ist …“ auf 🚗 Auto – und dort auch wieder zurück.</p>' },
+  { g: 'start', k: 'familie', e: '👨‍👩‍👧‍👦', t: 'Familie & Profile – Personen, Farben, Geburtstage',
+    kw: 'person anlegen hinzufügen name farbe foto profilbild symbol geburtstag kategorie kind elternteil rolle löschen mitglied', to: ['Familie & Profile', 'go', 'familie'],
+    b: '<p>Mehr → Einstellungen → <b>Familie &amp; Profile</b>. <b>Neue Person</b> legt jemanden an, Antippen öffnet das Profil: Name, <b>Rolle</b> (Elternteil, Kind oder Kategorie), Farbe, Foto oder Symbol und – wenn du magst – der Geburtstag. Der steht dann im Kalender, und die Lernspiele richten sich nach dem Alter.</p><p><b>Kategorien</b> (z. B. „Müllabfuhr“ oder „Familie“) haben eine eigene Farbe im Kalender, aber keine Aufgaben oder Punkte.</p><p>Löschst du eine Person, bleiben ihre Termine und Aufgaben – nur die Zuordnung fällt weg.</p>' },
+  { g: 'start', k: 'pin', e: '🔒', t: 'Eltern-PIN – was Kinder dürfen',
+    kw: 'pin sperre kindersicherung code schloss ändern entfernen kinder dürfen gesperrt geheimzahl', to: ['Einstellungen', 'go', 'einstellungen'],
+    b: '<p>Mehr → Einstellungen → <b>Kindersicherung</b> → <b>Eltern-PIN festlegen</b> (4 Ziffern). Mit PIN können Kinder am Tablet nur abhaken und ansehen: Einstellungen, Löschen, das Bearbeiten von Aufgaben und Belohnungen und geheime Listen brauchen die PIN.</p><p>Unter „Ohne PIN dürfen Kinder …“ legt ihr fest, was trotzdem geht: Termine eintragen, Listen und Essensplan bearbeiten, Belohnungen selbst einlösen, Licht und Rollläden schalten.</p><p>Am selben Ort stehen <b>PIN ändern</b> und <b>PIN entfernen</b>. Bereiche nur für Eltern (z. B. Krank-Protokoll, Haus &amp; Fristen) öffnen sich am Tablet erst mit der PIN.</p>' },
+  { g: 'start', k: 'geraet', e: '🎨', t: 'Aussehen, Startseite, Wetter und Feiertage',
+    kw: 'dunkel dark mode darkmode hell nachtmodus design theme farben lautstärke ton leise startseite ort wetter bundesland feiertage karneval schulferien gerätename frühstück familienname', to: ['Einstellungen', 'go', 'einstellungen'],
+    b: '<p>Mehr → Einstellungen → <b>Dieses Gerät</b> – gilt nur für das Gerät, das du gerade in der Hand hast: <b>Aussehen</b> (automatisch wie das Gerät, hell, dunkel oder „hell, nachts dunkel“), <b>Startseite</b>, <b>Lautstärke</b>, Gerätename – und wer du bist.</p><p>Weiter unten unter <b>Familie</b>, für alle Geräte: Familienname, Ort fürs Wetter, Bundesland für die Feiertage, Schulferien und Karnevalstage anzeigen, Frühstück im Essensplan.</p>' },
+  { g: 'kal', k: 'termin', e: '📅', t: 'Termin eintragen, ändern, wiederholen',
+    kw: 'neuer termin kalender eintrag eintragen serie wiederholung erinnerung ganztägig ort notiz countdown löschen bearbeiten plus monat woche tag liste suchen', to: ['Kalender', 'go', 'kalender'],
+    b: '<p>Im <b>Kalender</b> unten rechts auf den Plus-Knopf tippen. Titel eintragen und bei <b>Für wen?</b> die Personen antippen – der Termin bekommt ihre Farbe. Dazu nach Wunsch Beginn und Ende oder <b>Ganztägig</b>, Ort und Notiz.</p><ul><li><b>Wiederholen:</b> jeden Tag, jede Woche, alle 2 Wochen, jeden Monat, jedes Jahr oder benutzerdefiniert – mit oder ohne Ende.</li><li><b>Erinnerung:</b> von „zur Startzeit“ bis „2 Tage vorher“.</li><li><b>Countdown anzeigen:</b> zählt auf der Startseite die Tage herunter.</li><li><b>🚪 Kita oder Schule ist zu:</b> im Stundenplan steht an dem Tag „frei“.</li><li><b>🔒 Privat:</b> nur die gewählten Personen sehen ihn.</li></ul><p><b>Ändern oder löschen:</b> den Termin antippen. Bei einer Serie fragt die App, ob nur dieser Termin oder die ganze Serie gemeint ist – beim Löschen auch „dieser und alle folgenden“.</p><p>Oben wechselst du zwischen <b>Monat, Woche, Tag, Liste</b> und <b>Urlaub</b>. In der Liste steht ein Suchfeld für Termine. Statt zu tippen kannst du auch einen Zettel fotografieren – die KI liest die Termine heraus.</p>' },
+  { g: 'kal', k: 'privat', e: '🔒', t: 'Private Termine und Einträge',
+    kw: 'privat geheim versteckt nur ich unsichtbar überraschung verbergen sichtbar wer sieht', to: ['Kalender', 'go', 'kalender'],
+    b: '<p>Beim Termin – und bei Einträgen in Listen – den Schalter <b>🔒 Privat</b> einschalten und antippen, wer ihn sehen darf. Am Wand-Tablet und bei allen anderen ist er dann unsichtbar, auch unter „Was ist neu“.</p><p>Private Termine kommen nicht aufs ausgedruckte Blatt und gehen nie an die KI.</p>' },
+  { g: 'kal', k: 'filter', e: '🔎', t: 'Kalender-Filter',
+    kw: 'ausblenden einblenden nur meine personen arten anzeigen verstecken', to: ['Kalender', 'go', 'kalender'],
+    b: '<p>Im Kalender steht vor den Personen der Knopf <b>Filter</b>. Dort wählst du, was der Kalender zeigt: <b>Alle</b> oder <b>Nur meine</b> Einträge, einzelne Personen – und welche Arten: Termine, Urlaub, Homeoffice, Betreuung, Geburtstage, Müll, iPhone- und Google-Kalender. Der Knopf zeigt, wenn etwas ausgeblendet ist. Der Filter gilt nur auf diesem Gerät; „Heute“ zeigt weiter alles. Feiertage und Ferien bleiben immer markiert.</p>' },
+  { g: 'kal', k: 'urlaub', e: '🏖️', t: 'Urlaub & Ferien',
+    kw: 'ferien homeoffice betreuung frei kita zu jahreskalender urlaub eintragen brückentag', to: ['Urlaub', 'go', 'urlaub'],
+    b: '<p>Im <b>Kalender</b> oben auf den Reiter <b>🏖️ Urlaub</b> (neben Monat, Woche, Tag, Liste). Eintragen geht auch überall, wo ein Termin entsteht: im Blatt „Neuer Termin“ oben von <b>📅 Termin</b> auf <b>🏖️ Urlaub</b>, <b>🏠 Homeoffice</b> oder <b>👵 Betreuung</b> umschalten. Eltern tragen so ihren Urlaub ein – er steht dann auch im Kalender. Beim Eintragen gibt es <b>Vorschläge</b>: Schulferien, Tage, an denen Kita oder Schule zu ist, und Brückentage. Antippen füllt die Daten aus.</p><p>Die <b>Jahresübersicht</b> zeigt Ferien, Feiertage und den Urlaub jedes Elternteils. Orange umrandet sind Werktage, an denen die Kinder frei haben, aber noch niemand zu Hause ist. Antippen zeigt den Monat groß – dort lässt sich für jeden Tag alles eintragen.</p><p><b>Homeoffice und Betreuung:</b> Arbeitet ein Elternteil zu Hause, passen Oma und Opa auf oder gibt es ein Ferienprogramm, dann <b>🏠 Homeoffice</b> oder <b>👵 Betreuung</b> eintragen (auch nur für bestimmte Wochentage). Die Tage sind dann grün umrandet, gelten als abgedeckt und kosten keinen Urlaubstag. Homeoffice geht an jedem Tag, auch ohne Ferien.</p><p>Unter „Anspruch & Arbeitstage“ die Urlaubstage im Jahr, einen Rest aus dem Vorjahr und die Arbeitstage eintragen – dann rechnet der Familienplaner aus, wie viele Tage ein Urlaub kostet (Feiertage zählen nicht) und wie viele noch frei sind.</p>' },
+  { g: 'kal', k: 'packen', e: '🧳', t: 'Packliste für die Reise',
+    kw: 'koffer reise packen mitnehmen abfahrt urlaub packliste', to: ['Urlaub', 'go', 'urlaub'],
+    b: '<p>Im Kalender auf den Reiter <b>🏖️ Urlaub</b>, dort die Karte <b>🧳 Packlisten</b> → <b>Neue Liste</b> (oder im eingetragenen Urlaub auf „Packliste für diesen Urlaub“). Ein paar Fragen: wohin, wann, <b>wer fährt mit</b>, <b>warm oder kalt</b>, womit, wo ihr schlaft und was ihr vorhabt. Danach steht alles Nötige schon auf der Liste – für alle zusammen und für jede Person mit Stückzahl (nach Nächten), für kleine Kinder auch Windeln, Buggy und Kuscheltier.</p><p><b>Abhaken</b> kann jeder an seinem Gerät, auch die Kinder. Unter jedem Abschnitt: <b>„+ Eigenes dazu“</b> – das merkt sich die App und setzt es bei der nächsten Reise von selbst wieder drauf. Über die drei Punkte an einem Eintrag: Stückzahl ändern oder herausnehmen – <b>„Diesmal nicht“</b> oder <b>„Nie“</b> (dann wird es nicht mehr vorgeschlagen). Gestrichelte Knöpfe sind weitere Vorschläge.</p><p>Der Reiter <b>🚪 Vor der Abfahrt</b> hat die Aufgaben fürs Haus: Strom aus, Fenster zu, Müll raus, Kühlschrank, Heizung – und ein paar Tage vorher Ausweise, Tanken, Aufladen.</p>' },
+  { g: 'kal', k: 'ferien', e: '🏫', t: 'Schulferien, freie Tage & Zettel fotografieren',
+    kw: 'kita schließtage schule frei zettel foto elternbrief schulferien nrw', to: ['Kalender', 'go', 'kalender'],
+    b: '<p><b>Schulferien</b> (NRW bis 2030) stehen im Kalender als grünes Band unter den Tagen – abschaltbar unter Mehr → Einstellungen → Familie. Im Stundenplan steht in den Ferien und an Feiertagen „frei“. Bei Kita-Kindern gelten die Schulferien nicht: unter Stundenplan → „In den Schulferien frei“ je Kind umstellen.</p><p><b>Freie Tage</b> (Kita zu, beweglicher Ferientag, Betriebsausflug): als ganztägigen Termin eintragen und „🚪 Kita oder Schule ist zu“ einschalten – dann steht der Tag auch im Stundenplan als frei.</p><p><b>📄 Zettel fotografieren</b>: im Blatt „Neuer Termin“, unter „+“ auf der Startseite oder im Stundenplan über 📷. Claude liest die Termine vom Foto, markiert Schließtage als frei und erkennt auch einen Stundenplan. Du siehst alles vorher, hakst an, was stimmt, und wählst, für wen es ist. Die Fotos werden nicht gespeichert.</p>' },
+  { g: 'kal', k: 'stundenplan', e: '🗓️', t: 'Stundenplan',
+    kw: 'schule fächer fach stunden zeiten stundenzeiten foto plan unterricht frei', to: ['Stundenplan', 'go', 'stundenplan'],
+    b: '<p>Mehr → <b>Stundenplan</b>: oben das Kind wählen, ein Feld antippen und das Fach eintragen. Mit <b>Zeiten</b> stellst du die Stundenzeiten ein.</p><p>Schneller geht es mit <b>📷 Foto vom Plan</b>: Die KI liest den Stundenplan vom Foto ab (dafür muss sie eingerichtet sein). In den Schulferien, an Feiertagen und an Tagen mit „Kita oder Schule ist zu“ steht im Plan „frei“. Den Plan für heute siehst du auch auf „Heute“.</p>' },
+  { g: 'kal', k: 'muell', e: '🗑️', t: 'Müllkalender',
+    kw: 'abfall tonne abfuhr gelber sack papier bio restmüll abholung', to: ['Müllkalender', 'go', 'muell'],
+    b: '<p>Mehr → <b>Müllkalender</b> → Ort, Straße und Hausnummer wählen. Die Abfuhrtermine kommen vom Bergischen Abfallwirtschaftsverband (AbfallNavi) und stehen im Kalender. Am Vorabend erinnert das Tablet und schickt eine Mitteilung aufs Handy. Frag auch „Welcher Müll kommt morgen?“.</p>' },
+  { g: 'auf', k: 'aufgaben', e: '✅', t: 'Aufgaben, Routinen & Punkte',
+    kw: 'todo abhaken sterne belohnung routine täglich aufgabe anlegen', to: ['Aufgaben', 'go', 'aufgaben'],
+    b: '<p>Routinen wiederholen sich an den gewählten Tagen (z. B. Zähne putzen morgens und abends). Kinder haken am Tablet selbst ab und sammeln Sterne ⭐. Unter „Punkte“ tauschen sie Sterne gegen Belohnungen, die ihr festlegt.</p>' },
+  { g: 'auf', k: 'haushalt', e: '🧹', t: 'Haushaltsplan, Aufgaben teilen und verschieben',
+    kw: 'putzplan wochenplan reihum gemeinsam zuteilen wer macht was standard-aufgaben haushalt verschieben', to: ['Haushaltsplan', 'go', 'aufgaben', {mode: 'woche'}],
+    b: '<p>Aufgaben → <b>🏠 Woche</b> zeigt, wer in dieser Woche was im Haushalt macht. Mit <b>🏠 Standard-Aufgaben</b> kreuzt ihr an, was bei euch anfällt (Staubsaugen, Bad putzen, Müll …) – jede mit passendem Rhythmus, auch alle 2 oder 4 Wochen.</p><p><b>Wer macht das?</b> Eine Person antippen = nur diese Person. Mehrere antippen = teilen: <b>gemeinsam</b> (einer reicht), <b>jeder für sich</b> oder <b>reihum</b> (jedes Mal ist die nächste Person dran). Niemand angetippt = <b>offen</b>: Wer Zeit hat, macht es. Gemeinsame und offene Aufgaben stehen <b>einmal</b> unter <b>„Gemeinsam“</b> – nicht bei jeder Person noch einmal. „Jeder für sich“ steht dagegen bei jeder Person einzeln. Sterne sind bei jeder Aufgabe möglich; es bekommt sie, wer abhakt.</p><p><b>⋮ an jeder Aufgabe</b> (nur Eltern): an jemand anderen geben, auf einen anderen Tag schieben – „nur an diesem Tag“ oder „immer“ –, alles bearbeiten oder löschen. Jede Änderung lässt sich direkt rückgängig machen.</p>' },
+  { g: 'auf', k: 'listen', e: '🛒', t: 'Listen & Einkaufen',
+    kw: 'einkaufsliste einkaufen supermarkt regal checkliste abhaken erledigt gekauft wieder kaufen teilen datum liste anlegen sortieren', to: ['Listen', 'go', 'listen'],
+    b: '<p><b>Aufgaben</b> → oben auf <b>🛒 Listen</b>. Die Karte <b>Neue Liste</b> legt eine an: <b>🛒 Einkauf</b>, <b>📝 Checkliste</b> oder <b>🎁 Geschenkliste (geheim)</b>.</p><ul><li><b>Eintragen:</b> ins Feld tippen – mehrere Sachen auf einmal mit Komma dazwischen. Auf „Heute“ geht es über „Schnell hinzufügen“ – oder per Sprache.</li><li><b>Einkaufsliste:</b> ordnet sich nach Regal; umstellen kannst du auf eigene Reihenfolge.</li><li><b>Abhaken:</b> Erledigtes rutscht unter „✓ Erledigt“ – dort holst du es zurück oder löschst alles Erledigte.</li><li><b>🧾 Alles Gekaufte:</b> was ihr schon einmal gekauft habt, das Häufigste zuerst – ankreuzen und mit einem Tipp wieder auf die Liste.</li><li><b>Eintrag antippen:</b> Datum geben (auf Wunsch im Kalender zeigen), privat machen oder in eine andere Liste verschieben.</li><li><b>⋮ an der Liste:</b> bearbeiten, als Text teilen oder löschen.</li></ul>' },
+  { g: 'auf', k: 'geschenk', e: '🎁', t: 'Geheime Geschenklisten',
+    kw: 'geheim weihnachten geburtstag überraschung versteckt geschenk wunschliste', to: ['Listen', 'go', 'listen'],
+    b: '<p>Liste anlegen → Art „Geschenkliste“ → auswählen, wer sie sehen darf. Sie erscheint nur auf diesen Handys, am Tablet bleibt sie versteckt (außer ihr erlaubt sie mit Eltern-PIN).</p>' },
+  { g: 'auf', k: 'geld', e: '💶', t: 'Taschengeld statt Sterne',
+    kw: 'geld euro cent auszahlen guthaben festes taschengeld woche monat sterne umstellen sparen', to: ['Punkte & Belohnungen', 'go', 'punkte'],
+    b: '<p>Mehr → <b>Punkte & Belohnungen</b>: oben steht der Umschalter <b>⭐ Sterne | 💶 Taschengeld</b>. Beim Umstellen legst du fest, was ein Stern wert ist (5 ct bis 1 €) – danach steht überall Geld: beim Guthaben, bei den Belohnungen, im Verlauf, bei den Aufgaben („+20 ct“) und in der Kinder-Ansicht. Gezählt wird weiter in Sternen, deshalb geht beim Umschalten nichts verloren und du kannst jederzeit zurück.</p><p><b>Auszahlen ›</b> an der Karte eines Kindes: Der Betrag geht vom Guthaben ab und steht im Verlauf. Mit <b>± Geld</b> gibst du etwas dazu oder ziehst etwas ab. Lernspiele geben im Taschengeld-Modus kein Geld; das Tierzimmer zeigt weiter Sterne.</p><p><b>Festes Taschengeld:</b> Unter dem Umschalter steht die Zeile <b>🗓️ Festes Taschengeld</b>. Dort stellst du ein, welches Kind wie viel bekommt – jede Woche an einem Wochentag deiner Wahl oder jeden Monat am 1. Die App schreibt das Geld dann von selbst gut (es steht im Verlauf mit „automatisch“). War die App ein paar Tage aus, holt sie die verpassten Wochen nach. Mit <b>Ausschalten</b> machst du Pause. Das Tier wächst vom festen Taschengeld nicht – nur von erledigten Aufgaben.</p>' },
+  { g: 'essen', k: 'woche', e: '✨', t: 'Woche planen & Was koche ich?',
+    kw: 'essensplan wochenplan kühlschrank vorschläge fleisch vegetarisch mag ich nicht zum testen kochen ideen', to: ['Essen', 'go', 'essen'],
+    b: '<p>Essen → Wochenplan → <b>✨ Woche planen</b>: Wünsche wählen (gesund, kalorienarm, vegetarisch, schnell …) und bei <b>„Wie oft pro Woche?“</b> einstellen, wie oft es Fleisch, Fisch und Vegetarisches geben soll (z. B. 5× Fleisch, 1× Fisch, 1× vegetarisch – was schon geplant ist, zählt mit). Claude füllt die freien Mahlzeiten mit euren Rezepten und neuen Ideen. Einzelne Gerichte mit 🔄 tauschen oder weglassen, dann übernehmen und „Was fehlt?“ auf die Einkaufsliste. <b>📷 Was koche ich?</b>: Foto vom Kühlschrank – Claude schlägt passende Gerichte vor.</p><p><b>👎 Was ihr nicht mögt</b> merkt sich der Familienplaner – genau mit der Form: „Tomaten nicht ganz und nicht in Stücken“ heißt, Tomatenmark und Tomatensoße bleiben okay. Gelernt wird beim Weglassen oder Tauschen im Plan („Warum? 👎 Mag ich nicht“), am Rezept mit 👎 oder per Sprache: „Ich mag keine ganzen Tomaten, aber Tomatenmark geht“. Rezepte damit bekommen ein 👎 und gehen nicht mehr in den Plan.</p>' },
+  { g: 'essen', k: 'rezepte', e: '📖', t: 'Rezepte übernehmen, umrechnen, teilen',
+    kw: 'kochbuch foto chefkoch link portionen online suchen bild rezept anlegen', to: ['Rezepte', 'go', 'essen', {tab: 'rez'}],
+    b: '<p><b>Online:</b> Bei „Online suchen“ oder „Link einfügen“ siehst du zuerst eine <b>Vorschau</b>. Nach „Übernehmen“ stehen im Rezept die Fotos und der Text der Seite: anderes Foto antippen, Text markieren → kopieren → bei Zutaten oder Zubereitung auf <b>📋 Einfügen</b>. „🌐 Original“ öffnet die Seite.</p><p><b>Kochbuch:</b> „📷 Kochbuch-Fotos“ – jede Seite nacheinander fotografieren (bis 6), dann „Rezept lesen“. Eine Seite mit Bild vom Gericht kann gleich das Rezeptfoto sein.</p><p><b>Portionen:</b> Änderst du die Zahl, fragt die App, ob alle Mengen umgerechnet werden sollen.</p><p><b>Teilen:</b> im Rezept auf 📤 – mit Foto oder als Text, z. B. per WhatsApp.</p><p><b>🌐 Online-Bild:</b> beim Foto auf „Online-Bild“ – die App sucht freie, schöne Fotos passend zum Namen, du tippst eins an.</p><p><b>🔥 Kalorien:</b> rechnet die App selbst aus den Zutaten (pro Portion). Kennt sie eine Zutat nicht, rechnet Claude nach. Antippen zeigt, was wie viel bringt – dort kannst du den Wert auch selbst eintragen.</p><p><b>Arten:</b> 🍽️ Essen, 🍮 Nachtisch, 🧁 Backen, 🍹 Getränke, 🥣 Soßen. Was du bei „Art“ wählst, bleibt so – auch ein Rezept aus „Backen“ kannst du als Mittagessen einplanen.</p>' },
+  { g: 'essen', k: 'wasfehlt', e: '🛒', t: 'Vom Rezept auf die Einkaufsliste',
+    kw: 'einkaufen zutaten was fehlt supermarkt laden wo gibts wo gibt es einkaufsliste rezept mengen portionen', to: ['Essen', 'go', 'essen'],
+    b: '<p><b>Im Rezept:</b> „Was fehlt mir? → Einkaufsliste“ zeigt alle Zutaten – antippen, was fehlt, und ab damit auf die Einkaufsliste. Die Mengen passen sich an die Portionen an.</p><p><b>Für die ganze Woche:</b> im Wochenplan „Was fehlt? → Einkaufsliste“ – das sammelt die Zutaten für Essen, Nachtisch und Backen der Woche. Unter Rezepte wählst du mit dem Einkaufswagen oben einzelne Rezepte aus.</p><p><b>🏪 Wo gibt’s das?</b> Die KI sagt bei besonderen Zutaten, wo ihr sie bekommt. Der Hinweis steht unter der Zutat und kommt mit auf die Einkaufsliste.</p>' },
+  { g: 'essen', k: 'backen', e: '🧁', t: 'Backen & Nachtisch',
+    kw: 'kuchen kekse dessert getränke soßen dips brot plätzchen', to: ['Rezepte', 'go', 'essen', {tab: 'rez'}],
+    b: '<p>Rezepte haben eine Art: 🍽️ Essen, 🍮 Nachtisch, 🧁 Backen (Kuchen, Kekse, Brot), 🍹 Getränke oder 🥣 Soßen / Dips – unter Essen → Rezepte oben filtern. Neue Rezepte bekommen die Art automatisch, wenn der Name es verrät („Zimtsterne“, „Vanillepudding“).</p><p><b>Nachtisch:</b> im Wochenplan auf eine Mahlzeit tippen → oben „🍮 Nachtisch“. <b>Backen:</b> unter dem Wochenplan „🧁 Backen planen“, Tag wählen, Rezept antippen. „Was fehlt?“ sammelt die Zutaten für alles zusammen.</p>' },
+  { g: 'essen', k: 'kcal', e: '🔥', t: 'Kalorien-Tagebuch: Essen fotografieren',
+    kw: 'kalorien abnehmen tracken kcal foto essen zählen diät', to: ['Kalorien', 'go', 'essen', {tab: 'kal'}],
+    b: '<p>Unter <b>Essen → Kalorien</b> trägt jeder Erwachsene ein, was er gegessen hat: <b>📷 Foto machen</b> oder <b>🖼️ Aus Fotos wählen</b> (auch mehrere ältere Fotos auf einmal – Tag und Uhrzeit nimmt die App aus dem Foto). Claude erkennt das Essen, schätzt Menge, kcal, Eiweiß, Kohlenhydrate und Fett. Mit ¼ ½ ¾ 1 1½ 2 stellst du ein, wie viel du davon gegessen hast.</p><p><b>✏️ Eintippen</b> („2 Brötchen mit Butter“) geht auch ohne Claude, <b>📖 Aus Rezepten</b> nimmt die kcal pro Portion eurer Rezepte, <b>🔁 Nochmal</b> trägt Gegessenes mit einem Tipp wieder ein. Aus jedem Essensfoto kann Claude mit <b>📖 Als Rezept</b> ein Rezept zum Nachkochen schreiben.</p><p>Unter <b>Tagesziel</b> legst du dein Ziel fest – dort kannst du dein Tagebuch auch nur auf deinen eigenen Geräten zeigen. Für Kinder gibt es kein Kalorien-Tagebuch.</p>' },
+  { g: 'essen', k: 'party', e: '🎉', t: 'Party-Rechner – wie viel brauchen wir?',
+    kw: 'gäste mengen grillen raclette geburtstag feier brunch', to: ['Party-Rechner', 'go', 'party'],
+    b: '<p>Mehr → <b>🎉 Party-Rechner</b>: Anlass wählen (Grillen, Raclette, Brunch, Kaffee & Kuchen, Kindergeburtstag), Erwachsene und Kinder eintragen – darunter stehen die Mengen als Faustregel, aufgerundet wie man einkauft. Mit <b>−</b> und <b>+</b> passt ihr jede Menge an, ein Tipp auf die Zeile nimmt sie heraus.</p><p><b>Eigene Rezepte:</b> unter „📖 Dazu eigene Rezepte“ auf <b>Rezepte auswählen</b> tippen und so viele Gerichte ankreuzen, wie es geben soll (oben ein Suchfeld und ein Filter nach Art). Fehlt eins, findet <b>🌐 Online suchen</b> es im Internet: Es ist dann gleich für die Party dabei und steht unter Essen bei „Zum Testen“. Je Rezept die Portionen einstellen – die Zutaten werden umgerechnet und zusammengezählt. „📖 Nur eigene Rezepte“ rechnet ganz ohne Faustregeln. <b>🛒 Auf die Einkaufsliste</b> setzt alles Angehakte mit Menge auf eure Liste.</p>' },
+  { g: 'alltag', k: 'fotos', e: '🖼️', t: 'Fotos & Bilderrahmen',
+    kw: 'bilder hochladen diashow bilderrahmen galerie mehrere fotos löschen memory', to: ['Fotos & Bilderrahmen', 'go', 'fotos'],
+    b: '<p>Mehr → <b>Fotos &amp; Bilderrahmen</b> (am Tablet links „Fotos“). <b>Fotos auswählen</b> lädt Bilder vom Handy hoch – auch mehrere auf einmal: in der Fotomediathek mehrere antippen, nicht „Kamera“ wählen. Sie erscheinen sofort im Bilderrahmen am Tablet und im Familien-Memory der Kinder.</p><p>Oben startet <b>Bilderrahmen</b> die Diashow. Einstellen lässt sich, wie oft das Bild wechselt, ob Uhr, Wetter und Termine mit im Bild stehen und ob der Bilderrahmen nach einer Weile ohne Berührung von selbst startet („Nie“ = nur per Tipp).</p><p>Steht oben „Fotos werden übertragen“, die App so lange offen lassen. Ein gelöschtes Foto verschwindet auf allen Geräten.</p>' },
+  { g: 'alltag', k: 'pinnwand', e: '📝', t: 'Pinnwand – Zettel ans Tablet',
+    kw: 'zettel nachricht notiz malen bild vorlesen wunschzettel wünsche wunsch', to: ['Pinnwand', 'go', 'pinnwand'],
+    b: '<p>Mehr → <b>Pinnwand</b>. <b>+ Zettel</b> hängt eine Nachricht ans Tablet, z. B. „Essen steht im Ofen“: für wen, wie lange er hängt und ob das Tablet ihn einmal laut vorliest. Eltern, die du auswählst, bekommen ihn auch als Mitteilung aufs Handy.</p><p>Mit <b>✏️ Malen</b> wird es ein Bild statt Text; auch antworten kann man mit einem gemalten Bild. <b>✓ Gelesen</b> nimmt den Zettel ab.</p><p><b>Wunschzettel:</b> Im Kids-Modus tippen die Kinder auf 🎁 Wunsch und sagen ihren Wunsch ins Mikrofon – er geht heimlich an die Eltern.</p>' },
+  { g: 'alltag', k: 'abstimmen', e: '🗳️', t: 'Abstimmungen',
+    kw: 'umfrage wahl entscheiden voting film ausflug was machen wir abstimmung', to: ['Abstimmungen', 'go', 'abstimmen'],
+    b: '<p>Mehr → <b>Abstimmungen</b>: Frage stellen (z. B. „Was machen wir Samstag?“), mindestens zwei Möglichkeiten eintragen, festlegen, wer abstimmt – alle, auch die Kinder, oder nur die Eltern – und wann Schluss ist.</p><p>Abgestimmt wird am Handy oder Tablet, die Kinder tippen einfach an. Wer schon gewählt hat, kann es bis zum Schluss ändern. Bei Gleichstand entscheiden Mama oder Papa.</p>' },
+  { g: 'alltag', k: 'wecker', e: '⏰', t: 'Wecker und Erinnerungen',
+    kw: 'alarm klingeln aufstehen erinnern erinnerung uhrzeit wecken', to: ['Wecker', 'go', 'wecker'],
+    b: '<p><b>Wecker</b> (Mehr → Wecker): Uhrzeit, Tage (keiner gewählt = täglich), Ton und <b>Wo klingeln?</b> – nur am Tablet, am Tablet und auf allen Handys oder nur auf einem Handy. Aufs Handy kommt der Wecker als Mitteilung; dafür müssen dort die Mitteilungen eingeschaltet sein.</p><p><b>Erinnerungen</b> (Mehr → Erinnerungen): „Neue Erinnerung“ – was, wann und für wen. Offene Erinnerungen stehen auch auf „Heute“. Erinnerungen vom iPhone kommen über den Kurzbefehl dazu.</p>' },
+  { g: 'alltag', k: 'bringen', e: '🚸', t: 'Bringen & Holen – wer bringt die Kinder, wer holt sie ab?',
+    kw: 'kita schule abholen fahrdienst oma hinbringen', to: ['Bringen & Holen', 'go', 'bringen'],
+    b: '<p>Mehr → <b>🚸 Bringen & Holen</b>. Unter <b>Jede Woche</b> trägst du für Montag bis Freitag ein, wer morgens bringt und wer abholt – ein Familienmitglied oder <b>Jemand anders</b> (z. B. Oma). Ist es an einem Tag einmal anders, tippst du unter <b>Diese Woche</b> oder <b>Nächste Woche</b> auf den Namen: Das gilt dann nur für diesen Tag (↩︎ „Wie jede Woche“ nimmt es zurück).</p><p>Auf <b>Heute</b> steht dann, wer heute bringt und abholt – am eigenen Handy mit „Du bringst“ / „Du holst ab“. Über die Uhr oben stellst du die Zeiten ein und für welche Kinder der Plan gilt. An freien Tagen (Feiertag, Kita zu, Ferien – wie im Stundenplan) entfällt es von selbst.</p>' },
+  { g: 'alltag', k: 'drucken', e: '🖨️', t: 'Ausdrucken – Wochenplan, Essensplan, Haushaltsplan',
+    kw: 'pdf papier drucker airprint wochenplan teilen drucken', to: ['Ausdrucken', 'prnOpen', 'drucken'],
+    b: '<p>Mehr → <b>🖨️ Ausdrucken</b>: Wähle, was aufs Papier soll (Wochenplan mit allen Terminen, Essensplan, Haushaltsplan zum Abhaken) und welche Woche. Erst kommt die <b>Vorschau</b> – je Plan ein Blatt A4 quer. Tippe ein Blatt an, um es groß zu sehen.</p><p><b>🖨️ Drucken</b> öffnet den Druck-Dialog des Geräts. Dafür braucht es einen Drucker, den das Gerät kennt (WLAN-Drucker, AirPrint). In der iPhone-App vom Home-Bildschirm öffnet „Drucken“ stattdessen das Teilen-Menü – dort <b>Drucken</b> wählen. <b>📤 Teilen</b> gibt die Blätter als PDF weiter: an die Familie, in „Dateien“ oder per Nachricht.</p><p>Private Termine (nur für bestimmte Personen) kommen nicht aufs Blatt. Im Wochenplan steht unten auch, wer die Kinder bringt und abholt, wenn ihr das eingetragen habt.</p>' },
+  { g: 'alltag', k: 'krank', e: '🌡️', t: 'Krank-Protokoll – Fieber und Medizin mit Uhrzeit',
+    kw: 'fieber temperatur medikament medizin arzt krankheit', to: ['Krank-Protokoll', 'krOpen', 'krank'],
+    b: '<p>Mehr → <b>🌡️ Krank-Protokoll</b> (nur für die Eltern, am Tablet hinter der Eltern-PIN): oben die Person wählen, dann <b>🌡️ Temperatur</b>, <b>💊 Medizin</b> oder <b>📝 Notiz</b> eintragen – jeweils mit Uhrzeit. Beide Eltern sehen sofort, was wann war.</p><p>Bei einer Medizin könnt ihr den <b>Abstand von der Packung</b> dazuschreiben (z. B. 6 Stunden). Dann steht oben „frühestens wieder ab …“, und wer dieselbe Medizin zu früh noch einmal eintragen will, wird gefragt. Die App schlägt selbst keine Mengen oder Abstände vor – sie rechnet nur mit eurer Angabe.</p><p>Ab zwei Messungen erscheint die <b>Fieberkurve</b> der letzten drei Tage. <b>📤 Verlauf für die Praxis</b> gibt alles als Text weiter. Einen Eintrag antippen: ändern oder löschen.</p>' },
+  { g: 'alltag', k: 'notfall', e: '🆘', t: 'Notfall & Babysitter',
+    kw: '112 giftnotruf arzt adresse wlan babysitter oma notruf', to: ['Notfall & Babysitter', 'go', 'notfall'],
+    b: '<p>Mehr → <b>🆘 Notfall & Babysitter</b>: eine Karte für alle, die auf die Kinder aufpassen. Oben stehen 112 und 110 und eure Adresse (das fragt die Leitstelle zuerst), darunter Giftnotruf, ärztlicher Bereitschaftsdienst und Apotheken-Notdienst. Am Handy ruft ein Tipp auf die Nummer direkt an.</p><p>Mit <b>Bearbeiten</b> (nur Eltern) tragt ihr ein, wen man erreicht, was jedes Kind braucht (Schlafenszeit, Essen, Kuscheltier) und was sonst gut zu wissen ist. Wer möchte, hinterlegt das <b>Gäste-WLAN</b> – daraus wird ein Code zum Scannen.</p>' },
+  { g: 'kids', k: 'kids', e: '🧒', t: 'Kids-Modus',
+    kw: 'kinder kinderansicht kindermodus vorlesen frag mich sperre schloss einschalten ausschalten', to: ['Kids-Modus', 'go', 'kids'],
+    b: '<p><b>Einschalten</b> geht von jeder Seite: am Tablet links unten das kleine Gesicht 🙂 neben dem Schloss (es bleibt auf jeder Seite im Bild), am Handy klein ganz rechts in der unteren Leiste „Kids“ (oder Mehr → Kids-Modus). <b>Ausschalten:</b> im Kids-Modus das kleine Schloss oben rechts – mit der Eltern-PIN. Dann sehen die Kinder ihre Aufgaben groß zum Abhaken, was als Nächstes kommt und was es zu essen gibt. <b>Vorlesen</b> liest den Tag vor, bei <b>Frag mich!</b> fragen sie per Stimme, zum Beispiel „Wann ist Fußball?“ oder „Wie oft muss ich noch schlafen bis Weihnachten?“. Die Antworten kommen aus eurem Familienplaner, ohne KI und ohne Kosten.</p><p><b>Ausschalten:</b> unten rechts auf „Eltern“ tippen – im Tierzimmer, im Spieltreff und bei den Lernspielen auf das kleine Schloss oben. Mit Eltern-PIN geht das nur mit der PIN. Damit die Kinder auch nicht aus der App herauskommen: App anheften (siehe „So bleibt die App immer vorne“).</p>' },
+  { g: 'kids', k: 'tier', e: '🐶', t: 'Haustier füttern, streicheln, spielen',
+    kw: 'tierzimmer hund einhorn drache spieltreff ball baden futter', to: ['Kids-Modus', 'go', 'kids'],
+    b: '<p>Im Kids-Modus aufs Tier tippen – es hat ein eigenes Zimmer. Dort lebt es: atmet, hüpft, läuft herum, gähnt abends und schläft nachts.</p><ul><li><b>Füttern:</b> Essen aufs Tier ziehen oder antippen. Jeden Tag 2 Portionen, für jede erledigte Aufgabe eine mehr. Jedes Tier hat ein Lieblingsessen.</li><li><b>Streicheln:</b> mit dem Finger übers Tier – Herzchen und sein eigenes Geräusch. Dreimal schnell tippen kitzelt.</li><li><b>Ball, Baden, Bürsten, Tricks</b> – neue Tricks, Kleidung und Zuhause (Strand, Schloss, Unterwasser, Weltraum) kommen mit den Leveln, ohne Sterne auszugeben.</li><li><b>Hunger, Liebe, Spaß</b> sinken tagsüber langsam. Das Tier wird nie krank – es vermisst die Kinder höchstens.</li><li><b>Spieltreff:</b> alle Tiere zusammen auf der Wiese.</li></ul>' },
+  { g: 'kids', k: 'sterntier', e: '🥚', t: 'Sternen-Haustier',
+    kw: 'ei schlüpfen level wachsen tier', to: ['Kids-Modus', 'go', 'kids'],
+    b: '<p>Im Kids-Modus hat jedes Kind ein eigenes Tier (Drache, Hund, Einhorn …). Es schlüpft nach 5 Sternen aus dem Ei und wächst mit allen Sternen, die das Kind je verdient – Einlösen macht es nicht kleiner. Ab Level 4, 6, 10 und 15 gibt es etwas zum Anziehen. Abzeichen: 7-Tage-Serie, Zahnputz-Profi, Frühaufsteher, Ordnungs-Held, Leseratte, 50/100/500 Sterne. Ausschalten: Mehr → Kids-Modus.</p>' },
+  { g: 'kids', k: 'lernen', e: '🎓', t: 'Lernspiele beim Tier',
+    kw: 'spiele zahlen buchstaben memory schwierigkeit alter stufe rechnen uhr lernen schule', to: ['Kids-Modus', 'go', 'kids'],
+    b: '<p>Im Tierzimmer auf <b>🎓</b> tippen: Das Tier wird zum Lehrer und fragt mit seiner Stimme – ganz ohne Schrift. An der Tafel steht die Aufgabe als Bild, geantwortet wird durch Antippen.</p><ul><li><b>21 Spiele in vier Farben:</b> Zahlen (gelb): Zählen, Mehr oder weniger, Zahlen suchen, Zahlenreihe, Plus, Minus, Malnehmen, Uhr. Sehen (rosa): Farben, Formen, Groß und klein, Schatten, Reihen. Denken (grün): Suchen, Gefühle, Was passt nicht, Paare finden, Jahreszeiten. Buchstaben (blau): Anfangsbuchstaben, Buchstaben suchen, Silben klatschen.</li><li><b>Einstellen (Eltern):</b> ⚙️ oben in der Spiele-Auswahl oder Mehr → Kids-Modus → „Lernspiele einstellen“. Je Kind: Schwierigkeit (automatisch nach Alter oder „Aufgaben wie für 3 bis 9 Jahre“), „Passt sich an“ und welche Spiele es sieht. Für alle: Aufgaben pro Runde (3, 5, 8, 10), Sterne am Tag und Sprechtempo.</li><li><b>Schwierigkeit:</b> Ohne eigene Einstellung richtet sie sich nach dem Alter (Geburtstag unter Familie & Profile) und passt sich an – klappt eine Runde ohne Fehler, wird es beim nächsten Mal etwas schwerer, bei vielen Fehlern leichter.</li><li><b>Sterne:</b> Für eine geschaffte Runde gibt es einen Stern, höchstens drei am Tag (einstellbar von 0 bis 5).</li><li><b>Ohne Schimpfen:</b> Bei einer falschen Antwort hilft das Tier, nach dem zweiten Versuch zeigt es die richtige.</li><li><b>Stimme:</b> Beim Lernen spricht das Tier langsamer und ruhiger als sonst – wie langsam, stellt ihr bei „Sprechtempo beim Lernen“ ein.</li></ul><p>Nachts schläft das Tier – dann wird nicht gelernt. Ist der Ton am Gerät aus, zeigt die Tafel bei manchen Spielen ein Bild als Hilfe.</p><p><b>Von selbst schwerer:</b> Ist eine Runde geschafft (höchstens ein Fehlgriff), wird genau dieses Spiel beim nächsten Mal eine Stufe schwerer – bei sehr vielen Fehlgriffen wieder leichter. Die Kinder sehen dafür kleine Sterne am Spiel, Eltern die Stufe im Einstell-Blatt (⚙️). Dort lässt sich „Passt sich an“ auch ausschalten.</p><p><b>🖼️ Familien-Memory:</b> die letzte Kachel. Paare finden mit euren eigenen Fotos – allein oder reihum zu mehreren: Bilder der Mitspieler antippen, dann der grüne Knopf. Wer ein Paar findet, ist noch einmal dran. Im Spiel sind nur die Fotos, die ihr unter „Fotos & Bilderrahmen“ hochgeladen habt (nicht die Profilbilder), jedes Motiv einmal – auch wenn ein Foto doppelt hochgeladen ist. Bei wenigen Fotos gibt es weniger Paare; erst unter drei Fotos helfen Tier- und Obstbilder aus.</p>' },
+  { g: 'haus', k: 'haus', e: '🏠', t: 'Haus & Fristen – Wartung, Verträge, Garantien, Zähler',
+    kw: 'tüv heizung schornsteinfeger vertrag kündigen kündigungsfrist garantie kassenbon beleg zählerstand strom wasser gas wartung versicherung rauchmelder', to: ['Haus & Fristen', 'hfOpen', 'haus'],
+    b: '<p>Mehr → <b>🏠 Haus &amp; Fristen</b> (nur für die Eltern, am Tablet hinter der Eltern-PIN). Oben steht, was <b>bald fällig</b> ist – rot heißt: in den nächsten zwei Wochen oder überfällig.</p><ul><li><b>Haus – regelmäßig:</b> Heizung, Schornsteinfeger, Rauchmelder, Wasserfilter … Auf <b>✓ Erledigt</b> tippen: Das Datum wird festgehalten und der Eintrag rückt weiter (jedes Jahr, alle 6 Monate …). Das nächste Datum lässt sich dabei ändern.</li><li><b>Frist / Vertrag:</b> ein Stichtag – TÜV, Versicherung, Handyvertrag, Ausweis. Bei „Vertrag kündbar“ rechnet <b>🧮 Stichtag ausrechnen</b> aus Vertragsende und Kündigungsfrist den letzten Tag aus. Maßgeblich bleibt, was im Vertrag steht.</li><li><b>Garantie:</b> Kaufdatum und Dauer eintragen, Kassenbon fotografieren – die App zeigt, wie lange die Garantie noch läuft, und erinnert vor dem Ende.</li><li><b>Zählerstände:</b> Strom, Wasser, Gas. Einmal im Monat erinnert die App ans Ablesen; die Balken zeigen den Verbrauch. Mit Claude genügt ein <b>Foto vom Zähler</b> – die Zahl wird vorgeschlagen, du bestätigst sie. Das Foto wird nicht gespeichert.</li></ul><p><b>Erinnert</b> wird morgens um 9 Uhr auf den Handys der Eltern (so viele Tage vorher, wie beim Eintrag gewählt, und am Tag selbst) – an die Person, die sich kümmert, sonst an beide. Am Wand-Tablet klingelt dafür nichts; ob „Bald fällig“ dort auf „Heute“ steht, bestimmt der Schalter unten auf der Seite.</p><p class="hint">Bitte keine Passwörter, Ausweis-, Karten- oder Kontonummern eintragen oder fotografieren – fürs Erinnern reicht das Datum. Gelöschtes liegt 30 Tage im Papierkorb.</p>' },
+  { g: 'haus', k: 'shelly', e: '💡', t: 'Licht & Rollläden – Shelly schalten',
+    kw: 'lampe rolladen rollo jalousie markise smart home szene licht an aus', to: ['Licht & Rollläden', 'go', 'shelly'],
+    b: '<p>Mehr → <b>💡 Licht & Rollläden</b>. Einmal verbinden: In der Shelly-App unter Einstellungen → Benutzereinstellungen → <b>Autorisierungs-Cloud-Schlüssel</b> stehen die Server-Adresse und der Schlüssel – beides im Familienplaner eintragen. Der Schlüssel wird versiegelt gespeichert. Danach <b>Geräte suchen</b>: ankreuzen, was dazukommen soll, und rechts antippen, was es ist: Licht oder etwas anderes (zum Beispiel eine Steckdose), Rollladen oder <b>Markise</b>.</p><p><b>Licht:</b> antippen schaltet um. <b>Rollladen:</b> ▲ hoch, ■ Stopp, ▼ runter – ein Tipp auf den Namen oder auf ⋯ öffnet die Höhe (Regler oder ¼, halb, ¾). <b>Umbenennen:</b> in diesem Fenster oben auf den Stift ✏️ – bei Lichtern genauso über ⋯. Dort stellt ihr auch um, ob etwas eine <b>Markise</b> ist (dann heißt es „raus“ und „rein“, und „Alle Rollläden“ lässt sie in Ruhe) oder ob es verkehrt herum fährt. Eine bestimmte Höhe geht nur, wenn der Rollladen in der Shelly-App eingemessen ist. Oben stehen Knöpfe für alle auf einmal.</p><p>Unter ⚙️ stellt ihr ein, ob beim Knopf <b>„Wir sind weg“</b> alle Lichter ausgehen und die Rollläden herunterfahren, und ob am Wand-Tablet ohne Eltern-PIN geschaltet werden darf. Geschaltet wird über Shellys Internet-Dienst – ohne Internet geht es nur an den Schaltern selbst. Nach einem neuen Shelly-Passwort braucht es einen neuen Schlüssel.</p>' },
+  { g: 'haus', k: 'cam', e: '📷', t: 'Kameras (EZVIZ)',
+    kw: 'kamera video live überwachung appkey appsecret verifizierungscode stream', to: ['Kameras', 'go', 'kameras'],
+    b: '<p>Links im Menü unter <b>Kameras</b>. Einmal AppKey und AppSecret von der EZVIZ-Entwicklerplattform eintragen (Anleitung steht dort), dann erscheinen alle Kameras mit Standbild. Antippen = Live-Bild, es endet von selbst nach ein paar Minuten (einstellbar).</p><p>Verschlüsselte Kameras brauchen ihren Verifizierungscode (6 Großbuchstaben auf dem Aufkleber). <b>Achtung:</b> EZVIZ gibt den Entwickler-Zugang nur 120 Tage kostenlos.</p>' },
+  { g: 'haus', k: 'klingel', e: '🔔', t: 'Klingel → Kamera',
+    kw: 'haustür türklingel bewegung besuch live bild springt auf verlauf klingeln', to: ['Kameras', 'go', 'kameras'],
+    b: '<p>Kameras → <b>🔔 Klingel</b> → die Haustür-Kamera ankreuzen. Klingelt es oder kommt jemand ins Bild, zeigt das Tablet das Live-Bild im Vollbild (auch nachts und im Kids-Modus) und schließt es von selbst wieder. Das Tablet fragt dafür alle 10 Sekunden bei EZVIZ nach – meist dauert es 5 bis 20 Sekunden. Schneller geht es nur im Bezahl-Tarif von EZVIZ (dort schickt EZVIZ die Meldung selbst).</p><p><b>Aufs Handy:</b> Unter „Auch als Mitteilung aufs Handy von …“ die Personen antippen. Auf deren Handy müssen die Mitteilungen des Familienplaners eingeschaltet sein (Mehr → Einstellungen). Antippen der Mitteilung öffnet gleich die Kamera. Ein Besuch gibt eine Mitteilung: Solange an der Tür weiter Bewegung gemeldet wird, kommt keine zweite – ein Klingeln kommt immer.</p><p><b>Weggeklickt bleibt weg:</b> Schließt du das Tür-Bild am Tablet von Hand, springt es für denselben Besuch nicht noch einmal auf (bis dort zwei Minuten Ruhe war, höchstens zehn Minuten). Ein Klingeln zeigt es trotzdem sofort. Schließt sich das Bild von selbst, gilt das nicht.</p><p>Mit „Probe-Klingeln“ testen, mit „🔎 Prüfen“ sehen, was EZVIZ meldet. Stempelt EZVIZ die Meldungen versetzt (Kamera-Uhr mit Sommerzeit), rechnet der Familienplaner das von selbst zurück.</p><p><b>Wer war an der Tür?</b> Auf der Kameras-Seite zeigt der Knopf die Besuche von heute, gestern und vorgestern – mit dem Foto der Meldung, wenn EZVIZ eines mitliefert.</p><p><b>⚡ Sofort-Erkennung (Versuch):</b> In den Klingel-Einstellungen einschaltbar. Das Tablet wertet dann das laufende Haustür-Bild im Band auf „Heute“ selbst aus und zeigt es bei Bewegung sofort groß, ohne auf EZVIZ zu warten. Es erkennt jede Bewegung (auch Autos, Schatten, Regen) – bei zu vielen Fehlalarmen die Empfindlichkeit auf „wenig“ stellen oder wieder ausschalten.</p>' },
+  { g: 'haus', k: 'weg', e: '🚗', t: 'Wir sind weg – alle Kameras melden aufs Handy',
+    kw: 'urlaub abwesend alarm bewegung kamera unterwegs verreist', to: ['Kameras', 'go', 'kameras'],
+    b: '<p>Auf <b>Heute</b> (oben, 🚗) und auf der <b>Kameras</b>-Seite gibt es den Knopf <b>🚗 Wir sind weg</b>. Solange er an ist, meldet <b>jede</b> Kamera, wenn sich etwas bewegt – nicht nur die Haustür – und die Mitteilung geht auf die Handys aller Eltern (dort müssen Mitteilungen an sein: Mehr → Einstellungen → Mitteilungen). Antippen zeigt die Kamera.</p><p>Wieder zu Hause: <b>🏠 Wir sind wieder da</b> antippen (am Wand-Tablet mit der Eltern-PIN, falls eine gesetzt ist). Unter <b>📜 Meldungen</b> seht ihr, was in der Zwischenzeit los war. Damit das klappt, müssen die Kameras in der EZVIZ-App Bewegungen melden. Bei vielen Kameras dauert es etwas länger, bis eine Meldung kommt (je Kamera etwa 10 Sekunden mehr), weil EZVIZ die Abfragen begrenzt.</p>' },
+  { g: 'ki', k: 'sprache', e: '🎙️', t: 'Sprachbefehle',
+    kw: 'mikrofon sprechen diktieren stimme ansagen sagen',
+    b: '<p>Am Tablet links auf <b>Sprechen</b> tippen (am Handy auf „Heute“ oben das Mikrofon). „Milch und Eier auf die Einkaufsliste“, „Schrauben auf die Baumarkt-Liste“ und Fragen wie „Was gibt es heute zu essen?“ versteht die App selbst. Termine, Aufgaben und Essen („Trag Freitag 15 Uhr Zahnarzt mit Mia ein“) versteht Claude, wenn unter Mehr → Einstellungen → Claude „Sprachbefehle mit Claude verstehen“ an ist. Alles lässt sich mit <b>Rückgängig</b> zurücknehmen.</p>' },
+  { g: 'ki', k: 'ki', e: '🤖', t: 'KI-Assistent – fragen, Fotos und Dateien auswerten',
+    kw: 'claude chat fragen künstliche intelligenz foto datei word excel pdf modell assistent', to: ['KI-Assistent', 'clOpen', 'chat'],
+    b: '<p>Mehr → <b>🤖 KI-Assistent</b> (für die Eltern): ein Chat mit künstlicher Intelligenz (dahinter steht Claude von Anthropic). Du kannst tippen, mit 📷 ein Foto machen oder eine Seite abfotografieren, mit 🖼️ Bilder wählen und mit 📎 eine Datei anhängen: PDF, Word (.docx), Excel (.xlsx) oder Text – bei Word und Excel liest das Gerät den Text heraus. <b>🌐 Internet</b> lässt die KI im Netz nachsehen (mit Quellen). <b>📅 Unser Plan</b> gibt der KI eure Termine der nächsten 14 Tage, die offenen Aufgaben von heute, die Einkaufsliste und den Essensplan mit – ohne private Termine und ohne Termine aus Google oder iCloud.</p><p><b>Modell wählen:</b> Ein Tipp auf die kleine Zeile oben unter „KI-Assistent“ stellt um zwischen <b>Schnell</b>, <b>Normal</b>, <b>Gründlich</b> (für die Arbeit: Gesetze und Vorschriften, Personalfragen, lange Texte) und <b>Maximal</b>. Die Wahl bleibt auf dem Gerät. Stärkere Modelle verbrauchen das KI-Guthaben schneller (Gründlich etwa doppelt, Maximal etwa viermal so viel wie Normal). Bei Gesetzen schlägt die KI mit 🌐 Internet die aktuelle Fassung nach und nennt Paragraf und Quelle – verbindlich ist trotzdem nur der Gesetzestext selbst.</p><p><b>Jeder hat seinen eigenen Verlauf:</b> Er liegt nur auf dem eigenen Gerät – niemand sonst in der Familie sieht ihn. Oben rechts: 🕘 frühere Chats, ＋ neuer Chat. Am Wand-Tablet merkt sich die KI nichts.</p><p>Bezahlt wird aus dem API-Guthaben des Claude-Schlüssels (im Max-Abo ist jeden Monat welches dabei). Ist es aufgebraucht, macht die KI Pause – gekauft wird nie etwas. Dateien erstellen, lange Aufgaben und alles aus dem Abo gibt es in der Claude-App selbst; der Knopf dorthin steht auf der Seite.</p>' },
+  { g: 'ki', k: 'kieinr', e: '✨', t: 'KI einrichten – und was sie kostet',
+    kw: 'claude schlüssel api key guthaben kosten max abo einrichten verbinden datenschutz was geht an die ki tagesgrenze', to: ['Claude (KI)', 'go', 'claude'],
+    b: '<p>Mehr → Einstellungen → <b>Claude (KI)</b> → <b>Claude verbinden</b>: Die Seite zeigt Schritt für Schritt, wie du den Schlüssel erstellst und einträgst. Er gilt dann für die ganze Familie. Voraussetzung ist die Zwischenstation.</p><p><b>Kosten:</b> Bezahlt wird aus dem API-Guthaben des Schlüssels. Ist es aufgebraucht, macht die KI Pause – gekauft wird nie etwas, und alles andere läuft ohne KI weiter. Tagesgrenzen je Funktion schützen zusätzlich.</p><p><b>Was an die KI geht,</b> steht auf derselben Seite unter „Was geht an Claude?“. Private Termine und eure Google- oder iCloud-Daten gehen nie dorthin.</p>' },
+  { g: 'verb', k: 'handy', e: '📱', t: 'iPhones verbinden',
+    kw: 'qr code familiencode zweites handy anmelden beitreten home-bildschirm safari installieren app verbinden', to: ['Handys verbinden', 'go', 'handy'],
+    b: '<ol><li>Am Tablet: Mehr → Einstellungen → <b>Handys verbinden</b>.</li><li>Mit der iPhone-Kamera den QR-Code scannen und öffnen.</li><li>In Safari unten auf <b>Teilen</b> → <b>Zum Home-Bildschirm</b> → Hinzufügen.</li><li>App vom Home-Bildschirm öffnen und auswählen, wer du bist.</li></ol><p>Ohne QR-Code: Adresse in Safari öffnen, „Mit Familie verbinden“ und den Familiencode eintippen.</p>' },
+  { g: 'verb', k: 'push', e: '🔔', t: 'Mitteilungen aufs Handy',
+    kw: 'push benachrichtigung notification einschalten erlauben ios mitteilung', to: ['Einstellungen', 'go', 'einstellungen'],
+    b: '<p>Wecker, Erinnerungen und „neuer Termin“ kommen als Mitteilung aufs Handy, wenn die <b>Zwischenstation</b> eingerichtet ist. Auf dem iPhone geht das nur in der App vom Home-Bildschirm (nicht in Safari) und ab iOS 16.4.</p><p>Dann: Mehr → Einstellungen → Mitteilungen → <b>Einschalten</b>.</p>' },
+  { g: 'verb', k: 'apple', e: '🍎', t: 'Termine & Erinnerungen vom iPhone',
+    kw: 'siri kurzbefehl automation apple kalender abgleich synchronisieren sync google icloud', to: ['Konten verbinden', 'go', 'konten'],
+    b: '<p>Alles, was ihr im Familienplaner eintragt, sehen sofort alle – auf dem Tablet erscheint unten kurz, wer was eingetragen hat. Unter Mehr → <b>Was ist neu</b> steht die Liste.</p><p><b>Kalender am Handy:</b> Mehr → Einstellungen → Konten verbinden. Danach stehen alle Familientermine im Kalender „Familienplaner“ am Handy – was ihr dort ändert, löscht oder neu eintragt, kommt in ein paar Minuten zurück. Termine aus euren Google- und iCloud-Kalendern könnt ihr hier antippen und direkt ändern oder löschen. <b>iPhone-Erinnerungen und Siri:</b> Mehr → Einstellungen → iPhone-Erinnerungen (Kurzbefehl einrichten).</p>' },
+  { g: 'verb', k: 'konten', e: '🔗', t: 'Konten verbinden – Google und iCloud',
+    kw: 'google kalender gmail icloud apple aufgaben e-mail termine abgleich synchronisieren app-passwort konto', to: ['Konten verbinden', 'go', 'konten'],
+    b: '<p>Mehr → Einstellungen → <b>Konten verbinden</b> – am besten jeder am eigenen Handy, dort ist man bei Google und Apple schon angemeldet. Ein Tipp, danach läuft es von selbst:</p><ul><li>Termine aus dem Google- und iPhone-Kalender stehen im Familienplaner und lassen sich hier ändern.</li><li>Familientermine landen im Kalender am Handy.</li><li>Google Aufgaben und Termine aus E-Mails kommen dazu.</li></ul><p>Google muss vorher <b>einmal für die ganze Familie</b> eingerichtet werden (etwa 10 Minuten, am besten am PC) – die Seite führt durch die Schritte. Voraussetzung ist die Zwischenstation. Meldet sich Google oder iCloud einmal ab, steht dort <b>Neu verbinden</b>.</p>' },
+  { g: 'verb', k: 'kalverb', e: '📅', t: 'Kalender per Link verbinden (Abo)',
+    kw: 'ics webcal abo abonnieren outlook link öffentlicher kalender verein schule', to: ['Kalender verbinden', 'go', 'kalverb'],
+    b: '<p>Mehr → Einstellungen → <b>Kalender verbinden</b> → <b>+ Kalender</b>: einen Kalender-Link (ICS / webcal) einfügen, z. B. von Outlook, vom Verein oder von der Schule. Die Seite erklärt Schritt für Schritt, wo du den Link bei Apple, Google und Outlook findest. Solche Kalender werden hier nur angezeigt – geändert wird im Original.</p><p><b>Andersherum:</b> Auf derselben Seite steht ein Link, mit dem das iPhone euren Familienkalender abonniert.</p>' },
+  { g: 'verb', k: 'station', e: '🛰️', t: 'Zwischenstation – wofür sie da ist',
+    kw: 'cloudflare worker server push adresse einrichten zwischenstation', to: ['Einstellungen', 'go', 'einstellungen'],
+    b: '<p>Die Zwischenstation ist ein kleiner eigener Dienst bei Cloudflare, der einmal eingerichtet wird. Gebraucht wird sie zum Beispiel für Mitteilungen aufs Handy, für Google- und iCloud-Kalender und für die KI. Ohne sie läuft der Familienplaner trotzdem – nur diese Dinge nicht.</p><p>Ihre Adresse steht unter Mehr → Einstellungen → <b>Zwischenstation</b> und gilt für alle Geräte.</p>' },
+  { g: 'verb', k: 'neuhandy', e: '📦', t: 'Neues Handy – oder ein Gerät abmelden',
+    kw: 'handy wechseln umzug abmelden entfernen altes gerät löschen neues iphone', to: ['Handys verbinden', 'go', 'handy'],
+    b: '<p><b>Neues Handy:</b> dort einfach neu verbinden (QR-Code oder Familiencode) – alle Daten sind sofort da, denn sie liegen nicht auf dem Handy. Danach unter Mehr → Einstellungen → Handys verbinden das alte Handy bei „Verbundene Geräte“ entfernen, damit keine Mitteilungen mehr dorthin gehen. Was beim iPhone-Kurzbefehl und den Automationen zu beachten ist, steht dort auf der Karte „Neues Handy?“.</p><p><b>Gerät abmelden:</b> Mehr → Einstellungen → ganz unten „Von diesem Gerät abmelden“. Die Daten bleiben für alle anderen erhalten.</p>' },
+  { g: 'hilf', k: 'pushtest', e: '🔕', t: 'Mitteilungen kommen nicht an?',
+    kw: 'push benachrichtigung notification kein ton nichts kommt test fehler mitteilung', to: ['Einstellungen', 'go', 'einstellungen'],
+    b: '<p>Mehr → Einstellungen → „Mitteilungen auf diesem Gerät“ → <b>Test senden</b>. Der Test zeigt in vier Schritten, wo es hängt: Anmeldung, Test direkt auf dem Gerät, Test über die Zwischenstation und ob er angekommen ist. Darunter steht, was zu tun ist.</p><p>Abgelaufene Anmeldungen erneuert die App von selbst.</p>' },
+  { g: 'hilf', k: 'sicherung', e: '🛟', t: 'Sicherung & Papierkorb',
+    kw: 'backup wiederherstellen gelöscht zurückholen daten weg sichern', to: ['Papierkorb', 'go', 'papierkorb'],
+    b: '<p><b>Automatische Sicherung:</b> Jede Nacht wird alles gesichert (ohne Fotos) – das Tablet an der Wand macht das ab 3 Uhr, sonst das erste Handy am Vormittag. Aufbewahrt werden 7 Tage. Unter Mehr → Einstellungen → Daten → <b>🛟 Sicherungen ansehen</b> holst du einen Stand zurück: alles oder nur einen Bereich (z. B. nur die Rezepte). Vorher wird der jetzige Stand gesichert – du kannst also wieder zurück.</p><p><b>🗑️ Papierkorb:</b> Gelöschte Termine, Aufgaben, Listen, Rezepte, Erinnerungen, Wecker, Belohnungen und Personen bleiben 30 Tage im Papierkorb (Einstellungen → Daten) und lassen sich mit einem Tipp zurückholen.</p>' },
+  { g: 'hilf', k: 'offline', e: '📴', t: 'Offline',
+    kw: 'kein internet wlan warten übertragen funkloch',
+    b: '<p>Alles bleibt ohne Internet sichtbar. Änderungen werden gemerkt und automatisch übertragen, sobald wieder Internet da ist (oben/links steht dann „x warten“).</p>' },
+  { g: 'hilf', k: 'fehler', e: '🧰', t: 'Wenn etwas nicht klappt',
+    kw: 'fehler problem bug hängt geht nicht fehlerprotokoll neu laden absturz weiß', to: ['Einstellungen', 'go', 'einstellungen'],
+    b: '<p>Oft hilft schon: App schließen und neu öffnen – oder Mehr → Einstellungen → Daten → <b>App neu laden</b>.</p><p>Bleibt es dabei: Mehr → Einstellungen → Daten → <b>Fehlerprotokoll</b> → Kopieren, und an Claude schicken.</p>' }
+];
+
+/* Wörter, die bei einer Frage nichts zur Suche beitragen („wie stelle ich … ein“) */
+const HELP_STOP = new Set(('wie wo was wer wann warum wieso weshalb kann kannst konnen man ich du wir ihr mein meine meinen dein deine der die das den dem des ein eine einen einem einer und oder aber auch nicht kein keine ist sind war bin hat habe haben wird werden ' +
+  'mit ohne fur von vom zu zum zur im in an am auf aus bei nach uber unter es sich mir mich dir dich geht gehen mache machen macht tun stelle stellen finde finden gibt geben mochte will soll sollte bitte mal denn noch schon nur so da dann').split(' '));
+const Help = {
+  _ix: null,
+  /* reiner Text eines Eintrags (für Suche und Ausschnitt) */
+  txt(h) { return String(h).replace(/<li>/g, ' • ').replace(/<\/?(b|i|em|strong|small|span)\b[^>]*>/g, '').replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').replace(/ ([.,:;!?])/g, '$1').trim(); },
+  /* fürs Vergleichen: klein, ohne Umlaut-Punkte – und „ae/oe/ue“ zählt wie „ä/ö/ü“ („Muell“ findet „Müll“) */
+  n(s) { return norm(s).replace(/ae/g, 'a').replace(/oe/g, 'o').replace(/ue/g, 'u'); },
+  ix() { return this._ix || (this._ix = HELP.map(e => { const body = this.txt(e.b); return { e, body, nt: this.n(e.t), nk: this.n(e.kw || ''), nb: this.n(body) }; })); },
+  get(k) { return this.ix().find(x => x.e.k === k); },
+  /* Suchwörter: klein, ohne Umlaut-Punkte, ohne Füllwörter (sind es nur Füllwörter, zählen sie doch) */
+  words(q) { const all = this.n(q).split(/[^a-z0-9]+/).filter(w => w.length > 1), w = all.filter(x => !HELP_STOP.has(x)); return (w.length ? w : all).slice(0, 6); },
+  /* „kameras“ findet auch „Kamera“, „termine“ auch „Termin“ */
+  stems(w) { const m = w.length >= 5 ? w.match(/^(.{4,}?)(en|er|es|e|n|s)$/) : null; return m ? [w, m[1]] : [w]; },
+  score(x, ws) {
+    let n = 0, sc = 0;
+    for (const w of ws) {
+      let s = 0;
+      for (const v of this.stems(w)) {
+        if (x.nt.includes(v)) s = Math.max(s, (' ' + x.nt).includes(' ' + v) ? 8 : 6);
+        else if (x.nk.includes(v)) s = Math.max(s, (' ' + x.nk).includes(' ' + v) ? 4 : 3);
+        else if (x.nb && x.nb.includes(v)) s = Math.max(s, 1);
+      }
+      if (s) { n++; sc += s; }
+    }
+    return [n, sc];
+  },
+  /* Treffer: nur Einträge, die so viele der Wörter enthalten wie der beste; part = nicht alle Wörter kamen vor */
+  rank(list, q) {
+    const ws = this.words(q); if (!ws.length) return { ws, hits: [], part: false };
+    const r = list.map((x, i) => { const [n, sc] = this.score(x, ws); return { x, n, sc, i }; }).filter(y => y.n);
+    const top = r.reduce((m, y) => Math.max(m, y.n), 0);
+    return { ws, part: top < ws.length, hits: r.filter(y => y.n === top).sort((a, b) => b.sc - a.sc || a.i - b.i).map(y => y.x) };
+  },
+  find(q) { return this.rank(this.ix(), q); },
+  /* Muster zum Hervorheben: findet die Wörter auch mit Umlauten und ß im Text */
+  rx(ws) {
+    const m = { a: '(?:ae|[aäàáâ])', o: '(?:oe|[oöòóô])', u: '(?:ue|[uüùúû])', e: '[eèéê]', i: '[iìíî]' }, parts = [];
+    for (const w of ws) for (const v of this.stems(w)) parts.push(v.replace(/ss/g, '\u0001').split('').map(c => c === '\u0001' ? '(?:ss|ß)' : m[c] || c).join(''));
+    parts.sort((a, b) => b.length - a.length);
+    return parts.length ? new RegExp('(' + parts.join('|') + ')', 'gi') : null;
+  },
+  mark(t, ws) { const rx = this.rx(ws); return rx ? String(t).split(rx).map((p, i) => i % 2 ? '<mark>' + esc(p) + '</mark>' : esc(p)).join('') : esc(t); },
+  /* kurzer Ausschnitt aus dem Text rund um das erste gefundene Wort */
+  snip(x, ws) {
+    const rx = this.rx(ws), m = rx ? rx.exec(x.body) : null, at = m ? m.index : 0;
+    const a = Math.max(0, at - 36), b = Math.min(x.body.length, a + 132);
+    let s = x.body.slice(a, b); if (a > 0) s = '… ' + s.replace(/^\S*\s/, ''); if (b < x.body.length) s = s.replace(/\s\S*$/, '') + ' …';
+    return this.mark(s, ws);
+  },
+  /* gefundene Wörter im schon gezeichneten Text hervorheben */
+  paint(root, ws) {
+    const rx = this.rx(ws); if (!rx || !root) return;
+    const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null), nodes = [];
+    while (tw.nextNode()) { const n = tw.currentNode; if (n.nodeValue.trim() && !n.parentNode.closest('mark, button')) nodes.push(n); }
+    for (const n of nodes) {
+      const parts = n.nodeValue.split(rx); if (parts.length < 2) continue;
+      const f = document.createDocumentFragment();
+      parts.forEach((p, i) => { if (!p) return; if (i % 2) { const k = document.createElement('mark'); k.textContent = p; f.appendChild(k); } else f.appendChild(document.createTextNode(p)); });
+      n.parentNode.replaceChild(f, n);
+    }
+  },
+  /* ein Eintrag als aufklappbare Karte; o: { ws: Suchwörter, snip: Ausschnitt zeigen, open } */
+  card(x, o = {}) {
+    const e = x.e, to = e.to && !(isCar() && e.to[2] === 'kids') ? e.to : null;
+    return '<details class="card help" data-hk="' + e.k + '"' + (o.open ? ' open' : '') + '><summary><span class="help-e">' + e.e + '</span><span class="help-t"><b>' + (o.ws ? this.mark(e.t, o.ws) : esc(e.t)) + '</b>' +
+      (o.snip ? '<small class="help-s">' + this.snip(x, o.ws) + '</small>' : '') + '</span></summary><div class="help-b">' + e.b +
+      (to ? '<p class="help-to"><button class="btn ghost sm" data-act="' + to[1] + '" data-v="' + to[2] + '"' + (to[3] ? ' data-p="' + esc(JSON.stringify(to[3])) + '"' : '') + '>' + esc(to[0]) + ' öffnen ' + ic('r') + '</button></p>' : '') + '</div></details>';
   }
 };
+
+/* --- Suchfeld auf „Mehr“: Funktionen zum Öffnen + passende Erklärungen --- */
+const FIND_KW = {
+  heute: 'startseite übersicht tag wetter', kalender: 'termine termin monat woche tag eintragen', aufgaben: 'todo routinen abhaken sterne aufgabe', essen: 'essensplan wochenplan kochen mahlzeit mittagessen abendessen',
+  punkte: 'sterne belohnungen taschengeld geld auszahlen guthaben', fotos: 'bilder bilderrahmen diashow hochladen galerie foto', kameras: 'kamera ezviz live video klingel haustür überwachung', pinnwand: 'zettel nachricht notiz malen',
+  abstimmen: 'abstimmung umfrage wahl voting', kids: 'kinder kindermodus tier haustier lernspiele spiele eltern-pin pin sperre', muell: 'abfall tonne abfuhr müll', haus: 'fristen tüv heizung vertrag kündigen garantie beleg zähler zählerstand strom wasser gas wartung',
+  stundenplan: 'schule fächer stunden', bringen: 'abholen kita schule fahren', drucken: 'drucker pdf papier wochenplan drucken', krank: 'fieber medizin temperatur krankheit', party: 'gäste mengen feier grillen geburtstag',
+  shelly: 'licht lampe rollladen rolladen rollo jalousie markise smart home', chat: 'ki claude künstliche intelligenz fragen chat assistent', wecker: 'alarm klingeln aufstehen', erinnerungen: 'erinnern erinnerung', notfall: 'babysitter 112 giftnotruf notruf arzt',
+  neu: 'neuigkeiten verlauf wer hat was eingetragen', einstellungen: 'einstellung optionen dunkel dark mode aussehen design lautstärke wetter ort feiertage pin kindersicherung sicherung backup fehlerprotokoll mitteilungen push abmelden zwischenstation familiencode',
+  familie: 'personen person profil geburtstag farbe foto name', handy: 'iphone handy qr familiencode gerät verbinden geräte', konten: 'google icloud apple gmail konto', kalverb: 'abo ics webcal link outlook', apple: 'siri kurzbefehl automation iphone', claude: 'ki schlüssel api guthaben sprachbefehle'
+};
+/* Ziele, die keine eigene Kachel haben: [Titel, Symbol, Suchwörter, Aktion, Ansicht, Parameter] */
+const FIND_X = [
+  ['Urlaub, Ferien & Packlisten', '🏖️', 'urlaub ferien homeoffice betreuung frei jahreskalender packliste koffer reise packen', 'go', 'urlaub'],
+  ['Haushaltsplan (Woche)', '🧹', 'putzplan haushalt woche wer macht was', 'go', 'aufgaben', { mode: 'woche' }],
+  ['Listen & Einkaufsliste', '🛒', 'einkaufen einkaufsliste checkliste geschenkliste liste', 'go', 'listen'],
+  ['Rezepte', '📖', 'rezept kochbuch backen nachtisch kuchen soßen getränke', 'go', 'essen', { tab: 'rez' }],
+  ['Kalorien-Tagebuch', '🔥', 'kalorien kcal abnehmen essen fotografieren', 'go', 'essen', { tab: 'kal' }],
+  ['Papierkorb', '🗑️', 'gelöscht wiederherstellen zurückholen löschen', 'go', 'papierkorb']
+];
+const Find = {
+  _l: null, _ro: '',
+  list() {
+    if (this._l && this._ro === (D.ro || '')) return this._l;
+    this._ro = D.ro || '';
+    const out = [], seen = new Set(), add = (t, e, kw, act, v, p) => { const id = act + '|' + v + '|' + JSON.stringify(p || 0); if (seen.has(id)) return; seen.add(id); out.push({ t, e, act, v, p, nt: Help.n(t), nk: Help.n(kw || ''), nb: '' }); };
+    for (const [v, t, e] of [['heute', 'Heute', '🏠'], ['kalender', 'Kalender', '📅'], ['aufgaben', 'Aufgaben', '✅'], ['essen', 'Essen & Wochenplan', '🍽️']]) add(t, e, FIND_KW[v], 'go', v);
+    for (const x of FIND_X) add(...x);
+    for (const [k, t, e, , act] of MORE_FAM) if (!(isCar() && k === 'kids')) add(t, e, FIND_KW[k], act || 'go', k);
+    add('Einstellungen', '⚙️', FIND_KW.einstellungen, 'go', 'einstellungen');
+    for (const [, rows] of SET_HUB) for (const [k, e, t] of rows) if (!(isCar() && k === 'kids')) add(t, e, FIND_KW[k], 'go', k);
+    add('Anleitung', '📖', 'hilfe erklärung beschreibung handbuch', 'go', 'hilfe');
+    return this._l = out;
+  },
+  find(q) { return Help.rank(this.list(), q); },
+  /* Ergebnisse unter dem Suchfeld auf „Mehr“ */
+  html(q) {
+    const f = this.find(q), h = Help.find(q), ws = f.ws, row = (x, in1, in2) => '<button class="mrow" ' + in1 + '><span class="hube">' + x.e + '</span><div class="mrow-t">' + in2 + '</div>' + ic('r') + '</button>';
+    if (!f.hits.length && !h.hits.length) return '<div class="empty">Nichts gefunden für „' + esc(q) + '“.<br>Probier ein anderes Wort – oder schau in die Anleitung.</div><div class="row c"><button class="btn ghost" data-act="go" data-v="hilfe">📖 Anleitung öffnen</button></div>';
+    let o = '';
+    if (f.hits.length) o += '<h5 class="mh">Öffnen</h5><div class="card list mfind">' + f.hits.slice(0, 6).map(x => row(x, 'data-act="' + x.act + '" data-v="' + x.v + '"' + (x.p ? ' data-p="' + esc(JSON.stringify(x.p)) + '"' : ''), '<b>' + Help.mark(x.t, ws) + '</b>')).join('') + '</div>';
+    if (h.hits.length) o += '<h5 class="mh">Anleitung</h5><div class="card list mfind mfind-h">' + h.hits.slice(0, 5).map(x => row(x.e, 'data-act="helpOpen" data-k="' + x.e.k + '" data-q="' + esc(q) + '"', '<b>' + Help.mark(x.e.t, ws) + '</b><small>' + Help.snip(x, ws) + '</small>')).join('') +
+      (h.hits.length > 5 ? '<button class="mrow mfind-all" data-act="helpOpen" data-q="' + esc(q) + '"><div class="mrow-t"><b>Alle ' + h.hits.length + ' Treffer in der Anleitung</b></div>' + ic('r') + '</button>' : '') + '</div>';
+    return o;
+  }
+};
+ACT.helpOpen = a => UI.go('hilfe', { open: a.dataset.k || '', q: a.dataset.q || '', g: '', sc: '' });
+
+/* --- Die Anleitung selbst --- */
+function helpChips() {
+  const q = (UI.p.q || '').trim(), g = UI.p.g || '';
+  return '<div class="chips help-g" data-keep="helpg">' + [['', 'Alle']].concat(HELP_G.map(([k, t, e]) => [k, e + ' ' + t])).map(([k, t]) => '<button class="chip" aria-pressed="' + (!q && g === k) + '" data-act="helpG" data-g="' + k + '">' + esc(t) + '</button>').join('') + '</div>';
+}
+function helpBody() {
+  const q = (UI.p.q || '').trim(), op = UI.p.open || '', g = UI.p.g || '';
+  if (q) {
+    const r = Help.find(q);
+    if (!r.hits.length) return '<div class="empty">Kein Treffer für „' + esc(q) + '“.<br>Probier ein anderes Wort, zum Beispiel:</div><div class="chips help-try">' + ['Taschengeld', 'Mitteilungen', 'Einkaufsliste', 'Urlaub', 'Kameras', 'Sicherung'].map(w => '<button class="chip" data-act="helpTry" data-q="' + w + '">' + w + '</button>').join('') + '</div>';
+    const one = r.hits.length === 1;
+    return '<p class="help-n">' + plural(r.hits.length, 'Treffer', 'Treffer') + ' für „' + esc(q) + '“' + (r.part ? ' – nicht alle Wörter kommen vor' : '') + '</p>' + r.hits.map(x => Help.card(x, { ws: r.ws, snip: true, open: op ? x.e.k === op : one })).join('');
+  }
+  return HELP_G.filter(([k]) => !g || k === g).map(([k, t, e]) => '<h5 class="mh">' + e + ' ' + esc(t) + '</h5>' + Help.ix().filter(x => x.e.g === k).map(x => Help.card(x, { open: x.e.k === op })).join('')).join('');
+}
+/* nach dem Zeichnen: Suchwörter im Text hervorheben, zum geöffneten Eintrag rollen (nur einmal je Eintrag) */
+function helpAfter(vw) {
+  const q = (UI.p.q || '').trim(), body = $('#hbody', vw); if (!body) return;
+  if (q) { const ws = Help.words(q); for (const el of $$('.help-b', body)) Help.paint(el, ws); }
+  const op = UI.p.open || '', el = op && $('.help[data-hk="' + op + '"]', body);
+  if (el && UI.p.sc !== op) { UI.p.sc = op; setTimeout(() => { const v = $('#view'); if (v && el.isConnected) v.scrollTop += el.getBoundingClientRect().top - v.getBoundingClientRect().top - 10; }, 30); }
+}
+function helpFill() { const vw = $('#view'), c = $('#hgrp', vw), b = $('#hbody', vw); if (!b) return; if (c) c.innerHTML = helpChips(); b.innerHTML = helpBody(); helpAfter(vw); }
+V.hilfe = {
+  title() { return backBtn() + '<h2>Anleitung</h2>'; },
+  render() {
+    return '<div class="helpl"><div class="agsearch"><span>' + ic('search') + '</span><input class="inp" type="search" data-k="helpq" placeholder="Wonach suchst du? z. B. Taschengeld" value="' + esc(UI.p.q || '') + '" enterkeyhint="search" autocomplete="off" autocorrect="off" aria-label="In der Anleitung suchen"></div>' +
+      '<div id="hgrp">' + helpChips() + '</div><div id="hbody">' + helpBody() + '</div></div>';
+  },
+  after(vw) { helpAfter(vw); },
+  soft(vw) { const i = $('[data-k="helpq"]', vw); if (!i || !$('#hbody', vw) || document.activeElement !== i) return false; if (i.value !== (UI.p.q || '')) i.value = UI.p.q || ''; helpFill(); return true; }
+};
+ACT.helpG = a => { UI.p.g = a.dataset.g || ''; UI.p.q = ''; UI.p.open = ''; UI.p.sc = ''; UI.render(); $('#view').scrollTop = 0; };
+ACT.helpTry = a => { UI.p.q = a.dataset.q || ''; UI.p.open = ''; UI.render(); };
+/* Tippen in den Suchfeldern: nur die Ergebnisse neu zeichnen – das Feld selbst bleibt stehen (sonst klappt am Handy die Tastatur zu) */
+document.addEventListener('input', e => {
+  const k = e.target.dataset && e.target.dataset.k;
+  if (k === 'mq' && UI.cur === 'mehr') { UI.p.mq = e.target.value; const b = $('#mbody'); if (b) b.innerHTML = mehrBody(); }
+  if (k === 'helpq' && UI.cur === 'hilfe') { UI.p.q = e.target.value; UI.p.open = ''; UI.p.sc = ''; helpFill(); }
+});
+document.addEventListener('keydown', e => { const k = e.target.dataset && e.target.dataset.k; if (e.key === 'Enter' && (k === 'mq' || k === 'helpq')) { e.preventDefault(); e.target.blur(); } });
+/* welcher Eintrag aufgeklappt ist, merkt sich die Seite – damit er offen bleibt, wenn sie sich neu zeichnet */
+document.addEventListener('toggle', e => {
+  const d = e.target; if (!d || !d.classList || !d.classList.contains('help') || UI.cur !== 'hilfe') return;
+  if (d.open) { UI.p.open = d.dataset.hk; UI.p.sc = d.dataset.hk; } else if (UI.p.open === d.dataset.hk) UI.p.open = '';
+}, true);
 
 /* ===== Neuigkeiten: wer hat was eingetragen – erscheint kurz auf allen anderen Geräten ===== */
 const ACT_VIEW = { ev: 'kalender', ls: 'listen', rm: 'erinnerungen', tk: 'aufgaben', ph: 'fotos', ml: 'essen', ap: 'listen', pk: 'urlaub' };
@@ -6394,7 +6748,7 @@ const Act = {
     if (!D.fk || !t) return null;
     const now = Date.now(), id = o.id || now.toString(36) + Math.random().toString(36).slice(2, 5);
     const e = { k, t: String(t).slice(0, 240), m: o.m != null ? o.m : (D.m || ''), d: o.d || D.id, at: now };
-    if (!e.m) e.dn = o.dn || D.nm || (isWall() ? 'Tablet' : 'Handy');
+    if (!e.m) e.dn = o.dn || D.nm || (isWall() ? 'Tablet' : isCar() ? 'Auto' : 'Handy');
     if (o.v) e.v = o.v;
     if (Priv.on(o.vis)) e.vis = visOf(o.vis);
     Store.set('act/' + id, e);
@@ -6420,7 +6774,7 @@ const Act = {
     if (!fresh.length) return;
     this.seen = fresh[0].at; LS.set('fp_actseen_' + D.fk, this.seen);
     const show = fresh.filter(a => Date.now() - a.at < 3 * 60000);
-    if (!show.length || $('#setup') || Night.on) return;
+    if (!show.length || $('#setup') || Night.on || isCar()) return;                 // im Auto keine Hinweise, die von selbst erscheinen
     this.note(show[0], show.length - 1);
   },
   /* immer nur EIN Hinweis: Neues ersetzt ihn, statt dass sich Meldungen stapeln */
@@ -6526,6 +6880,7 @@ const AppleIn = {
      Doppelt ist harmlos: alle schreiben dieselben Einträge mit denselben Kennungen. */
   mine(entries) {
     if (isWall()) return true;
+    if (isCar()) return false;
     const walls = Object.entries(S().dev || {}).filter(([id, d]) => id !== D.id && d && d.ro === 'wall' && Date.now() - (d.seen || 0) < 10 * 60000);
     const age = e => Date.now() - (e.at || 0);
     if (walls.length) return entries.some(e => age(e) > 90000);
@@ -6998,6 +7353,7 @@ V.kameras = {
     const l = Cam.list(), o = Cam.opt();
     if (!l.length) return '<div class="empty big">' + ic('cam') + '<p>' + (Cam._listing ? 'Kameras werden geladen …' : 'Keine Kameras gefunden. Sind sie im selben EZVIZ-Konto wie der Entwicklerzugang?') + '</p><div class="row"><button class="btn pri" data-act="camList">' + ic('refresh') + ' Kameraliste laden</button><button class="btn ghost" data-act="camSet">' + ic('gear') + ' Einstellen</button></div></div>';
     return (typeof Weg !== 'undefined' ? Weg.banner() : '') + (typeof Bell !== 'undefined' ? Bell.chip() : '') + (typeof Weg !== 'undefined' && Weg.btn() ? '<div class="weg-row">' + Weg.btn('btn ghost') + '<small>Unterwegs? Dann melden alle Kameras aufs Handy.</small></div>' : '') + '<div class="camgrid' + (l.length === 1 ? ' one' : '') + '">' + l.map(c => Cam.tile(c)).join('') + '</div>' +
+      (isCar() ? '<p class="hint c car-note">🚗 Im Auto: Live-Bilder gehen nur im Stand – während der Fahrt spielt das Auto keine Videos ab.</p>' : '') +
       '<p class="hint c">Antippen = Live-Bild' + (o.max ? ' · endet von selbst nach ' + o.max + ' Min.' : '') + ' · <button class="lnk" data-act="camApp">EZVIZ-App öffnen</button></p>';
   },
   after(vw) {
@@ -7088,7 +7444,7 @@ const Acc = {
   },
   startUrl(m) { return Push.worker() + '/g#f=' + encodeURIComponent(D.fk || '') + '&m=' + encodeURIComponent(m || ''); },
   /* Wer gleicht regelmäßig ab? Das Wand-Tablet – ohne aktives Tablet jedes Handy. Doppelt ist harmlos. */
-  lead() { if (isWall()) return true; return !Object.entries(S().dev || {}).some(([id, d]) => id !== D.id && d && d.ro === 'wall' && Date.now() - (d.seen || 0) < 10 * 60000); },
+  lead() { if (isWall()) return true; if (isCar()) return false; return !Object.entries(S().dev || {}).some(([id, d]) => id !== D.id && d && d.ro === 'wall' && Date.now() - (d.seen || 0) < 10 * 60000); },
   hasPush() { return Object.values(this.all()).some(a => a && ((a.g && (a.g.push || a.g.pm)) || (a.i && (a.i.push || a.i.pm)))); },
   /* Familientermine nur in EINEN Kalender je Person. Wer Google UND iCloud verbunden hat, sieht am iPhone beide Kalender – dort stünde alles doppelt
      (Kalender „Familienplaner“ einmal unter Gmail, einmal unter iCloud). Der iPhone-Kalender (iCloud) gewinnt: der Google-Schalter geht aus, die Zwischenstation räumt die Kopien bei Google weg.
@@ -7222,7 +7578,7 @@ V.konten = {
     const ppl = M.people(), mid = UI.p.km && M.get(UI.p.km) ? UI.p.km : (D.m && M.get(D.m) ? D.m : (ppl[0] || {}).id || ''); UI.p.km = mid;
     const nm = esc(M.name(mid)), g = Acc.g(mid), i = Acc.i(mid), mine = D.m === mid;
     let h = (ppl.length > 1 ? '<div class="mselect">' + ppl.map(m => '<button class="msel' + (m.id === mid ? ' on' : '') + '" data-act="kmPick" data-m="' + m.id + '" style="--c:' + m.c + '">' + av(m, 30) + '<span>' + esc(m.n) + '</span></button>').join('') + '</div>' : '') +
-      '<p class="hint">' + (isWall() ? 'Am besten verbindet jeder <b>am eigenen Handy</b> – dort ist man bei Google und Apple schon angemeldet.' : 'Einmal tippen – danach läuft alles von selbst, auf allen Geräten.') + '</p>';
+      '<p class="hint">' + (isShared() ? 'Am besten verbindet jeder <b>am eigenen Handy</b> – dort ist man bei Google und Apple schon angemeldet.' : 'Einmal tippen – danach läuft alles von selbst, auf allen Geräten.') + '</p>';
     /* Google */
     h += '<div class="card acc">' + accHead('g', 'Google', 'Kalender · Aufgaben · Termine aus E-Mails', g && !g.err);
     if (!Acc.gReady()) h += '<p>Google muss <b>einmal für die ganze Familie</b> eingerichtet werden (ca. 10 Minuten, am besten am PC). Danach reicht hier ein Tipp pro Person.</p><button class="btn pri" data-act="gSetup">' + ic('gear') + ' Google einmalig einrichten</button>';
@@ -7370,7 +7726,7 @@ const CamDash = {
     this._tr = this._tr.filter(x => now - x < 10 * 60000); this._tr.push(now);
     if ((hard || this._tr.length >= 4) && this.max() > 3 && run >= 3) { this.autoMax = Math.max(3, Math.min(this.max() - 1, run)); this.autoUntil = now + 30 * 60000; this._tr = []; Log.add('Kameras: EZVIZ schafft gerade nicht so viele Live-Bilder – ' + this.autoMax + ' gleichzeitig (30 Minuten)'); }
   },
-  mode() { const m = D.camDash; return m === 'live' || m === 'bild' || m === 'aus' ? m : (isWall() ? 'live' : 'bild'); },
+  mode() { const m = D.camDash; return m === 'live' || m === 'bild' || m === 'aus' ? m : (isWall() ? 'live' : isCar() ? 'aus' : 'bild'); },
   cams() { return Cam.list().filter(c => c.dash !== 0 && !c.gone).slice(0, 6); },
   ok() { return !!Cam.cfg() && this.cams().length > 0 && document.visibilityState === 'visible' && !Frame.on && !Night.on && !Cam.live; },
   want() { return this.ok() && (this.full || (UI.cur === 'heute' && UI.wide && this.mode() !== 'aus')); },
@@ -7645,7 +8001,7 @@ const KSUG = ['Was mache ich heute?', 'Was gibt es zu essen?', 'Welche Aufgaben 
    während des Sprechens die Audio-Sitzung auf „Wiedergabe“ stellen. */
 const Say = {
   on: false, _t: null, _n: 0, _c: -1e9,
-  ok() { return typeof speechSynthesis !== 'undefined' && typeof SpeechSynthesisUtterance !== 'undefined'; },
+  ok() { return !isCar() && typeof speechSynthesis !== 'undefined' && typeof SpeechSynthesisUtterance !== 'undefined'; },   // im Auto wird nichts vorgelesen
   voices() { try { return speechSynthesis.getVoices().filter(v => /^de([-_]|$)/i.test(v.lang || '')); } catch (e) { return []; } },
   /* natürlich klingende Stimmen bevorzugen, Spaß-/Roboterstimmen meiden */
   score(v) {
@@ -8160,7 +8516,7 @@ const Kids = {
   }
 };
 
-ACT.kidsOn = () => Kids.start();
+ACT.kidsOn = () => { if (isCar()) { toast('Den Kids-Modus gibt es im Auto nicht'); return; } Kids.start(); };
 ACT.kidsOff = () => Kids.stop();
 ACT.kidsRead = () => Say.say(Kids.summary());
 ACT.kidsAsk = () => Kids.ask();
@@ -14771,9 +15127,9 @@ const Note = {
   replies(id) { return this.all().filter(n => n.re === id).sort((a, b) => a.at - b.at); },
   col(n) { return (NT_COL.find(c => c[0] === n.c) || NT_COL[0])[1]; },
   rot(n) { let h = 0; for (const ch of n.id) h = (h * 31 + ch.charCodeAt(0)) | 0; return (Math.abs(h) % 5) - 2; },
-  who(n) { return n.by && n.by !== 'wall' && M.get(n.by) ? M.name(n.by) : 'Tablet'; },
+  who(n) { return n.by && n.by !== 'wall' && M.get(n.by) ? M.name(n.by) : n.by === 'car' ? 'Auto' : 'Tablet'; },
   add(o) {
-    const id = uid(), n = JSON.parse(JSON.stringify({ t: o.t || undefined, d: o.d || undefined, c: o.c || 'y', to: o.to && o.to.length ? o.to : undefined, say: o.say ? 1 : undefined, re: o.re || undefined, exp: o.exp || undefined, by: o.by || D.m || 'wall', dv: D.id, at: Date.now() }));
+    const id = uid(), n = JSON.parse(JSON.stringify({ t: o.t || undefined, d: o.d || undefined, c: o.c || 'y', to: o.to && o.to.length ? o.to : undefined, say: o.say ? 1 : undefined, re: o.re || undefined, exp: o.exp || undefined, by: o.by || D.m || (isCar() ? 'car' : 'wall'), dv: D.id, at: Date.now() }));
     Store.set('nt/' + id, n);
     const par = M.parents().map(m => m.id), me = D.m;
     const to = o.re ? [(this.get(o.re) || {}).by].filter(x => x && par.includes(x) && x !== me) : (o.to || []).filter(x => par.includes(x) && x !== me);
@@ -15028,7 +15384,7 @@ ACT.wegOn = () => {
 /* Ausschalten: am Wand-Tablet nur mit der Eltern-PIN (falls eine gesetzt ist) – sonst könnte es jeder abstellen, der im Haus steht */
 ACT.wegOff = () => {
   const go = () => { const w = Weg.get(); if (!w.on) return; Store.set('set/weg', { on: 0, at: Date.now(), by: D.m || 'wall' }); Snd.ok(); toast('🏠 Willkommen zurück – die Kameras melden wieder wie sonst', { ms: 6000, act: 'Rückgängig', fn: () => Store.set('set/weg', w) }); UI.render(); };
-  if (isWall()) Lock.need('x', go); else go();
+  if (isShared()) Lock.need('x', go); else go();
 };
 
 /* ===== Erinnerungen & Wecker auf dem Gerät (Ton + Fenster) ===== */
@@ -15036,6 +15392,7 @@ const Alerts = {
   fired: LS.get('fp_fired', {}), open: null, rep: null,
   init() { setInterval(() => this.tick(), 10000); setTimeout(() => this.tick(), 3000); },
   mine(x) {
+    if (isCar()) return false;                      // Auto: nie – dort geht nichts von selbst auf
     if (isWall()) return !x.priv;                   // Tablet: alles außer private Termine
     if (x.to === 'wall') return false;
     if (Push.active()) return false;               // Handy mit Push: kommt als Mitteilung
@@ -15294,7 +15651,7 @@ const Pflege = {
     if (!D.fk || !Store.ready || Store.status !== 'live') return;
     const td = Dt.today(); if (LS.get('fp_hk') === td) return;
     const walls = Object.values(S().dev || {}).filter(d => d.ro === 'wall' && Date.now() - (d.seen || 0) < 7 * 864e5);
-    if (!isWall() && walls.length) return;
+    if (isCar() || (!isWall() && walls.length)) return;
     LS.set('fp_hk', td);
     const u = {}, cutDn = Dt.add(td, -60), cutMl = Dt.add(td, -120), cutLg = Date.now() - 180 * 864e5;
     for (const d of Object.keys(S().dn || {})) if (d < cutDn) u['dn/' + d] = null;
@@ -15344,7 +15701,7 @@ const Bk = {
   async tick() {
     if (this.busy || !Store.ready || !D.pk || !navigator.onLine || setting('bkoff', false)) return;
     const td = Dt.today(), h = new Date().getHours(), last = (setting('bk', null) || {}).d || '';
-    if (last >= td || h < (isWall() ? 3 : 9) || !Object.keys(S().mem || {}).length) return;
+    if (isCar() || last >= td || h < (isWall() ? 3 : 9) || !Object.keys(S().mem || {}).length) return;    // das Auto sichert nicht (unterwegs zu viel Daten)
     this.busy = true;
     try { await this.save(td, 'auto'); Store.set('set/bk', { d: td, at: Date.now(), by: D.id || '' }); this.prune(); }
     catch (e) { Log.add('Sicherung: ' + (e.message || e)); }
@@ -16825,7 +17182,7 @@ function krSheet(k, e) {
     }
     Store.set('kr/' + (e ? e.id : uid()), o); Snd.ok(); sh.close(); toast('Eingetragen');
   });
-  setTimeout(() => { const i = f.v || (e ? null : f.t); if (i && !isWall()) i.focus(); }, 250);
+  setTimeout(() => { const i = f.v || (e ? null : f.t); if (i && !isShared()) i.focus(); }, 250);
 }
 ACT.krShare = () => Url.gate(() => {
   const txt = Kr.text(Kr.who()), copy = () => { try { navigator.clipboard.writeText(txt).then(() => toast('Verlauf kopiert – jetzt in eine Nachricht einfügen'), () => toast('Kopieren ging nicht', { bad: true })); } catch (e) { toast('Kopieren ging nicht', { bad: true }); } };
@@ -17272,7 +17629,7 @@ ACT.shSetup = () => Url.gate(() => {
       if (!again && !Sh.devs().length) setTimeout(() => ACT.shFind(), 350); else Sh.refresh(true);
     } catch (err) { b.disabled = false; b.textContent = 'Verbinden'; toast(esc(err.message), { bad: true, ms: 8000 }); }
   });
-  setTimeout(() => { if (!isWall()) f.u.focus(); }, 250);
+  setTimeout(() => { if (!isShared()) f.u.focus(); }, 250);
 });
 
 /* alle Geräte bei Shelly suchen und ankreuzen, was dazukommen soll */
@@ -17327,7 +17684,7 @@ ACT.shAdd = () => Url.gate(() => {
     } catch (err) { if (err.st === 'key') Sh.est = 'key'; toast(esc(err.message), { bad: true, ms: 8000 }); go.textContent = 'Prüfen'; }
     go.disabled = false;
   });
-  setTimeout(() => { if (!isWall()) f.id.focus(); }, 250);
+  setTimeout(() => { if (!isShared()) f.id.focus(); }, 250);
 });
 
 /* Einstellungen (Eltern): „Wir sind weg“, Kinder, Verbindung */
@@ -17467,7 +17824,7 @@ const Cl = {
     Pick.box().appendChild(box);
   },
   /* am Wand-Tablet nur, solange die Eltern-PIN eingegeben ist; Kinder-Geräte gar nicht */
-  allowed() { return Url.canEdit() && (!isWall() || Lock.unlocked()); },
+  allowed() { return Url.canEdit() && (!isShared() || Lock.unlocked()); },
   box() { return $('#view .clx-msgs'); },
   bottom(force) { const b = this.box(); if (b && (force || b.scrollHeight - b.scrollTop - b.clientHeight < 140)) b.scrollTop = b.scrollHeight; },
   /* was die Familie freigegeben hat: Termine, Aufgaben, Einkauf, Essen – als kurzer Text für Claude (nur wenn der Schalter an ist) */
@@ -17674,7 +18031,7 @@ ACT.clModel = () => {
     '<p class="hint">Die Wahl gilt ab der nächsten Frage und bleibt auf diesem Gerät, bis du sie änderst. Jede Antwort geht von eurem KI-Guthaben ab – ein stärkeres Modell verbraucht es schneller. Gekauft wird nie etwas.</p>' });
   sh.el.addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (!b) return; const mi = Cl.mInfo(b.dataset.m); LS.set('fp_cl_model', mi[0]); sh.close(); UI.render(); toast(mi[1] + ' Ab jetzt antwortet „' + mi[2] + '“ (' + mi[3] + ')'); });
 };
-ACT.clNew = () => { Cl.newChat(); const t = $('#view .clx-t'); if (t && !isWall()) t.focus(); };
+ACT.clNew = () => { Cl.newChat(); const t = $('#view .clx-t'); if (t && !isShared()) t.focus(); };
 ACT.clAttDel = a => { Cl.att.splice(+a.dataset.i, 1); UI.render(); };
 ACT.clOpt = a => { const o = a.dataset.o === 'plan' ? 'plan' : 'web', v = !(o === 'plan' ? Cl.plan() : Cl.web()); LS.set('fp_cl_' + o, v); UI.render(); toast(o === 'plan' ? (v ? '📅 Die KI bekommt jetzt mit jeder Frage eure Termine der nächsten 14 Tage, die offenen Aufgaben von heute, die Einkaufsliste und den Essensplan. Private Termine und Termine aus Google oder iCloud gehen nicht mit.' : 'Die KI sieht euren Plan nicht mehr') : (v ? '🌐 Die KI darf im Internet nachsehen' : 'Die KI antwortet ohne Internet'), { ms: 4500 }); };
 ACT.clCopy = a => { const m = Cl.chat && Cl.chat.msgs[+a.dataset.i]; if (!m) return; (navigator.clipboard ? navigator.clipboard.writeText(m.t) : Promise.reject()).then(() => toast('Kopiert'), () => toast('Kopieren geht hier nicht – bitte den Text markieren', { bad: true })); };
@@ -17861,7 +18218,7 @@ const Hf = {
   all() { return Object.entries(S().hf || {}).map(([id, v]) => ({ id, ...v })).filter(e => e && e.t && this.KIND[e.k]); },
   get(id) { const v = (S().hf || {})[id]; return v && v.t ? { id, ...v } : null; },
   /* darf dieses Gerät die Seite gerade zeigen? Kinder-Geräte nie; das Wand-Tablet nur, solange die Eltern-PIN offen ist */
-  may() { return Url.canEdit() && !(isWall() && Lock.on() && !Lock.unlocked()); },
+  may() { return Url.canEdit() && !(isShared() && Lock.on() && !Lock.unlocked()); },
   onWall() { return !!(setting('hf', {}) || {}).wall; },
   ok(d) { return /^\d{4}-\d{2}-\d{2}$/.test(String(d || '')) && !isNaN(Dt.p(d).getTime()); },
   /* n Monate weiter – der Tag bleibt, am Monatsende wird gekappt (31. Januar + 1 Monat = 28. oder 29. Februar) */
@@ -17969,7 +18326,7 @@ const Hz = {
 };
 /* ---------- Karte auf „Heute“ ---------- */
 function hfCard() {
-  if (typeof Url === 'undefined' || !Url.canEdit() || (isWall() && !Hf.onWall())) return '';
+  if (typeof Url === 'undefined' || !Url.canEdit() || isCar() || (isWall() && !Hf.onWall())) return '';
   const l = Hf.now(), zs = Hz.all().filter(z => Hz.due(z)); if (!l.length && !zs.length) return '';
   const rows = l.slice(0, 4).map(e => { const p = Hf.pill(e); return '<div class="hf-hr"><span class="hf-he">' + esc(e.ic || '🏠') + '</span><b>' + esc(e.t) + '</b><span class="hf-pill ' + p.c + '">' + p.t + '</span></div>'; }).join('') +
     (zs.length ? '<div class="hf-hr"><span class="hf-he">📟</span><b>' + esc(joinDe(zs.map(z => z.t))) + ' ablesen</b><span class="hf-pill y">diesen Monat</span></div>' : '') +
@@ -17992,7 +18349,7 @@ V.haus = {
     const tpl = '<h5 class="mh">Schnell anlegen</h5><div class="hf-tpl">' + Hf.TPL.map((x, i) => '<button type="button" class="chip" data-act="hfTpl" data-i="' + i + '">' + x[1] + ' ' + x[2] + '</button>').join('') + '</div>';
     if (!all.length && !zs.length) return '<div class="hf-page"><div class="empty big"><div class="hh-ill">🏠</div><p>Hier denkt die App für euch mit: Heizung, Schornsteinfeger, TÜV, Verträge, Garantien und Zählerstände.</p><p class="hint">Tippe unten auf eine Vorlage – Datum eintragen, fertig. Erinnert wird auf den Handys der Eltern.</p></div>' + tpl + '</div>';
     /* erinnert wird über Mitteilungen – sind sie auf diesem Handy aus, steht das oben (sonst merkt man es erst, wenn eine Frist vorbei ist) */
-    const warn = !isWall() && !Push.active() && (all.some(e => !e.dn && +e.rem >= 0) || zs.some(z => +z.rd)) ? '<button type="button" class="hf-warn" data-act="go" data-v="einstellungen">🔔 <span>Auf diesem Handy sind die Mitteilungen aus – erinnert wird dann nur, wenn die App gerade offen ist. <b>Einschalten</b></span>' + ic('r') + '</button>' : '';
+    const warn = !isShared() && !Push.active() && (all.some(e => !e.dn && +e.rem >= 0) || zs.some(z => +z.rd)) ? '<button type="button" class="hf-warn" data-act="go" data-v="einstellungen">🔔 <span>Auf diesem Handy sind die Mitteilungen aus – erinnert wird dann nur, wenn die App gerade offen ist. <b>Einschalten</b></span>' + ic('r') + '</button>' : '';
     const a = warn + (soon.length ? '<h5 class="mh">Bald fällig</h5><div class="hf-soon">' + soon.map(e => '<button type="button" class="card hf-due" data-act="hfEdit" data-id="' + e.id + '"><span class="hf-ic">' + esc(e.ic || '🏠') + '</span>' + txt(e, true) + pill(e) + '</button>').join('') + '</div>' : '') +
       sec('w', Hf.of('w')) + sec('f', Hf.of('f'));
     const meters = '<h5 class="mh">Zählerstände</h5>' + (zs.length ? '<div class="hz-grid">' + zs.map(z => {
@@ -18085,7 +18442,7 @@ function hfForm(e, pre) {
     for (const key of Object.keys(o)) if (o[key] == null) delete o[key];
     Store.set('hf/' + (e ? e.id : uid()), o); Snd.ok(); sh.close(); toast(e ? 'Gespeichert' : 'Eingetragen ✓' + (o.rem >= 0 ? ' – die App erinnert ' + Hf.remText(o.rem) : ''));
   });
-  if (!e && !src.t) setTimeout(() => { if (!isWall()) f.t.focus(); }, 250);
+  if (!e && !src.t) setTimeout(() => { if (!isShared()) f.t.focus(); }, 250);
 }
 /* Foto groß ansehen – antippen vergrößert zum Lesen */
 function hfPhoto(p) {
@@ -18141,7 +18498,7 @@ function hzForm(z, pre) {
     if (!z) u['hz/' + id + '/at'] = Date.now();
     Store.upd('', u); Snd.ok(); s.close(); if (z) toast('Gespeichert'); else { toast('Zähler angelegt ✓'); hzRead(id, null); }
   });
-  if (!z && !src.t) setTimeout(() => { if (!isWall()) f.t.focus(); }, 250);
+  if (!z && !src.t) setTimeout(() => { if (!isShared()) f.t.focus(); }, 250);
 }
 /* Zähler ansehen: alle Stände, neueste oben */
 function hzSheet(id) {
@@ -18201,7 +18558,7 @@ function hzRead(id, rid) {
     if (b && v < +b.v) { if (!(await UI.confirm('Der Stand ist <b>niedriger</b> als am ' + Hf.dtx(b.d) + ' (' + esc(Hz.fmt(b.v, z.u)) + ').<br>Wurde der Zähler getauscht?', { title: 'Niedriger als beim letzten Mal', ok: 'Ja, neuer Zähler', no: 'Nein, ändern' }))) return; o.nz = 1; }
     Store.set('hz/' + id + '/r/' + (r ? r.id : uid()), o); Snd.ok(); s.close(); toast('Stand eingetragen ✓');
   });
-  setTimeout(() => { if (!isWall() && !r) f.v.focus(); }, 250);
+  setTimeout(() => { if (!isShared() && !r) f.v.focus(); }, 250);
 }
 
 /* ===== Einrichtung (Familie anlegen / verbinden) und Start ===== */
@@ -18290,11 +18647,20 @@ const Setup = {
     this.who();
   },
   who() {
+    /* im Browser eines Autos (Tesla) gibt es keine Auswahl: dort läuft immer die ruhige Auto-Ansicht */
+    if (isCarUA()) {
+      const el = this.frame('<div class="su-logo">' + LOGO + '</div><h2>Verbunden mit „' + esc(getP(S(), 'meta/name') || 'Familie') + '“ ✓</h2><p>Das ist der Browser im Auto. Der Familienplaner zeigt hier die ruhige <b>Auto-Ansicht</b>:</p>' +
+        '<ul class="su-list"><li>Nichts geht von selbst auf, kein Ton.</li><li>Kein Kids-Modus, keine Spiele.</li><li>Privates ist nicht zu sehen; Bereiche nur für die Eltern öffnen sich mit der Eltern-PIN.</li></ul>' +
+        '<p class="hint">Gedacht für den Beifahrer. Wer fährt, schaut auf die Straße.</p><button class="btn pri big wide" data-car="1">Verstanden – los</button>');
+      el.onclick = e => { if (e.target.closest('[data-car]')) { D.ro = 'car'; D.m = null; D.kids = false; D.nm = 'Auto'; saveDev(); this.done(false); } };
+      return;
+    }
     const ppl = M.people();
-    const el = this.frame('<div class="su-logo">' + LOGO + '</div><h2>Verbunden mit „' + esc(getP(S(), 'meta/name') || 'Familie') + '“ ✓</h2><p>Wer bist du?</p><div class="su-who">' + ppl.map(m => '<button data-me="' + m.id + '">' + av(m, 64) + '<b>' + esc(m.n) + '</b></button>').join('') + '</div><button class="btn ghost wide" data-wall="1">🖼️ Das ist ein Tablet für alle</button>');
+    const el = this.frame('<div class="su-logo">' + LOGO + '</div><h2>Verbunden mit „' + esc(getP(S(), 'meta/name') || 'Familie') + '“ ✓</h2><p>Wer bist du?</p><div class="su-who">' + ppl.map(m => '<button data-me="' + m.id + '">' + av(m, 64) + '<b>' + esc(m.n) + '</b></button>').join('') + '</div><button class="btn ghost wide" data-wall="1">🖼️ Das ist ein Tablet für alle</button><button class="btn ghost wide su-car" data-car="1">🚗 Das ist ein Bildschirm im Auto</button>');
     el.onclick = e => {
       const b = e.target.closest('[data-me]'); if (b) { D.m = b.dataset.me; D.ro = 'phone'; saveDev(); this.done(false); }
       if (e.target.closest('[data-wall]')) { D.ro = 'wall'; D.m = null; D.nm = 'Tablet'; saveDev(); this.done(false); }
+      if (e.target.closest('[data-car]')) { D.ro = 'car'; D.m = null; D.kids = false; D.nm = 'Auto'; saveDev(); this.done(false); }
     };
   },
   done(created) {
@@ -18316,6 +18682,9 @@ const Setup = {
 
 /* ===== Start ===== */
 function applyTheme() {
+  if (isCarUA() && D.fk && D.ro !== 'car') { D.ro = 'car'; if (!D.nm || D.nm === 'Tablet') D.nm = 'Auto'; saveDev(); }   // im Browser eines Autos läuft immer die Auto-Ansicht
+  if (isCar() && (D.m || D.kids)) { D.m = null; D.kids = false; saveDev(); }          // das Auto gehört niemandem und kennt keinen Kids-Modus
+  if (document.body) document.body.classList.toggle('car', isCar());
   const mode = D.theme || (isWall() ? 'night' : 'auto'), h = new Date().getHours();
   const dark = mode === 'dark' || (mode === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches) || (mode === 'night' && (h >= 20 || h < 6));
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
@@ -18325,7 +18694,7 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener && matchMedia('(pref
 let _beat = 0;
 function devBeat(force) {
   if (!D.fk || (!force && Date.now() - _beat < 90000)) return; _beat = Date.now();
-  const nm = D.nm || (isWall() ? 'Tablet' : (isIOS ? 'iPhone' : 'Handy') + (D.m && M.get(D.m) ? ' ' + M.name(D.m) : ''));
+  const nm = D.nm || (isWall() ? 'Tablet' : isCar() ? 'Auto' : (isIOS ? 'iPhone' : 'Handy') + (D.m && M.get(D.m) ? ' ' + M.name(D.m) : ''));
   Store.upd('dev/' + D.id, { nm, ro: D.ro || 'phone', m: D.m || null, seen: Date.now(), v: APP_V });
 }
 let _newVer = false, _newVerAt = 0;
@@ -18375,6 +18744,7 @@ function fabMenu() {
   });
 }
 function boot() {
+  window.__fpBoot = 1;                                                              // die Start-Wache in index.html weiß: die App läuft
   applyTheme();
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(e => Log.add('Offline-Speicher: ' + e.message));
   const jc = cleanCode(new URLSearchParams(location.search).get('join'));
