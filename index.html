@@ -1518,17 +1518,50 @@ body.wide .wk-list{display:grid;grid-template-columns:1fr 1fr}body.wide .wk-list
 .pt-wk .pw-i{font-size:24px;line-height:1}.pt-wk .pw-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.pt-wk .pw-t b{font-size:15.5px}.pt-wk small{color:var(--ink3);font-size:13px;line-height:1.3}.pt-wk .pw-go{color:var(--acc);font-weight:650;font-size:14px;white-space:nowrap}
 .ptweek .pw-kid{display:grid;grid-template-columns:auto 1fr 96px auto;align-items:center;gap:2px 10px;margin:0 0 10px}.ptweek .pw-kid b{font-size:16px;min-width:0;overflow:hidden;text-overflow:ellipsis}.ptweek .pw-kid .inp{min-width:0;width:96px;text-align:right}.ptweek .pw-kid small{grid-column:2/-1;color:var(--ink3);font-size:13px}
 .ptweek .chips[data-f="d"]{flex-wrap:nowrap;gap:5px}.ptweek .chips[data-f="d"] .chip{flex:1;min-width:0;padding-left:0;padding-right:0;justify-content:center;text-align:center}.ptweek .pw-next{font-weight:600;color:var(--ink2)}.tk-geld{font-weight:500;color:var(--ink3)}
+
+/* Lernspiele: kleine Sterne am Spiel = so viele Stufen ist es schon schwerer geworden; Eltern sehen die Zahl im Einstell-Blatt */
+.ln-g{position:relative}.ln-g .ln-lv{position:absolute;left:0;right:0;bottom:5px;text-align:center;font-style:normal;font-size:15px;line-height:1;letter-spacing:1px;color:#F2A93B;text-shadow:0 1px 0 rgba(0,0,0,.18);pointer-events:none}
+.lng-lv{font-size:11px;font-weight:800;margin-left:2px;opacity:.85}
+/* Familien-Memory: Mitspieler wählen (Bilder antippen, grüner Knopf), oben wer dran ist und wie viele Paare jeder hat */
+.fm-sel{display:flex;flex-wrap:wrap;gap:18px 20px;justify-content:center;align-items:center;padding:10px;width:100%}
+.fm-p{position:relative;border:0;background:none;padding:0;border-radius:50%;opacity:.45;filter:grayscale(.7);transition:opacity .15s,filter .15s,transform .12s;cursor:pointer;line-height:0}
+.fm-p.on{opacity:1;filter:none;box-shadow:0 0 0 6px #58B368}.fm-p:active{transform:scale(.94)}
+.fm-p i{position:absolute;right:-6px;top:-6px;width:32px;height:32px;border-radius:50%;background:#58B368;color:#fff;font:900 18px/32px var(--f);font-style:normal;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.fm-go{flex:none;width:100px;height:100px;border-radius:50%;border:5px solid #fff;background:#58B368;color:#fff;font-size:46px;line-height:1;padding:0 0 0 8px;box-shadow:0 6px 0 rgba(0,0,0,.16),0 10px 20px rgba(0,0,0,.12);cursor:pointer;margin-left:14px}.fm-go:active{transform:translateY(3px)}
+.fm-wait{font-size:54px;text-align:center;padding:30px;width:100%}
+.fm-top{display:flex;gap:22px;justify-content:center;align-items:flex-end;flex-wrap:wrap;padding:6px 0}
+.fm-pl{position:relative;display:flex;flex-direction:column;align-items:center;gap:5px;opacity:.6;transition:opacity .2s,transform .2s;line-height:0}
+.fm-pl.now{opacity:1;transform:scale(1.2)}.fm-pl.now .av{box-shadow:0 0 0 5px #F2A93B}
+.fm-pl b{font-size:19px;line-height:1.3;font-weight:900;color:#2b2b2b;background:#fff;border-radius:999px;min-width:34px;text-align:center;padding:0 9px;box-shadow:0 2px 5px rgba(0,0,0,.2)}
+.fm-top.fin .fm-pl{opacity:.75}.fm-top.fin .fm-pl.win{opacity:1;transform:scale(1.22)}.fm-top.fin .fm-pl.win .av{box-shadow:0 0 0 5px #F2A93B}
+.fm-cr{position:absolute;top:-30px;left:0;right:0;text-align:center;font-style:normal;font-size:30px;line-height:1}
+.ln-mem.fm .ln-c{padding:0;overflow:hidden}.ln-mem.fm .ln-c.on .ln-cf{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.ln-mem.fm .ln-cf img{width:100%;height:100%;object-fit:cover;display:block}
+@media(max-width:700px){.fm-p .av{width:64px!important;height:64px!important}.fm-go{width:78px;height:78px;font-size:36px;margin-left:4px}.fm-pl .av{width:46px!important;height:46px!important}.fm-top{gap:14px}}
+
+/* Urlaubs-Kalender: Urlaubstag, an dem auch die Kinder frei haben (gelber Punkt) oder der ein Feiertag ist (roter Punkt) – die Urlaubsfarbe deckt sonst beides zu */
+.url-yr>span.u.fe:not(.we)::after,.url-mg>button.u.fe:not(.we)::after,.url-yr>span.u.ho::after,.url-mg>button.u.ho::after{content:"";position:absolute;left:auto;bottom:auto;top:3px;right:3px;width:7px;height:7px;border-radius:50%;background:#fcd34d;box-shadow:0 0 0 1.5px rgba(0,0,0,.5)}
+.url-yr>span.u.ho::after,.url-mg>button.u.ho::after{background:#ef4444}
+.url-y:not(.n1) .url-yr>span.u::after{top:1px;right:1px;width:5px;height:5px;box-shadow:0 0 0 1px rgba(0,0,0,.5)}
+@media(min-width:700px){.url-y.n1 .url-yr>span.u::after{top:1px;right:1px;width:5px;height:5px;box-shadow:0 0 0 1px rgba(0,0,0,.5)}}
+.url-mg>button.u.fe:not(.we)::after,.url-mg>button.u.ho::after{top:5px;right:5px;width:9px;height:9px}
+/* je Kind: Schule · Kita · noch zu Hause */
+.url-kids{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px;margin:0 0 12px}
+.url-kid{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:9px 12px;border-radius:14px;border:0;background:var(--card2);color:var(--ink);font-family:inherit;cursor:pointer}
+.url-kid .url-kt{flex:1;min-width:0;display:flex;flex-direction:column}.url-kid b{font-size:15px}.url-kid small{font-size:12.5px;color:var(--ink2)}.url-kid>.ic{flex:none;color:var(--ink3)}
+.url-ko{display:flex;flex-direction:column;align-items:flex-start;gap:2px;white-space:normal;text-align:left;line-height:1.25}.url-ko small{font-weight:500;font-size:12.5px;opacity:.85}
+.choices .btn:has(.url-ko){height:auto;min-height:56px;padding-top:10px;padding-bottom:10px;justify-content:flex-start}
 </style>
 </head>
 <body>
-<!-- Familienplaner · Version 1.28.0 · Stand 24.12.2026 03:22 -->
+<!-- Familienplaner · Version 1.29.0 · Stand 24.12.2026 03:56 -->
 <div class="app"><nav id="rail"></nav><div id="main"><header id="top"></header><section id="view"></section><nav id="tabs"></nav></div></div>
 <button id="fab" aria-label="Neu" style="display:none"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
 <div id="sheets"></div><div id="toasts"></div>
 <script>
 'use strict';
 /* ===== Familienplaner · Kern ===== */
-const APP_V = '1.28.0', APP_STAND = '24.12.2026 03:22', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
+const APP_V = '1.29.0', APP_STAND = '24.12.2026 03:56', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -2258,11 +2291,15 @@ const DEF_PER = [['08:00', '08:45'], ['08:50', '09:35'], ['09:55', '10:40'], ['1
 const Tt = {
   get(mid) { const t = getP(S(), 'tt/' + mid) || {}; return { per: t.per && t.per.length ? t.per : DEF_PER, d: t.d || {} }; },
   /* gelten die Schulferien für dieses Kind? Ohne Angabe: ab 6 Jahren ja (Schule), darunter nein (Kita hat eigene Schließtage) */
-  fer(mid) { const v = getP(S(), 'tt/' + mid + '/fe'); if (v != null) return !!v; const m = M.get(mid); if (!m || !m.b || +m.b.slice(0, 4) < 1900) return true; const td = Dt.today(); let a = +td.slice(0, 4) - +m.b.slice(0, 4); if (td.slice(5) < m.b.slice(5)) a--; return a >= 6; },
-  /* hat das Kind an diesem Tag frei? Feiertag, ein eingetragener freier Tag (Kita zu, beweglicher Ferientag …) oder Schulferien */
+  fer(mid) { if (getP(S(), 'tt/' + mid + '/hm')) return false; const v = getP(S(), 'tt/' + mid + '/fe'); if (v != null) return !!v; const m = M.get(mid); if (!m || !m.b || +m.b.slice(0, 4) < 1900) return true; const td = Dt.today(); let a = +td.slice(0, 4) - +m.b.slice(0, 4); if (td.slice(5) < m.b.slice(5)) a--; return a >= 6; },
+  /* Wo ist das Kind tagsüber? 's' Schule (Schulferien zählen) · 'k' Kita (frei nur an eingetragenen Schließtagen) · 'h' noch zu Hause (keine Kita, keine Schule) */
+  kind(mid) { return getP(S(), 'tt/' + mid + '/hm') ? 'h' : this.fer(mid) ? 's' : 'k'; },
+  /* hat das Kind an diesem Tag frei? Feiertag, ein eingetragener freier Tag (Kita zu, beweglicher Ferientag …) oder Schulferien.
+     Für ein Kind, das noch zu Hause ist, gilt ein „für alle“ eingetragener Schließtag nicht – nur einer, der es ausdrücklich nennt. */
   off(mid, d) {
     const h = hol(d); if (h && h.t === 'h') return { t: h.n, ic: '🎉', k: 'h' };
-    const e = Object.values(S().ev || {}).find(v => v && v.fr && v.s && v.s.slice(0, 10) <= d && (v.e || v.s).slice(0, 10) >= d && (!v.m || !v.m.length || v.m.includes(mid)));
+    const home = !!getP(S(), 'tt/' + mid + '/hm');
+    const e = Object.values(S().ev || {}).find(v => v && v.fr && v.s && v.s.slice(0, 10) <= d && (v.e || v.s).slice(0, 10) >= d && (!v.m || !v.m.length ? !home : v.m.includes(mid)));
     if (e) return { t: e.t, ic: '🚪', k: 'f' };
     const f = Fer.at(d); if (f && this.fer(mid)) return { t: f.t, ic: '🏖️', k: 'fe' };
     return null;
@@ -5750,7 +5787,7 @@ V.stundenplan = {
   }
 };
 ACT.ttPick = a => { UI.p.tm = a.dataset.m; UI.render(); };
-ACT.ttFe = () => Lock.need('x', () => { const mid = UI.p.tm; if (mid) Store.set('tt/' + mid + '/fe', !Tt.fer(mid)); });
+ACT.ttFe = () => Lock.need('x', () => { const mid = UI.p.tm; if (mid) Store.upd('tt/' + mid, { fe: !Tt.fer(mid), hm: null }); });
 ACT.ttCell = a => Lock.need('x', () => {
   const mid = UI.p.tm, w = a.dataset.w, i = +a.dataset.i, t = Tt.get(mid), cur = (t.d[w] || [])[i] || '';
   const subs = new Set(); for (const m of Object.values(S().tt || {})) for (const r of Object.values(m.d || {})) for (const x of Object.values(r || {})) if (x) subs.add(x);
@@ -15148,11 +15185,19 @@ const Url = {
     for (const e of Ev.all()) if (e.b && e.s) for (const d of this.careDays(e, a, b)) (m[d] = m[d] || new Set()).add('_b');
     return m;
   },
+  /* Schulferien zählen als „Kinder haben frei“, wenn ein Kind zur Schule geht (ohne eingetragene Kinder wie bisher: alle Ferien) */
+  ferOn() { const ks = M.kids(); return !ks.length || ks.some(k => Tt.fer(k.id)); },
+  ferList() { return this.ferOn() ? Fer.list() : []; },
+  /* ein „Kita oder Schule ist zu“-Tag zählt, wenn er ein Kind nennt – oder für alle gilt und nicht alle Kinder noch zu Hause sind */
+  frOn(e) { const ks = M.kids(); if (!ks.length) return true; return (e.m || []).some(id => ks.some(k => k.id === id)) || ks.some(k => Tt.kind(k.id) !== 'h'); },
+  /* welche Kinder an dem Tag frei haben (ohne Feiertage – da haben alle frei) */
+  freeKids(d) { return M.kids().filter(k => { const o = Tt.off(k.id, d); return o && o.k !== 'h'; }); },
+  KIND: { s: ['🏫', 'Schule', 'hat in den Schulferien frei'], k: ['🧸', 'Kita', 'frei an den eingetragenen Schließtagen'], h: ['🏠', 'noch zu Hause', 'keine Kita, keine Schule'] },
   /* Tag → warum die Kinder frei haben (Ferien oder „Kita/Schule zu“) */
   fmap(y) {
     const m = {}, a = (y - 1) + '-12-01', b = (y + 1) + '-01-31';
-    for (const f of Fer.list()) if (f.s <= b && f.e >= a) for (let d = f.s < a ? a : f.s, g = 0; d <= f.e && d <= b && g < 500; d = Dt.add(d, 1), g++) m[d] = f.t;
-    for (const e of Ev.all()) if (e.fr && e.ad && e.s && this.s(e) <= b && this.e(e) >= a) for (let d = this.s(e) < a ? a : this.s(e), g = 0; d <= this.e(e) && d <= b && g < 500; d = Dt.add(d, 1), g++) m[d] = m[d] || e.t;
+    for (const f of this.ferList()) if (f.s <= b && f.e >= a) for (let d = f.s < a ? a : f.s, g = 0; d <= f.e && d <= b && g < 500; d = Dt.add(d, 1), g++) m[d] = f.t;
+    for (const e of Ev.all()) if (e.fr && e.ad && e.s && this.frOn(e) && this.s(e) <= b && this.e(e) >= a) for (let d = this.s(e) < a ? a : this.s(e), g = 0; d <= this.e(e) && d <= b && g < 500; d = Dt.add(d, 1), g++) m[d] = m[d] || e.t;
     return m;
   },
   work(d) { const h = hol(d); return Dt.dow(d) <= 5 && !(h && h.t === 'h'); },
@@ -15171,8 +15216,8 @@ const Url = {
       const open = days.filter(d => this.open(d, um, fm));
       out.push({ t, s, e, k, n: days.length, open });
     };
-    for (const f of Fer.list()) add(f.t, f.s, f.e, 'f');
-    for (const e of Ev.all()) if (e.fr && e.ad && e.s && !Fer.at(this.s(e))) add(e.t, this.s(e), this.e(e), 'z');
+    for (const f of this.ferList()) add(f.t, f.s, f.e, 'f');
+    for (const e of Ev.all()) if (e.fr && e.ad && e.s && this.frOn(e) && !(this.ferOn() && Fer.at(this.s(e)))) add(e.t, this.s(e), this.e(e), 'z');
     return out.sort((x, z) => (x.s < z.s ? -1 : 1));
   },
   /* Brückentage: Feiertag am Dienstag → Montag, am Donnerstag → Freitag (1 Urlaubstag = 4 Tage am Stück frei) */
@@ -15229,7 +15274,7 @@ const Url = {
       h += '</div>';
     }
     return h + '</div>' + (cur > 1 ? '<button type="button" class="lnk url-past" data-act="urlPast">' + (all ? 'Vergangene Monate ausblenden' : (cur === 2 ? 'Januar' : 'Januar bis ' + Dt.MON[cur - 2]) + ' auch zeigen') + '</button>' : '') +
-      '<p class="hint url-tip">Tipp: Monat oder Tag antippen – dann siehst du ihn groß und was an jedem Tag los ist.</p><div class="url-leg">' + ps.map(p => '<span><i class="u" style="background:' + p.c + '"></i>Urlaub ' + esc(p.n) + '</span>').join('') +
+      '<p class="hint url-tip">Tipp: Monat oder Tag antippen – dann siehst du ihn groß und was an jedem Tag los ist. Punkt auf einem Urlaubstag: gelb = die Kinder haben auch frei, rot = Feiertag.</p><div class="url-leg">' + ps.map(p => '<span><i class="u" style="background:' + p.c + '"></i>Urlaub ' + esc(p.n) + '</span>').join('') +
       '<span><i class="fe"></i>Kinder haben frei</span><span><i class="op"></i>noch niemand zu Hause</span><span><i class="b"></i>Homeoffice / Betreuung</span><span><i class="ho"></i>Feiertag</span><span><i class="td"></i>Heute</span></div>';
   }
 };
@@ -15250,6 +15295,7 @@ V.urlaub = {
         '<span class="url-rt"><b>' + esc(e.z || 'Urlaub') + '</b><small>' + (same ? esc(joinDe(w.map(id => M.name(id)))) + ' · ' + (w.length > 1 ? 'je ' : '') + Url.days(costs[0] || 0) : w.map((id, i) => esc(M.name(id)) + ' ' + Url.num(costs[i])).join(' · ') + ' Urlaubstage') + '</small></span>' +
         '<span class="url-av">' + w.map(id => av(M.get(id), 26)).join('') + '</span></button>';
     };
+    const kids = M.kids(), kRow = k => { const T = Url.KIND[Tt.kind(k.id)]; return '<button type="button" class="url-kid" data-act="urlKid" data-m="' + k.id + '">' + av(k, 30) + '<span class="url-kt"><b>' + esc(k.n) + '</b><small>' + T[0] + ' ' + T[1] + ' · ' + T[2] + '</small></span>' + (Url.canEdit() ? ic('r') : '') + '</button>'; };
     const pRow = p => {
       const past = p.e < today, fo = Url.firstOpen(p);
       return '<div class="url-per' + (past ? ' past' : '') + '"><span class="url-pe">' + (p.k === 'f' ? '🏖️' : '🚪') + '</span><div class="url-pd"><b>' + esc(p.t) + '</b><small>' + esc(Url.span(p.s, p.e)) + ' · ' + plural(p.n, 'Werktag', 'Werktage') + '</small></div>' +
@@ -15264,7 +15310,8 @@ V.urlaub = {
       '<div class="card"><h4>📅 Das Jahr ' + y + (openAll ? '<button type="button" class="url-openall" data-act="urlOpen">' + (UI.wide ? plural(openAll, 'freier Tag', 'freie Tage') + ' der Kinder noch offen' : plural(openAll, 'Tag', 'Tage') + ' offen') + ' ›</button>' : '') + '</h4>' + Url.grid(y) + '</div>' +
       '<div class="url-cols"><div class="card"><h4>🏖️ Urlaub, Homeoffice & Betreuung</h4>' + (list.length || care.length ? '<div class="url-list">' + [...list.map(e => [Url.s(e), row(e)]), ...care.map(e => [Url.s(e), Url.careRow(e)])].sort((x, z) => (x[0] < z[0] ? -1 : 1)).map(x => x[1]).join('') + '</div>' : '<p class="hint">Für ' + y + ' ist noch kein Urlaub eingetragen.' + (Url.canEdit() ? ' Tippe ' + (UI.wide ? 'rechts' : 'unten') + ' bei den Ferien auf „Eintragen“ – oder oben auf das Plus.' : '') + '</p>') +
         (later.length ? '<p class="url-later">Für später schon eingetragen</p><div class="url-list">' + later.map(x => x[1]).join('') + '</div>' : '') + '</div>' +
-      '<div class="card"><h4>🎒 Wann die Kinder frei haben</h4>' + (per.length ? per.map(pRow).join('') : '<p class="hint">' + (Fer.has() ? 'Für ' + y + ' sind keine Ferien hinterlegt.' : 'Schulferien erscheinen hier, sobald unter Einstellungen → Kalender verbinden das Bundesland gewählt ist.') + '</p>') +
+      '<div class="card"><h4>🎒 Wann die Kinder frei haben</h4>' + (kids.length ? '<div class="url-kids">' + kids.map(kRow).join('') + '</div>' : '') +
+      (per.length ? per.map(pRow).join('') : '<p class="hint">' + (kids.length && !Url.ferOn() ? 'Für Kita-Kinder zählen nur die Schließtage, die ihr eintragt: einen ganztägigen Termin anlegen und „🚪 Kita oder Schule ist zu“ einschalten – oder im Kalender den Zettel der Kita fotografieren (📄).' : Fer.has() ? 'Für ' + y + ' sind keine Ferien hinterlegt.' : 'Schulferien erscheinen hier, sobald unter Einstellungen → Kalender verbinden das Bundesland gewählt ist.') + '</p>') +
         '<p class="hint">Kita- und Schul-Schließtage kommen aus dem Kalender (Termin mit „🚪 Kita oder Schule ist zu“ oder Zettel-Foto).</p></div></div>' +
       (br.length ? '<div class="card"><h4>🌉 Brückentage ' + y + '</h4><div class="url-br">' + br.map(b => '<div class="url-per' + (b.d < today ? ' past' : '') + '"><span class="url-pe">🌉</span><div class="url-pd"><b>' + esc(Dt.fmt(b.d, 'day')) + '</b><small>' + esc(b.h) + ' ist am ' + Dt.WD[Dt.dow(b.hd) - 1] + ' – 1 Urlaubstag, 4 Tage frei (' + esc(Url.span(b.s, b.e)) + ')</small></div>' +
         (b.d < today || !Url.canEdit() ? '' : ps.some(p => um[b.d] && um[b.d].has(p.id)) ? '<span class="url-st ok">✓ eingetragen</span>' : '<button class="btn sm" data-act="urlNew" data-s="' + b.d + '" data-e="' + b.d + '">Urlaub</button>') + '</div>').join('') + '</div></div>' : '') +
@@ -15282,7 +15329,7 @@ Url.openTxt = function (days) { const st = this.stretches(days.map(d => ({ d, t:
 Url.dayInfo = function (d) {
   const y = +d.slice(0, 4), um = this.umap(y), fm = this.fmap(y), ps = this.parents(), hl = hol(d), we = Dt.dow(d) > 5, hd = !!(hl && hl.t === 'h'), L = [];
   if (hl) L.push((hd ? '🎉 Feiertag: ' : '✨ ') + esc(hl.n));
-  if (fm[d]) L.push('🎒 Kinder haben frei – ' + esc(fm[d]));
+  if (fm[d]) { const fk = this.freeKids(d), n = M.kids().length; L.push('🎒 ' + (fk.length && fk.length < n ? '<b>' + esc(joinDe(fk.map(k => k.n))) + '</b> ' + (fk.length > 1 ? 'haben' : 'hat') + ' frei – ' : 'Kinder haben frei – ') + esc(fm[d])); }
   else if (!we && !hd) L.push('🏫 Normaler Kita- und Schultag');
   for (const e of Ev.all().filter(x => x.u && x.s && this.s(x) <= d && this.e(x) >= d))
     L.push('🏖️ Urlaub: <b>' + esc(joinDe(this.who(e).map(id => M.name(id)))) + '</b> · ' + esc(this.span(this.s(e), this.e(e))) + (e.z ? ' · ' + esc(e.z) : '') + (this.canEdit() ? ' <button type="button" class="lnk" data-ed="' + e.id + '">ändern</button>' : ''));
@@ -15432,6 +15479,16 @@ ACT.urlCfg = () => Url.gate(() => {
       u['set/url/' + id + '/x'] = v['x_' + id] == null || +v['x_' + id] === 1 ? null : +v['x_' + id];
     }
     Store.upd('', u); sh.close(); toast('Gespeichert'); UI.render();
+  });
+});
+
+/* Je Kind einstellen, wo es tagsüber ist – davon hängt ab, was als „Kinder haben frei“ zählt */
+ACT.urlKid = a => Url.gate(() => {
+  const k = M.get(a.dataset.m); if (!k) return; const cur = Tt.kind(k.id);
+  UI.choose(esc(k.n) + ' ist tagsüber …', ['s', 'k', 'h'].map(v => ({ t: '<span class="url-ko"><b>' + Url.KIND[v][0] + ' ' + (v === 's' ? 'in der Schule' : v === 'k' ? 'in der Kita' : 'noch zu Hause') + '</b><small>' + (v === 's' ? 'Schulferien zählen von selbst als frei' : v === 'k' ? 'frei nur an Schließtagen, die ihr eintragt' : 'keine Kita, keine Schule – zählt bei „frei“ nicht mit') + '</small></span>', v, pri: v === cur }))).then(v => {
+    if (!v || v === cur) return;
+    Store.upd('tt/' + k.id, { fe: v === 's' ? true : v === 'k' ? false : null, hm: v === 'h' ? 1 : null }); Snd.ok();
+    toast(esc(k.n) + ': ' + Url.KIND[v][1] + (v === 'k' ? ' – Schließtage der Kita bitte eintragen' : ''));
   });
 });
 
