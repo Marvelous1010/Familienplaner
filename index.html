@@ -347,7 +347,7 @@ body:not(.wide) .cl-more{display:grid;grid-template-columns:1fr 1fr;gap:10px;ove
 .acch5{margin:14px 0 4px;font-size:14px;color:var(--ink2)}.accnudge{border:2px solid var(--acc2)}.accnudge p{margin:0 0 10px}.accwarn{border:2px solid #F3C7C2}.accwarn p{margin:0 0 10px}
 .sgrow{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}.sgrow:last-child{border-bottom:0}.sgt{flex:1;display:flex;flex-direction:column;min-width:0}.sgt b{font-weight:650;font-size:15px;overflow-wrap:anywhere}.sgt small{color:var(--ink3);font-size:12.5px}
 .cprow{display:flex;align-items:center;gap:6px;margin:5px 0 7px;background:var(--bg2);border-radius:10px;padding:3px 4px 3px 10px}.cprow code{flex:1;font-size:13px;overflow-wrap:anywhere;background:none;padding:0}.gsteps li{margin:12px 0}
-.phtip{margin:2px 0 12px}.empty .phtip{margin-top:14px}
+.phtip{margin:2px 0 12px}.phq{margin:0 0 12px;padding:9px 12px;border-radius:12px;background:color-mix(in srgb,var(--acc) 10%,var(--card));color:var(--ink);font-weight:600}.phq[hidden]{display:none}.empty .phtip{margin-top:14px}
 a.btn{text-decoration:none}
 /* ===== 1.2: Kameras auf „Heute“ (durchgehend live) ===== */
 #camdash{flex:none;position:relative;background:#0c0e11;padding:5px}#camdash[hidden]{display:none}
@@ -1631,6 +1631,9 @@ body.wide .wk-list{display:grid;grid-template-columns:1fr 1fr}body.wide .wk-list
 .clx-go{width:46px;height:46px;border-radius:50%;font-size:18px;flex:none;border:0;cursor:pointer;color:var(--accink)}
 .clx-app{margin-top:2px}.clx-full{display:block;max-width:100%;max-height:74vh;margin:0 auto;border-radius:10px}
 .clx-hr{display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--line)}.clx-ho{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;text-align:left;background:none;border:0;padding:10px 2px;color:var(--ink);font:inherit;cursor:pointer}.clx-ho b{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.clx-ho small{color:var(--ink3);font-size:12.5px}
+/* Aufgaben: gemeinsame Karte (mehrere Köpfe) und am Handy der Hinweis „Dazu gemeinsam …“ unter den eigenen Aufgaben */
+.tcard.shd .tt small .avs{vertical-align:-4px;margin-right:3px}.mselect.fit{gap:6px}.mselect.fit .msel{flex:1 1 0;min-width:0;padding:8px 2px;font-size:12.5px;letter-spacing:-.1px}.mselect.fit .msel>span:not(.av){max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mselect.fit .msel[data-m="_all"]>span:not(.av){font-size:10.5px;letter-spacing:-.3px;line-height:17px}.alsplit .board .tcol.joint{grid-column:1/-1}.alsplit .board .tcol.joint .tsec,.alsplit .board .tcol.joint .tdone[open]{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px}.alsplit .board .tcol.joint .tsec h5,.alsplit .board .tcol.joint .tdone summary{grid-column:1/-1}.tjoint{display:flex;align-items:center;gap:8px;width:100%;margin-top:10px;padding:11px 12px;border:1.5px dashed var(--line);border-radius:14px;background:none;color:var(--ink2);font:inherit;font-size:14.5px;text-align:left;cursor:pointer}
+.tjoint span{flex:1;min-width:0;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-height:1.3}.tjoint b{color:var(--ink)}.tjoint svg{flex:none;width:18px;height:18px;opacity:.6}
 /* Claude-Chat: Modell-Knopf oben und Auswahl-Fenster */
 .clx-tt{display:flex;flex-direction:column;min-width:0}.clx-tt h2{line-height:1.15}.clx-mo{align-self:flex-start;display:inline-flex;align-items:center;gap:4px;margin:0 0 -4px -6px;padding:4px 6px;border:0;border-radius:8px;background:none;color:var(--ink2);font:inherit;font-size:13.5px;font-weight:600;line-height:1.2;cursor:pointer;white-space:nowrap}.clx-mo i{font-style:normal;font-size:11px;opacity:.7;margin-left:1px}.clx-mo:active{background:var(--bg2)}
 .clx-ml{display:flex;flex-direction:column;gap:8px}.clx-mr{display:flex;align-items:flex-start;gap:12px;width:100%;text-align:left;padding:12px;border:1.5px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);font:inherit;cursor:pointer}
@@ -1650,14 +1653,14 @@ textarea.clx-t{resize:none}.clx-b,.clx-src,.clx-e,.clx-n{-webkit-user-select:tex
 </style>
 </head>
 <body>
-<!-- Familienplaner · Version 1.34.0 · Stand 24.12.2026 07:29 -->
+<!-- Familienplaner · Version 1.34.1 · Stand 24.12.2026 09:36 -->
 <div class="app"><nav id="rail"></nav><div id="main"><header id="top"></header><section id="view"></section><nav id="tabs"></nav></div></div>
 <button id="fab" aria-label="Neu" style="display:none"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
 <div id="sheets"></div><div id="toasts"></div>
 <script>
 'use strict';
 /* ===== Familienplaner · Kern ===== */
-const APP_V = '1.34.0', APP_STAND = '24.12.2026 07:29', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
+const APP_V = '1.34.1', APP_STAND = '24.12.2026 09:36', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -1735,28 +1738,81 @@ const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u030
 const plural = (n, a, b) => n + ' ' + (n === 1 ? a : b);
 const stable = o => JSON.stringify(o, (k, v) => v && typeof v === 'object' && !Array.isArray(v) ? Object.keys(v).sort().reduce((r, x) => (r[x] = v[x], r), {}) : v);
 
-/* ===== IndexedDB für Bilder ===== */
+/* ===== IndexedDB für Bilder =====
+   Am iPhone verliert eine Web-App nach einer Pause manchmal die Verbindung zu ihrem Speicher – dann hängt eine Anfrage endlos oder bricht ab.
+   Darum: jede Anfrage hat eine Zeitgrenze, ein Abbruch zählt als Fehler, und beim ersten Fehler wird die Verbindung neu aufgebaut und einmal wiederholt.
+   Klappt auch das nicht, macht der Speicher eine Minute Pause (Anfragen schlagen dann sofort fehl, statt jedes Mal die Zeitgrenze abzuwarten).
+   Wie bisher: get → Wert oder null · put/del → true, bei Misserfolg null (die App läuft dann weiter, nur ohne den Zwischenspeicher).
+   read → { ok, v }: unterscheidet „gibt es nicht“ (ok, v = null) von „Speicher antwortet nicht“ (ok = false). */
 const IDB = (() => {
-  let dbp = null;
-  const db = () => dbp || (dbp = new Promise((res, rej) => {
-    const r = indexedDB.open('familienplaner', 1);
+  let dbp = null, down = 0;
+  const T = { open: 6000, tx: 8000, pause: 60000 };                    // Zeitgrenzen in Millisekunden: Öffnen · eine Anfrage · Pause nach zwei Fehlschlägen
+  const open = () => new Promise((res, rej) => {
+    let done = false; const fin = (ok, v) => { if (done) return false; done = true; clearTimeout(t); ok ? res(v) : rej(v); return true; };
+    const t = setTimeout(() => fin(false, new Error('Speicher antwortet nicht')), T.open);
+    let r; try { r = indexedDB.open('familienplaner', 1); } catch (e) { fin(false, e); return; }
     r.onupgradeneeded = () => r.result.createObjectStore('b');
-    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+    r.onsuccess = () => { const d = r.result; d.onclose = d.onversionchange = () => { dbp = null; try { d.close(); } catch (e) { } }; if (!fin(true, d)) try { d.close(); } catch (e) { } };
+    r.onerror = r.onblocked = () => fin(false, r.error || new Error('Speicher gesperrt'));
+  });
+  const db = () => dbp || (dbp = open().catch(e => { dbp = null; throw e; }));
+  const once = (mode, fn) => db().then(d => new Promise((res, rej) => {
+    let done = false; const fin = (ok, v) => { if (done) return; done = true; clearTimeout(t); ok ? res(v) : rej(v); };
+    const t = setTimeout(() => fin(false, new Error('Speicher antwortet nicht')), T.tx);
+    try { const tx = d.transaction('b', mode), st = tx.objectStore('b'), rq = fn(st); tx.oncomplete = () => fin(true, rq ? rq.result : true); tx.onerror = tx.onabort = () => fin(false, tx.error || new Error('abgebrochen')); }
+    catch (e) { fin(false, e); }
   }));
-  const run = (mode, fn) => db().then(d => new Promise(res => {
-    try { const tx = d.transaction('b', mode), st = tx.objectStore('b'), rq = fn(st); tx.oncomplete = () => res(rq && rq.result !== undefined ? rq.result : true); tx.onerror = () => res(null); } catch (e) { res(null); }
-  })).catch(() => null);
+  /* „Speicher voll“ ist kein Verbindungsfehler: Lesen geht dann weiter – also weder neu verbinden noch pausieren */
+  const full = e => !!e && /quota/i.test((e.name || '') + ' ' + (e.message || ''));
+  let said = '', saidAt = 0;
+  const note = e => { const m = (full(e) ? 'voll – ' : '') + ((e && e.message) || e); if (m === said && Date.now() - saidAt < 60000) return; said = m; saidAt = Date.now(); try { Log.add('Bilder-Speicher: ' + m); } catch (x) { } };
+  const run = (mode, fn) => Date.now() < down ? Promise.reject(new Error('Speicher macht Pause')) :
+    once(mode, fn).catch(e => { if (full(e)) throw e; dbp = null; return once(mode, fn); }).catch(e => { if (!full(e)) down = Date.now() + T.pause; note(e); throw e; });
+  const val = v => (v === undefined ? null : v);
   return {
-    get: k => run('readonly', st => st.get(k)).then(v => v === true ? null : v),
-    put: (k, v) => run('readwrite', st => { st.put(v, k); }),
-    del: k => run('readwrite', st => { st.delete(k); })
+    T,
+    get: k => run('readonly', st => st.get(k)).then(val, () => null),
+    read: k => run('readonly', st => st.get(k)).then(v => ({ ok: true, v: val(v) }), () => ({ ok: false, v: null })),
+    put: (k, v) => run('readwrite', st => { st.put(v, k); }).catch(() => null),
+    del: k => run('readwrite', st => { st.delete(k); }).catch(() => null)
   };
 })();
+
+/* ===== Datei-Auswahl, die ein Neuzeichnen der Seite übersteht =====
+   Liegt das Datei-Feld in der Seite, wird es bei jedem Neuzeichnen ersetzt – ändert sich bei der Familie irgendetwas, während das Auswahl-Fenster
+   offen ist (mehrere Fotos auswählen dauert), geht die Auswahl ins Leere: nichts wird hochgeladen. Darum liegen diese Felder dauerhaft außerhalb
+   der Seite; die Knöpfe sind <label for="…">. fn(Dateien) bekommt die Auswahl. */
+const Pick = {
+  at: 0, id: '',                                                      // wann zuletzt ein Auswahl-Fenster aufging (0 = keins offen) und an welchem Feld
+  busy() { return !!this.at && Date.now() - this.at < 10 * 60000; },   // solange lädt sich die App nicht von selbst neu – sonst wäre die Auswahl weg
+  box() {
+    let b = document.getElementById('pickbox');
+    if (!b) { b = document.createElement('div'); b.id = 'pickbox'; b.setAttribute('aria-hidden', 'true'); b.style.cssText = 'position:fixed;left:-9999px;top:0;width:1px;height:1px;overflow:hidden;opacity:0'; document.body.appendChild(b); }
+    return b;
+  },
+  input(id, attrs, fn) {
+    if (document.getElementById(id)) return id;
+    const el = document.createElement('input'); el.type = 'file'; el.id = id; el.tabIndex = -1;
+    for (const k of Object.keys(attrs || {})) el.setAttribute(k, attrs[k] === true ? '' : attrs[k]);
+    el.addEventListener('change', () => { const fs = [...(el.files || [])]; el.value = ''; if (fs.length) { try { fn(fs); } catch (e) { Log.add('Datei-Auswahl ' + id + ': ' + e.message); } } });
+    this.box().appendChild(el); return id;
+  },
+  open(id) { const el = document.getElementById(id); if (el) el.click(); }                 // für Knöpfe, die kein <label> sind (der runde Plus-Knopf)
+};
+/* gilt für jedes Datei-Feld der App, auch die in den Blättern: merken, dass gerade ein Auswahl-Fenster offen ist.
+   Kam beim letzten Mal gar nichts zurück – weder eine Auswahl noch ein Abbruch –, steht das im Fehlerprotokoll: Dann liegt es am Gerät, nicht am Hochladen. */
+document.addEventListener('click', e => {
+  const t = e.target; if (!t || t.tagName !== 'INPUT' || t.type !== 'file') return;
+  if (Pick.at && Date.now() - Pick.at > 3000) { try { Log.add('Datei-Auswahl „' + Pick.id + '“: beim letzten Mal kam nichts zurück (weder Auswahl noch Abbruch)'); } catch (x) { } }
+  Pick.at = Date.now(); Pick.id = t.id || 'ohne Namen';
+}, true);
+for (const ev of ['change', 'cancel']) document.addEventListener(ev, e => { const t = e.target; if (t && t.tagName === 'INPUT' && t.type === 'file') Pick.at = 0; }, true);
 
 /* ===== Hinweise unten (Toast) ===== */
 function toast(msg, o = {}) {
   const box = $('#toasts'); if (!box) return;
-  const el = document.createElement('div'); el.className = 'toast' + (o.bad ? ' bad' : '') + (o.cls ? ' ' + o.cls : '');
+  let had = false; if (o.id) for (const old of box.querySelectorAll('.toast[data-id="' + o.id + '"]')) { old.remove(); had = true; }      // eine laufende Meldung („Foto 2 von 5 …“) ersetzt ihre Vorgängerin, statt sich zu stapeln
+  const el = document.createElement('div'); el.className = 'toast' + (o.bad ? ' bad' : '') + (o.cls ? ' ' + o.cls : '') + (had ? ' in' : ''); if (o.id) el.dataset.id = o.id;
   el.innerHTML = '<span>' + msg + '</span>' + (o.act ? '<button>' + esc(o.act) + '</button>' : '');
   if (o.act) el.querySelector('button').onclick = () => { o.fn && o.fn(); el.remove(); };
   box.appendChild(el); requestAnimationFrame(() => el.classList.add('in'));
@@ -1862,24 +1918,41 @@ const Store = {
   async flush() {
     if (this.flushing || !D.fk) return; this.flushing = true;
     try {
+      let skip = 0;                                                                      // wie viele Bilder in Folge sich gerade nicht vom Gerät lesen ließen
       while (this.q.length) {
         if (!navigator.onLine) break;
         const op = this.q[0]; let r;
         try {
+          /* Jede Übertragung hat eine Zeitgrenze – sonst blockiert eine einzige hängende Anfrage (die App war kurz im Hintergrund) alles, was danach kommt.
+             Die Grenze ist großzügig und wächst mit der Größe: Eine langsame Verbindung, die vorankommt, wird nicht abgewürgt. */
+          const go = (url, o, ms) => { const c = typeof AbortController !== 'undefined' ? new AbortController() : null, t = setTimeout(() => { try { c && c.abort(); } catch (e) { } }, ms); return fetch(url, c ? { ...o, signal: c.signal } : o).finally(() => clearTimeout(t)); };
+          const lim = body => 60000 + (body ? body.length / 5 : 0);                       // 1 Minute + 3 Minuten je Million Zeichen
           if (op.m === 'blob') {
-            const v = await IDB.get(op.p);
-            if (!v) { this.q.shift(); continue; }
-            r = await fetch(DB_URL + '/k/' + D.pk + '/b/' + op.p + '.json', { method: 'PUT', body: JSON.stringify(v) });
+            let v = Blobs.pend.get(op.p);                                                // frisch Hochgeladenes liegt noch im Arbeitsspeicher – auch wenn der Gerätespeicher streikt
+            if (!v) {
+              const rd = await IDB.read(op.p);
+              if (!rd.ok) {                                                              // Gerätespeicher antwortet gerade nicht: Das Bild liegt vermutlich noch dort – hinten anstellen, den Rest nicht aufhalten
+                this.q.push(this.q.shift());
+                if (++skip >= this.q.length) { setTimeout(() => this.flush(), 60000); break; }
+                continue;
+              }
+              v = rd.v;
+              if (!v) { Blobs.lost(op.p, 'nicht mehr auf dem Gerät'); this.q.shift(); this.persist(); continue; }
+            }
+            const body = JSON.stringify(v);
+            r = await go(DB_URL + '/k/' + D.pk + '/b/' + op.p + '.json', { method: 'PUT', body }, lim(body));
+            if (r.ok) Blobs.pend.delete(op.p);
           } else if (op.m === 'bdel') {
-            r = await fetch(DB_URL + '/k/' + D.pk + '/b/' + op.p + '.json', { method: 'DELETE' });
+            r = await go(DB_URL + '/k/' + D.pk + '/b/' + op.p + '.json', { method: 'DELETE' }, lim());
           } else {
-            const method = op.m === 'set' ? 'PUT' : op.m === 'upd' ? 'PATCH' : 'DELETE';
-            r = await fetch(this.base() + (op.p ? '/' + op.p : '') + '.json', { method, body: method === 'DELETE' ? undefined : JSON.stringify(op.d) });
+            const method = op.m === 'set' ? 'PUT' : op.m === 'upd' ? 'PATCH' : 'DELETE', body = method === 'DELETE' ? undefined : JSON.stringify(op.d);
+            r = await go(this.base() + (op.p ? '/' + op.p : '') + '.json', { method, body }, lim(body));
           }
         } catch (e) { setTimeout(() => this.flush(), 5000); break; }
-        if (r.ok) { this.q.shift(); this.persist(); this.emit('#queue'); continue; }
+        if (r.ok) { skip = 0; this.q.shift(); this.persist(); this.emit('#queue'); continue; }
         if (r.status >= 400 && r.status < 500) {
           Log.add('Speichern abgelehnt (' + r.status + ') ' + op.m + ' ' + op.p);
+          if (op.m === 'blob') { Blobs.pend.delete(op.p); Blobs.lost(op.p, 'vom Server abgelehnt'); }
           this.q.shift(); this.persist(); toast('Eine Änderung wurde vom Server abgelehnt', { bad: true }); continue;
         }
         setTimeout(() => this.flush(), 8000); break;
@@ -1957,16 +2030,27 @@ const Store = {
 /* ===== Bilder (Fotos, Profilbilder, Rezeptbilder) – getrennter Bereich, einmal laden, dann auf dem Gerät ===== */
 const Blobs = {
   mem: new Map(),
+  pend: new Map(),                                                    // noch nicht übertragen: bleibt im Arbeitsspeicher, bis es beim Server liegt
   async put(id, dataUrl) {
-    this.mem.set(id, dataUrl); await IDB.put(id, dataUrl);
+    if (this.mem.size > 80) this.mem.delete(this.mem.keys().next().value);
+    this.mem.set(id, dataUrl); this.pend.set(id, dataUrl);
+    const ok = await IDB.put(id, dataUrl);                             // klappt das Ablegen auf dem Gerät nicht, geht das Bild trotzdem raus (aus dem Arbeitsspeicher)
+    if (ok && !navigator.onLine) this.pend.delete(id);                 // liegt sicher auf dem Gerät und geht erst später raus: nicht doppelt im Arbeitsspeicher halten
     Store.q.push({ m: 'blob', p: id, t: Date.now() }); Store.persist(); Store.flush();
+    return !!ok;
+  },
+  /* Ein Bild, das nie beim Server angekommen ist (App wurde geschlossen, bevor es draußen war, und das Gerät hatte es nicht gespeichert):
+     gehört es zu einem Foto im Bilderrahmen, wird dieses Foto wieder entfernt – sonst bliebe bei allen eine leere Kachel stehen. */
+  lost(id, why) {
+    try { Log.add('Bild ' + id + ' wurde nicht übertragen (' + why + ')'); } catch (e) { }
+    for (const [pid, p] of Object.entries(S().ph || {})) if (p && (p.f === id || p.th === id)) { Store.del('ph/' + pid); const o = p.f === id ? p.th : p.f; if (o) { this.pend.delete(o); this.del(o); } }
   },
   async get(id) {
     if (!id) return null;
     if (this.mem.has(id)) return this.mem.get(id);
     let v = await IDB.get(id);
     if (!v && navigator.onLine && D.pk) {
-      try { const r = await fetch(DB_URL + '/k/' + D.pk + '/b/' + id + '.json'); if (r.ok) { v = await r.json(); if (v) await IDB.put(id, v); } } catch (e) { }
+      try { const r = await fetch(DB_URL + '/k/' + D.pk + '/b/' + id + '.json'); if (r.ok) { v = await r.json(); if (v) IDB.put(id, v); } } catch (e) { }
     }
     if (v) { if (this.mem.size > 80) this.mem.delete(this.mem.keys().next().value); this.mem.set(id, v); }
     return v || null;
@@ -1983,8 +2067,10 @@ function shrink(im, max, q = 0.82, square = false) {
   if (square) { const s = Math.min(w, h); sx = (w - s) / 2; sy = (h - s) / 2; sw = sh = s; w = h = s; }
   const k = Math.min(1, max / Math.max(w, h)); const cw = Math.round(w * k), ch = Math.round(h * k);
   const c = document.createElement('canvas'); c.width = cw; c.height = ch;
-  const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(im, sx, sy, sw, sh, 0, 0, cw, ch);
-  return { url: c.toDataURL('image/jpeg', q), w: cw, h: ch };
+  const g = c.getContext('2d'); if (!g) throw new Error('Zu wenig Speicher für das Bild');
+  g.imageSmoothingQuality = 'high'; g.drawImage(im, sx, sy, sw, sh, 0, 0, cw, ch);
+  const url = c.toDataURL('image/jpeg', q); c.width = c.height = 0;                 // Zeichenfläche sofort freigeben – das iPhone hat dafür nur begrenzt Speicher, viele Fotos nacheinander sprengen ihn sonst
+  return { url, w: cw, h: ch };
 }
 
 /* ===== Fachlogik ===== */
@@ -2173,8 +2259,14 @@ const Tk = {
   week(d) { return Math.floor(Dt.diff('1970-01-05', d) / 7); },
   /* die Personen, die sich reihum abwechseln (leer = kein Wechsel) */
   rot(t) { return t && t.k === 'r' && t.rot && t.rot.length ? t.rot.filter(id => M.get(id)) : []; },
-  /* „offen“: niemand ist eingeteilt – wer Zeit hat, macht es (steht bei „Alle“) */
+  /* „offen“: niemand ist eingeteilt – wer Zeit hat, macht es (steht bei „Gemeinsam“) */
   open(t, d) { return this.members(t, d)[0] === '_all'; },
+  /* „gemeinsam – einer reicht“ mit mehreren Personen: Die Aufgabe steht EINMAL da (bei „Gemeinsam“), nicht bei jeder Person noch einmal */
+  shared(t, d) { if (!t.sh) return false; const ms = this.members(t, d); return ms.length > 1 && ms[0] !== '_all'; },
+  /* nur was die Person selbst abhaken muss – ohne das Gemeinsame */
+  own(mid, d) { return this.forMember(mid, d).filter(t => !this.shared(t, d)); },
+  /* alles, was an dem Tag nicht einer Person allein gehört: gemeinsame Aufgaben und offene („wer Zeit hat“) – jede einmal */
+  joint(d) { return this.all().filter(t => this.onDay(t, d) && (this.shared(t, d) || this.open(t, d))); },
   /* gehört die Aufgabe in den Haushaltsplan? (Schalter in der Aufgabe; ältere Aufgaben werden am Namen erkannt) */
   isHH(t) { return t.hh != null ? !!t.hh : t.k === 'r' && HH_RX.test(norm(t.t)); },
   /* Rhythmus in Worten: „täglich“, „Mo Do“, „Sa · alle 2 Wochen“ */
@@ -2787,7 +2879,10 @@ const UI = {
   badges() {
     const b = $('#tabs [data-nav="aufgaben"] .bdg'); if (!b || !D.fk || typeof Tk === 'undefined') return;
     let n = 0; const d = Dt.today();
-    try { for (const m of (D.m && M.get(D.m) ? [M.get(D.m)] : M.people())) n += Tk.forMember(m.id, d).filter(t => !Tk.isDone(t, d, m.id)).length; } catch (e) { }
+    try {
+      if (D.m && M.get(D.m)) n = Tk.forMember(D.m, d).filter(t => !Tk.isDone(t, d, D.m)).length;                     // eigenes Handy: das Eigene und das, was ich mit anderen teile
+      else { for (const m of M.people()) n += Tk.own(m.id, d).filter(t => !Tk.isDone(t, d, m.id)).length; n += Tk.joint(d).filter(t => Tk.shared(t, d) && !Tk.isDone(t, d, Tk.members(t, d)[0])).length; }   // Wand-Tablet: Gemeinsames zählt einmal
+    } catch (e) { }
     b.hidden = !n; b.textContent = n > 9 ? '9+' : String(n);
   },
   go(name, p = {}) {
@@ -3052,9 +3147,11 @@ function cdCard() {
 
 function taskSummary() {
   const d = Dt.today(), ppl = M.people();
-  const rows = ppl.map(m => { const ts = Tk.forMember(m.id, d), done = ts.filter(t => Tk.isDone(t, d, m.id)).length; return { m, n: ts.length, done }; }).filter(r => r.n);
+  /* je Person nur das Eigene – was mehrere gemeinsam haben (oder wer Zeit hat), steht einmal in der Zeile „Gemeinsam“ */
+  const rows = ppl.map(m => { const ts = Tk.own(m.id, d), done = ts.filter(t => Tk.isDone(t, d, m.id)).length; return { m, n: ts.length, done }; }).filter(r => r.n);
+  const jt = Tk.joint(d); if (jt.length) rows.push({ m: { id: '_all', n: 'Gemeinsam', c: '#8C919B' }, n: jt.length, done: jt.filter(t => Tk.isDone(t, d, Tk.members(t, d)[0])).length, joint: 1 });
   if (!rows.length) return '<div class="card"><h4>' + ic('check') + ' Aufgaben</h4><div class="empty sm">Heute keine Aufgaben. <button class="lnk" data-act="go" data-v="aufgaben">Aufgaben anlegen</button></div></div>';
-  return '<div class="card"><h4>' + ic('check') + ' Aufgaben heute</h4>' + rows.map(r => '<button class="tsum" data-act="go" data-v="aufgaben" data-p=\'{"m":"' + r.m.id + '"}\'>' + av(r.m, 34) + '<span class="tsn"><b>' + esc(r.m.n) + '</b><span class="bar"><i style="width:' + Math.round(r.done / r.n * 100) + '%;background:' + r.m.c + '"></i></span></span><span class="tsc">' + (r.done === r.n ? '🎉' : r.done + '/' + r.n) + '</span><span class="pts">' + Pts.f(Pts.bal(r.m.id)) + '</span></button>').join('') + '</div>';
+  return '<div class="card"><h4>' + ic('check') + ' Aufgaben heute</h4>' + rows.map(r => '<button class="tsum" data-act="go" data-v="aufgaben" data-p=\'{"m":"' + r.m.id + '"}\'>' + av(r.m, 34) + '<span class="tsn"><b>' + esc(r.m.n) + '</b><span class="bar"><i style="width:' + Math.round(r.done / r.n * 100) + '%;background:' + r.m.c + '"></i></span></span><span class="tsc">' + (r.done === r.n ? '🎉' : r.done + '/' + r.n) + '</span>' + (r.joint ? '' : '<span class="pts">' + Pts.f(Pts.bal(r.m.id)) + '</span>') + '</button>').join('') + '</div>';
 }
 function mealCard() {
   const d = Dt.today(), sl = Meal.slots(), rows = sl.map(([k, t, e]) => { const v = Meal.get(d, k), n = Meal.dessert(d, k); return v || n ? '<div class="meal"><span>' + e + ' ' + t + '</span><b>' + (v ? Meal.icon(v) + ' ' + esc(Meal.label(v)) : '') + (n ? '<small class="meal-n">' + (v ? ' + ' : '') + '🍮 ' + esc(Meal.label(n)) + '</small>' : '') + '</b></div>' : ''; }).join('') +
@@ -3601,25 +3698,31 @@ const hhWhen = (wd, iv) => (wd && wd.length && wd.length < 7 ? wd.map(w => Dt.WD
 const tkDay = () => UI.p.td || Dt.today();
 /* Knopf „⋮“ an jeder Aufgabe: weitergeben, verschieben, bearbeiten, löschen (nur Eltern) */
 const tkMore = (t, d, mid) => '<button class="tmore" data-act="tkMenu" data-t="' + t.id + '" data-m="' + mid + '" data-d="' + d + '" aria-label="' + esc(t.t) + ': bearbeiten oder verschieben">⋮</button>';
-function taskCard(t, d, mid) {
-  const done = Tk.isDone(t, d, mid), open = mid === '_all', who = t.sh || open ? Tk.whoDid(t, d).filter(x => M.get(x)) : [], m = M.get(mid);
+/* joint = die Karte steht in der Spalte „Gemeinsam“: Eine geteilte Aufgabe („einer reicht“) erscheint dort einmal, mit allen Beteiligten – nicht bei jeder Person */
+function taskCard(t, d, mid, joint) {
+  const ms = Tk.members(t, d), shd = !!joint && Tk.shared(t, d); if (shd) mid = ms[0];
+  const done = Tk.isDone(t, d, mid), open = mid === '_all', who = t.sh || open ? Tk.whoDid(t, d).filter(x => M.get(x)) : [], m = shd ? (done && who.length ? M.get(who[0]) : null) : M.get(mid);
   const overdue = t.k === 'o' && t.d && t.d < d && !done;
-  return '<div class="tcw"><button class="tcard' + (done ? ' done' : '') + (overdue ? ' late' : '') + '" data-act="tick" data-t="' + t.id + '" data-m="' + mid + '" data-d="' + d + '" style="--c:' + (m ? m.c : '#8C919B') + '">' +
-    '<span class="te">' + esc(t.ic || '✅') + '</span><span class="tt"><b>' + esc(t.t) + '</b><small>' + [overdue ? 'überfällig seit ' + Dt.fmt(t.d, 'dm') : t.k === 'o' && t.d ? 'bis ' + Dt.fmt(t.d, 'day') : '', t.sh && Tk.members(t, d).length > 1 ? 'gemeinsam – einer reicht' : '', Tk.rot(t).length > 1 ? '🔁 diese Woche dran' : '', open && Tk.isHH(t) ? 'wer Zeit hat' : '', t.rt ? '⏰ ' + t.rt : ''].filter(Boolean).join(' · ') + '</small></span>' +
-    (+t.p ? '<span class="tp">+' + Pts.short(t.p) + '</span>' : '') + (done && who.length && who[0] !== mid ? av(M.get(who[0]), 26) : '') + '<span class="tchk">' + ic('check') + '</span></button>' + tkMore(t, d, mid) + '</div>';
+  return '<div class="tcw"><button class="tcard' + (done ? ' done' : '') + (overdue ? ' late' : '') + (shd ? ' shd' : '') + '" data-act="tick" data-t="' + t.id + '" data-m="' + mid + '" data-d="' + d + '"' + (shd ? ' data-any="1"' : '') + ' style="--c:' + (m ? m.c : '#8C919B') + '">' +
+    '<span class="te">' + esc(t.ic || '✅') + '</span><span class="tt"><b>' + esc(t.t) + '</b><small>' + [overdue ? 'überfällig seit ' + Dt.fmt(t.d, 'dm') : t.k === 'o' && t.d ? 'bis ' + Dt.fmt(t.d, 'day') : '', shd ? (ms.length >= M.people().length ? '👪 alle – ' : avs(ms, 18) + ' ') + 'einer reicht' : t.sh && ms.length > 1 ? 'gemeinsam – einer reicht' : '', Tk.rot(t).length > 1 ? '🔁 diese Woche dran' : '', open && Tk.isHH(t) ? 'wer Zeit hat' : '', t.rt ? '⏰ ' + t.rt : ''].filter(Boolean).join(' · ') + '</small></span>' +
+    (+t.p ? '<span class="tp">+' + Pts.short(t.p) + '</span>' : '') + (done && who.length && (shd || who[0] !== mid) ? av(M.get(who[0]), 26) : '') + '<span class="tchk">' + ic('check') + '</span></button>' + tkMore(t, d, mid) + '</div>';
 }
 function taskColumn(m, d) {
-  const ts = m.id === '_all' ? Tk.all().filter(t => Tk.onDay(t, d) && Tk.open(t, d)) : Tk.forMember(m.id, d);
+  /* je Person nur das Eigene; alles Gemeinsame und Offene steht einmal in der Spalte „Gemeinsam“ */
+  const J = m.id === '_all', ts = J ? Tk.joint(d) : Tk.own(m.id, d), card = t => taskCard(t, d, m.id, J);
   const done = ts.filter(t => Tk.isDone(t, d, m.id)).length;
   /* Erledigtes rutscht in „Erledigt“ – zugeklappt, erst per Knopf zu sehen (sonst wird die Liste zu voll) */
   const open = ts.filter(t => !Tk.isDone(t, d, m.id)), fin = ts.filter(t => Tk.isDone(t, d, m.id));
   let h = '';
-  for (const [k, n, e] of TOD) { const l = open.filter(t => t.k === 'r' && (t.tod || '') === k); if (l.length) h += '<div class="tsec"><h5>' + e + ' ' + n + '</h5>' + l.map(t => taskCard(t, d, m.id)).join('') + '</div>'; }
-  const once = open.filter(t => t.k !== 'r'); if (once.length) h += '<div class="tsec"><h5>📌 Erledigen</h5>' + once.map(t => taskCard(t, d, m.id)).join('') + '</div>';
-  if (fin.length) h += '<details class="tdone" data-m="' + m.id + '"' + (UI.p.tdo && UI.p.tdo[m.id + d] ? ' open' : '') + '><summary>✓ Erledigt (' + fin.length + ')</summary>' + fin.map(t => taskCard(t, d, m.id)).join('') + '</details>';
+  for (const [k, n, e] of TOD) { const l = open.filter(t => t.k === 'r' && (t.tod || '') === k); if (l.length) h += '<div class="tsec"><h5>' + e + ' ' + n + '</h5>' + l.map(card).join('') + '</div>'; }
+  const once = open.filter(t => t.k !== 'r'); if (once.length) h += '<div class="tsec"><h5>📌 Erledigen</h5>' + once.map(card).join('') + '</div>';
+  if (fin.length) h += '<details class="tdone" data-m="' + m.id + '"' + (UI.p.tdo && UI.p.tdo[m.id + d] ? ' open' : '') + '><summary>✓ Erledigt (' + fin.length + ')</summary>' + fin.map(card).join('') + '</details>';
+  /* am Handy sieht man nur eine Person: ein Hinweis führt zu dem, was sie gemeinsam mit anderen hat (die Karte selbst steht nur bei „Gemeinsam“) */
+  const mine = J || UI.wide ? [] : Tk.joint(d).filter(t => Tk.shared(t, d) && Tk.members(t, d).includes(m.id) && !Tk.isDone(t, d, m.id));
+  const more = mine.length ? '<button type="button" class="tjoint" data-act="tkPick" data-m="_all">👥 <span>Dazu gemeinsam: <b>' + esc(mine.slice(0, 2).map(t => t.t).join(', ')) + (mine.length > 2 ? ' +' + (mine.length - 2) : '') + '</b></span>' + ic('r') + '</button>' : '';
   const pct = ts.length ? Math.round(done / ts.length * 100) : 0;
-  return '<div class="tcol" style="--c:' + m.c + '"><div class="tch">' + av(m, UI.wide ? 46 : 40) + '<div><b>' + esc(m.n) + '</b><small>' + (ts.length ? done + ' von ' + ts.length + ' erledigt' : 'nichts zu tun') + '</small></div>' + (m.id !== '_all' ? '<span class="tpts">' + (Pts.money() ? '💶 ' : '') + Pts.f(Pts.bal(m.id)) + '</span>' : '') + '</div>' +
-    (ts.length ? '<div class="tprog"><i style="width:' + pct + '%"></i></div>' : '') + (h || '<div class="empty sm">Frei! 🎈</div>') + (ts.length && done === ts.length ? '<div class="alldone">🎉 Alles geschafft!</div>' : '') + '</div>';
+  return '<div class="tcol' + (J ? ' joint' : '') + '" style="--c:' + m.c + '"><div class="tch">' + av(m, UI.wide ? 46 : 40) + '<div><b>' + esc(m.n) + '</b><small>' + (ts.length ? done + ' von ' + ts.length + ' erledigt' : 'nichts zu tun') + '</small></div>' + (m.id !== '_all' ? '<span class="tpts">' + (Pts.money() ? '💶 ' : '') + Pts.f(Pts.bal(m.id)) + '</span>' : '') + '</div>' +
+    (ts.length ? '<div class="tprog"><i style="width:' + pct + '%"></i></div>' : '') + (h || (more ? '' : '<div class="empty sm">Frei! 🎈</div>')) + (ts.length && done === ts.length ? '<div class="alldone">🎉 Alles geschafft!</div>' : '') + more + '</div>';
 }
 
 /* Handy: Aufgaben (Tag) · Woche (Haushaltsplan) · Listen */
@@ -3633,6 +3736,8 @@ const tkSeg = () => '<div class="segbar"><button class="' + (!UI.p.mode ? 'on' :
 const navB = n => '<button class="ib" data-act="tkNav" data-n="' + n + '" aria-label="' + (n < 0 ? 'zurück' : 'weiter') + '">' + ic(n < 0 ? 'l' : 'r') + '</button>';
 V.aufgaben = {
   fab: true,
+  /* Handy mit vielen Reitern (mehr als fünf): den gewählten ins Bild rücken */
+  after(vw) { const box = $('.mselect', vw), on = box && $('.msel.on', box); if (on && box.scrollWidth > box.clientWidth + 2) { const b = box.getBoundingClientRect(), r = on.getBoundingClientRect(); if (r.left < b.left || r.right > b.right) box.scrollLeft += r.left - b.left - (b.width - r.width) / 2; } },
   title() {
     if (UI.p.mode === 'verw') return '<h2>Aufgaben verwalten</h2>';
     if (UI.p.mode === 'woche') {
@@ -3657,13 +3762,15 @@ V.aufgaben = {
     if (UI.p.mode === 'woche') return hhPlan();
     const d = tkDay(), ppl = M.people();
     if (!ppl.length) return '<div class="empty">Lege zuerst unter „Mehr → Einstellungen → Familie“ Personen an.</div>';
-    const cols = ppl.slice(); if (Tk.all().some(t => Tk.onDay(t, d) && Tk.open(t, d))) cols.push({ id: '_all', n: 'Alle', c: '#8C919B' });
+    const cols = ppl.slice(), joint = Tk.joint(d); if (joint.length) cols.push({ id: '_all', n: 'Gemeinsam', c: '#8C919B' });
     if (!Tk.all().length) return '<div class="empty big">' + ic('check') + '<p>Noch keine Aufgaben.</p><div class="row c"><button class="btn pri" data-act="tkTpl">Vorlagen nutzen</button><button class="btn ghost" data-act="tkNew">Eigene Aufgabe</button></div></div>';
-    if (UI.wide) return '<div class="board" data-keep="board">' + cols.map(m => taskColumn(m, d)).join('') + '</div>';
-    /* Handy: die Kacheln oben sind Reiter – gezeigt wird eine Person (oder „Alle“ = Aufgaben ohne feste Person) */
-    const cnt = m => m.id === '_all' ? Tk.all().filter(t => Tk.onDay(t, d) && Tk.open(t, d)) : Tk.forMember(m.id, d);
-    const sel = UI.p.m && cols.find(m => m.id === UI.p.m) ? UI.p.m : (D.m && cols.find(m => m.id === D.m && cnt(m).length) ? D.m : (cols.find(m => cnt(m).length) || cols[0]).id);
-    return '<div class="mselect">' + cols.map(m => { const ts = cnt(m), dn = ts.filter(t => Tk.isDone(t, d, m.id)).length; return '<button class="msel' + (m.id === sel ? ' on' : '') + '" data-act="tkPick" data-m="' + m.id + '" style="--c:' + m.c + '">' + av(m, 40) + '<span>' + esc(m.n) + '</span>' + (ts.length ? '<small>' + dn + '/' + ts.length + '</small>' : '') + '</button>'; }).join('') + '</div>' +
+    /* Tablet: „Gemeinsam“ steht oben über die ganze Breite (es geht alle an), darunter die Personen */
+    if (UI.wide) return '<div class="board" data-keep="board">' + cols.filter(m => m.id === '_all').concat(cols.filter(m => m.id !== '_all')).map(m => taskColumn(m, d)).join('') + '</div>';
+    /* Handy: die Kacheln oben sind Reiter – gezeigt wird eine Person (nur ihr Eigenes) oder „Gemeinsam“ (geteilte Aufgaben und solche ohne feste Person, jede einmal) */
+    const cnt = m => m.id === '_all' ? joint : Tk.own(m.id, d);
+    const forMe = D.m && joint.some(t => Tk.open(t, d) || Tk.members(t, d).includes(D.m));          // habe ich nichts Eigenes, aber etwas Gemeinsames: dort anfangen
+    const sel = UI.p.m && cols.find(m => m.id === UI.p.m) ? UI.p.m : (D.m && cols.find(m => m.id === D.m && cnt(m).length) ? D.m : D.m && cols.find(m => m.id === D.m) && forMe ? '_all' : (cols.find(m => cnt(m).length) || cols[0]).id);
+    return '<div class="mselect' + (cols.length <= 5 ? ' fit' : '') + '">' + cols.map(m => { const ts = cnt(m), dn = ts.filter(t => Tk.isDone(t, d, m.id)).length; return '<button class="msel' + (m.id === sel ? ' on' : '') + '" data-act="tkPick" data-m="' + m.id + '" style="--c:' + m.c + '">' + av(m, 40) + '<span>' + esc(m.n) + '</span>' + (ts.length ? '<small>' + dn + '/' + ts.length + '</small>' : '') + '</button>'; }).join('') + '</div>' +
       taskColumn(cols.find(m => m.id === sel), d);
   }
 };
@@ -3796,7 +3903,7 @@ ACT.hhCat = () => Lock.need('x', () => {
   const sync = () => {
     const v = F.read(sh.el), n = $$('input[data-g]:checked', sh.el).length, ms = (v.m || []).filter(x => x !== '_all');
     $('.hh-ms', sh.el).hidden = v.wm === 'o';
-    $('[data-h="wm"]', sh.el).textContent = v.wm === 'o' ? 'Die Aufgaben stehen bei „Alle“. Wer sie erledigt, hakt sie ab.' : v.wm === 'r' ? 'Die Personen wechseln sich jede Woche ab – die Aufgaben werden gleich verteilt.' : ms.length > 1 ? 'Es reicht, wenn eine der Personen es erledigt.' : 'Diese Person ist immer dran.';
+    $('[data-h="wm"]', sh.el).textContent = v.wm === 'o' ? 'Die Aufgaben stehen bei „Gemeinsam“. Wer sie erledigt, hakt sie ab.' : v.wm === 'r' ? 'Die Personen wechseln sich jede Woche ab – die Aufgaben werden gleich verteilt.' : ms.length > 1 ? 'Es reicht, wenn eine der Personen es erledigt.' : 'Diese Person ist immer dran.';
     if (!touched) st.checked = v.wm !== 'o' && ms.some(x => kids.has(x));              // Sterne vorschlagen, sobald ein Kind dabei ist
     ok.disabled = !n; ok.textContent = n ? plural(n, 'Aufgabe', 'Aufgaben') + ' in den Plan' : 'Erst Aufgaben antippen';
   };
@@ -3870,15 +3977,19 @@ function tkForm(id, pre) {
   const sh = Sheet.open({ title: t ? 'Aufgabe bearbeiten' : hh0 ? 'Neue Haushalts-Aufgabe' : 'Neue Aufgabe', html, wide: UI.wide }), f = $('form', sh.el);
   const chip = (v, txt, on) => '<button type="button" class="chip" data-v="' + v + '" aria-pressed="' + !!on + '">' + txt + '</button>';
   let rn = rn0, ph = ph0;
+  /* neue Aufgabe für mehrere: Solange niemand selbst wählt, schlägt die App vor – sind Eltern dabei, „Gemeinsam – einer reicht“ (eine Aufgabe für alle),
+     nur Kinder: „Jeder für sich“ (Zähne putzen muss jedes selbst). Im Haushaltsplan ist „Gemeinsam“ ohnehin vorgewählt. */
+  let mmT = !!t || mm0 !== 'each';
   const sync = () => {
-    const v = F.read(f), ms = (v.m || []).filter(x => x !== '_all'), rout = v.k !== 'o';
+    let v = F.read(f); const ms = (v.m || []).filter(x => x !== '_all'), rout = v.k !== 'o';
+    if (!mmT && ms.length > 1) { const want = ms.some(x => (M.get(x) || {}).r === 'p') ? 'one' : 'each'; if (v.mm !== want) { for (const b of $$('[data-f="mm"] .chip', f)) b.setAttribute('aria-pressed', String(b.dataset.v === want)); v = F.read(f); } }
     if (v.rn != null) rn = v.rn; if (v.ph != null) ph = +v.ph;
     $('.k-r', f).hidden = !rout; $('.k-o', f).hidden = rout;
-    const hw = $('[data-h="who"]', f); hw.textContent = !ms.length ? 'Niemand ausgewählt = offen: Wer Zeit hat, macht es (steht bei „Alle“).' : ms.length === 1 ? 'Tipp: Tippe mehrere Personen an, um die Aufgabe zu teilen.' : ''; hw.hidden = ms.length > 1;
+    const hw = $('[data-h="who"]', f); hw.textContent = !ms.length ? 'Niemand ausgewählt = offen: Wer Zeit hat, macht es (steht bei „Gemeinsam“).' : ms.length === 1 ? 'Tipp: Tippe mehrere Personen an, um die Aufgabe zu teilen.' : ''; hw.hidden = ms.length > 1;
     $('.mmrow', f).hidden = ms.length < 2;
     const rb = $('[data-f="mm"] [data-v="rot"]', f); rb.hidden = !rout; if (!rout && v.mm === 'rot') { rb.setAttribute('aria-pressed', 'false'); $('[data-f="mm"] [data-v="one"]', f).setAttribute('aria-pressed', 'true'); }
     const mm = !rout && v.mm === 'rot' ? 'one' : v.mm;
-    $('[data-h="mm"]', f).textContent = mm === 'one' ? 'Die Aufgabe steht bei allen. Hakt einer ab, ist sie für alle erledigt.' : mm === 'rot' ? 'Jede Woche ist eine andere Person dran – der Reihe nach.' : 'Jede Person hat die Aufgabe für sich und hakt selbst ab.';
+    $('[data-h="mm"]', f).textContent = mm === 'one' ? 'Die Aufgabe steht einmal da, unter „Gemeinsam“. Hakt einer ab, ist sie für alle erledigt.' : mm === 'rot' ? 'Jede Woche ist eine andere Person dran – der Reihe nach.' : 'Die Aufgabe steht bei jeder Person einzeln – also ' + ms.length + '-mal. Jeder hakt für sich ab.';
     const rr = $('.rotrow', f); rr.hidden = mm !== 'rot';
     if (!ms.includes(rn)) rn = ms[0] || '';
     $('[data-f="rn"]', f).innerHTML = ms.map(x => { const m = M.get(x); return '<button type="button" class="chip" data-v="' + x + '" aria-pressed="' + (x === rn) + '" style="' + mcol(m) + '">' + av(m, 24) + '<span>' + esc(m.n) + '</span></button>'; }).join('');
@@ -3886,7 +3997,7 @@ function tkForm(id, pre) {
     $('.ivrow', f).hidden = iv < 2; $('[data-h="rn"]', f).textContent = iv > 1 ? 'Beim nächsten Mal ist dran' : 'Diese Woche ist dran';
     $('[data-f="ph"]', f).innerHTML = Array.from({ length: iv }, (_, i) => chip(i, i === 0 ? 'diese Woche' : i === 1 ? 'nächste Woche' : 'in ' + i + ' Wochen', i === ph)).join('');
   };
-  f.addEventListener('chips', sync); sync();
+  f.addEventListener('chips', e => { if (e.target && e.target.dataset && e.target.dataset.f === 'mm') mmT = true; sync(); }); sync();
   /* neue Aufgabe: der Schalter „Haushaltsplan“ folgt dem Namen (Staubsaugen → an), bis man ihn selbst umlegt */
   let hhT = !!t; f.hh.addEventListener('change', () => { hhT = true; });
   f.t.addEventListener('input', () => {
@@ -5246,7 +5357,7 @@ function ktView() {
     (g ? (s.kc <= g ? '<b>noch ' + Kcal.fmt(g - s.kc) + ' kcal</b>' : '<b>' + Kcal.fmt(s.kc - g) + ' kcal über dem Ziel</b>') + '<small>Ziel ' + Kcal.fmt(g) + ' kcal · <button type="button" class="lnk" data-act="ktGoal">ändern</button></small>'
       : '<b>' + Kcal.fmt(s.kc) + ' kcal gegessen</b><small><button type="button" class="lnk" data-act="ktGoal">Tagesziel festlegen</button></small>') +
     '<div class="kt-mac">' + [['p', 'Eiweiß', 90], ['c', 'Kohlenhydrate', 260], ['f', 'Fett', 80]].map(([k, t, mx]) => '<span><i style="--v:' + Math.min(100, Math.round(s[k] / mx * 100)) + '%"></i>' + t + ' <b>' + Math.round(s[k]) + ' g</b></span>').join('') + '</div></div></div>';
-  const add = '<div class="kt-addbar"><label class="btn pri">📷 Foto machen<input type="file" accept="image/*" capture="environment" data-ktfile hidden></label><label class="btn ghost">🖼️ Aus Fotos wählen<input type="file" accept="image/*" multiple data-ktfile hidden></label>' +
+  const add = '<div class="kt-addbar"><label class="btn pri" for="' + Pick.input('kt-cam', { accept: 'image/*', capture: 'environment' }, fs => ktFiles(fs)) + '">📷 Foto machen</label><label class="btn ghost" for="' + Pick.input('kt-lib', { accept: 'image/*', multiple: true }, fs => ktFiles(fs)) + '">🖼️ Aus Fotos wählen</label>' +
     '<button type="button" class="btn ghost" data-act="ktText">✏️ Eintippen</button><button type="button" class="btn ghost" data-act="ktRc">📖 Aus Rezepten</button><button type="button" class="btn ghost" data-act="ktAgain">🔁 Nochmal</button></div>' +
     (typeof AI !== 'undefined' && AI.on() ? '' : '<p class="hint">Für Fotos braucht es Claude (Mehr → Kids-Modus → Claude). Eintippen und „Aus Rezepten“ gehen auch ohne.</p>');
   const sec = KT_SL.map(([k, t, e]) => { const x = l.filter(y => (y.sl || Kt.slotOf(y.at)) === k), ss = Kt.sum(x); return '<div class="kt-sl"><div class="kt-slh"><span>' + e + ' ' + t + '</span>' + (x.length ? '<b>' + Kcal.fmt(ss.kc) + ' kcal</b>' : '') + '</div>' + (x.length ? x.map(y => ktRow(m, d, y)).join('') : '<p class="hint kt-none">Noch nichts</p>') + '</div>'; }).join('');
@@ -5343,8 +5454,7 @@ async function ktFiles(files) {
   }
   if (k.sh.el.isConnected) k.run();
 }
-document.addEventListener('change', e => { const t = e.target; if (!t.matches || !t.matches('[data-ktfile]')) return; const fs = [...(t.files || [])]; t.value = ''; if (fs.length) ktFiles(fs); });
-ACT.ktPhoto = () => { const i = document.createElement('input'); i.type = 'file'; i.accept = 'image/*'; i.setAttribute('capture', 'environment'); i.onchange = () => ktFiles([...i.files]); i.click(); };
+ACT.ktPhoto = () => Pick.open(Pick.input('kt-cam', { accept: 'image/*', capture: 'environment' }, fs => ktFiles(fs)));
 
 /* ---- Eintippen: „2 Brötchen mit Butter und Marmelade“ – mit Claude, sonst mit der eigenen Tabelle ---- */
 function ktLocal(t) {
@@ -5687,9 +5797,14 @@ function dragSort(box) {
 
 /* ===== Ansicht: Fotos + Bilderrahmen, Bildschirmschoner, Nachtruhe, Bildschirm anlassen ===== */
 const Ph = { all() { return Object.entries(S().ph || {}).map(([id, v]) => ({ id, ...v })).sort((a, b) => b.at - a.at); } };
+/* das Datei-Feld für „Fotos auswählen“ liegt außerhalb der Seite (siehe Pick) – so geht die Auswahl nicht verloren, wenn die Seite währenddessen neu gezeichnet wird */
+const phPick = () => Pick.input('ph-upl', { accept: 'image/*', multiple: true }, files => phUpload(files));
+/* Fotos brauchen einen Moment, bis sie beim Server liegen (je Foto ein kleines und ein großes Bild). Solange steht das auf der Seite – sonst schließt man die App zu früh. */
+const phWaitLine = () => { const n = Math.ceil(Store.q.filter(o => o.m === 'blob').length / 2); return n ? '⏳ ' + (n === 1 ? 'Noch 1 Foto wird' : 'Noch ' + n + ' Fotos werden') + ' übertragen' + (navigator.onLine ? ' – lass die App so lange offen.' : ', sobald wieder Internet da ist.') : ''; };
+Store.on(p => { if (p !== '#queue' && p !== '#status') return; const el = $('#view .phq'); if (el) { const t = phWaitLine(); el.textContent = t; el.hidden = !t; } });
 V.fotos = {
   title() { return '<h2>Fotos & Bilderrahmen</h2>'; },
-  tools() { return '<button class="btn ghost" data-act="frStart">' + ic('play') + (UI.wide ? ' Bilderrahmen' : '') + '</button><label class="btn pri">' + ic('plus') + (UI.wide ? ' Fotos' : '') + '<input type="file" accept="image/*" multiple hidden data-upl="1"></label>'; },
+  tools() { return '<button class="btn ghost" data-act="frStart">' + ic('play') + (UI.wide ? ' Bilderrahmen' : '') + '</button><label class="btn pri" for="' + phPick() + '" aria-label="Fotos hinzufügen">' + ic('plus') + (UI.wide ? ' Fotos' : '') + '</label>'; },
   render() {
     const l = Ph.all(), fr = setting('frame', {});
     const set = '<div class="card frset"><h4>' + ic('photo') + ' Bilderrahmen</h4>' +
@@ -5698,28 +5813,43 @@ V.fotos = {
       (isWall() ? '<label class="lbl">Automatisch starten nach<select class="inp" data-dev="idle">' + [[0, 'Nie'], [2, '2 Min.'], [5, '5 Min.'], [10, '10 Min.'], [20, '20 Min.'], [60, '1 Std.']].map(([v, t]) => '<option value="' + v + '"' + ((D.idle ?? 0) === v ? ' selected' : '') + '>' + t + ' ohne Berührung</option>').join('') + '</select></label>' : '') + '</div>' +
       (isWall() ? '<p class="hint">Steht auf „Nie“, startet der Bilderrahmen nur, wenn du oben auf „Bilderrahmen“ tippst. Nachtruhe und Bildschirm stellst du unter Mehr → Einstellungen ein.</p>' : '<p class="hint">Fotos, die du hier hochlädst, erscheinen sofort im Bilderrahmen am Tablet.</p>') + '</div>';
     const tip = '<p class="hint phtip">' + ic('photo', 'xs') + ' <b>Mehrere auf einmal:</b> ' + (/Android/i.test(navigator.userAgent) ? 'im Auswahlfenster das erste Foto <b>lange drücken</b>, dann weitere antippen → <b>Auswählen</b>. Nicht „Kamera“ wählen.' : /iPhone|iPad/i.test(navigator.userAgent) ? '„Fotomediathek“ → mehrere antippen (oder mit dem Finger drüberwischen) → <b>Hinzufügen</b>.' : 'im Auswahlfenster mit Strg bzw. ⌘ mehrere anklicken.') + '</p>';
-    if (!l.length) return set + '<div class="empty big">' + ic('photo') + '<p>Noch keine Fotos. Lade Fotos vom Handy hoch – sie erscheinen im Bilderrahmen am Tablet.</p><label class="btn pri">' + ic('plus') + ' Fotos auswählen<input type="file" accept="image/*" multiple hidden data-upl="1"></label>' + tip + '</div>';
-    return set + tip + '<div class="phgrid">' + l.map(p => '<button class="ph" data-act="phOpen" data-id="' + p.id + '"><img data-blob="' + p.th + '" alt="" loading="lazy">' + (p.by && M.get(p.by) ? av(M.get(p.by), 22, 'phby') : '') + '</button>').join('') + '</div><p class="hint c">' + plural(l.length, 'Foto', 'Fotos') + '</p>';
+    const wl = phWaitLine(), wait = '<p class="hint phq"' + (wl ? '' : ' hidden') + '>' + wl + '</p>';
+    if (!l.length) return set + wait + '<div class="empty big">' + ic('photo') + '<p>Noch keine Fotos. Lade Fotos vom Handy hoch – sie erscheinen im Bilderrahmen am Tablet.</p><label class="btn pri" for="' + phPick() + '">' + ic('plus') + ' Fotos auswählen</label>' + tip + '</div>';
+    return set + tip + wait + '<div class="phgrid">' + l.map(p => '<button class="ph" data-act="phOpen" data-id="' + p.id + '"><img data-blob="' + p.th + '" alt="" loading="lazy">' + (p.by && M.get(p.by) ? av(M.get(p.by), 22, 'phby') : '') + '</button>').join('') + '</div><p class="hint c">' + plural(l.length, 'Foto', 'Fotos') + '</p>';
   }
 };
 document.addEventListener('change', async e => {
   const el = e.target;
   if (el.dataset && el.dataset.set) { const [a, b] = el.dataset.set.split('.'); const v = isNaN(+el.value) ? el.value : +el.value; Store.set('set/' + a + '/' + b, v); }
   if (el.dataset && el.dataset.dev) { D[el.dataset.dev] = isNaN(+el.value) ? el.value : +el.value; saveDev(); Idle.last = Date.now(); }
-  if (el.dataset && el.dataset.upl) { const files = [...el.files]; el.value = ''; await phUpload(files); }
 });
+/* Fotos nacheinander verkleinern und ablegen. Ein Foto, das sich nicht lesen lässt, hält die anderen nicht auf; am Ende steht ehrlich da, wie viele es geworden sind.
+   Zwischen zwei Fotos eine kurze Pause und das große Original gleich wieder freigeben – sonst geht dem Handy bei vielen großen Fotos der Speicher aus.
+   Wer währenddessen noch einmal Fotos auswählt, verliert nichts: Sie reihen sich hinten ein. */
+let phBusy = 0; const phMore = [];
 async function phUpload(files) {
-  if (!files.length) return; let n = 0;
-  for (const f of files) {
-    try {
-      toast('Foto ' + (++n) + ' von ' + files.length + ' wird vorbereitet …', { ms: 1500 });
-      const im = await loadImg(f), full = shrink(im, 1920, .82), th = shrink(im, 420, .72), id = uid(), fid = 'f' + id, tid = 't' + id;
-      await Blobs.put(tid, th.url); await Blobs.put(fid, full.url);
-      Store.set('ph/' + id, { f: fid, th: tid, at: Date.now(), by: D.m || '', w: full.w, h: full.h });
-    } catch (x) { toast('Ein Foto ließ sich nicht lesen', { bad: true }); Log.add('Foto: ' + x.message); }
-  }
-  toast(plural(n, 'Foto', 'Fotos') + ' hinzugefügt ✓ – ' + (navigator.onLine ? 'wird übertragen' : 'wird übertragen, sobald Internet da ist'));
-  if (n) Act.log('ph', 'hat ' + (n === 1 ? 'ein Foto' : n + ' Fotos') + ' hochgeladen');
+  files = [...(files || [])]; if (!files.length) return;
+  if (phBusy) { phMore.push(...files); return; }
+  phBusy = 1; let ok = 0, bad = 0, i = 0;
+  const wait = (p, ms) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('dauert zu lange')), ms))]);
+  try {
+    while (i < files.length) {
+      const f = files[i++], n = files.length + phMore.length;
+      toast(n > 1 ? 'Foto ' + i + ' von ' + n + ' wird vorbereitet …' : 'Foto wird vorbereitet …', { id: 'phup', ms: 40000 });
+      try {
+        const im = await wait(loadImg(f), 30000), full = shrink(im, 1920, .82), th = shrink(im, 420, .72), id = uid(), fid = 'f' + id, tid = 't' + id;
+        try { im.src = ''; } catch (e) { }
+        if (!/^data:image\/jpeg;base64,.{200}/.test(full.url)) throw new Error('Bild leer (' + (f.type || '?') + ', ' + Math.round((f.size || 0) / 1024) + ' KB)');
+        await Blobs.put(tid, th.url); await Blobs.put(fid, full.url);
+        Store.set('ph/' + id, { f: fid, th: tid, at: Date.now() + i, by: D.m || '', w: full.w, h: full.h }); ok++;
+      } catch (x) { bad++; Log.add('Foto ' + i + '/' + n + ' (' + (f.name || '?') + ', ' + (f.type || '?') + ', ' + Math.round((f.size || 0) / 1024) + ' KB): ' + ((x && x.message) || x)); }
+      await new Promise(r => setTimeout(r, 60));
+      if (phMore.length) files.push(...phMore.splice(0));
+    }
+  } finally { phBusy = 0; }
+  const n = files.length;
+  if (ok) { toast((bad ? ok + ' von ' + n + ' Fotos' : plural(ok, 'Foto', 'Fotos')) + ' hinzugefügt ✓' + (bad ? ' – ' + (bad === 1 ? 'eins ließ' : bad + ' ließen') + ' sich nicht lesen' : '') + ' · ' + (navigator.onLine ? 'wird übertragen' : 'wird übertragen, sobald Internet da ist'), { id: 'phup', ms: bad ? 8000 : 4500, bad: !!bad }); Act.log('ph', 'hat ' + (ok === 1 ? 'ein Foto' : ok + ' Fotos') + ' hochgeladen'); }
+  else toast((n === 1 ? 'Das Foto ließ' : 'Die Fotos ließen') + ' sich nicht lesen. Woran es lag, steht unter Mehr → Einstellungen → Daten → Fehlerprotokoll.', { id: 'phup', bad: true, ms: 9000 });
 }
 ACT.phOpen = async a => {
   const p = (S().ph || {})[a.dataset.id]; if (!p) return;
@@ -6081,7 +6211,7 @@ V.einstellungen = {
     h += sec(ic('dl') + ' Daten',
       '<p class="bkst">🛟 <b>Automatische Sicherung</b> jede Nacht, 7 Tage aufbewahrt (ohne Fotos). ' + (bk && bk.at ? 'Zuletzt: ' + Dt.fmt(Dt.ymd(new Date(bk.at)), 'rel').toLowerCase() + ', ' + Dt.hm(new Date(bk.at)) + ' Uhr.' : 'Die erste entsteht heute Nacht.') + '</p>' +
       '<div class="row wrap"><button class="btn ghost" data-act="bkList">🛟 Sicherungen ansehen</button><button class="btn ghost" data-act="go" data-v="papierkorb">🗑️ Papierkorb' + (trN ? ' (' + trN + ')' : '') + '</button></div>' +
-      '<div class="row wrap"><button class="btn ghost" data-act="backup">' + ic('dl') + ' Sicherung herunterladen</button><label class="btn ghost">' + ic('up') + ' Sicherung einspielen<input type="file" accept=".json,application/json" hidden id="restore"></label><button class="btn ghost" data-act="reload">' + ic('refresh') + ' App neu laden</button></div>' +
+      '<div class="row wrap"><button class="btn ghost" data-act="backup">' + ic('dl') + ' Sicherung herunterladen</button><label class="btn ghost" for="' + Pick.input('restore', { accept: '.json,application/json' }, fs => restoreBackup(fs[0])) + '">' + ic('up') + ' Sicherung einspielen</label><button class="btn ghost" data-act="reload">' + ic('refresh') + ' App neu laden</button></div>' +
       '<details><summary>Fehlerprotokoll (' + Log.list.length + ')</summary><pre class="log">' + esc(Log.list.slice(0, 40).join('\n') || 'Keine Fehler 👍') + '</pre><button class="btn ghost sm" data-act="logCopy">' + ic('copy') + ' Kopieren</button></details>' +
       '<details><summary>Gerät abmelden</summary><p class="hint">Entfernt die Familie nur von diesem Gerät. Die Daten bleiben für alle anderen erhalten.</p><button class="btn danger" data-act="leave">Von diesem Gerät abmelden</button></details>');
     h += '<p class="hint c">Familienplaner ' + APP_V + ' · Stand ' + APP_STAND + ' · Verbindung: ' + esc(Store.status) + (Store.q.length ? ' · ' + Store.q.length + ' Änderungen warten' : '') + '</p>';
@@ -6103,7 +6233,6 @@ V.einstellungen = {
       if (t.dataset.devname) { D.nm = t.value.trim(); saveDev(); devBeat(); }
       if (t.dataset.setname) Lock.need('x', () => Store.set('meta/name', t.value.trim() || 'Familie'));
       if (t.dataset.vol) { D.vol = +t.value; D.snd = +t.value > 0; saveDev(); }
-      if (t.id === 'restore' && t.files[0]) restoreBackup(t.files[0]);
       if (t.dataset.dev === 'theme') applyTheme();
     });
     $('#cityq', el) && $('#cityq', el).addEventListener('keydown', e => { if (e.key === 'Enter') ACT.citySearch(); });
@@ -6160,10 +6289,10 @@ V.hilfe = {
       q('Mitteilungen kommen nicht an?', '<p>Mehr → Einstellungen → „Mitteilungen auf diesem Gerät“ → <b>Test senden</b>. Der Test zeigt in vier Schritten, wo es hängt: Anmeldung, Test direkt auf dem Gerät, Test über die Zwischenstation und ob er angekommen ist. Darunter steht, was zu tun ist.</p><p>Abgelaufene Anmeldungen erneuert die App von selbst.</p>') +
       q('Mitteilungen aufs Handy', '<p>Wecker, Erinnerungen und „neuer Termin“ kommen als Mitteilung aufs Handy, wenn die <b>Zwischenstation</b> eingerichtet ist. Auf dem iPhone geht das nur in der App vom Home-Bildschirm (nicht in Safari) und ab iOS 16.4.</p><p>Dann: Mehr → Einstellungen → Mitteilungen → <b>Einschalten</b>.</p>') +
       q('Aufgaben, Routinen & Punkte', '<p>Routinen wiederholen sich an den gewählten Tagen (z. B. Zähne putzen morgens und abends). Kinder haken am Tablet selbst ab und sammeln Sterne ⭐. Unter „Punkte“ tauschen sie Sterne gegen Belohnungen, die ihr festlegt.</p>') +
-      q('Haushaltsplan, Aufgaben teilen und verschieben', '<p>Aufgaben → <b>🏠 Woche</b> zeigt, wer in dieser Woche was im Haushalt macht. Mit <b>🏠 Standard-Aufgaben</b> kreuzt ihr an, was bei euch anfällt (Staubsaugen, Bad putzen, Müll …) – jede mit passendem Rhythmus, auch alle 2 oder 4 Wochen.</p><p><b>Wer macht das?</b> Eine Person antippen = nur diese Person. Mehrere antippen = teilen: <b>gemeinsam</b> (einer reicht), <b>jeder für sich</b> oder <b>reihum</b> (jedes Mal ist die nächste Person dran). Niemand angetippt = <b>offen</b>: Wer Zeit hat, macht es – diese Aufgaben stehen bei „Alle“. Sterne sind bei jeder Aufgabe möglich; es bekommt sie, wer abhakt.</p><p><b>⋮ an jeder Aufgabe</b> (nur Eltern): an jemand anderen geben, auf einen anderen Tag schieben – „nur an diesem Tag“ oder „immer“ –, alles bearbeiten oder löschen. Jede Änderung lässt sich direkt rückgängig machen.</p>') +
+      q('Haushaltsplan, Aufgaben teilen und verschieben', '<p>Aufgaben → <b>🏠 Woche</b> zeigt, wer in dieser Woche was im Haushalt macht. Mit <b>🏠 Standard-Aufgaben</b> kreuzt ihr an, was bei euch anfällt (Staubsaugen, Bad putzen, Müll …) – jede mit passendem Rhythmus, auch alle 2 oder 4 Wochen.</p><p><b>Wer macht das?</b> Eine Person antippen = nur diese Person. Mehrere antippen = teilen: <b>gemeinsam</b> (einer reicht), <b>jeder für sich</b> oder <b>reihum</b> (jedes Mal ist die nächste Person dran). Niemand angetippt = <b>offen</b>: Wer Zeit hat, macht es. Gemeinsame und offene Aufgaben stehen <b>einmal</b> unter <b>„Gemeinsam“</b> – nicht bei jeder Person noch einmal. „Jeder für sich“ steht dagegen bei jeder Person einzeln. Sterne sind bei jeder Aufgabe möglich; es bekommt sie, wer abhakt.</p><p><b>⋮ an jeder Aufgabe</b> (nur Eltern): an jemand anderen geben, auf einen anderen Tag schieben – „nur an diesem Tag“ oder „immer“ –, alles bearbeiten oder löschen. Jede Änderung lässt sich direkt rückgängig machen.</p>') +
       q('Kids-Modus', '<p><b>Einschalten</b> geht von jeder Seite: am Tablet links unten das kleine Gesicht 🙂 neben dem Schloss (es bleibt auf jeder Seite im Bild), am Handy klein ganz rechts in der unteren Leiste „Kids“ (oder Mehr → Kids-Modus). <b>Ausschalten:</b> im Kids-Modus das kleine Schloss oben rechts – mit der Eltern-PIN. Dann sehen die Kinder ihre Aufgaben groß zum Abhaken, was als Nächstes kommt und was es zu essen gibt. <b>Vorlesen</b> liest den Tag vor, bei <b>Frag mich!</b> fragen sie per Stimme, zum Beispiel „Wann ist Fußball?“ oder „Wie oft muss ich noch schlafen bis Weihnachten?“. Die Antworten kommen aus eurem Familienplaner, ohne KI und ohne Kosten.</p><p><b>Ausschalten:</b> unten rechts auf „Eltern“ tippen – im Tierzimmer, im Spieltreff und bei den Lernspielen auf das kleine Schloss oben. Mit Eltern-PIN geht das nur mit der PIN. Damit die Kinder auch nicht aus der App herauskommen: App anheften (siehe „So bleibt die App immer vorne“).</p>', 'kids') +
       q('Haustier füttern, streicheln, spielen', '<p>Im Kids-Modus aufs Tier tippen – es hat ein eigenes Zimmer. Dort lebt es: atmet, hüpft, läuft herum, gähnt abends und schläft nachts.</p><ul><li><b>Füttern:</b> Essen aufs Tier ziehen oder antippen. Jeden Tag 2 Portionen, für jede erledigte Aufgabe eine mehr. Jedes Tier hat ein Lieblingsessen.</li><li><b>Streicheln:</b> mit dem Finger übers Tier – Herzchen und sein eigenes Geräusch. Dreimal schnell tippen kitzelt.</li><li><b>Ball, Baden, Bürsten, Tricks</b> – neue Tricks, Kleidung und Zuhause (Strand, Schloss, Unterwasser, Weltraum) kommen mit den Leveln, ohne Sterne auszugeben.</li><li><b>Hunger, Liebe, Spaß</b> sinken tagsüber langsam. Das Tier wird nie krank – es vermisst die Kinder höchstens.</li><li><b>Spieltreff:</b> alle Tiere zusammen auf der Wiese.</li></ul>') +
-      q('Lernspiele beim Tier', '<p>Im Tierzimmer auf <b>🎓</b> tippen: Das Tier wird zum Lehrer und fragt mit seiner Stimme – ganz ohne Schrift. An der Tafel steht die Aufgabe als Bild, geantwortet wird durch Antippen.</p><ul><li><b>21 Spiele in vier Farben:</b> Zahlen (gelb): Zählen, Mehr oder weniger, Zahlen suchen, Zahlenreihe, Plus, Minus, Malnehmen, Uhr. Sehen (rosa): Farben, Formen, Groß und klein, Schatten, Reihen. Denken (grün): Suchen, Gefühle, Was passt nicht, Paare finden, Jahreszeiten. Buchstaben (blau): Anfangsbuchstaben, Buchstaben suchen, Silben klatschen.</li><li><b>Einstellen (Eltern):</b> ⚙️ oben in der Spiele-Auswahl oder Mehr → Kids-Modus → „Lernspiele einstellen“. Je Kind: Schwierigkeit (automatisch nach Alter oder „Aufgaben wie für 3 bis 9 Jahre“), „Passt sich an“ und welche Spiele es sieht. Für alle: Aufgaben pro Runde (3, 5, 8, 10), Sterne am Tag und Sprechtempo.</li><li><b>Schwierigkeit:</b> Ohne eigene Einstellung richtet sie sich nach dem Alter (Geburtstag unter Familie & Profile) und passt sich an – klappt eine Runde ohne Fehler, wird es beim nächsten Mal etwas schwerer, bei vielen Fehlern leichter.</li><li><b>Sterne:</b> Für eine geschaffte Runde gibt es einen Stern, höchstens drei am Tag (einstellbar von 0 bis 5).</li><li><b>Ohne Schimpfen:</b> Bei einer falschen Antwort hilft das Tier, nach dem zweiten Versuch zeigt es die richtige.</li><li><b>Stimme:</b> Beim Lernen spricht das Tier langsamer und ruhiger als sonst – wie langsam, stellt ihr bei „Sprechtempo beim Lernen“ ein.</li></ul><p>Nachts schläft das Tier – dann wird nicht gelernt. Ist der Ton am Gerät aus, zeigt die Tafel bei manchen Spielen ein Bild als Hilfe.</p><p><b>Von selbst schwerer:</b> Ist eine Runde geschafft (höchstens ein Fehlgriff), wird genau dieses Spiel beim nächsten Mal eine Stufe schwerer – bei sehr vielen Fehlgriffen wieder leichter. Die Kinder sehen dafür kleine Sterne am Spiel, Eltern die Stufe im Einstell-Blatt (⚙️). Dort lässt sich „Passt sich an“ auch ausschalten.</p><p><b>🖼️ Familien-Memory:</b> die letzte Kachel. Paare finden mit euren eigenen Fotos (aus „Fotos & Bilderrahmen“) – allein oder reihum zu mehreren: Bilder der Mitspieler antippen, dann der grüne Knopf. Wer ein Paar findet, ist noch einmal dran.</p>') +
+      q('Lernspiele beim Tier', '<p>Im Tierzimmer auf <b>🎓</b> tippen: Das Tier wird zum Lehrer und fragt mit seiner Stimme – ganz ohne Schrift. An der Tafel steht die Aufgabe als Bild, geantwortet wird durch Antippen.</p><ul><li><b>21 Spiele in vier Farben:</b> Zahlen (gelb): Zählen, Mehr oder weniger, Zahlen suchen, Zahlenreihe, Plus, Minus, Malnehmen, Uhr. Sehen (rosa): Farben, Formen, Groß und klein, Schatten, Reihen. Denken (grün): Suchen, Gefühle, Was passt nicht, Paare finden, Jahreszeiten. Buchstaben (blau): Anfangsbuchstaben, Buchstaben suchen, Silben klatschen.</li><li><b>Einstellen (Eltern):</b> ⚙️ oben in der Spiele-Auswahl oder Mehr → Kids-Modus → „Lernspiele einstellen“. Je Kind: Schwierigkeit (automatisch nach Alter oder „Aufgaben wie für 3 bis 9 Jahre“), „Passt sich an“ und welche Spiele es sieht. Für alle: Aufgaben pro Runde (3, 5, 8, 10), Sterne am Tag und Sprechtempo.</li><li><b>Schwierigkeit:</b> Ohne eigene Einstellung richtet sie sich nach dem Alter (Geburtstag unter Familie & Profile) und passt sich an – klappt eine Runde ohne Fehler, wird es beim nächsten Mal etwas schwerer, bei vielen Fehlern leichter.</li><li><b>Sterne:</b> Für eine geschaffte Runde gibt es einen Stern, höchstens drei am Tag (einstellbar von 0 bis 5).</li><li><b>Ohne Schimpfen:</b> Bei einer falschen Antwort hilft das Tier, nach dem zweiten Versuch zeigt es die richtige.</li><li><b>Stimme:</b> Beim Lernen spricht das Tier langsamer und ruhiger als sonst – wie langsam, stellt ihr bei „Sprechtempo beim Lernen“ ein.</li></ul><p>Nachts schläft das Tier – dann wird nicht gelernt. Ist der Ton am Gerät aus, zeigt die Tafel bei manchen Spielen ein Bild als Hilfe.</p><p><b>Von selbst schwerer:</b> Ist eine Runde geschafft (höchstens ein Fehlgriff), wird genau dieses Spiel beim nächsten Mal eine Stufe schwerer – bei sehr vielen Fehlgriffen wieder leichter. Die Kinder sehen dafür kleine Sterne am Spiel, Eltern die Stufe im Einstell-Blatt (⚙️). Dort lässt sich „Passt sich an“ auch ausschalten.</p><p><b>🖼️ Familien-Memory:</b> die letzte Kachel. Paare finden mit euren eigenen Fotos – allein oder reihum zu mehreren: Bilder der Mitspieler antippen, dann der grüne Knopf. Wer ein Paar findet, ist noch einmal dran. Im Spiel sind nur die Fotos, die ihr unter „Fotos & Bilderrahmen“ hochgeladen habt (nicht die Profilbilder), jedes Motiv einmal – auch wenn ein Foto doppelt hochgeladen ist. Bei wenigen Fotos gibt es weniger Paare; erst unter drei Fotos helfen Tier- und Obstbilder aus.</p>') +
       q('Ausdrucken – Wochenplan, Essensplan, Haushaltsplan', '<p>Mehr → <b>🖨️ Ausdrucken</b>: Wähle, was aufs Papier soll (Wochenplan mit allen Terminen, Essensplan, Haushaltsplan zum Abhaken) und welche Woche. Erst kommt die <b>Vorschau</b> – je Plan ein Blatt A4 quer. Tippe ein Blatt an, um es groß zu sehen.</p><p><b>🖨️ Drucken</b> öffnet den Druck-Dialog des Geräts. Dafür braucht es einen Drucker, den das Gerät kennt (WLAN-Drucker, AirPrint). In der iPhone-App vom Home-Bildschirm öffnet „Drucken“ stattdessen das Teilen-Menü – dort <b>Drucken</b> wählen. <b>📤 Teilen</b> gibt die Blätter als PDF weiter: an die Familie, in „Dateien“ oder per Nachricht.</p><p>Private Termine (nur für bestimmte Personen) kommen nicht aufs Blatt. Im Wochenplan steht unten auch, wer die Kinder bringt und abholt, wenn ihr das eingetragen habt.</p>') +
       q('Krank-Protokoll – Fieber und Medizin mit Uhrzeit', '<p>Mehr → <b>🌡️ Krank-Protokoll</b> (nur für die Eltern, am Tablet hinter der Eltern-PIN): oben die Person wählen, dann <b>🌡️ Temperatur</b>, <b>💊 Medizin</b> oder <b>📝 Notiz</b> eintragen – jeweils mit Uhrzeit. Beide Eltern sehen sofort, was wann war.</p><p>Bei einer Medizin könnt ihr den <b>Abstand von der Packung</b> dazuschreiben (z. B. 6 Stunden). Dann steht oben „frühestens wieder ab …“, und wer dieselbe Medizin zu früh noch einmal eintragen will, wird gefragt. Die App schlägt selbst keine Mengen oder Abstände vor – sie rechnet nur mit eurer Angabe.</p><p>Ab zwei Messungen erscheint die <b>Fieberkurve</b> der letzten drei Tage. <b>📤 Verlauf für die Praxis</b> gibt alles als Text weiter. Einen Eintrag antippen: ändern oder löschen.</p>') +
       q('Licht & Rollläden – Shelly schalten', '<p>Mehr → <b>💡 Licht & Rollläden</b>. Einmal verbinden: In der Shelly-App unter Einstellungen → Benutzereinstellungen → <b>Autorisierungs-Cloud-Schlüssel</b> stehen die Server-Adresse und der Schlüssel – beides im Familienplaner eintragen. Der Schlüssel wird versiegelt gespeichert. Danach <b>Geräte suchen</b>: ankreuzen, was dazukommen soll, und rechts antippen, was es ist: Licht oder etwas anderes (zum Beispiel eine Steckdose), Rollladen oder <b>Markise</b>.</p>' +
@@ -13784,8 +13913,10 @@ function lnSheet(kid0) {
 
 /* ===== Familien-Memory: Paare finden mit den eigenen Fotos – allein oder reihum mit zwei und mehr Spielern. =====
    Steht als eigene Kachel hinter den Lernspielen der Kinder (kein Lernspiel mit Alters-Auswahl – ein Spiel für alle). Alles ohne Schrift: Mitspieler über ihre Bilder wählen, grüner Knopf = los.
-   Wer ein Paar findet, ist noch einmal dran; sonst kommt der Nächste. Bilder: Fotos aus „Fotos & Bilderrahmen“, dann die Bilder der
-   Familienmitglieder; reicht das nicht, füllen Tier- und Obstbilder auf. */
+   Wer ein Paar findet, ist noch einmal dran; sonst kommt der Nächste. Bilder: NUR die hochgeladenen Fotos aus „Fotos & Bilderrahmen“ – nicht die
+   Bilder der Familienmitglieder (so gewünscht: ist das Profilbild dasselbe wie ein hochgeladenes Foto, gäbe es zwei gleich aussehende Paare,
+   die nicht zusammenpassen). Dasselbe Foto zweimal hochgeladen zählt einmal. Gibt es weniger Fotos als Paare, wird das Spiel kleiner;
+   erst bei weniger als drei Fotos füllen Tier- und Obstbilder auf, damit überhaupt gespielt werden kann. */
 LN_G.fmem = { k: 'fmem', ic: '🖼️', n: 'Familien-Memory', t: 'Familien-Memory', log: 'Familien-Memory', min: 3, max: 99, c: 'f' };
 const FMem = {
   sel: null,                                                          // wer mitspielt – in dieser Reihenfolge wird gezogen
@@ -13811,13 +13942,41 @@ const FMem = {
     if (go) { if (!L.lock) { Snd.ok(); this.begin(); } return true; }
     return false;
   },
-  /* n verschiedene Bilder: erst Familienfotos, dann die Bilder der Personen, zuletzt Bildchen */
+  /* Fingerabdruck eines Bildes: in 8×8 Felder geteilt, je Feld die mittlere Farbe (Rot, Grün, Blau) – selbst über alle Bildpunkte gemittelt,
+     denn das Verkleinern des Browsers greift nur einzelne Punkte heraus und liefert für dasselbe Foto in anderer Größe andere Werte.
+     Dasselbe Foto – auch neu gespeichert oder in anderer Größe – weicht darin kaum ab (im Schnitt unter 2 von 255), zwei verschiedene Fotos
+     deutlich (meist über 15). Die Grenze liegt bei 6: Zwei fast gleiche Aufnahmen (Serienbild) zählen damit auch als ein Motiv – im Spiel
+     wären sie sonst zwei Paare, die gleich aussehen. */
+  print(u) {
+    return new Promise(res => {
+      const im = new Image(); im.onload = () => {
+        try {
+          const iw = im.naturalWidth || im.width, ih = im.naturalHeight || im.height, k = Math.min(1, 256 / Math.max(iw, ih, 1)), w = Math.max(8, Math.round(iw * k)), h = Math.max(8, Math.round(ih * k));
+          const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0, w, h);
+          const d = g.getImageData(0, 0, w, h).data, sum = new Float64Array(192), cnt = new Uint32Array(64);
+          for (let y = 0; y < h; y++) { const cy = Math.min(7, (y * 8 / h) | 0); for (let x = 0; x < w; x++) { const j = (cy * 8 + Math.min(7, (x * 8 / w) | 0)) * 3, i = (y * w + x) * 4; sum[j] += d[i]; sum[j + 1] += d[i + 1]; sum[j + 2] += d[i + 2]; cnt[j / 3]++; } }
+          const v = []; for (let j = 0; j < 64; j++) v.push(sum[j * 3] / cnt[j], sum[j * 3 + 1] / cnt[j], sum[j * 3 + 2] / cnt[j]);
+          c.width = c.height = 0; res(v);
+        } catch (e) { res(null); }
+      };
+      im.onerror = () => res(null); im.src = u;
+    });
+  },
+  diff(a, b) { if (!a || !b || a.length !== b.length) return 999; let sum = 0; for (let i = 0; i < a.length; i++) sum += Math.abs(a[i] - b[i]); return sum / a.length; },
+  same(a, b) { return this.diff(a, b) < 6; },
+  /* höchstens n verschiedene Bilder – nur hochgeladene Fotos, jedes Motiv einmal. Die Zahl der Paare richtet sich nach dem, was da ist (3, 4, 6 oder 8). */
   async pics(n) {
-    const L = Lern, out = [], img = u => '<img src="' + u + '" alt="">';
-    const take = async ids => { for (const id of ids) { if (out.length >= n) return; try { const u = await Blobs.get(id); if (u && /^data:image\//.test(u)) out.push(img(u)); } catch (e) { } } };
-    await take(L.mix(Ph.all().filter(p => p.th).map(p => p.th)).slice(0, n * 2));
-    await take(L.mix(this.people().filter(m => m.img).map(m => m.img)));
-    for (const e of L.pick(LN_MEM, n)) { if (out.length >= n) break; out.push(e); }
+    const L = Lern, out = [], seen = new Set(), prints = [], img = u => '<img src="' + u + '" alt="">';
+    for (const id of L.mix(Ph.all().filter(p => p.th).map(p => p.th))) {
+      if (out.length >= n) break;
+      try {
+        const u = await Blobs.get(id); if (!u || !/^data:image\//.test(u) || seen.has(u)) continue; seen.add(u);
+        const fp = await this.print(u); if (fp && prints.some(x => this.same(x, fp))) continue; if (fp) prints.push(fp);
+        out.push(img(u));
+      } catch (e) { }
+    }
+    if (out.length >= 3) return out.slice(0, [8, 6, 4, 3].find(k => k <= out.length && k <= n) || 3);
+    for (const e of L.pick(LN_MEM, n)) { if (out.length >= Math.min(n, 3)) break; out.push(e); }      // weniger als drei Fotos: mit Bildchen auffüllen, sonst gäbe es kein Spiel
     return out;
   },
   async begin() {
@@ -16358,12 +16517,14 @@ const Prn = {
   /* Haushalt: wer macht was an welchem Tag – zum Abhaken */
   choreRows(mon) {
     const ds = this.days(mon), by = {};
-    for (const t of Tk.all()) { if (t.k !== 'r' || !Tk.isHH(t)) continue; ds.forEach((d, i) => { if (!Tk.onDay(t, d)) return; for (const id of Tk.members(t, d)) { const k = id === '_all' || !M.get(id) ? '_all' : id; ((by[k] = by[k] || {})[i] = by[k][i] || []).push(t); } }); }
+    for (const t of Tk.all()) { if (t.k !== 'r' || !Tk.isHH(t)) continue; ds.forEach((d, i) => { if (!Tk.onDay(t, d)) return;
+      if (Tk.shared(t, d)) { ((by._sh = by._sh || {})[i] = by._sh[i] || []).push({ ...t, t: t.t + ' (' + Tk.members(t, d).map(x => M.name(x)).join(', ') + ')' }); return; }      // „einer reicht“: einmal, mit den Namen
+      for (const id of Tk.members(t, d)) { const k = id === '_all' || !M.get(id) ? '_all' : id; ((by[k] = by[k] || {})[i] = by[k][i] || []).push(t); } }); }
     return by;
   },
   mChores(mon) {
-    const ds = this.days(mon), by = this.choreRows(mon), ids = [...M.people().map(m => m.id).filter(id => by[id]), ...(by._all ? ['_all'] : [])];
-    const rows = ids.map(id => ({ head: id === '_all' ? { t: 'Wer Zeit hat' } : { dot: this.dotOf(id), t: M.name(id) }, grow: 1, min: 64, max: 150, cells: ds.map((d, i) => ((by[id] || {})[i] || []).map(t => ({ box: 1, ic: t.ic || '', t: t.t }))) }));
+    const ds = this.days(mon), by = this.choreRows(mon), ids = [...M.people().map(m => m.id).filter(id => by[id]), ...(by._sh ? ['_sh'] : []), ...(by._all ? ['_all'] : [])];
+    const rows = ids.map(id => ({ head: id === '_all' ? { t: 'Wer Zeit hat' } : id === '_sh' ? { t: 'Gemeinsam' } : { dot: this.dotOf(id), t: M.name(id) }, grow: 1, min: 64, max: 150, cells: ds.map((d, i) => ((by[id] || {})[i] || []).map(t => ({ box: 1, ic: t.ic || '', t: t.t }))) }));
     return { k: 'hh', ic: '🧹', title: 'Haushaltsplan', sub: this.sub(mon), lead: 1, cols: this.cols(mon), rows, empty: rows.length ? '' : 'Für diese Woche steht nichts im Haushaltsplan.' };
   },
   model(p, mon) { return p === 'wk' ? this.mWeek(mon) : p === 'ml' ? this.mMeals(mon) : this.mChores(mon); },
@@ -17249,9 +17410,9 @@ const Cl = {
   stop() { try { this.ctl && this.ctl.abort(); } catch (e) { } },
   /* die Dateifelder liegen dauerhaft außerhalb der Seite: Wird die Seite neu gezeichnet, während der Datei-Dialog offen ist, geht die Auswahl nicht verloren */
   files() {
-    if ($('#clx-files')) return; const box = document.createElement('div'); box.id = 'clx-files'; box.hidden = true;
+    if ($('#clx-files')) return; const box = document.createElement('div'); box.id = 'clx-files';                       // unsichtbar, aber nicht „display:none“ (siehe Pick)
     box.innerHTML = [['cam', 'image/*', ' capture="environment"'], ['img', 'image/*', ' multiple'], ['doc', 'application/pdf,text/plain,text/csv,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,.pdf,.txt,.csv,.md,.docx,.xlsx', ' multiple']].map(([k, acc, extra]) => '<input type="file" id="clx-f-' + k + '" data-clf="' + k + '" accept="' + acc + '"' + extra + '>').join('');
-    document.body.appendChild(box);
+    Pick.box().appendChild(box);
   },
   /* am Wand-Tablet nur, solange die Eltern-PIN eingegeben ist; Kinder-Geräte gar nicht */
   allowed() { return Url.canEdit() && (!isWall() || Lock.unlocked()); },
@@ -17264,7 +17425,8 @@ const Cl = {
       L.push('Familie: ' + M.people().map(m => m.n + (m.r === 'k' ? ' (Kind)' : '')).join(', ') + '.', '', 'Termine der nächsten 14 Tage:'); let n = 0;
       for (let i = 0; i < 14 && n < 70; i++) { const d = Dt.add(td, i); for (const it of Cal.day(d, { all: true })) { if (it.src === 'ics' || (it.ev && Priv.on(it.ev.vis))) continue; if (n++ >= 70) break; L.push('- ' + Dt.fmt(d) + ', ' + Cal.timeText(it, d) + ': ' + it.t + (it.loc ? ' (' + it.loc + ')' : '') + (who(it.m) ? ' – ' + who(it.m) : '')); } }
       if (!n) L.push('- keine');
-      const tk = []; for (const m of M.people()) for (const t of Tk.forMember(m.id, td)) if (!Tk.isDone(t, td, m.id)) tk.push('- ' + t.t + ' (' + m.n + ')');
+      const tk = []; for (const m of M.people()) for (const t of Tk.own(m.id, td)) if (!Tk.isDone(t, td, m.id)) tk.push('- ' + t.t + ' (' + m.n + ')');
+      for (const t of Tk.joint(td)) { const ms = Tk.members(t, td); if (Tk.shared(t, td) && !Tk.isDone(t, td, ms[0])) tk.push('- ' + t.t + ' (gemeinsam: ' + ms.map(x => M.name(x)).join(', ') + ' – einer reicht)'); }
       if (tk.length) L.push('', 'Offene Aufgaben heute:', ...tk.slice(0, 30));
       for (const l of Ls.shop()) { const its = Ls.items(l).filter(i => !i.x && Priv.ok(i.vis)).map(i => i.t).filter(Boolean); if (its.length) L.push('', (l.t || 'Einkaufsliste') + ': ' + its.slice(0, 60).join(', ')); }
       const ml = []; for (let i = 0; i < 7; i++) { const d = Dt.add(td, i), parts = Meal.slots().map(s => { const t = Meal.label(Meal.get(d, s[0])); return t ? s[1] + ': ' + t : ''; }).filter(Boolean); if (parts.length) ml.push('- ' + Dt.fmt(d) + ' – ' + parts.join(', ')); }
@@ -17776,7 +17938,7 @@ function start() {
   setInterval(() => { if (isWall()) devBeat(true); Push.sync(); }, 5 * 60000);
   setInterval(checkVersion, 30 * 60000); setTimeout(checkVersion, 20000);
   setInterval(() => { applyTheme(); if (Dt.today() !== _day) { _day = Dt.today(); UI.render(); } }, 60000);
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { if (_newVer && !isWall()) location.reload(); devBeat(); Wx.refresh(); Ext.refresh(); checkVersion(); UI.render(); } });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { if (_newVer && !isWall() && !Pick.busy() && !phBusy) location.reload(); devBeat(); Wx.refresh(); Ext.refresh(); checkVersion(); UI.render(); } });
   $('#fab').onclick = () => fabMenu();
 }
 function fabMenu() {
@@ -17790,7 +17952,7 @@ function fabMenu() {
     if (v === 'zt') ACT.ztNew(); if (v === 'ur') ACT.urlNew({ dataset: {} }); if (v === 'ho') ACT.careNew({ dataset: { k: 'h' } }); if (v === 'ca') ACT.careNew({ dataset: {} });
     if (v === 'ev') ACT.evNew({ dataset: {} }); if (v === 'tk') ACT.tkNew(); if (v === 'rm') ACT.rmNew();
     if (v === 'ls') { const l = Ls.shop()[0]; if (!l) return; UI.prompt('Was fehlt?', '', { ph: 'z. B. 2 l Milch', ok: 'Hinzufügen' }).then(t => { if (t) Lock.need('ls', () => { Ls.add(l.id, t); toast('Auf „' + esc(l.t) + '“ ✓'); }); }); }
-    if (v === 'ph') { const i = document.createElement('input'); i.type = 'file'; i.accept = 'image/*'; i.multiple = true; i.onchange = () => phUpload([...i.files]); i.click(); }
+    if (v === 'ph') Pick.open(phPick());
   });
 }
 function boot() {
