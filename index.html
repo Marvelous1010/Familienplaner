@@ -735,6 +735,8 @@ ol.steps{margin:0 0 10px;padding-left:20px;line-height:1.45}ol.steps li{margin:4
 .pr-a{flex:none;display:flex;flex-direction:column;align-items:center;min-width:78px;padding:6px 8px 5px;border-radius:18px;background:var(--c,#4FAE62);color:#fff;box-shadow:0 4px 10px rgba(0,0,0,.14)}
 .pr-a span{font-size:30px;line-height:1.15}.pr-a small{font-size:12.5px;font-weight:800}
 @media (min-width:900px){.pr-bar{flex-direction:row;align-items:center;justify-content:space-between}.pr-food{flex:none}.pr-acts{flex:0 1 auto}}
+/* seit es elf Knöpfe sind: auf mittelgroßen Tablets stehen Futter und Knöpfe in zwei Reihen – so sind alle Knöpfe zu sehen, ohne zu schieben */
+@media (min-width:900px) and (max-width:1269px){.pr-bar{flex-direction:column;align-items:stretch;justify-content:flex-start}.pr-acts{justify-content:center}}
 .prsheet h4{margin:10px 0 6px}.pr-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
 .pr-it{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 6px;border-radius:18px;background:var(--card2);border:3px solid transparent}.pr-it span{font-size:38px;line-height:1.15}.pr-it b{font-size:14px;font-weight:900}.pr-it small{font-size:12px;color:var(--ink2);font-weight:700}
 .pr-it.on{border-color:var(--acc)}.pr-it.lock{opacity:.55}
@@ -1258,6 +1260,8 @@ body.wide .hweek .hcard>b{padding-right:12px}
 .ln-g:active{transform:translateY(4px)}.ln-g.sel{border-color:#F2A93B;transform:scale(1.06)}.ln-g .ln-ico{width:76px;height:76px;display:block}.ln-menu.n-m .ln-ico,.ln-menu.n-l .ln-ico{width:62px;height:62px}.ln-menu.n-x .ln-ico{width:54px;height:54px}
 .ln[data-s="menu"] .ln-ans{max-height:66%;overflow-y:auto;align-items:flex-start;padding:4px 2px 10px}
 .ln-menu.fin .ln-g:first-child{background:#FFF3C4}.ln-menu.fin .ln-g:last-child{background:#FFE0EC}
+/* mehr als 20 Spiele auf einer Seite (Eltern haben alle eingeschaltet): acht in einer Reihe, damit nichts geschoben werden muss */
+.ln-menu.n-x.n-xx{--per:8}.ln-menu.n-x.n-xx .ln-g{width:calc((100% - 7 * 12px) / 8);font-size:44px;border-radius:20px}.ln-menu.n-x.n-xx .ln-ico{width:50px;height:50px}
 /* Paare finden */
 .ln-mem{display:grid;grid-template-columns:repeat(var(--cols,4),1fr);gap:12px;width:100%;max-width:900px}.ln-mem.k6{--cols:3;max-width:560px}.ln-mem.k8{--cols:4;max-width:720px}.ln-mem.k12{--cols:6}.ln-mem.k16{--cols:8;max-width:1040px}
 .ln-c{position:relative;height:118px;border-radius:22px;border:5px solid #fff;background:linear-gradient(135deg,#5BB6F0,#3A8FD6);box-shadow:0 5px 0 rgba(0,0,0,.18),0 8px 16px rgba(0,0,0,.12);display:flex;align-items:center;justify-content:center;font-size:62px;line-height:1;transition:transform .12s}
@@ -1291,6 +1295,8 @@ body.wide .hweek .hcard>b{padding-right:12px}
   .ln-menu,.ln-menu.n-m,.ln-menu.n-l,.ln-menu.n-x{gap:10px;--per:4}.ln-menu.n5,.ln-menu.n6{--per:3}.ln-menu.n-l,.ln-menu.n-x{--per:5;gap:8px}
   .ln-g,.ln-menu.n-m .ln-g{width:calc((100% - (var(--per) - 1) * 10px) / var(--per));aspect-ratio:1;border-radius:22px;border-width:4px;font-size:44px}.ln-g .ln-ico,.ln-menu.n-m .ln-ico{width:52px;height:52px}
   .ln-menu.n-l .ln-g,.ln-menu.n-x .ln-g{width:calc((100% - 4 * 8px) / 5);font-size:36px;border-radius:18px;border-width:3px}.ln-menu.n-l .ln-ico,.ln-menu.n-x .ln-ico{width:42px;height:42px}.ln-menu.fin .ln-g{width:120px}
+  /* mehr als 20 Spiele auf einer Seite: sechs in einer Reihe, damit am Handy nichts geschoben werden muss */
+  .ln-menu.n-x.n-xx{--per:6;gap:7px}.ln-menu.n-x.n-xx .ln-g{width:calc((100% - 5 * 7px) / 6);font-size:30px;border-radius:15px}.ln-menu.n-x.n-xx .ln-ico{width:36px;height:36px}
   .ln[data-s="menu"] .ln-board{min-height:112px}.ln[data-s="menu"] .ln-pet{flex-basis:140px}
   .ln-set{width:40px;height:40px;font-size:19px}.ln-dots.many{gap:5px}.ln-dots.many>i{width:13px;height:13px;border-width:2px}
   .ln-things.mx{font-size:30px;gap:3px 5px}.ln-seq{font-size:60px;gap:14px}.ln-seq .q{padding:2px 12px;border-width:3px;border-radius:12px}.ln-seq.long{font-size:42px;gap:10px}.ln-let{font-size:110px}.ln-got{font-size:40px;gap:6px 10px;min-height:46px}
@@ -1725,6 +1731,154 @@ body.car .kidsbtn,body.car .tbk{display:none}
 .lk-n{font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 /* ===== Farb-Optiken: je Optik eine helle und eine dunkle Fassung (Auswahl: Einstellungen → Dieses Gerät) ===== */
+/* ===== Mehr Spiele in der Tier-Schule: Auswahl mit zwei Seiten, große Spielfläche, die einzelnen Spiele ===== */
+.ln-mw{display:flex;flex-direction:column;align-items:center;gap:12px;width:100%}
+.ln-tabs{display:flex;gap:14px;flex:none}
+.ln-tab{width:104px;height:60px;border-radius:999px;background:rgba(255,255,255,.55);border:4px solid #fff;font-size:30px;line-height:1;display:flex;align-items:center;justify-content:center;transition:transform .12s,background .15s;cursor:pointer;color:#1D1F24}
+.ln-tab.on{background:#fff;box-shadow:0 5px 0 rgba(0,0,0,.14);transform:scale(1.06)}.ln-tab:active{transform:scale(.95)}
+.ln-g[data-c="m"]{background:#E9E4FF}.ln-g[data-c="f"]{background:#FFE9D6}
+.ln-2{display:flex;gap:2px;font-size:.62em}.ln-2 i{font-style:normal}
+.ln[data-big] .ln-stand{display:none}
+.ln[data-big] .ln-scene{flex:none;flex-direction:row;height:92px;justify-content:flex-start;align-items:flex-end}
+.ln[data-big] .ln-pet{flex:none;height:92px;min-height:0;max-height:92px;margin:0}.ln[data-big] .ln-art{font-size:64px}
+.ln[data-big] .ln-ground{top:calc(100% - 26px)}
+.ln[data-big] .ln-ans{flex:1;min-height:0;max-height:none;align-items:stretch;overflow:hidden;padding:0 0 4px}
+.sp-stage{position:relative;flex:1;min-width:0;width:100%;max-width:980px;margin:0 auto;background:#FFFDF6;border:5px solid #fff;border-radius:28px;box-shadow:0 6px 0 rgba(0,0,0,.16),0 10px 20px rgba(0,0,0,.12);overflow:hidden;touch-action:none;display:flex;align-items:center;justify-content:center;padding:12px;color:#1D1F24}
+.sp-wait{font-size:80px;animation:pop .5s}
+.sp-eye{position:absolute;right:10px;top:10px;width:54px;height:54px;border-radius:50%;background:#fff;box-shadow:0 3px 8px rgba(0,0,0,.2);font-size:26px;line-height:1;display:flex;align-items:center;justify-content:center;z-index:3}
+.sp-eye:active{transform:scale(.92)}
+@keyframes spshake{20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+.sp-dice{display:flex;gap:18px;justify-content:center;align-items:center}.sp-die{width:120px;height:120px}.sp-dice.k2 .sp-die{width:108px;height:108px}.sp-dice.k3 .sp-die{width:92px;height:92px}
+.sp-grp{display:grid;grid-template-columns:repeat(3,auto);gap:4px;font-size:40px;line-height:1.1}.sp-grp i{font-style:normal}
+.sp-row{display:flex;gap:12px;justify-content:center;align-items:center;font-size:72px;line-height:1}.sp-row span{display:flex;align-items:center;justify-content:center;width:1.25em;height:1.25em;flex:none}
+.sp-row .q{border:4px dashed rgba(255,255,255,.85);border-radius:16px}.sp-row .q b{font-size:.6em;font-weight:900;color:#fff}
+.sp-row.k5{font-size:60px}.sp-row.k6{font-size:50px;gap:8px}
+.pz-b{position:relative;display:grid;grid-template-columns:repeat(var(--c),1fr);grid-template-rows:repeat(var(--r),1fr);gap:4px;background-size:100% 100%;border-radius:14px;flex:none}
+.pz-t{border-radius:10px;background-repeat:no-repeat;box-shadow:0 2px 6px rgba(0,0,0,.25);border:0;padding:0;transition:transform .12s,box-shadow .12s,opacity .25s;cursor:grab;touch-action:none}
+.pz-t.ok{box-shadow:none;border-radius:3px;cursor:default}
+.pz-t.sel{outline:5px solid #F2A93B;outline-offset:-3px;transform:scale(.95)}
+.pz-t.drag{z-index:5;transition:none;box-shadow:0 12px 24px rgba(0,0,0,.35)}
+.pz-b.done{gap:0}.pz-b.done .pz-t{border-radius:0}.pz-b.peek .pz-t{opacity:.06}
+.mz-svg,.pk-svg,.sr-svg{width:100%;height:100%;touch-action:none;display:block}
+.mz-w{fill:none;stroke:#2E7D5B;stroke-width:1.3;stroke-linecap:round}
+.mz-tr{fill:none;stroke:var(--c);stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round;opacity:.5}
+.mz-pet circle{fill:#fff;stroke:var(--c);stroke-width:.9}.mz-pet text,.mz-goal{font-size:5.6px;text-anchor:middle;dominant-baseline:central}.mz-goal{font-size:6.2px}.mz-svg.won .mz-goal{display:none}
+.pk-fill{opacity:0;transition:opacity .7s}.pk-svg.done .pk-fill{opacity:1}
+.pk-line{fill:none;stroke:var(--c);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.pk-d circle{fill:#fff;stroke:#1D1F24;stroke-width:.9;transform-box:fill-box;transform-origin:center}
+.pk-d text{font-size:4.2px;font-weight:800;text-anchor:middle;dominant-baseline:central;fill:#1D1F24;pointer-events:none}
+.pk-d.on circle{fill:var(--c);stroke:var(--c)}.pk-d.on text{fill:#fff}
+.pk-d.nx circle{stroke:#F2A93B;stroke-width:1.7;animation:pknx .6s ease-in-out infinite alternate}@keyframes pknx{to{transform:scale(1.5)}}
+.pk-svg.done .pk-d{opacity:0;transition:opacity .4s}
+.sr-g{fill:none;stroke:#E7E1D4;stroke-width:9;stroke-linecap:round;stroke-linejoin:round}
+.sr-m{fill:none;stroke:#fff;stroke-width:.9;stroke-dasharray:2.2 2.8;stroke-linecap:round}
+.sr-p{fill:none;stroke:var(--c);stroke-width:7;stroke-linecap:butt;stroke-linejoin:round}
+.sr-dot circle{fill:#58B368;stroke:#fff;stroke-width:1.1}.sr-dot path{fill:#fff}.sr-dot.nudge circle{animation:srn .5s}@keyframes srn{50%{stroke:#F2A93B;stroke-width:3.4}}
+.sr-svg.done .sr-dot{display:none}
+.sp-stage.xy{align-items:stretch;padding:0}
+.xy-bars{display:flex;gap:2%;align-items:flex-end;justify-content:center;width:100%;height:100%;padding:70px 3% 4%}
+.xy-b{flex:1;min-width:0;height:var(--h);border-radius:16px;background:var(--bc);border:0;padding:0;box-shadow:inset 0 -8px 0 rgba(0,0,0,.18),0 4px 8px rgba(0,0,0,.2);position:relative;touch-action:none}
+.xy-b i{position:absolute;left:50%;top:14px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:rgba(255,255,255,.75)}
+.xy-b.lit{animation:xylit .45s}@keyframes xylit{0%{transform:scale(1.07);filter:brightness(1.5)}100%{transform:none;filter:none}}
+.xy-b.nx{outline:6px solid #fff;outline-offset:-6px;animation:xynx .6s ease-in-out infinite alternate}@keyframes xynx{to{filter:brightness(1.35)}}
+.sp-stage.oops .xy-bars{animation:spshake .4s}
+.sp-stage.tt{flex-direction:column;gap:10px}
+.tt-top{display:flex;gap:30px;justify-content:center;align-items:center;flex:none;height:72px}.tt-top .tt-m{width:56px;height:56px}
+.tt-b{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:10px;flex:none}
+.tt-c{border-radius:22px;background:#F1ECDF;border:0;display:flex;align-items:center;justify-content:center;padding:9%;min-width:0;min-height:0;transition:background .15s,transform .1s}
+.tt-c:active{transform:scale(.96)}.tt-c.on{background:#fff;box-shadow:0 3px 8px rgba(0,0,0,.15)}.tt-c.win{background:#FFE08A;animation:pop .5s}
+.tt-m{display:flex;align-items:center;justify-content:center;width:100%;height:100%;line-height:0;font-size:44px}
+.tt-m .av{width:100%!important;height:100%!important}.tt-m .pa-svg,.tt-m .pf-av{width:100%;height:100%}.tt-m.tier{line-height:1}
+.tt-c .tt-m{animation:pop .3s}.tt-fin .tt-m{width:84px;height:84px}
+.tt-top .tt-m.tier .pa-svg,.tt-fin .tt-m.tier .pa-svg{transform:scale(1.35)}
+@media (max-width:760px){
+  .ln-tab{width:88px;height:50px;font-size:25px}
+  .ln[data-big] .ln-scene{height:72px}.ln[data-big] .ln-pet{height:72px;max-height:72px}.ln[data-big] .ln-art{font-size:50px}
+  .sp-stage{border-radius:22px;border-width:4px;padding:8px}.sp-eye{width:46px;height:46px;font-size:22px}
+  .sp-die{width:96px;height:96px}.sp-dice.k2 .sp-die{width:84px;height:84px}.sp-dice.k3 .sp-die{width:66px;height:66px}.sp-dice{gap:10px}
+  .sp-grp{font-size:27px;gap:2px}.sp-row{font-size:50px;gap:6px}.sp-row.k5{font-size:42px}.sp-row.k6{font-size:36px;gap:4px}
+  .xy-bars{padding-top:60px}.xy-b{border-radius:11px}.tt-c{border-radius:16px}.tt-top{height:60px}.tt-top .tt-m{width:46px;height:46px}
+}
+/* ===== Malen: Malblock, Ausmalbilder, Meine Bilder ===== */
+.ml{position:fixed;inset:0;z-index:49;display:flex;flex-direction:column;gap:10px;color:#1D1F24;background:linear-gradient(180deg,#FFE9C7,#FFD9E8 60%,#DCEBFF);padding:calc(10px + env(safe-area-inset-top)) 14px calc(12px + env(safe-area-inset-bottom));user-select:none;-webkit-user-select:none;touch-action:manipulation;animation:fadein .25s;overflow:hidden}
+.ml-top{display:flex;align-items:center;gap:10px;flex:none}.ml-sp{flex:1}
+.ml-b{position:relative;width:56px;height:56px;border-radius:50%;background:#fff;box-shadow:0 4px 10px rgba(0,0,0,.16);display:flex;align-items:center;justify-content:center;font-size:27px;line-height:1;flex:none}
+.ml-b:active,.ml-t:active,.ml-tl:active,.ml-c:active,.ml-th:active,.ml-vb:active{transform:scale(.93)}
+.ml-b i{position:absolute;right:-4px;top:-4px;min-width:24px;height:24px;border-radius:12px;background:#E0603F;color:#fff;font:800 13px/24px var(--f);font-style:normal;text-align:center;padding:0 6px}
+.ml-save{background:#58B368}.ml:not([data-s="paint"]) .ml-save{display:none}.ml[data-s="book"] .ml-book,.ml[data-s="view"] .ml-book{display:none}
+.ml-main{flex:1;min-height:0;display:flex;flex-direction:column}
+.ml-menu{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-auto-rows:max-content;gap:16px;overflow-y:auto;padding:4px 2px 12px;align-content:start;width:100%;max-width:1120px;margin:0 auto}
+.ml-t{aspect-ratio:4/3;border-radius:22px;background:#fff;border:5px solid #fff;box-shadow:0 6px 0 rgba(0,0,0,.14),0 10px 20px rgba(0,0,0,.1);overflow:hidden;display:flex;align-items:center;justify-content:center;padding:0;font-size:70px;line-height:1}
+.ml-t .ml-mini{width:100%;height:100%;display:block;pointer-events:none}.ml-free{background:#FFFDF6}
+.ml-work{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:minmax(0,1fr) auto;gap:10px;position:relative}
+.ml-pw{min-width:0;min-height:0;display:flex;align-items:center;justify-content:center}
+.ml-paper{position:relative;background:#fff;border-radius:14px;box-shadow:0 6px 18px rgba(0,0,0,.2);overflow:hidden;touch-action:none;cursor:crosshair;flex:none}
+.ml-paper .ml-svg{position:absolute;inset:0;width:100%;height:100%;display:block}.ml-cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+.ml-work.aus .ml-cv{mix-blend-mode:multiply}
+.ml-r.pop{animation:mlpop .3s}@keyframes mlpop{50%{opacity:.55}}
+.ml-cols{grid-column:2;grid-row:1;display:grid;grid-template-columns:repeat(2,auto);gap:8px;align-content:center;overflow-y:auto;padding:2px}
+.ml-c{width:46px;height:46px;border-radius:50%;background:var(--cc);border:4px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.25);padding:0;flex:none}
+.ml-c.on{box-shadow:0 0 0 4px #1D1F24,0 2px 6px rgba(0,0,0,.25);transform:scale(1.08)}
+.ml-rb{background:conic-gradient(#E5484D,#F2C230,#58B368,#3AA0E0,#8B5FD6,#F06BA8,#E5484D)}
+.ml-tools{grid-column:1 / -1;grid-row:2;display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap}
+.ml-tl{width:58px;height:58px;border-radius:18px;background:#fff;box-shadow:0 3px 8px rgba(0,0,0,.16);font-size:28px;line-height:1;display:flex;align-items:center;justify-content:center;padding:0;border:4px solid transparent}
+.ml-tl.on{border-color:#1D1F24;transform:scale(1.06)}
+.ml-sz{display:flex;gap:4px;background:#fff;border-radius:18px;padding:4px;box-shadow:0 3px 8px rgba(0,0,0,.16)}
+.ml-s{width:46px;height:50px;border-radius:14px;display:flex;align-items:center;justify-content:center;padding:0;background:none}.ml-s i{width:var(--d);height:var(--d);border-radius:50%;background:#1D1F24}.ml-s.on{background:#FFE08A}
+.ml-stamps{position:absolute;left:50%;bottom:76px;transform:translateX(-50%);display:grid;grid-template-columns:repeat(6,auto);gap:6px;background:#fff;border-radius:20px;padding:10px;box-shadow:0 8px 24px rgba(0,0,0,.3);z-index:4}
+.ml-stamps[hidden]{display:none}.ml-st{width:50px;height:50px;font-size:30px;line-height:1;border-radius:12px;background:#F6F3EE;padding:0}
+.ml-bk{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));grid-auto-rows:max-content;gap:14px;overflow-y:auto;padding:4px 2px 12px;align-content:start}
+.ml-th{aspect-ratio:4/3;border-radius:16px;overflow:hidden;background:#fff;border:5px solid #fff;box-shadow:0 5px 14px rgba(0,0,0,.18);padding:0}.ml-th img{width:100%;height:100%;object-fit:cover;display:block}
+.ml-empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;font-size:90px}.ml-empty .ml-t{width:200px}
+.ml-view{flex:1;min-height:0;display:flex;flex-direction:column;gap:12px;align-items:center}
+.ml-vp{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;width:100%}.ml-vp img{max-width:100%;max-height:100%;border-radius:14px;border:6px solid #fff;box-shadow:0 8px 22px rgba(0,0,0,.25);background:#fff}
+.ml-va{display:flex;gap:18px;flex:none}.ml-vb{width:76px;height:76px;border-radius:50%;background:#fff;box-shadow:0 5px 0 rgba(0,0,0,.14),0 8px 16px rgba(0,0,0,.14);font-size:36px;line-height:1;display:flex;align-items:center;justify-content:center;padding:0}
+.ml-ask{position:absolute;inset:0;z-index:6;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;animation:fadein .2s}
+.ml-ac{background:#fff;border-radius:30px;padding:26px 34px;display:flex;flex-direction:column;align-items:center;gap:18px;box-shadow:0 14px 40px rgba(0,0,0,.35)}.ml-ae{font-size:84px;line-height:1}
+.ml-ay,.ml-an{width:86px;height:86px;border-radius:50%;font-size:40px;line-height:1;color:#fff;margin:0 10px;padding:0;box-shadow:0 5px 0 rgba(0,0,0,.18)}.ml-ay{background:#58B368}.ml-an{background:#E5484D}
+@media (max-width:760px),(orientation:portrait){
+  .ml-work{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto auto}
+  .ml-cols{grid-column:1;grid-row:2;grid-template-columns:repeat(8,auto);justify-content:center}.ml-tools{grid-row:3}
+  .ml-c{width:36px;height:36px;border-width:3px}.ml-tl{width:48px;height:48px;font-size:23px;border-radius:14px}.ml-s{width:34px;height:40px}.ml-sz{border-radius:14px}
+  .ml-menu{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.ml-bk{grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}.ml-t{font-size:54px;border-radius:18px;border-width:4px}
+  .ml-stamps{bottom:64px}.ml-vb{width:64px;height:64px;font-size:30px}
+}
+/* ===== Kinder-Extras: Zahnputz-Uhr, Händewaschen, Bewegung, Gute-Nacht-Geschichte, Spielzeit ===== */
+.xt{position:fixed;inset:0;z-index:49;display:flex;flex-direction:column;gap:10px;color:#1D1F24;background:linear-gradient(180deg,#BFE6FF,#E9F8FF 55%,#D9F2C8);padding:calc(10px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom));user-select:none;-webkit-user-select:none;touch-action:manipulation;animation:fadein .25s;overflow:hidden}
+.xt-top{display:flex;align-items:center;gap:10px;flex:none;position:relative;z-index:2}
+.xt-body{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}
+.xt-pet{width:190px;height:190px;flex:none;display:flex;align-items:center;justify-content:center;font-size:120px;line-height:1}.xt-pet .pa-svg{width:100%;height:100%}.xt-pet .pf-av{width:88%;height:88%}
+.xt-pet.hop{animation:lnhop .6s}
+.xt.run .xt-pet{width:130px;height:130px;font-size:84px}
+.xt-menu{display:grid;grid-template-columns:repeat(4,minmax(0,190px));gap:20px;justify-content:center;width:100%}
+.xt-t{aspect-ratio:1;border-radius:30px;background:#FFFDF6;border:5px solid #fff;box-shadow:0 6px 0 rgba(0,0,0,.16),0 10px 20px rgba(0,0,0,.12);font-size:86px;line-height:1;display:flex;align-items:center;justify-content:center;padding:0}
+.xt-t:active,.xt-fb:active{transform:scale(.94)}
+.xt-ringw{position:relative;width:min(46vh,78vw,360px);aspect-ratio:1;flex:none}
+.xt-ring{width:100%;height:100%;display:block}.xt-r0{fill:#fff;stroke:#fff;stroke-width:10}.xt-r1{fill:none;stroke:var(--c);stroke-width:10;stroke-linecap:round;transition:stroke-dashoffset .25s linear}
+.xt-pic{position:absolute;inset:11%;display:flex;align-items:center;justify-content:center}
+.xt-emo{font-size:min(22vh,36vw,170px);line-height:1;animation:pop .4s}.xt-mouth{width:100%;height:auto;animation:pop .4s}
+.xt-br{font-size:30px;text-anchor:middle;dominant-baseline:central;animation:xtbr .45s ease-in-out infinite alternate}@keyframes xtbr{from{transform:translateX(-7px)}to{transform:translateX(7px)}}
+.xt-dots{display:flex;gap:10px;justify-content:center;flex:none;min-height:22px}.xt-dots i{width:20px;height:20px;border-radius:50%;background:rgba(255,255,255,.75);border:3px solid #fff}.xt-dots i.ok{background:#58B368}.xt-dots i.now{background:#F2A93B;transform:scale(1.25)}
+.xt-fin{display:flex;gap:18px;justify-content:center;flex:none}
+.xt-fb{width:80px;height:80px;border-radius:50%;background:#fff;box-shadow:0 5px 0 rgba(0,0,0,.14),0 8px 16px rgba(0,0,0,.14);font-size:36px;line-height:1;display:flex;align-items:center;justify-content:center;padding:0}.xt-fb.ok{background:#58B368;color:#fff}
+.xt.gn{background:linear-gradient(180deg,#141B3A,#2B3A67 60%,#3B4A7A);color:#fff}
+.gn-sky{position:absolute;inset:0;pointer-events:none}.gn-moon{position:absolute;right:9%;top:7%;width:86px;height:86px;border-radius:50%;background:radial-gradient(circle at 36% 36%,#FFF8D6,#FFE08A);box-shadow:0 0 0 14px rgba(255,236,150,.12),0 0 60px rgba(255,236,150,.35)}
+.gn-st{position:absolute;width:5px;height:5px;border-radius:50%;background:#fff;opacity:.5;animation:gnst 2.4s ease-in-out infinite alternate}@keyframes gnst{to{opacity:1;transform:scale(1.6)}}
+.xt.gn .xt-pet{width:110px;height:110px;font-size:70px}.xt.gn[data-s="story"] .xt-pet,.xt.gn[data-s="gnend"] .xt-pet{position:absolute;left:0;bottom:0}
+.gn-menu{grid-template-columns:repeat(var(--gc,4),minmax(0,150px))}.gn-menu .xt-t{font-size:68px}.gn-menu .xt-t{background:#FFF8E8}.gn-ai{background:#EDE4FF!important}
+.gn-wait{grid-column:1 / -1;text-align:center;font-size:90px;animation:gnst 1s ease-in-out infinite alternate}
+.gn-play{display:flex;flex-direction:column;align-items:center;gap:18px;width:100%;position:relative}
+.gn-pic{font-size:min(22vh,34vw,170px);line-height:1.1;letter-spacing:.08em;opacity:0;transition:opacity .8s}.gn-pic.in{opacity:1}
+.gn-txt{max-width:640px;font-size:20px;line-height:1.5;text-align:center;margin:0;color:#F3F5F8}
+.zt-aus{position:fixed;inset:0;z-index:49;background:rgba(20,27,58,.72);display:flex;align-items:center;justify-content:center;animation:fadein .25s}
+.zt-card{background:#fff;border-radius:34px;padding:26px 34px;display:flex;flex-direction:column;align-items:center;gap:14px;box-shadow:0 16px 44px rgba(0,0,0,.4);color:#1D1F24}
+.zt-pet{width:150px;height:150px;display:flex;align-items:center;justify-content:center;font-size:96px;line-height:1}.zt-pet .pa-svg{width:100%;height:100%}.zt-pet .pf-av{width:88%;height:88%}
+.zt-pic{position:relative;font-size:72px;line-height:1}.zt-pic i{position:absolute;right:-34px;top:-10px;font-size:40px;font-style:normal}
+.zt-more{display:flex;align-items:center;gap:4px;height:52px;padding:0 14px;border-radius:26px;background:#F1ECDF;color:#575C66;font-size:15px;font-weight:800;align-self:center;margin-left:10px}.zt-more .ic{width:18px;height:18px}
+@media (max-width:760px){
+  .xt-menu{grid-template-columns:repeat(2,minmax(0,150px))}.xt-t{font-size:56px;border-radius:24px}.xt-pet{width:110px;height:110px;font-size:70px}.gn-menu{grid-template-columns:repeat(3,minmax(0,110px))}.gn-menu .xt-t{font-size:44px}
+  .xt-fb{width:66px;height:66px;font-size:30px}.gn-txt{font-size:17px}
+}
 /* ===== App-Symbol: Auswahl und Foto zurechtrücken ===== */
 .sym-in{display:block;width:100%;height:100%;border-radius:23%;overflow:hidden}
 .sym-in svg,.sym-in img,.sy-i svg,.sy-i img,.sy-big svg,.sy-big img{display:block;width:100%;height:100%;object-fit:cover}
@@ -1782,7 +1936,7 @@ body.car .kidsbtn,body.car .tbk{display:none}
 </style>
 </head>
 <body>
-<!-- Familienplaner · Version 1.38.0 · Stand 24.12.2026 15:24 -->
+<!-- Familienplaner · Version 1.39.0 · Stand 24.12.2026 17:47 -->
 <div class="app"><nav id="rail"></nav><div id="main"><header id="top"></header><section id="view"></section><nav id="tabs"></nav></div></div>
 <button id="fab" aria-label="Neu" style="display:none"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
 <div id="sheets"></div><div id="toasts"></div>
@@ -1825,7 +1979,7 @@ body.car .kidsbtn,body.car .tbk{display:none}
 <script>
 'use strict';
 /* ===== Familienplaner · Kern ===== */
-const APP_V = '1.38.0', APP_STAND = '24.12.2026 15:24', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
+const APP_V = '1.39.0', APP_STAND = '24.12.2026 17:47', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -6605,10 +6759,22 @@ const HELP = [
     b: '<p>Im Kids-Modus aufs Tier tippen – es hat ein eigenes Zimmer. Dort lebt es: atmet, hüpft, läuft herum, gähnt abends und schläft nachts.</p><ul><li><b>Füttern:</b> Essen aufs Tier ziehen oder antippen. Jeden Tag 2 Portionen, für jede erledigte Aufgabe eine mehr. Jedes Tier hat ein Lieblingsessen.</li><li><b>Streicheln:</b> mit dem Finger übers Tier – Herzchen und sein eigenes Geräusch. Dreimal schnell tippen kitzelt.</li><li><b>Ball, Baden, Bürsten, Tricks</b> – neue Tricks, Kleidung und Zuhause (Strand, Schloss, Unterwasser, Weltraum) kommen mit den Leveln, ohne Sterne auszugeben.</li><li><b>Hunger, Liebe, Spaß</b> sinken tagsüber langsam. Das Tier wird nie krank – es vermisst die Kinder höchstens.</li><li><b>Spieltreff:</b> alle Tiere zusammen auf der Wiese.</li></ul>' },
   { g: 'kids', k: 'sterntier', e: '🥚', t: 'Sternen-Haustier',
     kw: 'ei schlüpfen level wachsen tier', to: ['Kids-Modus', 'go', 'kids'],
-    b: '<p>Im Kids-Modus hat jedes Kind ein eigenes Tier (Drache, Hund, Einhorn …). Es schlüpft nach 5 Sternen aus dem Ei und wächst mit allen Sternen, die das Kind je verdient – Einlösen macht es nicht kleiner. Ab Level 4, 6, 10 und 15 gibt es etwas zum Anziehen. Abzeichen: 7-Tage-Serie, Zahnputz-Profi, Frühaufsteher, Ordnungs-Held, Leseratte, 50/100/500 Sterne. Ausschalten: Mehr → Kids-Modus.</p>' },
+    b: '<p>Im Kids-Modus hat jedes Kind ein eigenes Tier (Drache, Hund, Einhorn …). Es schlüpft nach 5 Sternen aus dem Ei und wächst mit allen Sternen, die das Kind je verdient – Einlösen macht es nicht kleiner. Ab Level 4, 6, 10 und 15 gibt es etwas zum Anziehen. Abzeichen: 7-Tage-Serie, Zahnputz-Profi, Frühaufsteher, Ordnungs-Held, Leseratte, 50/100/500 Sterne – und fürs Mitmachen: Malkünstler (10 Bilder), Puzzle-Profi (10 Puzzles), Spielefuchs (25 Spielrunden), Putz-Meister (10× Zahnputz-Uhr), Saubere Hände (10×), Flitzer (10 Bewegungs-Pausen), Träumer (10 Geschichten). Ausschalten: Mehr → Kids-Modus.</p>' },
   { g: 'kids', k: 'lernen', e: '🎓', t: 'Lernspiele beim Tier',
     kw: 'spiele zahlen buchstaben memory schwierigkeit alter stufe rechnen uhr lernen schule', to: ['Kids-Modus', 'go', 'kids'],
-    b: '<p>Im Tierzimmer auf <b>🎓</b> tippen: Das Tier wird zum Lehrer und fragt mit seiner Stimme – ganz ohne Schrift. An der Tafel steht die Aufgabe als Bild, geantwortet wird durch Antippen.</p><ul><li><b>21 Spiele in vier Farben:</b> Zahlen (gelb): Zählen, Mehr oder weniger, Zahlen suchen, Zahlenreihe, Plus, Minus, Malnehmen, Uhr. Sehen (rosa): Farben, Formen, Groß und klein, Schatten, Reihen. Denken (grün): Suchen, Gefühle, Was passt nicht, Paare finden, Jahreszeiten. Buchstaben (blau): Anfangsbuchstaben, Buchstaben suchen, Silben klatschen.</li><li><b>Einstellen (Eltern):</b> ⚙️ oben in der Spiele-Auswahl oder Mehr → Kids-Modus → „Lernspiele einstellen“. Je Kind: Schwierigkeit (automatisch nach Alter oder „Aufgaben wie für 3 bis 9 Jahre“), „Passt sich an“ und welche Spiele es sieht. Für alle: Aufgaben pro Runde (3, 5, 8, 10), Sterne am Tag und Sprechtempo.</li><li><b>Schwierigkeit:</b> Ohne eigene Einstellung richtet sie sich nach dem Alter (Geburtstag unter Familie & Profile) und passt sich an – klappt eine Runde ohne Fehler, wird es beim nächsten Mal etwas schwerer, bei vielen Fehlern leichter.</li><li><b>Sterne:</b> Für eine geschaffte Runde gibt es einen Stern, höchstens drei am Tag (einstellbar von 0 bis 5).</li><li><b>Ohne Schimpfen:</b> Bei einer falschen Antwort hilft das Tier, nach dem zweiten Versuch zeigt es die richtige.</li><li><b>Stimme:</b> Beim Lernen spricht das Tier langsamer und ruhiger als sonst – wie langsam, stellt ihr bei „Sprechtempo beim Lernen“ ein.</li></ul><p>Nachts schläft das Tier – dann wird nicht gelernt. Ist der Ton am Gerät aus, zeigt die Tafel bei manchen Spielen ein Bild als Hilfe.</p><p><b>Von selbst schwerer:</b> Ist eine Runde geschafft (höchstens ein Fehlgriff), wird genau dieses Spiel beim nächsten Mal eine Stufe schwerer – bei sehr vielen Fehlgriffen wieder leichter. Die Kinder sehen dafür kleine Sterne am Spiel, Eltern die Stufe im Einstell-Blatt (⚙️). Dort lässt sich „Passt sich an“ auch ausschalten.</p><p><b>🖼️ Familien-Memory:</b> die letzte Kachel. Paare finden mit euren eigenen Fotos – allein oder reihum zu mehreren: Bilder der Mitspieler antippen, dann der grüne Knopf. Wer ein Paar findet, ist noch einmal dran. Im Spiel sind nur die Fotos, die ihr unter „Fotos & Bilderrahmen“ hochgeladen habt (nicht die Profilbilder), jedes Motiv einmal – auch wenn ein Foto doppelt hochgeladen ist. Bei wenigen Fotos gibt es weniger Paare; erst unter drei Fotos helfen Tier- und Obstbilder aus.</p>' },
+    b: '<p>Im Tierzimmer auf <b>🎓</b> tippen: Das Tier wird zum Lehrer und fragt mit seiner Stimme – ganz ohne Schrift. An der Tafel steht die Aufgabe als Bild, geantwortet wird durch Antippen.</p><ul><li><b>Zwei Seiten:</b> 🎓 Lernen und 🎲 Spielen – oben in der Auswahl umschalten.</li><li><b>🎓 26 Lernspiele in vier Farben:</b> Zahlen (gelb): Zählen, Mehr oder weniger, Zahlen suchen, Zahlenreihe, Plus, Minus, Malnehmen, Uhr, Würfelbilder. Sehen (rosa): Farben, Formen, Groß und klein, Schatten, Reihen. Denken (grün): Suchen, Gefühle, Was passt nicht, Paare finden, Jahreszeiten, Gegensätze, Was fehlt?, Sortieren. Buchstaben (blau): Anfangsbuchstaben, Buchstaben suchen, Silben klatschen, Reime.</li><li><b>🎲 Spielen:</b> Puzzle, Labyrinth, Punkte verbinden, Nachspuren, Xylophon, Familien-Memory und Tic-Tac-Toe – siehe „Spielen beim Tier“.</li><li><b>Einstellen (Eltern):</b> ⚙️ oben in der Spiele-Auswahl oder Mehr → Kids-Modus → „Lernspiele einstellen“. Je Kind: Schwierigkeit (automatisch nach Alter oder „Aufgaben wie für 3 bis 9 Jahre“), „Passt sich an“ und welche Spiele es sieht. Für alle: Aufgaben pro Runde (3, 5, 8, 10), Sterne am Tag und Sprechtempo.</li><li><b>Schwierigkeit:</b> Ohne eigene Einstellung richtet sie sich nach dem Alter (Geburtstag unter Familie & Profile) und passt sich an – klappt eine Runde ohne Fehler, wird es beim nächsten Mal etwas schwerer, bei vielen Fehlern leichter.</li><li><b>Sterne:</b> Für eine geschaffte Runde gibt es einen Stern, höchstens drei am Tag (einstellbar von 0 bis 5).</li><li><b>Ohne Schimpfen:</b> Bei einer falschen Antwort hilft das Tier, nach dem zweiten Versuch zeigt es die richtige.</li><li><b>Stimme:</b> Beim Lernen spricht das Tier langsamer und ruhiger als sonst – wie langsam, stellt ihr bei „Sprechtempo beim Lernen“ ein.</li></ul><p>Nachts schläft das Tier – dann wird nicht gelernt. Ist der Ton am Gerät aus, zeigt die Tafel bei manchen Spielen ein Bild als Hilfe.</p><p><b>Von selbst schwerer:</b> Ist eine Runde geschafft (höchstens ein Fehlgriff), wird genau dieses Spiel beim nächsten Mal eine Stufe schwerer – bei sehr vielen Fehlgriffen wieder leichter. Die Kinder sehen dafür kleine Sterne am Spiel, Eltern die Stufe im Einstell-Blatt (⚙️). Dort lässt sich „Passt sich an“ auch ausschalten.</p><p><b>🖼️ Familien-Memory:</b> auf der Seite 🎲 Spielen. Paare finden mit euren eigenen Fotos – allein oder reihum zu mehreren: Bilder der Mitspieler antippen, dann der grüne Knopf. Wer ein Paar findet, ist noch einmal dran. Im Spiel sind nur die Fotos, die ihr unter „Fotos & Bilderrahmen“ hochgeladen habt (nicht die Profilbilder), jedes Motiv einmal – auch wenn ein Foto doppelt hochgeladen ist. Bei wenigen Fotos gibt es weniger Paare; erst unter drei Fotos helfen Tier- und Obstbilder aus.</p>' },
+  { g: 'kids', k: 'spielen', e: '🎲', t: 'Spielen beim Tier – Puzzle, Labyrinth, Tic-Tac-Toe',
+    kw: 'spiele spiel puzzle puzzeln labyrinth irrgarten punkte verbinden nachspuren schwungübung schreiben xylophon musik töne melodie tic tac toe tictactoe drei gewinnt bot zu zweit mitspieler memory würfel reime gegensätze sortieren', to: ['Kids-Modus', 'go', 'kids'],
+    b: '<p>Im Tierzimmer auf <b>🎓</b> tippen und oben auf <b>🎲</b> umschalten. Alles ohne Schrift – das Tier erklärt mit seiner Stimme.</p><ul><li><b>Puzzle:</b> Teile an ihren Platz ziehen (oder zwei nacheinander antippen – sie tauschen). Das Auge zeigt kurz das fertige Bild. Gepuzzelt werden gemalte Bilder und eure eigenen Fotos aus „Fotos &amp; Bilderrahmen“; je nach Alter 4 bis 16 Teile.</li><li><b>Labyrinth:</b> das Tier mit dem Finger zum Futter führen.</li><li><b>Punkte verbinden:</b> der Reihe nach antippen oder entlangfahren – am Ende erscheint das Bild. Für die Kleinen blinkt der nächste Punkt, ab etwa 5 stehen Zahlen dran.</li><li><b>Nachspuren:</b> Linien mit dem Finger nachfahren – erst Striche, Wellen und Schlaufen, später Zahlen und Buchstaben.</li><li><b>Xylophon:</b> Das Tier spielt ein paar Töne vor, das Kind spielt sie nach. Das Ohr spielt noch einmal vor.</li><li><b>Tic-Tac-Toe:</b> Bilder der Mitspieler antippen (höchstens zwei), dann der grüne Knopf. Wer allein spielt, spielt gegen sein Tier – bei kleinen Kindern passt das Tier weniger gut auf.</li><li><b>Familien-Memory:</b> siehe „Lernspiele beim Tier“.</li></ul><p>Schwierigkeit und Sterne wie bei den Lernspielen: nach dem Alter, „Passt sich an“, ein Stern für eine geschaffte Runde (höchstens so viele am Tag, wie eingestellt). Einzelne Spiele ausblenden: ⚙️ in der Auswahl.</p>' },
+  { g: 'kids', k: 'malen', e: '🎨', t: 'Malen – Malblock, Ausmalbilder, Meine Bilder',
+    kw: 'malen zeichnen ausmalen ausmalbild ausmalbilder malblock pinsel farben stempel radierer bild bilder speichern malbuch kunstwerk pinnwand aufhängen', to: ['Kids-Modus', 'go', 'kids'],
+    b: '<p>Im Tierzimmer auf <b>🎨</b> tippen.</p><ul><li><b>Malblock</b> (die Kachel mit dem Pinsel): frei malen mit 14 Farben und dem Regenbogen-Stift, drei Stiftdicken, Radierer und Stempeln.</li><li><b>12 Ausmalbilder:</b> Farbe antippen, dann die Fläche – sie füllt sich. Mit dem Pinsel lässt sich darübermalen; die schwarzen Linien bleiben immer sichtbar.</li><li><b>↩️</b> nimmt den letzten Schritt zurück, <b>🗑️</b> wischt alles weg (das Tier fragt vorher).</li><li><b>💾 Speichern:</b> Das Bild kommt ins Malbuch des Kindes (🖼️ oben rechts, bis zu 40 Bilder). Dort: <b>📌</b> an die Pinnwand der Familie hängen, <b>✏️</b> weitermalen, <b>🗑️</b> löschen.</li></ul><p>Wer zurückgeht, ohne zu speichern, wird gefragt, ob das Bild aufgehoben werden soll. Die Bilder liegen bei euren Fotos in den Familiendaten; wie die Fotos sind sie nicht in der nächtlichen Sicherung, und beim Zurückholen einer Sicherung bleibt das Malbuch, wie es ist. Nachts schläft das Tier – dann wird nicht gemalt.</p>' },
+  { g: 'kids', k: 'extras', e: '🌟', t: 'Zahnputz-Uhr, Händewaschen, Bewegung und Gute-Nacht-Geschichte',
+    kw: 'zähne putzen zahnputzuhr zahnbürste timer uhr zwei minuten hände waschen seife bewegung bewegungspause turnen sport hüpfen geschichte gute nacht einschlafen vorlesen märchen abzeichen', to: ['Kids-Modus', 'go', 'kids'],
+    b: '<p>Im Tierzimmer auf <b>🌟</b> tippen.</p><ul><li><b>🪥 Zahnputz-Uhr:</b> zwei Minuten. Das Tier sagt an, wo gerade geputzt wird (oben links, oben rechts, unten links, unten rechts); der Ring füllt sich. Gibt es heute eine offene Aufgabe mit „Zähne“ oder „Zahn“ im Namen, lässt sie sich danach mit dem grünen Haken gleich abhaken (morgens die Morgen-Aufgabe, abends die vom Abend).</li><li><b>🧼 Hände waschen:</b> knapp 40 Sekunden in acht Schritten – nass machen, Seife, Handflächen, Handrücken, zwischen den Fingern, Daumen, abspülen, abtrocknen.</li><li><b>🤸 Bewegungs-Pause:</b> fünf Übungen zum Mitmachen, je 16 Sekunden – jedes Mal andere.</li><li><b>🌙 Gute-Nacht-Geschichte:</b> Das Tier erzählt eine von acht kurzen Geschichten; ⏸️ hält an. Am Ende geht das Fenster von selbst zu. Kann das Gerät nicht sprechen, steht der Text zum Vorlesen da.</li><li><b>✨ Neue Geschichte</b> (nur mit eingerichteter KI): Thema antippen, das Tier denkt sich eine neue aus. Abschalten: Mehr → Einstellungen → Claude (KI) → „Neue Gute-Nacht-Geschichten“. Was dafür an Claude geht, steht dort.</li></ul><p>Solange eine Uhr läuft oder erzählt wird, bleibt der Bildschirm an. Fürs Mitmachen gibt es Abzeichen (siehe „Sternen-Haustier“).</p>' },
+  { g: 'kids', k: 'spielzeit', e: '⏰', t: 'Spielzeit am Tag begrenzen',
+    kw: 'spielzeit bildschirmzeit begrenzen grenze limit minuten zeit pro tag zu lange spielen sperren verlängern eltern', to: ['Kids-Modus', 'go', 'kids'],
+    b: '<p>Für Eltern, je Kind: ⚙️ in der Spiele-Auswahl (🎓 im Tierzimmer) oder Mehr → Kids-Modus → „Lernspiele einstellen“ → <b>Spielzeit am Tag</b>: ohne Grenze, 15, 30, 45, 60 oder 90 Minuten.</p><ul><li>Gezählt wird die Zeit in den <b>Lernspielen, Spielen und beim Malen</b>. Tierzimmer, Zahnputz-Uhr, Händewaschen, Bewegung und Geschichten zählen nicht mit.</li><li>Zwei Minuten vor Schluss sagt das Tier Bescheid. Ist die Zeit um, gehen die Spiele zu – ein angefangenes Bild wird vorher gespeichert.</li><li><b>Verlängern:</b> im Hinweis auf „🔒 +15“ – mit der Eltern-PIN; am Tablet ohne PIN den Knopf eine Sekunde gedrückt halten. Jedes Mal 15 Minuten für heute.</li><li>Um Mitternacht beginnt der Tag neu. Im Einstell-Blatt steht, wie viel heute schon gespielt wurde.</li></ul><p>Die Zeit zählt für das Kind, dessen Tierzimmer offen ist – auf allen Geräten der Familie zusammen.</p>' },
   { g: 'haus', k: 'haus', e: '🏠', t: 'Haus & Fristen – Wartung, Verträge, Garantien, Zähler',
     kw: 'tüv heizung schornsteinfeger vertrag kündigen kündigungsfrist garantie kassenbon beleg zählerstand strom wasser gas wartung versicherung rauchmelder', to: ['Haus & Fristen', 'hfOpen', 'haus'],
     b: '<p>Mehr → <b>🏠 Haus &amp; Fristen</b> (nur für die Eltern, am Tablet hinter der Eltern-PIN). Oben steht, was <b>bald fällig</b> ist – rot heißt: in den nächsten zwei Wochen oder überfällig.</p><ul><li><b>Haus – regelmäßig:</b> Heizung, Schornsteinfeger, Rauchmelder, Wasserfilter … Auf <b>✓ Erledigt</b> tippen: Das Datum wird festgehalten und der Eintrag rückt weiter (jedes Jahr, alle 6 Monate …). Das nächste Datum lässt sich dabei ändern.</li><li><b>Frist / Vertrag:</b> ein Stichtag – TÜV, Versicherung, Handyvertrag, Ausweis. Bei „Vertrag kündbar“ rechnet <b>🧮 Stichtag ausrechnen</b> aus Vertragsende und Kündigungsfrist den letzten Tag aus. Maßgeblich bleibt, was im Vertrag steht.</li><li><b>Garantie:</b> Kaufdatum und Dauer eintragen, Kassenbon fotografieren – die App zeigt, wie lange die Garantie noch läuft, und erinnert vor dem Ende.</li><li><b>Zählerstände:</b> Strom, Wasser, Gas. Einmal im Monat erinnert die App ans Ablesen; die Balken zeigen den Verbrauch. Mit Claude genügt ein <b>Foto vom Zähler</b> – die Zahl wird vorgeschlagen, du bestätigst sie. Das Foto wird nicht gespeichert.</li></ul><p><b>Erinnert</b> wird morgens um 9 Uhr auf den Handys der Eltern (so viele Tage vorher, wie beim Eintrag gewählt, und am Tag selbst) – an die Person, die sich kümmert, sonst an beide. Am Wand-Tablet klingelt dafür nichts; ob „Bald fällig“ dort auf „Heute“ steht, bestimmt der Schalter unten auf der Seite.</p><p class="hint">Bitte keine Passwörter, Ausweis-, Karten- oder Kontonummern eintragen oder fotografieren – fürs Erinnern reicht das Datum. Gelöschtes liegt 30 Tage im Papierkorb.</p>' },
@@ -6744,7 +6910,7 @@ const Help = {
 const FIND_KW = {
   heute: 'startseite übersicht tag wetter', kalender: 'termine termin monat woche tag eintragen', aufgaben: 'todo routinen abhaken sterne aufgabe', essen: 'essensplan wochenplan kochen mahlzeit mittagessen abendessen',
   punkte: 'sterne belohnungen taschengeld geld auszahlen guthaben', fotos: 'bilder bilderrahmen diashow hochladen galerie foto', kameras: 'kamera ezviz live video klingel haustür überwachung', pinnwand: 'zettel nachricht notiz malen',
-  abstimmen: 'abstimmung umfrage wahl voting', kids: 'kinder kindermodus tier haustier lernspiele spiele eltern-pin pin sperre', muell: 'abfall tonne abfuhr müll', haus: 'fristen tüv heizung vertrag kündigen garantie beleg zähler zählerstand strom wasser gas wartung',
+  abstimmen: 'abstimmung umfrage wahl voting', kids: 'kinder kindermodus tier haustier lernspiele spiele eltern-pin pin sperre malen ausmalen puzzle labyrinth tic tac toe zahnputz-uhr zähne putzen geschichte spielzeit', muell: 'abfall tonne abfuhr müll', haus: 'fristen tüv heizung vertrag kündigen garantie beleg zähler zählerstand strom wasser gas wartung',
   stundenplan: 'schule fächer stunden', bringen: 'abholen kita schule fahren', drucken: 'drucker pdf papier wochenplan drucken', krank: 'fieber medizin temperatur krankheit', party: 'gäste mengen feier grillen geburtstag',
   shelly: 'licht lampe rollladen rolladen rollo jalousie markise smart home', chat: 'ki claude künstliche intelligenz fragen chat assistent', wecker: 'alarm klingeln aufstehen', erinnerungen: 'erinnern erinnerung', notfall: 'babysitter 112 giftnotruf notruf arzt',
   neu: 'neuigkeiten verlauf wer hat was eingetragen', einstellungen: 'einstellung optionen dunkel dark mode aussehen design farben farbe optik lautstärke wetter ort feiertage pin kindersicherung sicherung backup fehlerprotokoll mitteilungen push abmelden zwischenstation familiencode',
@@ -8871,7 +9037,7 @@ const AI = {
 };
 
 /* Tagesgrenzen der Zwischenstation (Schutz vor Kosten) – was heute schon genutzt wurde */
-const AI_CAPS = { ask: [600, '„Frag mich!“'], rezept: [150, 'Rezepte lesen'], suche: [150, 'Rezepte suchen'], laden: [150, '„Wo gibt’s das?“'], plan: [100, 'Woche planen'], kuehl: [100, '„Was koche ich?“'], befehl: [600, 'Sprachbefehle'], kcal: [400, 'Kalorien'], bilder: [150, 'Rezeptfotos suchen'] , mahl: [200, 'Essen-Fotos'], mahlt: [300, 'Essen eintippen'], gericht: [100, 'Rezept aus Essensfoto'], zaehler: [60, 'Zähler-Fotos'] };
+const AI_CAPS = { ask: [600, '„Frag mich!“'], rezept: [150, 'Rezepte lesen'], suche: [150, 'Rezepte suchen'], laden: [150, '„Wo gibt’s das?“'], plan: [100, 'Woche planen'], kuehl: [100, '„Was koche ich?“'], befehl: [600, 'Sprachbefehle'], kcal: [400, 'Kalorien'], bilder: [150, 'Rezeptfotos suchen'] , mahl: [200, 'Essen-Fotos'], mahlt: [300, 'Essen eintippen'], gericht: [100, 'Rezept aus Essensfoto'], zaehler: [60, 'Zähler-Fotos'], story: [6, 'Gute-Nacht-Geschichten'] };
 function aiUse() {
   const use = ((S().aiuse || {})[Dt.today()]) || {}, l = Object.entries(use).filter(([k, n]) => AI_CAPS[k] && +n > 0);
   return l.length ? '<p class="hint aiuse">Heute genutzt: ' + l.map(([k, n]) => esc(AI_CAPS[k][1]) + ' ' + n + (+n >= AI_CAPS[k][0] ? ' 🔒' : '')).join(' · ') + '. Die Tagesgrenzen schützen vor Kosten und gelten bis Mitternacht.</p>' : '';
@@ -9950,12 +10116,14 @@ V.claude = {
     return '<div class="settings">' + aiCard() +
       (on ? '<div class="card set"><h4>Einstellungen</h4><form class="frm" id="aiset">' +
         F.sw('vcai', !!setting('vcai', false), 'Sprachbefehle mit Claude verstehen', 'Für „Trag Freitag 15 Uhr Zahnarzt mit Mia ein“. Dafür gehen der Satz, die Vornamen der Familie und die Namen der Listen an Claude.') +
-        F.sw('vcsay', D.vcSay !== false, 'Antworten vorlesen', 'Nur auf diesem Gerät') + '</form></div>' : '') +
+        F.sw('vcsay', D.vcSay !== false, 'Antworten vorlesen', 'Nur auf diesem Gerät') +
+        F.sw('gnai', setting('gnai', true) !== false, 'Neue Gute-Nacht-Geschichten', 'Im Tierzimmer unter 🌟 → 🌙 → ✨ denkt sich das Tier mit Claude eine neue Geschichte aus. Dafür gehen das Thema, das ungefähre Alter und Name und Art des Tiers an Claude – nicht der Name des Kindes. Höchstens 6 am Tag; die acht eingebauten Geschichten gehen immer.') + '</form></div>' : '') +
       '<div class="card set"><h4>Was geht an Claude?</h4><ul class="aiwhat">' +
       '<li><b>Frag mich!</b> (Kids-Modus): die Frage und das ungefähre Alter des Kindes.</li>' +
       '<li><b>Rezepte</b>: das Kochbuch-Foto, der eingefügte Text oder das Suchwort; bei „Wo gibt’s das?“ die Zutaten und eure Läden.</li>' +
       '<li><b>Woche planen</b> und <b>Was koche ich?</b>: eure Wünsche, was ihr nicht mögt (ohne Namen), eure Rezeptnamen mit Zutaten, die Zahl der Personen und das Alter der Kinder, je Tag eine Zahl, wie viel los ist, und das Kühlschrank-Foto.</li>' +
       '<li><b>Sprachbefehle</b> (nur wenn oben eingeschaltet): der gesprochene Satz, die Vornamen und die Listennamen.</li>' +
+      '<li><b>Gute-Nacht-Geschichte</b> (Tierzimmer, nur wenn oben eingeschaltet): das gewählte Thema, das ungefähre Alter des Kindes, Name und Art des Tiers – nicht der Name des Kindes.</li>' +
       '<li><b>Zählerstand vom Foto</b> (Haus &amp; Fristen): das Foto vom Zähler und seine Art, zum Beispiel „Strom, kWh“. Eure Fristen, Verträge und Beleg-Fotos gehen nie an Claude.</li>' +
       '<li><b>KI-Assistent unter „Mehr“</b>: was du dort schreibst und anhängst (Fotos, PDF, Textdateien, bei Word und Excel der Text daraus) und der bisherige Chat. Nur mit dem Schalter „📅 Unser Plan“ zusätzlich: eure Termine der nächsten 14 Tage, die offenen Aufgaben von heute, die Einkaufsliste und der Essensplan – mit Vornamen.</li></ul>' +
       '<p class="hint">Termine und Aufgaben gehen nur an Claude, wenn jemand im Chat „Unser Plan“ einschaltet – sonst nie. Private Termine und eure Google- oder iCloud-Daten gehen nie an Claude.</p></div>' +
@@ -9966,6 +10134,7 @@ document.addEventListener('change', e => {
   const f = e.target.closest && e.target.closest('#aiset'); if (!f) return;
   if (e.target.name === 'vcsay') { D.vcSay = e.target.checked; saveDev(); return; }
   if (e.target.name === 'vcai') { const v = e.target.checked; Lock.need('x', () => Store.set('set/vcai', v)).then(() => { if (setting('vcai', false) !== v) e.target.checked = !v; }); }
+  if (e.target.name === 'gnai') { const v = e.target.checked; Lock.need('x', () => Store.set('set/gnai', v ? null : false)).then(() => { if ((setting('gnai', true) !== false) !== v) e.target.checked = !v; }); }
 });
 
 /* ===== Sternen-Haustier im Kids-Modus: jedes Kind hat ein Tier, das mit den gesammelten Sternen wächst.
@@ -14388,13 +14557,16 @@ const Lern = {
   answers(html) { const a = this.el && $('.ln-ans', this.el); if (a) { a.innerHTML = html; a.scrollTop = 0; } },
   dots() { const d = this.el && $('.ln-dots', this.el); if (!d) return; d.classList.toggle('many', this.total > 6); d.innerHTML = this.game ? Array.from({ length: this.total }, (_, i) => '<i class="' + (i < this.n ? 'ok' : i === this.n ? 'now' : '') + '"></i>').join('') : ''; },
   /* Auswahl der Spiele – nur Bilder, nach Gruppen eingefärbt; beim Antippen sagt das Tier, was es ist. An der Tafel: die Lern-Sterne von heute. */
-  menu(first) {
+  menu(first, prompt) {
     this.seq++; this.game = ''; this.q = null; this.mem = null; this.lock = false; this.el.dataset.s = 'menu'; delete this.el.dataset.gm;
-    const kid = this.kid, k = M.get(kid), max = this.max(), got = Math.min(max, this.today(kid)), gs = this.games(kid), fm = typeof FMem !== 'undefined', n = gs.length + (fm ? 1 : 0);
+    /* zwei Seiten: 🎓 Lernen (Karten-Spiele) und 🎲 Spielen (zum Anfassen, Familien-Memory, Tic-Tac-Toe) */
+    const all = this.games(this.kid), two = typeof Sp !== 'undefined', noL = two && !all.some(g => g.c !== 'm'), pg = two && (Sp.page === 's' || noL) ? 's' : 'l', tab = (p, e, t) => '<button class="ln-tab' + (pg === p ? ' on' : '') + '" data-pg="' + p + '" aria-label="' + t + '" aria-pressed="' + (pg === p) + '"><span>' + e + '</span></button>';
+    const kid = this.kid, k = M.get(kid), max = this.max(), got = Math.min(max, this.today(kid)), gs = all.filter(g => !two || (g.c === 'm') === (pg === 's')), fm = typeof FMem !== 'undefined' && (!two || pg === 's'), tt = two && pg === 's', n = gs.length + (fm ? 1 : 0) + (tt ? 1 : 0);
     this.dots();
     this.board(max ? '<div class="ln-tally" style="--n:' + max + '" aria-label="' + got + ' von ' + max + ' Lern-Sternen heute">' + '<span>⭐</span>'.repeat(got) + '<span class="off">⭐</span>'.repeat(max - got) + '</div>' : '<div class="ln-ask">🎓</div>');
-    this.answers('<div class="ln-menu n' + n + (n <= 8 ? ' n-s' : n <= 12 ? ' n-m' : n <= 18 ? ' n-l' : ' n-x') + '">' + gs.map(g => { const up = this.adapt(kid) ? Math.max(0, this.lv(kid, g.k)) : 0; return '<button class="ln-g" data-g="' + g.k + '" data-c="' + g.c + '" aria-label="' + g.n + '"><span>' + g.ic + '</span>' + (up ? '<i class="ln-lv" aria-hidden="true">' + '★'.repeat(up) + '</i>' : '') + '</button>'; }).join('') + (fm ? '<button class="ln-g" data-g="fmem" data-c="f" aria-label="Familien-Memory"><span>🖼️</span></button>' : '') + '</div>');
-    this.prompt = 'Was wollen wir lernen?'; this.say(first ? 'Hallo ' + k.n + '! ' + this.prompt : this.prompt);
+    this.answers('<div class="ln-mw">' + (two && !noL ? '<div class="ln-tabs">' + tab('l', '🎓', 'Lernen') + tab('s', '🎲', 'Spielen') + '</div>' : '') + '<div class="ln-menu n' + n + (n <= 8 ? ' n-s' : n <= 12 ? ' n-m' : n <= 18 ? ' n-l' : ' n-x') + (n > 20 ? ' n-xx' : '') + '">' + gs.map(g => { const up = this.adapt(kid) ? Math.max(0, this.lv(kid, g.k)) : 0; return '<button class="ln-g" data-g="' + g.k + '" data-c="' + g.c + '" aria-label="' + g.n + '"><span>' + g.ic + '</span>' + (up ? '<i class="ln-lv" aria-hidden="true">' + '★'.repeat(up) + '</i>' : '') + '</button>'; }).join('') + (fm ? '<button class="ln-g" data-g="fmem" data-c="f" aria-label="Familien-Memory"><span>🖼️</span></button>' : '') +
+      (tt ? '<button class="ln-g" data-g="ttt" data-c="f" aria-label="Tic-Tac-Toe"><span>' + LN_G.ttt.ic + '</span></button>' : '') + '</div></div>');
+    this.prompt = prompt || (pg === 's' ? 'Was wollen wir spielen?' : 'Was wollen wir lernen?'); this.say(first ? 'Hallo ' + k.n + '! ' + this.prompt : this.prompt);
   },
   start(game) {
     this.seq++; this.game = game; this.n = 0; this.okN = 0; this.total = this.len(); this.mem = null; this.el.dataset.s = 'play'; this.el.dataset.gm = game;
@@ -14502,6 +14674,8 @@ function lnSheet(kid0) {
       '<div class="card set"><h4>' + av(k, 26) + ' ' + esc(k.n) + '</h4>' +
       '<label class="lbl">Schwierigkeit<select class="inp" name="a">' + opt([['', 'Automatisch nach Alter (' + (hasB ? Lern.age(k.id) + ' Jahre' : 'kein Geburtstag eingetragen – wie mit 6') + ')']].concat([3, 4, 5, 6, 7, 8, 9].map(x => [x, 'Aufgaben wie für ' + x + ' Jahre' + (x === 3 ? ' (am leichtesten)' : x === 9 ? ' (am schwersten)' : '')])), c.a || '') + '</select></label>' +
       F.sw('ad', Lern.adapt(k.id), 'Passt sich an', 'Ist eine Runde geschafft (höchstens ein Fehler), wird dieses Spiel beim nächsten Mal eine Stufe schwerer – bei sehr vielen Fehlern wieder leichter') +
+      (typeof Zeit !== 'undefined' ? '<label class="lbl">Spielzeit am Tag (Lernspiele und Malen)<select class="inp" name="pt">' + opt([['', 'Ohne Grenze'], [15, '15 Minuten'], [30, '30 Minuten'], [45, '45 Minuten'], [60, '1 Stunde'], [90, '1½ Stunden']], Zeit.lim(k.id) || '') + '</select></label>' +
+        (Zeit.lim(k.id) ? '<p class="hint ptst">Heute gespielt: ' + Math.round(Zeit.used(k.id) / 60) + ' von ' + (Zeit.lim(k.id) + Math.round(Zeit.bonus(k.id) / 60)) + ' Minuten. Ist die Zeit um, sagt das Tier Bescheid und die Spiele gehen zu – Tierzimmer, Zahnputz-Uhr und Geschichten bleiben offen.</p>' : '') : '') +
       '<label class="lbl">Diese Spiele sieht ' + esc(k.n) + '</label><div class="chips lngs" data-f="g" data-multi="1">' + LN_GAMES.map(G => '<button type="button" class="chip" data-v="' + G.k + '" data-c="' + G.c + '" aria-pressed="' + Lern.shown(k.id, G.k) + '"><span class="lng-i">' + G.ic + '</span><span>' + G.t + '</span>' + (Lern.adapt(k.id) && Lern.lv(k.id, G.k) ? '<small class="lng-lv">' + (Lern.lv(k.id, G.k) > 0 ? '+' : '−') + Math.abs(Lern.lv(k.id, G.k)) + '</small>' : '') + '</button>').join('') + '</div>' +
       '<p class="hint">Antippen schaltet ein Spiel ein oder aus. Ohne eigene Auswahl richtet es sich nach der Schwierigkeit oben. Die kleine Zahl zeigt, um wie viele Stufen ein Spiel schon schwerer (+) oder leichter (−) geworden ist – die Kinder sehen dafür Sterne am Spiel.</p>' +
       '<div class="row wrap lnbtn"><button type="button" class="btn ghost sm" data-x="auto">Spiele wieder nach Alter</button><button type="button" class="btn ghost sm" data-x="lv0">Stufen zurücksetzen</button></div></div>' +
@@ -14512,7 +14686,7 @@ function lnSheet(kid0) {
   };
   const redraw = () => { const y = sh.body.scrollTop; sh.set(html()); sh.body.scrollTop = y; };
   const sh = Sheet.open({ title: '🎓 Lernspiele einstellen', wide: true, html: html(),
-    onData: p => { if (p === '/' || /^(lnc|ln|set|mem)(\/|$)/.test(String(p).replace(/^\//, ''))) redraw(); },
+    onData: p => { if (p === '/' || /^(lnc|ln|set|mem|pt)(\/|$)/.test(String(p).replace(/^\//, ''))) redraw(); },
     onClose: () => { if (Lern.el && !Lern.game) Lern.menu(); } });
   sh.el.addEventListener('chips', e => {
     const f = e.target.dataset.f, v = F.read(sh.el);
@@ -14529,6 +14703,7 @@ function lnSheet(kid0) {
     const t = e.target;
     if (t.name === 'a') Store.set('lnc/' + cur + '/a', t.value ? +t.value : null);
     if (t.name === 'ad') Store.set('lnc/' + cur + '/ad', t.checked ? null : 0);
+    if (t.name === 'pt') Store.set('lnc/' + cur + '/pt', t.value ? +t.value : null);
     if (t.name === 'rate') { const v = +t.value; Store.set('set/lnRate', v); Say.say('So spreche ich beim Lernen. Wie viele Äpfel siehst du?', null, { rateMul: v, pitch: 1.15 }); }
   });
   sh.el.addEventListener('click', e => {
@@ -14681,6 +14856,887 @@ const FMem = {
     L.say(L.prompt);
   }
 };
+
+/* ===== Mehr Spiele für die Tier-Schule =====
+   Fünf neue Lernspiele mit Karten (Reime, Gegensätze, Was fehlt?, Würfelbilder, Sortieren) und sechs zum Anfassen mit dem Finger
+   (Puzzle, Labyrinth, Punkte verbinden, Nachspuren, Xylophon, Tic-Tac-Toe). Alles ohne Schrift – das Tier spricht, die Bilder zeigen es.
+   Die Auswahl hat jetzt zwei Seiten: 🎓 Lernen (Karten-Spiele) und 🎲 Spielen (zum Anfassen, dazu Familien-Memory und Tic-Tac-Toe).
+   Spiele zum Anfassen laufen auf einer großen Spielfläche (data-big am Fenster): die Tafel ist weg, das Tier sitzt klein in der Ecke.
+   Schwierigkeit wie bei den anderen Lernspielen: nach dem Alter, je Spiel angepasst (ln/<kind>/<spiel>). */
+const SP_REIM = [[['🏠', 'Haus'], ['🐭', 'Maus']], [['👖', 'Hose'], ['🌹', 'Rose'], ['🥫', 'Dose']], [['🐶', 'Hund'], ['👄', 'Mund']], [['🐱', 'Katze'], ['🐾', 'Tatze']], [['☀️', 'Sonne'], ['🛢️', 'Tonne']],
+  [['🐰', 'Hase'], ['👃', 'Nase'], ['🏺', 'Vase']], [['👟', 'Schuh'], ['🐮', 'Kuh']], [['🌰', 'Nuss'], ['🚌', 'Bus']], [['👜', 'Tasche'], ['🍼', 'Flasche']], [['🛁', 'Wanne'], ['🍳', 'Pfanne'], ['🎄', 'Tanne']],
+  [['🐷', 'Schwein'], ['🦵', 'Bein']], [['🧚', 'Fee'], ['🍵', 'Tee'], ['❄️', 'Schnee']], [['🍦', 'Eis'], ['🍚', 'Reis']], [['🐋', 'Wal'], ['🧣', 'Schal']], [['🚀', 'Rakete'], ['🎺', 'Trompete']],
+  [['🔑', 'Schlüssel'], ['🥣', 'Schüssel']], [['🧦', 'Socke'], ['🔔', 'Glocke']], [['👑', 'Krone'], ['🍋', 'Zitrone']], [['🦷', 'Zahn'], ['🐓', 'Hahn'], ['🦢', 'Schwan']], [['🍞', 'Brot'], ['⛵', 'Boot']],
+  [['🍇', 'Traube'], ['🔩', 'Schraube']], [['🍯', 'Honig'], ['🤴', 'König']]];
+/* Gegensätze: [Bild, Satz, Eigenschaft, zweites Bild mit derselben Eigenschaft] – erst die eine Seite, dann das Gegenteil */
+const SP_GEGEN = [[['🐘', 'Der Elefant ist groß', 'groß', '🦒'], ['🐭', 'Die Maus ist klein', 'klein', '🐜']], [['🔥', 'Das Feuer ist heiß', 'heiß', '☀️'], ['⛄', 'Der Schneemann ist kalt', 'kalt', '❄️']],
+  [['🌞', 'Am Tag ist es hell', 'hell', '💡'], ['🌙', 'In der Nacht ist es dunkel', 'dunkel', '🌑']], [['🚀', 'Die Rakete ist schnell', 'schnell', '🐆'], ['🐌', 'Die Schnecke ist langsam', 'langsam', '🐢']],
+  [['📢', 'Das ist laut', 'laut', '🥁'], ['🤫', 'Das ist leise', 'leise', '😴']], [['😀', 'Dieses Gesicht ist fröhlich', 'fröhlich', '😄'], ['😢', 'Dieses Gesicht ist traurig', 'traurig', '😭']],
+  [['🌧️', 'Im Regen wird man nass', 'nass', '🌊'], ['🌵', 'In der Wüste ist es trocken', 'trocken', '🏜️']], [['🏋️', 'Das Gewicht ist schwer', 'schwer', '🐘'], ['🎈', 'Der Luftballon ist leicht', 'leicht', '🦋']],
+  [['👶', 'Das Baby ist jung', 'jung', '🧒'], ['👴', 'Der Opa ist alt', 'alt', '👵']], [['🍭', 'Der Lutscher ist süß', 'süß', '🍰'], ['🍋', 'Die Zitrone ist sauer', 'sauer', '']],
+  [['🔓', 'Dieses Schloss ist offen', 'offen', ''], ['🔒', 'Dieses Schloss ist zu', 'zu', '']], [['⬆️', 'Der Pfeil zeigt nach oben', 'oben', ''], ['⬇️', 'Der Pfeil zeigt nach unten', 'unten', '']]];
+const SP_CATN = { tier: 'ein Tier', obst: 'Obst', fahr: 'ein Fahrzeug', kleid: 'etwas zum Anziehen', gemuese: 'Gemüse' };
+/* Punkte verbinden: [was es ist, Farbe, Punkte der Reihe nach (Feld 100 × 100)] – nach Zahl der Punkte sortiert */
+const SP_DOTS = [
+  ['Ein Dreieck', '#F2A93B', [[50, 14], [86, 82], [14, 82]]], ['Ein Drachen', '#E0527A', [[50, 8], [80, 40], [50, 92], [20, 40]]], ['Ein Haus', '#E0603F', [[20, 90], [20, 46], [50, 14], [80, 46], [80, 90]]],
+  ['Ein Edelstein', '#3AA0E0', [[30, 18], [70, 18], [90, 42], [50, 90], [10, 42]]], ['Ein Pfeil', '#58B368', [[50, 8], [84, 44], [62, 44], [62, 92], [38, 92], [38, 44], [16, 44]]],
+  ['Ein Blitz', '#F2C230', [[58, 6], [24, 52], [44, 52], [34, 94], [78, 40], [56, 40], [72, 6]]], ['Eine Krone', '#F2A93B', [[14, 82], [14, 34], [32, 56], [50, 24], [68, 56], [86, 34], [86, 82]]],
+  ['Ein Fisch', '#3AA0E0', [[8, 50], [30, 28], [54, 28], [70, 44], [92, 24], [92, 76], [70, 56], [54, 72], [30, 72]]], ['Ein Boot', '#8B6FE8', [[10, 60], [44, 60], [44, 12], [84, 50], [56, 50], [56, 60], [90, 60], [74, 88], [26, 88]]],
+  ['Eine Rakete', '#E0527A', [[50, 6], [66, 28], [66, 62], [82, 80], [62, 78], [62, 90], [38, 90], [38, 78], [18, 80], [34, 62], [34, 28]]], ['Ein Stern', '#F2C230', [[50, 6], [61, 36], [93, 37], [67, 57], [77, 88], [50, 70], [23, 88], [33, 57], [7, 37], [39, 36]]],
+  ['Ein Herz', '#E5484D', [[50, 30], [60, 16], [76, 12], [90, 24], [92, 44], [80, 64], [50, 90], [20, 64], [8, 44], [10, 24], [24, 12], [40, 16]]],
+  ['Eine Katze', '#F2A93B', [[22, 90], [16, 52], [18, 12], [36, 30], [64, 30], [82, 12], [84, 52], [78, 90], [62, 90], [62, 74], [38, 74], [38, 90]]],
+  ['Ein Auto', '#3AA0E0', [[6, 70], [6, 52], [24, 48], [34, 28], [68, 28], [80, 48], [94, 52], [94, 70], [82, 70], [76, 60], [66, 60], [60, 70], [40, 70], [34, 60], [24, 60], [18, 70]]],
+  ['Eine Tanne', '#2E9E5B', [[50, 6], [68, 30], [58, 30], [76, 54], [64, 54], [84, 80], [56, 80], [56, 94], [44, 94], [44, 80], [16, 80], [36, 54], [24, 54], [42, 30], [32, 30]]]];
+/* Nachspuren (Feld 100 × 70): [Linien der Reihe nach, was das Tier dazu sagt] */
+const SP_SPUR = {
+  l: [[['M10 35H90'], 'Zieh einen geraden Strich.'], [['M50 8V62'], 'Zieh den Strich von oben nach unten.'], [['M14 60L86 10'], 'Zieh den Strich schräg nach oben.'], [['M10 58Q50 -6 90 58'], 'Zieh einen großen Bogen.'],
+    [['M8 36q10.5-28 21 0t21 0t21 0t21 0'], 'Fahr die Wellen nach.'], [['M8 56L22 14L36 56L50 14L64 56L78 14L92 56'], 'Fahr die Zacken nach.'], [['M8 18q14 44 28 0q14 44 28 0q14 44 28 0'], 'Fahr die Bögen nach.']],
+  m: [[['M50 8a27 27 0 1 0 .1 0'], 'Zieh einen Kreis.'], [['M50 35C40 10 14 12 14 35S40 60 50 35S86 10 86 35S60 60 50 35'], 'Fahr die liegende Acht nach.'],
+    [['M12 52C12 8 40 8 40 40S20 62 26 40S54 8 54 40S34 62 40 40S68 8 68 40S48 62 54 40S82 8 82 40'], 'Fahr die Schlaufen nach.'], [['M50 36c4-6 12-2 10 6c-3 10-20 8-22-4c-2-16 18-24 30-12c12 14 2 34-18 34c-24 0-36-24-22-44'], 'Fahr die Schnecke nach.']],
+  z: [[['M50 8C30 8 30 62 50 62S70 8 50 8'], 'Das ist die Null.'], [['M36 24L52 10V62'], 'Das ist die Eins.'], [['M32 22Q50 0 66 20Q72 34 32 60H70'], 'Das ist die Zwei.'], [['M32 14Q68 2 62 24Q58 34 44 35Q72 36 64 54Q52 68 30 56'], 'Das ist die Drei.'],
+    [['M58 10L28 46H74', 'M58 28V62'], 'Das ist die Vier.'], [['M40 10L36 34Q58 24 64 42Q66 62 34 58', 'M40 10H66'], 'Das ist die Fünf.'], [['M62 12Q30 20 32 46Q34 62 50 60Q66 58 64 44Q60 32 34 42'], 'Das ist die Sechs.'],
+    [['M30 12H68L42 62'], 'Das ist die Sieben.'], [['M50 34Q30 26 34 16Q40 6 54 8Q68 12 64 22Q60 30 50 34Q32 42 34 52Q38 64 52 62Q68 60 66 48Q64 40 50 34'], 'Das ist die Acht.'], [['M64 24Q60 8 46 10Q32 14 34 26Q38 38 52 34Q62 30 64 22V40Q62 60 36 58'], 'Das ist die Neun.']],
+  b: [[['M36 8V62H70'], 'Das ist das L.'], [['M70 20Q50 2 34 22Q24 40 36 54Q52 68 70 52'], 'Das ist das C.'], [['M68 18Q50 2 36 16Q28 30 50 35Q72 40 66 54Q52 68 32 54'], 'Das ist das S.'], [['M30 8V40Q32 62 50 62Q68 62 70 40V8'], 'Das ist das U.'],
+    [['M26 8L50 62L74 8'], 'Das ist das V.'], [['M28 10H72L28 60H72'], 'Das ist das Z.'], [['M30 62V8L70 62V8'], 'Das ist das N.'], [['M22 62V8L50 44L78 8V62'], 'Das ist das M.'], [['M18 8L34 62L50 24L66 62L82 8'], 'Das ist das W.'], [['M50 8V62'], 'Das ist das I.']]
+};
+/* Anfänge bekannter Kinderlieder (Töne der Tonleiter, 0 = tiefes C) */
+const SP_LIED = [[0, 1, 2, 3, 4, 4], [4, 2, 2, 3, 1, 1], [0, 1, 2, 0], [4, 2, 4, 2], [4, 3, 2], [0, 0, 4, 4, 5, 5, 4], [0, 1, 2, 3, 4], [4, 3, 2, 1, 0], [0, 2, 4, 7], [2, 2, 3, 4, 4, 3]];
+const SP_TON = [261.63, 293.66, 329.63, 349.23, 392, 440, 493.88, 523.25], SP_TONC = ['#E5484D', '#F2853B', '#F2C230', '#58B368', '#2FB7A4', '#3AA0E0', '#6C6FE8', '#B45AD9'];
+/* Bilder fürs Puzzle: großes Tier oder Ding mit kleinen Dingen ringsum – so sieht jedes Teil anders aus */
+const SP_PUZ = [['🦁', '#FFE9A8', '#FFC66B', '#8CCB5E'], ['🐘', '#D9ECFF', '#A9D2F7', '#8CCB5E'], ['🦄', '#FFE1F0', '#F7B5D6', '#B9E3A0'], ['🚀', '#2B3A67', '#141B3A', '#3B4A7A'], ['🐳', '#BDEBFF', '#6CC7F2', '#3A9BDC'],
+  ['🚂', '#DDF3FF', '#B7E0F7', '#8CCB5E'], ['🦖', '#E5F7D4', '#B5E08A', '#6DB04A'], ['🏰', '#E6E9FF', '#BFC8FF', '#9AD17A'], ['🦒', '#FFF1C9', '#FFD98A', '#C9A25A'], ['🐼', '#E6F6E0', '#BFE3B0', '#7DBB62'], ['🚒', '#FFE3DC', '#FFC2B3', '#9AA3AE'], ['🦋', '#EAF7D9', '#C9EBA6', '#7DBB62']];
+const SP_DECO = ['🌸', '⭐', '☁️', '🌼', '🍄', '🦋', '🌈', '🐞', '🌷', '🎈', '🍎', '🐦'];
+const spIco = s => '<svg viewBox="0 0 100 100" class="ln-ico">' + s + '</svg>';
+const SP_IC = {
+  reim: '<span class="ln-2"><i>🏠</i><i>🐭</i></span>', gegen: '<span class="ln-2"><i>🐘</i><i>🐭</i></span>', fehlt: '<span class="ln-2"><i>🍎</i><i>❔</i></span>',
+  puz: spIco('<rect x="8" y="8" width="40" height="40" rx="7" fill="#3AA0E0"/><rect x="52" y="8" width="40" height="40" rx="7" fill="#F2A93B"/><rect x="8" y="52" width="40" height="40" rx="7" fill="#58B368"/><rect x="56" y="56" width="40" height="40" rx="7" fill="#E0527A" transform="rotate(12 76 76)"/>'),
+  weg: spIco('<path d="M10 10H90V90H10V34M34 10V58H62M62 34V90M34 78V90" fill="none" stroke="#2E7D5B" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="22" cy="22" r="7" fill="#E0603F"/><circle cx="78" cy="76" r="7" fill="#F2A93B"/>'),
+  pkt: spIco('<path d="M50 10L62 40L92 42L68 60L78 90L50 72L22 90L32 60" fill="none" stroke="#3AA0E0" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><g fill="#1D1F24"><circle cx="50" cy="10" r="6"/><circle cx="62" cy="40" r="6"/><circle cx="92" cy="42" r="6"/><circle cx="68" cy="60" r="6"/><circle cx="78" cy="90" r="6"/><circle cx="50" cy="72" r="6"/><circle cx="22" cy="90" r="6"/><circle cx="32" cy="60" r="6"/><circle cx="8" cy="42" r="6" fill="#E0603F"/><circle cx="38" cy="40" r="6" fill="#E0603F"/></g>'),
+  spur: spIco('<path d="M10 62q13-40 26 0t26 0t26 0" fill="none" stroke="#C9C3B6" stroke-width="12" stroke-linecap="round"/><path d="M10 62q13-40 26 0t13-18" fill="none" stroke="#E0603F" stroke-width="12" stroke-linecap="round"/><circle cx="10" cy="62" r="8" fill="#58B368"/>'),
+  xylo: spIco(SP_TONC.slice(0, 6).map((c, i) => '<rect x="' + (8 + i * 15) + '" y="' + (12 + i * 5) + '" width="11" height="' + (76 - i * 10) + '" rx="5" fill="' + c + '"/>').join('')),
+  ttt: spIco('<path d="M36 10V90M64 10V90M10 36H90M10 64H90" stroke="#6B7280" stroke-width="5" stroke-linecap="round"/><circle cx="22" cy="22" r="8" fill="none" stroke="#3AA0E0" stroke-width="5"/><path d="M43 43L57 57M57 43L43 57M71 71L85 85M85 71L71 85" stroke="#E0603F" stroke-width="5" stroke-linecap="round"/><circle cx="78" cy="22" r="8" fill="none" stroke="#3AA0E0" stroke-width="5"/>')
+};
+/* neue Einträge in der Liste der Lernspiele (c: m = Spiele zum Anfassen – eigene Seite „Spielen“) */
+const SP_NEW = [
+  { k: 'reim', ic: SP_IC.reim, bd: '', n: 'Reime', t: 'Reime', log: 'Reime', min: 4, max: 8, c: 'b' }, { k: 'gegen', ic: SP_IC.gegen, bd: '', n: 'Gegensätze', t: 'Gegensätze', log: 'Gegensätze', min: 3, max: 6, c: 'd' },
+  { k: 'fehlt', ic: SP_IC.fehlt, bd: '', n: 'Was fehlt', t: 'Was fehlt?', log: 'Was fehlt', min: 4, max: 99, c: 'd' }, { k: 'wuerfel', ic: '🎲', bd: '', n: 'Würfelbilder', t: 'Würfelbilder', log: 'Würfelbilder', min: 4, max: 8, c: 'z' },
+  { k: 'sort', ic: '🧺', bd: '', n: 'Sortieren', t: 'Sortieren', log: 'Sortieren', min: 3, max: 6, c: 'd' },
+  { k: 'puz', ic: SP_IC.puz, n: 'Puzzle', t: 'Puzzle', log: 'Puzzle', min: 3, max: 99, c: 'm' }, { k: 'weg', ic: SP_IC.weg, n: 'Labyrinth', t: 'Labyrinth', log: 'Labyrinth', min: 3, max: 99, c: 'm' },
+  { k: 'pkt', ic: SP_IC.pkt, n: 'Punkte verbinden', t: 'Punkte verbinden', log: 'Punkte verbinden', min: 3, max: 8, c: 'm' }, { k: 'spur', ic: SP_IC.spur, n: 'Nachspuren', t: 'Nachspuren', log: 'Nachspuren', min: 3, max: 8, c: 'm' },
+  { k: 'xylo', ic: SP_IC.xylo, n: 'Xylophon', t: 'Xylophon', log: 'Xylophon', min: 3, max: 99, c: 'm' }];
+for (const G of SP_NEW) { let i = -1; LN_GAMES.forEach((x, j) => { if (x.c === G.c) i = j; }); if (i < 0) LN_GAMES.push(G); else LN_GAMES.splice(i + 1, 0, G); LN_G[G.k] = G; }      // jede Gruppe bleibt beisammen
+LN_G.ttt = { k: 'ttt', ic: SP_IC.ttt, n: 'Tic-Tac-Toe', t: 'Tic-Tac-Toe', log: 'Tic-Tac-Toe', min: 4, max: 99, c: 'f' };
+
+const Sp = {
+  G: {},
+  big(on) { const el = Lern.el; if (!el) return; if (on) el.dataset.big = '1'; else delete el.dataset.big; },
+  /* große Spielfläche statt Tafel und Karten */
+  stage(cls, html) { this.big(true); Lern.board(''); Lern.answers('<div class="sp-stage ' + cls + '">' + html + '</div>'); return $('.sp-stage', Lern.el); },
+  /* Ort eines Fingers im Feld der Zeichnung (viewBox w × h). Die Zeichnung füllt ihre Fläche nicht immer ganz aus (sie bleibt im richtigen
+     Seitenverhältnis und steht dann mittig) – darum rechnet der Browser um, nicht die Breite der Fläche. */
+  at(e, svg, w, h) {
+    try { const m = svg.getScreenCTM(); if (m) { const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; const q = p.matrixTransform(m.inverse()); return [q.x, q.y]; } } catch (x) { }
+    const r = svg.getBoundingClientRect(), k = Math.min(r.width / w, r.height / h) || 1; return [(e.clientX - r.left - (r.width - w * k) / 2) / k, (e.clientY - r.top - (r.height - h * k) / 2) / k];
+  },
+  cheer(el) { Snd.pling(); Lern.hop(); const r = (el || Lern.el).getBoundingClientRect(); confetti(r.left + r.width / 2, r.top + r.height / 2, ['#F2A93B', '#58B368', '#3AA0E0', '#ffffff']); },
+  /* eine Aufgabe ist geschafft (gut = ohne viele Umwege – zählt dafür, ob es beim nächsten Mal schwerer wird) */
+  next(good, say) {
+    const L = Lern, G = this.G[L.game]; if (good) L.okN++; L.n++; L.dots(); L.lock = true; if (typeof Kc !== 'undefined' && L.game === 'puz') Kc.add(L.kid, 'puz');
+    /* das fertige Bild bleibt mindestens gut zwei Sekunden stehen – auch wenn das Gerät nicht spricht und das Lob deshalb sofort „fertig“ ist */
+    const t0 = Date.now(); L.say(LN_PRAISE[L.rnd(LN_PRAISE.length)] + (say ? ' ' + say : ''), () => L.after(Math.max(700, 2200 - (Date.now() - t0)), () => { if (L.n >= L.total) L.done(); else G.task(); }));
+  },
+  die(n) {
+    const P = { 1: [[50, 50]], 2: [[28, 28], [72, 72]], 3: [[28, 28], [50, 50], [72, 72]], 4: [[28, 28], [72, 28], [28, 72], [72, 72]], 5: [[28, 28], [72, 28], [50, 50], [28, 72], [72, 72]], 6: [[28, 26], [72, 26], [28, 50], [72, 50], [28, 74], [72, 74]] }[n] || [];
+    return '<svg viewBox="0 0 100 100" class="sp-die" data-n="' + n + '"><rect x="6" y="6" width="88" height="88" rx="18" fill="#fff" stroke="#1D1F24" stroke-width="4"/>' + P.map(([x, y]) => '<circle cx="' + x + '" cy="' + y + '" r="8.5" fill="#1D1F24"/>').join('') + '</svg>';
+  },
+  /* ---- die fünf Karten-Spiele: liefern eine Aufgabe wie Lern.make ---- */
+  Q: {
+    reim(a) {
+      const L = Lern, gi = L.rnd(SP_REIM.length), g = L.mix(SP_REIM[gi]), w = g[0], r = g[1], k = a >= 7 ? 4 : 3;
+      const others = L.pick(SP_REIM.filter((_, i) => i !== gi), k - 1).map(x => x[L.rnd(x.length)]), o = L.mix([r].concat(others)), names = o.map(x => x[1]);
+      return { say: 'Was reimt sich auf ' + w[1] + '? ' + names.slice(0, -1).join(', ') + ' oder ' + names[names.length - 1] + '?', show: '<div class="ln-pic">' + w[0] + '</div>', opts: o.map(x => L.emo(x[0])), right: o.indexOf(r),
+        yes: w[1] + ' und ' + r[1] + ' – das reimt sich!', help: 'Hör genau hin: ' + w[1] + ' … ' + names.join(', ') + '.', four: k > 3 };
+    },
+    gegen(a) {
+      const L = Lern, p = SP_GEGEN[L.rnd(SP_GEGEN.length)], d = L.rnd(2), A = p[d], B = p[1 - d], o = L.mix([B[0], A[0]].concat(a >= 6 && A[3] ? [A[3]] : []));
+      return { say: A[1] + '. Was ist ' + B[2] + '?', show: '<div class="ln-pic">' + A[0] + '</div>', opts: o.map(x => L.emo(x)), right: o.indexOf(B[0]), yes: B[1] + '. ' + L.cap(A[2]) + ' und ' + B[2] + ' sind Gegensätze!', help: 'Schau noch mal. Was ist ' + B[2] + '?', big: o.length < 3, two: o.length < 3 };
+    },
+    wuerfel(a) {
+      const L = Lern, k = a >= 8 ? 3 : a >= 6 ? 2 : 1, top = a <= 3 ? 3 : 6, ds = Array.from({ length: k }, () => 1 + L.rnd(top)), n = ds.reduce((x, y) => x + y, 0), o = k > 1 ? L.near(n, k, k * 6, a >= 7 ? 4 : 3) : L.nums(n, 1, top);
+      return { say: k > 1 ? 'Wie viele Punkte sind es zusammen?' : 'Wie viele Punkte hat der Würfel?', show: '<div class="sp-dice k' + k + '">' + ds.map(d => Sp.die(d)).join('') + '</div>', opts: o.map(x => L.digit(x, a <= 5)), right: o.indexOf(n),
+        yes: L.cap(LN_NUM[n]) + '!', help: 'Zähl die Punkte auf dem Würfel.', four: o.length > 3 };
+    },
+    sort(a) {
+      const L = Lern, cats = LN_CAT.filter(c => a >= 6 || c.k !== 'gemuese'), cs = L.pick(cats, a >= 6 ? 4 : 3), C = cs[0], it = L.mix(C.it), x = it[0], o = L.mix(cs);
+      return { say: x[1] + '. Wo passt ' + L.low(x[1]) + ' dazu?', show: '<div class="ln-pic">' + x[0] + '</div>', opts: o.map(c => '<span class="sp-grp">' + L.pick(c.it.filter(y => y !== x), 3).map(y => '<i>' + y[0] + '</i>').join('') + '</span>'), right: o.indexOf(C),
+        yes: x[1] + ' ist ' + SP_CATN[C.k] + '!', help: 'Schau dir die Gruppen an. Wo passt ' + L.low(x[1]) + ' dazu?', four: o.length > 3 };
+    },
+    fehlt(a) {
+      const L = Lern, k = a <= 4 ? 3 : a <= 6 ? 4 : a <= 8 ? 5 : 6, set = L.pick(LN_MEM, k + 2), shown = set.slice(0, k), gone = L.rnd(k), o = L.mix([shown[gone]].concat(set.slice(k)));
+      const row = hide => '<div class="sp-row k' + k + '">' + shown.map((e, i) => '<span' + (hide && i === gone ? ' class="q"><b>?</b>' : '>' + e) + '</span>').join('') + '</div>';
+      return { say: 'Was fehlt?', pre: row(false), wait: a <= 4 ? 1800 : 1300, show: row(true), opts: o.map(x => L.emo(x)), right: o.indexOf(shown[gone]), yes: 'Genau, das hat gefehlt!', help: 'Überleg noch mal. Was war vorhin da?' };
+    }
+  },
+  /* ---- Auswahl mit zwei Seiten ---- */
+  page: 'l',
+  tap(e) {
+    const L = Lern, pg = e.target.closest('[data-pg]');
+    if (pg) { if (L.lock || L.game) return true; this.page = pg.dataset.pg === 's' ? 's' : 'l'; Snd.ok(); L.menu(false, this.page === 's' ? 'Was wollen wir spielen?' : 'Was wollen wir lernen?'); return true; }
+    if (L.game === 'ttt') return this.G.ttt.tap(e);
+    const G = this.G[L.game]; if (G && G.tap) return G.tap(e) === true;
+    return false;
+  }
+};
+
+/* ---- Puzzle: Teile vertauschen (ziehen oder zwei nacheinander antippen), bis das Bild stimmt ---- */
+Sp.G.puz = {
+  start() { const L = Lern, a = L.eff(L.kid, 'puz'); this.dim = a <= 3 ? [2, 2] : a <= 4 ? [3, 2] : a <= 6 ? [3, 3] : a <= 8 ? [4, 3] : [4, 4]; L.total = this.dim[0] * this.dim[1] <= 6 ? 3 : 2; this.seen = []; this.first = true; this.task(); },
+  /* gemaltes Bild: Himmel und Boden, in der Mitte groß ein Tier oder Ding, ringsum zwölf kleine Dinge an festen Plätzen.
+     tall = die Spielfläche ist hochkant (Handy): dann wird auch das Bild hochkant gemalt, damit die Teile groß bleiben */
+  scene(i, tall) {
+    const [e, c1, c2, c3] = SP_PUZ[i], W = tall ? 600 : 800, H = tall ? 800 : 600, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
+    const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, c1); gr.addColorStop(1, c2); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+    g.fillStyle = c3; g.beginPath(); g.moveTo(0, H - 130); g.quadraticCurveTo(W / 2, H - 200, W, H - 130); g.lineTo(W, H); g.lineTo(0, H); g.fill();
+    g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '300px system-ui, "Apple Color Emoji", "Noto Color Emoji", sans-serif'; g.fillText(e, W / 2, tall ? 410 : 318);
+    g.font = '78px system-ui, "Apple Color Emoji", "Noto Color Emoji", sans-serif';
+    (tall ? [[80, 80], [300, 74], [520, 84], [84, 222], [300, 196], [516, 226], [70, 560], [530, 566], [80, 718], [226, 668], [380, 722], [524, 690]]
+      : [[90, 80], [300, 70], [520, 76], [716, 84], [84, 250], [720, 262], [70, 420], [730, 430], [120, 540], [330, 548], [520, 544], [700, 546]]).forEach(([x, y], k) => g.fillText(SP_DECO[(k + i) % SP_DECO.length], x, y));
+    const u = c.toDataURL('image/jpeg', .86); c.width = c.height = 0; return { u, asp: W / H };
+  },
+  /* ein Foto der Familie, zugeschnitten auf 4 : 3 (quer) oder 3 : 4 (hoch) – passt das Foto nicht zur Spielfläche (Querformat am Handy), auf ein Quadrat */
+  async photo(tall) {
+    const L = Lern, ps = typeof Ph !== 'undefined' ? L.mix(Ph.all().filter(p => (p.f || p.th) && !this.seen.includes(p.id))) : [];
+    for (const p of ps.slice(0, 3)) {
+      try {
+        const u = await Blobs.get(p.f || p.th); if (!u || !/^data:image\//.test(u)) continue;
+        const im = await new Promise((res, rej) => { const x = new Image(); x.onload = () => res(x); x.onerror = rej; x.src = u; });
+        const w = im.naturalWidth, h = im.naturalHeight, land = w >= h, sq = land === !!tall, cw = sq ? 700 : land ? 800 : 600, ch = sq ? 700 : land ? 600 : 800, k = Math.max(cw / w, ch / h), c = document.createElement('canvas'); c.width = cw; c.height = ch;
+        c.getContext('2d').drawImage(im, (cw - w * k) / 2, (ch - h * k) / 2, w * k, h * k); const out = c.toDataURL('image/jpeg', .86); c.width = c.height = 0; this.seen.push(p.id); return { u: out, asp: cw / ch };
+      } catch (x) { }
+    }
+    return null;
+  },
+  async task() {
+    const L = Lern, s = L.seq; L.lock = true; const st = Sp.stage('pz', '<div class="sp-wait">🧩</div>'), tall = st.clientHeight > st.clientWidth * 1.15;
+    let pic = L.rnd(2) ? await this.photo(tall) : null; if (!L.el || L.seq !== s) return;
+    if (!pic) { let i = L.rnd(SP_PUZ.length); for (let t = 0; t < 8 && this.seen.includes('s' + i); t++) i = L.rnd(SP_PUZ.length); this.seen.push('s' + i); pic = this.scene(i, tall); }
+    let [c, r] = this.dim; if ((pic.asp < 1 || (pic.asp === 1 && tall)) && c !== r) [c, r] = [r, c];
+    const n = c * r, at = L.mix(Array.from({ length: n }, (_, i) => i)); for (let t = 0; t < 20 && at.some((x, i) => x === i); t++) { const i = at.findIndex((x, j) => x === j), j = (i + 1 + L.rnd(n - 1)) % n; [at[i], at[j]] = [at[j], at[i]]; }
+    const cur = this.cur = { c, r, n, at, moves: 0, sel: -1, pic };
+    const W = st.clientWidth - 24, H = st.clientHeight - 24, asp = pic.asp, w = Math.max(120, Math.min(W, H * asp)), h = w / asp;
+    st.innerHTML = '<div class="pz-b" style="width:' + Math.round(w) + 'px;height:' + Math.round(h) + 'px;--c:' + c + ';--r:' + r + '">' + at.map((_, i) => '<button type="button" class="pz-t" data-s="' + i + '" aria-label="Puzzleteil"></button>').join('') + '</div><button type="button" class="sp-eye" data-sx="eye" aria-label="Bild ansehen">👁️</button>';
+    const b = $('.pz-b', st), ts = $$('.pz-t', b);
+    const paint = () => ts.forEach((t, i) => { const p = cur.at[i]; t.style.backgroundImage = 'url(' + pic.u + ')'; t.style.backgroundSize = c * 100 + '% ' + r * 100 + '%'; t.style.backgroundPosition = (c > 1 ? (p % c) * 100 / (c - 1) : 0) + '% ' + (r > 1 ? Math.floor(p / c) * 100 / (r - 1) : 0) + '%'; t.classList.toggle('ok', p === i); t.classList.toggle('sel', cur.sel === i); t.dataset.t = p; });
+    const swap = (i, j) => { if (i === j || cur.at[i] === i || cur.at[j] === j) return; [cur.at[i], cur.at[j]] = [cur.at[j], cur.at[i]]; cur.moves++; cur.sel = -1; paint(); (cur.at[i] === i || cur.at[j] === j ? Snd.ok() : Snd.tone(420, 0, .08, 'sine', .12)); if (cur.at.every((x, k) => x === k)) this.solved(b); };
+    cur.swap = swap; paint();
+    /* ziehen: das Teil folgt dem Finger; losgelassen über einem anderen Teil tauschen beide den Platz. Kurz antippen wählt aus. */
+    let drag = null;
+    b.addEventListener('pointerdown', e => { const t = e.target.closest('.pz-t'); L.last = Date.now(); if (!t || L.lock || t.classList.contains('ok')) return; e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch (x) { } drag = { t, i: +t.dataset.s, x: e.clientX, y: e.clientY, moved: false }; });
+    b.addEventListener('pointermove', e => { if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (!drag.moved && Math.hypot(dx, dy) < 8) return; drag.moved = true; drag.t.classList.add('drag'); drag.t.style.transform = 'translate(' + dx + 'px,' + dy + 'px) scale(1.06)'; });
+    const up = e => {
+      if (!drag) return; const d = drag; drag = null; d.t.classList.remove('drag'); d.t.style.transform = '';
+      if (d.moved) { const R = b.getBoundingClientRect(), x = Math.floor((e.clientX - R.left) / (R.width / c)), y = Math.floor((e.clientY - R.top) / (R.height / r)); if (x >= 0 && x < c && y >= 0 && y < r) swap(d.i, y * c + x); return; }
+      if (cur.sel < 0 || cur.sel === d.i) { cur.sel = cur.sel === d.i ? -1 : d.i; Snd.tone(520, 0, .06, 'sine', .1); paint(); } else swap(cur.sel, d.i);
+    };
+    b.addEventListener('pointerup', up); b.addEventListener('pointercancel', () => { if (drag) { drag.t.classList.remove('drag'); drag.t.style.transform = ''; drag = null; } });
+    L.lock = false; L.prompt = 'Schieb die Teile an ihren Platz, bis das Bild stimmt.'; L.say(this.first ? L.prompt : 'Noch ein Puzzle!'); this.first = false;
+  },
+  tap(e) { const x = e.target.closest('[data-sx="eye"]'), b = Lern.el && $('.pz-b', Lern.el); if (x && b && this.cur) { b.classList.add('peek'); b.style.backgroundImage = 'url(' + this.cur.pic.u + ')'; Lern.after(1800, () => b.classList.remove('peek')); return true; } },
+  solved(b) { const cur = this.cur; Lern.lock = true; b.classList.add('done'); Sp.cheer(b); Sp.next(cur.moves <= cur.n * 2, 'Das Bild ist fertig!'); }
+};
+
+/* ---- Labyrinth: das Tier mit dem Finger zum Futter führen ---- */
+Sp.G.weg = {
+  start() { const L = Lern, a = L.eff(L.kid, 'weg'); this.sz = a <= 3 ? [4, 3] : a <= 4 ? [5, 4] : a <= 6 ? [6, 5] : a <= 8 ? [8, 6] : [10, 7]; L.total = a <= 4 ? 3 : 2; this.first = true; this.task(); },
+  /* Irrgarten ohne Schleifen: v[y][x] = Wand rechts vom Feld, h[y][x] = Wand unter dem Feld */
+  gen(c, r) {
+    const L = Lern, v = Array.from({ length: r }, () => Array(c).fill(1)), h = Array.from({ length: r }, () => Array(c).fill(1)), seen = Array.from({ length: r }, () => Array(c).fill(0)), st = [[0, 0]]; seen[0][0] = 1;
+    while (st.length) {
+      const [x, y] = st[st.length - 1], nb = [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]].filter(([p, q]) => p >= 0 && q >= 0 && p < c && q < r && !seen[q][p]);
+      if (!nb.length) { st.pop(); continue; }
+      const [p, q] = nb[L.rnd(nb.length)]; if (p > x) v[y][x] = 0; else if (p < x) v[y][p] = 0; else if (q > y) h[y][x] = 0; else h[q][x] = 0;
+      seen[q][p] = 1; st.push([p, q]);
+    }
+    return { c, r, v, h };
+  },
+  open(m, x, y, p, q) { if (p < 0 || q < 0 || p >= m.c || q >= m.r || Math.abs(p - x) + Math.abs(q - y) !== 1) return false; return p > x ? !m.v[y][x] : p < x ? !m.v[y][p] : q > y ? !m.h[y][x] : !m.h[q][x]; },
+  /* kürzester Weg (Zahl der Schritte) vom Start zum Ziel */
+  dist(m) { const d = Array.from({ length: m.r }, () => Array(m.c).fill(-1)), q = [[0, 0]]; d[0][0] = 0; while (q.length) { const [x, y] = q.shift(); for (const [p, w] of [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]]) if (this.open(m, x, y, p, w) && d[w][p] < 0) { d[w][p] = d[y][x] + 1; q.push([p, w]); } } return d[m.r - 1][m.c - 1]; },
+  task() {
+    const L = Lern, st = Sp.stage('mz', ''), k = M.get(L.kid), i = Pet.info(L.kid); let [c, r] = this.sz; if (st.clientHeight > st.clientWidth * 1.15) [c, r] = [r, c];
+    const m = this.gen(c, r), u = 10, W = c * u + 4, H = r * u + 4, P = (x, y) => (2 + x * u + u / 2) + ' ' + (2 + y * u + u / 2), face = Pet.face(i), fav = !i.egg && i.p && typeof PL_FAV !== 'undefined' && PL_FAV[i.p.e] ? PL_FAV[i.p.e][0] : '🍎';
+    let w = 'M2 2H' + (W - 2) + 'V' + (H - 2) + 'H2Z';
+    for (let y = 0; y < r; y++) for (let x = 0; x < c; x++) { if (x < c - 1 && m.v[y][x]) w += 'M' + (2 + (x + 1) * u) + ' ' + (2 + y * u) + 'v' + u; if (y < r - 1 && m.h[y][x]) w += 'M' + (2 + x * u) + ' ' + (2 + (y + 1) * u) + 'h' + u; }
+    st.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" class="mz-svg" style="--c:' + (k ? k.c : '#E0603F') + '"><rect x="2" y="2" width="' + (W - 4) + '" height="' + (H - 4) + '" rx="1.5" fill="#F3FBEA"/><polyline class="mz-tr" points="' + P(0, 0) + '"/><path class="mz-w" d="' + w + '"/>' +
+      '<text class="mz-goal" x="' + (2 + (c - .5) * u) + '" y="' + (2 + (r - .5) * u) + '">' + fav + '</text><g class="mz-pet" transform="translate(' + P(0, 0).replace(' ', ',') + ')"><circle r="4.1"/><text>' + face + '</text></g></svg>';
+    const svg = $('svg', st), cur = this.cur = { m, tr: [[0, 0]], steps: 0, best: this.dist(m), won: false };
+    const draw = () => { $('.mz-tr', svg).setAttribute('points', cur.tr.map(([x, y]) => P(x, y)).join(' ')); const [x, y] = cur.tr[cur.tr.length - 1]; $('.mz-pet', svg).setAttribute('transform', 'translate(' + P(x, y).replace(' ', ',') + ')'); };
+    const go = (p, q) => {
+      if (cur.won || L.lock) return; const [x, y] = cur.tr[cur.tr.length - 1]; if (p === x && q === y) return;
+      const pv = cur.tr[cur.tr.length - 2];
+      if (pv && pv[0] === p && pv[1] === q) { cur.tr.pop(); cur.steps++; draw(); return; }                    // einen Schritt zurück
+      if (!this.open(m, x, y, p, q)) return;
+      cur.tr.push([p, q]); cur.steps++; Snd.tone(500 + cur.tr.length * 6, 0, .05, 'sine', .08); draw();
+      if (p === c - 1 && q === r - 1) { cur.won = true; L.lock = true; svg.classList.add('won'); Sp.cheer(svg); Sp.next(cur.steps <= cur.best * 1.6 + 2, 'Lecker!'); }
+    };
+    cur.go = go;
+    let down = false; const mv = e => { const [X, Y] = Sp.at(e, svg, W, H); go(Math.floor((X - 2) / u), Math.floor((Y - 2) / u)); };
+    svg.addEventListener('pointerdown', e => { e.preventDefault(); L.last = Date.now(); down = true; try { svg.setPointerCapture(e.pointerId); } catch (x) { } mv(e); });
+    svg.addEventListener('pointermove', e => { if (down) mv(e); }); for (const ev of ['pointerup', 'pointercancel']) svg.addEventListener(ev, () => { down = false; });
+    L.lock = false; const nm = i.p && i.p.n ? i.p.n : 'dein Tier'; L.prompt = 'Bring ' + nm + ' zum Futter! Fahr mit dem Finger den Weg entlang.'; L.say(this.first ? L.prompt : 'Noch ein Weg!'); this.first = false;
+  }
+};
+
+/* ---- Punkte verbinden: der Reihe nach antippen oder entlangfahren, am Ende erscheint das Bild ---- */
+Sp.G.pkt = {
+  start() { const L = Lern, a = L.eff(L.kid, 'pkt'); this.a = a; this.pool = L.mix(SP_DOTS.filter(d => a <= 3 ? d[2].length <= 5 : a <= 4 ? d[2].length <= 7 : a <= 6 ? d[2].length >= 5 && d[2].length <= 11 : d[2].length >= 9)); L.total = 3; this.first = true; this.task(); },
+  task() {
+    const L = Lern, a = this.a, sh = this.pool[L.n % this.pool.length], pts = sh[2], k = M.get(L.kid), nums = a >= 5;
+    const st = Sp.stage('pk', '<svg viewBox="0 0 100 100" class="pk-svg" style="--c:' + (k ? k.c : '#E0603F') + '"><polygon class="pk-fill" points="' + pts.map(p => p.join(',')).join(' ') + '" fill="' + sh[1] + '"/><polyline class="pk-line" points=""/>' +
+      pts.map((p, i) => '<g class="pk-d" data-i="' + i + '" transform="translate(' + p[0] + ',' + p[1] + ')"><circle r="' + (nums ? 4.4 : 3.6) + '"/>' + (nums ? '<text>' + (i + 1) + '</text>' : '') + '</g>').join('') + '</svg>');
+    const svg = $('svg', st), cur = this.cur = { pts, i: 0, miss: 0, done: false }, ds = $$('.pk-d', svg);
+    const hint = on => ds.forEach((d, i) => d.classList.toggle('nx', on && i === cur.i));
+    const line = () => $('.pk-line', svg).setAttribute('points', pts.slice(0, cur.i).concat(cur.done ? [pts[0]] : []).map(p => p.join(',')).join(' '));
+    const hit = i => {
+      if (cur.done || L.lock) return;
+      if (i !== cur.i) { if (i > cur.i) { cur.miss++; Snd.tone(330, 0, .12, 'sine', .12, 250); hint(true); } return; }
+      ds[i].classList.add('on'); cur.i++; Snd.tone(440 + i * 28, 0, .09, 'triangle', .14); line(); hint(!nums || cur.miss > 0);
+      if (cur.i >= pts.length) { cur.done = true; L.lock = true; line(); svg.classList.add('done'); Sp.cheer(svg); Sp.next(cur.miss <= 1, sh[0] + '!'); }
+    };
+    cur.hit = hit; hint(!nums);
+    let down = false, last = -1; const mv = e => { const [X, Y] = Sp.at(e, svg, 100, 100); let b = -1, bd = 1e9; pts.forEach((p, i) => { const d = Math.hypot(p[0] - X, p[1] - Y); if (d < bd) { bd = d; b = i; } }); if (bd > 8.5) { last = -1; return; } if (b !== last) { last = b; hit(b); } };
+    svg.addEventListener('pointerdown', e => { e.preventDefault(); L.last = Date.now(); down = true; last = -1; try { svg.setPointerCapture(e.pointerId); } catch (x) { } mv(e); });
+    svg.addEventListener('pointermove', e => { if (down) mv(e); }); for (const ev of ['pointerup', 'pointercancel']) svg.addEventListener(ev, () => { down = false; });
+    /* wer nicht weiterkommt, bekommt nach einer Weile den nächsten Punkt gezeigt */
+    const s = L.seq, wait = () => setTimeout(() => { if (!L.el || L.seq !== s || this.cur !== cur || cur.done) return; if (Date.now() - L.last > 6000) hint(true); wait(); }, 3000); wait();
+    L.lock = false; L.prompt = nums ? 'Verbinde die Punkte der Reihe nach: eins, zwei, drei …' : 'Tipp immer auf den Punkt, der blinkt.'; L.say(this.first ? L.prompt + ' Was wird das wohl?' : 'Und was wird das?'); this.first = false;
+  }
+};
+
+/* ---- Nachspuren: die Linie mit dem Finger nachfahren (Schwünge, später Zahlen und Buchstaben) ---- */
+Sp.G.spur = {
+  start() { const L = Lern, a = L.eff(L.kid, 'spur'); this.pool = L.mix(a <= 4 ? SP_SPUR.l : a <= 5 ? SP_SPUR.l.slice(3).concat(SP_SPUR.m) : a <= 6 ? SP_SPUR.m.concat(SP_SPUR.z) : SP_SPUR.z.concat(SP_SPUR.b)); this.tol = a <= 4 ? 13 : a <= 6 ? 11 : 9; L.total = 4; this.first = true; this.task(); },
+  task() {
+    const L = Lern, it = this.pool[L.n % this.pool.length], ds = it[0], k = M.get(L.kid);
+    const st = Sp.stage('sr', '<svg viewBox="0 0 100 70" class="sr-svg" style="--c:' + (k ? k.c : '#E0603F') + '">' + ds.map(d => '<path class="sr-g" d="' + d + '"/>').join('') + ds.map(d => '<path class="sr-m" d="' + d + '"/>').join('') + ds.map((d, i) => '<path class="sr-p" data-i="' + i + '" d="' + d + '"/>').join('') + '<g class="sr-dot"><circle r="4.6"/><path d="M-1.6 -2.4L2.6 0L-1.6 2.4Z"/></g></svg>');
+    const svg = $('svg', st), ps = $$('.sr-p', svg), dot = $('.sr-dot', svg);
+    const S = ps.map(p => { const len = p.getTotalLength(), n = Math.max(2, Math.round(len / 1.4)), q = []; for (let i = 0; i <= n; i++) { const t = p.getPointAtLength(len * i / n); q.push([t.x, t.y]); } p.style.strokeDasharray = len + ' ' + len; p.style.strokeDashoffset = len; return { p, len, q }; });
+    const cur = this.cur = { S, s: 0, i: 0, lifts: 0, done: false };
+    const show = () => { const T = S[cur.s]; if (!T) return; T.p.style.strokeDashoffset = T.len * (1 - cur.i / (T.q.length - 1)); const a = T.q[cur.i], b = T.q[Math.min(T.q.length - 1, cur.i + 1)], c = T.q[Math.max(0, cur.i - 1)], an = Math.atan2(b[1] - c[1], b[0] - c[0]) * 180 / Math.PI; dot.setAttribute('transform', 'translate(' + a[0] + ',' + a[1] + ') rotate(' + an + ')'); };
+    const adv = (X, Y) => {
+      const T = S[cur.s]; if (!T || cur.done) return false; let best = -1, bd = this.tol;
+      for (let j = cur.i; j <= Math.min(T.q.length - 1, cur.i + 9); j++) if (Math.hypot(T.q[j][0] - X, T.q[j][1] - Y) <= bd) best = j;      // der weiteste Punkt in Reichweite des Fingers – aber nie weit voraus (Linien kreuzen sich)
+      if (best < 0) return false; if (best > cur.i) { cur.i = best; if (cur.i % 6 === 0) Snd.tone(380 + cur.i * 3, 0, .04, 'sine', .06); }
+      if (cur.i >= T.q.length - 1) { T.p.style.strokeDashoffset = 0; cur.s++; cur.i = 0; if (cur.s >= S.length) { cur.done = true; L.lock = true; svg.classList.add('done'); Sp.cheer(svg); Sp.next(cur.lifts <= S.length + 2, it[1].startsWith('Das ist') ? it[1] : ''); return true; } Snd.ok(); }
+      show(); return true;
+    };
+    cur.adv = adv; show();
+    let down = false;
+    svg.addEventListener('pointerdown', e => { e.preventDefault(); L.last = Date.now(); if (L.lock) return; const [X, Y] = Sp.at(e, svg, 100, 70), T = S[cur.s], a = T && T.q[cur.i]; if (!a || Math.hypot(a[0] - X, a[1] - Y) > this.tol + 3) { dot.classList.remove('nudge'); void dot.getBoundingClientRect(); dot.classList.add('nudge'); return; } down = true; try { svg.setPointerCapture(e.pointerId); } catch (x) { } adv(X, Y); });
+    svg.addEventListener('pointermove', e => { if (!down) return; const [X, Y] = Sp.at(e, svg, 100, 70); if (!adv(X, Y)) { /* neben der Linie: dort wartet der Punkt */ } });
+    for (const ev of ['pointerup', 'pointercancel']) svg.addEventListener(ev, () => { if (down && !cur.done) cur.lifts++; down = false; });
+    L.lock = false; L.prompt = it[1] + ' Fahr mit dem Finger nach – fang beim grünen Punkt an.'; L.say(this.first ? L.prompt : it[1]); this.first = false;
+  }
+};
+
+/* ---- Xylophon: das Tier spielt ein paar Töne vor, das Kind spielt sie nach ---- */
+Sp.G.xylo = {
+  start() { const L = Lern, a = L.eff(L.kid, 'xylo'); this.len = a <= 3 ? 2 : a <= 4 ? 3 : a <= 6 ? 4 : a <= 8 ? 5 : 6; this.guide = a <= 4; L.total = 4; this.first = true; this.songs = L.mix(SP_LIED); this.task(); },
+  note(i, el) { Snd.tone(SP_TON[i], 0, .6, 'triangle', .34); Snd.tone(SP_TON[i] * 2, 0, .3, 'sine', .1); if (el) { el.classList.remove('lit'); void el.offsetWidth; el.classList.add('lit'); } },
+  task() {
+    const L = Lern, song = this.songs[L.n % this.songs.length], seq = song.slice(0, Math.max(2, Math.min(song.length, this.len)));
+    const st = Sp.stage('xy', '<div class="xy-bars">' + SP_TON.map((_, i) => '<button type="button" class="xy-b" data-n="' + i + '" style="--h:' + (100 - i * 7) + '%;--bc:' + SP_TONC[i] + '" aria-label="Ton ' + (i + 1) + '"><i></i></button>').join('') + '</div><button type="button" class="sp-eye" data-sx="ear" aria-label="Noch einmal hören">👂</button>');
+    const bars = $$('.xy-b', st), cur = this.cur = { seq, pos: 0, fails: 0, guide: this.guide, turn: false };
+    const mark = () => bars.forEach((b, i) => b.classList.toggle('nx', cur.turn && cur.guide && i === seq[cur.pos]));
+    cur.demo = () => { const s = L.seq; cur.turn = false; cur.pos = 0; L.lock = true; mark(); st.classList.add('demo');
+      seq.forEach((n, j) => setTimeout(() => { if (L.el && L.seq === s && this.cur === cur) this.note(n, bars[n]); }, 500 + j * 560));
+      setTimeout(() => { if (!L.el || L.seq !== s || this.cur !== cur) return; st.classList.remove('demo'); cur.turn = true; L.lock = false; mark(); L.say('Jetzt du!'); }, 700 + seq.length * 560); };
+    cur.hit = n => {
+      if (!cur.turn || L.lock) return; L.last = Date.now(); this.note(n, bars[n]);
+      if (n === seq[cur.pos]) { cur.pos++; mark(); if (cur.pos >= seq.length) { cur.turn = false; L.lock = true; L.after(450, () => { Sp.cheer(st); Sp.next(cur.fails === 0, ''); }); } return; }
+      cur.fails++; cur.turn = false; L.lock = true; st.classList.add('oops'); if (cur.fails >= 2) cur.guide = true; L.after(900, () => { st.classList.remove('oops'); L.say('Hör noch mal zu!', () => cur.demo()); });
+    };
+    st.addEventListener('pointerdown', e => { const b = e.target.closest('.xy-b'); if (!b) return; e.preventDefault(); cur.hit(+b.dataset.n); });
+    L.prompt = 'Hör gut zu – und spiel es dann nach!'; L.say(this.first ? L.prompt : 'Hör zu!', () => cur.demo()); this.first = false;
+  },
+  tap(e) { if (e.target.closest('[data-sx="ear"]') && this.cur && this.cur.turn) { this.cur.demo(); return true; } }
+};
+
+/* ---- Tic-Tac-Toe: zu zweit gegeneinander – oder allein gegen das eigene Tier ---- */
+Sp.G.ttt = {
+  sel: null, LINES: [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]],
+  start() {
+    const L = Lern; L.mem = null; L.q = null; L.lock = false; L.total = 0; L.n = 0; L.dots(); Sp.big(false); this.cur = null;
+    this.sel = (this.sel || []).filter(id => M.get(id)).slice(0, 2); if (!this.sel.length) this.sel = [L.kid];
+    L.board('<div class="ln-ask">' + SP_IC.ttt + '</div>'); this.drawSel();
+    L.prompt = 'Wer spielt? Tippt eure Bilder an – einer allein spielt gegen das Tier. Dann auf den grünen Knopf.'; L.say(L.prompt);
+  },
+  drawSel() { const L = Lern; L.answers('<div class="fm-sel">' + M.people().map(m => { const i = this.sel.indexOf(m.id); return '<button class="fm-p' + (i >= 0 ? ' on' : '') + '" data-tp="' + m.id + '" aria-label="' + esc(m.n) + '" aria-pressed="' + (i >= 0) + '">' + av(m, 84) + (i >= 0 ? '<i>' + (i + 1) + '</i>' : '') + '</button>'; }).join('') + '<button class="fm-go" data-tx="go" aria-label="Los geht’s">▶</button></div>'); UI.blobs(L.el); },
+  won(b) { for (const l of this.LINES) if (b[l[0]] && b[l[0]] === b[l[1]] && b[l[0]] === b[l[2]]) return l; return null; },
+  /* Zug des Tiers: je älter das Kind, desto öfter passt es auf (gewinnen, wenn es geht – sonst verhindern) */
+  bot(b, a) {
+    const L = Lern, free = b.map((x, i) => x ? -1 : i).filter(i => i >= 0), fin = p => free.find(i => { b[i] = p; const w = !!this.won(b); b[i] = 0; return w; });
+    if (Math.random() < (a >= 8 ? .9 : a >= 6 ? .6 : .3)) { const w = fin(2); if (w !== undefined) return w; const s = fin(1); if (s !== undefined) return s; if (a >= 8 && !b[4]) return 4; }
+    return free[L.rnd(free.length)];
+  },
+  mark(c, p) { if (c.pl[p - 1] === 'tier') { const i = Pet.info(Lern.kid); return '<span class="tt-m tier">' + Pet.art(i, { ...Pet.worn(Lern.kid, i), px: 160 }) + '</span>'; } return '<span class="tt-m">' + av(M.get(c.pl[p - 1]), 96) + '</span>'; },
+  begin() {
+    const L = Lern, pl = this.sel.length > 1 ? this.sel.slice(0, 2) : [this.sel[0], 'tier']; this.games = (this.games || 0) + 1;
+    const c = this.cur = { pl, b: Array(9).fill(0), who: pl[1] === 'tier' ? 1 : 1 + this.games % 2, over: false };
+    Sp.stage('tt', '<div class="tt-top"></div><div class="tt-b">' + c.b.map((_, i) => '<button type="button" class="tt-c" data-i="' + i + '" aria-label="Feld ' + (i + 1) + '"></button>').join('') + '</div>');
+    const st = $('.sp-stage', L.el), bd = $('.tt-b', st), sz = Math.max(150, Math.min(st.clientWidth - 24, st.clientHeight - 24 - $('.tt-top', st).offsetHeight - 10, 560)); bd.style.width = bd.style.height = sz + 'px';
+    this.top(); UI.blobs(L.el); L.lock = false;
+    L.prompt = pl[1] === 'tier' ? 'Du fängst an! Drei in einer Reihe gewinnen.' : M.name(pl[c.who - 1]) + ' fängt an. Drei in einer Reihe gewinnen.'; L.say(L.prompt);
+  },
+  top() { const c = this.cur, t = $('.tt-top', Lern.el); if (!t) return; t.innerHTML = c.pl.map((id, i) => '<span class="fm-pl' + (!c.over && c.who === i + 1 ? ' now' : '') + '" data-pl="' + id + '">' + this.mark(c, i + 1) + '</span>').join(''); UI.blobs(t); },
+  put(i) {
+    const L = Lern, c = this.cur; if (!c || c.over || c.b[i]) return false; c.b[i] = c.who; const el = $('.tt-c[data-i="' + i + '"]', L.el); if (el) { el.innerHTML = this.mark(c, c.who); el.classList.add('on'); UI.blobs(el); } Snd.ok();
+    const w = this.won(c.b);
+    if (w || c.b.every(x => x)) { c.over = true; L.lock = true; if (w) w.forEach(j => { const x = $('.tt-c[data-i="' + j + '"]', L.el); if (x) x.classList.add('win'); }); this.top(); L.after(1300, () => this.finish(w ? c.who : 0)); return true; }
+    c.who = 3 - c.who; this.top();
+    if (c.pl[c.who - 1] === 'tier') { L.lock = true; L.after(850, () => { L.lock = false; this.put(this.bot(c.b, L.eff(L.kid, 'ttt'))); }); }
+    else if (c.pl[1] !== 'tier') { L.prompt = M.name(c.pl[c.who - 1]) + ' ist dran.'; L.say(L.prompt); }
+    return true;
+  },
+  tap(e) {
+    const L = Lern, p = e.target.closest('[data-tp]'), go = e.target.closest('[data-tx]'), c = e.target.closest('.tt-c');
+    if (p) { const id = p.dataset.tp, i = this.sel.indexOf(id); if (i >= 0) { if (this.sel.length > 1) this.sel.splice(i, 1); } else { if (this.sel.length >= 2) this.sel.pop(); this.sel.push(id); } Snd.ok(); this.drawSel(); return true; }
+    if (go) { if (!L.lock) { Snd.ok(); this.begin(); } return true; }
+    if (c) { if (!L.lock && this.cur && this.cur.pl[this.cur.who - 1] !== 'tier') this.put(+c.dataset.i); return true; }
+    return false;
+  },
+  finish(win) {
+    const L = Lern, c = this.cur; if (!c) return; const tier = c.pl[1] === 'tier', i = Pet.info(L.kid), nm = i.p && i.p.n ? i.p.n : 'Dein Tier';
+    /* Lern-Stern für jedes Kind, das mitgespielt hat (bis zur Zahl am Tag; im Taschengeld-Modus gibt es fürs Spielen nichts) */
+    if (!Pts.money()) for (const id of c.pl) { const p = M.get(id); if (p && p.r === 'k' && L.today(id) < L.max()) Store.set('lg/' + uid(), { m: id, p: 1, r: 'Lernspiel: Tic-Tac-Toe', ic: '🎓', at: Date.now(), ty: 'b', ln: 1 }); }
+    if (typeof Kc !== 'undefined') for (const id of c.pl) if (id !== 'tier') Kc.add(id, 'sp');
+    Sp.big(false); L.q = null; L.lock = false; L.el.dataset.s = 'done'; this.cur = null;
+    Snd.fanfare(); confetti(innerWidth / 2, innerHeight / 3, ['#F2A93B', '#58B368', '#3AA0E0']); L.hop();
+    L.board('<div class="fm-top fin tt-fin">' + c.pl.map((id, k) => { const w = win === k + 1; return '<span class="fm-pl' + (w ? ' win' : '') + '" data-pl="' + id + '">' + (w ? '<i class="fm-cr">👑</i>' : '') + this.mark(c, k + 1) + '</span>'; }).join('') + '</div>'); UI.blobs(L.el);
+    L.answers('<div class="ln-menu fin"><button class="ln-g" data-g="ttt" aria-label="Noch einmal"><span>🔁</span></button><button class="ln-g" data-x="menu" aria-label="Anderes Spiel"><span>🎲</span></button></div>');
+    L.prompt = !win ? 'Unentschieden! Keiner hat drei in einer Reihe.' : tier ? (win === 1 ? 'Du hast gewonnen! Toll gespielt.' : nm + ' hat gewonnen. Gleich noch mal?') : M.name(c.pl[win - 1]) + ' hat gewonnen! Toll gespielt, ihr beiden.';
+    L.say(L.prompt);
+  }
+};
+
+/* ---- Einbau in die Tier-Schule ---- */
+{
+  const mk0 = Lern.make, st0 = Lern.start, nx0 = Lern.next, tp0 = Lern.tap, dn0 = Lern.done, mn0 = Lern.menu;
+  Lern.make = function (game, a) { const f = Sp.Q[game]; return f ? f.call(Sp.Q, a) : mk0.call(this, game, a); };
+  Lern.start = function (game) {
+    if (!Sp.G[game]) return st0.call(this, game);
+    this.seq++; this.game = game; this.n = 0; this.okN = 0; this.total = this.len(); this.mem = null; this.q = null; this.el.dataset.s = 'play'; this.el.dataset.gm = game;
+    Sp.G[game].start();
+  };
+  /* „Was fehlt?“: erst alle Bilder zeigen, dann eins wegnehmen */
+  Lern.next = function () {
+    if (this.game !== 'fehlt' || this.n >= this.total) return nx0.call(this);
+    const q = this.make('fehlt', this.eff(this.kid, 'fehlt')); this.lock = true; this.q = null; this.dots(); this.board(q.pre); this.answers('');
+    this.say('Schau genau hin!', () => this.after(q.wait, () => { this.lock = false; this.show(q); this.say(q.say); }));
+  };
+  Lern.tap = function (e) { this.last = Date.now(); if (Sp.tap(e)) return; return tp0.call(this, e); };
+  Lern.done = function () { Sp.big(false); if (typeof Kc !== 'undefined') Kc.add(this.kid, 'sp'); return dn0.call(this); };
+  Lern.menu = function (first, prompt) { Sp.big(false); Sp.G.ttt.cur = null; return mn0.call(this, first, prompt); };
+}
+
+/* ===== Ausmalbilder (eigene Zeichnungen) – Feld 400 × 300 =====
+   Jedes Bild ist eine Liste von Flächen, von hinten nach vorn: ['r', x, y, breit, hoch, Rundung] Rechteck · ['c', x, y, Radius] Kreis ·
+   ['e', x, y, rx, ry, Drehung] Ellipse · ['p', Pfad] geschlossene Fläche · ['l', Pfad] nur eine Linie (lässt sich nicht ausmalen).
+   k Schlüssel · n so sagt es das Tier · els die Flächen */
+const malRing = (R, w) => 'M' + (200 - R) + ' 232A' + R + ' ' + R + ' 0 0 1 ' + (200 + R) + ' 232H' + (200 + R - w) + 'A' + (R - w) + ' ' + (R - w) + ' 0 0 0 ' + (200 - R + w) + ' 232Z';
+const malStar = (x, y, r) => 'M' + x + ' ' + (y - r) + 'L' + (x + r * .28) + ' ' + (y - r * .28) + 'L' + (x + r) + ' ' + y + 'L' + (x + r * .28) + ' ' + (y + r * .28) + 'L' + x + ' ' + (y + r) + 'L' + (x - r * .28) + ' ' + (y + r * .28) + 'L' + (x - r) + ' ' + y + 'L' + (x - r * .28) + ' ' + (y - r * .28) + 'Z';
+const malCloud = (x, y, s) => 'M' + x + ' ' + y + 'a' + 20 * s + ' ' + 20 * s + ' 0 0 1 ' + 36 * s + ' ' + -12 * s + 'a' + 26 * s + ' ' + 26 * s + ' 0 0 1 ' + 48 * s + ' ' + 6 * s + 'a' + 18 * s + ' ' + 18 * s + ' 0 0 1 ' + 4 * s + ' ' + 34 * s + 'h' + -84 * s + 'a' + 16 * s + ' ' + 16 * s + ' 0 0 1 ' + -4 * s + ' ' + -28 * s + 'Z';
+const MAL_BILD = [
+  { k: 'schmetterling', n: 'ein Schmetterling', els: [['r', 0, 0, 400, 300, 0], ['p', 'M0 262Q100 244 200 262T400 258V300H0Z'],
+    ['p', 'M200 140C170 56 88 38 68 96C54 142 122 166 200 150Z'], ['p', 'M200 140C230 56 312 38 332 96C346 142 278 166 200 150Z'],
+    ['p', 'M200 156C150 160 98 186 114 228C130 264 186 236 200 182Z'], ['p', 'M200 156C250 160 302 186 286 228C270 264 214 236 200 182Z'],
+    ['c', 118, 100, 19], ['c', 282, 100, 19], ['c', 164, 112, 10], ['c', 236, 112, 10], ['c', 150, 208, 14], ['c', 250, 208, 14],
+    ['e', 200, 166, 11, 54], ['c', 200, 104, 16], ['l', 'M194 91Q180 60 162 56'], ['l', 'M206 91Q220 60 238 56'], ['c', 161, 55, 5], ['c', 239, 55, 5],
+    ['l', 'M52 262V236'], ['c', 52, 226, 11], ['c', 52, 226, 4], ['l', 'M350 260V238'], ['c', 350, 228, 11], ['c', 350, 228, 4]] },
+  { k: 'fisch', n: 'ein Fisch', els: [['r', 0, 0, 400, 300, 0], ['p', 'M0 258Q110 240 210 258T400 250V300H0Z'], ['e', 72, 264, 30, 13],
+    ['p', 'M358 258Q342 222 362 196Q378 172 362 150Q390 176 378 206Q368 236 382 258Z'], ['p', 'M272 150L346 98Q330 150 346 202Z'], ['p', 'M148 98Q190 48 236 102Z'], ['p', 'M168 202Q196 242 226 202Z'],
+    ['e', 190, 150, 96, 58], ['p', 'M166 96Q136 150 166 204Q196 150 166 96Z'], ['p', 'M222 100Q196 150 222 200Q250 150 222 100Z'], ['c', 126, 138, 14], ['c', 123, 138, 5],
+    ['l', 'M100 166Q112 174 124 165'], ['c', 70, 92, 10], ['c', 54, 60, 7], ['c', 86, 44, 12]] },
+  { k: 'haus', n: 'ein Haus', els: [['r', 0, 0, 400, 300, 0], ['r', 0, 226, 400, 74, 0], ['c', 342, 54, 30], ['l', 'M342 12V2M300 54H290M312 24L304 16M372 24L380 16M394 54H384'], ['p', malCloud(52, 78, 1)],
+    ['p', 'M178 228L158 300H238L218 228Z'], ['r', 236, 70, 22, 44, 0], ['r', 120, 130, 152, 98, 0], ['p', 'M104 132L196 60L288 132Z'], ['r', 180, 172, 34, 56, 4], ['c', 207, 202, 3],
+    ['r', 134, 148, 32, 30, 3], ['l', 'M150 148V178M134 163H166'], ['r', 232, 148, 28, 30, 3], ['l', 'M246 148V178M232 163H260'], ['r', 318, 180, 16, 48, 0], ['c', 326, 160, 34],
+    ['l', 'M60 226V204'], ['c', 60, 196, 10], ['c', 60, 196, 4], ['l', 'M92 226V210'], ['c', 92, 202, 9], ['c', 92, 202, 3]] },
+  { k: 'auto', n: 'ein Auto', els: [['r', 0, 0, 400, 300, 0], ['r', 0, 222, 400, 78, 0], ['l', 'M20 262H70M120 262H170M220 262H270M320 262H370'], ['c', 60, 56, 28], ['p', malCloud(250, 60, .9)],
+    ['p', 'M38 202V166Q38 150 58 148L110 140L140 100Q146 92 160 92H250Q262 92 270 102L300 142L346 150Q364 153 364 170V202Z'], ['p', 'M152 104H198V140H124Z'], ['p', 'M208 104H250L276 140H208Z'],
+    ['l', 'M203 96V200'], ['l', 'M214 158H232'], ['e', 354, 168, 8, 10], ['c', 110, 206, 30], ['c', 110, 206, 13], ['c', 290, 206, 30], ['c', 290, 206, 13]] },
+  { k: 'blume', n: 'eine Blume', els: [['r', 0, 0, 400, 300, 0], ['p', 'M0 264Q100 248 200 264T400 262V300H0Z'], ['c', 340, 52, 26], ['p', 'M194 286V150H206V286Z'],
+    ['p', 'M200 232Q150 190 128 222Q160 252 200 242Z'], ['p', 'M200 212Q250 170 272 202Q240 232 200 222Z']].concat([0, 45, 90, 135, 180, 225, 270, 315].map(a => ['e', Math.round(200 + 46 * Math.cos(a * Math.PI / 180)), Math.round(110 + 46 * Math.sin(a * Math.PI / 180)), 30, 17, a])).concat([
+    ['c', 200, 110, 27], ['e', 84, 250, 22, 15], ['c', 106, 250, 8], ['l', 'M84 235V265'], ['c', 76, 246, 3], ['c', 92, 256, 3], ['l', 'M108 243L116 234M111 245L121 240']]) },
+  { k: 'rakete', n: 'eine Rakete', els: [['r', 0, 0, 400, 300, 0], ['c', 68, 70, 34], ['c', 58, 60, 8], ['c', 80, 82, 6], ['e', 322, 82, 50, 11, -18], ['c', 322, 82, 28],
+    ['p', malStar(120, 200, 14)], ['p', malStar(300, 180, 11)], ['p', malStar(150, 50, 9)], ['p', malStar(260, 34, 12)], ['p', malStar(340, 250, 10)], ['p', malStar(50, 250, 12)],
+    ['p', 'M150 182L108 242H150Z'], ['p', 'M250 182L292 242H250Z'], ['p', 'M168 222Q200 300 232 222Z'], ['p', 'M184 222Q200 266 216 222Z'], ['p', 'M200 38Q252 90 252 170V222H148V170Q148 90 200 38Z'],
+    ['p', 'M200 38Q234 72 244 110H156Q166 72 200 38Z'], ['c', 200, 152, 23], ['c', 200, 152, 13], ['l', 'M148 196H252']] },
+  { k: 'regenbogen', n: 'ein Regenbogen', els: [['r', 0, 0, 400, 300, 0], ['c', 338, 54, 26], ['p', malRing(172, 22)], ['p', malRing(150, 22)], ['p', malRing(128, 22)], ['p', malRing(106, 22)], ['p', malRing(84, 22)],
+    ['p', 'M0 232H400V300H0Z'], ['p', malCloud(6, 232, .95)], ['p', malCloud(312, 232, .95)], ['l', 'M150 300V274'], ['c', 150, 266, 10], ['c', 150, 266, 4], ['l', 'M250 300V278'], ['c', 250, 270, 10], ['c', 250, 270, 4]] },
+  { k: 'schiff', n: 'ein Schiff', els: [['r', 0, 0, 400, 300, 0], ['c', 56, 54, 28], ['p', malCloud(270, 62, .9)], ['l', 'M150 40q10-10 20 0q10-10 20 0M110 78q8-8 16 0q8-8 16 0'],
+    ['r', 196, 58, 8, 104, 0], ['p', 'M192 70L118 152H192Z'], ['p', 'M208 80L272 152H208Z'], ['p', 'M204 58L238 69L204 80Z'], ['r', 168, 160, 72, 32, 0], ['c', 190, 176, 8], ['c', 220, 176, 8],
+    ['p', 'M88 190H312L282 238H118Z'], ['l', 'M100 206H300'], ['p', 'M0 226Q25 210 50 226T100 226T150 226T200 226T250 226T300 226T350 226T400 226V300H0Z'], ['e', 70, 268, 22, 11], ['p', 'M90 268L108 256V280Z'], ['c', 60, 265, 2]] },
+  { k: 'eis', n: 'ein Eis', els: [['r', 0, 0, 400, 300, 0], ['c', 60, 60, 16], ['c', 340, 70, 20], ['c', 320, 220, 14], ['c', 70, 210, 18], ['c', 110, 130, 9], ['c', 300, 140, 10],
+    ['p', 'M148 150L200 284L252 150Z'], ['l', 'M165 194L236 190M176 222L226 219M160 152L208 262M240 152L192 262M188 150L224 232M212 150L176 232'], ['c', 168, 130, 37], ['c', 232, 130, 37], ['c', 200, 86, 39],
+    ['c', 200, 42, 13], ['l', 'M204 30Q214 14 228 14'], ['l', 'M178 70l7 6M214 62l-3 9M196 102l9-3M224 90l6 5M172 94l-5 7M154 122l8-5M178 144l8 3M222 118l7 7M246 138l-8 5M236 100l2 8']] },
+  { k: 'schnecke', n: 'eine Schnecke', els: [['r', 0, 0, 400, 300, 0], ['p', 'M0 246Q100 232 200 246T400 244V300H0Z'], ['c', 344, 52, 26], ['r', 324, 206, 16, 36, 3], ['p', 'M298 210Q332 148 368 210Z'], ['c', 320, 194, 5], ['c', 340, 184, 6], ['c', 352, 200, 4],
+    ['l', 'M76 190L70 162M96 190L100 160'], ['c', 69, 156, 7], ['c', 101, 154, 7], ['e', 86, 214, 27, 31], ['p', 'M62 232Q110 222 150 232L330 236Q346 246 330 254H70Q54 246 62 232Z'],
+    ['c', 222, 178, 64], ['c', 228, 184, 43], ['c', 234, 190, 22], ['l', 'M78 226Q86 232 94 226'], ['c', 78, 210, 3], ['c', 94, 210, 3]] },
+  { k: 'katze', n: 'eine Katze', els: [['r', 0, 0, 400, 300, 0], ['r', 0, 242, 400, 58, 0], ['p', 'M284 192Q342 160 330 108Q326 94 312 106Q322 150 274 176Z'], ['r', 166, 232, 24, 34, 9], ['r', 244, 232, 24, 34, 9],
+    ['e', 216, 204, 78, 50], ['p', 'M98 126L102 76L136 106Z'], ['p', 'M146 104L184 78L182 130Z'], ['c', 140, 150, 49], ['e', 122, 144, 8, 10], ['e', 158, 144, 8, 10], ['p', 'M133 160H147L140 169Z'],
+    ['l', 'M140 169Q132 180 124 174M140 169Q148 180 156 174M112 160L84 154M112 166L86 170M168 160L196 154M168 166L194 170'], ['c', 70, 238, 26], ['l', 'M52 232Q70 216 88 232M50 244Q70 232 92 246M70 264Q100 280 120 262']] },
+  { k: 'ballons', n: 'Luftballons', els: [['r', 0, 0, 400, 300, 0], ['p', malCloud(20, 70, .9)], ['p', malCloud(290, 50, .8)], ['l', 'M130 166Q150 210 198 244M200 142V244M270 172Q250 212 202 244'],
+    ['e', 130, 110, 43, 54], ['p', 'M124 163H136L130 172Z'], ['e', 200, 84, 43, 54], ['p', 'M194 137H206L200 146Z'], ['e', 270, 116, 43, 54], ['p', 'M264 169H276L270 178Z'],
+    ['r', 168, 244, 64, 44, 5], ['r', 194, 244, 12, 44, 0], ['p', 'M200 244Q176 222 172 240Q176 250 200 244Z'], ['p', 'M200 244Q224 222 228 240Q224 250 200 244Z'], ['l', 'M330 150q9-9 18 0q9-9 18 0']] }
+];
+/* Eine Fläche als SVG-Stück: weiß gefüllt mit schwarzem Rand – so verdeckt, was vorn liegt, die Linien dahinter. Linien ('l') lassen sich nicht antippen. */
+function malEl(e, i) {
+  /* ganz kleine Kreise (Augen, Türknauf, Blütenmitte) sind Einzelheiten und keine Flächen zum Ausmalen – ein Kinderfinger träfe sie nicht:
+     bis Radius 3 ein schwarzer Punkt, bis 5 ein Ring, durch den die Farbe darunter scheint */
+  const tiny = e[0] === 'c' && e[3] <= 5;
+  const a = e[0] === 'l' || tiny ? ' class="ml-l" fill="' + (tiny && e[3] <= 3 ? '#1D1F24' : 'none') + '" stroke="#1D1F24" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" pointer-events="none"' : ' class="ml-r" data-r="' + i + '" fill="#ffffff" stroke="#1D1F24" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"';
+  if (e[0] === 'r') return '<rect x="' + e[1] + '" y="' + e[2] + '" width="' + e[3] + '" height="' + e[4] + '" rx="' + (e[5] || 0) + '"' + a + '/>';
+  if (e[0] === 'c') return '<circle cx="' + e[1] + '" cy="' + e[2] + '" r="' + e[3] + '"' + a + '/>';
+  if (e[0] === 'e') return '<ellipse cx="' + e[1] + '" cy="' + e[2] + '" rx="' + e[3] + '" ry="' + e[4] + '"' + (e[5] ? ' transform="rotate(' + e[5] + ' ' + e[1] + ' ' + e[2] + ')"' : '') + a + '/>';
+  return '<path d="' + e[1] + '"' + a + '/>';
+}
+function malSvg(pic, cls) { return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" class="' + (cls || 'ml-svg') + '">' + pic.els.map(malEl).join('') + '</svg>'; }
+
+/* ===== Malen im Tierzimmer: Malblock, Ausmalbilder und „Meine Bilder“ =====
+   Ohne Schrift: Werkzeuge und Farben sind Bilder, das Tier spricht. Gespeichert wird ins Malbuch des Kindes
+   (mal/<kind>/<id> = { b: Bild im Bildspeicher, at, k: 'frei' oder Schlüssel des Ausmalbilds }) – höchstens MAL_MAX Bilder je Kind.
+   Von dort aus: an die Pinnwand der Familie hängen, weitermalen oder löschen.
+   Ausmalbild: unten die Zeichnung (jede Fläche lässt sich antippen und einfärben), darüber eine durchsichtige Malfläche für den Pinsel –
+   sie mischt sich wie Farbe auf Papier (multiply), darum bleiben die schwarzen Linien immer sichtbar. */
+const MAL_COL = ['#1D1F24', '#7A4A2A', '#E5484D', '#F2853B', '#F2C230', '#8BC34A', '#2E9E5B', '#3AA0E0', '#2456C8', '#8B5FD6', '#F06BA8', '#F6C6A8', '#9AA3AE', '#FFFFFF'];
+const MAL_STAMP = ['⭐', '❤️', '🌸', '🦋', '🐞', '🚗', '🎈', '🌈', '☀️', '🐾', '🍎', '👑'];
+const MAL_MAX = 40, MAL_W = 1200, MAL_H = 900, MAL_PEN = [9, 20, 38], MAL_ST = [64, 104, 150];
+const Mal = {
+  el: null, kid: null, pic: null, ops: [], tool: 'pen', col: MAL_COL[2], rain: false, size: 1, stamp: MAL_STAMP[0], dirty: false, eid: null, last: 0, seq: 0,
+  list(kid) { return Object.entries(getP(S(), 'mal/' + (kid || this.kid)) || {}).map(([id, v]) => ({ id, ...v })).filter(x => x && x.b).sort((a, b) => (b.at || 0) - (a.at || 0)); },
+  voice() { return typeof Say !== 'undefined' && Say.ok() && D.snd !== false; },
+  say(t, done) {
+    if (!this.voice()) { if (done) setTimeout(done, 400); return; }
+    let p = 1.15; try { p = Math.round((1 + (PetVoice.pitch(Pet.info(this.kid)) - 1) * .35) * 100) / 100; } catch (e) { }
+    Say.say(t, done || null, { pitch: p, rateMul: typeof Lern !== 'undefined' ? Lern.slow() : .8 });
+  },
+  open(kid) {
+    const k = M.get(kid); if (!k) return; this.close(true); this.kid = kid; this.seq++;
+    const el = this.el = document.createElement('div'); el.id = 'malen'; el.className = 'ml'; el.style.setProperty('--c', k.c);
+    el.innerHTML = '<div class="ml-top"><button class="ln-x" data-mx="back" aria-label="Zurück">' + ic('l') + '</button><span class="ml-sp"></span><button class="ln-kx" data-act="kidsOff" aria-label="Kids-Modus ausschalten (Eltern)">' + ic('lock') + '</button>' +
+      '<button class="ml-b ml-book" data-mx="book" aria-label="Meine Bilder">🖼️<i></i></button><button class="ml-b ml-save" data-mx="save" aria-label="Bild speichern">💾</button></div><div class="ml-main"></div>';
+    document.body.appendChild(el);
+    el.addEventListener('click', e => this.tap(e));
+    this._rs = () => { if (this.el && this.el.dataset.s === 'paint') this.fit(); }; window.addEventListener('resize', this._rs);
+    if (typeof Lern !== 'undefined') Lern.room(true);
+    this.last = Date.now(); clearInterval(this._iv);
+    /* nach 5 Minuten ohne Tippen (oder wenn die Nachtruhe beginnt) geht es von selbst zurück – ein angefangenes Bild wird vorher gespeichert */
+    this._iv = setInterval(() => { if (!this.el) return clearInterval(this._iv); if (Date.now() - this.last > 5 * 60000 || (typeof Night !== 'undefined' && Night.on)) this.leave(true); }, 15000);
+    this.menu(true);
+  },
+  async leave(auto) { if (this.el && this.el.dataset.s === 'paint' && this.dirty && this.hasInk()) { try { await this.save(true); } catch (e) { } } this.close(false, auto); },
+  close(quiet, idle) {
+    this.seq++; const had = !!this.el; if (this.el) { this.el.remove(); this.el = null; } clearInterval(this._iv); if (this._rs) window.removeEventListener('resize', this._rs);
+    this.ops = []; this.pic = null; this.dirty = false; this.eid = null; this.cv = null;
+    if (!had) return; try { Say.stop(); } catch (e) { }
+    if (typeof Lern !== 'undefined') Lern.room(false);
+    if (!quiet && typeof PetRoom !== 'undefined' && PetRoom.isOpen()) { if (!idle) PetRoom.touch(); if (typeof Xt !== 'undefined') Xt.catchUp(); }
+  },
+  main(html) { const m = $('.ml-main', this.el); m.innerHTML = html; UI.blobs(m); return m; },
+  count() { const i = $('.ml-book i', this.el), n = this.list().length; if (i) { i.textContent = n ? String(n) : ''; i.hidden = !n; } },
+  /* ---- Auswahl: Malblock und die Ausmalbilder ---- */
+  menu(first) {
+    this.seq++; this.el.dataset.s = 'menu'; this.count();
+    this.main('<div class="ml-menu"><button class="ml-t ml-free" data-mp="frei" aria-label="Malblock"><span>🖌️</span></button>' + MAL_BILD.map(p => '<button class="ml-t" data-mp="' + p.k + '" aria-label="' + esc(p.n) + '">' + malSvg(p, 'ml-mini') + '</button>').join('') + '</div>');
+    this.say((first ? 'Hallo ' + M.name(this.kid) + '! ' : '') + 'Was möchtest du malen?');
+  },
+  /* ---- Malen ---- */
+  paint(key, img) {
+    this.seq++; this.pic = key === 'frei' ? null : MAL_BILD.find(p => p.k === key) || null; this.ops = img ? [{ t: 'i', img }] : []; this.dirty = false; this.eid = null; /* neues Blatt – beim Weitermalen setzt der Aufrufer das Bild danach */ this.tool = this.pic ? 'fill' : 'pen'; this.el.dataset.s = 'paint';
+    const col = (c, i) => '<button class="ml-c" data-mc="' + i + '" style="--cc:' + c + '" aria-label="Farbe"></button>';
+    this.main('<div class="ml-work' + (this.pic ? ' aus' : '') + '"><div class="ml-pw"><div class="ml-paper">' + (this.pic ? malSvg(this.pic) : '') + '<canvas class="ml-cv" width="' + MAL_W + '" height="' + MAL_H + '"></canvas></div></div>' +
+      '<div class="ml-cols">' + MAL_COL.map(col).join('') + '<button class="ml-c ml-rb" data-mc="r" aria-label="Regenbogen"></button></div>' +
+      '<div class="ml-tools"><button class="ml-tl" data-mt="pen" aria-label="Pinsel">🖌️</button>' + (this.pic ? '<button class="ml-tl" data-mt="fill" aria-label="Fläche ausmalen">🪣</button>' : '') + '<button class="ml-tl" data-mt="era" aria-label="Radierer">🧽</button>' +
+      '<button class="ml-tl ml-stb" data-mt="stamp" aria-label="Stempel"><span>' + this.stamp + '</span></button><span class="ml-sz">' + [0, 1, 2].map(i => '<button class="ml-s" data-ms="' + i + '" aria-label="Dicke ' + (i + 1) + '"><i style="--d:' + (8 + i * 9) + 'px"></i></button>').join('') + '</span>' +
+      '<button class="ml-tl" data-mx="undo" aria-label="Einen Schritt zurück">↩️</button><button class="ml-tl" data-mx="clear" aria-label="Alles wegwischen">🗑️</button></div>' +
+      '<div class="ml-stamps" hidden>' + MAL_STAMP.map(s => '<button class="ml-st" data-mst="' + s + '" aria-label="Stempel">' + s + '</button>').join('') + '</div></div>');
+    const cv = this.cv = $('.ml-cv', this.el), g = this.g = cv.getContext('2d'), paper = $('.ml-paper', this.el); g.lineCap = 'round'; g.lineJoin = 'round';
+    this.redraw(); this.fit(); this.ui();
+    let cur = null; const pos = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * MAL_W / (r.width || 1), (e.clientY - r.top) * MAL_H / (r.height || 1)]; };
+    paper.addEventListener('pointerdown', e => {
+      e.preventDefault(); this.last = Date.now(); $('.ml-stamps', this.el).hidden = true; const p = pos(e);
+      if (this.tool === 'fill' && this.pic) return this.fill(e.clientX, e.clientY, this.col);
+      try { paper.setPointerCapture(e.pointerId); } catch (x) { }
+      if (this.tool === 'stamp') { cur = { t: 'm', e: this.stamp, s: MAL_ST[this.size], p: [p] }; this.ops.push(cur); this.drawOp(cur, 0); Snd.tone(700, 0, .06, 'sine', .1); }
+      else { cur = { t: 's', c: this.tool === 'era' ? null : this.col, w: MAL_PEN[this.size] * (this.tool === 'era' ? 1.8 : 1), r: this.tool === 'pen' && this.rain ? Math.floor(Math.random() * 360) : -1, p: [p] }; this.ops.push(cur); this.drawOp(cur, 0); }
+      this.dirty = true;
+    });
+    paper.addEventListener('pointermove', e => {
+      if (!cur) return; const p = pos(e), l = cur.p[cur.p.length - 1], d = Math.hypot(p[0] - l[0], p[1] - l[1]);
+      if (cur.t === 'm') { if (d < cur.s * .85) return; cur.p.push(p); this.drawOp(cur, cur.p.length - 1); return; }
+      if (d < 2) return; cur.p.push(p); this.drawOp(cur, cur.p.length - 1);
+    });
+    /* mit dem Radierer nur kurz angetippt: die Farbe der Fläche darunter geht wieder weg */
+    const up = e => { const o = cur; cur = null; if (o && o.t === 's' && o.c === null && this.pic && o.p.length < 3 && e && e.type === 'pointerup') this.fill(e.clientX, e.clientY, '#ffffff'); };
+    paper.addEventListener('pointerup', up); paper.addEventListener('pointercancel', up);
+    this.say(this.pic ? 'Tipp eine Farbe an – und dann die Stelle, die du ausmalen möchtest.' : 'Such dir eine Farbe aus und mal los!');
+  },
+  /* das Blatt so groß wie möglich (4 : 3) */
+  fit() { const pw = $('.ml-pw', this.el), p = $('.ml-paper', this.el); if (!pw || !p) return; const r = pw.getBoundingClientRect(); let w = r.width, h = w * 3 / 4; if (h > r.height) { h = r.height; w = h * 4 / 3; } p.style.width = Math.floor(w) + 'px'; p.style.height = Math.floor(h) + 'px'; },
+  ui() {
+    const el = this.el; if (!el) return;
+    $$('.ml-tl[data-mt]', el).forEach(b => b.classList.toggle('on', b.dataset.mt === this.tool)); $$('.ml-s', el).forEach(b => b.classList.toggle('on', +b.dataset.ms === this.size));
+    $$('.ml-c', el).forEach(b => b.classList.toggle('on', b.dataset.mc === 'r' ? this.rain : !this.rain && MAL_COL[+b.dataset.mc] === this.col));
+    const s = $('.ml-stb span', el); if (s) s.textContent = this.stamp;
+  },
+  hasInk() { return this.ops.some(o => o.t !== 'i'); },
+  /* ein Stück zeichnen: from = ab welchem Punkt (beim Malen nur das neue Stück, sonst alles) */
+  drawOp(o, from) {
+    const g = this.g; if (!g) return;
+    if (o.t === 'i') { g.globalCompositeOperation = 'source-over'; g.drawImage(o.img, 0, 0, MAL_W, MAL_H); return; }
+    if (o.t === 'm') { g.globalCompositeOperation = 'source-over'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = o.s + 'px system-ui, "Apple Color Emoji", "Noto Color Emoji", sans-serif'; for (let i = from || 0; i < o.p.length; i++) g.fillText(o.e, o.p[i][0], o.p[i][1]); return; }
+    g.globalCompositeOperation = o.c === null && this.pic ? 'destination-out' : 'source-over'; g.lineWidth = o.w; g.lineCap = 'round'; g.lineJoin = 'round';
+    const seg = i => { const a = o.p[Math.max(0, i - 1)], b = o.p[i]; g.strokeStyle = o.c === null ? '#ffffff' : o.r >= 0 ? 'hsl(' + ((o.r + i * 5) % 360) + ',88%,56%)' : o.c; g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0] + (i ? 0 : .1), b[1]); g.stroke(); };
+    for (let i = from || 0; i < o.p.length; i++) seg(i);
+    g.globalCompositeOperation = 'source-over';
+  },
+  redraw() { const g = this.g; if (!g) return; g.globalCompositeOperation = 'source-over'; if (this.pic) g.clearRect(0, 0, MAL_W, MAL_H); else { g.fillStyle = '#ffffff'; g.fillRect(0, 0, MAL_W, MAL_H); } for (const o of this.ops) if (o.t !== 'f') this.drawOp(o, 0); },
+  /* Fläche unter dem Finger einfärben (die vorderste, die dort liegt) */
+  fill(x, y, c) {
+    const svg = $('.ml-paper .ml-svg', this.el); if (!svg) return; const rs = $$('.ml-r', svg); let r = null;
+    if (rs.length && typeof rs[0].isPointInFill === 'function') {
+      const pt = svg.createSVGPoint(); pt.x = x; pt.y = y;
+      for (let i = rs.length - 1; i >= 0 && !r; i--) { try { if (rs[i].isPointInFill(pt.matrixTransform(rs[i].getScreenCTM().inverse()))) r = rs[i]; } catch (e) { } }
+    }
+    /* Geräte, die das nicht können (oder dabei nichts finden): der Browser sagt, was unter dem Finger liegt – die Malfläche darüber wird dafür kurz durchlässig */
+    if (!r && this.cv) { const cv = this.cv; cv.style.pointerEvents = 'none'; try { const e = document.elementFromPoint(x, y); r = e && e.closest ? e.closest('.ml-paper .ml-r') : null; } catch (e) { } cv.style.pointerEvents = ''; }
+    if (!r) return;
+    const prev = r.getAttribute('fill'); if (prev === c) return; r.setAttribute('fill', c); this.ops.push({ t: 'f', i: +r.dataset.r, c, prev }); this.dirty = true; Snd.tone(600, 0, .07, 'triangle', .12); r.classList.remove('pop'); void r.getBoundingClientRect(); r.classList.add('pop');
+  },
+  undo() { const o = this.ops.pop(); if (!o) return; if (o.t === 'i') { this.ops.push(o); return; } if (o.t === 'f') { const r = $('.ml-r[data-r="' + o.i + '"]', this.el); if (r) r.setAttribute('fill', o.prev); } else this.redraw(); Snd.tone(360, 0, .06, 'sine', .1); },
+  /* Frage mit Bildern: großes Bild, grüner Haken und rotes Kreuz */
+  ask(emo, say) {
+    return new Promise(res => {
+      const a = document.createElement('div'); a.className = 'ml-ask'; a.innerHTML = '<div class="ml-ac"><span class="ml-ae">' + emo + '</span><div class="row c"><button class="ml-ay" data-a="1" aria-label="Ja">✔</button><button class="ml-an" data-a="0" aria-label="Nein">✖</button></div></div>';
+      this.el.appendChild(a); this.say(say); a.addEventListener('click', e => { e.stopPropagation(); const b = e.target.closest('[data-a]'); if (!b && e.target !== a) return; a.remove(); res(!!b && b.dataset.a === '1'); });
+    });
+  },
+  /* das fertige Bild als JPEG (1000 × 750) */
+  async image() {
+    const c = document.createElement('canvas'); c.width = 1000; c.height = 750; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, 1000, 750);
+    if (this.pic) {
+      const svg = $('.ml-paper .ml-svg', this.el), xml = new XMLSerializer().serializeToString(svg).replace(/ class="[^"]*"/g, '');
+      const im = await new Promise((res, rej) => { const x = new Image(); x.onload = () => res(x); x.onerror = () => rej(new Error('Bild nicht lesbar')); x.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(xml.replace('<svg ', '<svg width="1000" height="750" ')); });
+      g.drawImage(im, 0, 0, 1000, 750); g.globalCompositeOperation = 'multiply';
+    }
+    g.drawImage(this.cv, 0, 0, 1000, 750); const u = c.toDataURL('image/jpeg', .85); c.width = c.height = 0; return u;
+  },
+  async save(silent) {
+    if (!this.el || this.el.dataset.s !== 'paint' || this._sv) return false;
+    if (!this.hasInk()) { if (!silent) this.say('Mal erst etwas – dann hebe ich es auf.'); return false; }
+    if (!this.eid && this.list().length >= MAL_MAX) { if (!silent) { this.say('Dein Malbuch ist voll. Such ein altes Bild aus und lösch es.'); this.book(); } return false; }
+    this._sv = true;
+    try {
+      const u = await this.image(), kid = this.kid, id = this.eid || uid(), old = this.eid ? (getP(S(), 'mal/' + kid + '/' + id) || {}).b : null, b = 'm' + uid();
+      await Blobs.put(b, u); Store.set('mal/' + kid + '/' + id, { b, at: Date.now(), k: this.pic ? this.pic.k : 'frei' }); if (old && old !== b) Blobs.del(old);
+      if (!this.eid && typeof Kc !== 'undefined') Kc.add(kid, 'mal');
+      this.eid = id; this.dirty = false;
+      if (this.el) { this.count(); if (!silent) { Snd.pling(); const r = $('.ml-save', this.el).getBoundingClientRect(); confetti(r.left + r.width / 2, r.top + r.height, ['#F2A93B', '#58B368', '#3AA0E0', '#ffffff']); this.say('Gespeichert! Dein Bild ist jetzt in deinem Malbuch.'); } }
+      return true;
+    } catch (e) { Log.add('Malen: speichern – ' + (e.message || e)); if (!silent) this.say('Das Speichern hat nicht geklappt. Versuch es gleich noch mal.'); return false; }
+    finally { this._sv = false; }
+  },
+  /* ---- Meine Bilder ---- */
+  book() {
+    this.seq++; this.el.dataset.s = 'book'; const l = this.list(); this.count();
+    this.main(l.length ? '<div class="ml-bk">' + l.map(x => '<button class="ml-th" data-mv="' + x.id + '" aria-label="Bild ansehen"><img data-blob="' + esc(x.b) + '" alt=""></button>').join('') + '</div>' : '<div class="ml-empty"><span>🖼️</span><button class="ml-t ml-free" data-mp="frei" aria-label="Malblock"><span>🖌️</span></button></div>');
+    this.say(l.length ? 'Das sind deine Bilder. Tipp eins an!' : 'Hier ist noch kein Bild. Mal doch eins!');
+  },
+  view(id) {
+    const x = this.list().find(y => y.id === id); if (!x) return this.book(); this.seq++; this.el.dataset.s = 'view'; this.vid = id;
+    this.main('<div class="ml-view"><div class="ml-vp"><img data-blob="' + esc(x.b) + '" alt=""></div><div class="ml-va"><button class="ml-vb" data-mx="pin" aria-label="An die Pinnwand hängen">📌</button><button class="ml-vb" data-mx="more" aria-label="Weitermalen">✏️</button><button class="ml-vb" data-mx="del" aria-label="Bild löschen">🗑️</button></div></div>');
+  },
+  async tap(e) {
+    const t = e.target, x = t.closest('[data-mx]'), el = this.el; this.last = Date.now(); if (!el) return;
+    const mp = t.closest('[data-mp]'), mc = t.closest('[data-mc]'), mt = t.closest('[data-mt]'), ms = t.closest('[data-ms]'), mst = t.closest('[data-mst]'), mv = t.closest('[data-mv]');
+    if (mp) { Snd.ok(); return this.paint(mp.dataset.mp); }
+    if (mv) { Snd.ok(); return this.view(mv.dataset.mv); }
+    if (mc) { if (mc.dataset.mc === 'r') this.rain = true; else { this.rain = false; this.col = MAL_COL[+mc.dataset.mc]; } if (this.tool === 'era' || this.tool === 'stamp' || (this.rain && this.tool === 'fill')) this.tool = this.pic && !this.rain ? 'fill' : 'pen'; Snd.tone(520, 0, .05, 'sine', .08); return this.ui(); }
+    if (mt) { const st = $('.ml-stamps', el); if (mt.dataset.mt === 'stamp') st.hidden = this.tool === 'stamp' ? !st.hidden : false; else st.hidden = true; this.tool = mt.dataset.mt; if (this.tool === 'fill' && this.rain) this.rain = false; return this.ui(); }
+    if (ms) { this.size = +ms.dataset.ms; return this.ui(); }
+    if (mst) { this.stamp = mst.dataset.mst; this.tool = 'stamp'; $('.ml-stamps', el).hidden = true; return this.ui(); }
+    if (!x) return;
+    const a = x.dataset.mx, s = el.dataset.s;
+    if (a === 'undo') return this.undo();
+    if (a === 'clear') { if (!this.ops.length) return; if (await this.ask('🗑️', 'Soll ich alles wegwischen?')) { const keep = this.ops.filter(o => o.t === 'i'); this.ops.filter(o => o.t === 'f').reverse().forEach(o => { const r = $('.ml-r[data-r="' + o.i + '"]', el); if (r) r.setAttribute('fill', '#ffffff'); }); this.ops = keep; this.redraw(); this.dirty = this.hasInk(); } return; }
+    if (a === 'save') return this.save();
+    if (a === 'book') { if (s === 'paint' && this.dirty && this.hasInk()) await this.save(true); return this.book(); }
+    if (a === 'pin') {
+      const it = this.list().find(y => y.id === this.vid); if (!it) return; const u = await Blobs.get(it.b); if (!u || !this.el) return;
+      const im = await new Promise(res => { const z = new Image(); z.onload = () => res(z); z.onerror = () => res(null); z.src = u; }); if (!im) return;
+      const c = document.createElement('canvas'); c.width = 600; c.height = 450; c.getContext('2d').drawImage(im, 0, 0, 600, 450); Note.add({ d: c.toDataURL('image/jpeg', .78), by: this.kid, c: 'y' }); c.width = c.height = 0;
+      Snd.fanfare(); const r = x.getBoundingClientRect(); confetti(r.left + r.width / 2, r.top, ['#F2A93B', '#58B368', '#3AA0E0']); return this.say('Dein Bild hängt jetzt an der Pinnwand. Alle können es sehen!');
+    }
+    if (a === 'more') {
+      const it = this.list().find(y => y.id === this.vid); if (!it) return; const u = await Blobs.get(it.b); if (!u || !this.el) return;
+      const im = await new Promise(res => { const z = new Image(); z.onload = () => res(z); z.onerror = () => res(null); z.src = u; }); if (!im || !this.el) return;
+      this.paint('frei', im); this.eid = it.id; return;
+    }
+    if (a === 'del') { const id = this.vid, it = this.list().find(y => y.id === id); if (!it) return; if (await this.ask('🗑️', 'Soll ich dieses Bild wegwerfen?')) { Store.del('mal/' + this.kid + '/' + id); Blobs.del(it.b); Snd.tone(300, 0, .12, 'sine', .12, 200); this.book(); } return; }
+    if (a === 'back') {
+      if (s === 'paint') { if (this.dirty && this.hasInk()) { if (await this.ask('💾', 'Soll ich dein Bild aufheben?')) await this.save(true); if (!this.el) return; } return this.menu(); }
+      if (s === 'view') return this.book();
+      if (s === 'book') return this.menu();
+      return this.close();
+    }
+  }
+};
+
+/* ===== Kinder-Extras im Tierzimmer =====
+   🌟 „Mehr“: Zahnputz-Uhr (zwei Minuten), Händewaschen, Bewegungs-Pause (fünf kleine Übungen) und Gute-Nacht-Geschichte.
+   Dazu: Zähler je Kind (kc/<kind>/<was>) für neue Abzeichen · Spielzeit am Tag für Lernspiele und Malen (lnc/<kind>/pt Minuten;
+   verbraucht: pt/<kind>/<tag> Sekunden, von den Eltern dazugegeben: pt/<kind>/<tag>x) · die Knöpfe 🎨 Malen und 🌟 Mehr im Tierzimmer.
+   Alles ohne Schrift – das Tier spricht, Bilder zeigen, was dran ist. Die Uhren zählen ihre eigenen Takte (nicht die Uhrzeit). */
+const Kc = {
+  get(kid, k) { return +getP(S(), 'kc/' + kid + '/' + k) || 0; },
+  add(kid, k) { if (!kid || !M.get(kid)) return; Store.set('kc/' + kid + '/' + k, this.get(kid, k) + 1); if (typeof Pet !== 'undefined' && setting('pets', true)) setTimeout(() => { try { Pet.after(kid); } catch (e) { } }, 2500); }
+};
+/* neue Abzeichen: [Schlüssel, Bild, Name, wofür, Zähler, wie oft] */
+const XT_BADGES = [['maler', '🎨', 'Malkünstler', '10 Bilder gemalt', 'mal', 10], ['puzzle', '🧩', 'Puzzle-Profi', '10 Puzzles geschafft', 'puz', 10], ['spiele', '🎲', 'Spielefuchs', '25 Spielrunden geschafft', 'sp', 25],
+  ['zahnuhr', '⏱️', 'Putz-Meister', '10× mit der Zahnputz-Uhr geputzt', 'zahn', 10], ['haende', '🧼', 'Saubere Hände', '10× Hände gewaschen', 'hand', 10], ['sport', '🤸', 'Flitzer', '10 Bewegungs-Pausen', 'sport', 10], ['traum', '🌙', 'Träumer', '10 Geschichten gehört', 'story', 10]];
+for (const b of XT_BADGES) PET_BADGES.push(b.slice(0, 4));
+{
+  const fr0 = Pet.fresh;
+  Pet.fresh = function (kid) { const l = fr0.call(this, kid), p = this.get(kid); if (!p) return l; const have = p.b || {}; return l.concat(PET_BADGES.filter(b => { const x = XT_BADGES.find(y => y[0] === b[0]); return x && !have[b[0]] && Kc.get(kid, x[4]) >= x[5]; })); };
+}
+
+/* ---- Spielzeit am Tag (Lernspiele und Malen) ---- */
+const Zeit = {
+  acc: {}, warned: {}, _n: 0,
+  lim(kid) { const v = +(getP(S(), 'lnc/' + kid + '/pt')); return [15, 30, 45, 60, 90].includes(v) ? v : 0; },
+  used(kid) { return (+getP(S(), 'pt/' + kid + '/' + Dt.today()) || 0) + (this.acc[kid] || 0); },
+  bonus(kid) { return +getP(S(), 'pt/' + kid + '/' + Dt.today() + 'x') || 0; },
+  left(kid) { const l = this.lim(kid); return l ? l * 60 + this.bonus(kid) - this.used(kid) : Infinity; },
+  ok(kid) { return this.left(kid) > 0; },
+  who() { return typeof Lern !== 'undefined' && Lern.el ? Lern.kid : typeof Mal !== 'undefined' && Mal.el ? Mal.kid : null; },
+  flush(kid) { const a = this.acc[kid] || 0; if (!a) return; this.acc[kid] = 0; const d = Dt.today(), all = getP(S(), 'pt/' + kid) || {}, u = { [d]: (+all[d] || 0) + a }; for (const k of Object.keys(all)) if (k.slice(0, 10) < Dt.add(d, -14)) u[k] = null; Store.upd('pt/' + kid, u); },
+  /* alle 5 Sekunden: läuft gerade ein Spiel oder wird gemalt, zählt die Zeit des Kindes */
+  tick() {
+    const kid = this.who(); this._n++;
+    if (kid && this.lim(kid)) {
+      this.acc[kid] = (this.acc[kid] || 0) + 5; const left = this.left(kid);
+      if (left <= 0) { this.flush(kid); return this.stop(kid); }
+      if (left <= 120 && this.warned[kid] !== Dt.today()) { this.warned[kid] = Dt.today(); const t = 'Noch zwei Minuten – dann ist für heute Schluss mit Spielen.'; if (Lern.el) Lern.say(t); else if (Mal.el) Mal.say(t); }
+    }
+    if (this._n % 6 === 0 || !kid) for (const k of Object.keys(this.acc)) this.flush(k);
+  },
+  init() { if (this._iv) return; this._iv = setInterval(() => { try { this.tick(); } catch (e) { } }, 5000); },
+  /* die Zeit ist um: Spiele zu (ein angefangenes Bild wird aufgehoben), das Tier sagt Bescheid; Eltern können mit der PIN verlängern */
+  async stop(kid) {
+    try { if (Lern.el) Lern.close(true); if (Mal.el) await Mal.leave(true); } catch (e) { }
+    $$('.zt-aus').forEach(x => x.remove()); const i = Pet.info(kid), k = M.get(kid), x = document.createElement('div'); x.className = 'zt-aus'; x.dataset.m = kid;
+    x.innerHTML = '<div class="zt-card"><div class="zt-pet">' + Pet.art(i, { ...Pet.worn(kid, i), px: 220 }) + '</div><div class="zt-pic">⏰<i>💤</i></div><div class="row c"><button class="ml-ay" data-z="ok" aria-label="In Ordnung">✔</button><button class="zt-more" data-z="more" aria-label="Eltern: Spielzeit verlängern">' + ic('lock') + '<b>+15</b></button></div></div>';
+    document.body.appendChild(x); UI.blobs(x);
+    if (D.snd !== false) Say.say('Für heute ist die Spielzeit um' + (k ? ', ' + k.n : '') + '. Morgen spielen wir weiter!');
+    const more = () => { Store.set('pt/' + kid + '/' + Dt.today() + 'x', this.bonus(kid) + 15 * 60); this.warned[kid] = ''; x.remove(); toast('15 Minuten Spielzeit dazu für ' + esc(k ? k.n : '')); };
+    x.addEventListener('click', e => { const b = e.target.closest('[data-z]'); if (!b) return; if (b.dataset.z === 'ok') return x.remove(); if (Lern.direct()) Lock.need('x', more); });
+    /* „+15“ ist für Eltern: mit Eltern-PIN oder am Handy antippen – am Tablet ohne PIN eine Sekunde gedrückt halten (wie beim Zahnrad der Lernspiele) */
+    const mb = $('.zt-more', x); let ht = null; const end = () => { clearTimeout(ht); ht = null; mb.classList.remove('hold'); };
+    mb.addEventListener('pointerdown', () => { if (Lern.direct()) return; end(); mb.classList.add('hold'); ht = setTimeout(() => { end(); more(); }, 900); });
+    for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) mb.addEventListener(ev, () => { if (ht) { end(); toast('Für Eltern: „+15“ eine Sekunde gedrückt halten'); } });
+    mb.addEventListener('contextmenu', e => e.preventDefault());
+  }
+};
+
+/* ---- Uhren und Bewegung ---- */
+const XT_MOVE = [['🐸', 'Hüpf wie ein Frosch!'], ['🦒', 'Mach dich lang wie eine Giraffe: Streck die Arme ganz nach oben!'], ['🦩', 'Steh auf einem Bein wie ein Flamingo!'], ['🐆', 'Lauf auf der Stelle, so schnell wie ein Gepard!'],
+  ['🐻', 'Stampf wie ein Bär durchs Zimmer!'], ['🦅', 'Breite die Arme aus und flieg wie ein Adler!'], ['🐱', 'Schleich ganz leise wie eine Katze!'], ['🐒', 'Hampelmann! Spring und klatsch über dem Kopf wie ein Äffchen!'],
+  ['🐧', 'Watschel wie ein Pinguin!'], ['🐍', 'Wackel mit dem ganzen Körper wie eine Schlange!'], ['🦘', 'Spring mit beiden Beinen wie ein Känguru!'], ['🐘', 'Schwing einen Arm wie ein Elefant seinen Rüssel!']];
+const XT_MENU = [['zahn', '🪥', 'Zähne putzen'], ['hand', '🧼', 'Hände waschen'], ['sport', '🤸', 'Bewegungs-Pause'], ['story', '🌙', 'Gute-Nacht-Geschichte']];
+const Xt = {
+  el: null, kid: null, speed: 1, seq: 0, st: null, pend: false,
+  say(t, done) { return Mal.say.call({ kid: this.kid, voice: Mal.voice }, t, done); },
+  /* sprechen und danach weitermachen – auch wenn die Stimme hängt oder kein „fertig“ meldet */
+  speak(t, done, o) {
+    let fired = false; const fin = () => { if (fired) return; fired = true; done && done(); }, rate = (o && o.rate) || Lern.slow();
+    if (!Mal.voice()) { setTimeout(fin, 400 / this.speed); return; }
+    if (o && o.calm) Say.say(t, fin, { pitch: 1, rateMul: rate }); else this.say(t, fin);
+    setTimeout(fin, (4000 + t.length * 130) / (Say.rate() * rate) / this.speed);
+  },
+  /* solange eine Uhr läuft oder eine Geschichte erzählt wird, soll der Bildschirm nicht ausgehen (am Handy tippt dabei ja niemand) */
+  keep() { const s = this.el && this.el.dataset.s; return s === 'run' || s === 'story'; },
+  awake() { try { if (typeof Wake !== 'undefined') Wake.sync(); } catch (e) { } },
+  /* zurück im Tierzimmer: das Tier holt nach, was inzwischen dazugekommen ist (neues Abzeichen, Sterne) */
+  catchUp() { if (!this.pend || this.el || Mal.el) return; this.pend = false; try { if (PetRoom.isOpen()) PetRoom.changed(); } catch (e) { } },
+  /* Mund mit Zähnen: das Viertel, das gerade dran ist, leuchtet (links im Bild = links im Spiegel) */
+  mouth(q) {
+    let s = '<svg viewBox="0 0 200 130" class="xt-mouth"><path d="M14 40Q100 -6 186 40Q198 66 186 92Q100 138 14 92Q2 66 14 40Z" fill="#B5343C"/><path d="M46 92Q100 116 154 92Q100 102 46 92Z" fill="#E8717A"/>';
+    for (let i = 0; i < 8; i++) { const x = 27 + i * 18.4, d = Math.abs(3.5 - i) * 2.2, L = i < 4, T = (y, on) => '<rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="16.4" height="23" rx="6" fill="' + (on ? '#FFFFFF' : '#CFC8BD') + '" stroke="' + (on ? '#F2C230' : '#B3AB9E') + '" stroke-width="' + (on ? 2.4 : 1.4) + '"/>'; s += T(27 + d, q === (L ? 'ol' : 'or')) + T(78 - d, q === (L ? 'ul' : 'ur')); }
+    const p = { ol: [58, 22], or: [142, 22], ul: [58, 118], ur: [142, 118] }[q];
+    return s + (p ? '<text class="xt-br" x="' + p[0] + '" y="' + p[1] + '">🪥</text>' : '') + '</svg>';
+  },
+  prog(key) {
+    const big = e => '<span class="xt-emo">' + e + '</span>';
+    if (key === 'zahn') return { cnt: 'zahn', start: 'Zeit zum Zähneputzen!', end: ['😁', 'Fertig! Jetzt ausspülen – und zeig mal deine blitzblanken Zähne!'], steps: [[7, big('🪥'), 'Zahnpasta auf die Bürste – und los geht’s!'], [28, this.mouth('ol'), 'Erst oben links. Schön im Kreis putzen!'], [28, this.mouth('or'), 'Jetzt oben rechts!'], [28, this.mouth('ul'), 'Und jetzt unten links!'], [29, this.mouth('ur'), 'Zum Schluss unten rechts. Gleich hast du es geschafft!']] };
+    if (key === 'hand') return { cnt: 'hand', start: 'Hände waschen!', end: ['🙌', 'Saubere Hände! Das hast du toll gemacht.'], steps: [[4, big('💧'), 'Mach deine Hände nass.'], [4, big('🧼'), 'Nimm Seife.'], [6, big('🤲'), 'Reib die Handflächen aneinander.'], [6, big('✋'), 'Jetzt die Handrücken.'], [6, big('🖐️'), 'Zwischen den Fingern nicht vergessen!'], [5, big('👍'), 'Und die Daumen.'], [5, big('🚿'), 'Gut abspülen.'], [3, big('🧻'), 'Und abtrocknen.']] };
+    const L = Lern, ms = L.pick(XT_MOVE, 5);
+    return { cnt: 'sport', start: 'Bewegungs-Pause! Mach mit!', end: ['💪', 'Geschafft! Jetzt bist du wieder richtig fit.'], steps: ms.map(m => [16, big(m[0]), m[1]]) };
+  },
+  frame(cls, body) {
+    this.close(true); const k = M.get(this.kid), el = this.el = document.createElement('div'); el.id = 'xtra'; el.className = 'xt ' + cls; el.style.setProperty('--c', k ? k.c : '#E0603F'); this.seq++;
+    el.innerHTML = '<div class="xt-top"><button class="ln-x" data-xx="back" aria-label="Zurück">' + ic('l') + '</button><span class="ml-sp"></span><button class="ln-kx" data-act="kidsOff" aria-label="Kids-Modus ausschalten (Eltern)">' + ic('lock') + '</button></div><div class="xt-body">' + body + '</div>';
+    document.body.appendChild(el); el.addEventListener('click', e => this.tap(e)); UI.blobs(el); if (typeof Lern !== 'undefined') Lern.room(true); this.last = Date.now(); return el;
+  },
+  close(quiet) {
+    this.seq++; clearInterval(this._iv); const had = !!this.el; if (this.el) { this.el.remove(); this.el = null; } this.st = null; if (!had) return;
+    try { Say.stop(); } catch (e) { } if (typeof Lern !== 'undefined') Lern.room(false); this.awake();
+    if (!quiet && typeof PetRoom !== 'undefined' && PetRoom.isOpen()) { PetRoom.touch(); this.catchUp(); }
+  },
+  pet() { const i = Pet.info(this.kid); return '<div class="xt-pet">' + Pet.art(i, { ...Pet.worn(this.kid, i), px: 260 }) + '</div>'; },
+  menu(kid) {
+    this.kid = kid; this.frame('menu', this.pet() + '<div class="xt-menu">' + XT_MENU.map(m => '<button class="xt-t" data-xk="' + m[0] + '" aria-label="' + m[2] + '"><span>' + m[1] + '</span></button>').join('') + '</div>'); this.el.dataset.s = 'menu';
+    this.say('Was machen wir?');
+  },
+  /* eine Uhr läuft: Schritt für Schritt, der Ring füllt sich */
+  run(key) {
+    const P = this.prog(key), total = P.steps.reduce((s, x) => s + x[0], 0);
+    this.frame('run', this.pet() + '<div class="xt-ringw"><svg viewBox="0 0 120 120" class="xt-ring"><circle cx="60" cy="60" r="52" class="xt-r0"/><circle cx="60" cy="60" r="52" class="xt-r1" transform="rotate(-90 60 60)"/></svg><div class="xt-pic"></div></div><div class="xt-dots">' + P.steps.map(() => '<i></i>').join('') + '</div>');
+    const el = this.el, s = this.seq, st = this.st = { key, P, total, t: 0, i: -1, done: false }, ring = $('.xt-r1', el), C = 2 * Math.PI * 52; el.dataset.s = 'run'; el.dataset.k = key; this.awake(); ring.style.strokeDasharray = C; ring.style.strokeDashoffset = C;
+    const step = i => { st.i = i; $('.xt-pic', el).innerHTML = P.steps[i][1]; $$('.xt-dots i', el).forEach((d, j) => d.className = j < i ? 'ok' : j === i ? 'now' : ''); Snd.ok(); this.say(P.steps[i][2]); const a = $('.xt-pet', el); if (a) { a.classList.remove('hop'); void a.offsetWidth; a.classList.add('hop'); } };
+    const tick = () => {
+      if (!this.el || this.seq !== s || st.done) return; st.t += .25 * this.speed; let acc = 0, i = 0; for (; i < P.steps.length; i++) { acc += P.steps[i][0]; if (st.t < acc) break; }
+      ring.style.strokeDashoffset = C * (1 - Math.min(1, st.t / total));
+      if (st.t >= total) return this.finish(); if (i !== st.i) step(i);
+      const rest = total - st.t; if (rest <= 3 && Math.abs(rest - Math.round(rest)) < .13 * this.speed) Snd.tone(880, 0, .08, 'sine', .1);
+    };
+    this.speak(P.start, () => { if (!this.el || this.seq !== s) return; step(0); clearInterval(this._iv); this._iv = setInterval(tick, 250); });
+  },
+  finish() {
+    const st = this.st, el = this.el, kid = this.kid; if (!st || st.done) return; st.done = true; clearInterval(this._iv); Kc.add(kid, st.P.cnt);
+    $('.xt-pic', el).innerHTML = '<span class="xt-emo">' + st.P.end[0] + '</span>'; $$('.xt-dots i', el).forEach(d => d.className = 'ok'); el.dataset.s = 'fin'; this.awake(); Snd.fanfare(); confetti(innerWidth / 2, innerHeight / 3, ['#F2A93B', '#58B368', '#3AA0E0', '#ffffff']);
+    /* Zähne geputzt und es gibt heute dazu eine offene Aufgabe: ein Haken zum Abhaken */
+    /* nur die zur Tageszeit passende: „morgens“ bis mittags, „mittags“ von 11 bis 16 Uhr, „abends“ ab 15 Uhr – sonst eine ohne Tageszeit */
+    const d = Dt.today(), h = new Date().getHours(), fits = x => (x.tod === 'm' && h < 12) || (x.tod === 'n' && h >= 11 && h < 16) || (x.tod === 'a' && h >= 15);
+    const zl = st.key === 'zahn' ? Kids.tasks(kid, d).filter(x => /zahn|zähne/i.test(x.t || '') && !Tk.isDone(x, d, kid)) : [], t = zl.find(fits) || zl.find(x => !x.tod) || null;
+    $('.xt-dots', el).insertAdjacentHTML('afterend', '<div class="xt-fin"><button class="xt-fb" data-xx="again" aria-label="Noch einmal">🔁</button>' + (t ? '<button class="xt-fb ok" data-xx="tick" data-t="' + t.id + '" aria-label="Aufgabe abhaken">✔</button>' : '') + '</div>');
+    this.say(st.P.end[1] + (t ? ' Tipp auf den Haken, dann hake ich es für dich ab.' : ''));
+  },
+  tap(e) {
+    const b = e.target.closest('[data-xx]'), k = e.target.closest('[data-xk]'), el = this.el; this.last = Date.now(); if (!el) return;
+    if (k) { Snd.ok(); const key = k.dataset.xk; if (key === 'story') return Gn.open(this.kid); return this.run(key); }
+    if (typeof Gn !== 'undefined' && Gn.tap(e)) return;
+    if (!b) return; const a = b.dataset.xx;
+    if (a === 'again' && this.st) return this.run(this.st.key);
+    if (a === 'tick') { const t = Tk.get(b.dataset.t), d = Dt.today(); if (t && !Tk.isDone(t, d, this.kid)) { Tk.toggle(t, d, this.kid); Snd.pling(); const r = b.getBoundingClientRect(); confetti(r.left + r.width / 2, r.top, ['#F2A93B', '#58B368', '#ffffff']); if (typeof Pet !== 'undefined' && setting('pets', true)) setTimeout(() => Pet.after(this.kid), 3000); } b.remove(); return this.say('Abgehakt!'); }
+    if (a === 'back') { if (el.dataset.s === 'menu') return this.close(); return this.menu(this.kid); }
+  }
+};
+
+/* ---- Gute-Nacht-Geschichten: das Tier erzählt, Bilder zeigen, wovon ({T} = Name des Tiers) ---- */
+const GN_STORY = [
+  { k: 'stern', e: '⭐', t: 'Der kleine Stern', p: [['🌙⭐', 'Hoch oben am Himmel wohnte ein kleiner Stern. Er war noch ganz neu und funkelte ein bisschen schief.'], ['⭐❓', 'Jeden Abend fragte er den Mond: Leuchte ich schon hell genug?'],
+    ['🌙😊', 'Der Mond lächelte. Du musst gar nicht der Hellste sein, sagte er. Du musst nur du sein.'], ['🪟👀', 'Da schaute der kleine Stern nach unten. Dort lag {T} im Bett und sah genau ihn an.'], ['⭐✨', 'Der Stern funkelte, so gut er konnte. Und {T} winkte ihm zu.'],
+    ['🌟😴', 'Seitdem leuchtet der kleine Stern jede Nacht über deinem Fenster. Gute Nacht, kleiner Stern. Gute Nacht, {T}. Gute Nacht, du.']] },
+  { k: 'mond', e: '🥞', t: 'Der Mond-Pfannkuchen', p: [['🌕😋', '{T} hatte Hunger. Am Himmel hing der Mond, rund und gelb wie ein Pfannkuchen.'], ['⛰️🌕', 'Den hole ich mir, dachte {T}, und kletterte auf den höchsten Hügel.'],
+    ['🙌🌕', 'Aber der Mond war immer noch weit weg. {T} streckte sich und hüpfte. Es half nichts.'], ['🦉🌙', 'Da kam eine Eule vorbei. Den Mond kann man nicht essen, sagte sie leise. Aber man kann ihn ansehen. Davon wird man schön müde.'],
+    ['🌾🌕', '{T} legte sich ins Gras und schaute den Mond an. Er war wirklich sehr schön.'], ['🥞😴', 'Die Augen wurden schwer. Morgen gibt es echten Pfannkuchen, dachte {T} noch. Und dann schlief {T} ein.']] },
+  { k: 'wolke', e: '☁️', t: 'Die kleine Wolke', p: [['☁️🙂', 'Es war einmal eine kleine Wolke. Sie war weich und weiß und wollte auf gar keinen Fall regnen.'], ['☁️💨', 'Regnen ist nass, sagte sie. Und flog lieber weiter.'],
+    ['🌷😟', 'Unten auf der Wiese ließen die Blumen die Köpfe hängen. Wir haben solchen Durst, flüsterten sie.'], ['☁️💧', 'Das hörte die kleine Wolke. Sie holte tief Luft – und ließ ganz vorsichtig ein paar Tropfen fallen. Plitsch. Platsch.'],
+    ['🌷🌼', 'Die Blumen hoben die Köpfe und dufteten. Danke, kleine Wolke!'], ['☁️😴', 'Da wurde der Wolke ganz warm ums Herz. Sie kuschelte sich an den Abendhimmel und schlief zufrieden ein. Und du schläfst jetzt auch.']] },
+  { k: 'lok', e: '🚂', t: 'Die müde Lokomotive', p: [['🚂🌉', 'Tschu, tschu, machte die kleine Lokomotive. Den ganzen Tag war sie gefahren: über Brücken, durch Tunnel und an Kühen vorbei.'], ['🚂💤', 'Jetzt wurden ihre Räder langsam. Tschu … tschu …'],
+    ['🏠🚂', 'Am Bahnhof wartete schon der Lokschuppen. Dort war es warm und still.'], ['🚪🌙', 'Die Lokomotive rollte hinein. Das Tor ging zu. Ein letztes, leises Pfff.'], ['🚂💭', 'Morgen fahre ich wieder, dachte sie. Aber jetzt ruhe ich mich aus.'],
+    ['✨😴', 'Und während draußen die Sterne aufgingen, schlief die kleine Lokomotive ein. Tschu … tschu … gute Nacht.']] },
+  { k: 'igel', e: '🦔', t: 'Der Igel und das Blätterbett', p: [['🦔🍂', 'Der kleine Igel suchte ein Bett für die Nacht. Im Herbstwald raschelte es überall.'], ['🦔❌', 'Er probierte einen Stein. Zu hart. Er probierte das Moos. Zu feucht.'],
+    ['🍁🍂', 'Da fand er einen Haufen bunter Blätter. Rot und gelb und braun.'], ['🦔🔄', 'Der Igel drehte sich einmal, zweimal, dreimal im Kreis. Dann rollte er sich ein.'], ['🍂🛏️', 'Die Blätter deckten ihn zu wie eine Decke. Es war weich und warm.'],
+    ['🌬️😴', 'Der Wind sang ein leises Lied in den Bäumen. Und der kleine Igel schlief tief und fest. So wie du gleich.']] },
+  { k: 'schaf', e: '🐑', t: 'Schafe zählen', p: [['🛏️👀', '{T} konnte nicht einschlafen. Zähl doch Schafe, sagte die Nacht.'], ['🐑🐑', 'Also zählte {T}. Ein Schaf sprang über den Zaun. Zwei Schafe. Drei Schafe.'],
+    ['🐑🥱', 'Das vierte Schaf blieb stehen. Ich bin zu müde zum Springen, sagte es und legte sich hin.'], ['🐑💤', 'Das fünfte Schaf legte sich daneben. Und das sechste auch.'], ['☁️☁️', 'Bald lag die ganze Wiese voller schlafender Schafe. Es sah aus wie lauter kleine Wolken.'],
+    ['🥱😴', '{T} gähnte. Dann lege ich mich eben dazu. Und schon waren die Augen zu. Gute Nacht.']] },
+  { k: 'boot', e: '⛵', t: 'Das Boot auf dem stillen See', p: [['⛵🌊', 'Auf einem stillen See schaukelte ein kleines Boot. Hin und her. Hin und her.'], ['🦆💤', 'Die Enten hatten schon die Köpfe unter die Flügel gesteckt.'],
+    ['🐟💎', 'Die Fische standen ganz ruhig im Wasser und träumten von Glitzersteinen.'], ['🦗🤫', 'Am Ufer zirpte eine einzige Grille. Dann war auch sie still.'], ['🌙⛵', 'Der Mond malte einen silbernen Weg auf das Wasser. Das Boot schaukelte darauf, ganz sacht.'],
+    ['🌊😴', 'Hin und her. Hin … und … her. Und alle schliefen ein.']] },
+  { k: 'baer', e: '🐻', t: 'Der kleine Bär im Winter', p: [['🐻🥱', 'Der kleine Bär hatte den ganzen Sommer gespielt. Jetzt wurde es kalt, und er war sehr, sehr müde.'], ['🛏️🌾', 'In seiner Höhle lag ein Bett aus Heu. Es roch nach Sommer.'],
+    ['🐻😮', 'Der kleine Bär gähnte so groß, dass man alle seine Zähne sehen konnte.'], ['❄️🌨️', 'Er kuschelte sich ein. Draußen fiel der erste Schnee, leise wie Federn.'], ['🐻🌷', 'Weck mich, wenn die Blumen wieder da sind, murmelte er.'],
+    ['🐻😴', 'Und dann schlief der kleine Bär. Tief und warm und lange. Schlaf du auch gut.']] }
+];
+const GN_THEME = [['🦄', 'Einhorn'], ['🚀', 'Weltraum'], ['🐻', 'Wald und Tiere'], ['🌊', 'Meer'], ['🏰', 'Schloss'], ['🚒', 'Feuerwehr']];
+const Gn = {
+  cur: null,
+  name(kid) { const p = Pet.get(kid); return p && p.n ? p.n : 'das kleine Tier'; },
+  open(kid) {
+    Xt.kid = kid; const ai = typeof AI !== 'undefined' && AI.on() && setting('gnai', true) !== false;
+    Xt.frame('gn', '<div class="gn-sky"><i class="gn-moon"></i>' + Array.from({ length: 14 }, (_, i) => '<i class="gn-st" style="left:' + (6 + (i * 37) % 88) + '%;top:' + (5 + (i * 23) % 42) + '%;animation-delay:' + (i % 5) * .5 + 's"></i>').join('') + '</div>' + Xt.pet() +
+      '<div class="xt-menu gn-menu" style="--gc:' + (ai ? 5 : 4) + '">' + GN_STORY.map(s => '<button class="xt-t" data-gs="' + s.k + '" aria-label="' + s.t + '"><span>' + s.e + '</span></button>').join('') + (ai ? '<button class="xt-t gn-ai" data-gs="neu" aria-label="Neue Geschichte von der KI"><span>✨</span></button>' : '') + '</div>');
+    Xt.el.dataset.s = 'pick'; this.cur = null; Xt.say('Welche Geschichte soll ich dir erzählen?');
+  },
+  /* erzählen: Absatz für Absatz; kann das Gerät nicht sprechen, steht der Text zum Vorlesen da */
+  play(st) {
+    const el = Xt.el, kid = Xt.kid, nm = this.name(kid), ps = st.p.map(p => [p[0], String(p[1]).replace(/\{T\}/g, nm)]), s = ++Xt.seq, voice = Mal.voice();
+    $('.xt-body', el).insertAdjacentHTML('beforeend', '<div class="gn-play"><div class="gn-pic"></div><p class="gn-txt"' + (voice ? ' hidden' : '') + '></p><div class="xt-dots">' + ps.map(() => '<i></i>').join('') + '</div><div class="xt-fin"><button class="xt-fb" data-gx="pause" aria-label="Pause oder weiter">⏸️</button>' + (voice ? '' : '<button class="xt-fb ok" data-gx="next" aria-label="Weiter">▶</button>') + '</div></div>');
+    el.dataset.s = 'story'; const c = this.cur = { st, ps, i: -1, s, paused: false, voice, done: false, gen: 0 }; Xt.awake();
+    c.go = i => {
+      if (!Xt.el || Xt.seq !== s || c.paused) return; if (i >= ps.length) return this.end();
+      c.i = i; const g = ++c.gen, pic = $('.gn-pic', el); pic.classList.remove('in'); void pic.offsetWidth; pic.textContent = ps[i][0]; pic.classList.add('in'); $('.gn-txt', el).textContent = ps[i][1]; $$('.gn-play .xt-dots i', el).forEach((d, j) => d.className = j < i ? 'ok' : j === i ? 'now' : '');
+      if (voice) Xt.speak(ps[i][1], () => setTimeout(() => { if (Xt.el && Xt.seq === s && !c.paused && c.gen === g && !c.done) c.go(i + 1); }, 900 / Xt.speed), { calm: true, rate: Math.min(.85, Lern.slow()) });
+    };
+    c.go(0);
+  },
+  end() {
+    const c = this.cur, el = Xt.el; if (!c || c.done || !el) return; c.done = true; Kc.add(Xt.kid, 'story'); $('.gn-pic', el).textContent = '🌙💤'; $$('.gn-play .xt-dots i', el).forEach(d => d.className = 'ok'); $('.gn-txt', el).textContent = ''; const f = $('.gn-play .xt-fin', el); if (f) f.remove(); el.dataset.s = 'gnend';
+    if (c.voice) Say.say('Gute Nacht. Schlaf schön.', null, { pitch: 1, rateMul: .75 });
+    const s = Xt.seq; setTimeout(() => { if (Xt.el && Xt.seq === s) Xt.close(); }, 20000 / Xt.speed); Xt.awake();
+  },
+  async neu(th) {
+    const el = Xt.el, kid = Xt.kid, s = ++Xt.seq, p = Pet.get(kid) || {}; $('.gn-menu', el).innerHTML = '<div class="gn-wait">✨</div>'; Xt.say('Ich denke mir eine Geschichte aus. Einen kleinen Moment.');
+    try {
+      const j = await AI.call({ a: 'story', th, age: Lern.base(kid), pet: String(p.n || '').slice(0, 20), art: p.e ? Pet.kind(p.e) : '' }, 45000); if (!Xt.el || Xt.seq !== s) return;
+      const ps = (j.p || []).filter(x => Array.isArray(x) && x[1]).slice(0, 9).map(x => [Array.from(String(x[0] || '🌙')).slice(0, 6).join(''), String(x[1]).slice(0, 500)]); if (ps.length < 3) throw new Error('leer');
+      $('.gn-menu', el).remove(); this.play({ k: 'neu', e: '✨', t: String(j.t || 'Neue Geschichte'), p: ps });
+    } catch (e) { if (!Xt.el || Xt.seq !== s) return; Log.add('Geschichte: ' + (e.message || e)); this.open(kid); Xt.say('Heute fällt mir keine neue Geschichte ein. Such dir eine von meinen aus.'); }
+  },
+  tap(e) {
+    const el = Xt.el, g = e.target.closest('[data-gs]'), x = e.target.closest('[data-gx]'), th = e.target.closest('[data-gt]'); if (!el) return false;
+    if (th) { Snd.ok(); this.neu(th.dataset.gt); return true; }
+    if (g) {
+      Snd.ok();
+      if (g.dataset.gs === 'neu') { $('.gn-menu', el).style.setProperty('--gc', 3); $('.gn-menu', el).innerHTML = GN_THEME.map(t => '<button class="xt-t" data-gt="' + t[1] + '" aria-label="' + t[1] + '"><span>' + t[0] + '</span></button>').join(''); Xt.say('Wovon soll die Geschichte handeln?'); return true; }
+      const st = GN_STORY.find(y => y.k === g.dataset.gs); if (st) { $('.gn-menu', el).remove(); this.play(st); } return true;
+    }
+    if (x && this.cur) {
+      const c = this.cur;
+      if (x.dataset.gx === 'next') { c.go(c.i + 1); return true; }
+      c.paused = !c.paused; x.textContent = c.paused ? '▶️' : '⏸️'; if (c.paused) { try { Say.stop(); } catch (err) { } } else c.go(Math.max(0, c.i)); return true;
+    }
+    return false;
+  }
+};
+
+/* ---- Einbau: Knöpfe im Tierzimmer, Ruhe im Zimmer, solange gemalt oder erzählt wird, Spielzeit, Kids-Modus aus ---- */
+{
+  const ab0 = PetRoom.actBtns;
+  PetRoom.actBtns = function (A) { return ab0.call(this, A.some(a => a[0] === 'badges') && !A.some(a => a[0] === 'malen') ? [A[0], ['malen', '🎨', 'Malen'], ['extra', '🌟', 'Zähne, Hände, Bewegung, Geschichte']].concat(A.slice(1)) : A); };
+  document.addEventListener('click', e => {
+    const b = e.target.closest && e.target.closest('#petroom .pr-a[data-x="malen"], #petroom .pr-a[data-x="extra"]'); if (!b) return;
+    const R = PetRoom; if (!R.kid) return;
+    if ((R.lv && R.lv.game) || (R.pf && R.pf.game)) return;
+    e.stopPropagation(); e.preventDefault(); R.touch();
+    if (b.dataset.x === 'extra') return Xt.menu(R.kid);
+    if (R.night()) return R.say('Psst … morgen malen wir wieder.', false);
+    if (!Zeit.ok(R.kid)) return Zeit.stop(R.kid);
+    Mal.open(R.kid);
+  }, true);
+  const busy = () => !!(Mal.el || Xt.el);
+  const ch0 = PetRoom.changed, tk0 = PetRoom.tick, sy0 = PetRoom.say, pv0 = PetVoice.say;
+  PetRoom.changed = function () { if (busy()) { Xt.pend = true; return; } return ch0.apply(this, arguments); };
+  PetRoom.tick = function () { if (busy()) return; return tk0.apply(this, arguments); };
+  PetRoom.say = function (t, v, o) { if (busy()) { o && o.done && o.done(); return; } return sy0.apply(this, arguments); };
+  PetVoice.say = function () { if (busy()) return false; return pv0.apply(this, arguments); };
+  for (const k of Object.keys(PetSnd)) { const f = PetSnd[k]; if (typeof f === 'function') PetSnd[k] = function () { if (busy()) return; return f.apply(this, arguments); }; }
+  if (typeof Wake !== 'undefined') { const w0 = Wake.want; Wake.want = function () { return (Xt.keep() && document.visibilityState === 'visible') || w0.call(this); }; }
+  const lo0 = Lern.open; Lern.open = function (kid) { if (!Zeit.ok(kid)) return Zeit.stop(kid); return lo0.call(this, kid); };
+  const kh0 = Kids.hide; Kids.hide = function () { try { if (Mal.el) { Mal.el.style.display = 'none'; Mal.leave(true); } Xt.close(true); $$('.zt-aus').forEach(x => x.remove()); } catch (e) { } return kh0.apply(this, arguments); };
+  Zeit.init();
+}
 
 /* ===== Müllkalender: Abfuhrtermine automatisch vom Bergischen Abfallwirtschaftsverband (AbfallNavi) – Overath und Umgebung.
    Termine stehen als ganztägige Einträge im Kalender, am Vorabend kommt eine Erinnerung (Tablet + Handys). ===== */
@@ -15962,8 +17018,9 @@ const Bk = {
 /* Bereiche, die man einzeln zurückholen kann */
 const BK_PARTS = [['cal', 'Termine, Erinnerungen, Wecker, Stundenplan', ['ev', 'rm', 'al', 'tt']], ['tk', 'Aufgaben, Sterne & Belohnungen', ['tk', 'dn', 'lg', 'rw', 'ln', 'lnc']], ['ls', 'Listen', ['ls', 'pk']],
   ['rc', 'Rezepte, Essensplan & Kalorien', ['rc', 'ml', 'mn', 'mb', 'kt']], ['fam', 'Familie, Notfall-Karte & Einstellungen', ['mem', 'set', 'meta', 'cal', 'nf']]];
-/* bleibt beim Zurückholen von „Alles“, wie es jetzt ist: Geräte, Mitteilungs-Anmeldungen, Kameras, Neuigkeiten, Papierkorb */
-const BK_KEEP = ['dev', 'push', 'cam', 'act', 'tr'];
+/* bleibt beim Zurückholen von „Alles“, wie es jetzt ist: Geräte, Mitteilungs-Anmeldungen, Kameras, Neuigkeiten, Papierkorb –
+   und das Malbuch der Kinder (die Bilder selbst sind nicht in der Sicherung; so passt das Verzeichnis immer zu den Bildern) samt der Spielzeit von heute */
+const BK_KEEP = ['dev', 'push', 'cam', 'act', 'tr', 'mal', 'pt'];
 ACT.bkNow = () => Lock.need('x', async () => { try { toast('Sichere …'); await Bk.save(Bk.key(), 'hand'); toast('Sicherung gespeichert ✓'); if (Sheet.stack.length) ACT.bkList(); } catch (e) { toast(esc(e.message), { bad: true }); } });
 ACT.bkList = () => Lock.need('x', async () => {
   Sheet.closeAll();
