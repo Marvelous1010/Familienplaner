@@ -1638,19 +1638,20 @@ textarea.clx-t{resize:none}.clx-b,.clx-src,.clx-e,.clx-n{-webkit-user-select:tex
 .pty-adj .pty-q{min-width:66px;text-align:center;font-size:16px}.pty-q.chg{color:var(--acc)}.pty-w:not(.on) .pty-adj{opacity:.4}.pty-w:not(.on) .pty-q{text-decoration:line-through}
 .pty-q small{display:block;font-size:11px;font-weight:600;color:var(--ink3);line-height:1.1}.pty-re{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--line)}.pty-ri{font-size:24px;line-height:1;flex:none}
 .pty-rx{flex:none;color:var(--ink3);font-size:20px}.pty-rc>.row{margin-top:10px}.pty-zh{margin:16px 2px 2px}.pty-z .pty-q{font-size:15px;max-width:44%;text-align:right;white-space:normal}
-.pty-pl{max-height:52vh;overflow:auto;margin-top:8px;-webkit-overflow-scrolling:touch}.pty-go{margin:4px 0 8px}.pty .hint .lnk{padding:0;font-size:inherit;background:none;border:0;cursor:pointer}
+.pty-pl{max-height:46vh;overflow:auto;margin-top:8px;-webkit-overflow-scrolling:touch}.pty-pk{margin-top:10px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-bottom:2px}.pty-pk::-webkit-scrollbar{display:none}.pty-pk .chip{flex:none;white-space:nowrap;padding:4px 13px}.pty-pk .chip small{opacity:.65;font-weight:600}.pty-pk[hidden]{display:none}
+.pty-none{text-align:center;padding:18px 6px 8px}.pty-none .btn{margin-top:6px;max-width:100%;white-space:normal}.pty-pf{margin-top:12px;gap:8px;flex-wrap:wrap}.pty-rb{gap:8px}.pty-p .pty-t small:empty{display:none}.pty-r.pty-p{opacity:1;border-radius:12px;padding:10px 8px;border-bottom:0;margin-bottom:2px}.pty-r.pty-p.on{background:var(--acc2)}.pty-go{margin:4px 0 8px}.pty .hint .lnk{padding:0;font-size:inherit;background:none;border:0;cursor:pointer}
 .pty-ns{grid-template-columns:repeat(2,minmax(0,1fr))}.pty-n{min-width:0}@media(max-width:480px){.pty-n{padding:10px 8px}.pty-st{gap:4px}.pty-st .ib{width:40px;height:40px}.pty-st b{min-width:34px;font-size:24px}.pty-adj .pty-q{min-width:58px}}
 </style>
 </head>
 <body>
-<!-- Familienplaner · Version 1.33.0 · Stand 24.12.2026 06:52 -->
+<!-- Familienplaner · Version 1.33.1 · Stand 24.12.2026 07:08 -->
 <div class="app"><nav id="rail"></nav><div id="main"><header id="top"></header><section id="view"></section><nav id="tabs"></nav></div></div>
 <button id="fab" aria-label="Neu" style="display:none"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
 <div id="sheets"></div><div id="toasts"></div>
 <script>
 'use strict';
 /* ===== Familienplaner · Kern ===== */
-const APP_V = '1.33.0', APP_STAND = '24.12.2026 06:52', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
+const APP_V = '1.33.1', APP_STAND = '24.12.2026 07:08', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -6166,7 +6167,7 @@ V.hilfe = {
         '<p><b>Jeder hat seinen eigenen Verlauf:</b> Er liegt nur auf dem eigenen Gerät – niemand sonst in der Familie sieht ihn. Oben rechts: 🕘 frühere Chats, ＋ neuer Chat. Am Wand-Tablet merkt sich Claude nichts.</p>' +
         '<p>Bezahlt wird aus dem API-Guthaben des Claude-Schlüssels (im Max-Abo ist jeden Monat welches dabei). Ist es aufgebraucht, macht Claude Pause – gekauft wird nie etwas. Dateien erstellen, lange Aufgaben und alles aus dem Abo gibt es in der Claude-App selbst; der Knopf dorthin steht auf der Seite.</p>') +
       q('Party-Rechner – wie viel brauchen wir?', '<p>Mehr → <b>🎉 Party-Rechner</b>: Anlass wählen (Grillen, Raclette, Brunch, Kaffee & Kuchen, Kindergeburtstag), Erwachsene und Kinder eintragen – darunter stehen die Mengen als Faustregel, aufgerundet wie man einkauft. Mit <b>−</b> und <b>+</b> passt ihr jede Menge an, ein Tipp auf die Zeile nimmt sie heraus.</p>' +
-        '<p><b>Eigene Rezepte:</b> unter „📖 Dazu eigene Rezepte“ beliebig viele Gerichte aus eurer Sammlung auswählen und je Rezept die Portionen einstellen – die Zutaten werden umgerechnet und zusammengezählt. „📖 Nur eigene Rezepte“ rechnet ganz ohne Faustregeln. <b>🛒 Auf die Einkaufsliste</b> setzt alles Angehakte mit Menge auf eure Liste.</p>') +
+        '<p><b>Eigene Rezepte:</b> unter „📖 Dazu eigene Rezepte“ auf <b>Rezepte auswählen</b> tippen und so viele Gerichte ankreuzen, wie es geben soll (oben ein Suchfeld und ein Filter nach Art). Fehlt eins, findet <b>🌐 Online suchen</b> es im Internet: Es ist dann gleich für die Party dabei und steht unter Essen bei „Zum Testen“. Je Rezept die Portionen einstellen – die Zutaten werden umgerechnet und zusammengezählt. „📖 Nur eigene Rezepte“ rechnet ganz ohne Faustregeln. <b>🛒 Auf die Einkaufsliste</b> setzt alles Angehakte mit Menge auf eure Liste.</p>') +
       q('Bringen & Holen – wer bringt die Kinder, wer holt sie ab?', '<p>Mehr → <b>🚸 Bringen & Holen</b>. Unter <b>Jede Woche</b> trägst du für Montag bis Freitag ein, wer morgens bringt und wer abholt – ein Familienmitglied oder <b>Jemand anders</b> (z. B. Oma). Ist es an einem Tag einmal anders, tippst du unter <b>Diese Woche</b> oder <b>Nächste Woche</b> auf den Namen: Das gilt dann nur für diesen Tag (↩︎ „Wie jede Woche“ nimmt es zurück).</p><p>Auf <b>Heute</b> steht dann, wer heute bringt und abholt – am eigenen Handy mit „Du bringst“ / „Du holst ab“. Über die Uhr oben stellst du die Zeiten ein und für welche Kinder der Plan gilt. An freien Tagen (Feiertag, Kita zu, Ferien – wie im Stundenplan) entfällt es von selbst.</p>') +
       q('Wir sind weg – alle Kameras melden aufs Handy', '<p>Auf <b>Heute</b> (oben, 🚗) und auf der <b>Kameras</b>-Seite gibt es den Knopf <b>🚗 Wir sind weg</b>. Solange er an ist, meldet <b>jede</b> Kamera, wenn sich etwas bewegt – nicht nur die Haustür – und die Mitteilung geht auf die Handys aller Eltern (dort müssen Mitteilungen an sein: Mehr → Einstellungen → Mitteilungen). Antippen zeigt die Kamera.</p><p>Wieder zu Hause: <b>🏠 Wir sind wieder da</b> antippen (am Wand-Tablet mit der Eltern-PIN, falls eine gesetzt ist). Unter <b>📜 Meldungen</b> seht ihr, was in der Zwischenzeit los war. Damit das klappt, müssen die Kameras in der EZVIZ-App Bewegungen melden. Bei vielen Kameras dauert es etwas länger, bis eine Meldung kommt (je Kamera etwa 10 Sekunden mehr), weil EZVIZ die Abfragen begrenzt.</p>') +
       q('Taschengeld statt Sterne', '<p>Mehr → <b>Punkte & Belohnungen</b>: oben steht der Umschalter <b>⭐ Sterne | 💶 Taschengeld</b>. Beim Umstellen legst du fest, was ein Stern wert ist (5 ct bis 1 €) – danach steht überall Geld: beim Guthaben, bei den Belohnungen, im Verlauf, bei den Aufgaben („+20 ct“) und in der Kinder-Ansicht. Gezählt wird weiter in Sternen, deshalb geht beim Umschalten nichts verloren und du kannst jederzeit zurück.</p><p><b>Auszahlen ›</b> an der Karte eines Kindes: Der Betrag geht vom Guthaben ab und steht im Verlauf. Mit <b>± Geld</b> gibst du etwas dazu oder ziehst etwas ab. Lernspiele geben im Taschengeld-Modus kein Geld; das Tierzimmer zeigt weiter Sterne.</p><p><b>Festes Taschengeld:</b> Unter dem Umschalter steht die Zeile <b>🗓️ Festes Taschengeld</b>. Dort stellst du ein, welches Kind wie viel bekommt – jede Woche an einem Wochentag deiner Wahl oder jeden Monat am 1. Die App schreibt das Geld dann von selbst gut (es steht im Verlauf mit „automatisch“). War die App ein paar Tage aus, holt sie die verpassten Wochen nach. Mit <b>Ausschalten</b> machst du Pause. Das Tier wächst vom festen Taschengeld nicht – nur von erledigten Aufgaben.</p>') +
@@ -8359,7 +8360,7 @@ function rcPreview(d, o = {}) {
       (d.part ? '<p class="ta-note">Auf dieser Seite stehen keine fertigen Rezeptdaten. Übernimm sie trotzdem – im Rezept siehst du dann den Text der Seite und kopierst dir die Teile heraus.' + (AI.on() ? '' : ' Mit Claude könnte ich sie auch selbst auslesen.') + '</p>' : d.ai ? '<p class="hint">✨ Von Claude aus dem Text der Seite gelesen – bitte kurz prüfen.</p>' : '') +
       (ing.length ? '<h4>Zutaten</h4><ul class="rcpv-ing">' + ing.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>' : '') +
       (st.length ? '<h4>Zubereitung</h4><ol class="rcpv-st">' + st.map(x => '<li>' + esc(x) + '</li>').join('') + '</ol>' : '') +
-      '<div class="row end sticky"><button type="button" class="btn ghost" data-x="orig">🌐 Original</button>' + (o.back ? '<button type="button" class="btn ghost" data-x="back">' + o.back + '</button>' : '') + '<button type="button" class="btn pri" data-x="ok">✓ Übernehmen</button></div>' });
+      '<div class="row end sticky"><button type="button" class="btn ghost" data-x="orig">🌐 Original</button>' + (o.back ? '<button type="button" class="btn ghost" data-x="back">' + o.back + '</button>' : '') + '<button type="button" class="btn pri" data-x="ok">' + esc(o.ok || '✓ Übernehmen') + '</button></div>' });
     s.el.addEventListener('click', e => { const b = e.target.closest('[data-x]'); if (!b) return; if (b.dataset.x === 'orig') return openSrc(d.src); done = true; s.close(); res(b.dataset.x === 'ok'); });
   });
 }
@@ -8410,7 +8411,10 @@ function rcFromLink(f) {
   });
   setTimeout(() => fm.u.focus(), 250);
 }
-function rcSearch(f) {
+/* Rezept im Internet suchen – als eigenes Fenster, damit es auch ohne das Rezept-Formular geht (Party-Rechner):
+   o.q = Suchwort vorab (sucht dann sofort) · o.ok = Text des Übernehmen-Knopfs in der Vorschau · o.pick(d) = was mit dem gewählten Rezept passiert (darf warten;
+   wirft es einen Fehler, bleibt die Suche offen und zeigt ihn an) */
+function rcSearchSheet(o = {}) {
   const s = Sheet.open({ title: '🔎 Rezept online suchen', html: '<form class="row rcsq"><input class="inp" name="q" placeholder="z. B. Kürbissuppe, schnelle Nudeln" autocomplete="off" enterkeyhint="search"><button class="btn pri">Suchen</button></form>' +
     '<p class="hint rcsst">Claude sucht im Internet. Du siehst nur die Rezepte, ohne Werbung.</p><div class="rcsl"></div>' });
   const fm = $('form', s.el), st = $('.rcsst', s.el), box = $('.rcsl', s.el);
@@ -8426,13 +8430,36 @@ function rcSearch(f) {
         const b = ev.target.closest('[data-i]'); if (!b || box.classList.contains('busy')) return; const x = j.r[+b.dataset.i];
         box.classList.add('busy'); b.classList.add('on'); st.textContent = 'Lade „' + x.t + '“ …';
         try {
-          const d = await rcLoadLink(x.url); box.classList.remove('busy'); b.classList.remove('on'); st.textContent = hint;
-          if (await rcPreview(d, { back: '← Andere' })) { s.close(); rcFill(f, d.r); rcWebPanel(f, d); toast('Übernommen – bitte kurz prüfen und speichern'); }
+          const d = await rcLoadLink(x.url); st.textContent = hint;
+          if (await rcPreview(d, { back: '← Andere', ok: o.ok })) { st.textContent = 'Einen Moment …'; if (o.pick) await o.pick(d); s.close(); }
+          box.classList.remove('busy'); b.classList.remove('on');
         } catch (er) { st.textContent = er.message + ' Nimm ein anderes Rezept.'; box.classList.remove('busy'); b.classList.remove('on'); }
       };
     } catch (x) { st.textContent = x.message; box.innerHTML = ''; }
   });
-  setTimeout(() => fm.q.focus(), 250);
+  if (o.q) { fm.q.value = o.q; setTimeout(() => fm.requestSubmit ? fm.requestSubmit() : fm.dispatchEvent(new Event('submit', { cancelable: true })), 150); }
+  else setTimeout(() => fm.q.focus(), 250);
+  return s;
+}
+function rcSearch(f) { rcSearchSheet({ pick: d => { rcFill(f, d.r); rcWebPanel(f, d); toast('Übernommen – bitte kurz prüfen und speichern'); } }); }
+/* Rezept aus dem Internet ohne das Formular speichern: Es kommt auf die Liste „Zum Testen“ (tr: 1), bis jemand 👍 drückt – wie neue Ideen von Claude.
+   Dasselbe Rezept (gleicher Name, gleiche Seite) wird nicht doppelt angelegt. Das Foto kommt mit, wenn es sich holen lässt – ohne geht es auch. */
+async function rcSaveWeb(d) {
+  const r = (d && d.r) || {}, t = String(r.t || '').trim(); if (!t) throw new Error('Auf dieser Seite steht kein fertiges Rezept.');
+  const ing = (r.ing || []).map(x => String(x).trim()).filter(Boolean); if (!ing.length) throw new Error('Bei diesem Rezept stehen keine Zutaten.');
+  const src = /^https:\/\//.test(r.src || d.src || '') ? (r.src || d.src) : '', same = Rc.all().find(x => norm(x.t) === norm(t) && (x.src || '') === src); if (same) return same.id;
+  const id = uid(), nr = { t, ka: RK.some(k => k[0] === r.ka) ? r.ka : rcKind({ t }), ic: r.ic || rcEmoji(t) || '🍽️', min: +r.min || undefined, por: +r.por || undefined, ing: ing.join('\n'), st: (r.st || []).join('\n'), no: r.d || undefined, src: src || undefined, tr: 1, at: Date.now() };
+  if (r.kc > 0 && r.kc <= 5000) Object.assign(nr, { kc: Math.round(r.kc), kcs: 'web', kch: Kcal.hash(nr) });   // Kalorien stehen auf der Rezeptseite
+  const hero = r.img || (d.imgs || [])[0];
+  if (hero) {
+    try {
+      const u = /^data:image\//.test(hero) ? hero : await rcImg(hero, d.src), im = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('Bild')); i.src = u; });
+      const bid = 'r' + uid(); await Blobs.put(bid, shrink(im, 1100, .8).url); nr.img = bid;
+    } catch (e) { }
+  }
+  Store.set('rc/' + id, JSON.parse(JSON.stringify(nr)));
+  setTimeout(() => { try { Kcal.need({ id, ...nr }); } catch (e) { } }, 600);
+  return id;
 }
 /* Portionen ändern → fragen, ob alle Mengen umgerechnet werden sollen */
 const ING_W = { ein: 1, eine: 1, einen: 1, einem: 1, zwei: 2, drei: 3, vier: 4, 'fünf': 5, sechs: 6, acht: 8, zehn: 10 };
@@ -16595,7 +16622,8 @@ ACT.krClear = () => Url.gate(() => {
 /* ===== Party-Rechner (Mehr): Gäste eintragen → Mengen als Faustregel und auf Wunsch ab auf die Einkaufsliste. =====
    Je Anlass eine kleine Liste: [Name, Einheit, je Erwachsenem, je Kind, Hinweis] – g = Gramm, ml = Milliliter, st = Stück.
    Das sind übliche Richtwerte (Grillen, Raclette, Brunch aus Ratgebern; Kaffee & Kuchen und Kindergeburtstag grob geschätzt) – jede Zeile lässt sich weglassen.
-   Dazu eigene Rezepte aus der Sammlung: beliebig viele auswählen, Portionen je Rezept einstellen – die Zutaten werden umgerechnet und zusammengezählt.
+   Dazu eigene Rezepte aus der Sammlung: beliebig viele auf einmal ankreuzen (Suchfeld, nach Art gefiltert), Portionen je Rezept einstellen – die Zutaten werden umgerechnet und zusammengezählt.
+   Fehlt ein Gericht, lässt es sich im Internet suchen (über Claude, wie unter „Essen“): Es kommt auf die Liste „Zum Testen“ und ist gleich für die Party ausgewählt.
    Jede Menge der Faustregeln lässt sich mit − und + anpassen. Die Einstellung merkt sich nur dieses Gerät (nichts davon liegt in der Familien-Datenbank):
    fp_party { k Anlass ('rez' = nur Rezepte), a, c, h, off: { Anlass: [Zeilen] }, adj: { Anlass: { Zeile: Schritte } }, rc: [{ r Rezept, p Portionen bzw. Mal }], rcoff: [Zutaten] }. */
 const PARTY = {
@@ -16678,10 +16706,10 @@ V.party = {
         return '<div class="pty-re"><span class="pty-ri">' + esc(r.ic || '🍽️') + '</span><span class="pty-t"><b>' + esc(r.t) + '</b><small>' + (r.por ? 'Rezept ist für ' + plural(r.por, 'Portion', 'Portionen') : 'Rezept ohne Portionen – einfach, doppelt, dreifach …') + '</small></span>' +
           '<span class="pty-adj"><button type="button" class="ib sm" data-act="ptyRp" data-i="' + i + '" data-d="-1" aria-label="' + esc(r.t) + ': weniger"' + (e.p <= 1 ? ' disabled' : '') + '>−</button><b class="pty-q" data-rp="' + i + '">' + e.p + '<small>' + unit + '</small></b><button type="button" class="ib sm" data-act="ptyRp" data-i="' + i + '" data-d="1" aria-label="' + esc(r.t) + ': mehr">+</button></span>' +
           '<button type="button" class="ib sm pty-rx" data-act="ptyRx" data-i="' + i + '" aria-label="' + esc(r.t) + ' entfernen">×</button></div>'; }).join('') +
-      '<div class="row' + (st.rc.length ? ' end' : '') + '"><button type="button" class="btn ' + (st.rc.length || P ? 'ghost' : 'pri') + '" data-act="ptyRc">' + ic('plus') + ' Rezept auswählen</button></div>' +
+      '<div class="row wrap pty-rb' + (st.rc.length ? ' end' : '') + '"><button type="button" class="btn ghost" data-act="ptyWeb">🌐 Online suchen</button><button type="button" class="btn ' + (st.rc.length || P ? 'ghost' : 'pri') + '" data-act="ptyRc">' + ic('plus') + ' Rezepte auswählen</button></div>' +
       (st.rc.length ? '<h5 class="mh pty-zh">Zutaten dafür</h5>' + need.map(x => '<button type="button" class="pty-r pty-z' + (x.on ? ' on' : '') + '" data-act="ptyZ" data-k="' + esc(x.k) + '" aria-pressed="' + x.on + '"><i class="pty-ck">' + (x.on ? '✓' : '') + '</i><span class="pty-t"><b>' + esc(x.t) + '</b>' + (st.rc.length > 1 ? '<small>' + esc([...x.rs].join(' · ')) + '</small>' : '') + '</span><b class="pty-q">' + esc(x.q) + '</b></button>').join('') +
         '<p class="hint">Die Mengen sind auf eure Portionen umgerechnet. Bei mehreren Gerichten isst jeder von jedem weniger – dann die Portionen heruntersetzen. Was ihr schon zu Hause habt, einfach abwählen.</p>'
-        : '<p class="hint">Sucht Gerichte aus eurer Rezeptsammlung aus und stellt die Portionen ein – die Zutaten werden umgerechnet und kommen mit auf die Einkaufsliste.</p>') + '</div>';
+        : '<p class="hint">Kreuzt Gerichte aus eurer Rezeptsammlung an – eins oder mehrere – oder sucht ein neues im Internet. Dann die Portionen einstellen: Die Zutaten werden umgerechnet und kommen mit auf die Einkaufsliste.</p>') + '</div>';
     return h + '<div class="row end pty-go"><button class="btn pri" data-act="ptyAdd"' + (n ? '' : ' disabled') + '>🛒 ' + plural(n, 'Sache', 'Sachen') + ' auf die Einkaufsliste</button></div></div>';
   }
 };
@@ -16696,24 +16724,47 @@ ACT.ptyAdjX = () => { const st = Party.state(), all = { ...(Party.raw().adj || {
 ACT.ptyRp = a => { const st = Party.state(), i = +a.dataset.i; if (!st.rc[i]) return; st.rc[i].p = clamp(st.rc[i].p + (+a.dataset.d || 0), 1, 99); Party.save({ rc: st.rc }); UI.render(); };
 ACT.ptyRx = a => { const st = Party.state(); st.rc.splice(+a.dataset.i, 1); Party.save({ rc: st.rc }); UI.render(); };
 ACT.ptyZ = a => { const st = Party.state(), k = a.dataset.k, off = st.rcoff.includes(k) ? st.rcoff.filter(x => x !== k) : st.rcoff.concat(k); Party.save({ rcoff: off }); UI.render(); };
+/* ein Rezept für die Party an- oder abwählen (Portionen-Vorschlag: Erwachsene ganz, Kinder halb) */
+Party.pick = function (id, on) {
+  const st = Party.state(), r = Rc.get(id); if (!r) return false; const has = st.rc.some(x => x.r === id); if (on === undefined) on = !has; if (on === has) return on;
+  Party.save({ rc: on ? st.rc.concat({ r: id, p: r.por ? Party.guess(st) : 1 }) : st.rc.filter(x => x.r !== id) }); return on;
+};
+/* Auswahl-Fenster: so viele Rezepte ankreuzen, wie es geben soll – Suchfeld, Filter nach Art (nur Arten, die es bei euch gibt), „Zum Testen“ eigens.
+   Passt keins, führt ein Knopf zur Suche im Internet (mit dem Suchwort von hier). */
 ACT.ptyRc = () => {
-  const all = Rc.all(); if (!all.length) { toast('Ihr habt noch keine Rezepte. Legt welche unter „Essen“ an – dann könnt ihr sie hier auswählen.', { ms: 6000 }); return; }
-  const sh = Sheet.open({ title: '📖 Rezept auswählen', cls: 'ptysheet', html: '<div class="frm"><input class="inp" type="search" placeholder="Rezept suchen …" aria-label="Rezept suchen" autocomplete="off"><div class="pty-pl"></div><div class="row end"><button type="button" class="btn pri" data-x="0">Fertig</button></div></div>' });
-  const inp = $('input', sh.el), box = $('.pty-pl', sh.el);
+  const sh = Sheet.open({ title: '📖 Rezepte auswählen', cls: 'ptysheet', html: '<div class="frm"><input class="inp" type="search" placeholder="Rezept suchen …" aria-label="Rezept suchen" autocomplete="off"><div class="chips pty-pk"></div><div class="pty-pl"></div>' +
+    '<div class="row end pty-pf"><button type="button" class="btn ghost" data-x="web">🌐 Online suchen</button><button type="button" class="btn pri" data-x="0">Fertig</button></div></div>' });
+  const inp = $('input', sh.el), box = $('.pty-pl', sh.el), kb = $('.pty-pk', sh.el), fin = $('[data-x="0"]', sh.el); let kind = 'all';
   const draw = () => {
-    const st = Party.state(), q = norm(inp.value.trim()), list = all.filter(r => !q || norm(r.t).includes(q)).slice(0, 80);
-    box.innerHTML = list.length ? list.map(r => { const on = st.rc.some(e => e.r === r.id); return '<button type="button" class="pty-r pty-p' + (on ? ' on' : '') + '" data-r="' + esc(r.id) + '" aria-pressed="' + on + '"><i class="pty-ck">' + (on ? '✓' : '') + '</i><span class="pty-ri">' + esc(r.ic || '🍽️') + '</span><span class="pty-t"><b>' + esc(r.t) + '</b>' + (r.por ? '<small>für ' + plural(r.por, 'Portion', 'Portionen') + '</small>' : '') + '</span></button>'; }).join('') : '<p class="hint">Kein Rezept mit diesem Namen.</p>';
+    const all = Rc.all(), st = Party.state(), q = norm(inp.value.trim()), isT = r => Rc.trial(r), cnt = k => all.filter(r => k === 'all' ? true : k === 'tr' ? isT(r) : !isT(r) && rcKind(r) === k).length;
+    const kinds = [['all', 'Alle', '📖']].concat(RK.filter(k => cnt(k[0])), cnt('tr') ? [['tr', 'Zum Testen', '🧪']] : []); if (!kinds.some(k => k[0] === kind)) kind = 'all';
+    kb.innerHTML = kinds.length > 2 ? kinds.map(([k, t, e]) => '<button type="button" class="chip" data-kd="' + k + '" aria-pressed="' + (k === kind) + '">' + e + ' ' + esc(t) + ' <small>' + cnt(k) + '</small></button>').join('') : ''; kb.hidden = kinds.length <= 2;
+    const list = all.filter(r => (kind === 'all' || (kind === 'tr' ? isT(r) : !isT(r) && rcKind(r) === kind)) && (!q || norm(r.t).includes(q))).slice(0, 120), n = st.rc.length;
+    box.innerHTML = list.length ? list.map(r => { const on = st.rc.some(e => e.r === r.id);
+        return '<button type="button" class="pty-r pty-p' + (on ? ' on' : '') + '" data-r="' + esc(r.id) + '" aria-pressed="' + on + '"><i class="pty-ck">' + (on ? '✓' : '') + '</i><span class="pty-ri">' + esc(r.ic || '🍽️') + '</span><span class="pty-t"><b>' + esc(r.t) + '</b><small>' + [isT(r) ? '🧪 zum Testen' : '', r.por ? 'für ' + plural(r.por, 'Portion', 'Portionen') : ''].filter(Boolean).join(' · ') + '</small></span></button>'; }).join('')
+      : '<div class="pty-none"><p class="hint">' + (all.length ? (q ? 'Kein eigenes Rezept mit „' + esc(inp.value.trim()) + '“.' : 'In dieser Art gibt es noch kein Rezept.') : 'Ihr habt noch keine eigenen Rezepte.') + '</p><button type="button" class="btn pri" data-x="web">🌐 ' + (q ? '„' + esc(inp.value.trim()) + '“ online suchen' : 'Im Internet suchen') + '</button></div>';
+    fin.textContent = n ? 'Fertig · ' + n + ' ausgewählt' : 'Fertig';
   };
   inp.addEventListener('input', draw);
   sh.el.addEventListener('click', e => {
-    if (e.target.closest('[data-x="0"]')) { sh.close(); return; }
+    const x = e.target.closest('[data-x]');
+    if (x && x.dataset.x === '0') { sh.close(); return; }
+    if (x && x.dataset.x === 'web') { Party.web(inp.value.trim(), draw); return; }
+    const c = e.target.closest('[data-kd]'); if (c) { kind = c.dataset.kd; draw(); return; }
     const b = e.target.closest('[data-r]'); if (!b) return;
-    const st = Party.state(), id = b.dataset.r, r = Rc.get(id); if (!r) return;
-    const rc = st.rc.some(x => x.r === id) ? st.rc.filter(x => x.r !== id) : st.rc.concat({ r: id, p: r.por ? Party.guess(st) : 1 });
-    Party.save({ rc }); draw(); UI.render();
+    Party.pick(b.dataset.r); draw(); UI.render();
   });
   draw();
 };
+/* im Internet suchen und gleich für die Party nehmen: Das Rezept wird unter „Essen“ auf der Liste „Zum Testen“ gespeichert (nur Eltern bzw. mit PIN – wie ein neues Rezept) */
+Party.web = function (q, after) {
+  if (typeof AI === 'undefined' || !AI.on()) { toast('Die Suche im Internet läuft über Claude – das ist noch nicht verbunden.', Url.canEdit() ? { act: 'Einrichten', fn: () => { Sheet.stack.slice().forEach(s => s.close()); UI.go('claude'); }, ms: 7000 } : { ms: 5000 }); return; }
+  Lock.need('x', () => rcSearchSheet({ q: q || '', ok: '✓ Für die Party nehmen', pick: async d => {
+    const id = await rcSaveWeb(d), r = Rc.get(id) || { t: (d.r || {}).t || 'Rezept' }; Party.pick(id, true);
+    Snd.ok(); toast('„' + esc(r.t) + '“ ist dabei. Das Rezept steht jetzt unter Essen bei „Zum Testen“.', { ms: 6000 }); if (after) after(); if (UI.cur === 'party') UI.render();
+  } }));
+};
+ACT.ptyWeb = () => Party.web('');
 ACT.ptyAdd = () => Lock.need('ls', () => {
   const st = Party.state(), rows = Party.calc(st).filter(r => r.on), need = Party.need(st).filter(x => x.on), ls = Ls.shop(), n = rows.length + need.length; if (!n) return;
   if (!ls.length) { toast('Es gibt noch keine Einkaufsliste', { bad: true }); return; }
