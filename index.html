@@ -1323,6 +1323,13 @@ body.kidsmode .pr-kx,body.kidsmode .ln-kx{display:flex}.pr-kx:active,.ln-kx:acti
 .bh-off{grid-column:2/-1;display:flex;align-items:center;padding:10px 12px;border-radius:14px;background:var(--card2);color:var(--ink2);font-size:14px}.bh-o{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;background:var(--bg2);flex:none}
 .bh-card .bh-l{display:grid;grid-template-columns:auto 1fr;align-items:start;gap:4px 10px;padding:5px 0}.bh-card .bh-l em{font-style:normal;font-weight:700;min-width:58px;color:var(--ink2);font-size:14px;line-height:22px}.bh-card .bh-ps{display:flex;flex-wrap:wrap;gap:4px 14px}.bh-card .bh-f{margin:0 0 4px}.bh-p{display:inline-flex;align-items:center;gap:6px;font-size:15px}.bh-p small{color:var(--ink3)}.bh-p.me b{color:var(--acc)}
 .bhset .row>div{flex:1;min-width:0}@media(min-width:700px){.bh{max-width:760px}.bh-r{grid-template-columns:120px 1fr 1fr}}
+#prn{position:fixed;inset:0;z-index:9500;background:#5d626b;overflow:auto;-webkit-overflow-scrolling:touch}body.prn-on #toasts{z-index:9600}
+.prn-bar{position:sticky;top:0;left:0;z-index:2;display:flex;align-items:center;gap:8px;padding:calc(10px + var(--safe-t)) 12px 10px;background:var(--card);box-shadow:var(--sh)}.prn-bar [data-x="0"]{margin-right:auto}.prn-bar .prn-t{flex:1;text-align:center;font-weight:650;color:var(--ink2);font-size:14px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#prn:not(.ready) [data-x="2"],#prn.ios:not(.ready) [data-x="1"]{opacity:.55}@media(max-width:520px){.prn-bar .prn-t{display:none}}
+.prn-notes{padding:0 12px}.prn-notes p{margin:10px auto 0;max-width:1123px;box-sizing:border-box;padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.14);color:#fff;font-size:13.5px}
+.prn-pages{display:flex;flex-direction:column;align-items:center;gap:14px;padding:14px 12px 40px}.prn-wrap{width:100%;max-width:1123px;flex:none;box-shadow:0 6px 24px rgba(0,0,0,.35);background:#fff;cursor:zoom-in}.prn-wrap canvas{display:block;width:100%;height:auto}
+#prn.zoom .prn-pages{align-items:flex-start;width:max-content}#prn.zoom .prn-wrap{width:1123px;max-width:none;cursor:zoom-out}
+@media print{@page{size:A4 landscape;margin:0}html,body{background:#fff!important;height:auto!important;overflow:visible!important}body.prn-on>*:not(#prn){display:none!important}#prn{position:static;background:#fff;overflow:visible}.prn-bar,.prn-notes{display:none!important}.prn-pages{display:block!important;padding:0;width:auto!important}.prn-wrap{width:auto!important;max-width:none;box-shadow:none;page-break-after:always;break-after:page;page-break-inside:avoid;break-inside:avoid}.prn-wrap:last-child{page-break-after:auto;break-after:auto}.prn-wrap canvas{width:100%;max-width:296mm;height:auto;margin:0 auto}}
 .weg-row{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;margin:0 0 12px}.weg-row small{color:var(--ink3);font-size:13px}.wegsheet p{margin:0 0 10px}
 .bh-sum{margin:12px 0 6px;font-size:14.5px;color:var(--ink2)}.bh-sum b{color:var(--ink);font-size:16px}
 .bh-rows{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}
@@ -1478,13 +1485,16 @@ body.wide .wk-list{display:grid;grid-template-columns:1fr 1fr}body.wide .wk-list
 .url-yr{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;align-items:stretch;align-content:start}
 .url-yr>b{grid-column:1/-1;font-size:14.5px;font-weight:800;color:var(--ink);padding:0 2px 4px}.url-yr.now>b{color:var(--acc)}.url-yr.past{opacity:.6}
 .url-yr>i{font-style:normal;font-size:9.5px;font-weight:700;color:var(--ink3);text-align:center;padding-bottom:1px;overflow:hidden}.url-yr>i.we{opacity:.65}
-.url-yr>span{height:auto;aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:6px;font-size:11.5px;font-weight:650;line-height:1;color:var(--ink2);font-variant-numeric:tabular-nums}
+.url-yr>span{height:clamp(18px,5.2vw,26px);min-width:0;display:flex;align-items:center;justify-content:center;border-radius:6px;font-size:11.5px;font-weight:650;line-height:1;color:var(--ink2);font-variant-numeric:tabular-nums}
 .url-yr>span.we{color:var(--ink3)}.url-yr>span.fe{color:#5b4300}.url-yr>span.ho{color:#7f1d1d;font-weight:800}.url-yr>span.u{color:#fff;font-weight:800}.url-yr>span.td{font-weight:900}
 [data-theme=dark] .url-yr>span.fe,[data-theme=dark] .url-yr>span.ho{color:#fff}
-.url-y.n1 .url-yr>span{font-size:14px;border-radius:9px}.url-y.n1 .url-yr>i{font-size:11.5px}.url-y.n1 .url-yr>b{font-size:17px}
+.url-y.n1 .url-yr>span{height:clamp(34px,11vw,46px);font-size:14px;border-radius:9px}.url-y.n1 .url-yr>i{font-size:11.5px}.url-y.n1 .url-yr>b{font-size:17px}
 .url-past{display:block;margin:10px 0 0;font-size:13.5px}
 @media(max-width:560px){.url-yr{grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}.url-yr>b{font-size:14.5px}.url-yr>span{border-radius:6px}}
-@media(min-width:700px){.url-y.n1 .url-yr>span{font-size:11.5px;border-radius:6px}.url-y.n1 .url-yr>i{font-size:9.5px}.url-y.n1 .url-yr>b{font-size:14.5px}}
+@media(min-width:700px){.url-yr>span,.url-y.n1 .url-yr>span{height:clamp(20px,2.7vw,30px)}.url-y.n1 .url-yr>span{font-size:11.5px;border-radius:6px}.url-y.n1 .url-yr>i{font-size:9.5px}.url-y.n1 .url-yr>b{font-size:14.5px}}
+@media(min-width:1100px){.url-yr>span,.url-y.n1 .url-yr>span{height:clamp(20px,1.75vw,36px)}}
+/* Safari (iPhone) dehnt Raster-Felder mit aspect-ratio nicht von selbst auf die Spaltenbreite – darum hier überall eine feste Breite dazu */
+.ph,.cl-mt,.cdt,.rcis-it{width:100%}
 
 /* Farben im Urlaubs-Kalender – überall dieselben (Jahr, Monat groß, Erklärung darunter) und jede Farbe heißt nur eins:
    Farbe der Person = Urlaub · Gelb = Kinder haben frei · Orange = noch niemand zu Hause · Grün = Homeoffice/Betreuung · Rot = Feiertag · Rahmen = heute */
@@ -1498,7 +1508,7 @@ body.wide .wk-list{display:grid;grid-template-columns:1fr 1fr}body.wide .wk-list
 [data-theme=dark] .url-yr>span.ho:not(.x),[data-theme=dark] .url-mg>button.ho:not(.x),[data-theme=dark] .url-leg i.ho{background:#b91c1c;color:#fff}
 [data-theme=dark] .url-yr>span.b:not(.x),[data-theme=dark] .url-mg>button.b:not(.x),[data-theme=dark] .url-leg i.b{background:#15803d;color:#fff;box-shadow:none}
 [data-theme=dark] .url-yr>span.op:not(.x),[data-theme=dark] .url-mg>button.op:not(.x),[data-theme=dark] .url-leg i.op{background:#f97316;color:#1c0a00;box-shadow:none}
-[data-theme=dark] .url-yr>span.u:not(.x),[data-theme=dark] .url-mg>button.u:not(.x){color:#fff}
+[data-theme=dark] .url-yr>span.u:not(.x),[data-theme=dark] .url-mg>button.u:not(.x){color:#fff}[data-theme=dark] .url-leg i.fe{box-shadow:inset 0 0 0 1.5px #fcd34d}
 
 /* Taschengeld statt Sterne: Umschalter oben auf der Punkte-Seite, „Auszahlen“ an der Karte, Beispiel im Blatt */
 .pt-mode{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px}.pt-mode small{color:var(--ink3);font-size:13px}.pt-mode .chips{margin:0}
@@ -1511,14 +1521,14 @@ body.wide .wk-list{display:grid;grid-template-columns:1fr 1fr}body.wide .wk-list
 </style>
 </head>
 <body>
-<!-- Familienplaner · Version 1.27.0 · Stand 24.12.2026 02:08 -->
+<!-- Familienplaner · Version 1.28.0 · Stand 24.12.2026 03:22 -->
 <div class="app"><nav id="rail"></nav><div id="main"><header id="top"></header><section id="view"></section><nav id="tabs"></nav></div></div>
 <button id="fab" aria-label="Neu" style="display:none"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
 <div id="sheets"></div><div id="toasts"></div>
 <script>
 'use strict';
 /* ===== Familienplaner · Kern ===== */
-const APP_V = '1.27.0', APP_STAND = '24.12.2026 02:08', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
+const APP_V = '1.28.0', APP_STAND = '24.12.2026 03:22', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -5698,7 +5708,7 @@ setInterval(() => Wake.sync(), 30000);
 /* ===== Mehr: Stundenplan, Wecker, Erinnerungen, Familie, Kalender verbinden, Handys verbinden, Einstellungen, Hilfe ===== */
 /* Mehr: nur noch die Sachen für die Familie – alles zum Einrichten liegt unter Einstellungen */
 const MORE_FAM = [['punkte', 'Punkte & Belohnungen', '⭐', 1], ['fotos', 'Fotos & Bilderrahmen', '🖼️', 1], ['kameras', 'Kameras', '📷', 1], ['pinnwand', 'Pinnwand', '📝'], ['abstimmen', 'Abstimmungen', '🗳️'], ['kids', 'Kids-Modus', '🧒'], ['muell', 'Müllkalender', '🗑️'],
-  ['stundenplan', 'Stundenplan', '🗓️'], ['bringen', 'Bringen & Holen', '🚸'], ['wecker', 'Wecker', '⏰'], ['erinnerungen', 'Erinnerungen', '🔔'], ['notfall', 'Notfall & Babysitter', '🆘'], ['neu', 'Was ist neu', '✨']];
+  ['stundenplan', 'Stundenplan', '🗓️'], ['bringen', 'Bringen & Holen', '🚸'], ['drucken', 'Ausdrucken', '🖨️', 0, 'prnOpen'], ['wecker', 'Wecker', '⏰'], ['erinnerungen', 'Erinnerungen', '🔔'], ['notfall', 'Notfall & Babysitter', '🆘'], ['neu', 'Was ist neu', '✨']];
 const SET_HUB = [['Familie', [['familie', '👨‍👩‍👧‍👦', 'Familie & Profile', 'Namen, Farben, Geburtstage'], ['kids', '🧒', 'Kids-Modus & Eltern-PIN', 'Was die Kinder dürfen']]],
   ['Verbinden', [['handy', '📱', 'Handys verbinden', 'iPhone per QR-Code'], ['konten', '🔗', 'Konten verbinden', 'Google, iCloud, E-Mail'], ['kalverb', '📅', 'Kalender verbinden', 'Abos und Feiertage'],
     ['apple', '🍎', 'iPhone-Erinnerungen', 'Kurzbefehl & Automation'], ['kameras', '📷', 'Kameras (EZVIZ)', 'Zugang & Klingel'], ['claude', '✨', 'Claude (KI)', 'Schlüssel & Sprachbefehle']]]];
@@ -5713,7 +5723,7 @@ function hubState(k) {
 V.mehr = {
   title() { return '<h2>Mehr</h2>'; },
   render() {
-    return '<div class="mehr"><h5 class="mh">Für die Familie</h5><div class="tiles">' + MORE_FAM.filter(x => !(x[3] && UI.wide)).map(([k, t, e]) => '<button class="tile" data-act="go" data-v="' + k + '"><span class="tle">' + e + '</span><span>' + t + '</span></button>').join('') + '</div>' +
+    return '<div class="mehr"><h5 class="mh">Für die Familie</h5><div class="tiles">' + MORE_FAM.filter(x => !(x[3] && UI.wide)).map(([k, t, e, , act]) => '<button class="tile" data-act="' + (act || 'go') + '" data-v="' + k + '"><span class="tle">' + e + '</span><span>' + t + '</span></button>').join('') + '</div>' +
       '<h5 class="mh">Einstellungen</h5><button class="setbig" data-act="go" data-v="einstellungen"><span class="sbe">⚙️</span><span class="sbt"><b>Einstellungen</b><small>Familie & Profile · Handys · Konten · Kalender · Claude · Gerät</small></span>' + ic('r') + '</button>' +
       '<div class="card list"><button class="mrow" data-act="go" data-v="hilfe"><span class="hube">❓</span><div class="mrow-t"><b>Hilfe & Anleitung</b></div>' + ic('r') + '</button></div>' +
       '<p class="hint c">Familienplaner ' + APP_V + ' · Stand ' + APP_STAND + '</p></div>';
@@ -6019,6 +6029,7 @@ V.hilfe = {
       q('Kids-Modus', '<p><b>Einschalten</b> geht von jeder Seite: am Tablet links unten das kleine Gesicht 🙂 neben dem Schloss (es bleibt auf jeder Seite im Bild), am Handy klein ganz rechts in der unteren Leiste „Kids“ (oder Mehr → Kids-Modus). <b>Ausschalten:</b> im Kids-Modus das kleine Schloss oben rechts – mit der Eltern-PIN. Dann sehen die Kinder ihre Aufgaben groß zum Abhaken, was als Nächstes kommt und was es zu essen gibt. <b>Vorlesen</b> liest den Tag vor, bei <b>Frag mich!</b> fragen sie per Stimme, zum Beispiel „Wann ist Fußball?“ oder „Wie oft muss ich noch schlafen bis Weihnachten?“. Die Antworten kommen aus eurem Familienplaner, ohne KI und ohne Kosten.</p><p><b>Ausschalten:</b> unten rechts auf „Eltern“ tippen – im Tierzimmer, im Spieltreff und bei den Lernspielen auf das kleine Schloss oben. Mit Eltern-PIN geht das nur mit der PIN. Damit die Kinder auch nicht aus der App herauskommen: App anheften (siehe „So bleibt die App immer vorne“).</p>', 'kids') +
       q('Haustier füttern, streicheln, spielen', '<p>Im Kids-Modus aufs Tier tippen – es hat ein eigenes Zimmer. Dort lebt es: atmet, hüpft, läuft herum, gähnt abends und schläft nachts.</p><ul><li><b>Füttern:</b> Essen aufs Tier ziehen oder antippen. Jeden Tag 2 Portionen, für jede erledigte Aufgabe eine mehr. Jedes Tier hat ein Lieblingsessen.</li><li><b>Streicheln:</b> mit dem Finger übers Tier – Herzchen und sein eigenes Geräusch. Dreimal schnell tippen kitzelt.</li><li><b>Ball, Baden, Bürsten, Tricks</b> – neue Tricks, Kleidung und Zuhause (Strand, Schloss, Unterwasser, Weltraum) kommen mit den Leveln, ohne Sterne auszugeben.</li><li><b>Hunger, Liebe, Spaß</b> sinken tagsüber langsam. Das Tier wird nie krank – es vermisst die Kinder höchstens.</li><li><b>Spieltreff:</b> alle Tiere zusammen auf der Wiese.</li></ul>') +
       q('Lernspiele beim Tier', '<p>Im Tierzimmer auf <b>🎓</b> tippen: Das Tier wird zum Lehrer und fragt mit seiner Stimme – ganz ohne Schrift. An der Tafel steht die Aufgabe als Bild, geantwortet wird durch Antippen.</p><ul><li><b>21 Spiele in vier Farben:</b> Zahlen (gelb): Zählen, Mehr oder weniger, Zahlen suchen, Zahlenreihe, Plus, Minus, Malnehmen, Uhr. Sehen (rosa): Farben, Formen, Groß und klein, Schatten, Reihen. Denken (grün): Suchen, Gefühle, Was passt nicht, Paare finden, Jahreszeiten. Buchstaben (blau): Anfangsbuchstaben, Buchstaben suchen, Silben klatschen.</li><li><b>Einstellen (Eltern):</b> ⚙️ oben in der Spiele-Auswahl oder Mehr → Kids-Modus → „Lernspiele einstellen“. Je Kind: Schwierigkeit (automatisch nach Alter oder „Aufgaben wie für 3 bis 9 Jahre“), „Passt sich an“ und welche Spiele es sieht. Für alle: Aufgaben pro Runde (3, 5, 8, 10), Sterne am Tag und Sprechtempo.</li><li><b>Schwierigkeit:</b> Ohne eigene Einstellung richtet sie sich nach dem Alter (Geburtstag unter Familie & Profile) und passt sich an – klappt eine Runde ohne Fehler, wird es beim nächsten Mal etwas schwerer, bei vielen Fehlern leichter.</li><li><b>Sterne:</b> Für eine geschaffte Runde gibt es einen Stern, höchstens drei am Tag (einstellbar von 0 bis 5).</li><li><b>Ohne Schimpfen:</b> Bei einer falschen Antwort hilft das Tier, nach dem zweiten Versuch zeigt es die richtige.</li><li><b>Stimme:</b> Beim Lernen spricht das Tier langsamer und ruhiger als sonst – wie langsam, stellt ihr bei „Sprechtempo beim Lernen“ ein.</li></ul><p>Nachts schläft das Tier – dann wird nicht gelernt. Ist der Ton am Gerät aus, zeigt die Tafel bei manchen Spielen ein Bild als Hilfe.</p>') +
+      q('Ausdrucken – Wochenplan, Essensplan, Haushaltsplan', '<p>Mehr → <b>🖨️ Ausdrucken</b>: Wähle, was aufs Papier soll (Wochenplan mit allen Terminen, Essensplan, Haushaltsplan zum Abhaken) und welche Woche. Erst kommt die <b>Vorschau</b> – je Plan ein Blatt A4 quer. Tippe ein Blatt an, um es groß zu sehen.</p><p><b>🖨️ Drucken</b> öffnet den Druck-Dialog des Geräts. Dafür braucht es einen Drucker, den das Gerät kennt (WLAN-Drucker, AirPrint). In der iPhone-App vom Home-Bildschirm öffnet „Drucken“ stattdessen das Teilen-Menü – dort <b>Drucken</b> wählen. <b>📤 Teilen</b> gibt die Blätter als PDF weiter: an die Familie, in „Dateien“ oder per Nachricht.</p><p>Private Termine (nur für bestimmte Personen) kommen nicht aufs Blatt. Im Wochenplan steht unten auch, wer die Kinder bringt und abholt, wenn ihr das eingetragen habt.</p>') +
       q('Bringen & Holen – wer bringt die Kinder, wer holt sie ab?', '<p>Mehr → <b>🚸 Bringen & Holen</b>. Unter <b>Jede Woche</b> trägst du für Montag bis Freitag ein, wer morgens bringt und wer abholt – ein Familienmitglied oder <b>Jemand anders</b> (z. B. Oma). Ist es an einem Tag einmal anders, tippst du unter <b>Diese Woche</b> oder <b>Nächste Woche</b> auf den Namen: Das gilt dann nur für diesen Tag (↩︎ „Wie jede Woche“ nimmt es zurück).</p><p>Auf <b>Heute</b> steht dann, wer heute bringt und abholt – am eigenen Handy mit „Du bringst“ / „Du holst ab“. Über die Uhr oben stellst du die Zeiten ein und für welche Kinder der Plan gilt. An freien Tagen (Feiertag, Kita zu, Ferien – wie im Stundenplan) entfällt es von selbst.</p>') +
       q('Wir sind weg – alle Kameras melden aufs Handy', '<p>Auf <b>Heute</b> (oben, 🚗) und auf der <b>Kameras</b>-Seite gibt es den Knopf <b>🚗 Wir sind weg</b>. Solange er an ist, meldet <b>jede</b> Kamera, wenn sich etwas bewegt – nicht nur die Haustür – und die Mitteilung geht auf die Handys aller Eltern (dort müssen Mitteilungen an sein: Mehr → Einstellungen → Mitteilungen). Antippen zeigt die Kamera.</p><p>Wieder zu Hause: <b>🏠 Wir sind wieder da</b> antippen (am Wand-Tablet mit der Eltern-PIN, falls eine gesetzt ist). Unter <b>📜 Meldungen</b> seht ihr, was in der Zwischenzeit los war. Damit das klappt, müssen die Kameras in der EZVIZ-App Bewegungen melden. Bei vielen Kameras dauert es etwas länger, bis eine Meldung kommt (je Kamera etwa 10 Sekunden mehr), weil EZVIZ die Abfragen begrenzt.</p>') +
       q('Taschengeld statt Sterne', '<p>Mehr → <b>Punkte & Belohnungen</b>: oben steht der Umschalter <b>⭐ Sterne | 💶 Taschengeld</b>. Beim Umstellen legst du fest, was ein Stern wert ist (5 ct bis 1 €) – danach steht überall Geld: beim Guthaben, bei den Belohnungen, im Verlauf, bei den Aufgaben („+20 ct“) und in der Kinder-Ansicht. Gezählt wird weiter in Sternen, deshalb geht beim Umschalten nichts verloren und du kannst jederzeit zurück.</p><p><b>Auszahlen ›</b> an der Karte eines Kindes: Der Betrag geht vom Guthaben ab und steht im Verlauf. Mit <b>± Geld</b> gibst du etwas dazu oder ziehst etwas ab. Lernspiele geben im Taschengeld-Modus kein Geld; das Tierzimmer zeigt weiter Sterne.</p><p><b>Festes Taschengeld:</b> Unter dem Umschalter steht die Zeile <b>🗓️ Festes Taschengeld</b>. Dort stellst du ein, welches Kind wie viel bekommt – jede Woche an einem Wochentag deiner Wahl oder jeden Monat am 1. Die App schreibt das Geld dann von selbst gut (es steht im Verlauf mit „automatisch“). War die App ein paar Tage aus, holt sie die verpassten Wochen nach. Mit <b>Ausschalten</b> machst du Pause. Das Tier wächst vom festen Taschengeld nicht – nur von erledigten Aufgaben.</p>') +
@@ -16017,6 +16028,202 @@ ACT.bhSet = () => Url.gate(() => {
     Store.upd('', { 'set/bh/bt': ok(v.bt) ? v.bt : null, 'set/bh/ht': ok(v.ht) ? v.ht : null, 'set/bh/k': ks.length && ks.length < all.length ? ks : null }); sh.close(); Snd.ok(); toast('Gespeichert ✓'); UI.render();
   });
 });
+
+/* ===== Ausdrucken: Wochenplan (Termine), Essensplan und Haushaltsplan einer Woche – je eine Seite A4 quer. =====
+   Jede Seite wird im Gerät als Bild gezeichnet – ein Zeichner für alle Geräte, damit Vorschau, Druck und PDF gleich aussehen.
+   „Drucken“ ruft den Druck-Dialog des Geräts. Die iPhone-App vom Home-Bildschirm hat keinen (der Aufruf verpufft dort ohne Meldung):
+   dort geht das fertige PDF ins Teilen-Menü, in dem „Drucken“ steht. „Teilen“ gibt das PDF auch sonst weiter (Familie, Dateien).
+   Beim Drucken ist alles andere ausgeblendet (@media print in style.css). */
+const PRN = { W: 1123, H: 794, M: 38, S: 2.2 };          // A4 quer in Bildpunkten (96 je Zoll), Rand 10 mm, Schärfe der Bilder
+const Prn = {
+  mon(off) { return Dt.add(Dt.weekStart(Dt.today()), 7 * (off || 0)); },
+  days(mon) { return [0, 1, 2, 3, 4, 5, 6].map(i => Dt.add(mon, i)); },
+  fam() { return getP(S(), 'meta/name') || 'Familienplaner'; },
+  dotOf(id) { const m = M.get(id); return m ? { c: m.c || '#888', l: (m.n || '?').slice(0, 1).toUpperCase() } : null; },
+  sub(mon) { const e = Dt.add(mon, 6); return this.fam() + ' · KW ' + Dt.kw(mon) + ' · ' + Dt.fmt(mon, 'dm') + ' – ' + Dt.fmt(e, 'dm') + ' ' + e.slice(0, 4); },
+  cols(mon) { return this.days(mon).map((d, i) => { const h = hol(d), f = !h && Fer.at(d); return { b: Dt.WD[i], d: Dt.fmt(d, 'dm'), s: h ? h.n : f ? f.t : '', we: i > 4 || !!(h && h.t === 'h') }; }); },
+  /* Was nur bestimmte Personen sehen dürfen, kommt nicht aufs Papier – das Blatt hängt für alle da */
+  pub(it) { return !(it.ev && Priv.on(it.ev.vis)); },
+
+  /* ---- Inhalt der Seiten (ohne Aussehen): Spalten = Tage, Zeilen mit Einträgen je Tag ---- */
+  /* Termine der Woche – dazu, wer bringt und wer abholt */
+  mWeek(mon) {
+    const ds = this.days(mon), bh = typeof Bh !== 'undefined' && Bh.has(), tm = bh ? Bh.times() : null, priv = new Set();
+    const dots = it => (it.m || []).map(id => this.dotOf(id)).filter(Boolean);
+    const cell = d => {
+      const its = Cal.day(d, { all: true }).filter(it => this.pub(it) || (priv.add(it.key), false));
+      const ad = it => !!(it.ad || Cal.timeText(it, d).includes('ganz'));
+      const one = it => ad(it) ? { t: it.t, sm: it.loc || '', nl: 1, dots: dots(it), band: 1 } : { time: Cal.timeText(it, d).split(' – ')[0], t: it.t, sm: it.loc || '', nl: 1, dots: dots(it) };
+      return its.filter(ad).map(one).concat(its.filter(it => !ad(it)).map(one));
+    };
+    const bhCell = d => { const p = Bh.at(d); if (p.off) return Dt.dow(d) > 5 ? [] : [{ t: 'frei', mu: 1 }]; const o = [], one = (ref, w, t) => { const n = Bh.name(ref); if (n) o.push({ t: n + ' ' + w, sm: t || '' }); }; one(p.b, 'bringt', tm.b); one(p.h, 'holt ab', tm.h); return o; };
+    const rows = [{ grow: 1, min: 200, cells: ds.map(cell) }]; if (bh) rows.push({ sm: 1, fill: '#fafafa', cells: ds.map(bhCell) });
+    const foot = M.people().map(m => ({ dot: this.dotOf(m.id), t: m.n })); if (bh) foot.push({ t: '·   untere Zeile: 🚸 Bringen & Holen' });
+    return { k: 'wk', ic: '📅', title: 'Wochenplan', sub: this.sub(mon), cols: this.cols(mon), rows, foot, priv: priv.size };
+  },
+  /* Essen der Woche: Zeilen = Mahlzeiten, dazu Nachtisch und Backen, wenn etwas geplant ist */
+  mMeals(mon) {
+    const ds = this.days(mon), sl = Meal.slots();
+    const one = v => { const t = Meal.label(v), e = t && Meal.icon(v); return t ? [{ ic: e && e !== '🍽️' ? e : '', t, big: 1 }] : []; };
+    const extra = d => { const o = []; for (const s of sl) { const n = Meal.dessert(d, s[0]); if (n && Meal.label(n)) o.push({ t: '🍮 ' + Meal.label(n) }); } for (const b of Meal.bake(d)) if (Meal.label(b)) o.push({ t: '🧁 ' + Meal.label(b) }); return o; };
+    const ex = ds.map(extra), rows = sl.map(s => ({ head: { ic: s[2], t: s[1] }, grow: 1, min: 90, cells: ds.map(d => one(Meal.get(d, s[0]))) }));
+    if (ex.some(l => l.length)) rows.push({ head: { t: 'Nachtisch & Backen' }, min: 56, cells: ex });
+    return { k: 'ml', ic: '🍽️', title: 'Essensplan', sub: this.sub(mon), lead: 1, cols: this.cols(mon), rows };
+  },
+  /* Haushalt: wer macht was an welchem Tag – zum Abhaken */
+  choreRows(mon) {
+    const ds = this.days(mon), by = {};
+    for (const t of Tk.all()) { if (t.k !== 'r' || !Tk.isHH(t)) continue; ds.forEach((d, i) => { if (!Tk.onDay(t, d)) return; for (const id of Tk.members(t, d)) { const k = id === '_all' || !M.get(id) ? '_all' : id; ((by[k] = by[k] || {})[i] = by[k][i] || []).push(t); } }); }
+    return by;
+  },
+  mChores(mon) {
+    const ds = this.days(mon), by = this.choreRows(mon), ids = [...M.people().map(m => m.id).filter(id => by[id]), ...(by._all ? ['_all'] : [])];
+    const rows = ids.map(id => ({ head: id === '_all' ? { t: 'Wer Zeit hat' } : { dot: this.dotOf(id), t: M.name(id) }, grow: 1, min: 64, max: 150, cells: ds.map((d, i) => ((by[id] || {})[i] || []).map(t => ({ box: 1, ic: t.ic || '', t: t.t }))) }));
+    return { k: 'hh', ic: '🧹', title: 'Haushaltsplan', sub: this.sub(mon), lead: 1, cols: this.cols(mon), rows, empty: rows.length ? '' : 'Für diese Woche steht nichts im Haushaltsplan.' };
+  },
+  model(p, mon) { return p === 'wk' ? this.mWeek(mon) : p === 'ml' ? this.mMeals(mon) : this.mChores(mon); },
+
+  /* ---- Eine Seite zeichnen. Passt der Inhalt nicht aufs Blatt, wird die Schrift schrittweise kleiner
+          (pg.fit = Faktor; pg.over = passt auch dann nicht – unten fehlt etwas). ---- */
+  draw(pg) {
+    const PW = PRN.W, PH = PRN.H, PM = PRN.M, cv = document.createElement('canvas'); cv.width = Math.round(PW * PRN.S); cv.height = Math.round(PH * PRN.S);
+    const x = cv.getContext('2d'); x.scale(cv.width / PW, cv.height / PH); x.fillStyle = '#fff'; x.fillRect(0, 0, PW, PH); x.textBaseline = 'alphabetic';
+    if (!this._fam) { let f = getComputedStyle(document.body).fontFamily || ''; x.font = '400 20px ' + f; if (!f || !String(x.font).includes('20px')) f = 'system-ui, -apple-system, Roboto, sans-serif'; this._fam = f; }
+    const fam = this._fam, ft = (px, wt, it) => { x.font = (it ? 'italic ' : '') + (wt || 400) + ' ' + (Math.round(px * 100) / 100) + 'px ' + fam; };
+    const rr = (a, b, w, h, r) => { x.beginPath(); x.moveTo(a + r, b); x.arcTo(a + w, b, a + w, b + h, r); x.arcTo(a + w, b + h, a, b + h, r); x.arcTo(a, b + h, a, b, r); x.arcTo(a, b, a + w, b, r); x.closePath(); };
+    const disc = (cx, cy, r, d, fs) => { x.fillStyle = d.c; x.beginPath(); x.arc(cx, cy, r, 0, 7); x.fill(); ft(fs, 800); x.fillStyle = '#fff'; x.textAlign = 'center'; x.fillText(d.l, cx, cy + fs * .36); x.textAlign = 'left'; };
+    const box = (a, b, w, h, fill) => { x.fillStyle = fill; x.fillRect(a, b, w, h); x.strokeStyle = '#8a8a8a'; x.lineWidth = 1; x.strokeRect(a, b, w, h); };
+    const X0 = PM, Y0 = PM, W = PW - 2 * PM, YB = PH - PM, pad = 6, gap = 5;
+    /* Kopf: Titel links, Familie und Woche rechts */
+    ft(24, 800); x.fillStyle = '#111'; x.fillText(pg.ic + ' ' + pg.title, X0, Y0 + 23); const tw = x.measureText(pg.ic + ' ' + pg.title).width;
+    let sf = 14; ft(sf); while (x.measureText(pg.sub).width > W - tw - 24 && sf > 9) ft(sf -= .5);
+    x.fillStyle = '#333'; x.textAlign = 'right'; x.fillText(pg.sub, X0 + W, Y0 + 23); x.textAlign = 'left'; x.fillStyle = '#111'; x.fillRect(X0, Y0 + 33, W, 2);
+    /* Ein Eintrag: Uhrzeit fett, Text, Zusatz klein, Punkte der Personen – Umbruch nach Wörtern. Liefert die Höhe; paint = auch zeichnen. */
+    const flow = (it, cx, cy, cw, k, paint) => {
+      const base = (it.big ? 14.5 : it.smf ? 11.5 : 12.5) * k, lh = base * 1.34, ind = it.box ? 19 * k : 0, bp = it.band ? 4 : 0, maxW = cw - ind - 2 * bp, sp = base * .3;
+      const font = tk => ft(tk.sm ? base * .85 : base, tk.wt, tk.mu), raw = [];
+      if (it.time) raw.push({ t: it.time, wt: 700 });
+      const words = String(it.t || '').split(/\s+/).filter(Boolean);
+      if (it.ic && words.length) { font({}); if (x.measureText(it.ic).width + sp + x.measureText(words[0]).width <= maxW) raw.push({ t: it.ic }); }   // Bildchen nur, wenn es mit dem ersten Wort in die Zeile passt
+      for (const w of words) raw.push({ t: w, mu: it.mu });
+      String(it.sm || '').split(/\s+/).filter(Boolean).forEach((w, i) => raw.push({ t: w, sm: 1, nl: !i && it.nl && !tight }));              // Ort in eigener Zeile, solange Platz ist
+      const toks = [];
+      for (const tk of raw) { font(tk); let s = tk.t; while (s.length > 1 && x.measureText(s).width > maxW) { let n = s.length - 1; while (n > 1 && x.measureText(s.slice(0, n)).width > maxW) n--; toks.push({ ...tk, t: s.slice(0, n), cut: 1 }); s = s.slice(n); } toks.push({ ...tk, t: s }); }
+      for (const d of it.dots || []) toks.push({ dot: d });
+      let px = 0, ln = 0; const pos = [];
+      for (const tk of toks) { let w; if (tk.dot) w = 15 * k; else { font(tk); w = x.measureText(tk.t).width; } if (px > 0 && (tk.nl || px + w > maxW + .5)) { px = 0; ln++; } pos.push([tk, px, ln]); px += w + (tk.dot ? 2.5 * k : tk.cut ? 0 : sp); }
+      const h = (ln + 1) * lh + (it.band ? 4 : 0);
+      if (!paint) return h;
+      if (it.band) { x.fillStyle = '#e9f0fb'; rr(cx, cy, cw, h, 4); x.fill(); }
+      if (it.box) { x.strokeStyle = '#333'; x.lineWidth = 1.3 * k; rr(cx + 1, cy + (lh - 12 * k) / 2, 12 * k, 12 * k, 2); x.stroke(); }
+      const ox = cx + ind + bp, oy = cy + (it.band ? 2 : 0);
+      for (const [tk, tx, tl] of pos) { const ly = oy + tl * lh; if (tk.dot) { disc(ox + tx + 7.5 * k, ly + lh / 2, 7.5 * k, tk.dot, 9.5 * k); continue; } font(tk); x.fillStyle = tk.sm ? '#555' : tk.mu ? '#888' : '#111'; x.fillText(tk.t, ox + tx, ly + lh * .74); }
+      return h;
+    };
+    /* Tabelle: Kopfzeile mit den Tagen, darunter die Zeilen; Zeilen mit „grow“ teilen sich den Rest des Blatts */
+    const T0 = Y0 + 45, LW = pg.lead ? 86 : 0, CW = (W - LW) / 7, footH = 24, HH = pg.cols.some(c => c.s) ? 40 : 26, room = YB - footH - T0 - HH;
+    const item = (r, it) => r.sm ? { ...it, smf: 1 } : it, sum = a => a.reduce((s, v) => s + v, 0);
+    const measure = k => pg.rows.map(r => Math.max((r.min || 0) * k, Math.max(0, ...r.cells.map(c => c.reduce((h, it, i) => h + flow(item(r, it), 0, 0, CW - 2 * pad, k, false) + (i ? gap * k : 0), 0))) + 2 * pad));
+    let k = 1, tight = false, hs = measure(k);
+    if (sum(hs) > room) { tight = true; hs = measure(k); }                                                  // erst enger setzen, dann die Schrift verkleinern
+    while (sum(hs) > room && k > .62) { k = Math.round((k - .04) * 100) / 100; hs = measure(k); }
+    pg.fit = k; pg.tight = tight; pg.over = sum(hs) > room + .5;
+    let rest = room - sum(hs), grow = pg.rows.map((r, i) => r.grow ? i : -1).filter(i => i >= 0);
+    while (rest > .5 && grow.length) { const share = rest / grow.length, next = []; let used = 0; for (const i of grow) { const cap = pg.rows[i].max ? Math.max(0, pg.rows[i].max - hs[i]) : Infinity, add = Math.min(share, cap); hs[i] += add; used += add; if (add < cap) next.push(i); } rest -= used; if (used < .5) break; grow = next; }
+    const cx = i => X0 + LW + i * CW;
+    if (LW) box(X0, T0, LW, HH, '#eee');
+    pg.cols.forEach((c, i) => {
+      box(cx(i), T0, CW, HH, c.we ? '#dedede' : '#eee');
+      let fs = 13; const wide = () => { ft(fs, 800); const a = x.measureText(c.b + ' ').width; ft(fs, 500); return a + x.measureText(c.d).width; }; while (wide() > CW - 2 * pad && fs > 9) fs -= .5;
+      ft(fs, 800); x.fillStyle = '#111'; x.fillText(c.b, cx(i) + pad, T0 + 17); const a = x.measureText(c.b + ' ').width; ft(fs, 500); x.fillText(c.d, cx(i) + pad + a, T0 + 17);
+      if (c.s) { let f2 = 10.5; ft(f2, 500); while (x.measureText(c.s).width > CW - 2 * pad && f2 > 7.5) ft(f2 -= .5, 500); x.fillStyle = '#a33'; x.fillText(c.s, cx(i) + pad, T0 + 32); }
+    });
+    const head = (hd, a, b, w, h) => {
+      if (!hd) return; ft(13, 700); const lines = []; let cur = '';
+      for (const wd of String(hd.t || '').split(/\s+/)) { const t = cur ? cur + ' ' + wd : wd; if (cur && x.measureText(t).width > w - 10) { lines.push(cur); cur = wd; } else cur = t; } if (cur) lines.push(cur);
+      const top = hd.ic || hd.dot ? 24 : 0; let yy = b + Math.max(4, (h - top - lines.length * 16) / 2);
+      if (hd.dot) disc(a + w / 2, yy + 10, 9, hd.dot, 11); else if (hd.ic) { ft(17); x.fillStyle = '#111'; x.textAlign = 'center'; x.fillText(hd.ic, a + w / 2, yy + 16); }
+      yy += top; ft(13, 700); x.fillStyle = '#111'; x.textAlign = 'center'; lines.forEach((l, i) => x.fillText(l, a + w / 2, yy + 13 + i * 16)); x.textAlign = 'left';
+    };
+    let y = T0 + HH;
+    pg.rows.forEach((r, ri) => {
+      const h = hs[ri];
+      if (LW) { box(X0, y, LW, h, '#f3f3f3'); head(r.head, X0, y, LW, h); }
+      r.cells.forEach((c, i) => { box(cx(i), y, CW, h, r.fill || '#fff'); x.save(); x.beginPath(); x.rect(cx(i), y, CW, h); x.clip(); let yy = y + pad; for (const it of c) yy += flow(item(r, it), cx(i) + pad, yy, CW - 2 * pad, k, true) + gap * k; x.restore(); });
+      y += h;
+    });
+    if (pg.empty) { box(X0, y, W, 60, '#fff'); ft(13, 400, true); x.fillStyle = '#888'; x.fillText(pg.empty, X0 + 14, y + 35); y += 60; }
+    { let fx = X0; const fy = YB - 17; ft(11); x.fillStyle = '#777'; x.textAlign = 'right'; x.fillText('Stand ' + Dt.fmt(Dt.today(), 'dm') + ' ' + Dt.today().slice(0, 4), X0 + W, fy + 12.5); x.textAlign = 'left'; for (const f of pg.foot || []) { if (f.dot) { disc(fx + 7.5, fy + 8, 7.5, f.dot, 9.5); fx += 20; } ft(12); x.fillStyle = '#333'; x.fillText(f.t, fx, fy + 12.5); fx += x.measureText(f.t).width + 14; } }
+    return cv;
+  },
+  jpeg(cv) { return new Promise(res => { try { cv.toBlob(b => { if (!b) { res(null); return; } b.arrayBuffer().then(a => res({ bytes: new Uint8Array(a), w: cv.width, h: cv.height }), () => res(null)); }, 'image/jpeg', .92); } catch (e) { res(null); } }); },
+  /* PDF im Gerät bauen: je Seite ein Bild auf A4 quer – ein paar Zeilen PDF um die Bilddaten, keine Bibliothek nötig */
+  pdf(js, title) {
+    const enc = new TextEncoder(), parts = [], offs = []; let len = 0;
+    const put = v => { const b = typeof v === 'string' ? enc.encode(v) : v; parts.push(b); len += b.length; };
+    const obj = (n, dict, bytes) => { offs[n] = len; put(n + ' 0 obj\n' + dict); if (bytes) { put('\nstream\n'); put(bytes); put('\nendstream'); } put('\nendobj\n'); };
+    const W = 841.89, H = 595.28, n = js.length, asc = s => String(s || '').replace(/[^\x20-\x7e]/g, '').replace(/[()\\]/g, '');
+    put('%PDF-1.4\n%\u00e2\u00e3\u00cf\u00d3\n');
+    obj(1, '<< /Type /Catalog /Pages 2 0 R >>');
+    obj(2, '<< /Type /Pages /Count ' + n + ' /Kids [' + js.map((_, i) => (4 + i * 3) + ' 0 R').join(' ') + '] >>');
+    obj(3, '<< /Title (' + asc(title) + ') /Producer (Familienplaner) >>');
+    js.forEach((j, i) => {
+      const p = 4 + i * 3, cs = enc.encode('q ' + W + ' 0 0 ' + H + ' 0 0 cm /Im0 Do Q');
+      obj(p, '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + W + ' ' + H + '] /Resources << /XObject << /Im0 ' + (p + 2) + ' 0 R >> >> /Contents ' + (p + 1) + ' 0 R >>');
+      obj(p + 1, '<< /Length ' + cs.length + ' >>', cs);
+      obj(p + 2, '<< /Type /XObject /Subtype /Image /Width ' + j.w + ' /Height ' + j.h + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + j.bytes.length + ' >>', j.bytes);
+    });
+    const total = 4 + n * 3, xr = len;
+    put('xref\n0 ' + total + '\n0000000000 65535 f \n' + Array.from({ length: total - 1 }, (_, i) => String(offs[i + 1]).padStart(10, '0') + ' 00000 n \n').join(''));
+    put('trailer\n<< /Size ' + total + ' /Root 1 0 R /Info 3 0 R >>\nstartxref\n' + xr + '\n%%EOF\n');
+    return new Blob(parts, { type: 'application/pdf' });
+  },
+
+  /* ---- Vorschau über allem: die Blätter als Bilder, oben Zurück · Teilen · Drucken ---- */
+  viaShare() { return isIOS && isStandalone(); },
+  show(parts, off) {
+    this.close(); const mon = this.mon(off), el = document.createElement('div'), ios = this.viaShare(); el.id = 'prn'; if (ios) el.classList.add('ios');
+    el.innerHTML = '<div class="prn-bar"><button type="button" class="btn ghost" data-x="0">' + ic('l') + ' Zurück</button><span class="prn-t">Vorschau · ' + plural(parts.length, 'Seite', 'Seiten') + '</span>' +
+      (ios ? '' : '<button type="button" class="btn ghost" data-x="2">📤 Teilen</button>') + '<button type="button" class="btn pri" data-x="1">🖨️ Drucken</button></div><div class="prn-notes"></div><div class="prn-pages"></div>';
+    const pgs = parts.map(p => this.model(p, mon)), pages = el.querySelector('.prn-pages');
+    const cvs = pgs.map(pg => { const w = document.createElement('div'); w.className = 'prn-wrap'; w.dataset.k = pg.k; const cv = this.draw(pg); w.appendChild(cv); pages.appendChild(w); return cv; });
+    const priv = pgs.reduce((n, p) => n + (p.priv || 0), 0), notes = [];
+    if (priv) notes.push('🔒 ' + plural(priv, 'privater Termin steht', 'private Termine stehen') + ' nicht auf dem Blatt.');
+    if (pgs.some(p => p.over)) notes.push('⚠️ Ein Blatt ist zu voll – unten fehlt etwas.');
+    if (ios) notes.push('Am iPhone öffnet „Drucken“ das Teilen-Menü: dort „Drucken“ wählen – oder das Blatt weiterschicken.');
+    if (innerWidth < 900) notes.push('Tippe auf ein Blatt, um es groß zu sehen.');
+    el.querySelector('.prn-notes').innerHTML = notes.map(n => '<p>' + n + '</p>').join('');
+    document.body.appendChild(el); document.body.classList.add('prn-on');
+    const job = this.job = { mon, parts, pgs, file: null, name: (parts.length === 1 ? pgs[0].title : 'Familienplan') + ' KW ' + Dt.kw(mon) + '.pdf' };
+    el.addEventListener('click', e => {
+      const b = e.target.closest('[data-x]');
+      if (!b) { if (e.target.closest('.prn-wrap')) el.classList.toggle('zoom'); return; }
+      if (b.dataset.x === '0') this.close(); else if (b.dataset.x === '2') this.share(); else this.print();
+    });
+    /* Das PDF entsteht gleich jetzt: das iPhone öffnet das Teilen-Menü nur unmittelbar im Tipp – dann muss die Datei schon fertig sein */
+    job.ready = Promise.all(cvs.map(cv => this.jpeg(cv))).then(js => { js = js.filter(Boolean); if (this.job !== job || !js.length) return; job.file = new File([this.pdf(js, job.name.replace(/\.pdf$/, ''))], job.name, { type: 'application/pdf' }); el.classList.add('ready'); }).catch(() => { });
+  },
+  canShare() { const f = this.job && this.job.file; try { return !!(f && navigator.share && navigator.canShare && navigator.canShare({ files: [f] })); } catch (e) { return false; } },
+  share() {
+    const f = this.job && this.job.file; if (!f) { toast('Einen Moment – die Seiten werden noch vorbereitet.'); return; }
+    if (this.canShare()) { try { navigator.share({ files: [f] }).catch(er => { if (!er || er.name !== 'AbortError') this.save(); }); } catch (er) { this.save(); } return; }
+    this.save();
+  },
+  save() { const f = this.job && this.job.file; if (!f) return; const a = document.createElement('a'), u = URL.createObjectURL(f); a.href = u; a.download = f.name; a.style.display = 'none'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); toast('PDF gespeichert: ' + esc(f.name)); },
+  print() { if (this.viaShare() || typeof window.print !== 'function') { this.share(); return; } try { window.print(); } catch (e) { this.share(); } },
+  close() { const el = document.getElementById('prn'); if (el) { el.querySelectorAll('canvas').forEach(c => { c.width = c.height = 0; }); el.remove(); } document.body.classList.remove('prn-on'); this.job = null; }
+};
+ACT.prnOpen = () => {
+  const has = Object.keys(Prn.choreRows(Prn.mon(0))).length > 0 || Object.keys(Prn.choreRows(Prn.mon(1))).length > 0;
+  const sh = Sheet.open({ title: '🖨️ Ausdrucken', small: true, cls: 'prnsheet', html: '<form class="frm"><label class="lbl">Was soll aufs Papier?</label>' +
+    chipsHtml('p', [['wk', '📅 Wochenplan'], ['ml', '🍽️ Essensplan'], ['hh', '🧹 Haushaltsplan']], ['wk', 'ml'].concat(has ? ['hh'] : [])) +
+    '<label class="lbl">Welche Woche?</label>' + F.seg('w', [[0, 'Diese Woche'], [1, 'Nächste Woche']], 0) +
+    '<p class="hint">Je Plan eine Seite A4 quer. Erst kommt die Vorschau – von dort drucken oder als PDF weitergeben.</p>' +
+    '<div class="row end"><button type="button" class="btn ghost" data-x="0">Abbrechen</button><button class="btn pri">Vorschau</button></div></form>' });
+  const f = $('form', sh.el);
+  f.addEventListener('click', e => { if (e.target.closest('[data-x="0"]')) sh.close(); });
+  f.addEventListener('submit', e => { e.preventDefault(); const v = F.read(f), parts = ['wk', 'ml', 'hh'].filter(p => [].concat(v.p || []).includes(p)); if (!parts.length) { toast('Bitte mindestens einen Plan wählen', { bad: true }); return; } sh.close(); Prn.show(parts, +v.w || 0); });
+};
 
 /* ===== Einrichtung (Familie anlegen / verbinden) und Start ===== */
 const ALPHA = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
