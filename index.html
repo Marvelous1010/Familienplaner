@@ -1725,6 +1725,29 @@ body.car .kidsbtn,body.car .tbk{display:none}
 .lk-n{font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 /* ===== Farb-Optiken: je Optik eine helle und eine dunkle Fassung (Auswahl: Einstellungen → Dieses Gerät) ===== */
+/* ===== App-Symbol: Auswahl und Foto zurechtrücken ===== */
+.sym-in{display:block;width:100%;height:100%;border-radius:23%;overflow:hidden}
+.sym-in svg,.sym-in img,.sy-i svg,.sy-i img,.sy-big svg,.sy-big img{display:block;width:100%;height:100%;object-fit:cover}
+.symbol{max-width:760px;margin:0 auto}
+.sy-top{display:flex;align-items:center;gap:14px}
+.sy-big{flex:none;width:76px;height:76px;border-radius:23%;overflow:hidden;box-shadow:0 6px 18px rgba(0,0,0,.18)}
+.sys{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px;margin:12px 0 8px}
+.sy{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 6px 8px;border-radius:16px;border:2px solid transparent;background:var(--card);box-shadow:var(--sh);text-align:center;cursor:pointer;color:var(--ink);font:inherit}
+.sy[aria-pressed=true]{border-color:var(--acc);background:var(--acc2)}
+.sy-i{width:62px;height:62px;border-radius:23%;overflow:hidden;flex:none;box-shadow:0 3px 10px rgba(0,0,0,.16)}
+.sy-add{display:flex;align-items:center;justify-content:center;background:var(--bg2);color:var(--ink2);box-shadow:none;border:2px dashed var(--line)}
+.sy-add .ic{width:26px;height:26px}
+.sy-n{font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.sy-ft{margin:4px 0}
+.sy-how ol{padding-left:20px;margin:8px 0}.sy-how li{margin:6px 0}.sy-how .btn{vertical-align:middle}
+.sye-st{position:relative;width:min(100%,340px);aspect-ratio:1;margin:0 auto 10px;border-radius:14px;overflow:hidden;touch-action:none;cursor:grab;background:var(--bg2);user-select:none;-webkit-user-select:none}
+.sye-st canvas{display:block;width:100%;height:100%}
+.sye-m{position:absolute;inset:0;border-radius:23%;box-shadow:0 0 0 400px rgba(0,0,0,.45);pointer-events:none}
+.sye-w{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--ink2);font-weight:600}
+.sye-z{display:flex;align-items:center;gap:10px;margin:4px 0}.sye-z input{flex:1;min-width:0}.sye-z .ic{width:18px;height:18px;color:var(--ink3)}
+.sye-pv{display:flex;align-items:center;gap:12px;margin:8px 0 12px;font-size:13.5px;font-weight:600;color:var(--ink2)}
+.sye-pv canvas{width:56px;height:56px;border-radius:23%;box-shadow:0 3px 10px rgba(0,0,0,.2)}.sye-pv b{font-size:12px;font-weight:600;color:var(--ink)}
+.su-sym{font-size:14px;color:var(--ink2);margin:-2px 0 8px}
 /* LOOKS:BEGIN – erzeugt mit tools/gen_looks.py, nicht von Hand ändern */
 /* Klassisch hell auch für einzelne Elemente (Farb-Muster in den Einstellungen): dieselben Werte wie :root */
 [data-theme=light]{--bg:#F6F3EE;--bg2:#EEE9E1;--card:#FFFFFF;--card2:#FBF9F6;--ink:#1D1F24;--ink2:#575C66;--ink3:#8D929B;--line:#E6E0D6;--acc:#E0603F;--acc2:#FCE8E1;--accink:#FFFFFF;--deep:#1D1F24;--toastacc:#FFB199;--accon:#FFFFFF;--fabsh:rgba(224,96,63,.45);--sh:0 1px 2px rgba(40,30,15,.05),0 6px 20px rgba(40,30,15,.06)}
@@ -1759,7 +1782,7 @@ body.car .kidsbtn,body.car .tbk{display:none}
 </style>
 </head>
 <body>
-<!-- Familienplaner · Version 1.37.0 · Stand 24.12.2026 14:24 -->
+<!-- Familienplaner · Version 1.38.0 · Stand 24.12.2026 15:24 -->
 <div class="app"><nav id="rail"></nav><div id="main"><header id="top"></header><section id="view"></section><nav id="tabs"></nav></div></div>
 <button id="fab" aria-label="Neu" style="display:none"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
 <div id="sheets"></div><div id="toasts"></div>
@@ -1772,6 +1795,13 @@ body.car .kidsbtn,body.car .tbk{display:none}
     var dark = mode === 'dark' || (mode === 'auto' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches) || (mode === 'night' && (h >= 20 || h < 6));
     document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
     if (d.look && /^[a-z]+$/.test(d.look)) document.documentElement.setAttribute('data-look', d.look);
+  } catch (e) { }
+  try {                                                                   /* das gewählte App-Symbol gilt sofort – ein Gerät übernimmt es in dem Moment, in dem die App auf den Startbildschirm kommt */
+    var sy = JSON.parse(localStorage.getItem('fp_sym') || 'null'), lk = function (r, h) { var l = document.querySelector('link[rel="' + r + '"]'); if (l) l.setAttribute('href', h); };
+    if (sy && /^[a-z]{2,20}$/.test(sy.k || '')) {
+      if (sy.k === 'foto') { if (/^data:image\/png;base64,[A-Za-z0-9+\/=]+$/.test(sy.d || '')) { lk('apple-touch-icon', sy.d); lk('icon', sy.d); } }
+      else { lk('apple-touch-icon', 'i-' + sy.k + '-180.png'); lk('icon', 'i-' + sy.k + '-192.png'); lk('manifest', 'manifest-' + sy.k + '.webmanifest'); }
+    }
   } catch (e) { }
   if (!Array.prototype.at) {
     var at = function (i) { i = Math.trunc(i) || 0; if (i < 0) i += this.length; return i < 0 || i >= this.length ? undefined : this[i]; };
@@ -1795,7 +1825,7 @@ body.car .kidsbtn,body.car .tbk{display:none}
 <script>
 'use strict';
 /* ===== Familienplaner · Kern ===== */
-const APP_V = '1.37.0', APP_STAND = '24.12.2026 14:24', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
+const APP_V = '1.38.0', APP_STAND = '24.12.2026 15:24', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -2218,6 +2248,18 @@ function shrink(im, max, q = 0.82, square = false) {
   const url = c.toDataURL('image/jpeg', q); c.width = c.height = 0;                 // Zeichenfläche sofort freigeben – das iPhone hat dafür nur begrenzt Speicher, viele Fotos nacheinander sprengen ihn sonst
   return { url, w: cw, h: ch };
 }
+
+/* ===== App-Symbole: die fertigen Motive – erzeugt mit tools/gen_icons.py, nicht von Hand ändern ===== */
+const SYMBOLE = [
+  ["haus", "Zuhause", "<svg viewBox=\"0 0 512 512\"><defs><linearGradient id=\"ig-haus\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#F26D92\"/><stop offset=\"1\" stop-color=\"#D03F69\"/></linearGradient></defs><rect width=\"512\" height=\"512\" fill=\"url(#ig-haus)\"/><rect x=\"328\" y=\"150\" width=\"36\" height=\"78\" rx=\"10\" fill=\"#fff\"/><path d=\"M256 136L388 250H124Z\" fill=\"#fff\" stroke=\"#fff\" stroke-width=\"30\" stroke-linejoin=\"round\"/><rect x=\"150\" y=\"232\" width=\"212\" height=\"158\" rx=\"28\" fill=\"#fff\"/><path transform=\"translate(256 312) scale(.86)\" d=\"M0 38C-8 30-52 6-52-22C-52-42-37-54-22-54C-12-54-4-49 0-40C4-49 12-54 22-54C37-54 52-42 52-22C52 6 8 30 0 38Z\" fill=\"#E0527A\"/></svg>"],
+  ["familie", "Familie", "<svg viewBox=\"0 0 512 512\"><defs><linearGradient id=\"ig-familie\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#2C3A5E\"/><stop offset=\"1\" stop-color=\"#1A2238\"/></linearGradient></defs><rect width=\"512\" height=\"512\" fill=\"url(#ig-familie)\"/><path d=\"M108 356 V292 A60 60 0 0 1 228 292 V356 Z\" fill=\"#FFB648\"/><circle cx=\"168\" cy=\"184\" r=\"38\" fill=\"#FFB648\"/><path d=\"M284 356 V292 A60 60 0 0 1 404 292 V356 Z\" fill=\"#5CC8FF\"/><circle cx=\"344\" cy=\"184\" r=\"38\" fill=\"#5CC8FF\"/><path d=\"M170 356 V348 A46 46 0 0 1 262 348 V356 Z\" fill=\"#FF85AE\" stroke=\"#222D4A\" stroke-width=\"12\" stroke-linejoin=\"round\"/><circle cx=\"216\" cy=\"262\" r=\"31\" fill=\"#FF85AE\" stroke=\"#222D4A\" stroke-width=\"12\" stroke-linejoin=\"round\"/><path d=\"M250 356 V348 A46 46 0 0 1 342 348 V356 Z\" fill=\"#7FE0A2\" stroke=\"#222D4A\" stroke-width=\"12\" stroke-linejoin=\"round\"/><circle cx=\"296\" cy=\"262\" r=\"31\" fill=\"#7FE0A2\" stroke=\"#222D4A\" stroke-width=\"12\" stroke-linejoin=\"round\"/></svg>"],
+  ["herz", "Herz", "<svg viewBox=\"0 0 512 512\"><defs><linearGradient id=\"ig-herz\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#F7646A\"/><stop offset=\"1\" stop-color=\"#D6323C\"/></linearGradient></defs><rect width=\"512\" height=\"512\" fill=\"url(#ig-herz)\"/><path transform=\"translate(256 278) scale(2.75)\" d=\"M0 38C-8 30-52 6-52-22C-52-42-37-54-22-54C-12-54-4-49 0-40C4-49 12-54 22-54C37-54 52-42 52-22C52 6 8 30 0 38Z\" fill=\"#fff\"/><path transform=\"translate(256 262) scale(1.05)\" d=\"M0 38C-8 30-52 6-52-22C-52-42-37-54-22-54C-12-54-4-49 0-40C4-49 12-54 22-54C37-54 52-42 52-22C52 6 8 30 0 38Z\" fill=\"#F04E57\"/></svg>"],
+  ["baum", "Baum", "<svg viewBox=\"0 0 512 512\"><defs><linearGradient id=\"ig-baum\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#3BA56C\"/><stop offset=\"1\" stop-color=\"#1F7046\"/></linearGradient></defs><rect width=\"512\" height=\"512\" fill=\"url(#ig-baum)\"/><rect x=\"234\" y=\"290\" width=\"44\" height=\"100\" rx=\"15\" fill=\"#F4E3C3\"/><circle cx=\"256\" cy=\"196\" r=\"92\" fill=\"#fff\"/><circle cx=\"184\" cy=\"250\" r=\"72\" fill=\"#fff\"/><circle cx=\"328\" cy=\"250\" r=\"72\" fill=\"#fff\"/><circle cx=\"256\" cy=\"262\" r=\"50\" fill=\"#fff\"/><circle cx=\"208\" cy=\"226\" r=\"19\" fill=\"#3A9BDC\"/><circle cx=\"272\" cy=\"170\" r=\"19\" fill=\"#F2A93B\"/><circle cx=\"316\" cy=\"250\" r=\"19\" fill=\"#E0527A\"/><circle cx=\"252\" cy=\"262\" r=\"19\" fill=\"#8B6FE8\"/></svg>"],
+  ["sonne", "Sonne", "<svg viewBox=\"0 0 512 512\"><defs><linearGradient id=\"ig-sonne\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#58BAF8\"/><stop offset=\"1\" stop-color=\"#2A86DC\"/></linearGradient></defs><rect width=\"512\" height=\"512\" fill=\"url(#ig-sonne)\"/><line x1=\"350.0\" y1=\"238.0\" x2=\"384.0\" y2=\"238.0\" stroke=\"#FFD23F\" stroke-width=\"26\" stroke-linecap=\"round\"/><line x1=\"319.0\" y1=\"313.0\" x2=\"343.0\" y2=\"337.0\" stroke=\"#FFD23F\" stroke-width=\"26\" stroke-linecap=\"round\"/><line x1=\"244.0\" y1=\"344.0\" x2=\"244.0\" y2=\"378.0\" stroke=\"#FFD23F\" stroke-width=\"26\" stroke-linecap=\"round\"/><line x1=\"169.0\" y1=\"313.0\" x2=\"145.0\" y2=\"337.0\" stroke=\"#FFD23F\" stroke-width=\"26\" stroke-linecap=\"round\"/><line x1=\"138.0\" y1=\"238.0\" x2=\"104.0\" y2=\"238.0\" stroke=\"#FFD23F\" stroke-width=\"26\" stroke-linecap=\"round\"/><line x1=\"169.0\" y1=\"163.0\" x2=\"145.0\" y2=\"139.0\" stroke=\"#FFD23F\" stroke-width=\"26\" stroke-linecap=\"round\"/><line x1=\"244.0\" y1=\"132.0\" x2=\"244.0\" y2=\"98.0\" stroke=\"#FFD23F\" stroke-width=\"26\" stroke-linecap=\"round\"/><line x1=\"319.0\" y1=\"163.0\" x2=\"343.0\" y2=\"139.0\" stroke=\"#FFD23F\" stroke-width=\"26\" stroke-linecap=\"round\"/><circle cx=\"244\" cy=\"238\" r=\"78\" fill=\"#FFD23F\"/><g transform=\"translate(334 338) scale(1.25)\" fill=\"#fff\"><circle cx=\"-34\" cy=\"6\" r=\"26\"/><circle cx=\"0\" cy=\"-10\" r=\"34\"/><circle cx=\"36\" cy=\"6\" r=\"26\"/><rect x=\"-34\" y=\"4\" width=\"70\" height=\"28\" rx=\"14\"/></g></svg>"],
+  ["stern", "Stern", "<svg viewBox=\"0 0 512 512\"><defs><linearGradient id=\"ig-stern\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#313A50\"/><stop offset=\"1\" stop-color=\"#161B27\"/></linearGradient></defs><rect width=\"512\" height=\"512\" fill=\"url(#ig-stern)\"/><circle cx=\"146\" cy=\"160\" r=\"8\" fill=\"#fff\" opacity=\".8\"/><circle cx=\"378\" cy=\"178\" r=\"6\" fill=\"#fff\" opacity=\".7\"/><circle cx=\"366\" cy=\"366\" r=\"8\" fill=\"#fff\" opacity=\".8\"/><circle cx=\"150\" cy=\"350\" r=\"6\" fill=\"#fff\" opacity=\".7\"/><path d=\"M256.0 140.0L288.9 216.7L372.0 224.3L309.3 279.3L327.7 360.7L256.0 318.0L184.3 360.7L202.7 279.3L140.0 224.3L223.1 216.7Z\" fill=\"#FFD23F\" stroke=\"#FFD23F\" stroke-width=\"26\" stroke-linejoin=\"round\"/></svg>"],
+  ["regenbogen", "Regenbogen", "<svg viewBox=\"0 0 512 512\"><defs><linearGradient id=\"ig-regenbogen\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#EAF6FF\"/><stop offset=\"1\" stop-color=\"#CBE6FF\"/></linearGradient></defs><rect width=\"512\" height=\"512\" fill=\"url(#ig-regenbogen)\"/><path d=\"M106 332 A150 150 0 0 1 406 332\" fill=\"none\" stroke=\"#E0527A\" stroke-width=\"30\"/><path d=\"M138 332 A118 118 0 0 1 374 332\" fill=\"none\" stroke=\"#F2A93B\" stroke-width=\"30\"/><path d=\"M170 332 A86 86 0 0 1 342 332\" fill=\"none\" stroke=\"#58B368\" stroke-width=\"30\"/><path d=\"M202 332 A54 54 0 0 1 310 332\" fill=\"none\" stroke=\"#3A9BDC\" stroke-width=\"30\"/><g transform=\"translate(118 338) scale(1.05)\" fill=\"#fff\"><circle cx=\"-34\" cy=\"6\" r=\"26\"/><circle cx=\"0\" cy=\"-10\" r=\"34\"/><circle cx=\"36\" cy=\"6\" r=\"26\"/><rect x=\"-34\" y=\"4\" width=\"70\" height=\"28\" rx=\"14\"/></g><g transform=\"translate(394 338) scale(1.05)\" fill=\"#fff\"><circle cx=\"-34\" cy=\"6\" r=\"26\"/><circle cx=\"0\" cy=\"-10\" r=\"34\"/><circle cx=\"36\" cy=\"6\" r=\"26\"/><rect x=\"-34\" y=\"4\" width=\"70\" height=\"28\" rx=\"14\"/></g></svg>"],
+  ["kleeblatt", "Kleeblatt", "<svg viewBox=\"0 0 512 512\"><defs><linearGradient id=\"ig-kleeblatt\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#FFF8E8\"/><stop offset=\"1\" stop-color=\"#FBE7BF\"/></linearGradient></defs><rect width=\"512\" height=\"512\" fill=\"url(#ig-kleeblatt)\"/><path transform=\"translate(256 240) rotate(45) scale(1.3) translate(0 -38)\" d=\"M0 38C-8 30-52 6-52-22C-52-42-37-54-22-54C-12-54-4-49 0-40C4-49 12-54 22-54C37-54 52-42 52-22C52 6 8 30 0 38Z\" fill=\"#3FB572\"/><path transform=\"translate(256 240) rotate(135) scale(1.3) translate(0 -38)\" d=\"M0 38C-8 30-52 6-52-22C-52-42-37-54-22-54C-12-54-4-49 0-40C4-49 12-54 22-54C37-54 52-42 52-22C52 6 8 30 0 38Z\" fill=\"#2E9E5B\"/><path transform=\"translate(256 240) rotate(225) scale(1.3) translate(0 -38)\" d=\"M0 38C-8 30-52 6-52-22C-52-42-37-54-22-54C-12-54-4-49 0-40C4-49 12-54 22-54C37-54 52-42 52-22C52 6 8 30 0 38Z\" fill=\"#3FB572\"/><path transform=\"translate(256 240) rotate(315) scale(1.3) translate(0 -38)\" d=\"M0 38C-8 30-52 6-52-22C-52-42-37-54-22-54C-12-54-4-49 0-40C4-49 12-54 22-54C37-54 52-42 52-22C52 6 8 30 0 38Z\" fill=\"#2E9E5B\"/><path d=\"M256 262Q253 338 272 400\" fill=\"none\" stroke=\"#237A4B\" stroke-width=\"16\" stroke-linecap=\"round\"/></svg>"]
+];
 
 /* ===== Fachlogik ===== */
 const S = () => Store.S;
@@ -3013,7 +3055,7 @@ const UI = {
     const mq = matchMedia('(min-width: 760px) and (min-height: 500px)');
     const set = () => { this.wide = mq.matches; document.body.classList.toggle('wide', this.wide); };
     set(); mq.addEventListener ? mq.addEventListener('change', () => { set(); this.render(); }) : mq.addListener(() => { set(); this.render(); });
-    $('#rail').innerHTML = '<div class="logo" data-act="go" data-v="heute">' + LOGO + '</div>' +
+    $('#rail').innerHTML = '<div class="logo" data-act="go" data-v="heute">' + Sym.logo() + '</div>' +
       /* Menü darf bei wenig Höhe rollen – der Fuß (Sprechen, Kids, Schloss, Live) bleibt IMMER im Bild */
       '<div class="rail-nav">' + NAV.map(([k, t, i]) => '<button class="nv" data-act="go" data-v="' + k + '" data-nav="' + k + '">' + ic(i) + '<span>' + t + '</span></button>').join('') + '</div>' +
       '<div class="rail-ft"><button class="nv micbtn" data-act="voice" id="micbtn" hidden>' + ic('mic') + '<span>Sprechen</span></button>' +
@@ -6126,13 +6168,14 @@ setInterval(() => Wake.sync(), 30000);
 /* Mehr: nur noch die Sachen für die Familie – alles zum Einrichten liegt unter Einstellungen */
 const MORE_FAM = [['punkte', 'Punkte & Belohnungen', '⭐', 1], ['fotos', 'Fotos & Bilderrahmen', '🖼️', 1], ['kameras', 'Kameras', '📷', 1], ['pinnwand', 'Pinnwand', '📝'], ['abstimmen', 'Abstimmungen', '🗳️'], ['kids', 'Kids-Modus', '🧒'], ['muell', 'Müllkalender', '🗑️'], ['haus', 'Haus & Fristen', '🏠', 0, 'hfOpen'],
   ['stundenplan', 'Stundenplan', '🗓️'], ['bringen', 'Bringen & Holen', '🚸'], ['drucken', 'Ausdrucken', '🖨️', 0, 'prnOpen'], ['krank', 'Krank-Protokoll', '🌡️', 0, 'krOpen'], ['party', 'Party-Rechner', '🎉'], ['shelly', 'Licht & Rollläden', '💡'], ['chat', 'KI-Assistent', '🤖', 0, 'clOpen'], ['wecker', 'Wecker', '⏰'], ['erinnerungen', 'Erinnerungen', '🔔'], ['notfall', 'Notfall & Babysitter', '🆘'], ['neu', 'Was ist neu', '✨']];
-const SET_HUB = [['Familie', [['familie', '👨‍👩‍👧‍👦', 'Familie & Profile', 'Namen, Farben, Geburtstage'], ['kids', '🧒', 'Kids-Modus & Eltern-PIN', 'Was die Kinder dürfen']]],
+const SET_HUB = [['Familie', [['familie', '👨‍👩‍👧‍👦', 'Familie & Profile', 'Namen, Farben, Geburtstage'], ['kids', '🧒', 'Kids-Modus & Eltern-PIN', 'Was die Kinder dürfen'], ['symbol', '🖼️', 'App-Symbol', 'Motiv oder eigenes Foto']]],
   ['Verbinden', [['handy', '📱', 'Handys verbinden', 'iPhone per QR-Code'], ['konten', '🔗', 'Konten verbinden', 'Google, iCloud, E-Mail'], ['kalverb', '📅', 'Kalender verbinden', 'Abos und Feiertage'],
     ['apple', '🍎', 'iPhone-Erinnerungen', 'Kurzbefehl & Automation'], ['kameras', '📷', 'Kameras (EZVIZ)', 'Zugang & Klingel'], ['claude', '✨', 'Claude (KI)', 'Schlüssel & Sprachbefehle']]]];
 function hubState(k) {
   try {
     if (k === 'handy') { const n = Object.values(S().dev || {}).filter(x => x && x.ro !== 'wall').length; return n ? n + ' verbunden' : ''; }
     if (k === 'claude') return AI.on() ? '✓' : '';
+    if (k === 'symbol') { const s = Sym.get(); return s.k ? esc(Sym.name(s.k)) : ''; }
     if (k === 'kameras') return Cam.cfg() ? '✓' : '';
   } catch (e) { }
   return '';
@@ -6440,7 +6483,7 @@ ACT.reload = () => location.reload();
 /* Farb-Optik wählen: gilt sofort und nur für dieses Gerät */
 ACT.lookSet = a => { D.look = a.dataset.l || ''; saveDev(); applyTheme(); UI.render(); };
 ACT.logCopy = () => navigator.clipboard.writeText(Log.list.join('\n') + '\n' + navigator.userAgent + '\nv' + APP_V).then(() => toast('Kopiert – schick es Claude'));
-ACT.leave = async () => { if (!await UI.confirm('Dieses Gerät abmelden? Du kannst dich jederzeit mit dem Familiencode wieder verbinden.', { ok: 'Abmelden', danger: true })) return; Store.del('dev/' + D.id); Store.del('push/subs/' + D.id); await sleep(800); Store.close(); LS.del('fp_s_' + D.fk); LS.del('fp_q_' + D.fk); for (const k of ['code', 'fk', 'pk', 'm', 'ro']) delete D[k]; saveDev(); location.href = location.pathname; };
+ACT.leave = async () => { if (!await UI.confirm('Dieses Gerät abmelden? Du kannst dich jederzeit mit dem Familiencode wieder verbinden.', { ok: 'Abmelden', danger: true })) return; Store.del('dev/' + D.id); Store.del('push/subs/' + D.id); await sleep(800); Store.close(); LS.del('fp_s_' + D.fk); LS.del('fp_q_' + D.fk); for (const k of ['code', 'fk', 'pk', 'm', 'ro']) delete D[k]; saveDev(); LS.del(Sym.KEY); location.href = location.pathname; };
 
 
 /* ===== Anleitung mit Suche: alle Erklärungen an einer Stelle, nach Themen geordnet – dazu das Suchfeld auf „Mehr“ ===== */
@@ -6470,6 +6513,9 @@ const HELP = [
   { g: 'start', k: 'geraet', e: '🎨', t: 'Aussehen, Startseite, Wetter und Feiertage',
     kw: 'dunkel dark mode darkmode hell nachtmodus design theme farben farbe optik optiken bunt blau grün rosa lila rot gelb grau lautstärke ton leise startseite ort wetter bundesland feiertage karneval schulferien gerätename frühstück familienname', to: ['Einstellungen', 'go', 'einstellungen'],
     b: '<p>Mehr → Einstellungen → <b>Dieses Gerät</b> – gilt nur für das Gerät, das du gerade in der Hand hast: <b>Aussehen</b> (automatisch wie das Gerät, hell, dunkel oder „hell, nachts dunkel“), <b>Farben</b> (zehn Optiken von Klassisch über Meer, Wald und Beere bis Graphit – jede gibt es hell und dunkel), <b>Startseite</b>, <b>Lautstärke</b>, Gerätename – und wer du bist.</p><p>Weiter unten unter <b>Familie</b>, für alle Geräte: Familienname, Ort fürs Wetter, Bundesland für die Feiertage, Schulferien und Karnevalstage anzeigen, Frühstück im Essensplan.</p>' },
+  { g: 'start', k: 'symbol', e: '🖼️', t: 'App-Symbol ändern (Motiv oder eigenes Foto)',
+    kw: 'icon app-symbol appsymbol logo bild startbildschirm home-bildschirm homescreen motiv foto familienfoto zuhause herz stern regenbogen kleeblatt baum sonne neu hinzufügen', to: ['App-Symbol', 'go', 'symbol'],
+    b: '<p>Mehr → Einstellungen → <b>App-Symbol</b>: Wählt eines von neun Motiven oder ein <b>eigenes Foto</b>. Das Foto rückst du selbst zurecht (schieben, vergrößern, drehen); es bleibt in euren Familiendaten. Die Wahl gilt für die ganze Familie.</p><p><b>In der App</b> seht ihr das neue Symbol sofort. <b>Auf dem Startbildschirm</b> übernimmt ein Gerät es nur in dem Moment, in dem die App hinzugefügt wird – also einmal neu hinzufügen. Das alte Symbol erst löschen, wenn das neue da ist.</p><ol><li><b>iPhone:</b> auf der Seite „App-Symbol“ den Link kopieren, in <b>Safari</b> einsetzen und öffnen, dann Teilen → <b>Zum Home-Bildschirm</b>. Danach die neue App öffnen, deinen Namen antippen und die Mitteilungen wieder einschalten.</li><li><b>Android:</b> das alte Symbol deinstallieren (ohne „Daten löschen“), in Chrome die Adresse der App öffnen, Menü ⋮ → <b>Zum Startbildschirm hinzufügen</b>. Mit einem eigenen Foto bleibt dort das klassische Symbol; die Motive gehen.</li></ol>' },
   { g: 'kal', k: 'termin', e: '📅', t: 'Termin eintragen, ändern, wiederholen',
     kw: 'neuer termin kalender eintrag eintragen serie wiederholung erinnerung ganztägig ort notiz countdown löschen bearbeiten plus monat woche tag liste suchen', to: ['Kalender', 'go', 'kalender'],
     b: '<p>Im <b>Kalender</b> unten rechts auf den Plus-Knopf tippen. Titel eintragen und bei <b>Für wen?</b> die Personen antippen – der Termin bekommt ihre Farbe. Dazu nach Wunsch Beginn und Ende oder <b>Ganztägig</b>, Ort und Notiz.</p><ul><li><b>Wiederholen:</b> jeden Tag, jede Woche, alle 2 Wochen, jeden Monat, jedes Jahr oder benutzerdefiniert – mit oder ohne Ende.</li><li><b>Erinnerung:</b> von „zur Startzeit“ bis „2 Tage vorher“.</li><li><b>Countdown anzeigen:</b> zählt auf der Startseite die Tage herunter.</li><li><b>🚪 Kita oder Schule ist zu:</b> im Stundenplan steht an dem Tag „frei“.</li><li><b>🔒 Privat:</b> nur die gewählten Personen sehen ihn.</li></ul><p><b>Ändern oder löschen:</b> den Termin antippen. Bei einer Serie fragt die App, ob nur dieser Termin oder die ganze Serie gemeint ist – beim Löschen auch „dieser und alle folgenden“.</p><p>Oben wechselst du zwischen <b>Monat, Woche, Tag, Liste</b> und <b>Urlaub</b>. In der Liste steht ein Suchfeld für Termine. Statt zu tippen kannst du auch einen Zettel fotografieren – die KI liest die Termine heraus.</p>' },
@@ -6702,7 +6748,7 @@ const FIND_KW = {
   stundenplan: 'schule fächer stunden', bringen: 'abholen kita schule fahren', drucken: 'drucker pdf papier wochenplan drucken', krank: 'fieber medizin temperatur krankheit', party: 'gäste mengen feier grillen geburtstag',
   shelly: 'licht lampe rollladen rolladen rollo jalousie markise smart home', chat: 'ki claude künstliche intelligenz fragen chat assistent', wecker: 'alarm klingeln aufstehen', erinnerungen: 'erinnern erinnerung', notfall: 'babysitter 112 giftnotruf notruf arzt',
   neu: 'neuigkeiten verlauf wer hat was eingetragen', einstellungen: 'einstellung optionen dunkel dark mode aussehen design farben farbe optik lautstärke wetter ort feiertage pin kindersicherung sicherung backup fehlerprotokoll mitteilungen push abmelden zwischenstation familiencode',
-  familie: 'personen person profil geburtstag farbe foto name', handy: 'iphone handy qr familiencode gerät verbinden geräte', konten: 'google icloud apple gmail konto', kalverb: 'abo ics webcal link outlook', apple: 'siri kurzbefehl automation iphone', claude: 'ki schlüssel api guthaben sprachbefehle'
+  familie: 'personen person profil geburtstag farbe foto name', symbol: 'icon app-symbol appsymbol logo bild startbildschirm home-bildschirm motiv familienfoto', handy: 'iphone handy qr familiencode gerät verbinden geräte', konten: 'google icloud apple gmail konto', kalverb: 'abo ics webcal link outlook', apple: 'siri kurzbefehl automation iphone', claude: 'ki schlüssel api guthaben sprachbefehle'
 };
 /* Ziele, die keine eigene Kachel haben: [Titel, Symbol, Suchwörter, Aktion, Ansicht, Parameter] */
 const FIND_X = [
@@ -6787,6 +6833,152 @@ document.addEventListener('toggle', e => {
   const d = e.target; if (!d || !d.classList || !d.classList.contains('help') || UI.cur !== 'hilfe') return;
   if (d.open) { UI.p.open = d.dataset.hk; UI.p.sc = d.dataset.hk; } else if (UI.p.open === d.dataset.hk) UI.p.open = '';
 }, true);
+
+/* ===== App-Symbol: fertiges Motiv oder eigenes Foto – gilt für die ganze Familie =====
+   Ein Gerät übernimmt das Symbol nur in dem Moment, in dem die App auf den Startbildschirm kommt. Darum stehen die Verweise im Seitenkopf
+   (apple-touch-icon, icon, manifest) so früh wie möglich richtig: beim nächsten Start setzt sie schon die Start-Wache in index.html aus dem,
+   was das Gerät sich gemerkt hat (fp_sym). Fertige Motive sind feste Dateien der App. Das eigene Foto liegt nur in den Familiendaten; fürs
+   Symbol wird daraus auf dem Gerät ein kleines Bild gerechnet. Am Android-Gerät bleibt beim Foto das klassische Symbol: Chrome lässt
+   App-Symbole von einem Dienst bauen und bekäme dafür das Foto geschickt. */
+const Sym = {
+  KEY: 'fp_sym', _d: null, _run: 0, _n: 0,
+  raw() { const s = setting('icon', null); return s && typeof s === 'object' ? s : {}; },
+  /* k: '' = klassisch, Schlüssel eines Motivs oder 'foto' · b: Kennung des gespeicherten Fotos (bleibt, auch wenn gerade ein Motiv gewählt ist) */
+  get() { const s = this.raw(), b = typeof s.b === 'string' && /^[A-Za-z0-9_-]{4,40}$/.test(s.b) ? s.b : ''; return { k: s.k === 'foto' ? (b ? 'foto' : '') : (SYMBOLE.some(x => x[0] === s.k) ? s.k : ''), b }; },
+  name(k) { return k === 'foto' ? 'Eigenes Foto' : (SYMBOLE.find(x => x[0] === k) || [0, 'Klassisch'])[1]; },
+  /* Bild fürs Innere der App: Leiste am Tablet, Verbinden, Auswahl */
+  /* Jede Zeichnung bekommt eigene Namen für ihren Farbverlauf: Dasselbe Motiv steht oft mehrfach auf der Seite (Auswahl, oben, Leiste) –
+     und die Leiste ist am Handy ausgeblendet; ein Verlauf dort würde von den sichtbaren Bildern mitbenutzt und bliebe leer. */
+  art(k, b) { return k === 'foto' ? '<img data-blob="' + esc(b) + '" alt="">' : k ? (SYMBOLE.find(x => x[0] === k) || [0, 0, LOGO])[2].replace(/ig-[a-z]+/g, '$&-' + (++this._n)) : LOGO; },
+  logo() { const s = this.get(); return s.k ? '<span class="sym-in">' + this.art(s.k, s.b) + '</span>' : LOGO; },
+  paint() {
+    const s = this.get(), key = s.k + '|' + (s.k === 'foto' ? s.b : '');
+    for (const el of $$('#rail .logo, #setup .su-logo[data-sym]')) if (el._sym !== key) { el._sym = key; el.innerHTML = this.logo(); UI.blobs(el); }
+    const n = $('#setup .su-sym'); if (n) { n.hidden = !s.k; $('b', n).textContent = this.name(s.k); }           // Hinweis „Zum Home-Bildschirm“: welches Symbol gleich kommt
+  },
+  init() { Store.on(p => { if (p === '/' || /^set(\/|$)/.test(p)) this.apply(); }); this.apply(); },
+  /* Foto (Daten-URL) → quadratisches PNG in der gewünschten Größe */
+  png(url, size) {
+    return new Promise((res, rej) => {
+      const im = new Image();
+      im.onload = () => { try { const c = document.createElement('canvas'); c.width = c.height = size; const g = c.getContext('2d'), s = Math.min(im.naturalWidth, im.naturalHeight); g.imageSmoothingQuality = 'high'; g.drawImage(im, (im.naturalWidth - s) / 2, (im.naturalHeight - s) / 2, s, s, 0, 0, size, size); const d = c.toDataURL('image/png'); c.width = c.height = 0; res(d); } catch (e) { rej(e); } };
+      im.onerror = () => rej(new Error('Bild nicht lesbar')); im.src = url;
+    });
+  },
+  /* Verweise im Seitenkopf setzen und fürs nächste Mal merken */
+  async apply() {
+    const run = ++this._run, s = this.get();
+    const set = (rel, href) => { const l = document.querySelector('link[rel="' + rel + '"]'); if (l && l.getAttribute('href') !== href) l.setAttribute('href', href); };
+    this.paint();
+    if (s.k !== 'foto') {
+      set('apple-touch-icon', s.k ? 'i-' + s.k + '-180.png' : 'apple-touch-icon.png'); set('icon', s.k ? 'i-' + s.k + '-192.png' : 'icon-192.png'); set('manifest', s.k ? 'manifest-' + s.k + '.webmanifest' : 'manifest.webmanifest');
+      if (s.k) LS.set(this.KEY, { k: s.k }); else LS.del(this.KEY);
+      this._d = null; return true;
+    }
+    let d = this._d && this._d.b === s.b ? this._d.d : null;
+    if (!d) { const c = LS.get(this.KEY, null); if (c && c.k === 'foto' && c.b === s.b && /^data:image\/png;base64,/.test(c.d || '')) d = c.d; }
+    if (!d) {
+      try { const u = await Blobs.get(s.b); if (!u) return false; d = await this.png(u, 180); } catch (e) { Log.add('App-Symbol: ' + e.message); return false; }
+      if (run !== this._run) return false;                               // inzwischen wurde etwas anderes gewählt
+      LS.set(this.KEY, { k: 'foto', b: s.b, d });
+    }
+    this._d = { b: s.b, d };
+    set('apple-touch-icon', d); set('icon', d); set('manifest', 'manifest.webmanifest');
+    return true;
+  },
+
+  /* ---------- eigenes Foto zurechtrücken ---------- */
+  edit(file) {
+    const N = 512, st = { src: null, w: 0, h: 0, r: 0, z: 1, x: 0, y: 0 };
+    const sh = Sheet.open({ title: 'Foto als App-Symbol', html: '<div class="sye"><div class="sye-st" id="syest"><canvas id="syec" width="640" height="640"></canvas><i class="sye-m"></i><div class="sye-w">Bild wird geladen …</div></div>' +
+      '<div class="sye-z"><span>' + ic('search') + '</span><input type="range" id="syez" min="1" max="4" step="0.01" value="1" aria-label="Vergrößern"><button type="button" class="btn ghost sm" data-x="rot">↻ Drehen</button></div>' +
+      '<p class="hint">Mit dem Finger schieben, mit zwei Fingern oder dem Regler vergrößern. Die Ecken rundet das Gerät von selbst ab.</p>' +
+      '<div class="sye-pv"><span>So sieht es aus:</span><canvas id="syep1" width="132" height="132"></canvas><b>Familie</b></div>' +
+      '<div class="row end"><button type="button" class="btn pri" data-x="ok" disabled>Übernehmen</button></div></div>' });
+    const el = sh.el, cv = $('#syec', el), stage = $('#syest', el), zr = $('#syez', el), ok = $('[data-x="ok"]', el);
+    /* Größe des Bildes in Kantenlängen des Quadrats (füllt das Quadrat bei z = 1 gerade aus) */
+    const dim = () => { const rot = st.r % 180 !== 0, w = rot ? st.h : st.w, h = rot ? st.w : st.h, a = w / h; return a >= 1 ? [a * st.z, st.z] : [st.z, st.z / a]; };
+    const clamp = () => { const [bw, bh] = dim(), mx = (bw - 1) / 2, my = (bh - 1) / 2; st.x = Math.max(-mx, Math.min(mx, st.x)); st.y = Math.max(-my, Math.min(my, st.y)); };
+    const drawTo = (g, n) => {
+      const [bw, bh] = dim(), rot = st.r % 180 !== 0;
+      g.save(); g.fillStyle = '#fff'; g.fillRect(0, 0, n, n); g.translate(n / 2 + st.x * n, n / 2 + st.y * n); g.rotate(st.r * Math.PI / 180); g.imageSmoothingQuality = 'high';
+      const W = (rot ? bh : bw) * n, H = (rot ? bw : bh) * n; g.drawImage(st.src, -W / 2, -H / 2, W, H); g.restore();
+    };
+    const draw = () => { if (!st.src) return; clamp(); drawTo(cv.getContext('2d'), cv.width); drawTo($('#syep1', el).getContext('2d'), 132); zr.value = st.z; };
+    sh._sym = st; sh._draw = draw;
+    (async () => {
+      try {
+        const im = await loadImg(file), w = im.naturalWidth, h = im.naturalHeight, k = Math.min(1, 1600 / Math.max(w, h));
+        const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w * k)); c.height = Math.max(1, Math.round(h * k));
+        const g = c.getContext('2d'); if (!g) throw new Error('Zu wenig Speicher für das Bild'); g.imageSmoothingQuality = 'high'; g.drawImage(im, 0, 0, c.width, c.height);
+        st.src = c; st.w = c.width; st.h = c.height; const wt = $('.sye-w', el); if (wt) wt.remove(); ok.disabled = false; draw();
+      } catch (e) { toast(esc(e.message || 'Bild nicht lesbar'), { bad: true }); sh.close(); }
+    })();
+    /* schieben (ein Finger) und vergrößern (zwei Finger) */
+    const pts = new Map(); let last = null;
+    const mid = () => { const a = [...pts.values()]; return a.length < 2 ? null : { d: Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y), x: (a[0].x + a[1].x) / 2, y: (a[0].y + a[1].y) / 2 }; };
+    stage.addEventListener('pointerdown', e => { if (!st.src) return; e.preventDefault(); try { stage.setPointerCapture(e.pointerId); } catch (x) { } pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); last = mid(); });
+    stage.addEventListener('pointermove', e => {
+      const p = pts.get(e.pointerId); if (!p || !st.src) return; const side = stage.getBoundingClientRect().width || 1;
+      if (pts.size === 1) { st.x += (e.clientX - p.x) / side; st.y += (e.clientY - p.y) / side; p.x = e.clientX; p.y = e.clientY; }
+      else { p.x = e.clientX; p.y = e.clientY; const m = mid(); if (m && last && last.d > 0) { const z = Math.max(1, Math.min(4, st.z * m.d / last.d)); st.x = st.x * z / st.z + (m.x - last.x) / side; st.y = st.y * z / st.z + (m.y - last.y) / side; st.z = z; } last = m; }
+      draw();
+    });
+    const up = e => { pts.delete(e.pointerId); last = mid(); };
+    stage.addEventListener('pointerup', up); stage.addEventListener('pointercancel', up);
+    stage.addEventListener('wheel', e => { if (!st.src) return; e.preventDefault(); const z = Math.max(1, Math.min(4, st.z * (e.deltaY < 0 ? 1.08 : 1 / 1.08))); st.x *= z / st.z; st.y *= z / st.z; st.z = z; draw(); }, { passive: false });
+    zr.addEventListener('input', () => { const z = Math.max(1, Math.min(4, +zr.value || 1)); st.x *= z / st.z; st.y *= z / st.z; st.z = z; draw(); });
+    el.addEventListener('click', async e => {
+      const b = e.target.closest('[data-x]'); if (!b || !st.src) return;
+      if (b.dataset.x === 'rot') { st.r = (st.r + 90) % 360; const x = st.x; st.x = -st.y; st.y = x; draw(); return; }
+      if (b.dataset.x !== 'ok') return;
+      b.disabled = true;
+      try {
+        const c = document.createElement('canvas'); c.width = c.height = N; clamp(); drawTo(c.getContext('2d'), N); const url = c.toDataURL('image/jpeg', .9); c.width = c.height = 0;
+        const old = Sym.get().b, id = 'y' + uid(); await Blobs.put(id, url);
+        Store.set('set/icon', { k: 'foto', b: id, at: Date.now() }); if (old && old !== id) Blobs.del(old);
+        sh.close(); toast('Euer Foto ist jetzt das App-Symbol ✓');
+      } catch (x) { b.disabled = false; toast('Das Foto ließ sich nicht speichern (' + esc(x.message || x) + ')', { bad: true }); }
+    });
+    return sh;
+  }
+};
+
+const symPick = () => Pick.input('symfoto', { accept: 'image/*' }, fs => Lock.need('x', () => Sym.edit(fs[0])));
+V.symbol = {
+  title() { return backSet() + '<h2>App-Symbol</h2>'; },
+  render() {
+    const s = Sym.get(), pick = symPick(), android = /Android/.test(navigator.userAgent), base = location.host + location.pathname.replace(/index\.html$/, '').replace(/\/$/, '');
+    const tile = (k, name, art, on) => '<button type="button" class="sy" data-act="symSet" data-k="' + k + '" aria-pressed="' + on + '" aria-label="App-Symbol: ' + name + '"><span class="sy-i">' + art + '</span><span class="sy-n">' + name + '</span></button>';
+    const det = (open, t, body) => '<details class="card help sy-how"' + (open ? ' open' : '') + '><summary><b>' + t + '</b></summary>' + body + '</details>';
+    return '<div class="symbol"><div class="card sy-top"><span class="sy-big">' + Sym.art(s.k, s.b) + '</span><div class="mrow-t"><b>' + Sym.name(s.k) + '</b><small>Gilt für die ganze Familie. In der App seht ihr es sofort, auf dem Startbildschirm nach dem neuen Hinzufügen.</small></div></div>' +
+      '<div class="sys">' + tile('', 'Klassisch', LOGO, !s.k) + SYMBOLE.map(([k, n, svg]) => tile(k, n, svg, s.k === k)).join('') +
+      (s.b ? tile('foto', 'Eigenes Foto', '<img data-blob="' + esc(s.b) + '" alt="">', s.k === 'foto') : '<label class="sy" for="' + pick + '" aria-label="App-Symbol: eigenes Foto wählen"><span class="sy-i sy-add">' + ic('photo') + '</span><span class="sy-n">Eigenes Foto</span></label>') + '</div>' +
+      (s.b ? '<div class="row wrap sy-ft"><label class="btn ghost" for="' + pick + '">' + ic('photo') + ' Anderes Foto</label><button class="btn ghost" data-act="symFotoDel">' + ic('trash') + ' Foto entfernen</button></div>' : '') +
+      '<p class="hint">Beim eigenen Foto rückst du das Bild selbst zurecht. Es bleibt in euren Familiendaten.' + (s.k === 'foto' && android ? ' <b>An diesem Android-Gerät</b> bleibt auf dem Startbildschirm das klassische Symbol – in der App seht ihr euer Foto.' : '') + '</p>' +
+      '<h4>So kommt das Symbol auf den Startbildschirm</h4><p class="hint">Ein Gerät übernimmt das Symbol nur in dem Moment, in dem die App hinzugefügt wird. Darum: einmal neu hinzufügen (etwa zwei Minuten je Gerät). Das alte Symbol erst löschen, wenn das neue da ist.</p>' +
+      det(isIOS, 'iPhone und iPad', '<ol><li><button class="btn ghost sm" data-act="symLink">' + ic('copy') + ' Link kopieren</button> – oder am Tablet unter <b>Handys verbinden</b> den QR-Code scannen.</li>' +
+        '<li><b>Safari</b> öffnen, in die Adresszeile tippen, <b>Einsetzen</b> und öffnen.</li><li>In Safari: <b>Teilen</b> ' + ic('share', 'xs') + ' → <b>Zum Home-Bildschirm</b>. Dort steht schon das neue Symbol – dann <b>Hinzufügen</b>.</li>' +
+        '<li>Die neue App öffnen, deinen Namen antippen und unter Einstellungen die <b>Mitteilungen</b> wieder einschalten.</li><li>Das alte Symbol gedrückt halten → <b>App entfernen</b>.</li></ol>' +
+        '<p class="hint">Steht im Fenster „Zum Home-Bildschirm“ noch das alte Symbol: abbrechen, kurz warten, noch einmal auf Teilen tippen.</p>') +
+      det(android, 'Android-Tablet und -Handy', '<ol><li><b>Chrome</b> öffnen und <b>' + esc(base) + '</b> aufrufen. <button class="btn ghost sm" data-act="symLink" data-plain="1">' + ic('copy') + ' Adresse kopieren</button></li>' +
+        '<li>Das alte Symbol gedrückt halten → <b>Deinstallieren</b>. Den Haken „Daten löschen“ dabei <b>nicht</b> setzen – sonst muss das Gerät neu verbunden werden.</li>' +
+        '<li>In Chrome: Menü <b>⋮</b> → <b>Zum Startbildschirm hinzufügen</b> → <b>Installieren</b>. Dort steht schon das neue Symbol.</li></ol>' +
+        '<p class="hint">Mit einem eigenen Foto bleibt hier das klassische Symbol. Die fertigen Motive gehen.</p>') +
+      det(!isIOS && !android, 'Computer und Auto', '<p>Im Browser gibt es kein eigenes App-Symbol. Dort ändert sich nur das kleine Bild am Reiter und am Lesezeichen.</p>') + '</div>';
+  }
+};
+ACT.symSet = a => Lock.need('x', () => {
+  const k = a.dataset.k || '', cur = Sym.get(); if (k === cur.k) return;
+  if (!k && !cur.b) Store.del('set/icon'); else Store.set('set/icon', JSON.parse(JSON.stringify({ k: k || undefined, b: cur.b || undefined, at: Date.now() })));
+  toast('App-Symbol: ' + esc(Sym.name(k)) + ' ✓');
+});
+ACT.symFotoDel = () => Lock.need('x', async () => {
+  const cur = Sym.get(); if (!cur.b || !await UI.confirm('Das Foto entfernen? Als Symbol gilt dann wieder „' + (cur.k === 'foto' ? 'Klassisch' : esc(Sym.name(cur.k))) + '“.', { ok: 'Entfernen', danger: true })) return;
+  const k = cur.k === 'foto' ? '' : cur.k; if (k) Store.set('set/icon', { k, at: Date.now() }); else Store.del('set/icon');
+  Blobs.del(cur.b);
+});
+ACT.symLink = a => { const url = a.dataset.plain ? location.origin + location.pathname.replace(/index\.html$/, '') : joinUrl(); (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(() => toast('Kopiert ✓'), () => toast(esc(url), { ms: 9000 })); };
 
 /* ===== Neuigkeiten: wer hat was eingetragen – erscheint kurz auf allen anderen Geräten ===== */
 const ACT_VIEW = { ev: 'kalender', ls: 'listen', rm: 'erinnerungen', tk: 'aufgaben', ph: 'fotos', ml: 'essen', ap: 'listen', pk: 'urlaub' };
@@ -18697,23 +18889,24 @@ const Setup = {
     const k = await keysFor(code); let ok;
     try { ok = await Store.exists(k.fk); } catch (e) { this.joinScreen(code, 'Keine Verbindung zum Server. Bitte Internet prüfen und nochmal versuchen.'); return; }
     if (!ok) { this.joinScreen(code, 'Diesen Familiencode gibt es nicht. Bitte nochmal vom Tablet abschreiben.'); return; }
-    if (D.fk && D.fk !== k.fk) { Store.close(); LS.del('fp_s_' + D.fk); LS.del('fp_q_' + D.fk); }
+    if (D.fk && D.fk !== k.fk) { Store.close(); LS.del('fp_s_' + D.fk); LS.del('fp_q_' + D.fk); LS.del(Sym.KEY); }
     Object.assign(D, { code, fk: k.fk, pk: k.pk }); saveDev();
     Store.init(); Store.connect();
     for (let i = 0; i < 60 && !Store.ready; i++) await sleep(250);
+    Sym.apply();                                                          // das Symbol der Familie gilt schon jetzt – bevor jemand „Zum Home-Bildschirm“ antippt
     this.who();
   },
   who() {
     /* im Browser eines Autos (Tesla) gibt es keine Auswahl: dort läuft immer die ruhige Auto-Ansicht */
     if (isCarUA()) {
-      const el = this.frame('<div class="su-logo">' + LOGO + '</div><h2>Verbunden mit „' + esc(getP(S(), 'meta/name') || 'Familie') + '“ ✓</h2><p>Das ist der Browser im Auto. Der Familienplaner zeigt hier die ruhige <b>Auto-Ansicht</b>:</p>' +
+      const el = this.frame('<div class="su-logo" data-sym="1">' + Sym.logo() + '</div><h2>Verbunden mit „' + esc(getP(S(), 'meta/name') || 'Familie') + '“ ✓</h2><p>Das ist der Browser im Auto. Der Familienplaner zeigt hier die ruhige <b>Auto-Ansicht</b>:</p>' +
         '<ul class="su-list"><li>Nichts geht von selbst auf, kein Ton.</li><li>Kein Kids-Modus, keine Spiele.</li><li>Privates ist nicht zu sehen; Bereiche nur für die Eltern öffnen sich mit der Eltern-PIN.</li></ul>' +
         '<p class="hint">Gedacht für den Beifahrer. Wer fährt, schaut auf die Straße.</p><button class="btn pri big wide" data-car="1">Verstanden – los</button>');
       el.onclick = e => { if (e.target.closest('[data-car]')) { D.ro = 'car'; D.m = null; D.kids = false; D.nm = 'Auto'; saveDev(); this.done(false); } };
       return;
     }
     const ppl = M.people();
-    const el = this.frame('<div class="su-logo">' + LOGO + '</div><h2>Verbunden mit „' + esc(getP(S(), 'meta/name') || 'Familie') + '“ ✓</h2><p>Wer bist du?</p><div class="su-who">' + ppl.map(m => '<button data-me="' + m.id + '">' + av(m, 64) + '<b>' + esc(m.n) + '</b></button>').join('') + '</div><button class="btn ghost wide" data-wall="1">🖼️ Das ist ein Tablet für alle</button><button class="btn ghost wide su-car" data-car="1">🚗 Das ist ein Bildschirm im Auto</button>');
+    const el = this.frame('<div class="su-logo" data-sym="1">' + Sym.logo() + '</div><h2>Verbunden mit „' + esc(getP(S(), 'meta/name') || 'Familie') + '“ ✓</h2><p>Wer bist du?</p><div class="su-who">' + ppl.map(m => '<button data-me="' + m.id + '">' + av(m, 64) + '<b>' + esc(m.n) + '</b></button>').join('') + '</div><button class="btn ghost wide" data-wall="1">🖼️ Das ist ein Tablet für alle</button><button class="btn ghost wide su-car" data-car="1">🚗 Das ist ein Bildschirm im Auto</button>');
     el.onclick = e => {
       const b = e.target.closest('[data-me]'); if (b) { D.m = b.dataset.me; D.ro = 'phone'; saveDev(); this.done(false); }
       if (e.target.closest('[data-wall]')) { D.ro = 'wall'; D.m = null; D.nm = 'Tablet'; saveDev(); this.done(false); }
@@ -18732,8 +18925,9 @@ const Setup = {
   a2hs() {
     const url = location.origin + location.pathname.replace(/index\.html$/, '') + '?join=' + D.code;
     history.replaceState(null, '', url);
-    const el = this.frame('<div class="su-logo">' + LOGO + '</div><h2>Fast fertig: aufs Home-Bildschirm holen</h2><ol class="a2hs"><li>Unten in Safari auf <b>Teilen</b> <span class="shareic">' + ic('share') + '</span> tippen.</li><li>Nach unten scrollen: <b>Zum Home-Bildschirm</b>.</li><li>Oben rechts <b>Hinzufügen</b>.</li><li>Die neue App <b>Familie</b> auf dem Home-Bildschirm öffnen.</li></ol><p class="hint">Nur so gibt es Mitteilungen und Vollbild. Die Verbindung ist schon gespeichert.</p><button class="btn ghost wide" data-x="skip">Erstmal hier in Safari weiter</button>');
+    const el = this.frame('<div class="su-logo" data-sym="1">' + Sym.logo() + '</div><p class="su-sym" hidden>Euer App-Symbol: <b></b></p><h2>Fast fertig: aufs Home-Bildschirm holen</h2><ol class="a2hs"><li>Unten in Safari auf <b>Teilen</b> <span class="shareic">' + ic('share') + '</span> tippen.</li><li>Nach unten scrollen: <b>Zum Home-Bildschirm</b>.</li><li>Oben rechts <b>Hinzufügen</b> – im Fenster siehst du schon euer App-Symbol.</li><li>Die neue App <b>Familie</b> auf dem Home-Bildschirm öffnen.</li></ol><p class="hint">Nur so gibt es Mitteilungen und Vollbild. Die Verbindung ist schon gespeichert.</p><button class="btn ghost wide" data-x="skip">Erstmal hier in Safari weiter</button>');
     el.onclick = e => { if (e.target.closest('[data-x]')) { this.close(); start(); } };
+    Sym.apply();                                                          // Verweise im Seitenkopf und das Bild oben stimmen, bevor jemand auf „Teilen“ tippt
   }
 };
 
@@ -18771,7 +18965,7 @@ function start() {
   if (_started) return; _started = true;
   Store.init(); applyTheme(); UI.init();
   if (!D.v11) { D.v11 = 1; D.idle = 0; saveDev(); }   // ab 1.1: kein automatischer Bildschirmschoner mehr
-  Act.init(); AppleIn.init(); Cam.init(); Acc.init(); CamDash.init();
+  Act.init(); AppleIn.init(); Cam.init(); Acc.init(); CamDash.init(); Sym.init();
   const v = D.start || 'heute'; UI.go(V[v] ? v : 'heute');
   Store.connect(); Store.watch(); Alerts.init(); Idle.init(); Wake.sync();
   Kids.init(); Cmd.init(); Muell.init(); Bell.init(); Mit.init(); Bk.init(); Wk.init();
@@ -18810,6 +19004,8 @@ function boot() {
   if (jc && jc !== D.code) { Setup.join(jc); return; }
   if (!D.fk) { Setup.welcome(); return; }
   start();
+  /* iPhone in Safari mit dem Verbinden-Link, obwohl schon verbunden: Hier will jemand die App (neu) auf den Home-Bildschirm holen – etwa wegen eines neuen Symbols */
+  if (jc && isIOS && !isStandalone() && !isShared()) Setup.a2hs();
 }
 document.addEventListener('DOMContentLoaded', boot);
 
