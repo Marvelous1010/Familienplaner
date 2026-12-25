@@ -1975,10 +1975,36 @@ body.car .kidsbtn,body.car .tbk{display:none}
 .eb-lvl{list-style:none;margin:0 0 6px;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 14px}.eb-lvl li{display:flex;align-items:center;gap:6px;min-width:0;padding:3px 0}.eb-lvl li b{flex:1;min-width:0;font-size:13.5px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.eb-lvl .eb-ic{width:24px;font-size:17px}
 .eb-ft{max-width:620px;margin:4px auto 20px}
 @media(max-width:520px){.eb-x,.eb-lvl{grid-template-columns:minmax(0,1fr)}.eb-t b{font-size:17px}}
+
+/* ===== Zustand der App (Dauerlauf): Übersicht, Zeilen mit Ampel, „Wo liegt wie viel?“, Band auf „Heute“ ===== */
+.zs{max-width:760px;margin:0 auto}
+.zs-sum{display:flex;gap:14px;align-items:center;padding:16px}
+.zs-sum .zs-big{font-size:38px;line-height:1}
+.zs-sum b{display:block;font-size:19px}.zs-sum small{display:block;color:var(--ink2);font-size:14px;line-height:1.35;margin-top:2px}
+.zs-sum.ok{box-shadow:inset 0 0 0 2px var(--ok),var(--sh)}.zs-sum.hint{box-shadow:inset 0 0 0 2px var(--warn),var(--sh)}.zs-sum.bad{box-shadow:inset 0 0 0 2px var(--bad),var(--sh)}
+.zs-l{padding:0;overflow:hidden}
+.zs-row{display:flex;gap:12px;align-items:center;padding:11px 14px;border-bottom:1px solid var(--line)}.zs-row:last-child{border-bottom:0}
+.zs-e{font-size:23px;line-height:1;flex:none;width:30px;text-align:center}
+.zs-t{flex:1;min-width:0}.zs-t b{display:block;font-size:15px}.zs-t small{display:block;color:var(--ink2);font-size:13px;line-height:1.38;margin-top:1px}
+.zs-dot{flex:none;width:12px;height:12px;border-radius:50%;background:var(--ok)}
+.zs-row.lv1 .zs-dot{background:var(--warn)}.zs-row.lv2 .zs-dot{background:var(--bad)}
+.zs-row.lv2{background:color-mix(in srgb,var(--bad) 8%,transparent)}
+.zs-row .btn{flex:none}
+.zs-ar{padding:12px 14px}.zs-ar p{margin:0 0 8px}
+.zs-a{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 5.2em;gap:10px;align-items:center;font-size:13.5px;padding:3px 0}
+.zs-a span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.zs-a i{height:9px;border-radius:5px;background:var(--line);overflow:hidden}.zs-a i b{display:block;height:100%;border-radius:5px;background:var(--acc)}
+.zs-a em{font-style:normal;color:var(--ink2);text-align:right;font-variant-numeric:tabular-nums}
+.zs-ar .zs-dev{margin:10px 0 0}.zs-ar .zs-dev:empty{display:none}
+.zs-log{max-height:52vh;overflow:auto;white-space:pre-wrap;word-break:break-word;font-size:12px;line-height:1.4;background:var(--bg);border-radius:12px;padding:10px;margin:0 0 10px}
+.zs-ban{display:flex;gap:12px;align-items:center;width:100%;text-align:left;border:1.5px solid var(--bad);font:inherit;color:var(--ink);cursor:pointer;background:var(--card);border-radius:16px;padding:11px 14px;margin:0 0 12px}
+.zs-ban .zs-bi{font-size:24px;line-height:1;flex:none}.zs-bt{flex:1;min-width:0}.zs-bt b{display:block;font-size:15.5px}.zs-bt small{display:block;color:var(--ink2);font-size:13px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.zs-ban svg{flex:none;opacity:.5}
+@media(max-width:560px){.zs-a{grid-template-columns:minmax(0,8.5em) minmax(0,1fr) 4.8em;gap:8px}.zs-row{padding:10px 12px;gap:10px}.zs-sum{padding:14px}}
 </style>
 </head>
 <body>
-<!-- Familienplaner · Version 1.40.0 · Stand 25.12.2026 06:27 -->
+<!-- Familienplaner · Version 1.41.0 · Stand 25.12.2026 08:30 -->
 <div class="app"><nav id="rail"></nav><div id="main"><header id="top"></header><section id="view"></section><nav id="tabs"></nav></div></div>
 <button id="fab" aria-label="Neu" style="display:none"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
 <div id="sheets"></div><div id="toasts"></div>
@@ -2021,7 +2047,7 @@ body.car .kidsbtn,body.car .tbk{display:none}
 <script>
 'use strict';
 /* ===== Familienplaner · Kern ===== */
-const APP_V = '1.40.0', APP_STAND = '25.12.2026 06:27', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
+const APP_V = '1.41.0', APP_STAND = '25.12.2026 08:30', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -2034,7 +2060,7 @@ const isStandalone = () => !!(navigator.standalone || matchMedia('(display-mode:
 
 const LS = {
   get(k, d = null) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
-  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { Log.add('Speicher voll: ' + k); return false; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { if (k !== 'fp_log') Log.add('Speicher voll: ' + k); return false; } },   // das Protokoll selbst nie melden – sonst liefe es im Kreis
   del(k) { try { localStorage.removeItem(k); } catch (e) { } }
 };
 
@@ -2268,11 +2294,28 @@ const Store = {
   base() { return DB_URL + '/k/' + D.fk; },
   init() {
     if (this._for === D.fk) return; this._for = D.fk;
-    this.S = LS.get('fp_s_' + D.fk, {}) || {}; this.q = LS.get('fp_q_' + D.fk, []) || [];
+    this.S = LS.get('fp_s_' + D.fk, {}) || {}; this.q = LS.get('fp_q_' + D.fk, []) || []; this.big = !!LS.get('fp_sbig_' + D.fk, 0);
+    const had = !!Object.keys(this.S).length;
     for (const op of this.q) if (op.m === 'set' || op.m === 'upd' || op.m === 'del') this.S = applyOp(this.S, op);
-    this.ready = !!Object.keys(this.S).length;
+    /* liegt der Stand im großen Gerätespeicher, sind hier erst die wartenden Änderungen da – das ist noch kein Stand, mit dem die App starten darf */
+    this.ready = had || (!this.big && !!Object.keys(this.S).length);
+    /* ein großer Stand liegt im großen Gerätespeicher (siehe persist): Er kommt einen Augenblick später – außer das Netz war schneller */
+    if (!this.ready && this.big) { const fk = D.fk; IDB.get('st_' + fk).then(v => { if (!v || typeof v !== 'object' || this.ready || D.fk !== fk) return; this.S = v; for (const op of this.q) if (op.m === 'set' || op.m === 'upd' || op.m === 'del') this.S = applyOp(this.S, op); this.ready = true; this.emit('/'); }); }
+    /* das Gerät bitten, die Daten der App nicht von selbst wegzuräumen (wenn der Platz knapp wird) */
+    try { if (navigator.storage && navigator.storage.persist) navigator.storage.persisted().then(p => { if (!p) return navigator.storage.persist(); }).catch(() => { }); } catch (e) { }
   },
-  persist: debounce(function () { LS.set('fp_s_' + D.fk, Store.S); LS.set('fp_q_' + D.fk, Store.q); }, 300),
+  /* Stand auf dem Gerät merken – für den Start ohne Netz. Der kleine Speicher fasst nur rund 2,5 Millionen Zeichen (Safari); wird der Stand über die Jahre
+     größer (BIG) oder ist der kleine Speicher voll, liegt er stattdessen im großen Gerätespeicher. Schrumpft er wieder deutlich, zieht er zurück. */
+  BIG: 1500000, big: false, size: 0,
+  persist: debounce(function () {
+    const k = 'fp_s_' + D.fk; let txt; try { txt = JSON.stringify(Store.S); } catch (e) { return; }
+    Store.size = txt.length; let ok = false;
+    if (txt.length <= (Store.big ? Store.BIG * .7 : Store.BIG)) { try { localStorage.setItem(k, txt); ok = true; } catch (e) { } }
+    if (ok && Store.big) { Store.big = false; LS.del('fp_sbig_' + D.fk); IDB.del('st_' + D.fk); }
+    if (!ok) { if (!Store.big) { Store.big = true; LS.del(k); LS.set('fp_sbig_' + D.fk, 1); Log.add('Der Stand liegt jetzt im großen Gerätespeicher (' + Math.round(txt.length / 1024) + ' KB)'); } Store.bigSave(); }
+    LS.set('fp_q_' + D.fk, Store.q);
+  }, 300),
+  bigSave: debounce(function () { IDB.put('st_' + D.fk, Store.S); }, 1200),
   on(fn) { this.subs.add(fn); return () => this.subs.delete(fn); },
   emit(p) { for (const f of this.subs) { try { f(p); } catch (e) { Log.add('Anzeige: ' + e.message); } } },
   setStatus(s, err = '') { if (this.status !== s || this.err !== err) { this.status = s; this.err = err; this.emit('#status'); } },
@@ -2515,9 +2558,18 @@ const FERIEN = { NW: [['Sommerferien', '2026-07-20', '2026-09-01'], ['Herbstferi
   ['Osterferien', '2029-03-26', '2029-04-07'], ['Pfingstferien', '2029-05-22', '2029-05-22'], ['Sommerferien', '2029-07-02', '2029-08-14'], ['Herbstferien', '2029-10-15', '2029-10-27'], ['Weihnachtsferien', '2029-12-20', '2030-01-04'],
   ['Osterferien', '2030-04-15', '2030-04-27'], ['Sommerferien', '2030-06-24', '2030-08-06']] };
 const Fer = {
-  has() { return !!FERIEN[setting('bl', '')]; },
+  /* nachgeladene Ferien (holt die Zwischenstation einmal im Monat, fer { bl, l }) – nur fürs eingestellte Bundesland und erst ab dem Ende der eingebauten Tabelle */
+  extra() {
+    const f = S().fer, bl = setting('bl', ''); if (!f || f.bl !== bl || !f.l) return [];
+    const base = FERIEN[bl] || [], last = base.length ? base[base.length - 1][2] : '', ok = d => /^\d{4}-\d\d-\d\d$/.test(String(d || ''));
+    return Object.values(f.l).filter(x => x && ok(x[1]) && ok(x[2]) && x[2] >= x[1] && x[1] > last).map(x => [String(x[0] || 'Ferien'), x[1], x[2]]).sort((a, b) => (a[1] < b[1] ? -1 : 1));
+  },
+  all() { return (FERIEN[setting('bl', '')] || []).concat(this.extra()); },
+  /* bis wann die Ferien bekannt sind (letzter Ferientag) – '' wenn es gar keine gibt */
+  until() { return this.all().reduce((m, f) => (f[2] > m ? f[2] : m), ''); },
+  has() { return this.all().length > 0; },
   on() { return this.has() && setting('ferien', true) !== false; },
-  list() { return this.on() ? FERIEN[setting('bl', '')].map(f => ({ t: f[0], s: f[1], e: f[2] })) : []; },
+  list() { return this.on() ? this.all().map(f => ({ t: f[0], s: f[1], e: f[2] })) : []; },
   at(d) { return this.list().find(f => d >= f.s && d <= f.e) || null; },
   between(a, b) { return this.list().filter(f => f.e >= a && f.s <= b); },
   span(f) { return f.s === f.e ? Dt.fmt(f.s, 'dm') : (f.s.slice(0, 7) === f.e.slice(0, 7) ? +f.s.slice(8) + '.' : Dt.fmt(f.s, 'dm')) + ' – ' + Dt.fmt(f.e, 'dm'); }
@@ -2576,7 +2628,8 @@ const Ev = {
       }
     } else if (r.f === 'y') {
       const md = sd.slice(4);
-      for (let y = +sd.slice(0, 4); y <= +to.slice(0, 4) && n < maxN && guard++ < 300; y += iv) { const d = y + md; if (+d.slice(8, 10) <= Dt.dim(y, +d.slice(5, 7))) emit(d); }
+      /* am 29. Februar angelegt: in Jahren ohne Schalttag am 28. (wie bei den Geburtstagen) */
+      for (let y = +sd.slice(0, 4); y <= +to.slice(0, 4) && n < maxN && guard++ < 300; y += iv) { let d = y + md; if (md === '-02-29' && Dt.dim(y, 2) < 29) d = y + '-02-28'; if (+d.slice(8, 10) <= Dt.dim(y, +d.slice(5, 7))) emit(d); }
     }
     return out;
   },
@@ -6219,6 +6272,7 @@ document.addEventListener('change', async e => {
 let phBusy = 0; const phMore = [];
 async function phUpload(files) {
   files = [...(files || [])]; if (!files.length) return;
+  if (typeof Zs !== 'undefined' && Zs.photoFull()) { toast('Der Foto-Speicher ist fast voll – bitte zuerst alte Fotos löschen. (Mehr → Einstellungen → Zustand der App)', { bad: true, ms: 7000 }); return; }
   if (phBusy) { phMore.push(...files); return; }
   phBusy = 1; let ok = 0, bad = 0, i = 0;
   const wait = (p, ms) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('dauert zu lange')), ms))]);
@@ -6328,10 +6382,12 @@ const Night = {
   show() {
     this.on = true; Frame.stop(); if (typeof Cam !== 'undefined' && Cam.live) Cam.stop(true, '', true); const el = this.el = document.createElement('div'); el.id = 'night'; el.innerHTML = '<div class="nclock"></div>'; document.body.appendChild(el);
     el.addEventListener('pointerdown', e => { e.preventDefault(); this.wakeUntil = Date.now() + 2 * 60000; this.hide(); Idle.last = Date.now(); });
-    this.draw();
+    this.draw(); this.tell();
   },
+  /* geht der Bildschirm in der Nachtruhe aus, sagt das Tablet vorher Bescheid (und danach, dass es wieder da ist) – sonst sähe es wie ein Ausfall aus */
+  tell() { try { if ((D.night || {}).off || getP(S(), 'dev/' + D.id + '/zz')) devBeat(true); } catch (e) { } },
   draw() { if (!this.el) return; const c = $('.nclock', this.el), n = new Date(); c.textContent = Dt.hm(n); c.style.transform = 'translate(' + ((n.getMinutes() % 7) * 9 - 27) + 'px,' + ((n.getMinutes() % 5) * 11 - 22) + 'px)'; this.el.classList.toggle('black', !!(D.night || {}).black); },
-  hide() { this.on = false; if (this.el) { this.el.remove(); this.el = null; } Wake.sync(); }
+  hide() { this.on = false; if (this.el) { this.el.remove(); this.el = null; } Wake.sync(); this.tell(); }
 };
 setInterval(() => Night.on && Night.draw(), 30000);
 
@@ -6373,6 +6429,7 @@ function hubState(k) {
     if (k === 'claude') return AI.on() ? '✓' : '';
     if (k === 'symbol') { const s = Sym.get(); return s.k ? esc(Sym.name(s.k)) : ''; }
     if (k === 'kameras') return Cam.cfg() ? '✓' : '';
+    if (k === 'zustand') { const n = Zs.bad().length; return n ? '⚠️ ' + n : '✓'; }
   } catch (e) { }
   return '';
 }
@@ -6679,7 +6736,7 @@ ACT.reload = () => location.reload();
 /* Farb-Optik wählen: gilt sofort und nur für dieses Gerät */
 ACT.lookSet = a => { D.look = a.dataset.l || ''; saveDev(); applyTheme(); UI.render(); };
 ACT.logCopy = () => navigator.clipboard.writeText(Log.list.join('\n') + '\n' + navigator.userAgent + '\nv' + APP_V).then(() => toast('Kopiert – schick es Claude'));
-ACT.leave = async () => { if (!await UI.confirm('Dieses Gerät abmelden? Du kannst dich jederzeit mit dem Familiencode wieder verbinden.', { ok: 'Abmelden', danger: true })) return; Store.del('dev/' + D.id); Store.del('push/subs/' + D.id); await sleep(800); Store.close(); LS.del('fp_s_' + D.fk); LS.del('fp_q_' + D.fk); for (const k of ['code', 'fk', 'pk', 'm', 'ro']) delete D[k]; saveDev(); LS.del(Sym.KEY); location.href = location.pathname; };
+ACT.leave = async () => { if (!await UI.confirm('Dieses Gerät abmelden? Du kannst dich jederzeit mit dem Familiencode wieder verbinden.', { ok: 'Abmelden', danger: true })) return; Store.del('dev/' + D.id); Store.del('push/subs/' + D.id); await sleep(800); Store.close(); LS.del('fp_s_' + D.fk); LS.del('fp_q_' + D.fk); LS.del('fp_sbig_' + D.fk); IDB.del('st_' + D.fk); for (const k of ['code', 'fk', 'pk', 'm', 'ro']) delete D[k]; saveDev(); LS.del(Sym.KEY); location.href = location.pathname; };
 
 
 /* ===== Anleitung mit Suche: alle Erklärungen an einer Stelle, nach Themen geordnet – dazu das Suchfeld auf „Mehr“ ===== */
@@ -6873,13 +6930,16 @@ const HELP = [
     b: '<p>Mehr → Einstellungen → „Mitteilungen auf diesem Gerät“ → <b>Test senden</b>. Der Test zeigt in vier Schritten, wo es hängt: Anmeldung, Test direkt auf dem Gerät, Test über die Zwischenstation und ob er angekommen ist. Darunter steht, was zu tun ist.</p><p>Abgelaufene Anmeldungen erneuert die App von selbst.</p>' },
   { g: 'hilf', k: 'sicherung', e: '🛟', t: 'Sicherung & Papierkorb',
     kw: 'backup wiederherstellen gelöscht zurückholen daten weg sichern', to: ['Papierkorb', 'go', 'papierkorb'],
-    b: '<p><b>Automatische Sicherung:</b> Jede Nacht wird alles gesichert (ohne Fotos) – das Tablet an der Wand macht das ab 3 Uhr, sonst das erste Handy am Vormittag. Aufbewahrt werden 7 Tage. Unter Mehr → Einstellungen → Daten → <b>🛟 Sicherungen ansehen</b> holst du einen Stand zurück: alles oder nur einen Bereich (z. B. nur die Rezepte). Vorher wird der jetzige Stand gesichert – du kannst also wieder zurück.</p><p><b>🗑️ Papierkorb:</b> Gelöschte Termine, Aufgaben, Listen, Rezepte, Erinnerungen, Wecker, Belohnungen und Personen bleiben 30 Tage im Papierkorb (Einstellungen → Daten) und lassen sich mit einem Tipp zurückholen.</p>' },
+    b: '<p><b>Automatische Sicherung:</b> Jede Nacht wird alles gesichert (ohne Fotos) – das Tablet an der Wand macht das ab 3 Uhr, sonst das erste Handy am Vormittag. Aufbewahrt werden 7 Tage – und aus jedem der letzten 12 Monate eine Monats-Sicherung. Unter Mehr → Einstellungen → Daten → <b>🛟 Sicherungen ansehen</b> holst du einen Stand zurück: alles oder nur einen Bereich (z. B. nur die Rezepte). Vorher wird der jetzige Stand gesichert – du kannst also wieder zurück.</p><p><b>🗑️ Papierkorb:</b> Gelöschte Termine, Aufgaben, Listen, Rezepte, Erinnerungen, Wecker, Belohnungen und Personen bleiben 30 Tage im Papierkorb (Einstellungen → Daten) und lassen sich mit einem Tipp zurückholen.</p>' },
   { g: 'hilf', k: 'offline', e: '📴', t: 'Offline',
     kw: 'kein internet wlan warten übertragen funkloch',
     b: '<p>Alles bleibt ohne Internet sichtbar. Änderungen werden gemerkt und automatisch übertragen, sobald wieder Internet da ist (oben/links steht dann „x warten“).</p>' },
+  { g: 'hilf', k: 'zustand', e: '🩺', t: 'Zustand der App – läuft alles?',
+    kw: 'zustand status läuft alles gesundheit speicher voll abgelaufen prüfen wartung dauerlauf lebenszeichen offline ampel jahre haltbar aufräumen', to: ['Zustand der App', 'go', 'zustand'],
+    b: '<p>Mehr → Einstellungen → <b>Zustand der App</b> zeigt auf einen Blick, ob alles läuft: Familien-Speicher, Zwischenstation, Sicherung, Speicherplatz, Mitteilungen, Google und iCloud, Kameras, Licht &amp; Rollläden, KI, Schulferien, Müllkalender und das Wand-Tablet.</p><ul><li><b>Grün</b>: in Ordnung. <b>Gelb</b>: ein Hinweis – nichts zu tun. <b>Rot</b>: braucht jemanden; daneben steht ein Knopf, der direkt dorthin führt.</li><li><b>Die App hilft sich selbst:</b> Sie prüft alle 20 Minuten, erneuert Anmeldungen, räumt jede Nacht Altes auf, sichert jede Nacht (7 Tage und 12 Monats-Sicherungen), lädt neue Schulferien nach und nimmt bei der KI von selbst ein neues Modell, wenn ein altes abgeschaltet wird. Das Wand-Tablet lädt sich nachts einmal frisch.</li><li><b>Bescheid sagen:</b> Braucht etwas euch Eltern, erscheint ein Band auf „Heute“ und es kommt eine Mitteilung aufs Handy – je Sache höchstens einmal in der Woche. Meldet sich das Wand-Tablet tagsüber drei Stunden nicht (Strom, WLAN), kommt ebenfalls eine Mitteilung – nicht, wenn es in der Nachtruhe mit Absicht ausgegangen ist. Beides lässt sich auf der Seite abschalten.</li><li><b>Was über die Jahre aufgeräumt wird:</b> abgelaufene Zettel, Gekauftes auf den Einkaufslisten nach 60 Tagen („wieder kaufen“ merkt es sich trotzdem), ältere beendete Abstimmungen (die letzten zehn bleiben); das Kalorien-Tagebuch wird nach gut einem Jahr zu Tageswerten zusammengefasst. Termine, Zettel ohne Ablauf, Checklisten, Rezepte, Fotos und alles Laufende bleiben.</li></ul><p>„Wo liegt wie viel?“ zeigt die größten Bereiche der Familien-Daten. Ganz unten gibt es das Fehlerprotokoll zum Kopieren.</p>' },
   { g: 'hilf', k: 'fehler', e: '🧰', t: 'Wenn etwas nicht klappt',
     kw: 'fehler problem bug hängt geht nicht fehlerprotokoll neu laden absturz weiß', to: ['Einstellungen', 'go', 'einstellungen'],
-    b: '<p>Oft hilft schon: App schließen und neu öffnen – oder Mehr → Einstellungen → Daten → <b>App neu laden</b>.</p><p>Bleibt es dabei: Mehr → Einstellungen → Daten → <b>Fehlerprotokoll</b> → Kopieren, und an Claude schicken.</p>' }
+    b: '<p>Zuerst nachsehen: Mehr → Einstellungen → <b>Zustand der App</b> – dort steht, ob etwas hakt und was zu tun ist.</p><p>Oft hilft schon: App schließen und neu öffnen – oder Mehr → Einstellungen → Daten → <b>App neu laden</b>.</p><p>Bleibt es dabei: Mehr → Einstellungen → Daten → <b>Fehlerprotokoll</b> → Kopieren, und an Claude schicken.</p>' }
 ];
 
 /* Wörter, die bei einer Frage nichts zur Suche beitragen („wie stelle ich … ein“) */
@@ -6962,7 +7022,7 @@ const FIND_KW = {
   bericht: 'eltern bericht wochenbericht lernen lernstand fortschritt üben geübt stufen spiele auswertung statistik kinder', stundenplan: 'schule fächer stunden', bringen: 'abholen kita schule fahren', drucken: 'drucker pdf papier wochenplan drucken', krank: 'fieber medizin temperatur krankheit', party: 'gäste mengen feier grillen geburtstag',
   shelly: 'licht lampe rollladen rolladen rollo jalousie markise smart home', chat: 'ki claude künstliche intelligenz fragen chat assistent', wecker: 'alarm klingeln aufstehen', erinnerungen: 'erinnern erinnerung', notfall: 'babysitter 112 giftnotruf notruf arzt',
   neu: 'neuigkeiten verlauf wer hat was eingetragen', einstellungen: 'einstellung optionen dunkel dark mode aussehen design farben farbe optik lautstärke wetter ort feiertage pin kindersicherung sicherung backup fehlerprotokoll mitteilungen push abmelden zwischenstation familiencode',
-  familie: 'personen person profil geburtstag farbe foto name', symbol: 'icon app-symbol appsymbol logo bild startbildschirm home-bildschirm motiv familienfoto', handy: 'iphone handy qr familiencode gerät verbinden geräte', konten: 'google icloud apple gmail konto', kalverb: 'abo ics webcal link outlook', apple: 'siri kurzbefehl automation iphone', claude: 'ki schlüssel api guthaben sprachbefehle'
+  zustand: 'status läuft alles speicher voll abgelaufen prüfen wartung offline ampel gesundheit lebenszeichen haltbar', familie: 'personen person profil geburtstag farbe foto name', symbol: 'icon app-symbol appsymbol logo bild startbildschirm home-bildschirm motiv familienfoto', handy: 'iphone handy qr familiencode gerät verbinden geräte', konten: 'google icloud apple gmail konto', kalverb: 'abo ics webcal link outlook', apple: 'siri kurzbefehl automation iphone', claude: 'ki schlüssel api guthaben sprachbefehle'
 };
 /* Ziele, die keine eigene Kachel haben: [Titel, Symbol, Suchwörter, Aktion, Ansicht, Parameter] */
 const FIND_X = [
@@ -15790,7 +15850,7 @@ const Gn = {
 
 /* ===== Eltern-Bericht: was jedes Kind in der Woche gespielt und geübt hat – nur für Eltern (am Wand-Tablet hinter der Eltern-PIN). =====
    Aufzeichnung je Kind und Tag (ab dieser Fassung; ältere Wochen kennen nur die Stufen):
-   kr/<kind>/<tag> { g: { <spiel>: { r Runden, q Aufgaben, ok gleich beim ersten Antippen richtig, up / dn = so oft schwerer / leichter geworden, l Stufe danach } },
+   eb/<kind>/<tag> { g: { <spiel>: { r Runden, q Aufgaben, ok gleich beim ersten Antippen richtig, up / dn = so oft schwerer / leichter geworden, l Stufe danach } },
                      x: { zahn, hand, sport, story, mal: wie oft }, t Sekunden mit Lernspielen und Malen }. Aufgehoben werden 70 Tage.
    Der Bericht bleibt bei der Familie – an die KI geht davon nichts. */
 const EB_GRP = [['z', 'Zahlen'], ['s', 'Sehen'], ['d', 'Denken'], ['b', 'Buchstaben und Sprache'], ['m', 'Zum Anfassen'], ['f', 'Zusammen spielen']];
@@ -15812,24 +15872,37 @@ const Lr = {
   KEEP: 70, acc: {}, _n: 0,
   /* bei diesen Spielen gibt es kein „richtig oder falsch“ – gezählt werden nur die Runden */
   rated(g) { const G = LN_G[g]; return !!G && G.c !== 'm' && G.c !== 'f' && g !== 'pairs'; },
-  node(kid, d) { return getP(S(), 'kr/' + kid + '/' + (d || Dt.today())) || {}; },
+  node(kid, d) { return getP(S(), 'eb/' + kid + '/' + (d || Dt.today())) || {}; },
   /* eine geschaffte Runde: q Aufgaben, ok davon gleich richtig, lv0 → lv1 Stufe vorher und nachher */
   round(kid, g, q, ok, lv0, lv1) {
     if (!kid || !g || !M.get(kid)) return;
     const d = Dt.today(), c = (this.node(kid, d).g || {})[g] || {}, u = { r: (+c.r || 0) + 1 };
     if (this.rated(g) && q > 0) { u.q = (+c.q || 0) + q; u.ok = (+c.ok || 0) + Math.max(0, Math.min(q, +ok || 0)); }
     if (lv1 != null) { u.l = lv1; if (lv0 != null && lv1 > lv0) u.up = (+c.up || 0) + 1; if (lv0 != null && lv1 < lv0) u.dn = (+c.dn || 0) + 1; }
-    Store.upd('kr/' + kid + '/' + d + '/g/' + g, u); this.prune(kid);
+    Store.upd('eb/' + kid + '/' + d + '/g/' + g, u); this.prune(kid);
   },
-  count(kid, k) { if (!kid || !M.get(kid)) return; const d = Dt.today(); Store.set('kr/' + kid + '/' + d + '/x/' + k, (+((this.node(kid, d).x || {})[k]) || 0) + 1); },
+  count(kid, k) { if (!kid || !M.get(kid)) return; const d = Dt.today(); Store.set('eb/' + kid + '/' + d + '/x/' + k, (+((this.node(kid, d).x || {})[k]) || 0) + 1); },
   /* Zeit mit Lernspielen und Malen – alle 5 Sekunden ein Takt, alle halbe Minute gespeichert */
   tick(kid) {
     this._n++; if (kid && M.get(kid)) this.acc[kid] = (this.acc[kid] || 0) + 5;
     if (this._n % 6 === 0 || !kid) this.flush();
   },
-  flush() { for (const [kid, a] of Object.entries(this.acc)) { if (!a) continue; this.acc[kid] = 0; const d = Dt.today(); Store.set('kr/' + kid + '/' + d + '/t', (+this.node(kid, d).t || 0) + a); } },
-  prune(kid) { const all = getP(S(), 'kr/' + kid) || {}, lim = Dt.add(Dt.today(), -this.KEEP), u = {}; for (const k of Object.keys(all)) if (k < lim) u[k] = null; if (Object.keys(u).length) Store.upd('kr/' + kid, u); }
+  flush() { for (const [kid, a] of Object.entries(this.acc)) { if (!a) continue; this.acc[kid] = 0; const d = Dt.today(); Store.set('eb/' + kid + '/' + d + '/t', (+this.node(kid, d).t || 0) + a); } },
+  prune(kid) { const all = getP(S(), 'eb/' + kid) || {}, lim = Dt.add(Dt.today(), -this.KEEP), u = {}; for (const k of Object.keys(all)) if (k < lim) u[k] = null; if (Object.keys(u).length) Store.upd('eb/' + kid, u); },
+  /* In 1.40.0 lag die Aufzeichnung unter kr/<kind> – dort liegt auch das Krank-Protokoll (kr/<eintrag>). Sie zieht einmal nach eb/ um;
+     Einträge des Krank-Protokolls (mit Zeit und Person) bleiben, wo sie sind. Gibt es einen Tag schon unter eb/, zählt der. */
+  move() {
+    if (!Store.ready || Store.status !== 'live') return; const u = {};
+    for (const [kid, days] of Object.entries(S().kr || {})) {
+      if (!days || typeof days !== 'object' || days.at || days.m || !M.get(kid)) continue;
+      for (const [d, v] of Object.entries(days)) if (/^\d{4}-\d\d-\d\d$/.test(d) && v && typeof v === 'object' && !getP(S(), 'eb/' + kid + '/' + d)) u['eb/' + kid + '/' + d] = v;
+      u['kr/' + kid] = null;
+    }
+    if (Object.keys(u).length) { Store.upd('', u); Log.add('Eltern-Bericht: Aufzeichnung umgezogen'); }
+  }
 };
+Lr.moveSoon = debounce(() => Lr.move(), 3000);
+Store.on(p => { if (p === '/' || p === '#status' || /^\/?kr(\/|$)/.test(String(p || ''))) Lr.moveSoon(); });
 /* ---- Einbau in die Spiele: mitzählen, ohne dass sich für die Kinder etwas ändert ---- */
 {
   const dn0 = Lern.done;
@@ -15869,7 +15942,7 @@ const Eb = {
   stars(lv) { return lv > 0 ? '<span class="eb-lv" title="' + lv + ' ' + (lv === 1 ? 'Stufe' : 'Stufen') + ' schwerer als zum Alter">' + '★'.repeat(Math.min(6, lv)) + '</span>' : lv < 0 ? '<span class="eb-lv low" title="leichter gestellt">leichter</span>' : ''; },
   /* alles, was der Bericht für eine Woche braucht */
   data(kid, ws) {
-    const all = getP(S(), 'kr/' + kid) || {}, days = Array.from({ length: 7 }, (_, i) => Dt.add(ws, i)), we = days[6], g = {}, x = {}, per = [];
+    const all = getP(S(), 'eb/' + kid) || {}, days = Array.from({ length: 7 }, (_, i) => Dt.add(ws, i)), we = days[6], g = {}, x = {}, per = [];
     for (const d of days) {
       const o = all[d] || {}; let r = 0;
       for (const [k, v] of Object.entries(o.g || {})) { if (!v) continue; const a = g[k] = g[k] || { k, r: 0, q: 0, ok: 0, up: 0, dn: 0 }; a.r += +v.r || 0; a.q += +v.q || 0; a.ok += +v.ok || 0; a.up += +v.up || 0; a.dn += +v.dn || 0; r += +v.r || 0; }
@@ -17172,7 +17245,32 @@ const Pflege = {
     for (const [id, l] of Object.entries(S().lg || {})) if (l.at < cutLg && l.ty !== 'c') { sums[l.m] = (sums[l.m] || 0) + (+l.p || 0); if (+l.p > 0 && l.ty !== 'w') earn[l.m] = (earn[l.m] || 0) + +l.p; u['lg/' + id] = null; }
     /* e = alle je verdienten Sterne (für das Haustier-Level), p = Kontostand */
     for (const [m, p] of Object.entries(sums)) { const cur = getP(S(), 'lg/c_' + m), e0 = cur ? (cur.e != null ? +cur.e || 0 : Math.max(0, +cur.p || 0)) : 0; u['lg/c_' + m] = { m, p: p + (cur ? +cur.p || 0 : 0), e: e0 + (earn[m] || 0), r: 'Punkte aus früheren Monaten', ic: '📦', at: cutLg, ty: 'c' }; }
+    try { this.more(u, td); } catch (e) { Log.add('Aufräumen: ' + (e.message || e)); }
     if (Object.keys(u).length) { Store.upd('', u); Log.add('Aufgeräumt: ' + Object.keys(u).length + ' alte Einträge'); }
+  },
+  /* Was sonst über die Jahre immer weiter wachsen würde (ab 1.41) – so bleibt der Stand klein und die App schnell. Weg kommt nur, was niemand mehr sieht
+     oder vermisst: abgelaufene Zettel (Zettel ohne Ablauf bleiben hängen, bis sie jemand abnimmt – nur gemalte Antworten gehen nach einem Jahr),
+     beendete Abstimmungen jenseits der letzten zehn (die Seite zeigt nur zehn), Gekauftes auf Einkaufslisten nach 60 Tagen („wieder kaufen“ merkt es sich
+     getrennt; Checklisten und abgeglichene Listen bleiben unberührt), das Kalorien-Tagebuch (nach 400 Tagen ein Tageswert statt der einzelnen Einträge),
+     die Tageszähler der KI und Geräte, die ein Jahr lang nicht mehr da waren. Termine bleiben – auch alte. */
+  more(u, td) {
+    const now = Date.now(), DAY = 864e5, nt = S().nt || {}, gone = new Set();
+    for (const [id, n] of Object.entries(nt)) if (!n || (n.exp && n.exp < now - DAY) || (n.re && n.d && now - (+n.at || 0) > 365 * DAY)) gone.add(id);
+    for (const [id, n] of Object.entries(nt)) if (n && n.re && (gone.has(n.re) || !nt[n.re])) gone.add(id);
+    for (const id of gone) u['nt/' + id] = null;
+    const pl = Object.entries(S().pl || {}), keep = new Set(pl.filter(([, p]) => p && p.done).sort((a, b) => b[1].done - a[1].done).slice(0, 10).map(([id]) => id));
+    for (const [id, p] of pl) if (!p || (p.done && !keep.has(id) && now - p.done > 90 * DAY) || (!p.done && now - (+p.at || 0) > 365 * DAY)) u['pl/' + id] = null;
+    for (const [lid, l] of Object.entries(S().ls || {})) { if (!l || l.ext || l.k !== 'shop') continue; for (const [iid, it] of Object.entries(l.i || {})) if (it && it.x && +it.xt && now - it.xt > 60 * DAY) u['ls/' + lid + '/i/' + iid] = null; }
+    const cutKt = Dt.add(td, -400);
+    for (const [m, days] of Object.entries(S().kt || {})) for (const [d, day] of Object.entries(days || {})) {
+      if (d >= cutKt || !day || typeof day !== 'object') continue; const es = Object.entries(day).filter(([, e]) => e && +e.kc >= 0);
+      if (!es.length || (es.length === 1 && es[0][0] === '_s')) continue;
+      const sum = { kc: 0, p: 0, c: 0, f: 0 }; for (const [, e] of es) for (const k of Object.keys(sum)) sum[k] += +e[k] || 0;
+      u['kt/' + m + '/' + d] = { _s: { t: 'Tageswert (zusammengefasst)', ...sum, at: Dt.ms(d + 'T12:00') } };
+      for (const [, e] of es) if (e.img && /^kt_/.test(e.img)) { let used = false; for (const [d2, day2] of Object.entries(days)) if (d2 >= cutKt) for (const x of Object.values(day2 || {})) if (x && x.img === e.img) used = true; if (!used) Blobs.del(e.img); }
+    }
+    for (const d of Object.keys(S().aiuse || {})) if (d < Dt.add(td, -14)) u['aiuse/' + d] = null;                 // Tageszähler der KI
+    for (const [id, d] of Object.entries(S().dev || {})) if (d && id !== D.id && now - (+d.seen || 0) > 365 * DAY) { u['dev/' + id] = null; if (getP(S(), 'push/subs/' + id)) u['push/subs/' + id] = null; }
   }
 };
 setInterval(() => Pflege.run(), 30 * 60000); setTimeout(() => Pflege.run(), 60000);
@@ -17199,9 +17297,12 @@ const Bk = {
     return Object.entries((await r.json()) || {}).map(([k, h]) => ({ k, ...(h || {}) })).sort((a, b) => (b.at || 0) - (a.at || 0));
   },
   async load(key) { const r = await fetch(this.url('d/' + key)); if (!r.ok) throw new Error('Sicherung nicht erreichbar (' + r.status + ')'); const s = await r.json(); if (!s) throw new Error('Diese Sicherung ist leer'); return typeof s === 'string' ? JSON.parse(s) : s; },
-  /* aufbewahrt werden 7 Tage – Nächte genauso wie Sicherungen von Hand und „vor dem Zurückholen“ */
+  /* aufbewahrt werden 7 Tage – Nächte genauso wie Sicherungen von Hand und „vor dem Zurückholen“.
+     Dazu bleibt aus jedem der letzten 12 Monate die erste Nacht-Sicherung liegen (Monats-Sicherung): Fällt ein Fehler erst nach Wochen auf, gibt es noch einen Stand davor. */
+  MONTHS: 12,
+  monthly(l) { const first = {}, from = Dt.addMonths(Dt.today(), -this.MONTHS).slice(0, 7); for (const b of l.slice().sort((x, y) => (x.at || 0) - (y.at || 0))) { if (b.why !== 'auto' || !b.at) continue; const m = Dt.ymd(new Date(b.at)).slice(0, 7); if (m >= from && !first[m]) first[m] = b.k; } return new Set(Object.values(first)); },
   async prune() {
-    try { const lim = Date.now() - this.KEEP * 864e5; for (const b of await this.list()) if (!b.at || b.at < lim) { await fetch(this.url('d/' + b.k), { method: 'DELETE' }); await fetch(this.url('h/' + b.k), { method: 'DELETE' }); } } catch (e) { }
+    try { const lim = Date.now() - this.KEEP * 864e5, l = await this.list(), keep = this.monthly(l); for (const b of l) if ((!b.at || b.at < lim) && !keep.has(b.k)) { await fetch(this.url('d/' + b.k), { method: 'DELETE' }); await fetch(this.url('h/' + b.k), { method: 'DELETE' }); } } catch (e) { }
   },
   /* einmal pro Nacht: das Tablet an der Wand ab 3 Uhr, sonst das erste Handy ab 9 Uhr – wer zuerst kommt, trägt sich ein */
   async tick() {
@@ -17222,15 +17323,16 @@ const BK_PARTS = [['cal', 'Termine, Erinnerungen, Wecker, Stundenplan', ['ev', '
 /* bleibt beim Zurückholen von „Alles“, wie es jetzt ist: Geräte, Mitteilungs-Anmeldungen, Kameras, Neuigkeiten, Papierkorb –
    und das Malbuch der Kinder (die Bilder selbst sind nicht in der Sicherung; so passt das Verzeichnis immer zu den Bildern) samt der Spielzeit von heute
    und der Aufzeichnung für den Eltern-Bericht */
-const BK_KEEP = ['dev', 'push', 'cam', 'act', 'tr', 'mal', 'pt', 'kr'];
+const BK_KEEP = ['dev', 'push', 'cam', 'act', 'tr', 'mal', 'pt', 'eb'];
 ACT.bkNow = () => Lock.need('x', async () => { try { toast('Sichere …'); await Bk.save(Bk.key(), 'hand'); toast('Sicherung gespeichert ✓'); if (Sheet.stack.length) ACT.bkList(); } catch (e) { toast(esc(e.message), { bad: true }); } });
 ACT.bkList = () => Lock.need('x', async () => {
   Sheet.closeAll();
-  const sh = Sheet.open({ title: '🛟 Sicherungen', html: '<p class="hint">Jede Nacht wird automatisch gesichert (ohne Fotos). Aufbewahrt werden die letzten 7 Tage.</p><div class="bkl"><div class="empty sm">Lade …</div></div><div class="row end sticky"><button class="btn ghost" data-act="bkNow">Jetzt sichern</button></div>', wide: UI.wide });
+  const sh = Sheet.open({ title: '🛟 Sicherungen', html: '<p class="hint">Jede Nacht wird automatisch gesichert (ohne Fotos). Aufbewahrt werden die letzten 7 Tage – und aus jedem der letzten 12 Monate eine Monats-Sicherung.</p><div class="bkl"><div class="empty sm">Lade …</div></div><div class="row end sticky"><button class="btn ghost" data-act="bkNow">Jetzt sichern</button></div>', wide: UI.wide });
   const box = $('.bkl', sh.el);
   try {
     const l = await Bk.list();
-    box.innerHTML = l.length ? l.map(b => { const n = b.n || {}; return '<button class="mrow bkrow" data-k="' + esc(b.k) + '"><span class="te sm">' + (b.why === 'vor' ? '↩️' : b.why === 'hand' ? '✋' : '🌙') + '</span><div class="mrow-t"><b>' + (b.at ? Dt.fmt(Dt.ymd(new Date(b.at)), 'rel') + ', ' + Dt.hm(new Date(b.at)) + ' Uhr' : esc(b.k)) + '</b><small>' + (b.why === 'vor' ? 'vor dem Zurückholen · ' : b.why === 'hand' ? 'von Hand · ' : '') + [plural(n.ev || 0, 'Termin', 'Termine'), plural(n.tk || 0, 'Aufgabe', 'Aufgaben'), plural(n.ls || 0, 'Liste', 'Listen'), plural(n.rc || 0, 'Rezept', 'Rezepte')].join(' · ') + '</small></div>' + ic('r') + '</button>'; }).join('') : '<div class="empty sm">Noch keine Sicherung. Die erste entsteht heute Nacht – oder jetzt mit „Jetzt sichern“.</div>';
+    const old = Date.now() - Bk.KEEP * 864e5;
+    box.innerHTML = l.length ? l.map(b => { const n = b.n || {}, mon = b.why === 'auto' && b.at && b.at < old; return '<button class="mrow bkrow" data-k="' + esc(b.k) + '"><span class="te sm">' + (b.why === 'vor' ? '↩️' : b.why === 'hand' ? '✋' : mon ? '📅' : '🌙') + '</span><div class="mrow-t"><b>' + (b.at ? (mon ? Dt.fmt(Dt.ymd(new Date(b.at)), 'long') : Dt.fmt(Dt.ymd(new Date(b.at)), 'rel')) + ', ' + Dt.hm(new Date(b.at)) + ' Uhr' : esc(b.k)) + '</b><small>' + (b.why === 'vor' ? 'vor dem Zurückholen · ' : b.why === 'hand' ? 'von Hand · ' : mon ? 'Monats-Sicherung · ' : '') + [plural(n.ev || 0, 'Termin', 'Termine'), plural(n.tk || 0, 'Aufgabe', 'Aufgaben'), plural(n.ls || 0, 'Liste', 'Listen'), plural(n.rc || 0, 'Rezept', 'Rezepte')].join(' · ') + '</small></div>' + ic('r') + '</button>'; }).join('') : '<div class="empty sm">Noch keine Sicherung. Die erste entsteht heute Nacht – oder jetzt mit „Jetzt sichern“.</div>';
   } catch (e) { box.innerHTML = '<div class="empty sm">' + esc(e.message) + '</div>'; }
   box.addEventListener('click', e => { const b = e.target.closest('.bkrow'); if (b) bkRestore(b.dataset.k, $('.mrow-t b', b).textContent); });
 });
@@ -20302,6 +20404,245 @@ document.addEventListener('chips', e => {
   if (typeof Weg !== 'undefined') { const b0 = Weg.banner; Weg.banner = function () { return b0.call(this) + (UI.cur === 'heute' ? Schein.banner() : ''); }; }
 }
 
+/* ===== Zustand der App (Dauerlauf) =====
+   Damit der Familienplaner über Jahre läuft, ohne dass jemand nachsehen muss: Diese Prüfung schaut regelmäßig auf alles, was ablaufen, volllaufen oder
+   ausfallen kann, hilft sich selbst, wo es geht – und sagt es den Eltern, wenn doch jemand etwas tun muss (Band auf „Heute“, Mitteilung aufs Handy).
+   Seite: Mehr → Einstellungen → Zustand der App.
+   Daten: zs/hb = Lebenszeichen der Zwischenstation (alle 10 Minuten) · zs/n/<prüfung> = wann zuletzt gemeldet · zs/ps { n, b, at } Fotos im Familien-Speicher (geschätzt)
+          zs/to/<gerät> = Wand-Tablet-Wächter der Zwischenstation · set/zs { tab: 0 = Wächter aus, push: 0 = keine Mitteilungen }.
+   Stufen: 0 = in Ordnung · 1 = Hinweis (nichts zu tun oder erledigt sich von selbst) · 2 = braucht jemanden. fam = geht die ganze Familie an (wird gemeldet). */
+const ZS_GB = 1024 * 1024 * 1024, ZS_LS_MAX = 2500000;
+/* Namen der Bereiche für „Wo liegt wie viel?“ */
+const ZS_AREA = { ev: 'Termine', rc: 'Rezepte', ls: 'Listen', tk: 'Aufgaben', lg: 'Sterne & Taschengeld', kt: 'Kalorien-Tagebuch', nt: 'Pinnwand', ph: 'Fotos (Verzeichnis)', mal: 'Malbuch (Verzeichnis)', ml: 'Essensplan', hf: 'Haus & Fristen', hz: 'Zählerstände',
+  cam: 'Kameras', acc: 'Konten', set: 'Einstellungen', eb: 'Eltern-Bericht', kr: 'Krank-Protokoll', tr: 'Papierkorb', dev: 'Geräte', push: 'Mitteilungen', pk: 'Packlisten', mt: 'Müllkalender', sh: 'Licht & Rollläden', cal: 'Kalender-Abos', mem: 'Familie', pet: 'Tiere', tt: 'Stundenplan', pl: 'Abstimmungen', fer: 'Schulferien' };
+const Zs = {
+  last: null, at: 0, lsFail: 0,
+  cfg() { const c = setting('zs', null); return c && typeof c === 'object' ? c : {}; },
+  canSet() { const me = M.me(); return isShared() ? true : !!(me && me.r === 'p'); },
+  ago(ms) { const m = Math.max(0, Math.round((Date.now() - ms) / 60000)), h = Math.round(m / 60), d = Math.round(m / 1440); return m < 2 ? 'gerade eben' : m < 90 ? 'vor ' + m + ' Minuten' : m < 36 * 60 ? (h === 1 ? 'vor einer Stunde' : 'vor ' + h + ' Stunden') : d === 1 ? 'vor einem Tag' : 'vor ' + d + ' Tagen'; },
+  mb(b) { return b >= 1024 * 1024 * 100 ? Math.round(b / 1048576) + ' MB' : b >= 1048576 ? (Math.round(b / 104857.6) / 10).toFixed(1).replace('.', ',') + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB'; },
+  /* belegter kleiner Gerätespeicher (Zeichen) – nur die Einträge der App */
+  lsUse() { let n = 0; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith('fp_')) n += k.length + (localStorage.getItem(k) || '').length; } } catch (e) { } return n; },
+  size() { if (Store.size) return Store.size; try { return JSON.stringify(S()).length; } catch (e) { return 0; } },
+  areas() { const out = []; for (const [k, v] of Object.entries(S() || {})) { let n = 0; try { n = JSON.stringify(v).length; } catch (e) { } out.push({ k, n, t: ZS_AREA[k] || k }); } return out.sort((a, b) => b.n - a.n); },
+  walls() { return Object.entries(S().dev || {}).filter(([, d]) => d && d.ro === 'wall' && Date.now() - (+d.seen || 0) < 14 * 864e5).map(([id, d]) => ({ id, ...d })); },
+  /* ---- alle Prüfungen: [{ k, lv, e, t, b, fam, to, fix: [Text, Aktion, Seite] }] ---- */
+  checks() {
+    const out = [], add = (k, lv, e, t, b, o) => out.push({ k, lv, e, t, b, ...(o || {}) }), now = Date.now(), td = Dt.today();
+    /* Familien-Speicher (Datenbank) */
+    if (Store.status === 'fehler') add('net', 2, '🗄️', 'Familien-Speicher', 'Die Datenbank verweigert den Zugriff' + (Store.err ? ' (' + Store.err + ')' : '') + '. Bitte das Fehlerprotokoll an Claude schicken.', { fix: ['Verbindung', 'syncInfo'] });
+    else if (Store.status === 'live') add('net', 0, '🗄️', 'Familien-Speicher', 'Verbunden – Änderungen kommen sofort bei allen an.');
+    else add('net', 1, '🗄️', 'Familien-Speicher', (navigator.onLine ? 'Verbindet gerade …' : 'Dieses Gerät ist offline.') + ' Änderungen werden gemerkt und später übertragen.', { fix: ['Verbindung', 'syncInfo'] });
+    /* Zwischenstation: Lebenszeichen alle 10 Minuten */
+    const w = Push.worker(), hb = +getP(S(), 'zs/hb') || 0;
+    if (!w) add('ws', 1, '📡', 'Zwischenstation', 'Nicht eingetragen – Mitteilungen, Kameras, Konten und die KI brauchen sie.', { fix: ['Einstellungen', 'go', 'einstellungen'] });
+    else if (!hb) add('ws', 0, '📡', 'Zwischenstation', 'Eingetragen. Das erste Lebenszeichen kommt in den nächsten Minuten.');
+    else if (now - hb < 40 * 60000) add('ws', 0, '📡', 'Zwischenstation', 'Läuft – letztes Lebenszeichen ' + this.ago(hb) + '.');
+    else add('ws', 2, '📡', 'Zwischenstation', 'Seit ' + this.ago(hb).replace(/^vor /, '') + ' kein Lebenszeichen mehr. Solange kommen keine Erinnerungen und Mitteilungen aufs Handy. Die App meldet sich dort gerade neu an – bleibt es dabei, bitte Claude Bescheid geben.', { fam: 1 });
+    /* Sicherung */
+    const bk = setting('bk', null), bd = bk && bk.d || '', age = bd ? Dt.diff(bd, td) : -1;
+    if (setting('bkoff', false)) add('bk', 1, '🛟', 'Sicherung', 'Die automatische Sicherung ist ausgeschaltet.', { fix: ['Einstellungen', 'go', 'einstellungen'] });
+    else if (!bd) add('bk', 0, '🛟', 'Sicherung', 'Noch keine – die erste entsteht in der nächsten Nacht.');
+    else if (age <= 2) add('bk', 0, '🛟', 'Sicherung', 'Zuletzt ' + (age === 0 ? 'heute' : age === 1 ? 'gestern' : 'vorgestern') + (bk.at ? ' um ' + Dt.hm(new Date(bk.at)) + ' Uhr' : '') + '. Aufbewahrt: 7 Tage und 12 Monats-Sicherungen.', { fix: ['Ansehen', 'bkList'] });
+    else add('bk', age >= 4 ? 2 : 1, '🛟', 'Sicherung', 'Die letzte Sicherung ist ' + age + ' Tage alt. Sie läuft nachts am Wand-Tablet (sonst am ersten Handy des Tages) – ist das Tablet aus?', { fam: 1, fix: ['Jetzt sichern', 'bkNow'] });
+    /* kleiner Gerätespeicher */
+    const use = this.lsUse(), pct = Math.round(use / ZS_LS_MAX * 100);
+    if (this.lsFail && now - this.lsFail < 6 * 3600e3) add('mem', 2, '📱', 'Speicher auf diesem Gerät', 'Der kleine Gerätespeicher ist voll (' + pct + ' %). Die App läuft weiter, merkt sich aber nicht mehr alles für den Start ohne Netz.', { fix: ['Verbindung', 'syncInfo'] });
+    else add('mem', pct >= 85 ? 1 : 0, '📱', 'Speicher auf diesem Gerät', pct + ' % des kleinen Gerätespeichers belegt' + (Store.big ? ' – der Familien-Stand liegt im großen Speicher' : '') + '.');
+    /* Familien-Daten: sollen klein bleiben (jedes Öffnen lädt sie) */
+    const sz = this.size();
+    add('db', sz >= 3e6 ? 2 : sz >= 15e5 ? 1 : 0, '📦', 'Familien-Daten', this.mb(sz) + (sz >= 15e5 ? ' – das ist viel. Altes räumt die App jede Nacht von selbst auf; am meisten Platz braucht: ' + this.areas().slice(0, 2).map(a => a.t).join(' und ') + '.' : ' – klein und schnell. Altes räumt die App jede Nacht von selbst auf.'), sz >= 3e6 ? { fam: 1 } : null);
+    /* Fotos und Bilder im Familien-Speicher (1 GB frei bei Google) */
+    const ps = getP(S(), 'zs/ps');
+    if (ps && +ps.b >= 0 && ps.at) { const p = Math.round(ps.b / (ZS_GB * .9) * 100); add('ph', p >= 80 ? 2 : p >= 55 ? 1 : 0, '🖼️', 'Fotos und Bilder', 'Rund ' + this.mb(+ps.b) + ' in ' + ps.n + ' Bildern – ' + p + ' % des kostenlosen Platzes.' + (p >= 80 ? ' Bitte alte Fotos löschen (Fotos & Bilderrahmen), sonst nimmt der Speicher bald nichts mehr an.' : p >= 55 ? ' Es wird langsam voll – gelegentlich alte Fotos löschen.' : ''), p >= 80 ? { fam: 1, fix: ['Fotos', 'go', 'fotos'] } : null); }
+    else add('ph', 0, '🖼️', 'Fotos und Bilder', 'Wird in einer der nächsten Nächte gezählt.');
+    /* Mitteilungen auf diesem Gerät */
+    if (!isCar()) {
+      if (!Push.supported()) add('push', 0, '🔔', 'Mitteilungen auf diesem Gerät', isIOS && !isStandalone() ? 'Gehen am iPhone nur in der App vom Home-Bildschirm.' : 'Dieses Gerät kann keine Mitteilungen.');
+      else if (Push.active()) add('push', 0, '🔔', 'Mitteilungen auf diesem Gerät', 'Eingeschaltet' + (Push.lastGot() ? ' – zuletzt angekommen ' + this.ago(Push.lastGot().at) : '') + '.');
+      else if (D.pushOn) add('push', 1, '🔔', 'Mitteilungen auf diesem Gerät', 'Eingeschaltet, aber die Anmeldung fehlt – die App erneuert sie gerade.', { fix: ['Testen', 'pushTest'] });
+      else add('push', 0, '🔔', 'Mitteilungen auf diesem Gerät', 'Ausgeschaltet – Erinnerungen kommen hier nur bei offener App.', { fix: ['Einstellungen', 'go', 'einstellungen'] });
+    }
+    /* Konten: Google und iCloud je Person */
+    for (const [m, a] of Object.entries(S().acc || {})) {
+      const P = M.get(m); if (!P || !a) continue;
+      if (a.g && a.g.err === 'exp') add('g_' + m, 2, '🔗', 'Google von ' + P.n, 'Google möchte die Verbindung einmal bestätigt haben. ' + (m === D.m ? 'Ein Tipp genügt.' : P.n + ' tippt das auf dem eigenen Handy an.'), { fam: 1, to: [m], fix: ['Konten', 'go', 'konten'] });
+      if (a.i && a.i.err === 'auth') add('i_' + m, 2, '🔗', 'iCloud von ' + P.n, 'Das App-Passwort gilt nicht mehr (z. B. nach einer Passwort-Änderung bei Apple). Einmal neu verbinden.', { fam: 1, to: [m], fix: ['Konten', 'go', 'konten'] });
+    }
+    if (!out.some(x => /^[gi]_/.test(x.k)) && Object.values(S().acc || {}).some(a => a && (a.g || a.i))) add('acc', 0, '🔗', 'Google und iCloud', 'Verbunden.');
+    try { const bad = Ext.cals().filter(c => { const ch = Ext.cache[c.id]; return c.on !== false && c.u && !/^acc:/.test(c.u) && ch && ch.err; }); if (bad.length) add('ics', 1, '📅', 'Kalender-Abo', '„' + (bad[0].n || 'Kalender') + '“ lässt sich gerade nicht laden (' + String(Ext.cache[bad[0].id].err || '').slice(0, 80) + '). Die letzten Termine bleiben stehen.', { fix: ['Kalender', 'go', 'kalverb'] }); } catch (e) { }
+    /* Kameras, Shelly, KI */
+    if (typeof Cam !== 'undefined' && Cam.cfg()) {
+      const l = getP(S(), 'cam/lim'), lim = l && l.c === '10007' && now - (+l.at || 0) < 864e5, g = getP(S(), 'cam/bad'), gone = g && now - (+g.at || 0) < 36 * 3600e3;
+      if (gone) add('cam', 2, '📷', 'Kameras', 'EZVIZ nimmt den Zugang nicht mehr an (' + ({ 10005: 'der AppKey ist gesperrt', 10017: 'der AppKey ist dort unbekannt', 10030: 'AppKey und AppSecret passen nicht mehr zusammen', 10031: 'der kostenlose Entwicklerzugang ist vermutlich abgelaufen' }[g.c] || 'Fehler ' + g.c) + '). Bitte unter Kameras neu verbinden.', { fam: 1, fix: ['Kameras', 'go', 'kameras'] });
+      else add('cam', lim ? 1 : 0, '📷', 'Kameras', lim ? 'EZVIZ nimmt heute keine Abfragen mehr an (Tagesgrenze) – morgen geht es von selbst weiter.' : 'Eingerichtet.', { fix: ['Kameras', 'go', 'kameras'] });
+    }
+    if (typeof Sh !== 'undefined' && Sh.on()) { if (Sh.keyBad()) add('sh', 2, '💡', 'Licht & Rollläden', 'Shelly nimmt den Schlüssel nicht mehr an (nach einer Passwort-Änderung gibt es in der Shelly-App einen neuen).', { fam: 1, fix: ['Neu eintragen', 'go', 'shelly'] }); else add('sh', 0, '💡', 'Licht & Rollläden', 'Verbunden.'); }
+    if (typeof AI !== 'undefined' && AI.on()) {
+      const st = AI.st(), ml = (AI.cfg() || {}).ml, sw = ml && ml.m && typeof ml.m === 'object' ? Object.entries(ml.m) : [];
+      if (st === 'key') add('ai', 2, '✨', 'KI', 'Der Schlüssel gilt nicht mehr. Bitte neu eintragen.', { fam: 1, fix: ['Schlüssel', 'go', 'claude'] });
+      else if (st === 'leer') add('ai', 1, '✨', 'KI', 'Das Guthaben ist aufgebraucht – nächsten Monat geht es von selbst weiter. Gekauft wird nichts.');
+      else if ((AI.cfg() || {}).ws && now - (+AI.cfg().ws.off || 0) < 3 * 864e5) add('ai', 1, '✨', 'KI', 'Läuft – aber die Internet-Suche im Chat wird gerade nicht angenommen; Antworten kommen so lange ohne Suche. Bleibt das so, bitte Claude Bescheid geben.');
+      else add('ai', 0, '✨', 'KI', 'Läuft.' + (sw.length ? ' Ein altes Modell gibt es nicht mehr – die App nimmt jetzt von selbst das neue (' + sw.map(([a, b]) => (Cl && Cl.moName ? Cl.moName(a) + ' → ' + Cl.moName(b) : b)).filter((x, i, l) => l.indexOf(x) === i).join(', ') + ').' : ''));
+    }
+    /* Schulferien und Müllkalender: reichen die Daten noch? */
+    if (setting('bl', '') && setting('ferien', true) !== false) {
+      const u = Fer.until();
+      if (!u) add('fer', 1, '🏖️', 'Schulferien', 'Für euer Bundesland sind noch keine geladen – das holt die Zwischenstation in der nächsten Nacht nach.');
+      else if (u < Dt.add(td, 150)) add('fer', 1, '🏖️', 'Schulferien', 'Bekannt bis ' + Dt.fmt(u, 'long').replace(/^\S+, /, '') + '. Neue Ferien lädt die App nach, sobald sie feststehen – bis dahin die freien Tage selbst im Kalender eintragen.');
+      else add('fer', 0, '🏖️', 'Schulferien', 'Bekannt bis ' + Dt.fmt(u, 'long').replace(/^\S+, /, '') + '; neue werden von selbst nachgeladen.');
+    }
+    if (typeof Muell !== 'undefined' && Muell.on()) {
+      const ds = Object.keys((Muell.dat() || {}).d || {}).sort(), lastD = ds[ds.length - 1] || '';
+      if (!lastD || lastD < Dt.add(td, 14)) add('mu', 1, '🗑️', 'Müllkalender', (lastD ? 'Die Termine reichen nur bis ' + Dt.fmt(lastD, 'long').replace(/^\S+, /, '') + '.' : 'Es sind keine Termine geladen.') + ' Die App holt neue von selbst, sobald der Abfallverband sie veröffentlicht.', { fix: ['Müllkalender', 'go', 'muell'] });
+      else add('mu', 0, '🗑️', 'Müllkalender', 'Termine bis ' + Dt.fmt(lastD, 'long').replace(/^\S+, /, '') + '.');
+    }
+    /* Wand-Tablet (vom Handy aus gesehen) */
+    if (!isWall()) for (const d of this.walls()) {
+      const a = now - (+d.seen || 0);
+      if (a < 20 * 60000) add('tab', 0, '🖼️', 'Wand-Tablet', 'Online' + (d.v ? ' · Version ' + d.v : '') + '.');
+      else if (+d.zz && a < 36 * 3600e3) add('tab', 0, '🖼️', 'Wand-Tablet', 'Schläft seit ' + Dt.hm(new Date(+d.seen)) + ' Uhr (Nachtruhe, Bildschirm aus). Sobald es jemand weckt, ist es wieder da.');
+      else add('tab', a > 3 * 3600e3 ? 2 : 1, '🖼️', 'Wand-Tablet', 'Meldet sich seit ' + this.ago(d.seen).replace(/^vor /, '') + ' nicht. Hat es Strom und WLAN, ist die App offen?');
+      break;
+    }
+    else if (typeof Wake !== 'undefined' && D.keep !== false && !Wake.lock && document.visibilityState === 'visible' && !(Night.on && (D.night || {}).off)) add('wake', 1, '🔆', 'Bildschirm bleibt an', 'Gerade nicht aktiv' + (Wake.err ? ' – ' + Wake.err : '') + '. Die App versucht es weiter.');
+    /* App-Version */
+    add('ver', 0, '📲', 'App', 'Version ' + APP_V + ' (Stand ' + APP_STAND + ')' + (typeof _newVer !== 'undefined' && _newVer ? ' – eine neue Version wartet und wird beim nächsten Öffnen geladen.' : ' – neue Versionen kommen von selbst.'));
+    return out;
+  },
+  run() { try { this.last = this.checks(); } catch (e) { Log.add('Zustand: ' + (e.message || e)); this.last = this.last || []; } this.at = Date.now(); return this.last; },
+  /* was jemanden braucht (Stufe 2) */
+  bad() { return (this.last || this.run()).filter(x => x.lv === 2); },
+  /* Band auf „Heute“: Eltern am Handy und das Wand-Tablet – nur wenn etwas die ganze Familie angeht */
+  banner() {
+    if (isCar() || !this.last) return ''; const me = M.me(); if (!isWall() && !(me && me.r === 'p')) return '';
+    const b = this.last.filter(x => x.lv === 2 && x.fam); if (!b.length) return '';
+    return '<button type="button" class="zs-ban" data-act="go" data-v="zustand"><span class="zs-bi">⚠️</span><span class="zs-bt"><b>' + (b.length === 1 ? esc(b[0].t) : b.length + ' Dinge brauchen euch') + '</b><small>' + esc(b.length === 1 ? b[0].b.split('. ')[0].replace(/\.$/, '') : b.map(x => x.t).join(' · ')) + '</small></span>' + ic('r') + '</button>';
+  },
+  /* regelmäßig: prüfen, sich selbst helfen, bei Neuem die Eltern benachrichtigen (je Sache höchstens einmal in 7 Tagen) */
+  tick() {
+    if (!D.fk || !Store.ready || isCar()) return; const was = JSON.stringify((this.last || []).map(x => [x.k, x.lv])), l = this.run(), now = Date.now();
+    if (JSON.stringify(l.map(x => [x.k, x.lv])) !== was && (UI.cur === 'heute' || UI.cur === 'zustand' || UI.cur === 'einstellungen')) UI.refresh();
+    /* selbst helfen: Zwischenstation meldet sich nicht → dort neu anmelden · Mitteilungs-Anmeldung fehlt → erneuern */
+    const ws = l.find(x => x.k === 'ws'); if (ws && Push.worker() && (ws.lv === 2 || !getP(S(), 'zs/hb')) && now - (this._reg || 0) > 30 * 60000) { this._reg = now; Push.reg(); }
+    const fe = l.find(x => x.k === 'fer'); if (fe && fe.lv === 1 && now - (this._fer || 0) > 20 * 3600e3) { this._fer = now; this.ferNow(); }
+    const pu = l.find(x => x.k === 'push'); if (pu && pu.lv === 1 && now - (this._heal || 0) > 3600e3) { this._heal = now; Push.heal(true).catch(() => { }); }
+    if (Store.status !== 'live') return;
+    const sent = getP(S(), 'zs/n') || {}, u = {}, cfg = this.cfg(), fam = l.filter(x => x.lv === 2 && x.fam);
+    for (const k of Object.keys(sent)) if (!fam.some(x => x.k === k)) u['zs/n/' + k] = null;                           // wieder in Ordnung → beim nächsten Mal wieder melden
+    for (const x of fam) {
+      if (now - (+sent[x.k] || 0) < 7 * 864e5) continue; u['zs/n/' + x.k] = now;
+      if (cfg.push !== 0 && Push.worker()) Push.send(x.to || M.parents().map(m => m.id), '⚠️ Familienplaner: ' + x.t, x.b.slice(0, 220), { tag: 'zs_' + x.k });
+    }
+    if (Object.keys(u).length) Store.upd('', u);
+    this.count();
+  },
+  /* Fotos im Familien-Speicher zählen – einmal in der Woche, am Wand-Tablet (sonst an einem Eltern-Handy): Anzahl aus dem Verzeichnis des Speichers,
+     Größe hochgerechnet aus einer Stichprobe der Bilder, die dieses Gerät schon bei sich liegen hat. */
+  async count(force) {
+    if (this._cnt || !D.pk || !navigator.onLine) return; const ps = getP(S(), 'zs/ps'), walls = this.walls();
+    if (!force && (ps && Date.now() - (+ps.at || 0) < 7 * 864e5)) return;
+    if (!force && !isWall() && walls.some(d => Date.now() - (+d.seen || 0) < 2 * 864e5)) return;                         // das Tablet macht das
+    this._cnt = true;
+    try {
+      const r = await fetch(DB_URL + '/k/' + D.pk + '/b.json?shallow=true'); if (!r.ok) throw new Error('Verzeichnis ' + r.status);
+      const ids = Object.keys((await r.json()) || {}), pick = ids.slice().sort(() => Math.random() - .5).slice(0, 120); let sum = 0, got = 0;
+      for (const id of pick) { if (got >= 40) break; const v = await IDB.get(id); if (typeof v === 'string' && v.length) { sum += v.length; got++; } }
+      const avg = got >= 5 ? sum / got : 180000;
+      Store.set('zs/ps', { n: ids.length, b: Math.round(avg * ids.length), s: got, at: Date.now() });
+    } catch (e) { Log.add('Fotos zählen: ' + (e.message || e)); }
+    this._cnt = false;
+  },
+  /* Schulferien gleich nachladen lassen (neues Bundesland gewählt oder noch gar keine da) */
+  ferNow: debounce(() => { const w = Push.worker(), bl = setting('bl', ''), f = S().fer; if (!w || !bl || !D.fk || (f && f.bl === bl && f.l)) return; fetch(w + '/fer', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ f: D.fk }) }).catch(() => { }); }, 2500),
+  /* voll? Dann nimmt der Bilderrahmen keine neuen Fotos mehr an (Termine und alles andere sollen weiter Platz haben) */
+  photoFull() { const ps = getP(S(), 'zs/ps'); return !!(ps && +ps.b > ZS_GB * .9 * .92); }
+};
+
+/* ---- Wand-Tablet: einmal in der Nacht lädt sich die Seite frisch (zwischen 3:20 und 5 Uhr, wenn niemand etwas macht) – so sammelt sich über Monate nichts an ---- */
+const Nacht = {
+  t0: Date.now(),
+  ok() {
+    if (!isWall() || !D.fk) return false; const now = new Date(), h = now.getHours() + now.getMinutes() / 60;
+    if (h < 3.33 || h >= 5 || Date.now() - this.t0 < 6 * 3600e3 || LS.get('fp_nreload', '') === Dt.today() || LS.get('fp_nreload_off', '')) return false;
+    if ((typeof Alerts !== 'undefined' && Alerts.open) || Sheet.stack.length || Date.now() - Idle.last < 10 * 60000) return false;
+    if ((typeof Bk !== 'undefined' && Bk.busy) || Store.q.length || Blobs.pend.size || (typeof phBusy !== 'undefined' && phBusy)) return false;
+    /* nur wenn die Seite sicher wiederkommt: Netz da, Familien-Speicher verbunden und die App liegt im Gerät (Offline-Speicher) – sonst bliebe bei einem
+       Ausfall genau in dieser Sekunde eine Fehlerseite stehen. Und nur, wenn der Bildschirm ohnehin an bleibt (sonst schläft das Tablet gerade). */
+    if (navigator.onLine === false || Store.status !== 'live' || !this.cached() || document.visibilityState !== 'visible') return false;
+    return true;
+  },
+  cached() { try { return !!(navigator.serviceWorker && navigator.serviceWorker.controller); } catch (e) { return false; } },
+  tick() { if (!this.ok()) return; LS.set('fp_nreload', Dt.today()); Log.add('Nacht: Seite frisch geladen'); try { sessionStorage.setItem('fp_nr', '1'); } catch (e) { } setTimeout(() => location.reload(), 300); },
+  /* Nach dem nächtlichen Neuladen hat niemand das Tablet berührt. Bleibt dann der Bildschirm nicht von selbst an oder ist der Ton gesperrt, bis jemand
+     tippt, lässt dieses Gerät das Neuladen künftig bleiben – lieber eine Seite, die monatelang läuft, als ein dunkles oder stummes Tablet. */
+  async verify() {
+    let was = ''; try { was = sessionStorage.getItem('fp_nr') || ''; sessionStorage.removeItem('fp_nr'); } catch (e) { }
+    if (!was || !isWall()) return;
+    const i0 = Idle.last; await new Promise(r => setTimeout(r, 45000)); if (Idle.last !== i0) return;            // inzwischen hat jemand getippt – dann sagt die Probe nichts
+    let why = '';
+    if (typeof Wake !== 'undefined' && Wake.want() && !Wake.lock) why = 'Bildschirm bleibt nicht von selbst an' + (Wake.err ? ' (' + Wake.err + ')' : '');
+    if (!why && D.snd !== false) {
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) { const c = new AC(); try { c.resume().catch(() => { }); } catch (e) { } await new Promise(r => setTimeout(r, 2500)); if (c.state !== 'running') why = 'Ton ist gesperrt, bis jemand tippt'; try { c.close().catch(() => { }); } catch (e) { } }
+      } catch (e) { }
+    }
+    if (why) { LS.set('fp_nreload_off', Dt.today()); Log.add('Nacht: Neuladen künftig aus – ' + why); } else Log.add('Nacht: nach dem Neuladen läuft alles (Bildschirm an, Ton frei)');
+  }
+};
+setTimeout(() => Nacht.verify(), 3000);
+setInterval(() => Nacht.tick(), 5 * 60000);
+setTimeout(() => { if (Store.ready && D.fk && !isCar()) { Zs.run(); if (UI.cur === 'heute') UI.refresh(); } }, 9000);
+setTimeout(() => Zs.tick(), 75000); setInterval(() => Zs.tick(), 20 * 60000);
+Store.on(p => { if (p === '#status' && Zs.last) Zs.run(); if (/^\/?set\/bl$/.test(String(p || ''))) Zs.ferNow(); });
+/* merken, wenn der kleine Gerätespeicher nichts mehr annimmt */
+{ const set0 = LS.set; LS.set = function (k, v) { const ok = set0.call(this, k, v); if (!ok && k !== 'fp_log') Zs.lsFail = Date.now(); return ok; }; }
+
+V.zustand = {
+  title() { return backBtn() + '<h2>Zustand der App</h2>'; },
+  tools() { return '<button class="ib" data-act="zsNow" aria-label="Jetzt prüfen">' + ic('refresh') + '</button>'; },
+  render() {
+    const l = Zs.run(), bad = l.filter(x => x.lv === 2), hint = l.filter(x => x.lv === 1), cfg = Zs.cfg(), set = Zs.canSet();
+    const row = x => '<div class="zs-row lv' + x.lv + '" data-k="' + esc(x.k) + '"><span class="zs-e">' + x.e + '</span><div class="zs-t"><b>' + esc(x.t) + '</b><small>' + esc(x.b) + '</small></div>' +
+      (x.fix ? '<button type="button" class="btn sm ' + (x.lv === 2 ? 'pri' : 'ghost') + '" data-act="' + x.fix[1] + '"' + (x.fix[2] ? ' data-v="' + x.fix[2] + '"' : '') + '>' + esc(x.fix[0]) + '</button>' : '<i class="zs-dot"></i>') + '</div>';
+    let h = '<div class="zs" id="zs"><div class="card zs-sum ' + (bad.length ? 'bad' : hint.length ? 'hint' : 'ok') + '"><span class="zs-big">' + (bad.length ? '⚠️' : '✅') + '</span><div><b>' +
+      (bad.length ? (bad.length === 1 ? 'Eine Sache braucht euch' : bad.length + ' Dinge brauchen euch') : 'Alles in Ordnung') + '</b><small>' +
+      (bad.length ? 'Unten steht, was zu tun ist – meist genügt ein Tipp.' : hint.length ? plural(hint.length, 'Hinweis', 'Hinweise') + ' – nichts, was ihr tun müsst.' : 'Die App läuft und kümmert sich selbst um alles.') + '</small></div></div>';
+    if (bad.length) h += '<h5 class="mh">Braucht euch</h5><div class="card list zs-l">' + bad.map(row).join('') + '</div>';
+    if (hint.length) h += '<h5 class="mh">Hinweise</h5><div class="card list zs-l">' + hint.map(row).join('') + '</div>';
+    h += '<h5 class="mh">In Ordnung</h5><div class="card list zs-l">' + l.filter(x => x.lv === 0).map(row).join('') + '</div>';
+    const ar = Zs.areas().filter(a => a.n > 2).slice(0, 8), mx = ar.length ? ar[0].n : 1;
+    h += '<h5 class="mh">Wo liegt wie viel?</h5><div class="card zs-ar"><p class="hint">Die Familien-Daten ohne Fotos: zusammen ' + Zs.mb(Zs.size()) + '. Die größten Bereiche:</p>' + ar.map(a => '<div class="zs-a"><span>' + esc(a.t) + '</span><i><b style="width:' + Math.max(2, Math.round(a.n / mx * 100)) + '%"></b></i><em>' + Zs.mb(a.n) + '</em></div>').join('') + '<p class="hint zs-dev"></p></div>';
+    h += '<h5 class="mh">Bescheid sagen</h5><div class="card set">' +
+      (set ? F.sw('zpush', cfg.push !== 0, 'Mitteilung an die Eltern, wenn etwas euch braucht', 'Höchstens einmal in der Woche je Sache') +
+        (Zs.walls().length || isWall() ? F.sw('ztab', cfg.tab !== 0, 'Mitteilung, wenn das Wand-Tablet tagsüber drei Stunden offline ist', 'Strom weg, WLAN weg oder App zu – eine Mitteilung, bis es wieder da ist') : '')
+        : '<p class="hint">Das stellen die Eltern ein.</p>') +
+      '<p class="hint">Die App prüft alle 20 Minuten und hilft sich, wo es geht, selbst: Sie erneuert Anmeldungen, räumt jede Nacht Altes auf, sichert jede Nacht und lädt sich am Wand-Tablet nachts einmal frisch.</p></div>' +
+      '<div class="row end"><button class="btn ghost" data-act="zsLog">Fehlerprotokoll</button><button class="btn ghost" data-act="zsNow">' + ic('refresh') + ' Jetzt prüfen</button></div></div>';
+    return h;
+  },
+  after(vw) {
+    /* Platz auf dem Gerät (großer Speicher) und Stand der Zwischenstation – kommen einen Augenblick später */
+    const el = $('.zs-dev', vw); if (!el) return; const parts = [];
+    const show = () => { if (el.isConnected) el.textContent = parts.join(' · '); };
+    try { if (navigator.storage && navigator.storage.estimate) navigator.storage.estimate().then(e => { if (e && e.usage != null) { parts.unshift('Auf diesem Gerät: ' + Zs.mb(e.usage) + (e.quota ? ' von ' + Zs.mb(e.quota) : '') + ' belegt'); show(); } }).catch(() => { }); } catch (e) { }
+    const w = Push.worker(); if (w) fetch(w + '/health').then(r => r.ok ? r.json() : null).then(j => { if (j && j.stand) { parts.push('Zwischenstation: Stand ' + j.stand); show(); } }).catch(() => { });
+  }
+};
+ACT.zsNow = async () => { Zs.run(); UI.render(); if (Zs.canSet()) { await Zs.count(true); } Zs.tick(); UI.render(); toast('Geprüft ✓'); };
+ACT.zsLog = () => { const s = Sheet.open({ title: 'Fehlerprotokoll', html: '<p class="hint">Die letzten Meldungen dieses Geräts – zum Kopieren, wenn Claude nachsehen soll.</p><pre class="zs-log">' + esc((Log.list || []).join('\n') || 'Keine Einträge.') + '</pre><div class="row end sticky"><button class="btn ghost" data-x="c">Kopieren</button><button class="btn pri" data-x="ok">Fertig</button></div>' });
+  $('[data-x="ok"]', s.el).onclick = () => s.close(); $('[data-x="c"]', s.el).onclick = async () => { try { await navigator.clipboard.writeText((Log.list || []).join('\n')); toast('Kopiert ✓'); } catch (e) { toast('Kopieren geht hier nicht', { bad: true }); } }; };
+document.addEventListener('change', e => {
+  const t = e.target; if (!t || !t.closest || !t.closest('#zs') || t.type !== 'checkbox') return;
+  if (t.name !== 'zpush' && t.name !== 'ztab') return;
+  Lock.need('x', () => { Store.set('set/zs/' + (t.name === 'zpush' ? 'push' : 'tab'), t.checked ? null : 0); toast(t.checked ? 'Eingeschaltet' : 'Ausgeschaltet'); });
+  setTimeout(() => { if (UI.cur === 'zustand') UI.render(); }, 400);
+});
+/* ---- Einbau: Zeile in den Einstellungen, Band auf „Heute“, voller Foto-Speicher ---- */
+SET_HUB.push(['Läuft alles?', [['zustand', '🩺', 'Zustand der App', 'Speicher, Sicherung, Zugänge – auf einen Blick']]]);
+if (typeof Weg !== 'undefined') { const b0 = Weg.banner; Weg.banner = function () { return b0.call(this) + (UI.cur === 'heute' ? Zs.banner() : ''); }; }
+
 /* ===== Einrichtung (Familie anlegen / verbinden) und Start ===== */
 const ALPHA = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 function genCode() { const r = crypto.getRandomValues(new Uint8Array(8)); return [...r].map(b => ALPHA[b % ALPHA.length]).join(''); }
@@ -20381,7 +20722,7 @@ const Setup = {
     const k = await keysFor(code); let ok;
     try { ok = await Store.exists(k.fk); } catch (e) { this.joinScreen(code, 'Keine Verbindung zum Server. Bitte Internet prüfen und nochmal versuchen.'); return; }
     if (!ok) { this.joinScreen(code, 'Diesen Familiencode gibt es nicht. Bitte nochmal vom Tablet abschreiben.'); return; }
-    if (D.fk && D.fk !== k.fk) { Store.close(); LS.del('fp_s_' + D.fk); LS.del('fp_q_' + D.fk); LS.del(Sym.KEY); }
+    if (D.fk && D.fk !== k.fk) { Store.close(); LS.del('fp_s_' + D.fk); LS.del('fp_q_' + D.fk); LS.del('fp_sbig_' + D.fk); IDB.del('st_' + D.fk); LS.del(Sym.KEY); }
     Object.assign(D, { code, fk: k.fk, pk: k.pk }); saveDev();
     Store.init(); Store.connect();
     for (let i = 0; i < 60 && !Store.ready; i++) await sleep(250);
@@ -20440,7 +20781,9 @@ let _beat = 0;
 function devBeat(force) {
   if (!D.fk || (!force && Date.now() - _beat < 90000)) return; _beat = Date.now();
   const nm = D.nm || (isWall() ? 'Tablet' : isCar() ? 'Auto' : (isIOS ? 'iPhone' : 'Handy') + (D.m && M.get(D.m) ? ' ' + M.name(D.m) : ''));
-  Store.upd('dev/' + D.id, { nm, ro: D.ro || 'phone', m: D.m || null, seen: Date.now(), v: APP_V });
+  /* zz: Das Wand-Tablet geht gleich mit Absicht aus (Nachtruhe mit „Bildschirm nachts ausgehen lassen“) – dann ist Stille kein Ausfall */
+  const zz = isWall() && typeof Night !== 'undefined' && Night.on && (D.night || {}).off ? Date.now() : null;
+  Store.upd('dev/' + D.id, { nm, ro: D.ro || 'phone', m: D.m || null, seen: Date.now(), v: APP_V, zz });
 }
 let _newVer = false, _newVerAt = 0;
 async function checkVersion() {

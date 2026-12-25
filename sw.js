@@ -1,15 +1,18 @@
-/* Familienplaner · Offline-Speicher & Mitteilungen · Version 1.40.0 · Stand 25.12.2026 06:27 */
-const V = '1.40.0', C = 'fp-' + V;
+/* Familienplaner · Offline-Speicher & Mitteilungen · Version 1.41.0 · Stand 25.12.2026 08:30 */
+const V = '1.41.0', C = 'fp-' + V;
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('fp-') && k !== C).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
+/* Fremde, unveränderliche Dateien: einmal laden, dann aus dem Gerät – auch wenn die fremde Seite gerade nicht erreichbar ist.
+   Geht dabei irgendetwas schief (Speicher gesperrt oder voll, Abruf abgelehnt), läuft die Anfrage wie ohne diesen Speicher. */
+const keep = (name, r) => caches.open(name).then(c => c.match(r.url).then(x => x || fetch(r.url, { mode: 'cors', credentials: 'omit' }).then(res => {
+  if (res.ok) { try { c.put(r.url, res.clone()).catch(() => { }); } catch (x) { } } return res; }))).catch(() => fetch(r));
 self.addEventListener('fetch', e => {
   const r = e.request, u = new URL(r.url);
-  /* echte Tierfotos (Wikimedia Commons): einmal laden, dann aus dem Gerät – auch ohne Netz */
-  if (r.method === 'GET' && u.hostname === 'upload.wikimedia.org') {
-    e.respondWith(caches.open('tierfotos-1').then(c => c.match(r.url).then(x => x || fetch(r.url, { mode: 'cors', credentials: 'omit' }).then(res => { if (res.ok) c.put(r.url, res.clone()); return res; }).catch(() => fetch(r)))));
-    return;
-  }
+  /* echte Tierfotos (Wikimedia Commons) */
+  if (r.method === 'GET' && u.hostname === 'upload.wikimedia.org') { e.respondWith(keep('tierfotos-1', r)); return; }
+  /* Abspieler für die Kameras (feste Version, zwei Quellen): bleibt im Gerät, damit die Kameras auch laufen, wenn die Quelle ausfällt */
+  if (r.method === 'GET' && (u.hostname === 'cdn.jsdelivr.net' || u.hostname === 'unpkg.com') && /\/ezuikit-js@\d/.test(u.pathname)) { e.respondWith(keep('kamera-1', r)); return; }
   if (r.method !== 'GET' || u.origin !== location.origin) return;
   if (u.pathname.endsWith('version.json')) return;
   if (r.mode === 'navigate' || u.pathname.endsWith('/') || u.pathname.endsWith('/index.html')) {
