@@ -1816,7 +1816,7 @@ body.car .kidsbtn,body.car .tbk{display:none}
 .ml-paper .ml-svg{position:absolute;inset:0;width:100%;height:100%;display:block}.ml-cv{position:absolute;inset:0;width:100%;height:100%;display:block}
 .ml-work.aus .ml-cv{mix-blend-mode:multiply}
 .ml-r.pop{animation:mlpop .3s}@keyframes mlpop{50%{opacity:.55}}
-.ml-cols{grid-column:2;grid-row:1;display:grid;grid-template-columns:repeat(2,auto);gap:8px;align-content:center;overflow-y:auto;padding:2px}
+.ml-cols{grid-column:2;grid-row:1;display:grid;grid-template-columns:repeat(2,auto);gap:8px;align-content:center;overflow-y:auto;padding:7px}
 .ml-c{width:46px;height:46px;border-radius:50%;background:var(--cc);border:4px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.25);padding:0;flex:none}
 .ml-c.on{box-shadow:0 0 0 4px #1D1F24,0 2px 6px rgba(0,0,0,.25);transform:scale(1.08)}
 .ml-rb{background:conic-gradient(#E5484D,#F2C230,#58B368,#3AA0E0,#8B5FD6,#F06BA8,#E5484D)}
@@ -2001,10 +2001,85 @@ body.car .kidsbtn,body.car .tbk{display:none}
 .zs-ban .zs-bi{font-size:24px;line-height:1;flex:none}.zs-bt{flex:1;min-width:0}.zs-bt b{display:block;font-size:15.5px}.zs-bt small{display:block;color:var(--ink2);font-size:13px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .zs-ban svg{flex:none;opacity:.5}
 @media(max-width:560px){.zs-a{grid-template-columns:minmax(0,8.5em) minmax(0,1fr) 4.8em;gap:8px}.zs-row{padding:10px 12px;gap:10px}.zs-sum{padding:14px}}
+
+/* ===== Farben mischen: Schüssel, Töpfe, Kleckse (Farb-Labor, Rätsel, beim Malen) – alles richtet sich nach einer Einheit --u ===== */
+.mxb{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:calc(var(--u,60px)*.14);width:100%;height:100%;min-height:0;touch-action:manipulation}
+.mxb button{-webkit-tap-highlight-color:transparent;padding:0;border:0;background:none;font:inherit;color:inherit}
+.mx-mid{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%}
+.mx-bw{position:relative;width:calc(var(--u,60px)*3.3)}
+.mx-bowl{display:block;width:100%}
+.mx-bsvg{display:block;width:100%;height:auto;overflow:visible;filter:drop-shadow(0 6px 7px rgba(0,0,0,.16))}
+.mx-paint{fill:var(--pc,#F8FAFC);transition:fill .45s ease}
+.mx-bowl.leer .mx-paint{fill:#F8FAFC}.mx-bowl.leer .mx-shine{opacity:0}
+.mx-swirl{stroke-dasharray:330;stroke-dashoffset:330;opacity:0}
+.mx-bowl.stir .mx-swirl{animation:mxstir .7s ease-out}
+@keyframes mxstir{0%{stroke-dashoffset:330;opacity:.8}70%{opacity:.6}100%{stroke-dashoffset:0;opacity:0}}
+.mx-bowl.stir .mx-bsvg{animation:mxbump .45s}
+@keyframes mxbump{0%,100%{transform:none}35%{transform:translateY(calc(var(--u,60px)*.07)) scale(1.03,.97)}}
+.mx-bowl.wsh .mx-bsvg{animation:mxwsh .5s}
+@keyframes mxwsh{0%,100%{transform:none}25%{transform:rotate(-7deg)}75%{transform:rotate(7deg)}}
+.mx-bowl.zu .mx-bsvg{animation:spshake .4s}
+.mx-wash{position:absolute;left:calc(100% + var(--u,60px)*.1);top:50%;width:calc(var(--u,60px)*.86);height:calc(var(--u,60px)*.86);margin-top:calc(var(--u,60px)*-.43);border-radius:50%;background:#fff !important;box-shadow:0 3px 8px rgba(0,0,0,.2);font-size:calc(var(--u,60px)*.44) !important;line-height:1;display:flex;align-items:center;justify-content:center}
+.mx-wash:active,.mx-pot:active,.mx-t:active{transform:scale(.93)}
+.mxb.voll .mx-wash{animation:lnpulse 1s infinite}
+.mx-in{display:flex;gap:calc(var(--u,60px)*.08);justify-content:center;height:calc(var(--u,60px)*.26);margin-top:calc(var(--u,60px)*.1)}
+.mx-in i{width:calc(var(--u,60px)*.26);height:calc(var(--u,60px)*.26);border-radius:50%;border:2px solid rgba(0,0,0,.28);box-sizing:border-box}
+.mx-pots{display:flex;gap:calc(var(--u,60px)*.14);justify-content:center;flex:none}
+.mx-pot{position:relative;width:var(--u,60px);flex:none}
+.mx-psvg{display:block;width:100%;height:auto;overflow:visible;filter:drop-shadow(0 3px 3px rgba(0,0,0,.18))}
+.mx-pot.go .mx-psvg{animation:mxpot .36s}
+@keyframes mxpot{0%,100%{transform:none}40%{transform:translateY(-12%) rotate(-9deg)}}
+.mx-pot.nx{animation:lnpulse .8s infinite}
+.mx-pot.nx::after{content:"";position:absolute;left:50%;top:calc(var(--u,60px)*-.2);width:calc(var(--u,60px)*.16);height:calc(var(--u,60px)*.16);margin-left:calc(var(--u,60px)*-.08);border-radius:50%;background:#F2A93B}
+.mx-pot.nx[data-n="2"]::after{margin-left:calc(var(--u,60px)*-.2);box-shadow:calc(var(--u,60px)*.24) 0 0 #F2A93B}
+.mx-pot.nx[data-n="3"]::after{margin-left:calc(var(--u,60px)*-.32);box-shadow:calc(var(--u,60px)*.24) 0 0 #F2A93B,calc(var(--u,60px)*.48) 0 0 #F2A93B}
+.mx-fly{position:absolute;z-index:5;width:calc(var(--u,60px)*.42);height:calc(var(--u,60px)*.42);border-radius:50% 50% 50% 50%/62% 62% 38% 38%;border:2px solid rgba(0,0,0,.22);box-sizing:border-box;pointer-events:none;transform:translate(-50%,-50%)}
+.mx-blob{display:block}
+/* Farb-Labor: oben die Farben zum Nachmischen */
+.sp-stage.mxl{flex-direction:column;align-items:stretch;justify-content:flex-start;gap:calc(var(--u,60px)*.16);padding:calc(var(--u,60px)*.16) 10px calc(var(--u,60px)*.14)}
+.mx-goal{display:flex;gap:calc(var(--u,60px)*.22);justify-content:center;flex:none}
+.mx-t{position:relative;width:calc(var(--u,60px)*1.02);flex:none;padding:0;border:0;background:none;-webkit-tap-highlight-color:transparent}
+.mx-t .mx-blob{width:100%;height:auto;filter:drop-shadow(0 3px 3px rgba(0,0,0,.16))}
+.mx-t i{position:absolute;right:-6%;bottom:-6%;width:40%;height:40%;border-radius:50%;background:#fff;border:3px solid #C9CFD8;box-sizing:border-box}
+.mx-t.done i{background:#58B368;border-color:#fff;box-shadow:0 2px 5px rgba(0,0,0,.25)}
+.mx-t.done i::after{content:"";position:absolute;left:32%;top:14%;width:26%;height:50%;border:solid #fff;border-width:0 3px 3px 0;transform:rotate(42deg)}
+.mx-t.done{animation:lnhop .6s}
+.mx-t.nx{animation:lnpulse 1s infinite}
+.sp-stage.mxl .mx-host{flex:1;min-height:0}
+/* Rätsel: Töpfe an der Tafel, Kleckse und Rezepte auf den Karten */
+.mx-eq{display:flex;align-items:center;justify-content:center;gap:12px;max-width:100%}
+.mx-eq .mx-psvg{width:104px;flex:0 1 104px;min-width:0}
+.mx-eq>b{font-size:56px;font-weight:900;line-height:1;color:#F7F7F2}
+.mx-q{display:flex;align-items:center;justify-content:center;width:96px;height:96px;flex:none;border:5px dashed rgba(247,247,242,.8);border-radius:24px}.mx-q b{font-size:60px;font-weight:900;line-height:1;color:#F7F7F2}
+.ln-bd .mx-blob.big{width:150px;height:150px}
+.ln-o .mx-blob{max-width:112px}
+.mx-rec{display:flex;align-items:center;justify-content:center;gap:5px;width:100%}
+.ln-o .mx-rec .mx-blob{width:0;flex:1 1 0;max-width:66px;min-width:0;height:auto}
+.mx-rec b{font-size:28px;font-weight:900;line-height:1;color:#5B5F69;flex:none}
+/* beim Malen: Knopf in der Farbleiste und die Schüssel über dem Bild */
+.ml-mxb{display:flex;align-items:center;justify-content:center;overflow:hidden}
+.ml-mxb svg{width:82%;height:82%;display:block}
+.ml-mxb.has svg{width:46%;height:46%;margin:0 0 -44% 44%;filter:drop-shadow(0 0 1px rgba(0,0,0,.5))}
+.mx-over{position:absolute;inset:0;z-index:20;background:rgba(20,22,28,.5);display:flex;align-items:center;justify-content:center;padding:14px;animation:fadein .2s}
+.mx-card{background:#FFFDF6;border:5px solid #fff;border-radius:28px;box-shadow:0 14px 40px rgba(0,0,0,.35);padding:16px 16px 14px;width:min(600px,100%);height:min(540px,100%);display:flex;flex-direction:column;gap:10px;color:#1D1F24}
+.mx-card .mx-host{flex:1;min-height:0}
+.mx-btns{display:flex;justify-content:space-between;align-items:center;flex:none}
+.mx-no,.mx-ok{height:62px;border-radius:31px;border:0;font-size:28px;line-height:1;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 4px 0 rgba(0,0,0,.16);-webkit-tap-highlight-color:transparent}
+.mx-no{width:62px;background:#E9EDF2;color:#5B5F69;font-weight:900}
+.mx-ok{padding:0 22px 0 12px;background:#58B368;color:#fff}
+.mx-ok i{width:40px;height:40px;border-radius:50%;background:var(--pc,#fff);border:3px solid #fff;box-sizing:border-box}
+.mx-ok:disabled{opacity:.35}
+.mx-no:active,.mx-ok:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.16)}
+@media (max-width:760px){
+  .mx-eq{gap:6px}.mx-eq .mx-psvg{width:74px;flex-basis:74px}.mx-eq>b{font-size:38px}.mx-q{width:66px;height:66px;border-width:4px;border-radius:18px}.mx-q b{font-size:42px}
+  .ln-bd .mx-blob.big{width:118px;height:118px}.ln-o .mx-blob{max-width:84px}.ln-o .mx-rec .mx-blob{max-width:44px}.mx-rec{gap:2px}.mx-rec b{font-size:20px}
+  .mx-card{padding:12px 12px 10px;border-radius:22px;border-width:4px}.mx-no,.mx-ok{height:54px;font-size:24px}.mx-no{width:54px}.mx-ok i{width:34px;height:34px}
+}
+@media (max-height:540px) and (min-width:761px){.mx-eq .mx-psvg{width:80px;flex-basis:80px}.mx-eq>b{font-size:44px}.mx-q{width:74px;height:74px}.mx-q b{font-size:46px}.ln-bd .mx-blob.big{width:108px;height:108px}}
 </style>
 </head>
 <body>
-<!-- Familienplaner · Version 1.41.0 · Stand 25.12.2026 08:30 -->
+<!-- Familienplaner · Version 1.42.0 · Stand 25.12.2026 09:58 -->
 <div class="app"><nav id="rail"></nav><div id="main"><header id="top"></header><section id="view"></section><nav id="tabs"></nav></div></div>
 <button id="fab" aria-label="Neu" style="display:none"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
 <div id="sheets"></div><div id="toasts"></div>
@@ -2047,7 +2122,7 @@ body.car .kidsbtn,body.car .tbk{display:none}
 <script>
 'use strict';
 /* ===== Familienplaner · Kern ===== */
-const APP_V = '1.41.0', APP_STAND = '25.12.2026 08:30', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
+const APP_V = '1.42.0', APP_STAND = '25.12.2026 09:58', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -6786,7 +6861,7 @@ const HELP = [
     b: '<p>Im Kalender auf den Reiter <b>🏖️ Urlaub</b>, dort die Karte <b>🧳 Packlisten</b> → <b>Neue Liste</b> (oder im eingetragenen Urlaub auf „Packliste für diesen Urlaub“). Ein paar Fragen: wohin, wann, <b>wer fährt mit</b>, <b>warm oder kalt</b>, womit, wo ihr schlaft und was ihr vorhabt. Danach steht alles Nötige schon auf der Liste – für alle zusammen und für jede Person mit Stückzahl (nach Nächten), für kleine Kinder auch Windeln, Buggy und Kuscheltier.</p><p><b>Abhaken</b> kann jeder an seinem Gerät, auch die Kinder. Unter jedem Abschnitt: <b>„+ Eigenes dazu“</b> – das merkt sich die App und setzt es bei der nächsten Reise von selbst wieder drauf. Über die drei Punkte an einem Eintrag: Stückzahl ändern oder herausnehmen – <b>„Diesmal nicht“</b> oder <b>„Nie“</b> (dann wird es nicht mehr vorgeschlagen). Gestrichelte Knöpfe sind weitere Vorschläge.</p><p>Der Reiter <b>🚪 Vor der Abfahrt</b> hat die Aufgaben fürs Haus: Strom aus, Fenster zu, Müll raus, Kühlschrank, Heizung – und ein paar Tage vorher Ausweise, Tanken, Aufladen.</p>' },
   { g: 'kal', k: 'ferien', e: '🏫', t: 'Schulferien, freie Tage & Zettel fotografieren',
     kw: 'kita schließtage schule frei zettel foto elternbrief schulferien nrw', to: ['Kalender', 'go', 'kalender'],
-    b: '<p><b>Schulferien</b> (NRW bis 2030) stehen im Kalender als grünes Band unter den Tagen – abschaltbar unter Mehr → Einstellungen → Familie. Im Stundenplan steht in den Ferien und an Feiertagen „frei“. Bei Kita-Kindern gelten die Schulferien nicht: unter Stundenplan → „In den Schulferien frei“ je Kind umstellen.</p><p><b>Freie Tage</b> (Kita zu, beweglicher Ferientag, Betriebsausflug): als ganztägigen Termin eintragen und „🚪 Kita oder Schule ist zu“ einschalten – dann steht der Tag auch im Stundenplan als frei.</p><p><b>📄 Zettel fotografieren</b>: im Blatt „Neuer Termin“, unter „+“ auf der Startseite oder im Stundenplan über 📷. Claude liest die Termine vom Foto, markiert Schließtage als frei und erkennt auch einen Stundenplan. Du siehst alles vorher, hakst an, was stimmt, und wählst, für wen es ist. Die Fotos werden nicht gespeichert.</p>' },
+    b: '<p><b>Schulferien</b> (NRW bis Sommer 2030 eingebaut; danach und für andere Bundesländer lädt die App sie von selbst nach – Quelle: OpenHolidays API, Lizenz ODbL) stehen im Kalender als grünes Band unter den Tagen – abschaltbar unter Mehr → Einstellungen → Familie. Im Stundenplan steht in den Ferien und an Feiertagen „frei“. Bei Kita-Kindern gelten die Schulferien nicht: unter Stundenplan → „In den Schulferien frei“ je Kind umstellen.</p><p><b>Freie Tage</b> (Kita zu, beweglicher Ferientag, Betriebsausflug): als ganztägigen Termin eintragen und „🚪 Kita oder Schule ist zu“ einschalten – dann steht der Tag auch im Stundenplan als frei.</p><p><b>📄 Zettel fotografieren</b>: im Blatt „Neuer Termin“, unter „+“ auf der Startseite oder im Stundenplan über 📷. Claude liest die Termine vom Foto, markiert Schließtage als frei und erkennt auch einen Stundenplan. Du siehst alles vorher, hakst an, was stimmt, und wählst, für wen es ist. Die Fotos werden nicht gespeichert.</p>' },
   { g: 'kal', k: 'stundenplan', e: '🗓️', t: 'Stundenplan',
     kw: 'schule fächer fach stunden zeiten stundenzeiten foto plan unterricht frei', to: ['Stundenplan', 'go', 'stundenplan'],
     b: '<p>Mehr → <b>Stundenplan</b>: oben das Kind wählen, ein Feld antippen und das Fach eintragen. Mit <b>Zeiten</b> stellst du die Stundenzeiten ein.</p><p>Schneller geht es mit <b>📷 Foto vom Plan</b>: Die KI liest den Stundenplan vom Foto ab (dafür muss sie eingerichtet sein). In den Schulferien, an Feiertagen und an Tagen mit „Kita oder Schule ist zu“ steht im Plan „frei“. Den Plan für heute siehst du auch auf „Heute“.</p>' },
@@ -6860,14 +6935,14 @@ const HELP = [
     kw: 'ei schlüpfen level wachsen tier', to: ['Kids-Modus', 'go', 'kids'],
     b: '<p>Im Kids-Modus hat jedes Kind ein eigenes Tier (Drache, Hund, Einhorn …). Es schlüpft nach 5 Sternen aus dem Ei und wächst mit allen Sternen, die das Kind je verdient – Einlösen macht es nicht kleiner. Ab Level 4, 6, 10 und 15 gibt es etwas zum Anziehen. Abzeichen: 7-Tage-Serie, Zahnputz-Profi, Frühaufsteher, Ordnungs-Held, Leseratte, 50/100/500 Sterne – und fürs Mitmachen: Malkünstler (10 Bilder), Puzzle-Profi (10 Puzzles), Spielefuchs (25 Spielrunden), Putz-Meister (10× Zahnputz-Uhr), Saubere Hände (10×), Flitzer (10 Bewegungs-Pausen), Träumer (10 Geschichten). Ausschalten: Mehr → Kids-Modus.</p>' },
   { g: 'kids', k: 'lernen', e: '🎓', t: 'Lernspiele beim Tier',
-    kw: 'spiele zahlen buchstaben memory schwierigkeit alter stufe rechnen uhr lernen schule', to: ['Kids-Modus', 'go', 'kids'],
-    b: '<p>Im Tierzimmer auf <b>🎓</b> tippen: Das Tier wird zum Lehrer und fragt mit seiner Stimme – ganz ohne Schrift. An der Tafel steht die Aufgabe als Bild, geantwortet wird durch Antippen.</p><ul><li><b>Zwei Seiten:</b> 🎓 Lernen und 🎲 Spielen – oben in der Auswahl umschalten.</li><li><b>🎓 26 Lernspiele in vier Farben:</b> Zahlen (gelb): Zählen, Mehr oder weniger, Zahlen suchen, Zahlenreihe, Plus, Minus, Malnehmen, Uhr, Würfelbilder. Sehen (rosa): Farben, Formen, Groß und klein, Schatten, Reihen. Denken (grün): Suchen, Gefühle, Was passt nicht, Paare finden, Jahreszeiten, Gegensätze, Was fehlt?, Sortieren. Buchstaben (blau): Anfangsbuchstaben, Buchstaben suchen, Silben klatschen, Reime.</li><li><b>🎲 Spielen:</b> Puzzle, Labyrinth, Punkte verbinden, Nachspuren, Xylophon, Familien-Memory und Tic-Tac-Toe – siehe „Spielen beim Tier“.</li><li><b>Einstellen (Eltern):</b> ⚙️ oben in der Spiele-Auswahl oder Mehr → Kids-Modus → „Lernspiele einstellen“. Je Kind: Schwierigkeit (automatisch nach Alter oder „Aufgaben wie für 3 bis 9 Jahre“), „Passt sich an“ und welche Spiele es sieht. Für alle: Aufgaben pro Runde (3, 5, 8, 10), Sterne am Tag und Sprechtempo.</li><li><b>Schwierigkeit:</b> Ohne eigene Einstellung richtet sie sich nach dem Alter (Geburtstag unter Familie & Profile) und passt sich an – klappt eine Runde ohne Fehler, wird es beim nächsten Mal etwas schwerer, bei vielen Fehlern leichter.</li><li><b>Sterne:</b> Für eine geschaffte Runde gibt es einen Stern, höchstens drei am Tag (einstellbar von 0 bis 5).</li><li><b>Ohne Schimpfen:</b> Bei einer falschen Antwort hilft das Tier, nach dem zweiten Versuch zeigt es die richtige.</li><li><b>Stimme:</b> Beim Lernen spricht das Tier langsamer und ruhiger als sonst – wie langsam, stellt ihr bei „Sprechtempo beim Lernen“ ein.</li></ul><p>Nachts schläft das Tier – dann wird nicht gelernt. Ist der Ton am Gerät aus, zeigt die Tafel bei manchen Spielen ein Bild als Hilfe.</p><p><b>Von selbst schwerer:</b> Ist eine Runde geschafft (höchstens ein Fehlgriff), wird genau dieses Spiel beim nächsten Mal eine Stufe schwerer – bei sehr vielen Fehlgriffen wieder leichter. Die Kinder sehen dafür kleine Sterne am Spiel, Eltern die Stufe im Einstell-Blatt (⚙️). Dort lässt sich „Passt sich an“ auch ausschalten.</p><p><b>🖼️ Familien-Memory:</b> auf der Seite 🎲 Spielen. Paare finden mit euren eigenen Fotos – allein oder reihum zu mehreren: Bilder der Mitspieler antippen, dann der grüne Knopf. Wer ein Paar findet, ist noch einmal dran. Im Spiel sind nur die Fotos, die ihr unter „Fotos & Bilderrahmen“ hochgeladen habt (nicht die Profilbilder), jedes Motiv einmal – auch wenn ein Foto doppelt hochgeladen ist. Bei wenigen Fotos gibt es weniger Paare; erst unter drei Fotos helfen Tier- und Obstbilder aus.</p>' },
+    kw: 'spiele zahlen buchstaben memory schwierigkeit alter stufe rechnen uhr lernen schule farben mischen', to: ['Kids-Modus', 'go', 'kids'],
+    b: '<p>Im Tierzimmer auf <b>🎓</b> tippen: Das Tier wird zum Lehrer und fragt mit seiner Stimme – ganz ohne Schrift. An der Tafel steht die Aufgabe als Bild, geantwortet wird durch Antippen.</p><ul><li><b>Zwei Seiten:</b> 🎓 Lernen und 🎲 Spielen – oben in der Auswahl umschalten.</li><li><b>🎓 27 Lernspiele in vier Farben:</b> Zahlen (gelb): Zählen, Mehr oder weniger, Zahlen suchen, Zahlenreihe, Plus, Minus, Malnehmen, Uhr, Würfelbilder. Sehen (rosa): Farben, Farben mischen, Formen, Groß und klein, Schatten, Reihen. Denken (grün): Suchen, Gefühle, Was passt nicht, Paare finden, Jahreszeiten, Gegensätze, Was fehlt?, Sortieren. Buchstaben (blau): Anfangsbuchstaben, Buchstaben suchen, Silben klatschen, Reime.</li><li><b>🎲 Spielen:</b> Puzzle, Labyrinth, Punkte verbinden, Nachspuren, Xylophon, Farb-Labor, Familien-Memory und Tic-Tac-Toe – siehe „Spielen beim Tier“.</li><li><b>Einstellen (Eltern):</b> ⚙️ oben in der Spiele-Auswahl oder Mehr → Kids-Modus → „Lernspiele einstellen“. Je Kind: Schwierigkeit (automatisch nach Alter oder „Aufgaben wie für 3 bis 9 Jahre“), „Passt sich an“ und welche Spiele es sieht. Für alle: Aufgaben pro Runde (3, 5, 8, 10), Sterne am Tag und Sprechtempo.</li><li><b>Schwierigkeit:</b> Ohne eigene Einstellung richtet sie sich nach dem Alter (Geburtstag unter Familie & Profile) und passt sich an – klappt eine Runde ohne Fehler, wird es beim nächsten Mal etwas schwerer, bei vielen Fehlern leichter.</li><li><b>Sterne:</b> Für eine geschaffte Runde gibt es einen Stern, höchstens drei am Tag (einstellbar von 0 bis 5).</li><li><b>Ohne Schimpfen:</b> Bei einer falschen Antwort hilft das Tier, nach dem zweiten Versuch zeigt es die richtige.</li><li><b>Stimme:</b> Beim Lernen spricht das Tier langsamer und ruhiger als sonst – wie langsam, stellt ihr bei „Sprechtempo beim Lernen“ ein.</li></ul><p>Nachts schläft das Tier – dann wird nicht gelernt. Ist der Ton am Gerät aus, zeigt die Tafel bei manchen Spielen ein Bild als Hilfe.</p><p><b>Von selbst schwerer:</b> Ist eine Runde geschafft (höchstens ein Fehlgriff), wird genau dieses Spiel beim nächsten Mal eine Stufe schwerer – bei sehr vielen Fehlgriffen wieder leichter. Die Kinder sehen dafür kleine Sterne am Spiel, Eltern die Stufe im Einstell-Blatt (⚙️). Dort lässt sich „Passt sich an“ auch ausschalten.</p><p><b>🖼️ Familien-Memory:</b> auf der Seite 🎲 Spielen. Paare finden mit euren eigenen Fotos – allein oder reihum zu mehreren: Bilder der Mitspieler antippen, dann der grüne Knopf. Wer ein Paar findet, ist noch einmal dran. Im Spiel sind nur die Fotos, die ihr unter „Fotos & Bilderrahmen“ hochgeladen habt (nicht die Profilbilder), jedes Motiv einmal – auch wenn ein Foto doppelt hochgeladen ist. Bei wenigen Fotos gibt es weniger Paare; erst unter drei Fotos helfen Tier- und Obstbilder aus.</p>' },
   { g: 'kids', k: 'spielen', e: '🎲', t: 'Spielen beim Tier – Puzzle, Labyrinth, Tic-Tac-Toe',
-    kw: 'spiele spiel puzzle puzzeln labyrinth irrgarten punkte verbinden nachspuren schwungübung schreiben xylophon musik töne melodie tic tac toe tictactoe drei gewinnt bot zu zweit mitspieler memory würfel reime gegensätze sortieren', to: ['Kids-Modus', 'go', 'kids'],
-    b: '<p>Im Tierzimmer auf <b>🎓</b> tippen und oben auf <b>🎲</b> umschalten. Alles ohne Schrift – das Tier erklärt mit seiner Stimme.</p><ul><li><b>Puzzle:</b> Teile an ihren Platz ziehen (oder zwei nacheinander antippen – sie tauschen). Das Auge zeigt kurz das fertige Bild. Gepuzzelt werden gemalte Bilder und eure eigenen Fotos aus „Fotos &amp; Bilderrahmen“; je nach Alter 4 bis 16 Teile.</li><li><b>Labyrinth:</b> das Tier mit dem Finger zum Futter führen.</li><li><b>Punkte verbinden:</b> der Reihe nach antippen oder entlangfahren – am Ende erscheint das Bild. Für die Kleinen blinkt der nächste Punkt, ab etwa 5 stehen Zahlen dran.</li><li><b>Nachspuren:</b> Linien mit dem Finger nachfahren – erst Striche, Wellen und Schlaufen, später Zahlen und Buchstaben.</li><li><b>Xylophon:</b> Das Tier spielt ein paar Töne vor, das Kind spielt sie nach. Das Ohr spielt noch einmal vor.</li><li><b>Tic-Tac-Toe:</b> Bilder der Mitspieler antippen (höchstens zwei), dann der grüne Knopf. Wer allein spielt, spielt gegen sein Tier – bei kleinen Kindern passt das Tier weniger gut auf.</li><li><b>Familien-Memory:</b> siehe „Lernspiele beim Tier“.</li></ul><p>Schwierigkeit und Sterne wie bei den Lernspielen: nach dem Alter, „Passt sich an“, ein Stern für eine geschaffte Runde (höchstens so viele am Tag, wie eingestellt). Einzelne Spiele ausblenden: ⚙️ in der Auswahl.</p>' },
+    kw: 'spiele spiel puzzle puzzeln labyrinth irrgarten punkte verbinden nachspuren schwungübung schreiben xylophon musik töne melodie tic tac toe tictactoe drei gewinnt bot zu zweit mitspieler memory würfel reime gegensätze sortieren farben mischen farblabor farb-labor schüssel töpfe', to: ['Kids-Modus', 'go', 'kids'],
+    b: '<p>Im Tierzimmer auf <b>🎓</b> tippen und oben auf <b>🎲</b> umschalten. Alles ohne Schrift – das Tier erklärt mit seiner Stimme.</p><ul><li><b>Puzzle:</b> Teile an ihren Platz ziehen (oder zwei nacheinander antippen – sie tauschen). Das Auge zeigt kurz das fertige Bild. Gepuzzelt werden gemalte Bilder und eure eigenen Fotos aus „Fotos &amp; Bilderrahmen“; je nach Alter 4 bis 16 Teile.</li><li><b>Labyrinth:</b> das Tier mit dem Finger zum Futter führen.</li><li><b>Punkte verbinden:</b> der Reihe nach antippen oder entlangfahren – am Ende erscheint das Bild. Für die Kleinen blinkt der nächste Punkt, ab etwa 5 stehen Zahlen dran.</li><li><b>Nachspuren:</b> Linien mit dem Finger nachfahren – erst Striche, Wellen und Schlaufen, später Zahlen und Buchstaben.</li><li><b>Xylophon:</b> Das Tier spielt ein paar Töne vor, das Kind spielt sie nach. Das Ohr spielt noch einmal vor.</li><li><b>Farb-Labor:</b> Fünf Töpfe – Rot, Gelb, Blau, Weiß und Schwarz. Antippen, und ein Klecks fliegt in die Schüssel; das Tier sagt, welche Farbe entsteht („Rot und Gelb ergibt Orange“). Oben stehen Farben zum Nachmischen – getroffen gibt es einen Haken. Mehr von einer Farbe ändert den Ton, Weiß macht heller, Schwarz dunkler; der Schwamm wischt die Schüssel aus. Wer eine Farbe oben antippt, hört ihren Namen, beim zweiten Mal zeigt das Tier die Töpfe dafür. Alles andere darf frei ausprobiert werden.</li><li><b>Tic-Tac-Toe:</b> Bilder der Mitspieler antippen (höchstens zwei), dann der grüne Knopf. Wer allein spielt, spielt gegen sein Tier – bei kleinen Kindern passt das Tier weniger gut auf.</li><li><b>Familien-Memory:</b> siehe „Lernspiele beim Tier“.</li></ul><p>Schwierigkeit und Sterne wie bei den Lernspielen: nach dem Alter, „Passt sich an“, ein Stern für eine geschaffte Runde (höchstens so viele am Tag, wie eingestellt). Einzelne Spiele ausblenden: ⚙️ in der Auswahl.</p>' },
   { g: 'kids', k: 'malen', e: '🎨', t: 'Malen – Malblock, Ausmalbilder, Meine Bilder',
-    kw: 'malen zeichnen ausmalen ausmalbild ausmalbilder malblock pinsel farben stempel radierer bild bilder speichern malbuch kunstwerk pinnwand aufhängen', to: ['Kids-Modus', 'go', 'kids'],
-    b: '<p>Im Tierzimmer auf <b>🎨</b> tippen.</p><ul><li><b>Malblock</b> (die Kachel mit dem Pinsel): frei malen mit 14 Farben und dem Regenbogen-Stift, drei Stiftdicken, Radierer und Stempeln.</li><li><b>12 Ausmalbilder:</b> Farbe antippen, dann die Fläche – sie füllt sich. Mit dem Pinsel lässt sich darübermalen; die schwarzen Linien bleiben immer sichtbar.</li><li><b>↩️</b> nimmt den letzten Schritt zurück, <b>🗑️</b> wischt alles weg (das Tier fragt vorher).</li><li><b>💾 Speichern:</b> Das Bild kommt ins Malbuch des Kindes (🖼️ oben rechts, bis zu 40 Bilder). Dort: <b>📌</b> an die Pinnwand der Familie hängen, <b>✏️</b> weitermalen, <b>🗑️</b> löschen.</li></ul><p>Wer zurückgeht, ohne zu speichern, wird gefragt, ob das Bild aufgehoben werden soll. Die Bilder liegen bei euren Fotos in den Familiendaten; wie die Fotos sind sie nicht in der nächtlichen Sicherung, und beim Zurückholen einer Sicherung bleibt das Malbuch, wie es ist. Nachts schläft das Tier – dann wird nicht gemalt.</p>' },
+    kw: 'malen zeichnen ausmalen ausmalbild ausmalbilder malblock pinsel farben mischen eigene farbe stempel radierer bild bilder speichern malbuch kunstwerk pinnwand aufhängen', to: ['Kids-Modus', 'go', 'kids'],
+    b: '<p>Im Tierzimmer auf <b>🎨</b> tippen.</p><ul><li><b>Malblock</b> (die Kachel mit dem Pinsel): frei malen mit 14 Farben und dem Regenbogen-Stift, drei Stiftdicken, Radierer und Stempeln.</li><li><b>Eigene Farbe mischen:</b> Der Knopf mit den drei Punkten am Ende der Farben öffnet die Schüssel – Farben hineintippen und mit dem grünen Pinsel-Knopf übernehmen. Die gemischte Farbe bleibt auf dem Gerät für das Kind gemerkt.</li><li><b>12 Ausmalbilder:</b> Farbe antippen, dann die Fläche – sie füllt sich. Mit dem Pinsel lässt sich darübermalen; die schwarzen Linien bleiben immer sichtbar.</li><li><b>↩️</b> nimmt den letzten Schritt zurück, <b>🗑️</b> wischt alles weg (das Tier fragt vorher).</li><li><b>💾 Speichern:</b> Das Bild kommt ins Malbuch des Kindes (🖼️ oben rechts, bis zu 40 Bilder). Dort: <b>📌</b> an die Pinnwand der Familie hängen, <b>✏️</b> weitermalen, <b>🗑️</b> löschen.</li></ul><p>Wer zurückgeht, ohne zu speichern, wird gefragt, ob das Bild aufgehoben werden soll. Die Bilder liegen bei euren Fotos in den Familiendaten; wie die Fotos sind sie nicht in der nächtlichen Sicherung, und beim Zurückholen einer Sicherung bleibt das Malbuch, wie es ist. Nachts schläft das Tier – dann wird nicht gemalt.</p>' },
   { g: 'kids', k: 'extras', e: '🌟', t: 'Zahnputz-Uhr, Händewaschen, Bewegung und Gute-Nacht-Geschichte',
     kw: 'zähne putzen zahnputzuhr zahnbürste timer uhr zwei minuten hände waschen seife bewegung bewegungspause turnen sport hüpfen geschichte gute nacht einschlafen vorlesen märchen abzeichen', to: ['Kids-Modus', 'go', 'kids'],
     b: '<p>Im Tierzimmer auf <b>🌟</b> tippen.</p><ul><li><b>🪥 Zahnputz-Uhr:</b> zwei Minuten. Das Tier sagt an, wo gerade geputzt wird (oben links, oben rechts, unten links, unten rechts); der Ring füllt sich. Gibt es heute eine offene Aufgabe mit „Zähne“ oder „Zahn“ im Namen, lässt sie sich danach mit dem grünen Haken gleich abhaken (morgens die Morgen-Aufgabe, abends die vom Abend).</li><li><b>🧼 Hände waschen:</b> knapp 40 Sekunden in acht Schritten – nass machen, Seife, Handflächen, Handrücken, zwischen den Fingern, Daumen, abspülen, abtrocknen.</li><li><b>🤸 Bewegungs-Pause:</b> fünf Übungen zum Mitmachen, je 16 Sekunden – jedes Mal andere.</li><li><b>🌙 Gute-Nacht-Geschichte:</b> Das Tier erzählt eine von acht kurzen Geschichten; ⏸️ hält an. Am Ende geht das Fenster von selbst zu. Kann das Gerät nicht sprechen, steht der Text zum Vorlesen da.</li><li><b>✨ Neue Geschichte</b> (nur mit eingerichteter KI): Thema antippen, das Tier denkt sich eine neue aus. Abschalten: Mehr → Einstellungen → Claude (KI) → „Neue Gute-Nacht-Geschichten“. Was dafür an Claude geht, steht dort.</li></ul><p>Solange eine Uhr läuft oder erzählt wird, bleibt der Bildschirm an. Fürs Mitmachen gibt es Abzeichen (siehe „Sternen-Haustier“).</p>' },
@@ -7619,6 +7694,9 @@ const CAM_MD = 'var MD=X.md||null,mdC,mdG,mdBg,mdHit=0,mdBlind=0,mdVid=null,mdLa
   'if(f>=MD.f){if(++mdHit>=2&&Date.now()-mdLast>3000){mdLast=Date.now();send({motion:Math.round(f*1000)/10})}}else mdHit=0' +
   '}catch(e){if(mdBlind<99){mdBlind=99;send({md:"blind"})}}}' +
   'if(MD)setInterval(mdTick,400);';
+/* Der Abspieler ließ sich nicht laden oder ist kaputt angekommen: die im Gerät gemerkte Kopie wegwerfen (Offline-Speicher „kamera-1“) – der nächste Versuch holt ihn frisch.
+   Nur wenn der Offline-Speicher die Seite gerade bedient: Sonst kam der Fehler vom Netz und eine gute Kopie bliebe besser liegen. */
+function camForget() { try { if (window.caches && navigator.serviceWorker && navigator.serviceWorker.controller) caches.delete('kamera-1').catch(() => { }); } catch (e) { } }
 function camDoc(o, x = {}) {
   const O = JSON.stringify(o).replace(/</g, '\\u003c'), C = JSON.stringify(EZ_CDN), X = JSON.stringify(x);
   return '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>html,body{margin:0;height:100%;background:#000;overflow:hidden}#v{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0}#v canvas,#v video{width:100%!important;height:100%!important}#snd{position:absolute;left:12px;bottom:12px;z-index:9;border:0;border-radius:12px;background:rgba(0,0,0,.6);color:#fff;font:600 14px -apple-system,Roboto,sans-serif;padding:9px 13px;display:none}</style></head><body><div id="v"></div><button id="snd" type="button">🔇 Ton an</button><script>' +
@@ -7782,6 +7860,7 @@ const Cam = {
   onMsg(ev) {
     const L = this.live; if (!L || !L.frame || ev.source !== L.frame.contentWindow) return;
     const m = ev.data && ev.data.fpCam; if (!m) return;
+    if (m.k === 'load') camForget();
     if (m.ok) { L.ok = true; L.off7 = false; clearTimeout(L.wd); this.status(null); this.bar(); const cc = this.get(L.id); if (cc && cc.on === 0) Store.set('cam/c/' + L.id + '/on', 1); }   // läuft → für alle Geräte „online“
     else if (m.err) this.playerErr(String(m.err), m.k, m.t);
     else if (m.stall && L.ok) this.play(L.id, 'again');
@@ -8390,6 +8469,7 @@ const CamDash = {
   },
   onMsg(ev) {
     const m = ev.data && ev.data.fpCam; if (!m) return;
+    if (m.k === 'load') camForget();
     for (const t of Object.values(this.T)) for (const k of ['cur', 'nxt']) {
       const p = t[k]; if (!p || ev.source !== p.fr.contentWindow) continue;
       if (m.ok) {
@@ -16011,6 +16091,265 @@ V.bericht = {
 ACT.ebOpen = () => Url.gate(() => { Sheet.closeAll(); UI.go('bericht'); UI.render(); });
 ACT.ebKid = a => { UI.p.bk = a.dataset.m; UI.render(); };
 ACT.ebWk = a => { UI.p.bw = Dt.add(Eb.ws(), 7 * (+a.dataset.d || 0)); UI.render(); };
+
+/* ===== Farben mischen =====
+   Drei Teile, alle ohne Schrift – das Tier spricht:
+   1. Farb-Labor (Spiel zum Anfassen, Seite 🎲 Spielen): fünf Töpfe (Rot, Gelb, Blau, Weiß, Schwarz). Antippen → ein Klecks fliegt in die Schüssel,
+      die Farbe mischt sich wie Malfarbe und das Tier sagt, was herauskommt („Rot und Gelb ergibt Orange“). Oben stehen die Farben, die das Kind
+      nachmischen soll – ist eine getroffen, bekommt sie einen Haken. Alles andere darf man frei ausprobieren, jede Mischung wird benannt.
+   2. Rätsel (Karten-Spiel, Seite 🎓 Lernen): „Rot und Gelb – welche Farbe kommt heraus?“ und umgekehrt „Wie mischst du Grün?“
+   3. Beim Malen: der Knopf mit den drei Punkten öffnet die Schüssel – die selbst gemischte Farbe wird zum Pinsel.
+   Gemischt wird nach den Anteilen der drei Grundfarben in einem Farb-Würfel (Rot/Gelb/Blau → Orange, Grün, Lila, Braun) – wie Malfarbe, nicht wie Licht.
+   Weiß hellt auf, Schwarz dunkelt ab. Ein Rezept ist eine Zeichenfolge aus den Töpfen, z. B. 'ry' oder 'rrb'. */
+const MX_POT = [['r', 'Rot', '#E53935'], ['y', 'Gelb', '#FFD834'], ['b', 'Blau', '#2456C8'], ['w', 'Weiß', '#FFFFFF'], ['k', 'Schwarz', '#1D1F24']];
+const MX_COL = Object.fromEntries(MX_POT.map(p => [p[0], p[2]]));
+const MX_MAX = 6;                                                                         // so viele Kleckse passen in die Schüssel
+/* Ecken des Farb-Würfels – Platz = Rot·4 + Gelb·2 + Blau */
+const MX_CUBE = [[255, 255, 255], [36, 86, 200], [255, 216, 52], [47, 168, 79], [229, 57, 53], [138, 63, 184], [245, 138, 31], [122, 74, 42]];
+/* eigene Namen statt „Hell…“, „Dunkel…“ und „Grau…“ – so wie die Farben wirklich heißen (Gelb mit Schwarz wird Olivgrün, Orange mit Schwarz Braun) */
+const MX_HELL = { Rot: 'Rosa', Lila: 'Hell-Lila', Rotlila: 'Pink', Blaugrün: 'Türkis' }, MX_DKL = { Orange: 'Braun', Orangerot: 'Rotbraun', Gelborange: 'Gelbbraun', Gelb: 'Olivgrün' }, MX_GRAU = { Orange: 'Graubraun', Gelb: 'Graugrün' };
+/* Farben zum Nachmischen, von leicht nach schwer (Stufe 1 bis 5) – jedes Rezept ergibt einen anderen Namen */
+const MX_LV = [['ry', 'yb', 'rb'], ['rw', 'bw', 'wk', 'ryb'], ['ybw', 'rk', 'bk', 'yw'], ['rbw', 'ybk', 'ryw', 'rbk', 'rybw'], ['rry', 'ryy', 'yyb', 'ybb', 'rrb', 'rbb']];
+const MX_BOWL = '<svg viewBox="0 0 200 150" class="mx-bsvg" aria-hidden="true"><path d="M10 56C12 112 52 144 100 144s88-32 90-88z" fill="#fff" stroke="#AEB6C2" stroke-width="4" stroke-linejoin="round"/>' +
+  '<path d="M30 96c10 22 30 36 52 40" fill="none" stroke="#E3E8EE" stroke-width="6" stroke-linecap="round"/><ellipse cx="100" cy="56" rx="92" ry="30" fill="#EEF1F5" stroke="#AEB6C2" stroke-width="4"/>' +
+  '<ellipse class="mx-paint" cx="100" cy="59" rx="80" ry="23"/><path class="mx-swirl" d="M54 59a46 13 0 0 1 92 0a34 9 0 0 1-68 0a22 6 0 0 1 44 0" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>' +
+  '<ellipse class="mx-shine" cx="62" cy="51" rx="19" ry="5" fill="#fff" opacity=".35"/></svg>';
+const MX_IC = {
+  mix: '<svg viewBox="0 0 100 100" class="ln-ico"><defs><clipPath id="mxk1"><circle cx="50" cy="35" r="27"/></clipPath><clipPath id="mxk2"><circle cx="33" cy="64" r="27"/></clipPath></defs>' +
+    '<circle cx="50" cy="35" r="27" fill="#E53935"/><circle cx="33" cy="64" r="27" fill="#FFD834"/><circle cx="67" cy="64" r="27" fill="#2456C8"/>' +
+    '<g clip-path="url(#mxk1)"><circle cx="33" cy="64" r="27" fill="#F58A1F"/><circle cx="67" cy="64" r="27" fill="#8A3FB8"/></g>' +
+    '<g clip-path="url(#mxk2)"><circle cx="67" cy="64" r="27" fill="#2FA84F"/><g clip-path="url(#mxk1)"><circle cx="67" cy="64" r="27" fill="#7A4A2A"/></g></g></svg>',
+  lab: '<svg viewBox="0 0 100 100" class="ln-ico"><path d="M10 52c1 25 18 40 40 40s39-15 40-40z" fill="#fff" stroke="#8A93A0" stroke-width="5" stroke-linejoin="round"/><ellipse cx="50" cy="52" rx="40" ry="13" fill="#F58A1F" stroke="#8A93A0" stroke-width="5"/>' +
+    '<path d="M33 6c7 9 10 14 10 19a10 10 0 0 1-20 0c0-5 3-10 10-19z" fill="#E53935"/><path d="M67 4c7 9 10 14 10 19a10 10 0 0 1-20 0c0-5 3-10 10-19z" fill="#FFD834" stroke="rgba(0,0,0,.28)" stroke-width="2"/></svg>',
+  dots: '<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="31" r="19" fill="#E53935" stroke="#fff" stroke-width="5"/><circle cx="30" cy="66" r="19" fill="#FFD834" stroke="#fff" stroke-width="5"/><circle cx="70" cy="66" r="19" fill="#2456C8" stroke="#fff" stroke-width="5"/></svg>'
+};
+const Mix = {
+  mine: null, over: null,
+  /* Rezept → Mengen je Topf */
+  cnt(r) { const c = { r: 0, y: 0, b: 0, w: 0, k: 0 }; for (const ch of String(r || '')) if (ch in c) c[ch]++; return c; },
+  hex(rgb) { return '#' + rgb.map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join(''); },
+  cube(R, Y, B) { const o = [0, 0, 0]; for (let i = 0; i < 8; i++) { const w = ((i & 4) ? R : 1 - R) * ((i & 2) ? Y : 1 - Y) * ((i & 1) ? B : 1 - B); for (let j = 0; j < 3; j++) o[j] += MX_CUBE[i][j] * w; } return o; },
+  lerp(a, b, t) { return a.map((v, i) => v + (b[i] - v) * t); },
+  /* die Farbe in der Schüssel – null, wenn sie leer ist */
+  rgb(c) {
+    const n = c.r + c.y + c.b, tot = n + c.w + c.k; if (!tot) return null;
+    const W = [255, 255, 255], K = [29, 31, 36]; let col;
+    if (!n) col = this.lerp(K, W, c.w / tot);
+    else {
+      /* Gelb mit Schwarz wird grünlich (Olivgrün) – wie im Malkasten */
+      const m = Math.max(c.r, c.y, c.b), olive = c.y && !c.r && !c.b && c.k ? Math.min(.45, c.k / (c.y + c.k) * .8) : 0; col = this.cube(c.r / m, c.y / m, c.b / m + olive);
+      if (c.w) col = this.lerp(col, W, 1 - Math.pow(1 - c.w / tot, 1.3));
+      if (c.k) col = this.lerp(col, K, 1 - Math.pow(1 - c.k / tot, 1.4));
+    }
+    return col.map(v => Math.round(v));
+  },
+  col(r) { const x = this.rgb(typeof r === 'string' ? this.cnt(r) : r); return x ? this.hex(x) : ''; },
+  /* wie die Farbe heißt (zum Vorsprechen) */
+  name(c) {
+    const n = c.r + c.y + c.b, tot = n + c.w + c.k; if (!tot) return '';
+    if (!n) { if (!c.k) return 'Weiß'; if (!c.w) return 'Schwarz'; const q = c.k / tot; return q >= .6 ? 'Dunkelgrau' : q <= .4 ? 'Hellgrau' : 'Grau'; }
+    let h, simple = true;
+    const two = (a, b, mid, A, B) => { const q = a / (a + b); if (q > .6) { simple = false; return A; } if (q < .4) { simple = false; return B; } return mid; };
+    if (c.r && c.y && c.b) h = 'Braun';
+    else if (c.r && c.y) h = two(c.r, c.y, 'Orange', 'Orangerot', 'Gelborange');
+    else if (c.y && c.b) h = two(c.y, c.b, 'Grün', 'Gelbgrün', 'Blaugrün');
+    else if (c.r && c.b) h = two(c.r, c.b, 'Lila', 'Rotlila', 'Blaulila');
+    else h = c.r ? 'Rot' : c.y ? 'Gelb' : 'Blau';
+    const li = c.w / tot >= .25, da = c.k / tot >= .2;
+    if (!li && !da) return h;
+    if (li && da) return MX_GRAU[h] || (simple ? 'Grau' + h.toLowerCase() : 'graues ' + h);
+    if (li) return MX_HELL[h] || (simple ? 'Hell' + h.toLowerCase() : 'helles ' + h);
+    return MX_DKL[h] || (simple ? 'Dunkel' + h.toLowerCase() : 'dunkles ' + h);
+  },
+  /* „Viel Rot und ein bisschen Gelb“ */
+  subj(c, mid) {
+    const ps = MX_POT.filter(p => c[p[0]] > 0); if (!ps.length) return '';
+    const mx = Math.max(...ps.map(p => c[p[0]])), mn = Math.min(...ps.map(p => c[p[0]]));
+    const s = joinDe(ps.map(p => (mx > mn && c[p[0]] === mx ? 'viel ' : mx > mn && c[p[0]] === mn ? 'ein bisschen ' : '') + p[1]));
+    return mid ? s : s.charAt(0).toUpperCase() + s.slice(1);                              // mid = mitten im Satz: „viel“ bleibt klein
+  },
+  /* der ganze Satz: „Rot und Gelb ergibt Orange.“ */
+  says(c) {
+    const n = MX_POT.filter(p => c[p[0]] > 0).length, tot = c.r + c.y + c.b + c.w + c.k; if (!n) return ''; if (n === 1) return 'Das ist ' + this.name(c) + '.';
+    /* ein wenig Weiß oder Schwarz ändert den Namen noch nicht – dann heißt es „ein etwas helleres Rot“ */
+    const plain = (c.r || c.y || c.b) && c.w / tot < .25 && c.k / tot < .2, bit = !plain ? '' : c.w && c.k ? 'ein etwas graueres ' : c.w ? 'ein etwas helleres ' : c.k ? 'ein etwas dunkleres ' : '';
+    return this.subj(c) + ' ergibt ' + bit + this.name(c) + '.';
+  },
+  /* Stufe 1 bis 5 aus dem Alter für die Schwierigkeit (3 bis 9) */
+  lvOf(a) { return a <= 4 ? 1 : a >= 8 ? 5 : a - 3; },
+  dist(a, b) { return Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]); },
+  /* ---- Bilder ---- */
+  pot(col) {
+    return '<svg viewBox="0 0 100 110" class="mx-psvg" aria-hidden="true"><path d="M16 34v56c0 9 15 16 34 16s34-7 34-16V34z" fill="#F4F6F9" stroke="#AEB6C2" stroke-width="4" stroke-linejoin="round"/>' +
+      '<path d="M16 54v22c0 9 15 16 34 16s34-7 34-16V54c0 9-15 16-34 16S16 63 16 54z" fill="' + col + '" stroke="rgba(0,0,0,.2)" stroke-width="2"/>' +
+      '<ellipse cx="50" cy="34" rx="34" ry="14" fill="' + col + '" stroke="#AEB6C2" stroke-width="4"/><ellipse cx="38" cy="30" rx="12" ry="4" fill="#fff" opacity=".4"/></svg>';
+  },
+  blob(col, cls) {
+    return '<svg viewBox="0 0 100 100" class="mx-blob' + (cls ? ' ' + cls : '') + '" data-col="' + col + '" aria-hidden="true"><g fill="' + col + '" stroke="rgba(0,0,0,.24)" stroke-width="3" stroke-linejoin="round">' +
+      '<path d="M52 9c14-3 29 6 35 19 6 12 9 25 2 37-7 12-21 22-36 24-15 2-31-5-39-18C6 58 5 41 13 28 21 15 37 12 52 9z"/><circle cx="87" cy="85" r="6"/><circle cx="14" cy="13" r="4.5"/></g>' +
+      '<ellipse cx="38" cy="31" rx="13" ry="7" fill="#fff" opacity=".35" transform="rotate(-24 38 31)"/></svg>';
+  },
+  /* Rezept als Bild: Topf + Topf (= ?) für die Tafel */
+  eq(r, ask) { return '<div class="mx-eq">' + [...r].map(k => this.pot(MX_COL[k])).join('<b>+</b>') + (ask ? '<b>=</b><span class="mx-q"><b>?</b></span>' : '') + '</div>'; },
+  /* Rezept als kleine Kleckse für eine Antwort-Karte */
+  rec(r) { return '<span class="mx-rec" data-r="' + r + '">' + [...r].map(k => this.blob(MX_COL[k])).join('<b>+</b>') + '</span>'; },
+
+  /* ---- Schüssel mit Töpfen: wird im Farb-Labor und beim Malen benutzt. o.lock() = gerade nichts annehmen, o.changed(B) nach jedem Klecks und nach dem Auswischen, o.full(B) wenn nichts mehr hineinpasst ---- */
+  bowl(host, o) {
+    o = o || {}; const B = { drops: [], c: this.cnt(''), el: host, busy: 0 };
+    host.classList.add('mxb');
+    host.innerHTML = '<div class="mx-mid"><div class="mx-bw"><button type="button" class="mx-bowl leer" data-mxa="bowl" aria-label="Schüssel">' + MX_BOWL + '</button>' +
+      '<button type="button" class="mx-wash" data-mxa="wash" aria-label="Schüssel auswischen">🧽</button></div><div class="mx-in" aria-hidden="true"></div></div>' +
+      '<div class="mx-pots">' + MX_POT.map(p => '<button type="button" class="mx-pot" data-mxp="' + p[0] + '" aria-label="' + p[1] + '">' + this.pot(p[2]) + '</button>').join('') + '</div>';
+    const bowl = $('.mx-bowl', host), ins = $('.mx-in', host), kick = (el, cls) => { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); };
+    B.paint = () => {
+      const rgb = Mix.rgb(B.c); bowl.classList.toggle('leer', !rgb); if (rgb) bowl.style.setProperty('--pc', Mix.hex(rgb)); bowl.dataset.col = rgb ? Mix.hex(rgb) : ''; bowl.dataset.n = B.drops.length;
+      ins.innerHTML = B.drops.map(k => '<i style="background:' + MX_COL[k] + '"></i>').join(''); host.classList.toggle('voll', B.drops.length >= MX_MAX);
+    };
+    B.set = drops => { B.drops = (drops || []).filter(k => k in B.c).slice(0, MX_MAX); B.c = Mix.cnt(B.drops.join('')); B.paint(); };
+    B.add = k => {
+      if (!(k in B.c) || (o.lock && o.lock())) return;
+      if (B.drops.length + B.busy >= MX_MAX) { kick(bowl, 'zu'); Snd.tone(220, 0, .14, 'sine', .14, 170); if (o.full) o.full(B); return; }
+      const pot = $('.mx-pot[data-mxp="' + k + '"]', host), land = () => { B.busy--; if (!host.isConnected) return; B.drops.push(k); B.c[k]++; B.paint(); kick(bowl, 'stir'); Snd.tone(520, 0, .13, 'sine', .2, 190); if (o.changed) o.changed(B); };
+      B.busy++; kick(pot, 'go'); Snd.tone(760, 0, .05, 'sine', .08);
+      const pr = pot.getBoundingClientRect(), br = bowl.getBoundingClientRect(), hr = host.getBoundingClientRect(), f = document.createElement('i');
+      f.className = 'mx-fly'; f.style.background = MX_COL[k]; f.style.left = (pr.left + pr.width / 2 - hr.left) + 'px'; f.style.top = (pr.top + pr.height * .28 - hr.top) + 'px'; host.appendChild(f);
+      const dx = br.left + br.width / 2 - (pr.left + pr.width / 2), dy = br.top + br.height * .36 - (pr.top + pr.height * .28), tr = (x, y, s) => 'translate(calc(-50% + ' + x.toFixed(1) + 'px), calc(-50% + ' + y.toFixed(1) + 'px)) scale(' + s + ')';
+      let an = null; try { an = f.animate([{ transform: tr(0, 0, 1) }, { transform: tr(dx * .5, dy - 46, 1.15), offset: .55 }, { transform: tr(dx, dy, .7) }], { duration: 400, easing: 'ease-in' }); } catch (e) { }
+      let done = false; const fin = () => { if (done) return; done = true; f.remove(); land(); };
+      if (an && an.finished) an.finished.then(fin, fin); setTimeout(fin, an ? 700 : 0);
+    };
+    B.wash = quiet => { if (!B.drops.length) return false; B.drops = []; B.c = Mix.cnt(''); B.paint(); kick(bowl, 'wsh'); if (!quiet) Snd.tone(900, 0, .2, 'sine', .12, 380); if (o.changed) o.changed(B); return true; };
+    host.addEventListener('click', e => {
+      const p = e.target.closest('[data-mxp]'), a = e.target.closest('[data-mxa]');
+      if (p) return B.add(p.dataset.mxp);
+      if (!a || (o.lock && o.lock())) return;
+      if (a.dataset.mxa === 'wash') B.wash(); else if (a.dataset.mxa === 'bowl' && o.again) o.again(B);
+    });
+    B.paint(); return B;
+  },
+  /* Größe: alles richtet sich nach einer Einheit (--u), damit Schüssel, Töpfe und Farben auf Handy und Tablet ganz zu sehen sind */
+  fit(box, rows) { if (!box) return; const W = box.clientWidth, H = box.clientHeight; if (W && H) box.style.setProperty('--u', Math.max(34, Math.min(W / 5.9, H / rows, 128)).toFixed(1) + 'px'); },
+  fitAll() { const st = typeof Lern !== 'undefined' && Lern.el && $('.sp-stage.mxl', Lern.el); if (st) this.fit(st, 6.3); if (this.over) this.fit($('.mx-host', this.over.el), 4.6); },
+
+  /* ---- beim Malen ---- */
+  mineFor(kid) { if (this.mine && this.mine.kid === kid) return this.mine; const all = LS.get('fp_mix', null) || {}, d = all[kid]; return Array.isArray(d) && d.length ? (this.mine = { kid, d, hex: this.col(d.join('')) }) : null; },
+  /* der Knopf in der Farbleiste: zeigt die eigene Farbe (oder drei Punkte, solange noch nichts gemischt ist) */
+  palette() {
+    const el = typeof Mal !== 'undefined' && Mal.el, cols = el && $('.ml-cols', el); if (!cols) return;
+    let b = $('.ml-mxb', cols); if (!b) { b = document.createElement('button'); b.type = 'button'; b.className = 'ml-c ml-mxb'; b.dataset.mxa = 'open'; b.setAttribute('aria-label', 'Farbe mischen'); b.innerHTML = MX_IC.dots; cols.appendChild(b); }
+    const m = this.mineFor(Mal.kid); b.style.setProperty('--cc', m ? m.hex : '#FFFFFF'); b.classList.toggle('has', !!m); b.dataset.col = m ? m.hex : '';
+  },
+  malOpen() {
+    const el = Mal.el; if (!el || this.over || el.dataset.s !== 'paint') return;
+    const ov = document.createElement('div'); ov.className = 'mx-over';
+    ov.innerHTML = '<div class="mx-card"><div class="mx-host"></div><div class="mx-btns"><button type="button" class="mx-no" data-mxa="close" aria-label="Zurück zum Bild">✕</button>' +
+      '<button type="button" class="mx-ok" data-mxa="take" aria-label="Mit dieser Farbe malen" disabled><i></i>🖌️</button></div></div>';
+    el.appendChild(ov);
+    const ok = $('.mx-ok', ov), O = this.over = { el: ov, B: null, tm: 0 };
+    const tell = b => { ok.disabled = !b.drops.length; ok.style.setProperty('--pc', Mix.col(b.c) || '#fff'); clearTimeout(O.tm); if (b.drops.length) O.tm = setTimeout(() => { if (Mix.over === O) Mal.say(Mix.says(b.c)); }, 900); };
+    O.B = this.bowl($('.mx-host', ov), { changed: tell, again: b => { if (b.drops.length) Mal.say(Mix.says(b.c)); }, full: () => Mal.say('Die Schüssel ist voll. Wisch sie mit dem Schwamm aus!') });
+    this.fitAll(); const m = this.mineFor(Mal.kid); if (m) { O.B.set(m.d); ok.disabled = false; ok.style.setProperty('--pc', m.hex); }
+    Snd.ok(); Mal.say(m ? 'Das ist deine Farbe. Misch weiter – oder nimm sie mit dem Pinsel!' : 'Misch dir eine Farbe! Tipp auf die Töpfe.');
+  },
+  malClose() { const O = this.over; if (!O) return; clearTimeout(O.tm); this.over = null; O.el.remove(); },
+  malTake() {
+    const O = this.over; if (!O || !O.B.drops.length) return; const hex = this.col(O.B.c), kid = Mal.kid;
+    this.mine = { kid, d: O.B.drops.slice(), hex }; const all = LS.get('fp_mix', null) || {}; all[kid] = this.mine.d; LS.set('fp_mix', all);
+    Mal.col = hex; Mal.rain = false; if (Mal.tool === 'era' || Mal.tool === 'stamp') Mal.tool = Mal.pic ? 'fill' : 'pen';
+    this.malClose(); this.palette(); Mal.ui(); Snd.pling();
+  },
+  /* Tippen im Mal-Fenster: alles, was zur Schüssel gehört, bleibt hier */
+  malTap(e) {
+    const a = e.target.closest('[data-mxa]'); Mal.last = Date.now();
+    if (a && a.dataset.mxa === 'open') { this.malOpen(); return true; }
+    if (!this.over) return false;
+    if (a && a.dataset.mxa === 'close') this.malClose(); else if (a && a.dataset.mxa === 'take') this.malTake(); else if (e.target === this.over.el) this.malClose();
+    return true;
+  }
+};
+
+/* ---- Rätsel (Karten-Spiel): vorwärts „Was kommt heraus?“, ab etwa 5 auch rückwärts „Wie mischst du …?“ ---- */
+Sp.Q.mix = function (a) {
+  const L = Lern, lv = Mix.lvOf(a), pool = MX_LV.slice(0, lv).flat(), neu = MX_LV[lv - 1], k = a >= 7 ? 4 : 3;
+  const r = L.rnd(3) ? neu[L.rnd(neu.length)] : pool[L.rnd(pool.length)], c = Mix.cnt(r), nm = Mix.name(c), rgb = Mix.rgb(c), list = Mix.subj(c);
+  if (a >= 5 && L.rnd(2)) {
+    /* rückwärts: die Farbe steht an der Tafel, die Antworten sind Rezepte – eins teilt möglichst einen Topf mit dem richtigen */
+    const others = L.mix(pool.filter(x => x !== r)), near = others.find(x => [...x].some(ch => r.includes(ch))), o = L.mix([r].concat([near].concat(others.filter(x => x !== near)).filter(Boolean).slice(0, k - 1)));
+    return { say: 'Wie mischst du ' + nm + '?', show: Mix.blob(Mix.hex(rgb), 'big'), tip: Mix.blob(Mix.hex(rgb), 'big'), opts: o.map(x => Mix.rec(x)), right: o.indexOf(r), yes: list + ' ergibt ' + nm + '!', help: 'Überleg noch mal. Welche Farben ergeben ' + nm + '?', four: o.length > 3, mx: 'b', r };
+  }
+  /* vorwärts: die Töpfe stehen an der Tafel, die Antworten sind Farben – keine zwei, die sich zum Verwechseln ähnlich sehen */
+  const cand = L.mix((lv <= 1 ? MX_LV[0] : MX_LV.slice(0, Math.max(lv, 2)).flat().concat([...new Set(r)])).filter(x => x !== r)), o = [rgb];
+  for (const x of cand) { if (o.length >= k) break; const q = Mix.rgb(Mix.cnt(x)); if (o.every(y => Mix.dist(y, q) > 70)) o.push(q); }
+  const opts = L.mix(o);
+  return { say: list + '. Welche Farbe kommt heraus?', show: Mix.eq(r, true), tip: Mix.eq(r, true), opts: opts.map(x => Mix.blob(Mix.hex(x))), right: opts.indexOf(rgb), yes: list + ' ergibt ' + nm + '!', help: 'Schau noch mal. Was ergibt ' + list + '?', big: opts.length < 4, four: opts.length > 3, mx: 'f', r };
+};
+
+/* ---- Farb-Labor (zum Anfassen): Farben oben nachmischen – und dabei alles ausprobieren ---- */
+Sp.G.lab = {
+  cur: null,
+  start() {
+    const L = Lern, a = this.a = L.eff(L.kid, 'lab'), lv = Mix.lvOf(a);
+    const t = lv <= 1 ? L.mix(MX_LV[0]) : L.pick(MX_LV.slice(0, lv - 1).flat(), 2).concat(L.pick(MX_LV[lv - 1], 2));
+    L.total = t.length; this.cur = { t: t.map(r => { const c = Mix.cnt(r); return { r, c, n: Mix.name(c), hex: Mix.col(c), done: false, hint: false, taps: 0 }; }), miss: 0, fullSaid: false, b: null, tm: 0 };
+    this.build(); this.task(true);
+  },
+  build() {
+    const L = Lern, cur = this.cur, st = Sp.stage('mxl', '<div class="mx-goal">' + cur.t.map((x, i) => '<button type="button" class="mx-t" data-mxt="' + i + '" aria-label="' + x.n + '">' + Mix.blob(x.hex) + '<i></i></button>').join('') + '</div><div class="mx-host"></div>');
+    Mix.fit(st, 6.3);
+    cur.b = Mix.bowl($('.mx-host', st), {
+      lock: () => L.lock, again: b => L.say(b.drops.length ? Mix.says(b.c) : 'Die Schüssel ist leer. Tipp auf einen Topf!'),
+      full: () => { if (!cur.fullSaid) { cur.fullSaid = true; L.say('Die Schüssel ist voll. Wisch sie mit dem Schwamm aus!'); } },
+      changed: b => { clearTimeout(cur.tm); $$('.mx-pot.nx', st).forEach(p => p.classList.remove('nx')); if (b.drops.length) cur.tm = setTimeout(() => { if (L.el && L.game === 'lab' && this.cur === cur && !L.lock) this.check(); }, 1000); }
+    });
+  },
+  /* nach einer kleinen Pause: Was ist in der Schüssel? Ist es eine der gesuchten Farben? */
+  check() {
+    const L = Lern, cur = this.cur, b = cur.b, nm = Mix.name(b.c), i = cur.t.findIndex(x => !x.done && x.n === nm), st = $('.sp-stage', L.el);
+    if (i < 0) {
+      cur.miss++; L.say(Mix.says(b.c));
+      /* die Kleinen bekommen nach ein paar Versuchen einen Wink: eine der gesuchten Farben wackelt – antippen hilft weiter */
+      if (cur.miss >= 4 && this.a <= 5) { cur.miss = 0; const el = st && $('.mx-t:not(.done)', st); if (el) { el.classList.add('nx'); setTimeout(() => el.classList.remove('nx'), 4000); } }
+      return;
+    }
+    const T = cur.t[i], el = st && $('.mx-t[data-mxt="' + i + '"]', st); T.done = true; cur.miss = 0; if (el) { el.classList.remove('nx'); el.classList.add('done'); }
+    Sp.cheer(el || st); Sp.next(!T.hint, Mix.says(b.c));
+  },
+  task(first) {
+    const L = Lern, cur = this.cur; L.lock = false; if (!cur) return;
+    if (first) { L.prompt = 'Misch die Farben nach, die oben stehen! Tipp auf die Töpfe.'; L.say(L.prompt); return; }
+    cur.b.wash(true); const left = cur.t.filter(x => !x.done).length;
+    L.prompt = left === 1 ? 'Eine Farbe fehlt noch!' : 'Welche Farbe mischst du jetzt?'; L.say(L.prompt);
+  },
+  /* eine gesuchte Farbe antippen: Das Tier sagt, wie sie heißt – beim zweiten Mal (bei den Kleinen sofort) wackeln die Töpfe, die man braucht */
+  tap(e) {
+    const t = e.target.closest('[data-mxt]'), L = Lern, cur = this.cur; if (!t || !cur) return false; if (L.lock) return true;
+    const T = cur.t[+t.dataset.mxt], st = $('.sp-stage', L.el); if (!T || !st) return true;
+    if (T.done) { L.say(Mix.subj(T.c) + ' ergibt ' + T.n + '.'); return true; }
+    T.taps++; const show = T.taps >= 2 || this.a <= 4; Snd.tone(520, 0, .05, 'sine', .08);
+    if (show) { T.hint = true; $$('.mx-pot', st).forEach(p => { const n = T.c[p.dataset.mxp]; p.classList.toggle('nx', n > 0); if (n > 1) p.dataset.n = n; else delete p.dataset.n; }); }
+    L.say('Das ist ' + T.n + '. ' + (show ? 'Dafür brauchst du ' + Mix.subj(T.c, true) + '.' : 'Welche Farben brauchst du dafür?'));
+    return true;
+  }
+};
+
+/* ---- Einbau: zwei neue Spiele in der Tier-Schule, Bilder und Alltags-Tipp für den Eltern-Bericht, Knopf beim Malen ---- */
+{
+  const mix = { k: 'mix', ic: MX_IC.mix, n: 'Farben mischen', t: 'Farben mischen', log: 'Farben mischen', min: 4, max: 9, c: 's' }, lab = { k: 'lab', ic: MX_IC.lab, n: 'Farb-Labor', t: 'Farb-Labor', log: 'Farb-Labor', min: 3, max: 99, c: 'm' };
+  const i = LN_GAMES.findIndex(x => x.k === 'color'); LN_GAMES.splice(i < 0 ? LN_GAMES.length : i + 1, 0, mix); LN_G.mix = mix;
+  let j = -1; LN_GAMES.forEach((x, n) => { if (x.c === 'm') j = n; }); LN_GAMES.splice(j < 0 ? LN_GAMES.length : j + 1, 0, lab); LN_G.lab = lab;
+  if (typeof EB_IC !== 'undefined') { EB_IC.mix = '🌈'; EB_IC.lab = '🧪'; }
+  if (typeof EB_TIP !== 'undefined') EB_TIP.mix = 'Lasst beim Malen mit Wasserfarben zwei Farben ineinanderlaufen: Was wird aus Gelb und Blau?';
+  if (typeof Mal !== 'undefined') {
+    const p0 = Mal.paint, t0 = Mal.tap, u0 = Mal.ui, c0 = Mal.close, m0 = Mal.menu;
+    Mal.paint = function (key, img) { Mix.malClose(); const r = p0.call(this, key, img); Mix.palette(); this.ui(); return r; };
+    Mal.tap = function (e) { if (Mix.malTap(e)) return; return t0.call(this, e); };
+    Mal.ui = function () { u0.call(this); const b = this.el && $('.ml-mxb', this.el), m = Mix.mineFor(this.kid); if (b) b.classList.toggle('on', !this.rain && !!m && this.col === m.hex); };
+    Mal.close = function (q, i2) { Mix.malClose(); return c0.call(this, q, i2); };
+    Mal.menu = function (first) { Mix.malClose(); return m0.call(this, first); };
+  }
+  addEventListener('resize', () => Mix.fitAll());
+}
 
 /* ===== Müllkalender: Abfuhrtermine automatisch vom Bergischen Abfallwirtschaftsverband (AbfallNavi) – Overath und Umgebung.
    Termine stehen als ganztägige Einträge im Kalender, am Vorabend kommt eine Erinnerung (Tablet + Handys). ===== */
