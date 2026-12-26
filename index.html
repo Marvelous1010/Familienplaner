@@ -2072,10 +2072,25 @@ body.rufon .alert-wrap{z-index:96}
 /* Kids-Modus: Eltern anrufen (nach einem verpassten Anruf mit Gesicht und rotem Punkt) */
 @media (min-width:821px) and (max-width:1180px){.kd-bar{justify-content:flex-start;gap:12px;padding-right:116px}.kd-b{font-size:20px;padding:10px 20px 10px 10px;gap:10px;white-space:nowrap}.kd-b i{width:44px;height:44px;font-size:24px}}
 .kd-b.b4{background:#2BA84A;position:relative}.kd-b.b4.mis:after{content:"";position:absolute;left:52px;top:8px;width:20px;height:20px;border-radius:50%;background:#E5383B;border:3px solid #fff}
+#sheets.hi{z-index:92}
+/* ===== 🎤 Gegensprechen: großer Knopf im Kamerabild, am Handy unter dem Bild ===== */
+.tkx{display:flex;flex-direction:column;align-items:center;gap:10px;flex:none}
+.tk-b{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:58px;padding:0 30px;border:0;border-radius:99px;background:#17864A;color:#fff;font:inherit;font-size:19px;box-shadow:0 8px 24px rgba(0,0,0,.28);cursor:pointer}
+.tk-b b{font-weight:800}.tk-b .ic{width:26px;height:26px;stroke-width:2.2}.tk-b:active{transform:scale(.97)}
+.tkx[data-st="verb"] .tk-b{background:#3A404B}.tkx[data-st="an"] .tk-b{background:#C62F2F}
+.tk-say{display:flex;align-items:center;justify-content:center;gap:12px;max-width:min(620px,94%);padding:10px 20px;border-radius:24px;background:rgba(16,19,24,.88);color:#fff;font-size:16.5px;font-weight:700;line-height:1.35;text-align:center}
+.tk-say small{opacity:.75;font-weight:600}.tk-t{font-variant-numeric:tabular-nums}
+.tk-lv{flex:none;width:14px;height:14px;margin:0 6px;border-radius:50%;background:#48D66E;box-shadow:0 0 0 calc(2px + var(--l,0)*9px) rgba(72,214,110,.38);transition:box-shadow .16s}
+.tk-sp{flex:none;width:18px;height:18px;border-radius:50%;border:3px solid rgba(255,255,255,.3);border-top-color:#fff;animation:clspin 1s linear infinite}
+.cl-stage>.tkx,#camdash>.tkx{position:absolute;left:0;right:0;bottom:16px;z-index:5;pointer-events:none}.tkx>*{pointer-events:auto}
+#camlive.max .tkx,#camdash>.tkx{bottom:calc(16px + var(--safe-b,0px))}
+#camlive>.tkx{flex-direction:column-reverse}#camlive>.tkx .tk-b{width:100%}
+#camlive.max.tk .cl-snaplbl{bottom:160px}#camlive.max.tk.pics .cl-ov{bottom:148px;background:none;padding:0 14px}
+@media (max-width:760px){#camlive.max .tkx{bottom:calc(84px + var(--safe-b,0px))}#camlive.max.tk .cl-snaplbl{bottom:228px}}
 </style>
 </head>
 <body>
-<!-- Familienplaner · Version 1.47.0 · Stand 25.12.2026 19:09 -->
+<!-- Familienplaner · Version 1.48.0 · Stand 26.12.2026 03:47 -->
 <div class="app"><nav id="rail"></nav><div id="main"><header id="top"></header><section id="view"></section><nav id="tabs"></nav></div></div>
 <button id="fab" aria-label="Neu" style="display:none"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
 <div id="sheets"></div><div id="toasts"></div>
@@ -2118,7 +2133,7 @@ body.rufon .alert-wrap{z-index:96}
 <script>
 'use strict';
 /* ===== Familienplaner · Kern ===== */
-const APP_V = '1.47.0', APP_STAND = '25.12.2026 19:09', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
+const APP_V = '1.48.0', APP_STAND = '26.12.2026 03:47', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -3489,7 +3504,7 @@ const Sheet = {
   open(o) {
     const wrap = document.createElement('div'); wrap.className = 'sheet-wrap';
     wrap.innerHTML = '<div class="sheet-bg"></div><div class="sheet ' + (o.wide ? 'wide ' : '') + (o.small ? 'small ' : '') + (o.cls || '') + '" role="dialog"><div class="sh-head"><h3>' + (o.title || '') + '</h3><div class="sh-tools">' + (o.tools || '') + '</div><button class="ib sh-x" aria-label="Schließen">' + ic('x') + '</button></div><div class="sh-body">' + (o.html || '') + '</div></div>';
-    $('#sheets').appendChild(wrap);
+    $('#sheets').appendChild(wrap); $('#sheets').classList.toggle('hi', !!$('#camlive.max,#camdash.full:not([hidden])'));      // über dem Kamera-Vollbild (Code eintragen, Eltern-PIN)
     const s = { el: wrap, body: $('.sh-body', wrap), onClose: o.onClose, onData: o.onData, close: (fromPop) => this.close(s, fromPop), set: (html) => { s.body.innerHTML = html; UI.blobs(s.body); } };
     $('.sheet-bg', wrap).onclick = () => s.close(); $('.sh-x', wrap).onclick = () => s.close();
     this.stack.push(s); if (!(history.state && history.state.fpSheet)) { try { history.pushState({ fpSheet: 1 }, ''); } catch (e) { } }
@@ -6466,7 +6481,7 @@ setInterval(() => Night.on && Night.draw(), 30000);
    deshalb regelmäßig und bei jeder Berührung nachfassen */
 const Wake = {
   lock: null, err: '', since: 0, asking: false,
-  want() { return document.visibilityState === 'visible' && ((typeof Ruf !== 'undefined' && Ruf.cur) ? true : isWall() && D.keep !== false && !(Night.on && (D.night || {}).off)); },      // während eines Videoanrufs auch am Handy
+  want() { return document.visibilityState === 'visible' && ((typeof Ruf !== 'undefined' && Ruf.cur) || (typeof Talk !== 'undefined' && Talk.on()) ? true : isWall() && D.keep !== false && !(Night.on && (D.night || {}).off)); },      // während eines Videoanrufs und beim Sprechen mit der Tür auch am Handy
   async sync() {
     const want = this.want();
     if (want && !this.lock && !this.asking) {
@@ -6632,7 +6647,7 @@ function memForm(id, opts = {}) {
     '<input class="inp big" name="n" placeholder="Name" value="' + esc(m ? m.n : '') + '" maxlength="24"><label class="lbl">Rolle</label>' + F.seg('r', [['p', 'Elternteil'], ['k', 'Kind'], ['c', 'Kategorie']], m ? m.r || 'p' : (opts.r || 'k')) +
     '<label class="lbl">Farbe</label>' + F.colors(m ? m.c : M.nextColor()) + '<label class="lbl">Symbol (statt Foto)</label>' + F.emoji(m ? m.e || '' : '', 'person', 'e') +
     '<label class="lbl">Geburtstag (optional)<input class="inp" type="date" name="b" value="' + (m && m.b || '') + '"></label>' +
-    '<div class="karow"' + ((m ? m.r || 'p' : (opts.r || 'k')) === 'p' ? '' : ' hidden') + '><label class="lbl">Die Kinder sagen … (für „Frag mich!“)</label>' + F.seg('ka', [['', '–'], ['mama', 'Mama'], ['papa', 'Papa'], ['oma', 'Oma'], ['opa', 'Opa']], m && m.ka || '') + '</div>' +
+    '<div class="karow"' + ((m ? m.r || 'p' : (opts.r || 'k')) === 'p' ? '' : ' hidden') + '><label class="lbl">Die Kinder sagen … (für „Frag mich!“ und Videoanruf)</label>' + F.seg('ka', [['', '–'], ['mama', 'Mama'], ['papa', 'Papa'], ['oma', 'Oma'], ['opa', 'Opa']], m && m.ka || '') + '</div>' +
     '<div class="row end">' + (m ? '<button type="button" class="btn ghost" data-x="del">' + ic('trash') + ' Löschen</button>' : '') + '<button class="btn pri">Speichern</button></div></form>' });
   const f = $('form', sh.el);
   const prev = () => { const v = F.read(f); $('.memav', f).innerHTML = av({ n: v.n || '?', c: v.c || '#999', e: v.e, img: newImg || rmImg ? null : img }, 72); if (newImg) $('.memav', f).innerHTML = '<span class="av" style="width:72px;height:72px;background:' + v.c + '"><img src="' + newImg + '"></span>'; UI.blobs(f); };
@@ -6964,8 +6979,8 @@ const HELP = [
     kw: 'kamera video live überwachung appkey appsecret verifizierungscode stream', to: ['Kameras', 'go', 'kameras'],
     b: '<p>Links im Menü unter <b>Kameras</b>. Einmal AppKey und AppSecret von der EZVIZ-Entwicklerplattform eintragen (Anleitung steht dort), dann erscheinen alle Kameras mit Standbild. Antippen = Live-Bild, es endet von selbst nach ein paar Minuten (einstellbar).</p><p>Verschlüsselte Kameras brauchen ihren Verifizierungscode (6 Großbuchstaben auf dem Aufkleber). <b>Achtung:</b> EZVIZ gibt den Entwickler-Zugang nur 120 Tage kostenlos.</p>' },
   { g: 'haus', k: 'klingel', e: '🔔', t: 'Klingel → Kamera',
-    kw: 'haustür türklingel bewegung besuch live bild springt auf verlauf klingeln', to: ['Kameras', 'go', 'kameras'],
-    b: '<p>Kameras → <b>🔔 Klingel</b> → die Haustür-Kamera ankreuzen. Klingelt es oder kommt jemand ins Bild, zeigt das Tablet das Live-Bild im Vollbild (auch nachts und im Kids-Modus) und schließt es von selbst wieder. Das Tablet fragt dafür alle 10 Sekunden bei EZVIZ nach – meist dauert es 5 bis 20 Sekunden. Schneller geht es nur im Bezahl-Tarif von EZVIZ (dort schickt EZVIZ die Meldung selbst).</p><p><b>Aufs Handy:</b> Unter „Auch als Mitteilung aufs Handy von …“ die Personen antippen. Auf deren Handy müssen die Mitteilungen des Familienplaners eingeschaltet sein (Mehr → Einstellungen). Antippen der Mitteilung öffnet gleich die Kamera. Ein Besuch gibt eine Mitteilung: Solange an der Tür weiter Bewegung gemeldet wird, kommt keine zweite – ein Klingeln kommt immer.</p><p><b>Weggeklickt bleibt weg:</b> Schließt du das Tür-Bild am Tablet von Hand, springt es für denselben Besuch nicht noch einmal auf (bis dort zwei Minuten Ruhe war, höchstens zehn Minuten). Ein Klingeln zeigt es trotzdem sofort. Schließt sich das Bild von selbst, gilt das nicht.</p><p>Mit „Probe-Klingeln“ testen, mit „🔎 Prüfen“ sehen, was EZVIZ meldet. Stempelt EZVIZ die Meldungen versetzt (Kamera-Uhr mit Sommerzeit), rechnet der Familienplaner das von selbst zurück.</p><p><b>Wer war an der Tür?</b> Auf der Kameras-Seite zeigt der Knopf die Besuche von heute, gestern und vorgestern – mit dem Foto der Meldung, wenn EZVIZ eines mitliefert.</p><p><b>⚡ Sofort-Erkennung (Versuch):</b> In den Klingel-Einstellungen einschaltbar. Das Tablet wertet dann das laufende Haustür-Bild im Band auf „Heute“ selbst aus und zeigt es bei Bewegung sofort groß, ohne auf EZVIZ zu warten. Es erkennt jede Bewegung (auch Autos, Schatten, Regen) – bei zu vielen Fehlalarmen die Empfindlichkeit auf „wenig“ stellen oder wieder ausschalten.</p>' },
+    kw: 'haustür türklingel bewegung besuch live bild springt auf verlauf klingeln gegensprechen sprechen reden mikrofon paketbote', to: ['Kameras', 'go', 'kameras'],
+    b: '<p>Kameras → <b>🔔 Klingel</b> → die Haustür-Kamera ankreuzen. Klingelt es oder kommt jemand ins Bild, zeigt das Tablet das Live-Bild im Vollbild (auch nachts und im Kids-Modus) und schließt es von selbst wieder. Das Tablet fragt dafür alle 10 Sekunden bei EZVIZ nach – meist dauert es 5 bis 20 Sekunden. Schneller geht es nur im Bezahl-Tarif von EZVIZ (dort schickt EZVIZ die Meldung selbst).</p><p><b>Aufs Handy:</b> Unter „Auch als Mitteilung aufs Handy von …“ die Personen antippen. Auf deren Handy müssen die Mitteilungen des Familienplaners eingeschaltet sein (Mehr → Einstellungen). Antippen der Mitteilung öffnet gleich die Kamera. Ein Besuch gibt eine Mitteilung: Solange an der Tür weiter Bewegung gemeldet wird, kommt keine zweite – ein Klingeln kommt immer.</p><p><b>🎤 Sprechen:</b> Im Bild der Haustür (am Tablet und am Handy) auf <b>Sprechen</b> tippen – ihr hört die Tür und die Tür hört euch. Beim ersten Mal fragt das Gerät nach dem Mikrofon. <b>Beenden</b> legt auf; schließt ihr das Bild oder die App, geht das Mikrofon auch aus. Im Kids-Modus geht es nur mit der Eltern-PIN. Klappt es nicht: Klingel-Einstellungen → <b>🎤 Sprechen prüfen</b> zeigt jeden Schritt.</p><p><b>Weggeklickt bleibt weg:</b> Schließt du das Tür-Bild am Tablet von Hand, springt es für denselben Besuch nicht noch einmal auf (bis dort zwei Minuten Ruhe war, höchstens zehn Minuten). Ein Klingeln zeigt es trotzdem sofort. Schließt sich das Bild von selbst, gilt das nicht.</p><p>Mit „Probe-Klingeln“ testen, mit „🔎 Prüfen“ sehen, was EZVIZ meldet. Stempelt EZVIZ die Meldungen versetzt (Kamera-Uhr mit Sommerzeit), rechnet der Familienplaner das von selbst zurück.</p><p><b>Wer war an der Tür?</b> Auf der Kameras-Seite zeigt der Knopf die Besuche von heute, gestern und vorgestern – mit dem Foto der Meldung, wenn EZVIZ eines mitliefert.</p><p><b>⚡ Sofort-Erkennung (Versuch):</b> In den Klingel-Einstellungen einschaltbar. Das Tablet wertet dann das laufende Haustür-Bild im Band auf „Heute“ selbst aus und zeigt es bei Bewegung sofort groß, ohne auf EZVIZ zu warten. Es erkennt jede Bewegung (auch Autos, Schatten, Regen) – bei zu vielen Fehlalarmen die Empfindlichkeit auf „wenig“ stellen oder wieder ausschalten.</p>' },
   { g: 'haus', k: 'weg', e: '🚗', t: 'Wir sind weg – alle Kameras melden aufs Handy',
     kw: 'urlaub abwesend alarm bewegung kamera unterwegs verreist', to: ['Kameras', 'go', 'kameras'],
     b: '<p>Auf <b>Heute</b> (oben, 🚗) und auf der <b>Kameras</b>-Seite gibt es den Knopf <b>🚗 Wir sind weg</b>. Solange er an ist, meldet <b>jede</b> Kamera, wenn sich etwas bewegt – nicht nur die Haustür – und die Mitteilung geht auf die Handys aller Eltern (dort müssen Mitteilungen an sein: Mehr → Einstellungen → Mitteilungen). Antippen zeigt die Kamera.</p><p>Wieder zu Hause: <b>🏠 Wir sind wieder da</b> antippen (am Wand-Tablet mit der Eltern-PIN, falls eine gesetzt ist). Unter <b>📜 Meldungen</b> seht ihr, was in der Zwischenzeit los war. Damit das klappt, müssen die Kameras in der EZVIZ-App Bewegungen melden. Bei vielen Kameras dauert es etwas länger, bis eine Meldung kommt (je Kamera etwa 10 Sekunden mehr), weil EZVIZ die Abfragen begrenzt.</p>' },
@@ -7701,8 +7716,8 @@ function camForget() { try { if (window.caches && navigator.serviceWorker && nav
 function camDoc(o, x = {}) {
   const O = JSON.stringify(o).replace(/</g, '\\u003c'), C = JSON.stringify(EZ_CDN), X = JSON.stringify(x);
   return '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>html,body{margin:0;height:100%;background:#000;overflow:hidden}#v{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0}#v canvas,#v video{width:100%!important;height:100%!important}#snd{position:absolute;left:12px;bottom:12px;z-index:9;border:0;border-radius:12px;background:rgba(0,0,0,.6);color:#fff;font:600 14px -apple-system,Roboto,sans-serif;padding:9px 13px;display:none}</style></head><body><div id="v"></div><button id="snd" type="button">🔇 Ton an</button><script>' +
-    'var O=' + O + ',C=' + C + ',X=' + X + ',P=null,mute=true,shown=false,osd=0,osdAt=0,osdOk=0,stalled=0;' +
-    'function sndVis(){document.getElementById("snd").style.display=shown&&!X.tile?"block":"none"}' +
+    'var O=' + O + ',C=' + C + ',X=' + X + ',P=null,mute=true,talk=false,shown=false,osd=0,osdAt=0,osdOk=0,stalled=0;' +
+    'function sndVis(){document.getElementById("snd").style.display=shown&&!X.tile&&!talk?"block":"none"}' +
     'function send(m){try{parent.postMessage({fpCam:m},"*")}catch(e){}}' +
     'function fit(){var k=Math.min(innerWidth/1280,innerHeight/720),v=document.getElementById("v");v.style.transform="translate("+((innerWidth-1280*k)/2)+"px,"+((innerHeight-720*k)/2)+"px) scale("+k+")"}' +
     'function load(i){if(i>=C.length){send({err:"Der EZVIZ-Player ließ sich nicht laden (Internet?)",k:"load"});return}var s=document.createElement("script");s.src=C[i]+"/ezuikit.js";s.onload=function(){start(C[i])};s.onerror=function(){s.remove();load(i+1)};document.head.appendChild(s)}' +
@@ -7713,7 +7728,7 @@ function camDoc(o, x = {}) {
     'on(E.firstFrameDisplay,function(){shown=true;osdAt=Date.now();send({ok:1});try{P.closeSound()}catch(e){}sndVis()});' +
     'on("message",function(m,t){var s=String(m&&m.msg||m);try{console.info("[EZVIZ]",t,s)}catch(e){}if(/^(fetch|socket|play|validateCode|reload)Error$/.test(t))send({err:s,t:t})})}catch(e){send({err:String(e&&e.message||e)})}}' +
     'document.getElementById("snd").onclick=function(){if(!P)return;mute=!mute;try{mute?P.closeSound():P.openSound()}catch(e){}this.textContent=mute?"🔇 Ton an":"🔊 Ton aus"};' +
-    'addEventListener("message",function(e){var d=e.data;if(d==="stop"&&P){try{P.stop()}catch(x){}try{P.destroy()}catch(x){}P=null}if(d&&d.fpUi&&P&&"mute" in d.fpUi){mute=!!d.fpUi.mute;try{mute?P.closeSound():P.openSound()}catch(x){}}});' +
+    'addEventListener("message",function(e){var d=e.data;if(d==="stop"&&P){try{P.stop()}catch(x){}try{P.destroy()}catch(x){}P=null}if(d&&d.fpUi&&"b" in d.fpUi)document.getElementById("snd").style.bottom=(+d.fpUi.b||12)+"px";if(d&&d.fpUi&&"talk" in d.fpUi&&talk!==!!d.fpUi.talk){talk=!!d.fpUi.talk;sndVis();if(P&&shown)try{mute||talk?P.closeSound():P.openSound()}catch(x){}}if(d&&d.fpUi&&P&&"mute" in d.fpUi){mute=!!d.fpUi.mute;try{mute||talk?P.closeSound():P.openSound()}catch(x){}}});' +
     /* Wächter: bleibt die Uhrzeit im Bild länger als 20 s stehen, ist das Bild eingefroren → melden (nur wenn die Uhrzeit vorher sicher lief) */
     'setInterval(function(){if(!P||!shown||stalled||typeof P.getOSDTime!=="function")return;try{P.getOSDTime().then(function(r){var t=+(r&&r.data)||0;if(t>0&&t!==osd){if(osd>0)osdOk=1;osd=t;osdAt=Date.now()}}).catch(function(){})}catch(e){}if(osdOk&&Date.now()-osdAt>20000){stalled=1;send({stall:1})}},4000);' +
     CAM_MD + 'load(0);<\/script></body></html>';
@@ -7849,10 +7864,13 @@ const Cam = {
     fr.srcdoc = camDoc({ accessToken: tok.t, url, env: { domain: tok.dom } });
     $('.cl-stage', this.el).appendChild(fr); L.frame = fr;
     L.wd = setTimeout(() => { if (this.live === L && !L.ok) this.fail(L.off7 ? 'Die Kamera ist offline.' : 'Die Kamera hat nicht rechtzeitig geantwortet. Ist sie online? Akku-Kameras brauchen manchmal etwas länger – einfach nochmal versuchen.'); }, 45000);
-    const max = +o.max || 0; if (max) L.to = setTimeout(() => { if (this.live === L) this.stop(false, 'Live-Bild nach ' + max + ' Min. beendet'); }, max * 60000);
+    const max = +o.max || 0; const zu = () => { if (this.live !== L) return; if (typeof Talk !== 'undefined' && Talk.on()) { L.to = setTimeout(zu, 20000); return; } this.stop(false, 'Live-Bild nach ' + max + ' Min. beendet'); };      // nicht mitten im Gespräch mit der Tür
+    if (max) L.to = setTimeout(zu, max * 60000);
     L.ti = setInterval(() => this.bar(), 15000);
     this.more();
   },
+  /* „🔇 Ton an“ steckt im Rahmen des Players – im Vollbild muss er über die Leiste rücken, sonst lässt er sich nicht antippen */
+  sndPos() { const L = this.live; try { if (L && L.frame) L.frame.contentWindow.postMessage({ fpUi: { b: this.el && this.el.classList.contains('max') ? (UI.wide ? 88 : 156) : 12 } }, '*'); } catch (e) { } },
   /* am Handy unter dem Bild: die anderen Kameras zum Umschalten */
   more() {
     if (!this.el || !this.live) return;
@@ -7884,7 +7902,7 @@ const Cam = {
   },
   bar() {
     if (!this.el || !this.live) return; const L = this.live, c = this.get(L.id) || {}, o = this.opt();
-    const left = o.max && L.ok && !L.failed && !L.paused ? Math.max(1, Math.ceil((L.t0 + o.max * 60000 - Date.now()) / 60000)) : 0;
+    this.sndPos(); const left = o.max && L.ok && !L.failed && !L.paused ? Math.max(1, Math.ceil((L.t0 + o.max * 60000 - Date.now()) / 60000)) : 0;
     $('.cl-n', this.el).innerHTML = '<b>' + esc(c.n || 'Kamera') + '</b><small>' + (L.pics && !L.ok ? '📷 Fotos' : L.failed ? 'gestoppt' : L.paused ? 'pausiert' : L.ok ? '<span class="live">● Live</span>' + (o.hd ? ' · HD' : '') + (left ? ' · noch ' + left + ' Min.' : '') : 'verbinde …') + '</small>';
     const n = this.list().length; for (const b of $$('[data-act="camPrev"],[data-act="camNext"]', this.el)) b.style.visibility = n > 1 ? '' : 'hidden';
   },
@@ -7989,7 +8007,7 @@ ACT.camRetry = () => { const L = Cam.live; if (L) Cam.play(L.id, 'again'); };
 ACT.camClose = () => { if (typeof Bell !== 'undefined') Bell.userClose(); Cam.stop(true); };     // Tür-Hinweis von Hand geschlossen → derselbe Besuch bleibt still
 ACT.camPrev = () => Cam.step(-1);
 ACT.camNext = () => Cam.step(1);
-ACT.camMax = () => { if (!Cam.el) return; const on = Cam.el.classList.toggle('max'); const b = $('[data-act="camMax"] span', Cam.el); if (b) b.textContent = on ? 'Verkleinern' : 'Vollbild'; };
+ACT.camMax = () => { if (!Cam.el) return; const on = Cam.el.classList.toggle('max'); Cam.sndPos(); const b = $('[data-act="camMax"] span', Cam.el); if (b) b.textContent = on ? 'Verkleinern' : 'Vollbild'; };
 ACT.camCode = async () => { const L = Cam.live; if (!L) return; const v = await Cam.askCode(L.id); if (v !== null) Cam.play(L.id, 'code'); };
 ACT.camRefresh = async () => { toast('Neue Bilder werden geholt …'); await Cam.autoSnaps(true); };
 ACT.camList = async () => { if (Cam._listing) return; Cam._listing = true; UI.render(); try { const l = await Cam.refresh(); toast(plural(l.length, 'Kamera', 'Kameras') + ' gefunden'); Cam.autoSnaps(); } catch (e) { toast(esc(e.message), { bad: true, ms: 6000 }); } finally { Cam._listing = false; UI.render(); } };
@@ -8487,7 +8505,7 @@ const CamDash = {
       return;
     }
   },
-  sound() { for (const t of Object.values(this.T)) if (t.cur && t.cur.ok) try { t.cur.fr.contentWindow.postMessage({ fpUi: { mute: this.mute || !(this.full && this.sel === t.id) } }, '*'); } catch (e) { } },
+  sound() { for (const t of Object.values(this.T)) if (t.cur && t.cur.ok) try { t.cur.fr.contentWindow.postMessage({ fpUi: { mute: this.mute || (typeof Talk !== 'undefined' && Talk.on()) || !(this.full && this.sel === t.id) } }, '*'); } catch (e) { } },
   click(e) {
     Idle.last = Date.now();
     const b = e.target.closest('[data-cd]');
@@ -15432,7 +15450,7 @@ const Bell = {
     /* Meldung, die das Tablet oder die Zwischenstation abgelegt hat */
     Store.on(p => { const q = String(p || '').replace(/^\//, ''); if (q === '' || q.startsWith('cam')) this.fromStore(); });
     /* über die Haustür-Mitteilung geöffnet (Adresse …?bell=1): die Kamera gleich zeigen */
-    if (/[?&]bell=/.test(location.search)) { try { history.replaceState(null, '', location.pathname); } catch (e) { } this.open(); }
+    if (/[?&]bell=/.test(location.search)) { try { history.replaceState(null, '', location.pathname); } catch (e) { } this._auf = Date.now(); this.open(); }
     else setTimeout(() => this.fromStore(), 2500);   // App gerade geöffnet und es war eben jemand an der Tür → gleich zeigen
     /* die erkannte Haustür-Kamera einmal speichern, damit auch die Zwischenstation weiß, welche es ist */
     setTimeout(() => { try { const s = setting('bell', null); if (isWall() && Store.ready && (!s || !s.v)) { const c = this.cfg(true); if (c.c.length) Store.set('set/bell', { on: c.on, c: c.c, all: c.all, sec: c.sec, v: 2 }); } } catch (e) { } }, 15000);
@@ -15486,7 +15504,7 @@ const Bell = {
   /* Handy: kurzer Hinweis mit „Ansehen“ (nichts springt von selbst auf) */
   hint(r, age) {
     let id = camId(r.s, r.ch); if (!Cam.get(id)) id = this.cfg().c.find(x => (Cam.get(x) || {}).s === r.s) || id;
-    const c = Cam.get(id); if (!c || (Cam.live && Cam.live.id === id)) return;
+    const c = Cam.get(id); if (!c || (Cam.live && Cam.live.id === id) || Date.now() - (this._auf || 0) < 8000) return;      // über die Mitteilung geöffnet: die Kamera kommt gleich von selbst
     /* ein Besuch = ein Hinweis: kommen weiter Meldungen (Abstand unter 2 Minuten), bleibt es still – Klingeln kommt immer */
     const now = Date.now(), H = this._hint || (this._hint = {}), v = H[id], same = !this.isRing(r) && !!v && now - v.l < BELL_QUIET && now - v.p < BELL_QCAP;
     H[id] = { p: same ? v.p : now, l: now }; if (same) return;
@@ -15547,6 +15565,7 @@ const Bell = {
   },
   async ring(a, test) {
     const id = this.camOf(a), c = Cam.get(id); if (!c) return;
+    if (!test && Talk.on()) { this.last = { ...a, seen: Date.now() }; return; }      // hier spricht gerade jemand mit der Tür: kein Gong, keine Ansage, kein anderes Bild dazwischen
     if (!test && (typeof Ruf !== 'undefined' && Ruf.cur)) return Ruf.door(a, this.isRing(a) ? 'Es klingelt an der Haustür' : BELL_RX.test(c.n || '') ? 'Jemand ist an der Haustür' : 'Bewegung: ' + c.n);      // mitten im Videoanruf: Hinweis, die Kamera kommt nach dem Auflegen
     if (!test && this.quiet(id, a)) return;                          // eben von Hand weggeklickt: derselbe Besuch springt nicht noch einmal auf
     /* Sofort-Erkennung ist an und das Haustür-Bild läuft schon im Band: einfach groß schalten – kein neuer Verbindungsaufbau */
@@ -15561,14 +15580,14 @@ const Bell = {
     if (typeof Night !== 'undefined' && Night.on) { Night.wakeUntil = Date.now() + 5 * 60000; Night.hide(); }
     if (typeof Frame !== 'undefined' && Frame.on) Frame.stop();
     Idle.last = Date.now(); Wake.poke();
-    Snd.chime(); if (ring) setTimeout(() => Snd.chime(), 1600);
-    if (D.snd !== false && typeof Say !== 'undefined') setTimeout(() => Say.say(ring ? 'Es hat an der Tür geklingelt.' : door ? 'Da ist jemand an der Haustür.' : 'Bewegung bei ' + c.n + '.'), ring ? 2600 : 900);
+    Snd.chime(); if (ring) setTimeout(() => Talk.on() || Snd.chime(), 1600);
+    if (D.snd !== false && typeof Say !== 'undefined') setTimeout(() => Talk.on() || Say.say(ring ? 'Es hat an der Tür geklingelt.' : door ? 'Da ist jemand an der Haustür.' : 'Bewegung bei ' + c.n + '.'), ring ? 2600 : 900);      // wer schon mit der Tür spricht, braucht keine Ansage
     /* Live-Bild – fehlt der Code der Kamera, gleich Fotos zeigen (nie auf eine Eingabe warten) */
     const live = !(c.enc && !String(c.code || '').trim());
     if (live) { if (!(Cam.live && Cam.live.id === id && !Cam.live.paused && !Cam.live.failed)) { try { await Cam.play(id, 'bell'); } catch (e) { Log.add('Klingel: ' + e.message); } } }
     else { Cam.stop(true, '', true); Cam.live = { id, t0: Date.now(), retry: 'bell', ok: false, tries: 0, pics: 1 }; Cam.ensure(); document.body.classList.add('camon'); try { Cam.bar(); } catch (e) { } Cam.status(null); }
     const el = Cam.el; if (!el) return;
-    el.classList.add('max'); const mb = $('[data-act="camMax"] span', el); if (mb) mb.textContent = 'Klein';
+    el.classList.add('max'); Cam.sndPos(); const mb = $('[data-act="camMax"] span', el); if (mb) mb.textContent = 'Klein';
     let b = $('.cl-bell', el); if (!b) { b = document.createElement('div'); b.className = 'cl-bell'; el.appendChild(b); }
     b.innerHTML = '<span>' + (ring ? '🔔' : '👀') + '</span><b>' + (ring ? 'Es klingelt' : door ? 'Jemand an der Tür' : 'Bewegung') + (test ? ' (Probe)' : '') + '</b><small>' + esc(c.n) + ' · ' + Dt.hm(new Date(a.at || Date.now())) + '</small>';
     b.classList.remove('in'); void b.offsetWidth; b.classList.add('in');
@@ -15578,7 +15597,7 @@ const Bell = {
     if (!live) this.pics(id, a, 'Für das Live-Bild fehlt der Code dieser Kamera.');
     else if (a.pic && !(Cam.live && Cam.live.ok)) this.pics(id, a, 'Foto der Meldung · Live-Bild verbindet …', 4000);   // sofort zu sehen, wer da war
     else setTimeout(() => { const L = Cam.live; if (L && L.id === id && !L.ok) this.pics(id, a, 'Live-Bild verbindet …'); }, 4000);
-    const close = this._close = () => { if (Date.now() - Idle.last < 20000 && Idle.last > t0 + 1000) { this.to = setTimeout(close, 20000); return; } b.classList.remove('in'); this._pic = null; if (Cam.live && Cam.live.id === id) Cam.stop(true); };
+    const close = this._close = () => { if (Talk.on() || Date.now() - Idle.last < 20000 && Idle.last > t0 + 1000) { this.to = setTimeout(close, 20000); return; } b.classList.remove('in'); this._pic = null; if (Cam.live && Cam.live.id === id) Cam.stop(true); };
     this.to = setTimeout(close, sec * 1000);
   }
 };
@@ -15681,13 +15700,14 @@ Bell.dashRing = function (id, a) {
   b.innerHTML = '<span>' + (ring ? '🔔' : a.local ? '⚡' : '👀') + '</span><b>' + (ring ? 'Es klingelt' : a.local ? 'Bewegung an der Tür' : door ? 'Jemand an der Tür' : 'Bewegung') + '</b><small>' + esc(c.n) + ' · ' + Dt.hm(new Date(a.at || now)) + '</small>';
   b.classList.remove('in'); void b.offsetWidth; b.classList.add('in');
   /* Gong beim ersten Aufspringen und beim Klingeln; die Ansage erst, wenn EZVIZ es bestätigt (Person/Klingel) */
-  if (!open || ring) { Snd.chime(); if (ring) setTimeout(() => Snd.chime(), 1600); }
-  if (!a.local) { this._dash.local = false; this._dash.cap = now + Math.max(3 * sec * 1000, 300000); if (D.snd !== false && typeof Say !== 'undefined') setTimeout(() => Say.say(ring ? 'Es hat an der Tür geklingelt.' : door ? 'Da ist jemand an der Haustür.' : 'Bewegung bei ' + c.n + '.'), ring ? 2600 : 900); }
+  if (!open || ring) { Snd.chime(); if (ring) setTimeout(() => Talk.on() || Snd.chime(), 1600); }
+  if (!a.local) { this._dash.local = false; this._dash.cap = now + Math.max(3 * sec * 1000, 300000); if (D.snd !== false && typeof Say !== 'undefined') setTimeout(() => Talk.on() || Say.say(ring ? 'Es hat an der Tür geklingelt.' : door ? 'Da ist jemand an der Haustür.' : 'Bewegung bei ' + c.n + '.'), ring ? 2600 : 900); }
   this.dashKeep(a.local ? Math.min(sec, 60) * 1000 : sec * 1000);
   return true;
 };
 Bell.dashKeep = function (ms) { const d = this._dash; if (!d) return; d.until = Math.min(d.cap, Math.max(d.until, Date.now() + ms)); clearTimeout(this._dashT); this._dashT = setTimeout(() => this.dashEnd(), Math.max(400, d.until - Date.now())); };
 Bell.dashEnd = function (byUser) {
+  if (!byUser && this._dash && Talk.on()) { clearTimeout(this._dashT); this._dashT = setTimeout(() => this.dashEnd(), 15000); return; }      // mitten im Gespräch geht das Bild nicht zu
   clearTimeout(this._dashT); const d = this._dash; if (!d) return; this._dash = null;
   if (byUser) this.dismiss(d.id);
   const b = CamDash.el && $('.cd-bell', CamDash.el); if (b) b.remove();
@@ -15780,7 +15800,7 @@ ACT.bellSet = () => Lock.need('x', () => {
     '<div class="bell-mdo"><label class="lbl">Empfindlichkeit</label>' + F.seg('ms', [[1, 'wenig'], [2, 'mittel'], [3, 'viel']], clamp(+c.ms || 2, 1, 3)) + '<p class="hint">Erkennt jede Bewegung im Bild, auch Autos, Schatten oder Regen – nicht nur Menschen. Springt das Bild zu oft auf: „wenig“ wählen oder wieder ausschalten. <span class="bell-mds"></span></p></div></div>' +
     '<p class="hint">Das Tablet fragt tagsüber alle 10 Sekunden bei EZVIZ nach (nachts jede Minute), solange der Familienplaner offen ist – öfter erlaubt EZVIZ im kostenlosen Zugang auf Dauer nicht. Ist das Tablet aus, prüft die Zwischenstation jede Minute und schickt ihm eine Mitteilung. Kommt weiter jemand ins Bild, bleibt das Bild länger offen. Wichtig: In der EZVIZ-App muss bei dieser Kamera die <b>Bewegungs- bzw. Personen-Erkennung mit Benachrichtigung</b> an sein.</p>' +
     '<div class="bell-st hint"></div>' +
-    '<div class="row wrap"><button type="button" class="btn" data-x="diag">🔎 Prüfen: Kommen Meldungen an?</button><button type="button" class="btn ghost" data-x="log">Letzte Meldungen</button><button type="button" class="btn ghost" data-x="test">Probe-Klingeln</button></div>' +
+    '<div class="row wrap"><button type="button" class="btn" data-x="diag">🔎 Prüfen: Kommen Meldungen an?</button><button type="button" class="btn ghost" data-x="log">Letzte Meldungen</button><button type="button" class="btn ghost" data-x="test">Probe-Klingeln</button><button type="button" class="btn ghost" data-x="talk">🎤 Sprechen prüfen</button></div>' +
     '<div class="row end sticky"><button type="button" class="btn ghost" data-x="0">Abbrechen</button><button class="btn pri">Speichern</button></div></form>' });
   const f = $('form', sh.el), st = $('.bell-st', f);
   const dg = setting('bellDiag', null);
@@ -15796,6 +15816,7 @@ ACT.bellSet = () => Lock.need('x', () => {
     const b = e.target.closest('[data-x]'); if (!b) return;
     if (b.dataset.x === '0') return sh.close();
     if (b.dataset.x === 'test') { const v = read(); const id = v.c[0] || (l[0] || {}).id, cam = Cam.get(id); if (!cam) return; sh.close(); Bell.ring({ s: cam.s, ch: cam.ch || 1, ty: 10016, n: 'Probe', at: Date.now() }, true); return; }
+    if (b.dataset.x === 'talk') { b.disabled = true; try { await Talk.test(read().c[0] || Bell.auto()[0] || '', h => { st.innerHTML = h; }); } catch (x) { st.innerHTML = '⚠️ ' + esc(x.message); } b.disabled = false; return; }
     if (b.dataset.x === 'diag') {
       b.disabled = true; st.textContent = 'Ich frage bei EZVIZ nach …';
       try { st.innerHTML = Bell.report(await Cam.call('diag')); } catch (x) { st.innerHTML = '⚠️ ' + esc(x.message) + (x.code ? ' <small>(' + esc(x.code) + ')</small>' : ''); }
@@ -16156,6 +16177,219 @@ function newPhoneCard() {
     '<p class="hint">Konten, Claude, Kameras, Listen, Termine und Rezepte gehören der Familie, nicht dem Handy – die musst du nicht neu einrichten.</p></div>';
 }
 for (const k of ['handy', 'apple']) { const r0 = V[k] && V[k].render; if (r0) V[k].render = function () { return r0.apply(this, arguments) + newPhoneCard(); }; }
+
+/* ===== 🎤 Gegensprechen: über die Kamera mit dem Besuch an der Tür reden (Tablet und Handy) =====
+   Der Weg ist derselbe wie im EZVIZ-Webplayer (ezuikit-js 9.0.23, Baustein „talk“): Die Zwischenstation fragt EZVIZ nach dem Sprech-Server, dort meldet sich
+   die App per WebSocket an und baut eine Ton-Verbindung (WebRTC) auf – das Mikrofon geht zur Tür, der Ton von der Tür kommt zurück.
+   Warum nicht der Player selbst? Er steckt in einem eigenen Rahmen, dort bekommt er nicht auf jedem Gerät ein Mikrofon, und bei Fehlern bleibt er stumm.
+   Die Nachrichten an den Server sind dieselben – der Test vergleicht beide.
+   Nichts passiert von selbst: Das Mikrofon ist nur an, solange jemand „Sprechen“ angetippt hat. Es geht aus, sobald das Kamerabild zugeht oder die App
+   in den Hintergrund kommt. Im Kids-Modus nur mit Eltern-PIN, im Auto gar nicht. */
+const TALK_STUN = [{ urls: 'stun:stun.l.google.com:19302' }], TALK_MAX = 10 * 60000, TALK_TRY = 18000;
+/* Nummern des Sprech-Servers (aus dem EZVIZ-Webplayer) und der EZVIZ-Abfrage → verständlicher Satz */
+const TALK_ERR = [
+  [/^(10|60029)$/, 'An der Kamera spricht gerade schon jemand – vielleicht in der EZVIZ-App.'],
+  [/^(12|2003|20007)$/, 'Die Kamera ist gerade offline.'],
+  [/^(13|19)$/, 'An der Kamera ist der Privatsphäre-Modus an.'],
+  [/^(60020|2030|3079)$/, 'Diese Kamera kann das Gegensprechen nicht.'],
+  [/^(8|14|16|21|22|23|10031|20018)$/, 'EZVIZ lässt das Sprechen mit eurem Zugang nicht zu.'],
+  [/^(3|11|17|18|26|1003|2009|20008|zeit)$/, 'Die Kamera hat nicht geantwortet. Bitte gleich noch einmal versuchen.'],
+  [/^(1|2|4|24|25|27|49999|http\d+)$/, 'Der Sprech-Server von EZVIZ ist gerade überlastet. Bitte gleich noch einmal versuchen.'],
+  [/^(ws|net)$/, 'Der Sprech-Server von EZVIZ ist nicht erreichbar.'],
+  [/^ice$/, 'Die Ton-Verbindung kam nicht zustande. Im WLAN klappt es meist besser als im Handynetz.']
+];
+/* bei diesen Nummern lohnt ein zweiter Versuch mit der anderen Kanalnummer (0 = das Gerät selbst, 1 = sein erster Kamera-Kanal) */
+const TALK_AGAIN = /^(3|7|11|17|10001|20032|60020|leer|zeit)$/;
+const talkErr = (code, msg) => { const c = String(code == null ? '' : code), t = TALK_ERR.find(([r]) => r.test(c)); return Object.assign(new Error(t ? t[1] : msg || 'Das Sprechen ging nicht.'), { code: c }); };
+const Talk = {
+  cur: null, err: null, _ask: '',
+  on() { return !!this.cur; },
+  kid() { return typeof Kids !== 'undefined' && Kids.on(); },
+  can() { return typeof RTCPeerConnection !== 'undefined' && typeof WebSocket !== 'undefined' && !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia) && !isCar() && !(this.kid() && !Lock.on()); },
+  door(c) { return BELL_RX.test(c.n || '') || Bell.cfg(true).c.includes(c.id); },
+  /* Knopf zeigen? An der Haustür immer (EZVIZ sagt nicht bei jeder Kamera, ob sie es kann), bei anderen nur, wenn EZVIZ „kann sprechen“ meldet.
+     Hat ein Versuch eindeutig ergeben, dass die Kamera es nicht kann, bleibt er 30 Tage weg. */
+  show(id) {
+    const c = Cam.get(id); if (!c || c.gone || !this.can()) return false; const k = c.tk || {};
+    return !(k.no && Date.now() - k.no < 30 * 864e5) && (/^[134]$/.test(String(k.c || '')) || this.door(c));
+  },
+  /* einmal im Monat nachfragen, ob die Kamera es kann (eine Abfrage bei EZVIZ) */
+  async ask(id) {
+    const c = Cam.get(id); if (!c || this._ask || !this.can() || !Push.worker() || (c.tk && Date.now() - (+c.tk.at || 0) < 30 * 864e5)) return; this._ask = id;
+    try { const j = await Cam.call('talkcap', { s: c.s }); Store.upd('cam/c/' + id + '/tk', { c: String(j.c || ''), at: Date.now() }); } catch (e) { Store.upd('cam/c/' + id + '/tk', { at: Date.now() - 29 * 864e5 }); } finally { this._ask = ''; } this.draw();
+  },
+
+  /* ---------- Anzeige: ein großer Knopf im Kamerabild (am Handy unter dem Bild) ---------- */
+  spot() {
+    if (Cam.live && Cam.el && document.body.classList.contains('camon')) return { id: Cam.live.id, el: Cam.el };
+    if (CamDash.el && !CamDash.el.hidden && CamDash.full) { const l = CamDash.cams(), id = CamDash.sel || (l.length === 1 ? l[0].id : ''); if (id) return { id, el: CamDash.el, dash: 1 }; }
+    return null;
+  },
+  soon() { clearTimeout(this._d); this._d = setTimeout(() => this.draw(), 40); },
+  draw() {
+    const p = this.spot(), x = this.cur;
+    if (x && !x.frei && (!p || p.id !== x.id)) return this.stop();                       // Kamerabild zu oder andere Kamera: Mikrofon aus
+    if (x) this.sound();
+    const ok = !!p && this.show(p.id), host = !ok ? null : p.dash ? p.el : UI.wide || p.el.classList.contains('max') ? $('.cl-stage', p.el) : p.el;
+    for (const b of $$('.tkx')) if (b.parentNode !== host) b.remove();
+    if (Cam.el) Cam.el.classList.toggle('tk', ok && !p.dash);
+    if (p && !(x && x.frei)) this.ask(p.id); if (!ok) return;
+    let b = $('.tkx', host); if (!b) { b = document.createElement('div'); b.className = 'tkx'; host.insertBefore(b, host === p.el && !p.dash ? $('.cl-more', host) : null); }
+    const er = !x && this.err && this.err.id === p.id && Date.now() - this.err.at < 60000 ? this.err : null, st = x ? x.st : er ? 'err' : 'aus', half = String((Cam.get(p.id).tk || {}).c) === '3';
+    const say = st === 'verb' ? '<i class="tk-sp"></i><span>' + (x.step === 'mic' ? 'Mikrofon …' : 'Verbinde …') + '</span>'
+      : st === 'an' ? '<i class="tk-lv"></i><span>Du kannst sprechen' + (half ? ' – immer nur einer' : '') + ' · <b class="tk-t">' + this.dur(x) + '</b></span>'
+      : st === 'err' ? '<span>' + esc(er.msg) + (/^\d+$/.test(er.code) ? ' <small>(' + esc(er.code) + ')</small>' : '') + '</span>' : '';
+    const bt = { aus: [ic('mic'), 'Sprechen'], verb: [ic('x'), 'Abbrechen'], an: [ic('x'), 'Beenden'], err: [ic('mic'), 'Nochmal'] }[st], key = [p.id, st, x && x.step === 'mic', half, er && er.msg].join('|');
+    if (b.dataset.key === key) return; b.dataset.key = key; b.dataset.st = st;
+    b.innerHTML = (say ? '<div class="tk-say" role="status">' + say + '</div>' : '') + '<button type="button" class="tk-b" data-act="camTalk" data-id="' + esc(p.id) + '">' + bt[0] + '<b>' + bt[1] + '</b></button>';
+  },
+  dur(x) { const s = x && x.on ? Math.max(0, Math.floor((Date.now() - x.on) / 1000)) : 0; return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); },
+  /* Während des Gesprächs kommt der Ton der Tür über die Sprech-Verbindung – der Ton des Bildes bleibt so lange aus, sonst hört man alles doppelt */
+  sound() { const L = Cam.live; try { if (L && L.frame) L.frame.contentWindow.postMessage({ fpUi: { talk: this.cur ? 1 : 0 } }, '*'); } catch (e) { } CamDash.sound(); },
+
+  /* ---------- sprechen ---------- */
+  tap(id) {
+    if (this.cur && this.cur.id === id) return this.stop();
+    if (this.kid()) return Lock.need('kd', () => this.start(id));                           // Kids-Modus: nur Eltern reden mit Leuten an der Tür
+    return this.start(id);
+  },
+  async mic() {
+    try { if (navigator.audioSession) navigator.audioSession.type = 'play-and-record'; } catch (e) { }      // iPhone: hören und sprechen zugleich
+    try { return await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }, video: false }); }
+    catch (e) {
+      const n = (e && e.name) || '';
+      throw Object.assign(new Error(n === 'NotAllowedError' || n === 'SecurityError' ? 'Das Mikrofon ist hier noch nicht erlaubt. Bitte in den Einstellungen des Geräts beim Familienplaner das Mikrofon erlauben.'
+        : n === 'NotFoundError' ? 'Dieses Gerät hat kein Mikrofon.' : n === 'NotReadableError' ? 'Das Mikrofon wird gerade von einer anderen App benutzt.' : 'Das Mikrofon geht gerade nicht.'), { code: 'mic', name: n });
+    }
+  },
+  /* o.frei: ohne Kamerabild (nur zum Prüfen). Ergebnis: true, sobald man sprechen kann */
+  async start(id, o = {}) {
+    const c = Cam.get(id); if (!c || !this.can()) return false;
+    if (typeof Ruf !== 'undefined' && Ruf.cur) { toast('Erst den Videoanruf beenden, dann an der Tür sprechen.'); return false; }
+    this.stop(); this.err = null;
+    const x = this.cur = { id, st: 'verb', step: 'mic', t0: Date.now(), on: 0, tr: [], frei: !!o.frei, ms: null, ws: null, pc: null };
+    try { Say.stop(); Ear.stop(); } catch (e) { }
+    /* Ton-Ausgabe gleich hier (im Antippen) freischalten – der Ton der Tür kommt erst Sekunden später */
+    const au = x.au = document.createElement('audio'); au.autoplay = true; au.setAttribute('playsinline', ''); try { const pr = au.play(); if (pr) pr.catch(() => { }); } catch (e) { }
+    x.tick = setInterval(() => this.tick(x), 1000); this.sound(); this.draw(); try { Wake.sync(); } catch (e) { }
+    const ch = +c.ch || 1, chs = ch > 1 ? [ch] : c.tk && c.tk.n === 1 ? [1, 0] : [0, 1]; let er = null;
+    try {
+      const url = Cam.call('talk', { s: c.s, ch: chs[0] }); url.catch(() => { });              // schon fragen, während das Gerät nach dem Mikrofon fragt
+      const ms = await this.mic(); if (this.cur !== x) { ms.getTracks().forEach(t => t.stop()); return false; }
+      x.ms = ms; this.mark(x, 'mic'); x.step = 'server'; this.draw();
+      for (const n of chs) {
+        try { await this.join(x, c, n, n === chs[0] ? url : null); x.ch = n; er = null; break; }
+        catch (e) { if (this.cur !== x) return false; er = e; this.leave(x); this.mark(x, 'nein ' + (e.code || '?')); if (!TALK_AGAIN.test(e.code || '')) break; }
+      }
+      if (er) throw er;
+    } catch (e) { if (this.cur === x) this.fail(x, e); return false; }
+    if (this.cur !== x) return false;
+    x.st = 'an'; x.step = 'an'; x.on = Date.now(); this.note(x, ''); this.draw(); this.level(x);
+    const k = c.tk || {}; if (k.no || (k.n || 0) !== x.ch) Store.upd('cam/c/' + id + '/tk', { no: null, n: x.ch || null });
+    return true;
+  },
+  mark(x, t) { if (x.tr.length < 40) x.tr.push(t + ' ' + (Date.now() - x.t0)); },
+  /* Anmelden beim Sprech-Server und Ton-Verbindung aufbauen – Reihenfolge und Inhalt wie beim EZVIZ-Webplayer */
+  async join(x, c, n, first) {
+    let j; try { j = await (first || Cam.call('talk', { s: c.s, ch: n })); } catch (e) { throw e.code ? talkErr(e.code, e.message) : Object.assign(new Error(e.message), { code: '' }); }
+    if (this.cur !== x) throw talkErr('ende'); this.mark(x, 'server ' + n);
+    const rtc = String(j.rtc), url = rtc.indexOf('ws') < 0 ? rtc.replace('https', 'wss').replace('rtcgw', 'rtcgw-ws') : rtc;
+    const link = 'tts://' + String(j.tts).split('?')[0] + '/talk?dev=' + c.s + '&chann=' + n + '&encodetype=2', gb = String(j.tts).indexOf('gb28181') > -1;
+    const A = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789', rid = () => Array.from({ length: 12 }, () => A[Math.floor(Math.random() * 62)]).join('');
+    return new Promise((ok, no) => {
+      let sid = null, hid = null, done = false, early = [], up = null; const wt = {};
+      const ws = x.ws = new WebSocket(url, 'rtcgw-protocol'), pc = x.pc = new RTCPeerConnection({ iceServers: TALK_STUN }), live = () => this.cur === x && x.ws === ws;
+      const send = (m, cb) => { m.transaction = rid(); if (cb) wt[m.transaction] = cb; try { ws.send(JSON.stringify(m)); } catch (e) { bad(talkErr('ws')); } };
+      const tm = setTimeout(() => bad(talkErr('zeit')), TALK_TRY);
+      const bad = e => { clearTimeout(tm); clearTimeout(up); if (!done) { done = true; no(e); } else if (live()) this.fail(x, e); };
+      const good = t => { clearTimeout(tm); clearTimeout(up); if (!done) { done = true; this.mark(x, t); ok(); } };
+      const add = cd => { pc.addIceCandidate(cd || undefined).catch(() => { }); };
+      const orr = (m, f) => m.rtcgw === 'error' || m.error ? bad(talkErr((m.error || {}).code, 'Der Sprech-Server lehnt ab: ' + String((m.error || {}).reason || '').slice(0, 80))) : f(m);
+      pc.onicecandidate = e => { if (!sid || !hid || !live()) return; send({ rtcgw: 'trickle', candidate: e.candidate ? { candidate: e.candidate.candidate, sdpMid: e.candidate.sdpMid, sdpMLineIndex: e.candidate.sdpMLineIndex } : { completed: true }, session_id: sid, handle_id: hid }); };
+      pc.ontrack = e => { if (!live()) return; x.au.srcObject = (e.streams && e.streams[0]) || new MediaStream([e.track]); const p = x.au.play(); if (p) p.catch(() => { document.addEventListener('pointerdown', () => { if (this.cur === x) x.au.play().catch(() => { }); }, { once: true }); }); };
+      pc.onconnectionstatechange = () => {
+        if (!live()) return; this.mark(x, pc.connectionState);
+        /* „ttsup“ (die Kamera ist dran) kommt normalerweise gleich danach – bleibt es aus, obwohl die Verbindung steht, trotzdem sprechen lassen */
+        if (pc.connectionState === 'connected' && !done) up = setTimeout(() => good('ohne Bestätigung'), 5000);
+        if (pc.connectionState === 'failed') bad(talkErr('ice'));
+      };
+      const got = m => {
+        if (Array.isArray(m)) return m.forEach(got); const k = m.rtcgw, cb = m.transaction && wt[m.transaction];
+        if (k === 'success' || k === 'ack' || k === 'error') { if (cb) { delete wt[m.transaction]; cb(m); } else if (k === 'error') orr(m); return; }
+        if (k === 'trickle') { if (!m.candidate) return; const cd = m.candidate.completed === true ? null : m.candidate; pc.remoteDescription ? add(cd) : early.push(cd); return; }
+        if (k === 'hangup' || k === 'detached' || k === 'timeout') return bad(talkErr(k, 'Die Kamera hat das Gespräch beendet.'));
+        if (k !== 'event') return; const d = (m.plugindata || {}).data || {};
+        if (m.jsep) { this.mark(x, 'antwort'); pc.setRemoteDescription(m.jsep).then(() => { early.forEach(add); early = []; }, e => bad(talkErr('sdp', 'Der Sprech-Server antwortet anders als erwartet.'))); }
+        if (d.rtcgw === 'ttsup') good('dran'); else if (d.code && +d.code !== 0) bad(talkErr(d.code, 'EZVIZ meldet einen Fehler beim Sprechen.'));
+      };
+      const offer = async () => {
+        x.ms.getAudioTracks().forEach(t => pc.addTrack(t, x.ms));
+        const o = await pc.createOffer(); if (!live()) return; const sl = pc.setLocalDescription(o);
+        send({ rtcgw: 'message', body: { request: 'start', url: link, codec: 'opus', dir: 'sendrecv', audio_debug: 1, url_version: '1', ...(gb ? { devProto: 'gb28181' } : {}) }, jsep: { type: o.type, sdp: o.sdp }, session_id: sid, handle_id: hid }, m => orr(m, () => { }));
+        await sl; this.mark(x, 'angebot');
+      };
+      ws.onopen = () => { if (!live()) return; this.mark(x, 'offen');
+        send({ rtcgw: 'create', token: j.tok, device: c.s, channel: n, authBizType: 'TALK' }, m => orr(m, () => {
+          sid = x.sid = m.session_id || (m.data || {}).id; x.ka = setInterval(() => { if (live()) send({ rtcgw: 'keepalive', session_id: sid }); }, 25000);
+          send({ rtcgw: 'attach', plugin: 'rtcgw.plugin.tts', opaque_id: 'tts-' + rid(), session_id: sid }, m2 => orr(m2, () => { hid = (m2.data || {}).id; offer().catch(() => bad(talkErr('sdp', 'Dieses Gerät kann die Ton-Verbindung nicht aufbauen.'))); }));
+        }));
+      };
+      ws.onmessage = e => { if (!live()) return; let m = null; try { m = JSON.parse(e.data); } catch (x2) { return; } got(m); };
+      ws.onerror = () => { if (live()) bad(talkErr('ws')); };
+      ws.onclose = () => { if (live()) bad(done ? talkErr('weg', 'Die Verbindung zur Tür ist abgerissen.') : talkErr('ws')); };
+    });
+  },
+  /* Verbindung (nicht das Mikrofon) abbauen – auch zwischen zwei Versuchen */
+  leave(x) {
+    clearInterval(x.ka); clearInterval(x.lv); const ws = x.ws, pc = x.pc, sid = x.sid; x.ws = x.pc = null; x.sid = null;
+    if (pc) { pc.onicecandidate = pc.ontrack = pc.onconnectionstatechange = null; try { pc.close(); } catch (e) { } }
+    if (ws) { ws.onmessage = ws.onerror = ws.onclose = ws.onopen = null; try { if (sid && ws.readyState === 1) ws.send(JSON.stringify({ rtcgw: 'destroy', transaction: 'ende' + Date.now().toString(36), session_id: sid })); } catch (e) { } setTimeout(() => { try { ws.close(); } catch (e) { } }, 400); }
+  },
+  stop() {
+    const x = this.cur; if (!x) return; this.cur = null; clearInterval(x.tick); this.leave(x);
+    try { if (x.ms) x.ms.getTracks().forEach(t => t.stop()); } catch (e) { }
+    try { x.au.pause(); x.au.srcObject = null; } catch (e) { }
+    try { if (navigator.audioSession) navigator.audioSession.type = 'auto'; } catch (e) { }
+    if (x.on && !x.aus) { this.mark(x, 'ende'); this.note(x, ''); } this.sound(); this.soon(); try { Wake.sync(); } catch (e) { }
+  },
+  fail(x, e) {
+    if (this.cur !== x) return; this.mark(x, 'fehler ' + (e.code || '')); this.note(x, e.message, e.code); x.aus = 1; this.stop();
+    this.err = { id: x.id, msg: e.message, code: String(e.code || ''), at: Date.now() }; Log.add('Sprechen: ' + e.message + (e.code ? ' (' + e.code + ')' : ''));
+    if (/^(60020|2030|3079)$/.test(e.code || '')) { Store.upd('cam/c/' + x.id + '/tk', { no: Date.now() }); toast(esc(e.message), { bad: true, ms: 7000 }); }
+    this.draw(); setTimeout(() => this.soon(), 61000);
+  },
+  /* letzter Versuch, nur auf diesem Gerät gemerkt – steht im Bericht von „Sprechen prüfen“ */
+  note(x, msg, code) { const c = Cam.get(x.id) || {}; try { localStorage.setItem('fp_talk', JSON.stringify({ at: x.t0, id: x.id, n: c.n || '', ok: !!x.on, sec: x.on ? Math.round((Date.now() - x.on) / 1000) : 0, msg: msg || '', code: String(code || ''), tr: x.tr })); } catch (e) { } },
+  tick(x) {
+    if (this.cur !== x) return; Idle.last = Date.now(); const t = $('.tkx .tk-t'); if (t && x.on) t.textContent = this.dur(x);
+    if (x.on && Date.now() - x.on > TALK_MAX) { this.stop(); toast('Gespräch nach 10 Minuten beendet.'); }
+  },
+  /* der Punkt pulsiert mit der eigenen Stimme – so sieht man, dass das Mikrofon hört */
+  level(x) { x.lv = setInterval(async () => { const i = $('.tkx .tk-lv'); if (this.cur !== x || !x.pc || !i) return; try { let l = 0; (await x.pc.getStats()).forEach(r => { if (r.type === 'media-source' && r.kind === 'audio' && r.audioLevel) l = r.audioLevel; }); i.style.setProperty('--l', Math.min(1, l * 3).toFixed(2)); } catch (e) { } }, 220); },
+
+  /* „🎤 Sprechen prüfen“: jeder Schritt einzeln und zum Abfotografieren, mit echtem Verbindungsaufbau (zwei Sekunden, dann wieder aus) */
+  async test(id, show) {
+    const c = Cam.get(id), L = ['<b>🎤 Sprechen prüfen: ' + esc((c || {}).n || '') + '</b>'], put = t => { L.push(t); show(L.join('<br>')); }; show(L[0] + '<br>Einen Moment …');
+    if (!c) return put('⚠️ Es ist keine Haustür-Kamera ausgewählt.');
+    if (!this.can()) return put('⚠️ Dieses Gerät gibt der App kein Mikrofon.');
+    let cap = '';
+    try { const j = await Cam.call('talkcap', { s: c.s }); cap = String(j.c || ''); Store.upd('cam/c/' + id + '/tk', { c: cap, at: Date.now() });
+      put(cap === '0' ? '⚠️ EZVIZ sagt: Diese Kamera kann kein Gegensprechen. Ich versuche es trotzdem.' : /^[14]$/.test(cap) ? '✓ Die Kamera kann es – beide können gleichzeitig reden.' : cap === '3' ? '✓ Die Kamera kann es – immer nur einer zur Zeit.' : '· EZVIZ sagt nicht, ob diese Kamera es kann.'); }
+    catch (e) { put('⚠️ ' + esc(e.message) + (e.code ? ' <small>(' + esc(e.code) + ')</small>' : '')); }
+    const ok = await this.start(id, { frei: 1 }), x = this.cur, raw = () => { let n = null; try { n = JSON.parse(localStorage.getItem('fp_talk') || 'null'); } catch (e) { } return n && n.tr ? '<small class="bell-raw">' + esc(Dt.hm(new Date()) + ' · cap ' + (cap || '-') + ' · ' + n.tr.join(' · ')) + '</small>' : ''; };
+    if (!ok) { const er = this.err; if (er && er.code !== 'mic') put('✓ Das Mikrofon ist erlaubt.'); put('✗ ' + esc(er ? er.msg : 'Abgebrochen.') + (er && er.code ? ' <small>(' + esc(er.code) + ')</small>' : '')); put(raw()); this.err = null; return false; }
+    put('✓ Das Mikrofon ist erlaubt.'); put('✓ Verbunden nach ' + ((x.on - x.t0) / 1000).toFixed(1).replace('.', ',') + ' Sekunden.');
+    await new Promise(r => setTimeout(r, 2200)); let n = 0; try { (await x.pc.getStats()).forEach(r => { if (r.type === 'inbound-rtp' && r.kind === 'audio') n = r.packetsReceived || 0; }); } catch (e) { }
+    put(n > 5 ? '✓ Der Ton von der Tür kommt an.' : '⚠️ Von der Tür kommt noch kein Ton an.'); this.mark(x, 'pakete ' + n); this.stop(); put('Fertig – das Mikrofon ist wieder aus. Zum Sprechen das Kamerabild öffnen und auf <b>Sprechen</b> tippen.'); put(raw()); return true;
+  },
+  init() {
+    const after = (o, k) => { const f = o[k]; o[k] = function (...a) { const r = f.apply(this, a); Talk.soon(); return r; }; };
+    after(Cam, 'bar'); after(Cam, 'stop'); after(CamDash, 'sync'); after(ACT, 'camMax');
+    Store.on(p => { if (/^\/?(cam\/c|set\/bell|$)/.test(String(p || ''))) this.soon(); });
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState !== 'visible') this.stop(); }); addEventListener('pagehide', () => this.stop());
+  }
+};
+ACT.camTalk = a => Talk.tap(a.dataset.id);
 
 /* ===== „Wir sind weg“: ein Knopf für unterwegs. Solange er an ist, zählen ALLE Kameras (nicht nur die Haustür), jede Bewegung wird gemeldet,
    und die Mitteilung geht auf die Handys aller Eltern. Gespeichert unter set/weg { on, at, by }.
@@ -19925,6 +20159,7 @@ const Ruf = {
 
   /* ---------- Kamera und Mikrofon ---------- */
   async media(front = true) {
+    if (typeof Talk !== 'undefined') Talk.stop();                       // ein Gespräch zur Zeit: das Mikrofon zur Haustür geht vorher aus
     try { if (navigator.audioSession) navigator.audioSession.type = 'play-and-record'; } catch (e) { }                                  // iPhone: hören und sprechen zugleich (Vorlesen stellt sonst auf „nur hören“)
     const v = { facingMode: front ? 'user' : 'environment', width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 24, max: 30 } }, a = { echoCancellation: true, noiseSuppression: true, autoGainControl: true };
     try { return await navigator.mediaDevices.getUserMedia({ video: v, audio: a }); }
@@ -20398,7 +20633,7 @@ async function checkVersion() {
     const r = await fetch('version.json?t=' + Date.now(), { cache: 'no-store' }); if (!r.ok) return;
     const j = await r.json(); if (!j.v || j.v === APP_V) return; _newVer = true; _newVerAt = _newVerAt || Date.now();
     /* Wand-Tablet: neue Version laden, sobald es ruhig ist – spätestens nach 2 Stunden (außer gerade klingelt ein Alarm) */
-    if (Ruf.cur) return; if (isWall()) { if (!Alerts.open && ((!Sheet.stack.length && Date.now() - Idle.last > 60000) || Date.now() - _newVerAt > 2 * 3600e3)) location.reload(); }
+    if (Ruf.cur || Talk.on()) return; if (isWall()) { if (!Alerts.open && ((!Sheet.stack.length && Date.now() - Idle.last > 60000) || Date.now() - _newVerAt > 2 * 3600e3)) location.reload(); }
     else toast('Neue Version ist da', { act: 'Aktualisieren', fn: () => location.reload(), ms: 8000 });
   } catch (e) { }
 }
@@ -20407,7 +20642,7 @@ function start() {
   if (_started) return; _started = true;
   Store.init(); applyTheme(); UI.init();
   if (!D.v11) { D.v11 = 1; D.idle = 0; saveDev(); }   // ab 1.1: kein automatischer Bildschirmschoner mehr
-  Act.init(); AppleIn.init(); Cam.init(); Acc.init(); CamDash.init(); Sym.init();
+  Act.init(); AppleIn.init(); Cam.init(); Acc.init(); CamDash.init(); Talk.init(); Sym.init();
   const v = D.start || 'heute'; UI.go(V[v] ? v : 'heute');
   Store.connect(); Store.watch(); Alerts.init(); Idle.init(); Wake.sync();
   Kids.init(); Cmd.init(); Muell.init(); Bell.init(); Ruf.init(); Mit.init(); Bk.init(); Wk.init();
