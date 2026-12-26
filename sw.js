@@ -1,5 +1,5 @@
-/* Familienplaner · Offline-Speicher & Mitteilungen · Version 1.49.0 · Stand 26.12.2026 05:58 */
-const V = '1.49.0', C = 'fp-' + V;
+/* Familienplaner · Offline-Speicher & Mitteilungen · Version 1.50.0 · Stand 26.12.2026 11:00 */
+const V = '1.50.0', C = 'fp-' + V;
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => (k.startsWith('fp-') && k !== C) || k === 'tierfotos-1').map(k => caches.delete(k)))).then(() => self.clients.claim())); });
@@ -25,14 +25,26 @@ self.addEventListener('fetch', e => {
 self.addEventListener('push', e => {
   let d = {}; try { d = e.data ? e.data.json() : {}; } catch (x) { d = { t: 'Familienplaner', b: e.data ? e.data.text() : '' }; }
   /* anzeigen und der offenen App Bescheid geben (für „Test senden“: kam die Mitteilung auf dem Gerät an?) */
+  const o = { body: d.b || '', tag: d.tag || undefined, renotify: !!d.tag, icon: 'icon-192.png', badge: 'icon-192.png', data: { url: d.url || './', tag: d.tag || '' } };
+  /* Videoanruf: Die Mitteilung kommt alle paar Sekunden wieder, damit es wie Klingeln ist. Android wiederholt Ton und Vibration von selbst (renotify). Das iPhone nicht: Dort bekommt jede
+     ein eigenes Etikett – und die vorige verschwindet, sobald die neue da ist. */
+  let weg = null;
+  if (d.tag === 'ruf') {
+    if (/[?]ruf=/.test(d.url || '')) { o.requireInteraction = true; o.vibrate = [500, 250, 500, 250, 500]; }
+    if (/iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && !/Chrome|Firefox/.test(navigator.userAgent))) {
+      o.tag = 'ruf-' + Date.now();
+      weg = () => self.registration.getNotifications().then(l => l.forEach(n => { if (/^ruf/.test(n.tag || '') && n.tag !== o.tag) n.close(); })).catch(() => { });
+    }
+  }
+  const zeig = self.registration.showNotification(d.t || 'Familienplaner', o);
   e.waitUntil(Promise.all([
-    self.registration.showNotification(d.t || 'Familienplaner', { body: d.b || '', tag: d.tag || undefined, renotify: !!d.tag, icon: 'icon-192.png', badge: 'icon-192.png', data: { url: d.url || './' } }),
+    weg ? zeig.then(weg) : zeig,
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(l => l.forEach(c => { try { c.postMessage({ fp: 'push', t: d.t || '', tag: d.tag || '' }); } catch (x) { } })).catch(() => { })
   ]));
 });
 self.addEventListener('notificationclick', e => {
   e.notification.close();
-  const tag = e.notification.tag || '', url = (e.notification.data && e.notification.data.url) || './';
+  const tag = (e.notification.data && e.notification.data.tag) || e.notification.tag || '', url = (e.notification.data && e.notification.data.url) || './';
   /* offene App nach vorn holen und ihr sagen, welche Mitteilung angetippt wurde (Haustür → Kamera zeigen); sonst mit der Adresse der Mitteilung öffnen */
   e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(l => { for (const c of l) if ('focus' in c) { try { c.postMessage({ fp: 'nclick', tag, url }); } catch (x) { } return c.focus(); } return self.clients.openWindow(url); }));
 });

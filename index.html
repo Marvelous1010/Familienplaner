@@ -2009,10 +2009,15 @@ body.car .kidsbtn,body.car .tbk{display:none}
   .pr-acts.two .pr-a .fw-welt{width:calc(var(--ab) * .8);height:calc(var(--ab) * .52);border-radius:7px;box-shadow:0 0 0 2px #fff}
 }
 /* ruhiges Zimmer: das Bild der Welt als Hintergrund */
-.pr.bg-welt{background-size:cover;background-position:50% 100%;background-repeat:no-repeat}
+.pr.bg-welt{background-image:var(--wb,none);background-size:cover;background-position:50% 100%;background-repeat:no-repeat}
 /* … und die Dinge der Welt als stilles Bild an ihrem Platz (gleicher Ausschnitt: füllend, unten bündig) */
 .fw-ruhe{position:absolute;z-index:0;pointer-events:none;bottom:0;left:50%;width:max(100%,160vh);width:max(100%,160dvh);aspect-ratio:8/5;transform:translateX(-50%)}
 .fw-ruhe img{position:absolute;display:block}
+/* hochkant: auch hier die ganze Welt auf einer Seite – darüber geht der Himmel weiter, davor die Wiese */
+@media (max-aspect-ratio:14/10){
+.pr.bg-welt:not(.photo){background-image:var(--wb,none),linear-gradient(var(--wo,#8fd0ff) 44vh,var(--wu,#4fa552) 44vh);background-size:100% auto,100% 100%;background-position:0 calc(44vh - 31.25vw),0 0}
+.pr.bg-welt:not(.photo) .fw-ruhe{bottom:auto;top:calc(44vh - 31.25vw);left:0;width:100%;transform:none}
+}
 /* ruhiges Zimmer: das Wesen steht vorn auf der Wiese, vor den Dingen der Welt */
 .pr.bg-welt:not(.live):not(.photo):not(.park) .pr-pet{bottom:4%}
 .pr.night .fw-ruhe img:not(.hell){filter:brightness(.62) saturate(.85)}
@@ -2034,8 +2039,36 @@ body.car .kidsbtn,body.car .tbk{display:none}
 .ps-welt.ps-night .ps-bg,.ps-welt.ps-night .ps-cv{filter:none}
 .ps-welt.ps-night::after{display:none}
 .lv.ps-welt{background:#BFE6FF}.lv.ps-welt.ps-night{background:#0B1036}
-/* breite Welt auf schmalem Bildschirm: die Bühne ist so breit wie das Bild und wird geschoben */
-.pr.photo .pr-stage.wide{right:auto;will-change:transform}
+/* ===== Die ganze Welt auf einer Seite: Die Leisten richten sich nach dem Bildschirm (data-form, gerechnet in 67g) ===== */
+/* Leisten ohne Weichzeichner – über einer Szene, die sich bewegt, müsste ihn ein Tablet bei jedem Bild neu rechnen */
+.pr.photo .pr-x,.pr.photo .pr-need,.pr.photo .pg-path,.pr.photo .pg-t,.pr.photo .pr-title,.pr.photo .pr-bar,.pr.photo .pr-bubble{-webkit-backdrop-filter:none;backdrop-filter:none}
+.pr.photo .pr-x,.pr.photo .pr-need,.pr.photo .pg-path,.pr.photo .pg-t{background:rgba(255,255,255,.88)}.pr.photo .pr-bar{background:rgba(255,255,255,.86)}
+.pr.photo[data-form=flach] .pr-a,.pr.photo[data-form=hoch] .pr-a{min-width:0;padding:0;justify-content:center}
+/* kleiner Bildschirm quer: Futter links, Knöpfe rechts, oben eine einzige Zeile */
+.pr.photo[data-form=flach]{padding:calc(8px + env(safe-area-inset-top)) calc(8px + env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) calc(8px + env(safe-area-inset-left))}
+.pr.photo[data-form=flach] .pr-top{height:46px;gap:8px;flex-wrap:nowrap}.pr.photo[data-form=flach] .pr-title{display:none}.pr.photo[data-form=flach] .pr-needs{order:0;width:auto;margin-right:auto}.pr.photo[data-form=flach] .pr-need{flex:none}.pr.photo[data-form=flach] .pr-need i{width:52px;flex:none}
+.pr.photo[data-form=flach] .pr-grow{position:absolute;margin:0;height:46px;top:calc(8px + env(safe-area-inset-top));left:var(--gl,400px);right:calc(60px + env(safe-area-inset-right));flex-wrap:nowrap;container-type:inline-size}
+.pr.photo[data-form=flach] .pg-bar{max-width:none;min-width:60px}
+@container (max-width:430px){.pr.photo[data-form=flach] .pg-t{display:none}}@container (max-width:290px){.pr.photo[data-form=flach] .pg-path{display:none}}
+.pr.photo[data-form=flach] .pr-bar{display:contents}
+.pr.photo[data-form=flach] .pr-food,.pr.photo[data-form=flach] .pr-acts{position:absolute;z-index:6;top:calc(62px + env(safe-area-inset-top));bottom:calc(8px + env(safe-area-inset-bottom));padding:6px;gap:6px;overflow:hidden;background:rgba(255,255,255,.86);border-radius:20px;box-shadow:0 6px 18px rgba(0,0,0,.2)}
+.pr.photo[data-form=flach] .pr-food{left:calc(8px + env(safe-area-inset-left));width:calc(var(--fd,60px) + 12px);flex-direction:column;justify-content:center}
+.pr.photo[data-form=flach] .pr-acts{right:calc(8px + env(safe-area-inset-right));display:grid;grid-template-columns:repeat(var(--sp,3),var(--kn,52px));grid-auto-rows:var(--kn,52px);align-content:center;justify-content:center}
+.pr.photo[data-form=flach] .pr-fd,.pr.photo[data-form=hoch] .pr-fd{width:var(--fd,60px);height:var(--fd,60px);padding:0;justify-content:center;border-radius:16px}.pr.photo[data-form=flach] .pr-fd span,.pr.photo[data-form=hoch] .pr-fd span{font-size:calc(var(--fd,60px)*.6)}
+.pr.photo[data-form=flach] .pf-n{flex-direction:column;gap:3px;width:var(--fd,60px);padding:5px 0;border-radius:14px}.pr.photo[data-form=flach] .pf-n i{font-size:24px;line-height:1}.pr.photo[data-form=flach] .pf-n b{font-size:13px;line-height:.85;width:3.1em;word-break:break-all;text-align:center}
+/* hochkant: alle Knöpfe in Reihen */
+@media (max-width:1099px){
+.pr.photo[data-form=hoch] .pr-bar{flex-direction:column;align-items:stretch;gap:8px}
+.pr.photo[data-form=hoch] .pr-food{justify-content:center;overflow:hidden;flex:none}
+.pr.photo[data-form=hoch] .pr-acts{display:grid;grid-template-columns:repeat(var(--sp,8),var(--kn,54px));grid-auto-rows:var(--kn,54px);justify-content:center;gap:6px;overflow:visible;padding:0;flex:none}
+}
+.pr.photo[data-form=flach] .pr-a,.pr.photo[data-form=hoch] .pr-a{width:var(--kn,52px);height:var(--kn,52px);border-radius:15px}
+.pr.photo[data-form=flach] .pr-a span,.pr.photo[data-form=hoch] .pr-a span{font-size:calc(var(--kn,52px)*.54)}
+.pr.photo[data-form=flach] .pr-a .fw-ball,.pr.photo[data-form=hoch] .pr-a .fw-ball{width:calc(var(--kn,52px)*.68);height:calc(var(--kn,52px)*.68)}
+.pr.photo[data-form=flach] .pr-a .fw-welt,.pr.photo[data-form=hoch] .pr-a .fw-welt{width:calc(var(--kn,52px)*.8);height:calc(var(--kn,52px)*.52);border-radius:7px;box-shadow:0 0 0 2px #fff}
+@media (max-width:479px){.pr.photo[data-form=hoch] .pr-grow{flex-wrap:nowrap}.pr.photo[data-form=hoch] .pg-t{display:none}.pr.photo[data-form=hoch] .pf-n{width:58px;padding:4px 0;border-radius:14px}.pr.photo[data-form=hoch] .pf-n i{font-size:22px;line-height:1}.pr.photo[data-form=hoch] .pf-n b{font-size:13px;line-height:.85;width:3.1em;word-break:break-all;text-align:center}}
+/* ruhiges Zimmer auf schmalen Bildschirmen: auch hier alle Knöpfe auf einmal, nichts zum Schieben */
+@media (max-width:1099px){.pr:not(.photo) .pr-acts{flex-wrap:wrap;justify-content:center;overflow:visible}.pr:not(.photo) .pr-a{min-width:0;width:58px;height:58px;padding:0;justify-content:center}}
 /* ===== 📹 Videoanruf ===== */
 .ruf{position:fixed;inset:0;z-index:94;background:radial-gradient(circle at 50% 28%,#3A5BA8 0%,#1B2A5C 55%,#0D1533 100%);color:#fff;overflow:hidden;display:block;user-select:none;-webkit-user-select:none;touch-action:manipulation;animation:fadein .25s}
 .ruf.weg{opacity:0;transition:opacity .25s}
@@ -2052,26 +2085,64 @@ body.car .kidsbtn,body.car .tbk{display:none}
 .ruf.live .rf-av{animation:none}
 .rf-tab{display:grid;place-items:center;width:var(--s,90px);height:var(--s,90px);border-radius:50%;background:#fff}.rf-tab svg{width:74%;height:74%;display:block}
 body.rufon .alert-wrap{z-index:96}
+/* Steht die Verbindung, ist die App dahinter unsichtbar und ruht (sonst zeichnet das Gerät Tiere und Animationen weiter, die niemand sieht) */
+body.rufc>*:not(#ruf):not(.alert-wrap){visibility:hidden!important;content-visibility:hidden}
 @keyframes rfpuls{0%{box-shadow:0 0 0 0 rgba(255,255,255,.55)}100%{box-shadow:0 0 0 46px rgba(255,255,255,0)}}
 .rf-top{position:absolute;z-index:3;left:calc(14px + env(safe-area-inset-left));top:calc(14px + env(safe-area-inset-top));display:flex;gap:10px;align-items:center;font-size:18px}
 .rf-top>*{background:rgba(10,16,40,.55);border-radius:999px;padding:7px 14px;font-style:normal}.rf-top:empty{display:none}
 .rf-bar{position:absolute;z-index:4;left:0;right:0;bottom:calc(26px + env(safe-area-inset-bottom));display:flex;justify-content:center;gap:clamp(16px,4vw,34px)}
-.rf-b{width:66px;height:66px;border-radius:50%;border:0;background:rgba(255,255,255,.22);color:#fff;font-size:28px;display:grid;place-items:center;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
-.rf-b.red{background:#E5383B}.rf-b.red .ic{transform:rotate(135deg)}.rf-b.green{background:#2BA84A;animation:rfruf 1.3s ease-out infinite}.rf-b.green .ic{animation:rfwack .55s ease-in-out infinite}.rf-b.off{background:#fff;color:#1B2A5C}.rf-b .ic{width:32px;height:32px}
+/* Knöpfe über dem laufenden Bild: bewusst ohne Weichzeichner und Schatten (das müsste ein Tablet bei jedem Bild neu rechnen – dann hängen die Knöpfe) */
+.rf-b{width:66px;height:66px;border-radius:50%;border:1.5px solid rgba(255,255,255,.3);padding:0;background:rgba(17,25,58,.72);color:#fff;font-size:28px;display:grid;place-items:center;-webkit-tap-highlight-color:transparent}.rf-b:active{transform:scale(.9)}
+.rf-b .sl{display:none;stroke-width:2.6}.rf-b.off .sl{display:block}.ruf.dreht [data-rf=flip] .ic{animation:rfdreh .7s linear infinite}.ruf.dreht .rf-me{opacity:.35}
+@keyframes rfdreh{to{transform:rotate(360deg)}}
+.rf-b.red{background:#E5383B;border-color:transparent}.rf-b.red .ic{transform:rotate(135deg)}.rf-b.green{background:#2BA84A;animation:rfruf 1.3s ease-out infinite}.rf-b.green .ic{animation:rfwack .55s ease-in-out infinite}.rf-b.off{background:#fff;color:#D42A2E}.rf-b .ic{width:32px;height:32px}
 .ruf.wall .rf-b{width:96px;height:96px;font-size:40px}.ruf.wall .rf-b .ic{width:46px;height:46px}.ruf.in:not(.live) .rf-bar{gap:clamp(70px,22vw,240px)}
 @keyframes rfwack{0%,100%{transform:rotate(-12deg)}50%{transform:rotate(12deg)}}
 @keyframes rfruf{0%{box-shadow:0 0 0 0 rgba(72,214,110,.7)}100%{box-shadow:0 0 0 30px rgba(72,214,110,0)}}
 .rf-emo{position:absolute;z-index:3;left:50%;transform:translateX(-50%);bottom:calc(112px + env(safe-area-inset-bottom));display:flex;gap:8px}.rf-emo:empty{display:none}
-.rf-emo button{width:52px;height:52px;border-radius:50%;border:0;background:rgba(10,16,40,.4);font-size:27px}.ruf.wall .rf-emo{bottom:calc(146px + env(safe-area-inset-bottom))}.ruf.wall .rf-emo button{width:68px;height:68px;font-size:36px}
+.rf-emo button{width:52px;height:52px;border-radius:50%;border:0;background:rgba(10,16,40,.4);font-size:27px;-webkit-tap-highlight-color:transparent}.rf-emo button:active{transform:scale(.88)}.ruf.wall .rf-emo{bottom:calc(146px + env(safe-area-inset-bottom))}.ruf.wall .rf-emo button{width:68px;height:68px;font-size:36px}
 .rf-fly{position:absolute;z-index:5;bottom:90px;pointer-events:none;animation:rffly 2.4s ease-out forwards;opacity:0}
 @keyframes rffly{0%{opacity:0;transform:translateY(0) scale(.6)}12%{opacity:1}100%{opacity:0;transform:translateY(-72vh) scale(1.3) rotate(14deg)}}
 .ruf.fin{display:grid;place-items:center}.rf-fin{font-size:clamp(22px,4vmin,38px);text-align:center;padding:30px}
 .rf-ppl{display:flex;flex-wrap:wrap;gap:22px;justify-content:center;padding:10px 0 6px}.rf-ppl button{border:0;background:none;display:grid;justify-items:center;gap:9px;font-size:18px;color:var(--ink)}.rf-ppl button:active{transform:scale(.95)}.rf-ppl button.mis{position:relative}.rf-ppl button.mis:after,.rufbtn.mis:before{content:"";position:absolute;right:4px;top:2px;width:26px;height:26px;border-radius:50%;background:#E5383B;border:4px solid var(--card)}.rufbtn.mis:before{right:0;top:0;width:13px;height:13px;border-width:2px;box-sizing:border-box}.rf-ppl small{color:var(--ink3);font-size:14px;margin-top:-6px}.rf-ppl.big{display:grid;grid-template-columns:repeat(var(--c,3),auto);justify-content:space-evenly;justify-items:center;gap:14px 26px;padding:10px 0 6px}.rf-ppl.big button{font-size:26px;gap:10px;line-height:1.2}.rf-ppl.big[style*="--c:2"] button:last-child:nth-child(odd){grid-column:1/-1}
 .rf-chk{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:8px}.rf-chk li{display:flex;gap:8px;flex-wrap:wrap}.rf-chk b{margin-left:auto;font-weight:650;color:var(--ink2);text-align:right}.rf-chk b.ok{color:#2A8A4A}.rf-chk b.bad{color:#C2362A}
+/* Telefon oder Video (nur für Erwachsene) */
+.rf-art{display:grid;grid-template-columns:1fr 1fr;gap:6px;max-width:420px;margin:2px auto 14px;padding:5px;border-radius:18px;background:var(--bg2)}
+.rf-art button{display:flex;align-items:center;justify-content:center;gap:9px;min-height:48px;border-radius:14px;font-size:17px;font-weight:750;color:var(--ink2);background:none}.rf-art button i{font-style:normal;font-size:20px;line-height:1;display:grid}.rf-art button .ic{width:20px;height:20px}
+.rf-art button[aria-pressed=true]{background:#2BA84A;color:#fff;box-shadow:0 3px 10px rgba(0,0,0,.16)}
+/* vier Zeichen oben am Handy (Auto, Hörer, Zettel, Mikrofon): enger zusammen, damit Gruß und Name ganz da stehen */
+@media (max-width:759px){#top:has(.rf-tool){gap:4px}#top:has(.rf-tool) .ttools{gap:0}#top:has(.rf-tool) .ttools .ib{width:38px}#top:has(.rf-tool) h2{font-size:clamp(17px,4.9vw,21px);letter-spacing:-.2px}}
+.rf-tool{position:relative}.rf-tool .ic{color:#2BA84A;width:22px;height:22px}.rf-tool.mis:after{content:"";position:absolute;right:3px;top:3px;width:13px;height:13px;border-radius:50%;background:#E5383B;border:2px solid var(--card)}
+.rn-r{display:flex;align-items:center;gap:12px;margin:8px 0}.rn-r .chips{flex:1}.rn .hint{margin:8px 0 0}.rn-ask{border:2px solid var(--acc2)}
 .rf-door{position:absolute;z-index:6;left:50%;top:calc(18px + env(safe-area-inset-top));transform:translateX(-50%);background:#FFF3C4;color:#4A3500;border-radius:999px;padding:12px 24px;font-size:20px;box-shadow:0 8px 26px rgba(0,0,0,.35)}
 /* Kids-Modus: Eltern anrufen (nach einem verpassten Anruf mit Gesicht und rotem Punkt) */
-@media (min-width:821px) and (max-width:1180px){.kd-bar{justify-content:flex-start;gap:12px;padding-right:116px}.kd-b{font-size:20px;padding:10px 20px 10px 10px;gap:10px;white-space:nowrap}.kd-b i{width:44px;height:44px;font-size:24px}}
-.kd-b.b4{background:#2BA84A;position:relative}.kd-b.b4.mis:after{content:"";position:absolute;left:52px;top:8px;width:20px;height:20px;border-radius:50%;background:#E5383B;border:3px solid #fff}
+@media (min-width:821px) and (max-width:1180px){.kd-bar{gap:12px}.kd-b{font-size:20px;padding:10px 20px 10px 10px;gap:10px;white-space:nowrap}.kd-b i{width:44px;height:44px;font-size:24px}}
+/* Anrufen auf der Kids-Seite: ganz oben, je Person eine große Telefon-Karte (Gesicht, Name, grüner Hörer) – ein Tipp irgendwo darauf ruft an */
+.kd-hi em,.kd-day em{font-style:normal}
+.kd-call{--h:100px;--nf:29px;display:flex;align-items:center;justify-content:center;gap:14px;min-width:0}
+.kd-f{position:relative;display:flex;align-items:center;justify-content:space-between;gap:calc(var(--h)*.12);height:var(--h);min-width:0;box-sizing:border-box;padding:0 calc(var(--h)*.1) 0 calc(var(--h)*.05);border:4px solid #2BA84A;border-radius:calc(var(--h)/2);background:#fff;color:#1D1F24;box-shadow:0 8px 20px rgba(24,84,44,.2);-webkit-tap-highlight-color:transparent;transition:transform .12s}
+.kd-f:active{transform:scale(.95);background:#DDF4E3}
+.kd-f .av,.kd-f .rf-tab{width:calc(var(--h) - 18px)!important;height:calc(var(--h) - 18px)!important;flex:none}.kd-f .av{font-size:calc(var(--h)*.36)!important}.kd-f .rf-tab{background:#EAF4FF}
+.kd-f b{font-size:calc(var(--nf)*min(1,5.4/var(--l,5)));font-weight:900;line-height:1.1;white-space:nowrap}
+.kd-f i{display:grid;place-items:center;flex:none;width:calc(var(--h)*.66);height:calc(var(--h)*.66);border-radius:50%;background:#2BA84A;color:#fff}.kd-f i .ic{width:58%;height:58%}
+.kd-f.k{width:calc(var(--h)*.84);height:calc(var(--h)*.84);padding:0;justify-content:center}.kd-f.k .av,.kd-f.k .rf-tab{width:calc(var(--h)*.84 - 14px)!important;height:calc(var(--h)*.84 - 14px)!important}.kd-f.k b{display:none}.kd-f.k i{position:absolute;right:-7px;bottom:-5px;width:calc(var(--h)*.4);height:calc(var(--h)*.4);border:3px solid #fff}
+.kd-f.mis{animation:kdmis 1.8s ease-in-out infinite}.kd-f.mis:after{content:"";position:absolute;left:0;top:-4px;width:26px;height:26px;border-radius:50%;background:#E5383B;border:3px solid #fff}
+/* mehr als drei: Gesicht und Hörer reichen, damit alle in eine Zeile passen (ganz schmal: die kleinen darunter) */
+@media (min-width:480px){.kd-call.v .kd-f.g b{display:none}}@media (max-width:479px){.kd-call.v{flex-wrap:wrap}.kd-call.v .kd-f.g{flex:1 1 40%}}
+@keyframes kdmis{0%,60%,100%{transform:none}70%,90%{transform:rotate(-2deg) scale(1.03)}80%{transform:rotate(2deg) scale(1.03)}}
+[data-theme=dark] .kd-f{background:#22262E;color:#F1F2F5;box-shadow:none}[data-theme=dark] .kd-f:active{background:#1D3A29}[data-theme=dark] .kd-f.k i,[data-theme=dark] .kd-f.mis:after{border-color:#22262E}[data-theme=dark] .kd-f .rf-tab{background:#DCEBFA}
+/* quer: Gruß links, Karten in der Mitte, Uhr rechts */
+@media (min-width:760px) and (orientation:landscape){.kd-top.tel{align-items:center;gap:20px}.tel .kd-hello{flex:1 1 0;min-width:0}.tel .kd-hi{font-size:clamp(20px,2.3vw,36px)}.tel .kd-hi em{display:block}.tel .kd-day{font-size:clamp(13px,1.3vw,19px)}.tel .kd-day em{display:none}.tel .kd-clock b{font-size:clamp(34px,4vw,56px)}.tel .kd-clock span{font-size:clamp(13px,1.3vw,18px);max-width:11em;white-space:normal;margin-left:auto}.tel .kd-call{--h:clamp(78px,8vw,108px);--nf:clamp(22px,2.4vw,34px);flex:none}}
+@media (min-width:900px) and (max-width:1010px) and (orientation:landscape){.tel .kd-call{--h:76px!important;--nf:22px!important;gap:12px}.kd-top.tel{gap:16px}}
+@media (min-width:760px) and (max-width:899px) and (orientation:landscape){.tel .kd-call{--h:66px!important;gap:12px}.kd-f.g b{display:none}}
+/* hochkant: eigene Zeile unter Gruß und Uhr, über die ganze Breite */
+@media (max-width:759px),(orientation:portrait){.kd-top.tel{flex-wrap:wrap}.tel .kd-hello{flex:1 1 0;min-width:0}.tel .kd-call{order:3;flex:1 0 100%}.kd-f.g{flex:1 1 0;max-width:330px}}
+@media (min-width:480px) and (max-width:759px){.tel .kd-call{--h:15vw;--nf:3.15vw}.kd-f.g{gap:calc(var(--h)*.08)}}
+@media (min-width:760px) and (orientation:portrait){.tel .kd-call{--h:14vw;--nf:3.5vw;gap:18px}.kd-f.g{gap:calc(var(--h)*.08);max-width:none}}
+@media (max-width:479px){.tel .kd-hi{font-size:19.5px}.tel .kd-day em{display:none}.kd-call{--h:92px;gap:10px;align-items:stretch}.kd-f{height:auto;border-radius:30px}.kd-f.g{flex-direction:column;justify-content:flex-start;gap:3px;padding:9px 6px 8px;font-size:0}.kd-f.g b{font-size:calc(22px*min(1,6/var(--l,5)))}.kd-f.g i{position:absolute;left:calc(50% + var(--h)*.14);top:calc(var(--h)*.48);width:40px;height:40px;border:3px solid #fff}.kd-f.k{width:86px;height:auto}.kd-f.k .av,.kd-f.k .rf-tab{width:62px!important;height:62px!important}[data-theme=dark] .kd-f.g i{border-color:#22262E}}
+/* niedrige Bildschirme (Fire-Tablet quer): Kopf kleiner, damit für Aufgaben und Tiere mehr Platz bleibt */
+@media (min-width:760px) and (max-height:640px){.tel .kd-call{--h:80px;--nf:24px}.kd-bar{min-height:62px}.kd-b{font-size:19px;padding:8px 20px 8px 9px;gap:10px;white-space:nowrap}.kd-b i{width:44px;height:44px;font-size:23px}}
+@media (min-width:760px) and (max-height:640px){.kids{padding-top:calc(10px + var(--safe-t));padding-bottom:calc(10px + var(--safe-b))}.kd-hi{font-size:30px}.kd-day{font-size:16px;margin-top:3px}.kd-clock b{font-size:40px}.kd-clock span{font-size:15px;margin-top:4px;max-width:none;white-space:nowrap}.kd-grid{margin:10px 0;gap:14px}.kd-kid,.kd-next{border-radius:24px;padding:12px}.kd-kh{padding-bottom:6px;gap:10px}.kd-kh>.av{width:46px!important;height:46px!important;font-size:25px!important}.kd-kn b{font-size:22px}.kd-kn small{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.kd-stars{font-size:18px;padding:5px 10px}.kd-pet .pnd{gap:5px}.kd-pet .pnd i b{width:20px}.kd-pet .mood{font-size:22px}.kd-tasks,.kd-evs{gap:8px}.kd-task{min-height:54px;font-size:19px;padding:6px 12px;border-radius:18px}.kd-task .e{font-size:28px;width:36px}.kd-task .ck{width:36px;height:36px}.kd-next h3{font-size:19px;margin-bottom:8px}.kd-ev{min-height:54px;padding:7px 12px;border-radius:18px}.kd-ev .e{font-size:29px;width:38px}.kd-ev b{font-size:18px}.kd-ev small{font-size:14px}}
 #sheets.hi{z-index:92}
 /* ===== 🎤 Gegensprechen: großer Knopf im Kamerabild, am Handy unter dem Bild ===== */
 .tkx{display:flex;flex-direction:column;align-items:center;gap:10px;flex:none}
@@ -2114,7 +2185,7 @@ body.rufon .alert-wrap{z-index:96}
 </style>
 </head>
 <body>
-<!-- Familienplaner · Version 1.49.0 · Stand 26.12.2026 05:58 -->
+<!-- Familienplaner · Version 1.50.0 · Stand 26.12.2026 11:00 -->
 <div class="app"><nav id="rail"></nav><div id="main"><header id="top"></header><section id="view"></section><nav id="tabs"></nav></div></div>
 <button id="fab" aria-label="Neu" style="display:none"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
 <div id="sheets"></div><div id="toasts"></div>
@@ -2157,7 +2228,7 @@ body.rufon .alert-wrap{z-index:96}
 <script>
 'use strict';
 /* ===== Familienplaner · Kern ===== */
-const APP_V = '1.49.0', APP_STAND = '26.12.2026 05:58', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
+const APP_V = '1.50.0', APP_STAND = '26.12.2026 11:00', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -2619,6 +2690,8 @@ const COLORS = ['#E0603F', '#F2A93B', '#4FAE62', '#23A699', '#3A9BDC', '#4A67D6'
 const ROLE = { p: 'Elternteil', k: 'Kind', c: 'Kategorie' };
 
 /* --- Personen / Profile --- */
+/* So nennen die Kinder ihre Leute (Familie & Profile → „Die Kinder sagen …“) */
+const KN = { mama: 'Mama', papa: 'Papa', oma: 'Oma', opa: 'Opa' };
 const M = {
   list(f) {
     const l = Object.entries(S().mem || {}).map(([id, v]) => ({ id, ...v })).sort((a, b) => (a.o ?? 99) - (b.o ?? 99) || String(a.n).localeCompare(b.n));
@@ -2630,6 +2703,9 @@ const M = {
   get(id) { const v = S().mem && S().mem[id]; return v ? { id, ...v } : null; },
   c(id) { const m = M.get(id); return m ? m.c : '#8C919B'; },
   name(id) { const m = M.get(id); return m ? m.n : '?'; },
+  /* call: „Papa“, „Mama“ …, wenn eingetragen, sonst der Name · nm: wie die Person auf diesem Gerät heißt (im Kids-Modus sagt und zeigt die App den Kindernamen) */
+  call(x) { const m = x && typeof x === 'object' ? x : M.get(x); return m ? KN[m.ka] || m.n : '?'; },
+  nm(x) { const m = x && typeof x === 'object' ? x : M.get(x); return !m ? '?' : D.kids ? M.call(m) : m.n; },
   me() { return D.m ? M.get(D.m) : null; },
   nextColor() { const used = new Set(M.list().map(m => m.c)); return COLORS.find(c => !used.has(c)) || COLORS[M.list().length % COLORS.length]; }
 };
@@ -2775,7 +2851,7 @@ const Cal = {
       if (!m.b || hid.has(m.id) || kind('_bd')) continue;
       for (let y = +from.slice(0, 4); y <= +to.slice(0, 4); y++) {
         let d = y + m.b.slice(4); if (d.slice(5) === '02-29' && Dt.dim(y, 2) < 29) d = y + '-02-28';
-        if (d >= from && d <= to) { const age = y - +m.b.slice(0, 4); res.push({ key: 'bd|' + m.id + '|' + y, src: 'bday', t: '🎂 ' + m.n + (+m.b.slice(0, 4) > 1900 && age > 0 ? ' wird ' + age : ''), s: d, e: d, ad: true, d, m: [m.id] }); }
+        if (d >= from && d <= to) { const age = y - +m.b.slice(0, 4); res.push({ key: 'bd|' + m.id + '|' + y, src: 'bday', t: '🎂 ' + M.nm(m) + (+m.b.slice(0, 4) > 1900 && age > 0 ? ' wird ' + age : ''), s: d, e: d, ad: true, d, m: [m.id] }); }
       }
     }
     if (typeof Muell !== 'undefined' && !hid.has('_all') && !kind('_mu')) for (const it of Muell.items(from, to)) res.push(it);
@@ -3387,7 +3463,7 @@ function av(m, size = 34, cls = '') {
   if (m.id === '_all') return '<span class="av ' + cls + '" style="width:' + size + 'px;height:' + size + 'px;background:var(--ink3);font-size:' + Math.round(size * .48) + 'px">👪</span>';
   const st = 'width:' + size + 'px;height:' + size + 'px;background:' + m.c + ';font-size:' + Math.round(size * (m.e ? .55 : .45)) + 'px';
   if (m.img) return '<span class="av ' + cls + '" style="' + st + '"><img data-blob="' + esc(m.img) + '" alt=""></span>';
-  return '<span class="av ' + cls + '" style="' + st + '">' + (m.e ? esc(m.e) : esc(String(m.n || '?').trim()[0] || '?').toUpperCase()) + '</span>';
+  return '<span class="av ' + cls + '" style="' + st + '">' + (m.e ? esc(m.e) : esc(String(M.nm(m) || '?').trim()[0] || '?').toUpperCase()) + '</span>';
 }
 /* Schrift auf einer Personenfarbe: hell oder dunkel – je nachdem, was besser lesbar ist (nur das Gelb braucht dunkle Schrift) */
 function onCol(hex) {
@@ -3473,6 +3549,8 @@ const UI = {
     if (p === '#status' || p === '#queue') { this.status(); return; }
     /* reine Lebenszeichen (Kamera-Abfrage, Zähler, „wer rechnet gerade“) ändern nichts am Bildschirm – außer auf der Kamera-Seite */
     if (typeof p === 'string' && /^\/?(cam\/(bell|use|lv|at)|set\/kcb)(\/|$)/.test(p) && this.cur !== 'kameras') return;
+    /* das Vermitteln eines Videoanrufs ändert an den Seiten nichts; und solange einer läuft, wird dahinter nichts neu gezeichnet (Ruf.end holt es nach) */
+    if (typeof p === 'string' && /^\/?vc(\/|$)/.test(p) || (typeof Ruf !== 'undefined' && Ruf.cur)) return;
     /* im Chat mit Claude zeichnet die Seite sich selbst neu – Änderungen bei der Familie sollen nicht dazwischenfunken (außer es geht um Claude oder die Sperre) */
     if (this.cur === 'chat' && typeof p === 'string' && p !== '/' && !/^\/?set\/(ai|worker|pin|kids)(\/|$)/.test(p)) { for (const s of Sheet.stack) s.onData && s.onData(p); return; }
     if (typeof p === 'string' && /^\/?sh\/st(\/|$)/.test(p)) { if (this.cur === 'shelly' || (typeof Sh !== 'undefined' && Sh.sheet)) Sh.paint(); return; }   // Zustand der Shelly-Geräte: nur dort neu zeichnen, wo man ihn sieht
@@ -3746,7 +3824,7 @@ function rmCard(always) {
 V.heute = {
   fab: true,
   title() { return UI.wide ? '<h2>' + esc(getP(S(), 'meta/name') || 'Familienplaner') + '</h2>' : '<h2>' + greet() + (M.me() ? ', ' + esc(M.me().n) : '') + '</h2><small>' + Dt.fmt(Dt.today(), 'dayLong') + '</small>'; },
-  tools() { const wg = typeof Weg !== 'undefined' ? Weg.tool() : ''; return UI.wide ? wg : wg + '<button class="ib" data-act="ntNew" aria-label="Zettel ans Tablet">📝</button>' + (typeof Ear !== 'undefined' && Ear.ok() ? '<button class="ib" data-act="voice" aria-label="Sprechen">' + ic('mic') + '</button>' : ''); },
+  tools() { const wg = (typeof Weg !== 'undefined' ? Weg.tool() : '') + (typeof Ruf !== 'undefined' ? Ruf.tool() : ''); return UI.wide ? wg : wg + '<button class="ib" data-act="ntNew" aria-label="Zettel ans Tablet">📝</button>' + (typeof Ear !== 'undefined' && Ear.ok() ? '<button class="ib" data-act="voice" aria-label="Sprechen">' + ic('mic') + '</button>' : ''); },
   render() {
     UI.items = {};
     const d = Dt.today(), tm = Dt.add(d, 1), h = hol(d);
@@ -3760,7 +3838,7 @@ V.heute = {
         '<div class="hcol">' + agToday + agTom + '</div>' +
         '<div class="hcol">' + taskSummary() + mealCard() + shopCard() + (typeof bhCard === 'function' ? bhCard() : '') + ttCard() + nextAlarmCard() + '</div></div>';
     }
-    return '<div class="pstack">' + (typeof Weg !== 'undefined' ? Weg.banner() : '') + accCard() + wxCard(true) + Mit.cards() + agToday + (typeof bhCard === 'function' ? bhCard() : '') + (typeof hfCard === 'function' ? hfCard() : '') + sgCard() + rmCard() + taskSummary() + mealCard() + shopCard() + newsCard(3) + cdCard() + ttCard() + agTom + nextAlarmCard() + camCard() + '</div>';
+    return '<div class="pstack">' + (typeof Weg !== 'undefined' ? Weg.banner() : '') + accCard() + Rufname.ask() + wxCard(true) + Mit.cards() + agToday + (typeof bhCard === 'function' ? bhCard() : '') + (typeof hfCard === 'function' ? hfCard() : '') + sgCard() + rmCard() + taskSummary() + mealCard() + shopCard() + newsCard(3) + cdCard() + ttCard() + agTom + nextAlarmCard() + camCard() + '</div>';
   }
 };
 ACT.quickAdd = () => { const i = $('[data-k="hq"]'); if (!i || !i.value.trim()) return; Lock.need('ls', () => { Ls.add(i.dataset.l, i.value.trim()); i.value = ''; Snd.ok(); toast('Auf der Liste ✓'); }); };
@@ -6531,7 +6609,7 @@ setInterval(() => Wake.sync(), 30000);
 /* ===== Mehr: Stundenplan, Wecker, Erinnerungen, Familie, Kalender verbinden, Handys verbinden, Einstellungen (die Anleitung liegt in 57h_hilfe.js) ===== */
 /* Mehr: nur noch die Sachen für die Familie – alles zum Einrichten liegt unter Einstellungen */
 const MORE_FAM = [['punkte', 'Punkte & Belohnungen', '⭐', 1], ['fotos', 'Fotos & Bilderrahmen', '🖼️', 1], ['kameras', 'Kameras', '📷', 1], ['pinnwand', 'Pinnwand', '📝'], ['abstimmen', 'Abstimmungen', '🗳️'], ['kids', 'Kids-Modus', '🧒'], ['muell', 'Müllkalender', '🗑️'], ['haus', 'Haus & Fristen', '🏠', 0, 'hfOpen'],
-  ['stundenplan', 'Stundenplan', '🗓️'], ['ruf', 'Videoanruf', '📹'], ['bringen', 'Bringen & Holen', '🚸'], ['drucken', 'Ausdrucken', '🖨️', 0, 'prnOpen'], ['krank', 'Krank-Protokoll', '🌡️', 0, 'krOpen'], ['bericht', 'Eltern-Bericht', '📊', 0, 'ebOpen'], ['party', 'Party-Rechner', '🎉'], ['shelly', 'Licht & Rollläden', '💡'], ['chat', 'KI-Assistent', '🤖', 0, 'clOpen'], ['wecker', 'Wecker', '⏰'], ['erinnerungen', 'Erinnerungen', '🔔'], ['notfall', 'Notfall & Babysitter', '🆘'], ['neu', 'Was ist neu', '✨']];
+  ['stundenplan', 'Stundenplan', '🗓️'], ['ruf', 'Anrufen', '📞'], ['bringen', 'Bringen & Holen', '🚸'], ['drucken', 'Ausdrucken', '🖨️', 0, 'prnOpen'], ['krank', 'Krank-Protokoll', '🌡️', 0, 'krOpen'], ['bericht', 'Eltern-Bericht', '📊', 0, 'ebOpen'], ['party', 'Party-Rechner', '🎉'], ['shelly', 'Licht & Rollläden', '💡'], ['chat', 'KI-Assistent', '🤖', 0, 'clOpen'], ['wecker', 'Wecker', '⏰'], ['erinnerungen', 'Erinnerungen', '🔔'], ['notfall', 'Notfall & Babysitter', '🆘'], ['neu', 'Was ist neu', '✨']];
 const SET_HUB = [['Familie', [['familie', '👨‍👩‍👧‍👦', 'Familie & Profile', 'Namen, Farben, Geburtstage'], ['kids', '🧒', 'Kids-Modus & Eltern-PIN', 'Was die Kinder dürfen'], ['symbol', '🖼️', 'App-Symbol', 'Motiv oder eigenes Foto']]],
   ['Verbinden', [['handy', '📱', 'Handys verbinden', 'iPhone per QR-Code'], ['konten', '🔗', 'Konten verbinden', 'Google, iCloud, E-Mail'], ['kalverb', '📅', 'Kalender verbinden', 'Abos und Feiertage'],
     ['apple', '🍎', 'iPhone-Erinnerungen', 'Kurzbefehl & Automation'], ['kameras', '📷', 'Kameras (EZVIZ)', 'Zugang & Klingel'], ['claude', '✨', 'Claude (KI)', 'Schlüssel & Sprachbefehle']]]];
@@ -6673,7 +6751,7 @@ function memForm(id, opts = {}) {
     '<input class="inp big" name="n" placeholder="Name" value="' + esc(m ? m.n : '') + '" maxlength="24"><label class="lbl">Rolle</label>' + F.seg('r', [['p', 'Elternteil'], ['k', 'Kind'], ['c', 'Kategorie']], m ? m.r || 'p' : (opts.r || 'k')) +
     '<label class="lbl">Farbe</label>' + F.colors(m ? m.c : M.nextColor()) + '<label class="lbl">Symbol (statt Foto)</label>' + F.emoji(m ? m.e || '' : '', 'person', 'e') +
     '<label class="lbl">Geburtstag (optional)<input class="inp" type="date" name="b" value="' + (m && m.b || '') + '"></label>' +
-    '<div class="karow"' + ((m ? m.r || 'p' : (opts.r || 'k')) === 'p' ? '' : ' hidden') + '><label class="lbl">Die Kinder sagen … (für „Frag mich!“ und Videoanruf)</label>' + F.seg('ka', [['', '–'], ['mama', 'Mama'], ['papa', 'Papa'], ['oma', 'Oma'], ['opa', 'Opa']], m && m.ka || '') + '</div>' +
+    '<div class="karow"' + ((m ? m.r || 'p' : (opts.r || 'k')) === 'p' ? '' : ' hidden') + '><label class="lbl">Die Kinder sagen … (so heißt du im ganzen Kids-Modus)</label>' + F.seg('ka', [['', '–'], ['mama', 'Mama'], ['papa', 'Papa'], ['oma', 'Oma'], ['opa', 'Opa']], m && m.ka || '') + '</div>' +
     '<div class="row end">' + (m ? '<button type="button" class="btn ghost" data-x="del">' + ic('trash') + ' Löschen</button>' : '') + '<button class="btn pri">Speichern</button></div></form>' });
   const f = $('form', sh.el);
   const prev = () => { const v = F.read(f); $('.memav', f).innerHTML = av({ n: v.n || '?', c: v.c || '#999', e: v.e, img: newImg || rmImg ? null : img }, 72); if (newImg) $('.memav', f).innerHTML = '<span class="av" style="width:72px;height:72px;background:' + v.c + '"><img src="' + newImg + '"></span>'; UI.blobs(f); };
@@ -6941,9 +7019,9 @@ const HELP = [
   { g: 'alltag', k: 'fotos', e: '🖼️', t: 'Fotos & Bilderrahmen',
     kw: 'bilder hochladen diashow bilderrahmen galerie mehrere fotos löschen memory', to: ['Fotos & Bilderrahmen', 'go', 'fotos'],
     b: '<p>Mehr → <b>Fotos &amp; Bilderrahmen</b> (am Tablet links „Fotos“). <b>Fotos auswählen</b> lädt Bilder vom Handy hoch – auch mehrere auf einmal: in der Fotomediathek mehrere antippen, nicht „Kamera“ wählen. Sie erscheinen sofort im Bilderrahmen am Tablet und im Familien-Memory der Kinder.</p><p>Oben startet <b>Bilderrahmen</b> die Diashow. Einstellen lässt sich, wie oft das Bild wechselt, ob Uhr, Wetter und Termine mit im Bild stehen und ob der Bilderrahmen nach einer Weile ohne Berührung von selbst startet („Nie“ = nur per Tipp).</p><p>Steht oben „Fotos werden übertragen“, die App so lange offen lassen. Ein gelöschtes Foto verschwindet auf allen Geräten.</p>' },
-  { g: 'alltag', k: 'ruf', e: '📹', t: 'Videoanruf – Tablet und Handy',
-    kw: 'telefonieren anrufen facetime videotelefonie video call papa mama kinder klingeln kamera mikrofon erlauben unterwegs umleitung turn', to: ['Videoanruf', 'go', 'ruf'],
-    b: '<p><b>Vom Tablet:</b> Im Kids-Modus auf <b>📹 Anrufen</b> tippen und dann auf das Gesicht von Mama oder Papa – deren Handy klingelt. Ohne Kids-Modus: Mehr → <b>📹 Videoanruf</b>.</p><p><b>Vom Handy:</b> Mehr → <b>📹 Videoanruf</b> → <b>Tablet</b>. Das Tablet klingelt, zeigt groß, wer anruft, und sagt es an. Angenommen wird immer von Hand – niemand kann heimlich hineinschauen, und nichts wird aufgezeichnet.</p><p><b>Einmal einrichten:</b> auf jedem Gerät Mehr → 📹 Videoanruf → <b>Jetzt prüfen</b> und Kamera und Mikrofon erlauben. Am Handy müssen die Mitteilungen an sein, sonst klingelt es nur, wenn die App gerade offen ist.</p><p><b>Unterwegs</b> verbinden sich manche Handynetze nicht direkt. Dafür lässt sich auf derselben Seite kostenlos die Umleitung von Cloudflare eintragen.</p><p>Im Gespräch: 🎤 und 📷 schalten Ton und Bild ab, 🔄 wechselt am Handy die Kamera, ❤️ 😂 👍 fliegen auf beiden Seiten über das Bild, der rote Knopf legt auf.</p><p><b>Verpasst?</b> Auf dem Handy steht dann eine Mitteilung, am Tablet ein roter Punkt am Anruf-Knopf – antippen und zurückrufen.</p>' },
+  { g: 'alltag', k: 'ruf', e: '📞', t: 'Anrufen – mit Video oder nur Ton',
+    kw: 'telefon hörer telefonieren anrufen anruf videoanruf nur ton facetime videotelefonie video call papa mama kinder klingeln kamera mikrofon stumm erlauben unterwegs umleitung turn hintergrund app zu geschlossen verpassen', to: ['Anrufen', 'go', 'ruf'],
+    b: '<p><b>Vom Tablet:</b> Auf der Kids-Seite steht ganz oben je eine Karte mit Gesicht und grünem Hörer: auf <b>Papa</b> oder <b>Mama</b> tippen – deren Handy klingelt. Ohne Kids-Modus: der <b>Hörer oben auf der Startseite</b> (neben dem Auto) oder Mehr → <b>📞 Anrufen</b>.</p><p><b>Vom Handy:</b> Hörer oben auf der Startseite → Gesicht oder <b>Tablet</b> antippen. Erwachsene wählen darüber <b>Telefon</b> (nur Ton, die Kamera bleibt aus) oder <b>Video</b>; das Gerät merkt sich die Wahl. Kinder rufen immer mit Video an. Beides läuft über die App und kostet nichts extra. Das Tablet klingelt, zeigt groß, wer anruft, und sagt es an. Angenommen wird immer von Hand – niemand kann heimlich hineinschauen, und nichts wird aufgezeichnet.</p><p><b>Einmal einrichten:</b> auf jedem Gerät Mehr → 📞 Anrufen → <b>Jetzt prüfen</b> und Kamera und Mikrofon erlauben. Unter <b>Wie nennen euch die Kinder?</b> einmal Papa und Mama antippen – dann steht das auf ihren Tablets.</p><p><b>App zu?</b> Kein Problem: Sind am Handy die Mitteilungen an (Mehr → Einstellungen → Mitteilungen), klingelt es trotzdem – alle paar Sekunden eine Mitteilung, antippen und annehmen. Am iPhone unter Einstellungen → Mitteilungen → Familienplaner Töne, Sperrbildschirm und Banner einschalten und den Familienplaner im Fokus („Nicht stören“) erlauben.</p><p><b>Ein Kind hat ein eigenes Tablet?</b> Dann steht auch sein Gesicht in der Auswahl. Auf einem Fire-Tablet klingelt es aber nur, solange der Familienplaner dort offen ist – Mitteilungen kann es nicht empfangen. Meldet sich das Gerät nicht, sagt es dein Handy nach ein paar Sekunden.</p><p><b>Unterwegs</b> verbinden sich manche Handynetze nicht direkt. Dafür lässt sich auf derselben Seite kostenlos die Umleitung von Cloudflare eintragen.</p><p>Im Gespräch: Das Mikrofon schaltet stumm (durchgestrichen = dich hört gerade niemand), die zwei Pfeile wechseln die Kamera, ❤️ 😂 👍 fliegen auf beiden Seiten über das Bild, der rote Knopf legt auf. „Kamera aus“ gibt es bewusst nicht, damit Kinder es nicht aus Versehen drücken.</p><p><b>Verpasst?</b> Auf dem Handy steht dann eine Mitteilung, am Tablet ein roter Punkt am Anruf-Knopf – antippen und zurückrufen.</p>' },
   { g: 'alltag', k: 'pinnwand', e: '📝', t: 'Pinnwand – Zettel ans Tablet',
     kw: 'zettel nachricht notiz malen bild vorlesen wunschzettel wünsche wunsch', to: ['Pinnwand', 'go', 'pinnwand'],
     b: '<p>Mehr → <b>Pinnwand</b>. <b>+ Zettel</b> hängt eine Nachricht ans Tablet, z. B. „Essen steht im Ofen“: für wen, wie lange er hängt und ob das Tablet ihn einmal laut vorliest. Eltern, die du auswählst, bekommen ihn auch als Mitteilung aufs Handy.</p><p>Mit <b>✏️ Malen</b> wird es ein Bild statt Text; auch antworten kann man mit einem gemalten Bild. <b>✓ Gelesen</b> nimmt den Zettel ab.</p><p><b>Wunschzettel:</b> Im Kids-Modus tippen die Kinder auf 🎁 Wunsch und sagen ihren Wunsch ins Mikrofon – er geht heimlich an die Eltern.</p>' },
@@ -8817,14 +8895,14 @@ const KQ = {
     const td = Dt.today(), y0 = +td.slice(0, 4);
     const ps = (s.ps.length ? s.ps : s.all ? M.people() : M.kids()).filter(m => m.r !== 'c'), you = s.self && s.ps.length === 1;
     const out = ps.map(m => {
-      if (!m.b) return (you ? 'Deinen' : genDe(m.n)) + ' Geburtstag kenne ich noch nicht.';
+      if (!m.b) return (you ? 'Deinen' : genDe(M.nm(m))) + ' Geburtstag kenne ich noch nicht.';
       const by = +m.b.slice(0, 4), hasY = by > 1900;
       const mk = y => { let d = y + m.b.slice(4); if (d.slice(5) === '02-29' && Dt.dim(y, 2) < 29) d = y + '-02-28'; return d; };
       let nb = mk(y0); if (nb < td) nb = mk(y0 + 1);
       const n = Dt.diff(td, nb), age = hasY ? +nb.slice(0, 4) - by : 0;
-      if (ageQ) { const cur = n === 0 ? age : age - 1; return hasY ? (you ? 'Du bist ' : m.n + ' ist ') + cur + (cur === 1 ? ' Jahr' : ' Jahre') + ' alt.' : 'Wie alt ' + m.n + ' ist, weiß ich nicht.'; }
-      if (n === 0) return (you ? 'Du hast' : m.n + ' hat') + ' heute Geburtstag! Herzlichen Glückwunsch! 🎂';
-      return (you ? 'Du hast ' : m.n + ' hat ') + dayWord(nb, true) + ' Geburtstag' + (n === 1 ? ' – nur noch einmal schlafen!' : n <= 60 ? ' – noch ' + n + '-mal schlafen!' : ', in ' + n + ' Tagen.') + (hasY && age > 0 ? ' Dann ' + (you ? 'wirst du ' : 'wird ' + m.n + ' ') + age + '.' : '') + ' 🎂';
+      if (ageQ) { const cur = n === 0 ? age : age - 1; return hasY ? (you ? 'Du bist ' : M.nm(m) + ' ist ') + cur + (cur === 1 ? ' Jahr' : ' Jahre') + ' alt.' : 'Wie alt ' + M.nm(m) + ' ist, weiß ich nicht.'; }
+      if (n === 0) return (you ? 'Du hast' : M.nm(m) + ' hat') + ' heute Geburtstag! Herzlichen Glückwunsch! 🎂';
+      return (you ? 'Du hast ' : M.nm(m) + ' hat ') + dayWord(nb, true) + ' Geburtstag' + (n === 1 ? ' – nur noch einmal schlafen!' : n <= 60 ? ' – noch ' + n + '-mal schlafen!' : ', in ' + n + ' Tagen.') + (hasY && age > 0 ? ' Dann ' + (you ? 'wirst du ' : 'wird ' + M.nm(m) + ' ') + age + '.' : '') + ' 🎂';
     });
     return out.join(' ') || 'Ich kenne die Geburtstage noch nicht.';
   },
@@ -8867,9 +8945,9 @@ const KQ = {
     const buy = /\b(belohnung|belohnungen|einlosen|holen|kaufen|bekommen|kriegen)\b/.test(qn);
     return ks.map(k => {
       const b = Pts.bal(k.id), nx = rw.find(r => +r.c > b), can = rw.filter(r => +r.c <= b);
-      if (Pts.money()) { const e = n => Pts.eur(n).replace(' €', ' Euro'); let t = (you ? 'Du hast ' : k.n + ' hat ') + e(b) + '.'; if (buy && can.length) t += ' Damit ' + (you ? 'kannst du dir' : 'kann sich ' + k.n) + ' holen: ' + joinDe(can.slice(-3).map(r => r.t)) + '.'; else if (nx) t += ' Für „' + nx.t + '“ ' + (you ? 'fehlen dir' : 'fehlen') + ' noch ' + e(+nx.c - b) + '.'; return t + ' 💶'; }
-      let t = (you ? 'Du hast ' : k.n + ' hat ') + b + (b === 1 ? ' Stern.' : ' Sterne.');
-      if (buy && can.length) t += ' Damit ' + (you ? 'kannst du dir' : 'kann sich ' + k.n) + ' holen: ' + joinDe(can.slice(-3).map(r => r.t)) + '.';
+      if (Pts.money()) { const e = n => Pts.eur(n).replace(' €', ' Euro'); let t = (you ? 'Du hast ' : M.nm(k) + ' hat ') + e(b) + '.'; if (buy && can.length) t += ' Damit ' + (you ? 'kannst du dir' : 'kann sich ' + M.nm(k)) + ' holen: ' + joinDe(can.slice(-3).map(r => r.t)) + '.'; else if (nx) t += ' Für „' + nx.t + '“ ' + (you ? 'fehlen dir' : 'fehlen') + ' noch ' + e(+nx.c - b) + '.'; return t + ' 💶'; }
+      let t = (you ? 'Du hast ' : M.nm(k) + ' hat ') + b + (b === 1 ? ' Stern.' : ' Sterne.');
+      if (buy && can.length) t += ' Damit ' + (you ? 'kannst du dir' : 'kann sich ' + M.nm(k)) + ' holen: ' + joinDe(can.slice(-3).map(r => r.t)) + '.';
       else if (nx) t += ' Für „' + nx.t + '“ ' + (you ? 'fehlen dir' : 'fehlen') + ' noch ' + (+nx.c - b) + '.';
       return t + ' ⭐';
     }).join(' ');
@@ -8879,9 +8957,9 @@ const KQ = {
     if (!ks.length) return 'Es sind noch keine Kinder eingetragen.';
     return ks.map(k => {
       const ts = Kids.tasks(k.id, d), open = ts.filter(t => !Tk.isDone(t, d, k.id)), pts = open.reduce((a, t) => a + (+t.p || 0), 0), list = this.more(open.map(t => t.t), 6);
-      if (!ts.length) return you ? 'Du hast ' + w + ' keine Aufgaben – Zeit zum Spielen! 🎈' : k.n + ' hat ' + w + ' keine Aufgaben.';
-      if (!open.length) return you ? 'Du hast schon alles geschafft. Super gemacht! 🎉' : k.n + ' hat schon alles geschafft! 🎉';
-      return (you ? 'Du musst ' : k.n + ' muss ') + (w === 'heute' ? 'noch' : w) + ': ' + list + '.' + (pts ? (you ? ' Das gibt ' : ' Dafür gibt es ') + (Pts.money() ? Pts.eur(pts).replace(' €', ' Euro') + '! 💶' : pts + (pts === 1 ? ' Stern!' : ' Sterne!') + ' ⭐') : '');
+      if (!ts.length) return you ? 'Du hast ' + w + ' keine Aufgaben – Zeit zum Spielen! 🎈' : M.nm(k) + ' hat ' + w + ' keine Aufgaben.';
+      if (!open.length) return you ? 'Du hast schon alles geschafft. Super gemacht! 🎉' : M.nm(k) + ' hat schon alles geschafft! 🎉';
+      return (you ? 'Du musst ' : M.nm(k) + ' muss ') + (w === 'heute' ? 'noch' : w) + ': ' + list + '.' + (pts ? (you ? ' Das gibt ' : ' Dafür gibt es ') + (Pts.money() ? Pts.eur(pts).replace(' €', ' Euro') + '! 💶' : pts + (pts === 1 ? ' Stern!' : ' Sterne!') + ' ⭐') : '');
     }).join(' ');
   },
   school(s, day) {
@@ -8892,9 +8970,9 @@ const KQ = {
     const ks = (s.ps.length ? s.ps : M.kids()).filter(k => Tt.hasAny(k.id)), you = s.self && s.ps.length === 1 && ks.length === 1;
     if (!ks.length) return 'Es ist noch kein Stundenplan eingetragen. Mama oder Papa können ihn unter Mehr → Stundenplan eintragen.';
     return ks.map(k => {
-      const l = Tt.day(k.id, d); if (!l.length) return (you ? 'Du hast ' : k.n + ' hat ') + w + ' frei! 🎉';
+      const l = Tt.day(k.id, d); if (!l.length) return (you ? 'Du hast ' : M.nm(k) + ' hat ') + w + ' frei! 🎉';
       const subs = []; for (const x of l) if (!subs.includes(x.f)) subs.push(x.f);
-      return (you ? 'Du hast ' : k.n + ' hat ') + w + ' laut Stundenplan ' + joinDe(subs) + (l.length > 1 ? '. Schluss ist um ' + timeWords(l[l.length - 1].b) : '') + '. 🎒';
+      return (you ? 'Du hast ' : M.nm(k) + ' hat ') + w + ' laut Stundenplan ' + joinDe(subs) + (l.length > 1 ? '. Schluss ist um ' + timeWords(l[l.length - 1].b) : '') + '. 🎒';
     }).join(' ');
   },
   shop() {
@@ -8915,7 +8993,7 @@ const KQ = {
     if (forIds) its = its.filter(it => !(it.m || []).length || it.m.some(id => forIds.has(id)));
     const one = s.ps.length === 1 ? s.ps[0] : null, you = s.self && one;
     let tail = '';
-    if (one && d === td) { const open = Tk.forMember(one.id, d).filter(t => !Tk.isDone(t, d, one.id)).length; if (open) tail = ' ' + (you ? 'Und du hast' : 'Und ' + one.n + ' hat') + ' noch ' + (open === 1 ? 'eine Aufgabe.' : open + ' Aufgaben.'); }
+    if (one && d === td) { const open = Tk.forMember(one.id, d).filter(t => !Tk.isDone(t, d, one.id)).length; if (open) tail = ' ' + (you ? 'Und du hast' : 'Und ' + M.nm(one) + ' hat') + ' noch ' + (open === 1 ? 'eine Aufgabe.' : open + ' Aufgaben.'); }
     if (!its.length) return (d === td ? 'Heute steht nichts mehr im Kalender. Zeit zum Spielen! 🎈' : this.cap(day.w) + ' steht nichts im Kalender. 🎈') + tail;
     const list = its.slice(0, 5).map(it => (it.ad || it.s.slice(0, 10) !== d ? '' : 'um ' + timeWords(it.s.slice(11, 16)) + ' ') + this.title(it));
     return this.cap(day.w) + (d === td ? ' steht noch an: ' : ' steht an: ') + joinDe(list) + '.' + (its.length > 5 ? ' Und noch ' + (its.length - 5) + ' mehr.' : '') + tail + ' 📅';
@@ -8958,8 +9036,8 @@ const Kids = {
   on() { return !!D.kids; },
   talk() { return D.ksay !== false && D.snd !== false; },
   init() {
-    Store.on(p => { if (this.el && p && p !== '#queue' && p !== '#status') this.refresh(); });
-    setInterval(() => { if (!this.el) return; this.clock(); if (Date.now() - Idle.last > 8000 && Date.now() - this._drawn > 55000 && !Sheet.stack.length) this.draw(); }, 10000);
+    Store.on(p => { if (this.el && p && p !== '#queue' && p !== '#status' && !/^\/?vc(\/|$)/.test(p) && !Ruf.cur) this.refresh(); });
+    setInterval(() => { if (!this.el || Ruf.cur) return; this.clock(); if (Date.now() - Idle.last > 8000 && Date.now() - this._drawn > 55000 && !Sheet.stack.length) this.draw(); }, 10000);
     if (Say.ok()) { try { speechSynthesis.getVoices(); } catch (e) { } }
     if (this.on()) this.show();
   },
@@ -9032,7 +9110,7 @@ const Kids = {
   /* worauf freuen sich die Kinder als Nächstes? */
   cd(td) {
     let best = null; const add = (n, t, say) => { if (n >= 0 && n <= 60 && (!best || n < best.n)) best = { n, t, say }; };
-    try { for (const it of countdowns()) { if (it.src === 'bday') { const nm = M.name((it.m || [])[0]); add(Dt.diff(td, it.s), genDe(nm) + ' Geburtstag 🎂', genDe(nm) + ' Geburtstag'); } else add(Dt.diff(td, it.s), KQ.title(it) + ' ' + this.evEmo(it), KQ.title(it)); } } catch (e) { }
+    try { for (const it of countdowns()) { if (it.src === 'bday') { const nm = M.nm((it.m || [])[0]); add(Dt.diff(td, it.s), genDe(nm) + ' Geburtstag 🎂', genDe(nm) + ' Geburtstag'); } else add(Dt.diff(td, it.s), KQ.title(it) + ' ' + this.evEmo(it), KQ.title(it)); } } catch (e) { }
     const y = +td.slice(0, 4);
     for (const [, name, fn, emo] of KDAYS) {
       if (name === 'Neujahr' || name === 'Vatertag' || ((name === 'Weiberfastnacht' || name === 'Rosenmontag') && !setting('karn', false))) continue;
@@ -9046,13 +9124,14 @@ const Kids = {
     const el = this.el; if (!el) return;
     const keep = $$('.kd-tasks', el).map(x => x.scrollTop), now = new Date(), td = Dt.today(), kids = M.kids(), w = Wx.now(), h = hol(td), c = this.cd(td);
     const names = kids.map(k => '<span>' + esc(k.n) + '</span>');
-    let html = '<div class="kd-top"><div class="kd-hello"><div class="kd-hi">' + this.greet(now) + (names.length ? ' ' + joinDe(names) : '') + '! 👋</div>' +
-      '<div class="kd-day">Heute ist ' + Dt.fmt(td, 'dayLong').replace(', ', ', der ') + (h ? ' · ' + esc(h.n) : '') + (w ? ' · ' + Wx.icon(w.c, !w.day) + ' ' + w.t + ' Grad' : '') + '</div></div>' +
+    const tel = Ruf.kidsFaces();
+    let html = '<div class="kd-top' + (tel ? ' tel' : '') + '"><div class="kd-hello"><div class="kd-hi"><em>' + this.greet(now) + '</em>' + (names.length ? ' ' + joinDe(names) : '') + '! 👋</div>' +
+      '<div class="kd-day"><em>Heute ist </em>' + Dt.fmt(td, 'dayLong').replace(', ', ', <em>der </em>') + (h ? ' · ' + esc(h.n) : '') + (w ? ' · ' + Wx.icon(w.c, !w.day) + ' ' + w.t + ' Grad' : '') + '</div></div>' + tel +
       '<div class="kd-clock"><b>' + Dt.hm(now) + '</b>' + (c ? '<span>' + esc(this.cdLine(c)) + '</span>' : '') + '</div></div>';
     if (typeof Mit !== 'undefined') html += Mit.kidsStrip();
     if (!kids.length) html += '<div class="kd-grid kd-none"><div class="kd-kid"><div class="kd-free">Es ist noch kein Kind eingetragen.<br>Mama oder Papa können unter <b>Mehr → Einstellungen → Familie & Profile</b> ein Kind anlegen.</div></div>' + this.nextHtml(now) + '</div>';
     else html += '<div class="kd-grid" style="--n:' + kids.length + '">' + kids.map(k => this.kidHtml(k, td)).join('') + this.nextHtml(now) + '</div>';
-    html += '<div class="kd-bar"><button class="kd-b b1" data-act="kidsRead"><i>🔊</i>Vorlesen</button><button class="kd-b b2" data-act="kidsAsk"><i>🎤</i>Frag mich!</button><button class="kd-b b3" data-act="wishAsk"><i>🎁</i>Wunsch</button>' + Ruf.kidsBtn() +
+    html += '<div class="kd-bar"><button class="kd-b b1" data-act="kidsRead"><i>🔊</i>Vorlesen</button><button class="kd-b b2" data-act="kidsAsk"><i>🎤</i>Frag mich!</button><button class="kd-b b3" data-act="wishAsk"><i>🎁</i>Wunsch</button>' +
       '<button class="kd-exit" data-act="kidsOff">' + ic('lock') + ' Eltern</button></div>';
     el.innerHTML = html; UI.blobs(el); this._drawn = Date.now();
     const lists = $$('.kd-tasks', el);
@@ -9068,7 +9147,7 @@ const Kids = {
   taskHtml(t, d, mid) {
     const done = Tk.isDone(t, d, mid), by = done && t.sh ? Tk.whoDid(t, d).filter(x => x !== mid) : [];
     return '<button class="kd-task' + (done ? ' done' : '') + '" data-act="tick" data-t="' + t.id + '" data-m="' + mid + '" data-d="' + d + '"><span class="e">' + esc(t.ic || '✅') + '</span><span class="t">' + esc(t.t) +
-      (by.length ? '<small>von ' + esc(M.name(by[0])) + ' erledigt</small>' : '') + '</span>' + (+t.p && !done ? '<span class="pt">+' + (Pts.money() ? Pts.short(+t.p) : (+t.p) + ' ⭐') + '</span>' : '') + '<span class="ck"></span></button>';
+      (by.length ? '<small>von ' + esc(M.nm(by[0])) + ' erledigt</small>' : '') + '</span>' + (+t.p && !done ? '<span class="pt">+' + (Pts.money() ? Pts.short(+t.p) : (+t.p) + ' ⭐') + '</span>' : '') + '<span class="ck"></span></button>';
   },
   nextHtml(now) {
     const its = this.nextItems(now, 3), m = this.meal(now);
@@ -9114,7 +9193,7 @@ const Kids = {
     if (!this.on() || !this.talk()) return;
     const t = String(x.t || '').replace(/^\S+\s/, ''), kids = (Array.isArray(x.to) ? x.to : []).map(id => M.get(id)).filter(Boolean);
     let s;
-    if (x.kind === 'tk' || x.kind === 'tk1') s = (kids.length ? joinDe(kids.map(k => k.n)) + ', ' : '') + 'Zeit für: ' + t + '!';
+    if (x.kind === 'tk' || x.kind === 'tk1') s = (kids.length ? joinDe(kids.map(k => M.nm(k))) + ', ' : '') + 'Zeit für: ' + t + '!';
     else if (x.kind === 'al') s = 'Es ist ' + timeWords(String(x.b || '').slice(0, 5)) + '. ' + t + '!';
     else if (x.kind === 'ev') s = 'Erinnerung: ' + t + '. ' + String(x.b || '');
     else s = 'Erinnerung: ' + t + '.';
@@ -9193,6 +9272,21 @@ ACT.kidsTest = () => { if (!Say.say('Hallo! So klinge ich im Kids-Modus. Frag mi
   };
 }
 
+/* --- „Wie nennen euch die Kinder?“ – ein Tipp je Elternteil (Kids-Modus-Seite, Videoanruf-Seite) und einmal als Frage am eigenen Handy auf „Heute“ --- */
+const Rufname = {
+  chips(m) { const l = [['papa', 'Papa'], ['mama', 'Mama']]; if (m.ka && !l.some(x => x[0] === m.ka) && KN[m.ka]) l.push([m.ka, KN[m.ka]]); return '<div class="chips seg">' + l.concat([['', m.n]]).map(([v, t]) => '<button type="button" class="chip" data-act="kaSet" data-m="' + m.id + '" data-v="' + v + '" aria-pressed="' + ((m.ka || '') === v) + '">' + esc(t) + '</button>').join('') + '</div>'; },
+  card() {
+    const ps = M.parents(); if (!ps.length || !M.kids().length) return '';
+    return '<div class="card rn"><h4>💬 Wie nennen euch die Kinder?</h4>' + ps.map(m => '<div class="rn-r">' + av(m, 40) + this.chips(m) + '</div>').join('') + '<p class="hint">So heißt ihr im Kids-Modus überall: beim Anrufen, in den Spielen, beim Vorlesen und bei „Frag mich!“.</p></div>';
+  },
+  /* am eigenen Handy genau einmal fragen – bis zur Antwort */
+  ask() {
+    const m = M.me(); if (isShared() || !m || m.r !== 'p' || m.ka || !M.kids().length || LS.get('fp_ka_' + D.fk, 0)) return '';
+    return '<div class="card rn rn-ask"><h4>💬 Wie nennen dich die Kinder?</h4>' + '<div class="rn-r">' + av(m, 40) + '<div class="chips seg">' + [['papa', 'Papa'], ['mama', 'Mama'], ['', m.n]].map(([v, t]) => '<button type="button" class="chip" data-act="kaSet" data-m="' + m.id + '" data-v="' + v + '" aria-pressed="false">' + esc(t) + '</button>').join('') + '</div></div><p class="hint">Dann steht das auf ihren Tablets – zum Beispiel beim Anrufen.</p></div>';
+  }
+};
+ACT.kaSet = a => Lock.need('x', () => { const m = a.dataset.m, v = a.dataset.v, p = M.get(m); if (!p) return; if ((p.ka || '') !== v) Store.set('mem/' + m + '/ka', v || null); if (m === D.m) LS.set('fp_ka_' + D.fk, 1); Snd.ok(); toast('✓ Für die Kinder: ' + esc(v ? KN[v] : p.n)); UI.refresh(); });
+
 /* --- Seite unter Mehr --- */
 V.kids = {
   title() { return backBtn() + '<h2>Kids-Modus</h2>'; },
@@ -9206,10 +9300,11 @@ V.kids = {
       (setting('pets', true) ? '<label class="lbl">🎓 Lernspiele beim Tier – Sterne am Tag<select class="inp" name="lnmax">' + [[0, 'Keine Sterne (nur spielen)'], [1, '1 Stern'], [2, '2 Sterne'], [3, '3 Sterne'], [5, '5 Sterne']].map(([v, t]) => '<option value="' + v + '"' + (v === Lern.max() ? ' selected' : '') + '>' + t + '</option>').join('') + '</select></label><p class="hint">Im Tierzimmer auf 🎓: Zählen, Farben, Formen, Buchstaben und mehr – ohne Schrift, das Tier fragt. Für jede geschaffte Runde gibt es einen Stern, bis die Zahl hier erreicht ist.</p>' +
         '<label class="lbl">🎓 Sprechtempo beim Lernen<select class="inp" name="lnrate">' + [[.6, 'Viel langsamer'], [.75, 'Langsamer'], [.88, 'Etwas langsamer'], [1, 'So schnell wie sonst']].map(([v, t]) => '<option value="' + v + '"' + (Math.abs(v - Lern.slow()) < .02 ? ' selected' : '') + '>' + t + '</option>').join('') + '</select></label><p class="hint">Beim Lernen fragt das Tier langsamer und ruhiger als sonst, damit die Kinder jede Frage gut verstehen. Beim Umstellen spricht es einen Probesatz.</p>' +
         '<button class="btn ghost" data-act="lnSet">🎓 Lernspiele einstellen</button><p class="hint">Je Kind: Schwierigkeit, welche Spiele und wie viele Aufgaben pro Runde.</p>' : '') +
-      F.sw('vcKids', Ruf.kidsOk(), '📹 Kinder dürfen anrufen', 'Im Kids-Modus gibt es einen Knopf „Anrufen“ mit den Gesichtern der Eltern (Videoanruf aufs Handy)') +
+      F.sw('vcKids', Ruf.kidsOk(), '📹 Kinder dürfen anrufen', 'Auf der Kids-Seite stehen oben eure Gesichter mit einem grünen Hörer – antippen ruft euch an (Videoanruf aufs Handy)') +
       F.sw('petLive', setting('petLive', true) !== false, '🐾 Tiere bewegen sich', 'Die Fabelwesen laufen in ihrer Welt herum, holen den Ball, fressen aus der Hand, und vieles lässt sich antippen. Aus = ruhiges Bild (für ältere Tablets)') +
       (setting('pets', true) ? F.sw('petAll', setting('petAll', false) === true, '🗺️ Alle Welten sofort frei', 'Aus = die 15 Welten kommen nach und nach mit den Leveln (das spornt an). An = die Kinder dürfen gleich jede Welt aussuchen') : '') +
       (typeof Pet !== 'undefined' && setting('pets', true) && M.kids().length ? '<div class="pet-adm"><label class="lbl">Die Tiere der Kinder</label>' + M.kids().map(k => { const p = Pet.get(k.id); if (!p) return '<button class="btn ghost" data-act="petPick" data-m="' + k.id + '">' + esc(k.n) + ': Tier aussuchen</button>'; const i = Pet.info(k.id); return '<button class="btn ghost" data-act="petInfo" data-m="' + k.id + '">' + (p.e || '🥚') + ' ' + esc(k.n) + ': ' + esc(p.n || 'Tier') + ' · Level ' + i.L + '</button>'; }).join('') + '<p class="hint">Name, Level und Abzeichen ansehen, Fabelwesen oder Name ändern. Bei den Kindern selbst gibt es bei den Tieren keine Schrift – die Tiere sprechen alles.</p></div>' : '') + '</div>' +
+      Rufname.card() +
       '<div class="card set"><h4>🔊 Stimme</h4><label class="lbl">Sprechtempo<select class="inp" name="krate">' + RATES.map(([v, t]) => '<option value="' + v + '"' + (v === cur ? ' selected' : '') + '>' + t + '</option>').join('') + '</select></label><p class="hint">Gilt für alle Geräte – Tablet und Handys. Auch die Tiere sprechen so schnell.</p>' +
       '<label class="lbl">Stimme<select class="inp" id="kvoice">' + Kids.voiceOpts() + '</select></label>' +
       F.sw('ksay', D.ksay !== false, 'Erinnerungen und Lob ansagen', 'Im Kids-Modus sagt das Gerät Erinnerungen an und lobt beim Abhaken') +
@@ -9219,7 +9314,7 @@ V.kids = {
       (Say.ok() ? '' : '<p class="hint">Dieser Browser kann leider nicht vorlesen.</p>') + (Ear.ok() ? '' : '<p class="hint">Spracheingabe gibt es in diesem Browser nicht. „Frag mich!“ geht dann mit Antippen und Eintippen.</p>') + '</div>' +
       (typeof aiCard === 'function' ? aiCard() : '') +
       '<div class="card set"><h4>🎤 So fragen die Kinder</h4><p>„Was mache ich heute?“ · „Was gibt es zu essen?“ · „Welche Aufgaben habe ich noch?“ · „Wann ist Fußball?“ · „Wie oft muss ich noch schlafen bis Weihnachten?“ · „Wie wird das Wetter morgen?“ · „Wie viele Sterne habe ich?“ · „Was habe ich morgen in der Schule?“ · „Wann hat Papa Geburtstag?“</p>' +
-      '<p class="hint">Familienfragen beantwortet die App selbst aus eurem Familienplaner, ohne KI und ohne Kosten.' + (typeof AI !== 'undefined' && AI.on() ? ' Alles andere beantwortet Claude kindgerecht.' : '') + ' Vorlesen und Zuhören macht das Gerät selbst mit seiner eingebauten Sprachausgabe und Spracheingabe. Damit „Mama“ und „Papa“ verstanden werden, unter Familie & Profile bei euch eintragen, wie die Kinder euch nennen.</p></div>' +
+      '<p class="hint">Familienfragen beantwortet die App selbst aus eurem Familienplaner, ohne KI und ohne Kosten.' + (typeof AI !== 'undefined' && AI.on() ? ' Alles andere beantwortet Claude kindgerecht.' : '') + ' Vorlesen und Zuhören macht das Gerät selbst mit seiner eingebauten Sprachausgabe und Spracheingabe. Damit „Mama“ und „Papa“ verstanden werden, oben bei „Wie nennen euch die Kinder?“ antippen.</p></div>' +
       '<div class="card set"><h4>📌 Tipp fürs Tablet</h4><p>Mit <b>App anheften</b> in Android kommen die Kinder nicht aus dem Familienplaner heraus.</p><button class="btn ghost" data-act="go" data-v="hilfe" data-p=\'{"open":"kiosk"}\'>So geht das</button></div></div>';
   },
   after(el) {
@@ -11691,6 +11786,7 @@ const PetScene = (() => {
   /* ---------- die Szene ----------
      o.scene: Hintergrund { src, W, H, top, bottom, horizon, far, cx, lawn: [[x,y] …] in % des Fotos }
      o.bottom(): wie viel unten frei bleiben muss (Leiste), o.top(): wie weit oben die Leisten reichen
+     o.rahmen(): { l, r, t, b } = Platz, den die Leisten ringsum brauchen → das Bild einer Welt passt dann GANZ dazwischen (null = es füllt den Bildschirm)
      o.vol(): Lautstärke, o.no3d: ohne WebGL, o.onLost(): WebGL weg (Szene neu bauen) */
   function create(root, o = {}) {
     const S = { root, o, objs: [], t: 0, last: 0, dead: false, paused: false, nightOn: false, fps: 0 };
@@ -11730,32 +11826,44 @@ const PetScene = (() => {
       const W = root.clientWidth, H = root.clientHeight, sc = S.sc; if (!W || !H || !sc) return;
       const bot = o.bottom ? o.bottom() : 0, top = o.top ? o.top() : 0;
       /* Welten: Unten im Bild ist ein Rand ohne Dinge (sc.frei %). Ist die Leiste unten höher (Handy hochkant, zwei Reihen), wird das Bild etwas kleiner und endet über dem Bildschirmrand – so verdeckt die Leiste keine Dinge */
-      const frei = (sc.frei ?? 13) / 100, Hp = sc.welt ? Math.min(H, Math.max(H * .6, (H - bot) / (1 - frei))) : H;
-      const vis = (sc.bottom - sc.top) / 100, k = Math.max(W / sc.W, Hp / (vis * sc.H)), dw = sc.W * k, dh = sc.H * k;
-      /* Unterkante des Bildes: sonst am Bildschirmrand. Welten: so, dass der freie Rand unten gerade hinter der Leiste liegt – dafür darf oben ein schmaler Streifen Himmel fehlen (höchstens 6 %) */
-      const B = sc.welt ? Math.min(H, Math.max(H - bot + frei * dh, vis * dh * .94)) : H;
-      const x0 = (W - dw) * (sc.cx != null ? sc.cx / 100 : .5), y0 = B - sc.bottom / 100 * dh;
+      const frei = (sc.frei ?? 13) / 100, ra = sc.welt && o.rahmen ? o.rahmen() : null; let dw, dh, x0, y0, vorn = H - bot;
+      if (ra) {
+        /* ganze Welt auf einer Seite: Alles, was es zu sehen und anzutippen gibt, liegt zwischen den Leisten. Bleibt Platz übrig, ist oben mehr Himmel und vorn mehr Boden – dort läuft das Tier auch */
+        const bw = W - ra.l - ra.r, bh = H - ra.t - ra.b, him = .045, nz = 1 - frei - him, k = Math.min(bw / sc.W, bh / (nz * sc.H)), rest = Math.max(0, bh - nz * sc.H * k);
+        dw = sc.W * k; dh = sc.H * k; x0 = ra.l + (bw - dw) / 2; y0 = ra.t - him * dh + rest * .38; vorn = H - ra.b;
+      } else {
+        const Hp = sc.welt ? Math.min(H, Math.max(H * .6, (H - bot) / (1 - frei))) : H, vis = (sc.bottom - sc.top) / 100, k = Math.max(W / sc.W, Hp / (vis * sc.H)); dw = sc.W * k; dh = sc.H * k;
+        /* Unterkante des Bildes: sonst am Bildschirmrand. Welten: so, dass der freie Rand unten gerade hinter der Leiste liegt – dafür darf oben ein schmaler Streifen Himmel fehlen (höchstens 6 %) */
+        const B = sc.welt ? Math.min(H, Math.max(H - bot + frei * dh, vis * dh * .94)) : H;
+        x0 = (W - dw) * (sc.cx != null ? sc.cx / 100 : .5); y0 = B - sc.bottom / 100 * dh;
+      }
       Object.assign(bg.style, { width: dw + 'px', height: dh + 'px', left: x0 + 'px', top: y0 + 'px' });
-      const yh = y0 + sc.horizon / 100 * dh, yn = Math.max(yh + 80, H - bot - 10), yf = clamp(Math.max(y0 + sc.far / 100 * dh, top + 40), yh + 12, yn - 40);
+      const ub = y0 + dh, ext = ra ? Math.max(0, vorn - ub) : 0, yh = y0 + sc.horizon / 100 * dh, yn = Math.max(yh + 80, vorn - 10), yf = clamp(Math.max(y0 + sc.far / 100 * dh, top + 40), yh + 12, yn - 40);
       const r = (yf - yh) / (yn - yh), f = 520;
-      Object.assign(S, { W, H, yh, yn, yf, f, Zmax: f * (1 / r - 1), cx: W / 2, u: yn - yh, x0, y0, dw, dh, top });
-      S.lawn = sc.lawn ? sc.lawn.map(([x, y]) => [x0 + x / 100 * dw, y0 + y / 100 * dh]) : null; S.lc = null;
+      Object.assign(S, { W, H, yh, yn, yf, f, Zmax: f * (1 / r - 1), cx: ra ? x0 + dw / 2 : W / 2, u: yn - yh, x0, y0, dw, dh, top, ext, xl: ra ? Math.max(0, x0) : 0, xr: ra ? Math.min(W, x0 + dw) : W });
+      S.vx = S.xl; S.vw = S.xr - S.xl < W - 1 ? S.xr - S.xl : 0;
+      S.lawn = sc.lawn ? sc.lawn.map(([x, y]) => [x0 + x / 100 * dw, ext && y > 99.4 ? vorn : y0 + y / 100 * dh]) : null; S.lc = null;
+      /* rings um das Bild: Himmel und Boden gehen in den Farben der Bildkanten weiter, die Kanten laufen weich aus */
+      const c = sc.rand, px = v => v.toFixed(1) + 'px', kante = (von, an, aus) => 'linear-gradient(' + von + ',' + (an > 0 ? 'transparent,#000 ' + px(an) : '#000') + ',' + (aus > 0 ? '#000 calc(100% - ' + px(aus) + '),transparent' : '#000') + ')';
+      root.style.background = !sc.welt ? '' : ra && c ? 'linear-gradient(rgba(0,10,40,.13),rgba(0,10,40,0) ' + px(Math.max(1, y0)) + '),linear-gradient(rgba(0,20,0,0) ' + px(ub) + ',rgba(0,20,10,.16)),linear-gradient(' + c[0] + ' ' + px(yh) + ',' + c[1] + ' ' + px(yh) + ')' : (sc.bo || [])[sc.nacht ? 1 : 0] || '';
+      const mk = ra ? [y0 > 2 || ext ? kante('to bottom', y0 > 2 ? dh * .06 : 0, ext ? dh * .07 : 0) : '', x0 > 2 ? kante('to right', 16, 16) : ''].filter(Boolean).join(',') : '';
+      bg.style.webkitMaskImage = bg.style.maskImage = mk; bg.style.webkitMaskComposite = mk ? 'source-in' : ''; bg.style.maskComposite = mk ? 'intersect' : '';
       for (const ob of S.objs) ob.layout && ob.layout();
       const d = dpr(); cvs.width = Math.round(W * d); cvs.height = Math.round(H * d); cvs.style.width = W + 'px'; cvs.style.height = H + 'px';
     };
     S.proj = (X, Z, Hh = 0) => { const s = S.f / (S.f + Math.max(0, Z)); return { x: S.cx + (X - S.cx) * s, y: S.yh + (S.yn - S.yh) * s - Hh * s, s }; };
     /* Bildschirm → Boden */
     S.unproj = (x, y) => { const s = clamp((y - S.yh) / (S.yn - S.yh), .05, 1.6), Z = S.f / s - S.f; return { X: S.cx + (x - S.cx) / s, Z: Math.max(0, Z), s }; };
-    S.limX = Z => { const s = S.f / (S.f + Z), m = 20; return [S.cx + (m - S.cx) / s, S.cx + (S.W - m - S.cx) / s]; };
-    /* Sichtfenster: Ist die Welt breiter als der Bildschirm (das Zimmer schiebt sie), sagt es hier, welcher Teil gerade zu sehen ist – sonst die ganze Fläche */
-    S.vx = 0; S.vw = 0; S.vW = () => S.vw || S.W; S.vcx = () => (S.vx || 0) + S.vW() / 2;
+    S.limX = Z => { const s = S.f / (S.f + Z), m = 20; return [S.cx + (S.xl + m - S.cx) / s, S.cx + (S.xr - m - S.cx) / s]; };
+    /* Sichtfenster: von wo bis wo das Bild der Welt reicht (neben den Leisten) – sonst die ganze Fläche */
+    S.vW = () => S.vw || S.W; S.vcx = () => (S.vx || 0) + S.vW() / 2;
     S.randView = (z0, z1, mg = 0) => { for (let i = 0; i < 60; i++) { const Z = rnd(z0, z1) * S.Zmax, s = S.f / (S.f + Z), X = S.cx + ((S.vx || 0) + rnd(.06, .94) * S.vW() - S.cx) / s; if (S.onLawn(X, Z, mg)) return { X, Z }; } return S.randLawn(z0, z1, mg); };
     /* nur auf dem Boden (Rasen, Sand …): mg = halbe Breite, die auch noch draufpassen muss */
     S.onLawn = (X, Z, mg = 0) => { const [a, b] = S.limX(Z); if (X - mg < a || X + mg > b || Z < 0 || Z > S.Zmax * .8) return false; if (!S.lawn) return true; for (const x of mg ? [X - mg, X, X + mg] : [X]) { const p = S.proj(x, Z); if (!inPoly(p.x, p.y, S.lawn)) return false; } return true; };
     /* Mitte der Wiese: der Durchschnitt der Ecken. Liegt der gar nicht auf der Wiese (See mit vielen Ecken am Ufer), dann die Stelle mit dem meisten Platz ringsum – von hier aus sucht clampLawn, sie muss also immer trocken sein */
     S.lawnC = () => {
       if (!S.lawn) return { X: S.cx, Z: S.Zmax * .2 }; if (S.lc) return S.lc;
-      const mi = S.sc && S.sc.mitte; if (mi) { const q = S.unproj(S.x0 + mi[0] / 100 * S.dw, S.y0 + mi[1] / 100 * S.dh); if (S.onLawn(q.X, q.Z, 30)) return S.lc = { X: q.X, Z: q.Z }; }      // Welt gibt ihren Stammplatz selbst an
+      const mi = S.sc && S.sc.mitte; if (mi) { const my = S.y0 + mi[1] / 100 * S.dh, q = S.unproj(S.x0 + mi[0] / 100 * S.dw, S.ext > 20 ? my + (S.yn - my) * .55 : my); if (S.onLawn(q.X, q.Z, 30)) return S.lc = { X: q.X, Z: q.Z }; }      // Welt gibt ihren Stammplatz selbst an
       const q = S.unproj(S.lawn.reduce((a, p) => a + p[0], 0) / S.lawn.length, Math.min(S.yn - 20, S.proj(0, S.Zmax * .2).y)); let c = { X: q.X, Z: q.Z };
       if (!S.onLawn(c.X, c.Z, 60)) {
         let bs = -1e9;
@@ -12297,41 +12405,56 @@ const LVR = {
     const st = $('.pr-stage', R.el), root = document.createElement('div'); root.className = 'lv'; st.insertBefore(root, st.firstChild);
     const L = { root, mode: 'idle', modeT: 0, idleT: 1.5, key: null };
     const top = () => { const sr = st.getBoundingClientRect(), g = $('.pr-grow', R.el); return g ? Math.max(0, g.getBoundingClientRect().bottom - sr.top) : 0; };
-    const bottom = () => { const sr = st.getBoundingClientRect(), b = $('.pr-bar', R.el); return b ? Math.max(0, sr.bottom - b.getBoundingClientRect().top) : 0; };
-    const bgk = PetLife.bg(R.kid, R.info().L), night = R.night(), sc0 = PetLive.scene(bgk, night); L.sk = PetLive.sceneKey(bgk, night); L.wk = bgk; this.fit(R, L, sc0);
-    const S = PetScene.create(root, { scene: sc0, top, bottom, vol: () => Snd.vol(), no3d: PetLive.no3d,
+    const bgk = PetLife.bg(R.kid, R.info().L), night = R.night(), sc0 = PetLive.scene(bgk, night); L.sk = PetLive.sceneKey(bgk, night); L.wk = bgk; this.fit(R, L);
+    const S = PetScene.create(root, { scene: sc0, top, bottom: () => this.barH(R), rahmen: () => this.rahmen(R), vol: () => Snd.vol(), no3d: PetLive.no3d,
       onFrame: dt => this.frame(R, dt), onLost: () => { PetLive.no3d = true; if (R.lv) { this.stop(R); if (R.isOpen()) R.draw(); } } });
     if (!S) { PetLive.noCanvas = true; root.remove(); return null; }
-    L.S = S; L.B = PetScene.addBall(S); this.pan(R, L, L.pan); this.setBall(R, L);
+    L.S = S; L.B = PetScene.addBall(S); this.setBall(R, L);
     if (sc0.welt) Welt.attach(S, sc0.welt);
-    L.onrs = () => { clearTimeout(L.rst); L.rst = setTimeout(() => { if (R.lv === L && L.S.sc) this.fit(R, L, L.S.sc); }, 120); }; addEventListener('resize', L.onrs);
+    L.onrs = () => { clearTimeout(L.rst); L.rst = setTimeout(() => this.gedreht(R, L), 120); }; addEventListener('resize', L.onrs);
     this.bind(R, L);
     return L;
   },
-  /* Bühne einpassen: Ist das Bild der Welt breiter als der Bildschirm (Handy hochkant), wird die ganze Bühne so breit wie das Bild – man schiebt sie mit dem Finger, und sie folgt dem Tier */
-  fit(R, L, sc) {
-    const st = $('.pr-stage', R.el), vw = R.el.clientWidth || innerWidth, H = st.clientHeight || R.el.clientHeight || innerHeight, bot = this.barH(R);
-    /* dieselbe Rechnung wie im Motor: Ist die Leiste unten höher als der freie Rand des Bildes, wird das Bild kleiner (nichts wird verdeckt) */
-    let W = vw; if (sc && sc.welt && sc.W && sc.H) { const vis = ((sc.bottom ?? 100) - (sc.top || 0)) / 100, Hp = Math.min(H, Math.max(H * .6, (H - bot) / (1 - (sc.frei ?? 13) / 100))), dw = Math.round(sc.W * Hp / (vis * sc.H)); if (dw > vw + 2) W = dw; }
-    const wide = W > vw; st.style.width = wide ? W + 'px' : ''; st.classList.toggle('wide', wide);
-    if (!wide) L.pan = 0; else if (L.pan == null || L.fitKey !== sc.welt || !L.ww || L.ww <= L.vw) L.pan = (W - vw) * (sc.cx != null ? sc.cx / 100 : .5); else if (L.ww !== W) L.pan = L.pan * (W - vw) / (L.ww - L.vw);
-    /* unter dem Bild (hinter der Leiste) geht der Boden in seiner Farbe weiter */
-    L.root.style.background = sc && sc.welt && sc.bo ? sc.bo[sc.nacht ? 1 : 0] : '';
-    L.vw = vw; L.ww = W; L.fitKey = sc && sc.welt; L.fitBot = bot; this.pan(R, L, L.pan);
+  /* ---------- Die ganze Welt auf EINER Seite – nichts ragt über den Rand, niemand muss schieben ----------
+     Je nach Bildschirm stehen die Leisten anders (steht als data-form am Zimmer, das Aussehen macht die CSS-Datei):
+     quer  = breites Tablet: Die Welt füllt den Bildschirm genau, die Leiste liegt unten auf dem freien Rand (nur wenn dabei nichts abgeschnitten wird)
+     flach = kleines Tablet oder Handy quer: Futter links, Knöpfe rechts, die Welt ganz dazwischen
+     hoch  = hochkant (oder fast quadratisch): alle Knöpfe unten in Reihen, die Welt so breit wie der Bildschirm, darüber mehr Himmel, davor mehr Wiese
+     Gewählt wird die Aufteilung, in der die Welt am größten ist; die Knöpfe so groß wie möglich (--sp = Knöpfe je Reihe, --kn = ihre Größe, --fd = Größe des Futters) */
+  form(R) {
+    const el = R.el, W = el.clientWidth || innerWidth, H = el.clientHeight || innerHeight, n = $$('.pr-acts .pr-a', el).length || 22, nf = $$('.pr-food .pr-fd', el).length || 1, K = 800 * .825, mut = b => Math.min(1, b / 50);
+    let f = 'quer', b = null;
+    if (!(W >= 1270 && H - 140 >= W * .49 && (H - 140) / .87 * 1.6 <= W + 2)) {
+      const fl = { v: -1 }, ho = { v: -1 };
+      for (let c = 2; c <= 6; c++) for (let a = Math.min(60, Math.floor((H - 78) / Math.ceil(n / c)) - 6); a >= 34; a -= 2) { const k = Math.min((W - c * (a + 6) - 104) / 1280, (H - 74) / K), v = k * mut(a); if (v > fl.v + .002) Object.assign(fl, { v, sp: c, ab: a }); }
+      for (let c = 14; c >= 5; c--) { const a = Math.min(60, Math.floor((W - 38) / c) - 6); if (a < 34) continue; const z = Math.ceil(n / c), k = Math.min(W / 1280, (H - (W <= 600 ? 150 : 104) - (W >= 1100 ? 156 : 102 + z * (a + 6))) / K), v = k * mut(a) + a * 1e-5; if (v > ho.v) Object.assign(ho, { v, sp: c, ab: a }); }
+      f = fl.v > ho.v ? 'flach' : 'hoch'; b = f === 'flach' ? fl : ho;
+    }
+    el.dataset.form = f; const st = el.style; if (!b || !b.sp) return;
+    st.setProperty('--sp', b.sp); st.setProperty('--kn', b.ab + 'px');
+    st.setProperty('--fd', Math.max(34, Math.min(60, f === 'flach' ? Math.floor((H - 140) / nf) - 6 : Math.floor((W - 44 - (W < 480 ? 66 : 146)) / nf) - 8)) + 'px');
+    if (f === 'flach') { const r = $('.pr-needs', el).getBoundingClientRect(); st.setProperty('--gl', Math.round(r.right - el.getBoundingClientRect().left + 8) + 'px'); }
+  },
+  /* so viel Platz brauchen die Leisten ringsum (für den Motor); null = quer, das Bild füllt den Bildschirm */
+  rahmen(R) {
+    const el = R.el, f = el && el.dataset.form; if (!f || f === 'quer') return null;
+    const s = $('.pr-stage', el).getBoundingClientRect(), r = q => $(q, el).getBoundingClientRect(), t = Math.max(0, r('.pr-grow').bottom - s.top);
+    return f === 'hoch' ? { l: 0, r: 0, t, b: this.barH(R) } : { l: r('.pr-food').right - s.left + 6, r: s.right - r('.pr-acts').left + 6, t: t + 4, b: Math.max(6, s.bottom - r('.pr-acts').bottom) };
+  },
+  fit(R, L) { this.form(R); L.fitBot = this.barH(R); L.nAct = $$('.pr-acts .pr-a', R.el).length; L.fitW = innerWidth; L.fitH = innerHeight; },
+  /* Bildschirm gedreht oder Fenster anders: Aufteilung neu, das Tier (oder Ei) steht wieder an seinem Platz */
+  gedreht(R, L) {
+    const S = L.S; if (R.lv !== L || !S || !S.sc) return; const neu = Math.abs(innerWidth - (L.fitW || 0)) > 40 || Math.abs(innerHeight - (L.fitH || 0)) > 120; this.fit(R, L); S.layout(); if (!neu) return;
+    if (L.egg) { const c = S.lawnC(); L.egg.X = c.X; L.egg.Z = c.Z; } this.rehome(R, L);
   },
   /* so hoch ragt die Leiste unten ins Bild */
-  barH(R) { const st = $('.pr-stage', R.el), b = $('.pr-bar', R.el); return st && b ? Math.round(Math.max(0, st.getBoundingClientRect().bottom - b.getBoundingClientRect().top)) : 0; },
-  pan(R, L, v) {
-    const st = R.el && $('.pr-stage', R.el); if (!st) return; L.pan = clamp(v || 0, 0, Math.max(0, (L.ww || 0) - (L.vw || 0)));
-    st.style.transform = L.pan ? 'translateX(' + (-L.pan).toFixed(1) + 'px)' : ''; if (L.S) { L.S.vx = L.pan; L.S.vw = L.ww > L.vw ? L.vw : 0; }
-  },
+  barH(R) { const st = $('.pr-stage', R.el), b = $('.pr-bar', R.el); return !st || !b || R.el.dataset.form === 'flach' ? 0 : Math.round(Math.max(0, st.getBoundingClientRect().bottom - b.getBoundingClientRect().top)); },
   /* andere Welt gewählt: Das Tier steht wieder an einem guten Platz mitten im Bild; was es gerade tat (baden, Ball holen), ist vorbei */
   rehome(R, L) {
     const S = L.S, P = L.P, B = L.B; if (L.sw) { L.sw = null; if (L.game === 'swim') L.game = null; }
     if (B && B.st !== 'hand') { B.st = 'off'; B.holder = null; }
     if (!P) return; P.noClamp = false; P.dipT = 0; P.dip = 0; P.halt();
     const q = this.home(R); P.X = q.X; P.Z = q.Z; if (!L.game && !R.night()) this.setMode(R, 'idle', 1.2);
-    if (L.ww > L.vw) this.pan(R, L, S.proj(P.X, P.Z).x - L.vw / 2);
   },
   /* welcher Ball? Je Kind gemerkt – Bild, Größe, Sprungkraft und Geräusch gehören zur Sorte */
   ballKind(R) { const k = PetLife.wear(R.kid).ball; return FW_BALL.find(b => b.k === k) || FW_BALL[0]; },
@@ -12354,19 +12477,18 @@ const LVR = {
   },
   /* Szene, Tier oder Ei, Hut/Brille/Horn, Nacht – bei jedem Neuzeichnen des Zimmers */
   paint(R, i, first) {
-    let L = R.lv;
+    let L = R.lv; this.food(R, i); this.acts(R, i);                       // zuerst die Leisten: Nach ihnen richtet sich, wie groß die Welt wird
     if (!L || !L.root.isConnected) { if (L) this.stop(R); L = R.lv = this.build(R); if (!L) return false; }
     const bgk = PetLife.bg(R.kid, i.L), night = R.night(), sk = PetLive.sceneKey(bgk, night);
     L.S.night(night);
-    if (L.sk !== sk) { L.sk = sk; Welt.detach(L.S); const sc = PetLive.scene(bgk, night); this.fit(R, L, sc); L.S.setScene(sc); if (sc.welt) Welt.attach(L.S, sc.welt); if (L.wk !== bgk) { if (L.wk) this.rehome(R, L); L.wk = bgk; } }
+    if (L.sk !== sk) { L.sk = sk; Welt.detach(L.S); const sc = PetLive.scene(bgk, night); this.fit(R, L); L.S.setScene(sc); if (sc.welt) Welt.attach(L.S, sc.welt); if (L.wk !== bgk) { if (L.wk) this.rehome(R, L); L.wk = bgk; } }
     this.setBall(R, L); L.root.classList.toggle('ps-nap', !!R.lvNap && !R.night());
     const key = i.egg ? 'egg' : i.p.e + '|' + PetLive.st(i);
     if (L.key !== key) { const was = L.key; L.key = key; this.setPet(R, i, !first && was); }
     else if (L.P) L.P.sizeT = PetLive.size(i);
     if (L.P) { const wn = Pet.worn(R.kid, i); L.P.sticker = { hat: wn.hat, face: wn.face }; }
     if (L.egg) { const c = i.pct > 85 ? 2 : i.pct > 55 ? 1 : 0; L.egg.over = c ? [{ t: L.S.crack(c), w: 1, h: 1, dy: 0 }] : null; }
-    this.food(R, i); this.acts(R, i);
-    if (L.S.sc && L.S.sc.welt && Math.abs(this.barH(R) - (L.fitBot || 0)) > 2) { this.fit(R, L, L.S.sc); L.S.layout(); }
+    const n = $$('.pr-acts .pr-a', R.el).length; if (L.S.sc && (L.nAct !== n || Math.abs(this.barH(R) - (L.fitBot || 0)) > 2)) { this.fit(R, L); L.S.layout(); }
     /* die gemalte Nacht hat ihren eigenen Mond */
     const wantMoon = false;   // gemalte Szenen und Welten haben nachts ihren eigenen Mond
     let moon = $('.pf-moon', $('.pr-stage', R.el)); if (wantMoon && !moon) { moon = document.createElement('i'); moon.className = 'pf-moon'; $('.pr-stage', R.el).appendChild(moon); } else if (!wantMoon && moon) moon.remove();
@@ -12404,7 +12526,7 @@ const LVR = {
   stop(R) {
     const L = R.lv; if (!L) return; R.lv = null; L.n = -1;
     try { L.S.stop(); } catch (e) { } L.root.remove(); clearTimeout(L.gt); if (L.cud) clearTimeout(L.cud.t); if (L.onrs) removeEventListener('resize', L.onrs); clearTimeout(L.rst);
-    if (R.el) { const st = $('.pr-stage', R.el); if (st) { st.style.width = ''; st.style.transform = ''; st.classList.remove('wide'); } }
+    delete (R.el || { dataset: {} }).dataset.form;
     if (R.el) { R.el.classList.remove('live'); $$('.pf-dark,.pf-game,.pf-hand,.pf-moon', R.el).forEach(x => x.remove()); }
   },
 
@@ -12413,8 +12535,6 @@ const LVR = {
     const L = R.lv; if (!L) return;
     const pet = R.el && $('.pr-pet', R.el), S = L.S;
     if (pet) { const h = L.P ? L.P.headScreen() : L.egg ? (p => ({ x: p.x, y: p.y - L.egg.size(p.s)[1] }))(L.egg.screen()) : { x: S.W / 2, y: S.H / 2 }, mg = Math.min(S.vW() / 2, 60); pet.style.left = clamp(h.x, S.vx + mg, S.vx + S.vW() - mg) + 'px'; pet.style.top = clamp(h.y - 6, S.top + 90, S.yn - 40) + 'px'; }
-    /* breite Welt: die Sicht folgt dem Tier, sobald es dem Rand nahe kommt (außer man hat gerade selbst geschoben oder ein Spiel läuft) */
-    if (L.ww > L.vw && L.P && !L.panning && !(L.panHold > Date.now()) && (!L.game || L.game === 'swim')) { const fx = S.proj(L.P.X, L.P.Z).x - L.pan, a = L.vw * .26, b = L.vw * .74; if (fx < a) this.pan(R, L, L.pan + (fx - a) * Math.min(1, dt * 3)); else if (fx > b) this.pan(R, L, L.pan + (fx - b) * Math.min(1, dt * 3)); }
     /* ab und zu fällt von selbst ein Apfel – nur wenn gerade keiner spielt und keiner im Gras liegt */
     const T0 = S.sc && S.sc.trees && S.sc.trees[0];
     if (T0 && L.P && !R.night() && S.dropFruit) {
@@ -12649,22 +12769,20 @@ const LVR = {
       const vorn = z && P && !L.egg ? Welt.front(L.S, P, p.x, p.y) : null; if (vorn) return Welt.tap(R, vorn, p, e);
       if (!z) {
         /* Schmetterling antippen → flattert davon; Baumkrone antippen → schütteln */
-        const S = L.S, bf = S.flyerAt && S.flyerAt(p.x, p.y);
-        if (bf) { bf.scare(); if (P && !R.night()) { P.lookAt(p.x, p.y, .8); P.wag = 1.6; } R.fx('✨', e.clientX, e.clientY - 10, { ms: 900 }); return; }
+        const S = L.S, bf = S.flyerAt && S.flyerAt(p.x, p.y), th = Welt.at(S, p.x, p.y);
+        if (bf) { bf.scare(); if (P && !R.night()) { P.lookAt(p.x, p.y, .8); P.wag = 1.6; } R.fx('✨', e.clientX, e.clientY - 10, { ms: 900 }); if (!(th && th.d.s)) return; }      // sitzt er gerade vor einem Ding, fliegt er weg UND das Ding reagiert
         /* ein Ding der Welt (Frosch, Laterne, Schatzkiste …) – erst danach der Baum, zuletzt die großen Tippflächen (Wasser) */
-        const th = Welt.at(S, p.x, p.y); if (th && th.d.s) return Welt.tap(R, th, p, e);
+        if (th && th.d.s) return Welt.tap(R, th, p, e);
         const ti = S.treeAt ? S.treeAt(p.x, p.y) : -1; if (ti >= 0) return this.shakeTree(R, ti, p);
         if (th && ((th.d.p || {}).boden || !(S.lawn && PetScene.inPoly(p.x, p.y, S.lawn)))) return Welt.tap(R, th, p, e);
       }
-      drag = { what: z ? 'pet' : 'bg', z, pts: [p], id: e.pointerId, dist: 0, tot: 0, t0: Date.now(), strokes: 0, cx0: e.clientX, pan0: L.pan || 0 };
+      drag = { what: z ? 'pet' : 'bg', z, pts: [p], id: e.pointerId, dist: 0, tot: 0, t0: Date.now(), strokes: 0 };
       if (z) { L.petting = true; clearTimeout(L.lp); L.lp = setTimeout(() => { if (drag && drag.what === 'pet' && drag.tot < 16) this.cuddle(R, true); }, 600); if (P && !R.night()) { this.setMode(R, 'pet'); P.lookAt(p.x, p.y, .5); } }
     });
     root.addEventListener('pointermove', e => {
       if (!drag || drag.id !== e.pointerId || !R.lv) return; const p = pt(e), a = drag.pts[drag.pts.length - 1]; drag.pts.push(p); if (drag.pts.length > 8) drag.pts.shift();
       if (drag.what === 'ball') { L.B.sx = p.x; L.B.sy = p.y; L.P && L.P.lookAt(p.x, p.y, .6); return; }
       if (drag.what === 'food') { const F = L.F; if (F) { F.sx = p.x; F.sy = p.y; const ms = L.P.mouthScreen(); F.dir = ms.x < p.x ? -1 : 1; } return; }
-      /* breite Welt: mit dem Finger zur Seite schieben */
-      if (drag.what === 'bg' && L.ww > L.vw) { const dx = e.clientX - drag.cx0; if (drag.panning || Math.abs(dx) > 12) { drag.panning = L.panning = true; this.pan(R, L, drag.pan0 - dx); L.panHold = Date.now() + 5000; } return; }
       if (drag.what !== 'pet') return;
       const d = Math.hypot(p.x - a.x, p.y - a.y); drag.dist += d; drag.tot += d; if (drag.tot > 16) clearTimeout(L.lp);
       if (L.cud || drag.dist < 60) return;
@@ -12676,7 +12794,7 @@ const LVR = {
       if ((L.gain || 0) < 26) { L.gain = (L.gain || 0) + 2; PetLife.add(R.kid, 'l', 2); R.needBar(); setTimeout(() => { if (R.lv) L.gain = Math.max(0, L.gain - 2); }, 30000); }
     });
     const up = e => {
-      if (!drag || drag.id !== e.pointerId) return; const d = drag; drag = null; clearTimeout(L.lp); L.panning = false; if (!R.lv) return; if (d.panning) return;
+      if (!drag || drag.id !== e.pointerId) return; const d = drag; drag = null; clearTimeout(L.lp); if (!R.lv) return;
       const P = L.P, S = L.S, a = d.pts[0], b = d.pts[d.pts.length - 1], old = d.pts.find(q => b.t - q.t < 110) || a, dt = Math.max(.016, (b.t - old.t) / 1000), vx = (b.x - old.x) / dt, vy = (b.y - old.y) / dt, sp = Math.hypot(vx, vy);
       if (d.what === 'ball') { if (sp < 160 && Math.hypot(b.x - a.x, b.y - a.y) < 25) L.B.throwAuto(); else L.B.throwFrom(b.x, b.y, vx, vy); this.thrown(R); return; }
       if (d.what === 'food') { this.release(R, b); return; }
@@ -12840,7 +12958,7 @@ const LVR = {
   bubbles(R) {
     if (R.night()) return R.say('Psst … morgen spielen wir!', false);
     const L = R.lv; if (L.game) return; L.game = 'bub';
-    const st = $('.pr-stage', R.el), lay = document.createElement('div'); lay.className = 'pf-game'; st.appendChild(lay); if (L.ww > L.vw) { lay.style.left = L.pan + 'px'; lay.style.right = 'auto'; lay.style.width = L.vw + 'px'; }
+    const st = $('.pr-stage', R.el), lay = document.createElement('div'); lay.className = 'pf-game'; st.appendChild(lay); if (L.S.vw) { lay.style.left = L.S.vx + 'px'; lay.style.right = 'auto'; lay.style.width = L.S.vw + 'px'; }
     let popped = 0; const N = 12;
     const end = () => {
       if (L.game !== 'bub') return; L.game = null; clearTimeout(L.gt); lay.remove(); if (!R.isOpen()) return;
@@ -12915,7 +13033,7 @@ const LVR = {
     } catch (e) { }
     const po = document.createElement('div'); po.className = 'pf-pola';
     po.innerHTML = '<span>' + (url ? '<img alt="" src="' + url + '">' : '') + '</span><i class="pf-heart">❤️</i>';
-    if (L.ww > L.vw) po.style.left = S.vcx() + 'px'; st.appendChild(po); setTimeout(() => po.classList.add('away'), 3300); setTimeout(() => po.remove(), 4200);
+    if (S.vw) po.style.left = S.vcx() + 'px'; st.appendChild(po); setTimeout(() => po.classList.add('away'), 3300); setTimeout(() => po.remove(), 4200);
     if (!R.night()) { if (i.egg) L.wb = 1; else if (L.P) L.P.jump(.15); }
     setTimeout(() => R.isOpen() && R.say(i.egg ? 'Ein Foto von mir als Ei!' : R.night() ? 'Psst … ein Schlaf-Foto.' : pick(['Cheese! Das ist ein schönes Foto!', 'Klick! Bin ich hübsch?', 'Noch eins!']), !R.night()), 300);
     PetLife.add(R.kid, 'l', 3); R.needBar();
@@ -13582,7 +13700,7 @@ const FMem = {
   },
   drawSel() {
     const L = Lern;
-    L.answers('<div class="fm-sel">' + this.people().map(m => { const i = this.sel.indexOf(m.id); return '<button class="fm-p' + (i >= 0 ? ' on' : '') + '" data-fp="' + m.id + '" aria-label="' + esc(m.n) + '" aria-pressed="' + (i >= 0) + '">' + av(m, 84) + (i >= 0 ? '<i>' + (i + 1) + '</i>' : '') + '</button>'; }).join('') +
+    L.answers('<div class="fm-sel">' + this.people().map(m => { const i = this.sel.indexOf(m.id); return '<button class="fm-p' + (i >= 0 ? ' on' : '') + '" data-fp="' + m.id + '" aria-label="' + esc(M.nm(m)) + '" aria-pressed="' + (i >= 0) + '">' + av(m, 84) + (i >= 0 ? '<i>' + (i + 1) + '</i>' : '') + '</button>'; }).join('') +
       '<button class="fm-go" data-fx="go" aria-label="Los geht’s">▶</button></div>');
     UI.blobs(L.el);
   },
@@ -13636,7 +13754,7 @@ const FMem = {
     L.mem = { fm: 1, n: pics.length, cards: ids, open: [], miss: 0, who: 0, pl, got: pl.map(() => 0) };
     L.total = pics.length; L.n = 0; L.lock = false; L.dots(); this.drawTop();
     L.answers('<div class="ln-mem fm k' + ids.length + '">' + ids.map((p, i) => '<button class="ln-c" data-c="' + i + '" aria-label="Karte"><span class="ln-cb">🐾</span><span class="ln-cf">' + pics[p] + '</span></button>').join('') + '</div>');
-    L.prompt = pl.length > 1 ? M.name(pl[0]) + ' fängt an. Dreh zwei Karten um!' : 'Finde die Paare! Dreh immer zwei Karten um.'; L.say(L.prompt);
+    L.prompt = pl.length > 1 ? M.nm(pl[0]) + ' fängt an. Dreh zwei Karten um!' : 'Finde die Paare! Dreh immer zwei Karten um.'; L.say(L.prompt);
   },
   /* oben: wer spielt, wer dran ist (groß, mit Ring) und wie viele Paare jeder hat */
   drawTop() {
@@ -13656,7 +13774,7 @@ const FMem = {
       m.miss++; L.lock = true; Snd.tone(330, 0, .16, 'sine', .16, 250);
       setTimeout(() => {
         if (L.seq !== s || !L.el || L.mem !== m) return; A.classList.remove('on'); B.classList.remove('on'); L.lock = false;
-        if (m.pl.length > 1) { m.who = (m.who + 1) % m.pl.length; this.drawTop(); L.prompt = M.name(m.pl[m.who]) + ' ist dran.'; L.say(L.prompt); }
+        if (m.pl.length > 1) { m.who = (m.who + 1) % m.pl.length; this.drawTop(); L.prompt = M.nm(m.pl[m.who]) + ' ist dran.'; L.say(L.prompt); }
       }, 1300);
     }
   },
@@ -13671,7 +13789,7 @@ const FMem = {
     L.n = L.total; L.dots();
     L.board('<div class="fm-top fin">' + m.pl.map((id, i) => { const w = multi && m.got[i] === best; return '<span class="fm-pl' + (w ? ' win' : '') + '" data-pl="' + id + '">' + (w ? '<i class="fm-cr">👑</i>' : '') + av(M.get(id), 72) + '<b>' + m.got[i] + '</b></span>'; }).join('') + '</div>'); UI.blobs(L.el);
     L.answers('<div class="ln-menu fin"><button class="ln-g" data-g="fmem" aria-label="Noch einmal"><span>🔁</span></button><button class="ln-g" data-x="menu" aria-label="Anderes Spiel"><span>🎓</span></button></div>');
-    L.prompt = !multi ? 'Geschafft! Alle Paare gefunden.' : win.length > 1 ? 'Unentschieden! ' + joinDe(win.map(id => M.name(id))) + ' haben gleich viele Paare.' : M.name(win[0]) + ' hat gewonnen! Toll gespielt, ihr alle.';
+    L.prompt = !multi ? 'Geschafft! Alle Paare gefunden.' : win.length > 1 ? 'Unentschieden! ' + joinDe(win.map(id => M.nm(id))) + ' haben gleich viele Paare.' : M.nm(win[0]) + ' hat gewonnen! Toll gespielt, ihr alle.';
     L.say(L.prompt);
   }
 };
@@ -13990,7 +14108,7 @@ Sp.G.ttt = {
     L.board('<div class="ln-ask">' + SP_IC.ttt + '</div>'); this.drawSel();
     L.prompt = 'Wer spielt? Tippt eure Bilder an – einer allein spielt gegen das Tier. Dann auf den grünen Knopf.'; L.say(L.prompt);
   },
-  drawSel() { const L = Lern; L.answers('<div class="fm-sel">' + M.people().map(m => { const i = this.sel.indexOf(m.id); return '<button class="fm-p' + (i >= 0 ? ' on' : '') + '" data-tp="' + m.id + '" aria-label="' + esc(m.n) + '" aria-pressed="' + (i >= 0) + '">' + av(m, 84) + (i >= 0 ? '<i>' + (i + 1) + '</i>' : '') + '</button>'; }).join('') + '<button class="fm-go" data-tx="go" aria-label="Los geht’s">▶</button></div>'); UI.blobs(L.el); },
+  drawSel() { const L = Lern; L.answers('<div class="fm-sel">' + M.people().map(m => { const i = this.sel.indexOf(m.id); return '<button class="fm-p' + (i >= 0 ? ' on' : '') + '" data-tp="' + m.id + '" aria-label="' + esc(M.nm(m)) + '" aria-pressed="' + (i >= 0) + '">' + av(m, 84) + (i >= 0 ? '<i>' + (i + 1) + '</i>' : '') + '</button>'; }).join('') + '<button class="fm-go" data-tx="go" aria-label="Los geht’s">▶</button></div>'); UI.blobs(L.el); },
   won(b) { for (const l of this.LINES) if (b[l[0]] && b[l[0]] === b[l[1]] && b[l[0]] === b[l[2]]) return l; return null; },
   /* Zug des Tiers: je älter das Kind, desto öfter passt es auf (gewinnen, wenn es geht – sonst verhindern) */
   bot(b, a) {
@@ -14005,7 +14123,7 @@ Sp.G.ttt = {
     Sp.stage('tt', '<div class="tt-top"></div><div class="tt-b">' + c.b.map((_, i) => '<button type="button" class="tt-c" data-i="' + i + '" aria-label="Feld ' + (i + 1) + '"></button>').join('') + '</div>');
     const st = $('.sp-stage', L.el), bd = $('.tt-b', st), sz = Math.max(150, Math.min(st.clientWidth - 24, st.clientHeight - 24 - $('.tt-top', st).offsetHeight - 10, 560)); bd.style.width = bd.style.height = sz + 'px';
     this.top(); UI.blobs(L.el); L.lock = false;
-    L.prompt = pl[1] === 'tier' ? 'Du fängst an! Drei in einer Reihe gewinnen.' : M.name(pl[c.who - 1]) + ' fängt an. Drei in einer Reihe gewinnen.'; L.say(L.prompt);
+    L.prompt = pl[1] === 'tier' ? 'Du fängst an! Drei in einer Reihe gewinnen.' : M.nm(pl[c.who - 1]) + ' fängt an. Drei in einer Reihe gewinnen.'; L.say(L.prompt);
   },
   top() { const c = this.cur, t = $('.tt-top', Lern.el); if (!t) return; t.innerHTML = c.pl.map((id, i) => '<span class="fm-pl' + (!c.over && c.who === i + 1 ? ' now' : '') + '" data-pl="' + id + '">' + this.mark(c, i + 1) + '</span>').join(''); UI.blobs(t); },
   put(i) {
@@ -14014,7 +14132,7 @@ Sp.G.ttt = {
     if (w || c.b.every(x => x)) { c.over = true; L.lock = true; if (w) w.forEach(j => { const x = $('.tt-c[data-i="' + j + '"]', L.el); if (x) x.classList.add('win'); }); this.top(); L.after(1300, () => this.finish(w ? c.who : 0)); return true; }
     c.who = 3 - c.who; this.top();
     if (c.pl[c.who - 1] === 'tier') { L.lock = true; L.after(850, () => { L.lock = false; this.put(this.bot(c.b, L.eff(L.kid, 'ttt'))); }); }
-    else if (c.pl[1] !== 'tier') { L.prompt = M.name(c.pl[c.who - 1]) + ' ist dran.'; L.say(L.prompt); }
+    else if (c.pl[1] !== 'tier') { L.prompt = M.nm(c.pl[c.who - 1]) + ' ist dran.'; L.say(L.prompt); }
     return true;
   },
   tap(e) {
@@ -14033,7 +14151,7 @@ Sp.G.ttt = {
     Snd.fanfare(); confetti(innerWidth / 2, innerHeight / 3, ['#F2A93B', '#58B368', '#3AA0E0']); L.hop();
     L.board('<div class="fm-top fin tt-fin">' + c.pl.map((id, k) => { const w = win === k + 1; return '<span class="fm-pl' + (w ? ' win' : '') + '" data-pl="' + id + '">' + (w ? '<i class="fm-cr">👑</i>' : '') + this.mark(c, k + 1) + '</span>'; }).join('') + '</div>'); UI.blobs(L.el);
     L.answers('<div class="ln-menu fin"><button class="ln-g" data-g="ttt" aria-label="Noch einmal"><span>🔁</span></button><button class="ln-g" data-x="menu" aria-label="Anderes Spiel"><span>🎲</span></button></div>');
-    L.prompt = !win ? 'Unentschieden! Keiner hat drei in einer Reihe.' : tier ? (win === 1 ? 'Du hast gewonnen! Toll gespielt.' : nm + ' hat gewonnen. Gleich noch mal?') : M.name(c.pl[win - 1]) + ' hat gewonnen! Toll gespielt, ihr beiden.';
+    L.prompt = !win ? 'Unentschieden! Keiner hat drei in einer Reihe.' : tier ? (win === 1 ? 'Du hast gewonnen! Toll gespielt.' : nm + ' hat gewonnen. Gleich noch mal?') : M.nm(c.pl[win - 1]) + ' hat gewonnen! Toll gespielt, ihr beiden.';
     L.say(L.prompt);
   }
 };
@@ -15087,6 +15205,8 @@ const WeltSnd = {
   }
 };
 
+/* Farbe des Bildes ganz oben und ganz unten: [oben Tag, oben Nacht, unten Tag, unten Nacht] – damit gehen Himmel und Boden über dem und unter dem Bild ohne Kante weiter */
+const WELT_RAND = { garten: ['#7accff', '#0b123e', '#41a14c', '#265a49'], see: ['#6fc7ff', '#0b123e', '#3c9b48', '#245747'], strand: ['#36b7f2', '#0b1240', '#ebc777', '#7b6d5e'], wald: ['#1a4e62', '#153e59', '#134640', '#103841'], bauernhof: ['#75c9ff', '#0b123e', '#3d9c48', '#245847'], schloss: ['#70c3ff', '#0b123e', '#429e4a', '#275948'], schnee: ['#80c9ff', '#090e38', '#cfe2f5', '#7d8bab'], meer: ['#b5f4f6', '#162758', '#c8a764', '#6a5d55'], dschungel: ['#80d8f2', '#081439', '#2d8842', '#1d5243'], jahrmarkt: ['#70c3ff', '#0a1140', '#a3b172', '#5d695d'], weltraum: ['#1a1251', '#090a2c', '#42358f', '#2f2976'], wolken: ['#90ccff', '#0b113d', '#e9ddfb', '#8c88af'], zucker: ['#ffc3de', '#191149', '#73d3a3', '#49867e'], drachen: ['#70c5ff', '#0b113b', '#4c9c48', '#2c5847'], mond: ['#161a53', '#070a2c', '#a8b0c5', '#727b9a'] };
 const Welt = {
   data: new Map(),                                   // Schlüssel → Promise auf { dinge, props }
   def(k) { return (typeof FW_WELT !== 'undefined' && FW_WELT.find(w => w.k === k)) || null; },
@@ -15108,7 +15228,15 @@ const Welt = {
   /* Szene für den Motor: Bild (Tag oder Nacht), Boden und Tiefe stehen schon in der Liste – die Szene ist sofort da */
   scene(k, night) {
     const w = this.def(k); if (!w) return null;
-    return Object.assign({ top: 0, bottom: 100 }, w.m, { src: night ? w.nt : w.t, W: 1280, H: 800, welt: k, nacht: !!night, props: null });
+    return Object.assign({ top: 0, bottom: 100 }, w.m, { src: night ? w.nt : w.t, W: 1280, H: 800, welt: k, nacht: !!night, rand: WELT_RAND[k] ? [WELT_RAND[k][night ? 1 : 0], WELT_RAND[k][night ? 3 : 2]] : null, props: null });
+  },
+  /* Der Lichtschein von Sonne und Mond ist in der Datei an der Bildkante abgeschnitten. Weil der Himmel über dem Bild jetzt weitergeht, wird der Ausschnitt nach oben und rechts so weit vergrößert, dass der Schein rund ist.
+     (Rauch über dem Vulkan: ein Stück höher) */
+  ganz(t) {
+    const h = t.h || t.b, b = t.b, cx = (h[0] + h[2] / 2) * 12.8, cy = (h[1] + h[3] / 2) * 8, x0 = b[0] * 12.8, y0 = b[1] * 8, x1 = x0 + b[2] * 12.8, y1 = y0 + b[3] * 8, rund = /^(sonne|mond)$/.test(t.a) && Math.abs(h[2] * 12.8 - h[3] * 8) < 3, R = Math.max(cx - x0, y1 - cy);
+    const up = Math.ceil(rund ? Math.max(0, R - (cy - y0)) : t.id === 'vulkan' ? 40 : 0), re = Math.ceil(rund ? Math.max(0, R - (x1 - cx)) : 0); if (!t.s || up + re < 2) return t;
+    const f = s => s && s.replace(/width="([\d.]+)" height="([\d.]+)" viewBox="([-\d.]+) ([-\d.]+) ([\d.]+) ([\d.]+)"/, (_, w, hh, x, y, vw, vh) => { const q = w / vw; return 'width="' + Math.round((+vw + re) * q) + '" height="' + Math.round((+vh + up) * q) + '" viewBox="' + x + ' ' + (y - up) + ' ' + (+vw + re) + ' ' + (+vh + up) + '"'; });
+    return { ...t, s: f(t.s), s2: f(t.s2), h, b: [b[0], b[1] - up / 8, b[2] + re / 12.8, b[3] + up / 8] };
   },
   /* nach dem Laden: Früchte und Schmetterlinge als Bilder, dann die Dinge in die Szene stellen */
   async attach(S, k) {
@@ -15122,7 +15250,7 @@ const Welt = {
     if (S.dead || S.sc !== sc) return;
     sc.props = props; if (S.redecorate) S.redecorate();
     S.dinge = [];
-    for (const t of d.dinge) {
+    for (const t of d.dinge.map(x => this.ganz(x))) {
       const th = this.thing(S, t); S.dinge.push(th);
       if (t.s) this.img(t.s).then(c => { if (c && !S.dead && S.sc === sc) { th.m1 = this.mask(c); th.t = S.texOf(c); } });
       if (t.s2) this.img(t.s2).then(c => { if (c && !S.dead && S.sc === sc) { th.m2 = this.mask(c); th.t2 = S.texOf(c); } });
@@ -15130,11 +15258,11 @@ const Welt = {
   },
   /* ruhiges Zimmer und Spieltreff: Bild der Welt als Hintergrund, Riesenrad, Rakete, Iglu … als stilles Bild an ihrem Platz (ok = null: nur der Hintergrund) */
   still(el, k, night, ok) {
-    const w = this.def(k); el.style.backgroundImage = w ? 'url("' + (night ? w.nt : w.t) + '")' : ''; el.classList.toggle('bg-welt', !!w); $$('.fw-ruhe', el).forEach(x => x.remove()); if (!w || !ok) return;
+    const w = this.def(k), rd = WELT_RAND[k]; el.style.backgroundImage = ''; el.style.setProperty('--wb', w ? 'url("' + (night ? w.nt : w.t) + '")' : 'none'); if (rd) { el.style.setProperty('--wo', rd[night ? 1 : 0]); el.style.setProperty('--wu', rd[night ? 3 : 2]); } el.classList.toggle('bg-welt', !!w); $$('.fw-ruhe', el).forEach(x => x.remove()); if (!w || !ok) return;
     this.load(k).then(d => {
       if (!d || !ok() || $('.fw-ruhe', el)) return;
       const box = document.createElement('div'); box.className = 'fw-ruhe'; el.prepend(box);
-      box.innerHTML = d.dinge.filter(t => t.s && t.nur !== (night ? 't' : 'n')).sort((a, b) => a.y - b.y).map(t => '<img alt=""' + (t.p && t.p.hell ? ' class="hell"' : '') + ' src="data:image/svg+xml;charset=utf-8,' + encodeURIComponent(t.s) + '" style="left:' + t.b[0] + '%;top:' + t.b[1] + '%;width:' + t.b[2] + '%;height:' + t.b[3] + '%">').join('');
+      box.innerHTML = d.dinge.map(x => this.ganz(x)).filter(t => t.s && t.nur !== (night ? 't' : 'n')).sort((a, b) => a.y - b.y).map(t => '<img alt=""' + (t.p && t.p.hell ? ' class="hell"' : '') + ' src="data:image/svg+xml;charset=utf-8,' + encodeURIComponent(t.s) + '" style="left:' + t.b[0] + '%;top:' + t.b[1] + '%;width:' + t.b[2] + '%;height:' + t.b[3] + '%">').join('');
     });
   },
   /* kleine Deckkraft-Karte eines Bildes: wo ist wirklich etwas gezeichnet, wo ist es durchsichtig? */
@@ -15874,7 +16002,7 @@ function pickWho(title, ids, sub) {
     const ms = ids.map(id => M.get(id)).filter(Boolean); if (!ms.length) return res(null);
     let done = false;
     const s = Sheet.open({ title, cls: 'whosheet', small: true, onClose: () => { if (!done) res(null); },
-      html: (sub ? '<p class="hint c">' + sub + '</p>' : '') + '<div class="who-grid">' + ms.map(m => '<button type="button" class="who-b" data-m="' + m.id + '" style="--c:' + m.c + '">' + av(m, 64) + '<b>' + esc(m.n) + '</b></button>').join('') + '</div>' });
+      html: (sub ? '<p class="hint c">' + sub + '</p>' : '') + '<div class="who-grid">' + ms.map(m => '<button type="button" class="who-b" data-m="' + m.id + '" style="--c:' + m.c + '">' + av(m, 64) + '<b>' + esc(M.nm(m)) + '</b></button>').join('') + '</div>' });
     s.el.addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (!b) return; done = true; res(b.dataset.m); s.close(); });
   });
 }
@@ -15897,7 +16025,7 @@ const Mit = {
     return x;
   },
   check() {
-    if (!D.fk || !Store.ready) return;
+    if (!D.fk || !Store.ready || (typeof Ruf !== 'undefined' && Ruf.cur)) return;      // mitten im Videoanruf nicht dazwischenfunken – gleich danach
     try {
       /* neue Zettel: am Tablet groß zeigen */
       if (isWall()) {
@@ -15921,7 +16049,7 @@ const Mit = {
   kidsStrip() {
     const ns = Note.list().slice(0, 3), ps = Vote.open().slice(0, 1);
     if (!ns.length && !ps.length) return '';
-    return '<div class="kd-mit">' + ps.map(p => Vote.kidsCard(p)).join('') + ns.map(n => '<button class="kd-note" data-act="ntOpen" data-n="' + n.id + '" style="--nc:' + Note.col(n) + ';--r:' + Note.rot(n) + 'deg">' + (n.d ? '<img src="' + n.d + '" alt="">' : '') + (n.t ? '<b>' + esc(n.t) + '</b>' : '') + '<small>' + esc(Note.who(n)) + (n.to && n.to.length ? ' → ' + esc(joinDe(n.to.map(x => M.name(x)))) : '') + '</small></button>').join('') + '</div>';
+    return '<div class="kd-mit">' + ps.map(p => Vote.kidsCard(p)).join('') + ns.map(n => '<button class="kd-note" data-act="ntOpen" data-n="' + n.id + '" style="--nc:' + Note.col(n) + ';--r:' + Note.rot(n) + 'deg">' + (n.d ? '<img src="' + n.d + '" alt="">' : '') + (n.t ? '<b>' + esc(n.t) + '</b>' : '') + '<small>' + esc(Note.who(n)) + (n.to && n.to.length ? ' → ' + esc(joinDe(n.to.map(x => M.nm(x)))) : '') + '</small></button>').join('') + '</div>';
   }
 };
 
@@ -15997,7 +16125,7 @@ const Note = {
   replies(id) { return this.all().filter(n => n.re === id).sort((a, b) => a.at - b.at); },
   col(n) { return (NT_COL.find(c => c[0] === n.c) || NT_COL[0])[1]; },
   rot(n) { let h = 0; for (const ch of n.id) h = (h * 31 + ch.charCodeAt(0)) | 0; return (Math.abs(h) % 5) - 2; },
-  who(n) { return n.by && n.by !== 'wall' && M.get(n.by) ? M.name(n.by) : n.by === 'car' ? 'Auto' : 'Tablet'; },
+  who(n) { return n.by && n.by !== 'wall' && M.get(n.by) ? M.nm(n.by) : n.by === 'car' ? 'Auto' : 'Tablet'; },
   add(o) {
     const id = uid(), n = JSON.parse(JSON.stringify({ t: o.t || undefined, d: o.d || undefined, c: o.c || 'y', to: o.to && o.to.length ? o.to : undefined, say: o.say ? 1 : undefined, re: o.re || undefined, exp: o.exp || undefined, by: o.by || D.m || (isCar() ? 'car' : 'wall'), dv: D.id, at: Date.now() }));
     Store.set('nt/' + id, n);
@@ -16020,7 +16148,7 @@ const Note = {
   /* ein Zettel groß – am Tablet mit Vorlesen, Herz, Daumen und „Malen“ */
   pop(n, isNew) {
     const k = this.who(n);
-    const x = Mit.pop('<div class="nt big" style="--nc:' + this.col(n) + ';--r:' + this.rot(n) + 'deg">' + (n.d ? '<img src="' + n.d + '" alt="Bild">' : '') + (n.t ? '<p>' + esc(n.t) + '</p>' : '') + '<small>📝 Zettel von ' + esc(k) + (n.to && n.to.length ? ' für ' + esc(joinDe(n.to.map(y => M.name(y)))) : '') + ' · ' + Dt.hm(new Date(n.at)) + '</small></div>' +
+    const x = Mit.pop('<div class="nt big" style="--nc:' + this.col(n) + ';--r:' + this.rot(n) + 'deg">' + (n.d ? '<img src="' + n.d + '" alt="Bild">' : '') + (n.t ? '<p>' + esc(n.t) + '</p>' : '') + '<small>📝 Zettel von ' + esc(k) + (n.to && n.to.length ? ' für ' + esc(joinDe(n.to.map(y => M.nm(y)))) : '') + ' · ' + Dt.hm(new Date(n.at)) + '</small></div>' +
       '<div class="mp-btns"><button class="btn ghost" data-x="say">🔊</button><button class="btn ghost" data-x="rx" data-e="❤️">❤️</button><button class="btn ghost" data-x="rx" data-e="👍">👍</button><button class="btn ghost" data-x="draw">✏️ Malen</button><button class="btn pri" data-x="ok">✓ Gelesen</button></div>',
     { sec: 90, click: (e, off) => {
       const b = e.target.closest('[data-x]'); if (!b) return;
@@ -16038,7 +16166,7 @@ const Note = {
     let who = !wall ? D.m : cand.length === 1 ? cand[0] : null;
     const cols = ['#1D1F24', '#E0603F', '#3B8FD9', '#2E9E5B', '#F2A93B', '#D45AAE'];
     const s = Sheet.open({ title: '✏️ Antwort malen', cls: 'drawsheet', html:
-      (wall ? '<div class="ka-who"><span>Wer malt?</span>' + M.people().map(m => '<button type="button" class="ka-k' + (who === m.id ? ' on' : '') + '" data-k="' + m.id + '" style="--c:' + m.c + '">' + av(m, 40) + '<b>' + esc(m.n) + '</b></button>').join('') + '</div>' : '') +
+      (wall ? '<div class="ka-who"><span>Wer malt?</span>' + M.people().map(m => '<button type="button" class="ka-k' + (who === m.id ? ' on' : '') + '" data-k="' + m.id + '" style="--c:' + m.c + '">' + av(m, 40) + '<b>' + esc(M.nm(m)) + '</b></button>').join('') + '</div>' : '') +
       '<canvas class="dr-c" width="900" height="600"></canvas><div class="dr-tools">' + cols.map((c, i) => '<button type="button" class="dr-col' + (i ? '' : ' on') + '" data-c="' + c + '" style="--cc:' + c + '"></button>').join('') +
       '<button type="button" class="ib" data-w="6">•</button><button type="button" class="ib" data-w="16">●</button><button type="button" class="ib" data-undo="1" aria-label="Zurück">↩</button><button type="button" class="ib" data-clear="1" aria-label="Alles weg">' + ic('trash') + '</button></div>' +
       '<div class="row end sticky"><button type="button" class="btn ghost" data-x="0">Abbrechen</button><button type="button" class="btn pri" data-x="1">Schicken</button></div>' });
@@ -16108,7 +16236,7 @@ const Vote = {
   },
   vote(p, m, i) {
     Store.set('pl/' + p.id + '/v/' + m, i); Snd.ok();
-    const o = p.o[i]; if (isWall() || !D.m) Say.say('Danke, ' + M.name(m) + '! Du hast ' + o.t + ' gewählt.');
+    const o = p.o[i]; if (isWall() || !D.m) Say.say('Danke, ' + M.nm(m) + '! Du hast ' + o.t + ' gewählt.');
     setTimeout(() => { const q = this.get(p.id); if (q) this.finish(q); }, 400);
   },
   finish(p) {
@@ -16291,7 +16419,7 @@ const Talk = {
   /* o.frei: ohne Kamerabild (nur zum Prüfen). Ergebnis: true, sobald man sprechen kann */
   async start(id, o = {}) {
     const c = Cam.get(id); if (!c || !this.can()) return false;
-    if (typeof Ruf !== 'undefined' && Ruf.cur) { toast('Erst den Videoanruf beenden, dann an der Tür sprechen.'); return false; }
+    if (typeof Ruf !== 'undefined' && Ruf.cur) { toast('Erst den Anruf beenden, dann an der Tür sprechen.'); return false; }
     this.stop(); this.err = null;
     const x = this.cur = { id, st: 'verb', step: 'mic', t0: Date.now(), on: 0, tr: [], frei: !!o.frei, ms: null, ws: null, pc: null };
     try { Say.stop(); Ear.stop(); } catch (e) { }
@@ -20381,18 +20509,29 @@ if (typeof Weg !== 'undefined') { const b0 = Weg.banner; Weg.banner = function (
 /* ===== 📹 Videoanruf: Wand-Tablet ↔ Handy (und Handy ↔ Handy der Familie)
    Bild und Ton gehen direkt von Gerät zu Gerät (WebRTC, immer verschlüsselt) – nichts läuft über einen fremden Dienst mit, nichts wird aufgezeichnet.
    Nur das Vermitteln („wer ruft wen, wie erreiche ich dich“) steht kurz in den Familiendaten unter vc/<anruf> und wird nach dem Auflegen gelöscht.
+   Zwei Arten: mit Video – oder als Telefon-Anruf nur mit Ton (au: 1), das können Erwachsene wählen; die Kamera bleibt dann auf beiden Seiten aus. Kinder rufen immer mit Video an.
    Nichts passiert heimlich: Das angerufene Gerät zeigt groß und mit Ton, wer anruft, und es muss immer jemand annehmen. Im Auto gibt es keine Anrufe.
-   vc/<id>: f { d Gerät, m Person, w Wand-Tablet, k Kind, n Name }, t Ziel ('wall' oder Person), at, hb Lebenszeichen, st 'r' klingelt | 'c' verbunden | 'e' vorbei, e Grund,
+   vc/<id>: f { d Gerät, m Person, w Wand-Tablet, k Kind, n Name }, t Ziel ('wall' oder Person), at, au nur Ton, hb Lebenszeichen, st 'r' klingelt | 'c' verbunden | 'e' vorbei, e Grund,
             o { s Angebot, n Nummer }, a { s Antwort, n, d Gerät }, win Gerät, das zuerst abgenommen hat, ri/<gerät> klingelt dort, no/<gerät> abgelehnt, ca|cb/<n> Wege (ICE) */
-const RUF_MS = 45000, RUF_HB = 3000, RUF_STUN = [{ urls: ['stun:stun.cloudflare.com:3478', 'stun:stun.l.google.com:19302'] }];
+const RUF_MS = 45000, RUF_HB = 3000, RUF_STILL = 7000, RUF_STUN = [{ urls: ['stun:stun.cloudflare.com:3478', 'stun:stun.l.google.com:19302'] }];
+/* Bildgröße in Stufen: [kürzere Seite, Bilder je Sekunde, kbit/s]. Handys fangen mit der besten an, Tablets eine kleiner. Kommt ein Gerät nicht hinterher, geht es im Gespräch noch
+   kleiner – für das eigene Bild und für das, was die andere Seite schickt: lieber etwas gröber als Knöpfe, die hängen. */
+const RUF_ST = [[720, 24, 1200], [480, 20, 800], [360, 15, 450], [240, 12, 250]];
 const RUF_EMO = ['❤️', '😂', '👍', '🎉', '🤪'];
 const RUF_IC = '<svg class="ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.2 2.9c.7-.3 1.5 0 1.9.7l1.7 3.3c.3.6.2 1.3-.3 1.8L8.2 10a11.8 11.8 0 0 0 5.8 5.8l1.3-1.3c.5-.5 1.2-.6 1.8-.3l3.3 1.7c.7.4 1 1.2.7 1.9l-.9 2.2c-.3.8-1.1 1.3-2 1.2C10.5 20.5 3.5 13.5 2.8 5.8c-.1-.9.4-1.7 1.2-2z"/></svg>';
+/* eigene Zeichen für die Knöpfe: Mikrofon (durchgestrichen = stumm) und „andere Kamera“ */
+const RUF_MIC = '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2M8.8 21.2h6.4"/><path class="sl" d="M4 3.5 20 20.5"/></svg>';
+const RUF_FLIP = '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.2 10.2A8 8 0 0 1 18.6 7M19.8 13.8A8 8 0 0 1 5.4 17"/><path d="M19.2 3.2V7.4H15M4.8 20.8v-4.2H9"/><circle cx="12" cy="12" r="2.6" fill="currentColor" stroke="none"/></svg>';
 const Ruf = {
   cur: null, hbs: new Map(), done: new Set(), ice: null, last: 0,
   can() { return typeof RTCPeerConnection !== 'undefined' && !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia) && !isCar(); },
   /* große Knöpfe und Ansagen: am Wand-Tablet und auf Geräten im Kids-Modus */
   big() { return isWall() || (typeof Kids !== 'undefined' && Kids.on()); },
   kidsOk() { return setting('vcKids', true) !== false; },
+  /* bedient das Gerät gerade ein Erwachsener? (nur dann steht „Telefon oder Video“ zur Wahl) – und welche Art ist gemerkt? */
+  erw() { return !(typeof Kids !== 'undefined' && Kids.on()) && (M.get(D.m) || {}).r !== 'k'; },
+  nurTon() { return this.erw() && !!D.rufTon; },
+  artHtml() { return !this.erw() ? '' : '<div class="rf-art" role="group" aria-label="Wie anrufen?">' + [[1, RUF_IC, 'Telefon'], [0, '📹', 'Video']].map(([v, e, t]) => '<button type="button" data-act="rufArt" data-v="' + v + '" aria-pressed="' + (this.nurTon() === !!v) + '"><i>' + e + '</i>' + t + '</button>').join('') + '</div>'; },
   id() { return 'vc_' + uid().replace(/[^a-z0-9]/gi, ''); },
   /* direkt schreiben (nicht über die Offline-Schlange: Ein Anruf von vorhin darf nicht später nachgereicht werden) */
   put(p, v, m = 'PUT') { return fetch(DB_URL + '/k/' + D.fk + '/vc/' + p + '.json', { method: m, body: m === 'DELETE' ? undefined : JSON.stringify(v), keepalive: m !== 'PUT' || JSON.stringify(v).length < 6e4 }).then(r => { if (!r.ok) throw new Error('Vermittlung: HTTP ' + r.status); return true; }); },
@@ -20409,6 +20548,8 @@ const Ruf = {
     const t = M.parents().concat(M.kids()).filter(p => p.id !== (isWall() ? '' : D.m) && this.phone(p.id)).map(p => ({ k: p.id, n: p.n, m: p }));      // Kinder nur, wenn sie ein eigenes Gerät haben
     const w = !isWall() && this.hasWall() ? [{ k: 'wall', n: 'Tablet', wall: true }] : []; return (M.get(D.m) || {}).r === 'k' ? t.concat(w) : w.concat(t);      // auf dem Gerät eines Kindes stehen Papa und Mama vorne
   },
+  /* Kann eine Mitteilung dort klingeln, auch wenn die App zu ist? (Fire-Tablets können das nicht, und auf manchen Handys sind Mitteilungen aus) */
+  weckbar(k) { return Object.entries(getP(S(), 'push/subs') || {}).some(([id, x]) => id !== D.id && x && x.s && x.m === k); },
   /* welches Gerät klingelt dort? Eigener Gerätename, sonst die Art („iPhone“, „Fire-Tablet“); mehrere mit „+“ */
   gear(t) {
     const w = t.wall && this.devs().filter(d => d.ro === 'wall' && d.id !== D.id), ohne = d => { const s = String(d.nm || 'Handy'), n = ' ' + (d.m ? M.name(d.m) : ''); return n.length > 1 && s.endsWith(n) ? s.slice(0, -n.length) : s; }, nm = d => d.cn && d.nm ? d.nm : d.ty || ohne(d);
@@ -20420,14 +20561,18 @@ const Ruf = {
   face(t, size) { return t.wall || t === 'wall' ? '<span class="rf-tab" style="--s:' + size + 'px"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="4" y="10" width="40" height="28" rx="5" fill="#2B3A67"/><rect x="7.5" y="13" width="33" height="22" rx="2.5" fill="#BFE6FF"/><path d="M15 27v-6.2l9-6 9 6V31a1.6 1.6 0 0 1-1.6 1.6H16.6A1.6 1.6 0 0 1 15 31z" fill="#FFF" stroke="#E0603F" stroke-width="1.6" stroke-linejoin="round"/><path d="M24 29.6c-3.2-2.1-4.2-3.5-4.2-5a2.1 2.1 0 0 1 4.2-.7 2.1 2.1 0 0 1 4.2.7c0 1.5-1 2.9-4.2 5z" fill="#E0603F"/></svg></span>' : av(t.m || t, size); },
   meName(kid) { const k = kid && M.get(kid); return isWall() ? (k ? k.n : 'Das Tablet') : (M.name(D.m) || D.nm || 'Jemand'); },
   /* Wie nennt man die Person den Kindern gegenüber? („Papa“, „Mama“ – unter Familie & Profile eingetragen) */
-  call4(m) { const p = M.get(m); return p ? ({ mama: 'Mama', papa: 'Papa', oma: 'Oma', opa: 'Opa' }[p.ka] || p.n) : ''; },
+  call4(m) { const p = M.get(m); return p ? M.call(p) : ''; },
 
   /* ---------- Kamera und Mikrofon ---------- */
-  async media(front = true) {
+  /* mit welcher Stufe fängt dieses Gerät an? */
+  lv0() { return isWall() || /Android|Silk\/|\bKF[A-Z]{3,}/.test(navigator.userAgent) ? 1 : 0; },
+  bild(front) { const [h, fps] = RUF_ST[this.lv0()]; return { facingMode: front, width: { ideal: h > 480 ? 1280 : 640 }, height: { ideal: h }, frameRate: { ideal: fps, max: fps + 6 } }; },
+  async media(front = true, au = false) {
     if (typeof Talk !== 'undefined') Talk.stop();                       // ein Gespräch zur Zeit: das Mikrofon zur Haustür geht vorher aus
     if (typeof Rec !== 'undefined') Rec.close();                        // und ein laufendes Video vom Besuch
     try { if (navigator.audioSession) navigator.audioSession.type = 'play-and-record'; } catch (e) { }                                  // iPhone: hören und sprechen zugleich (Vorlesen stellt sonst auf „nur hören“)
-    const v = { facingMode: front ? 'user' : 'environment', width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 24, max: 30 } }, a = { echoCancellation: true, noiseSuppression: true, autoGainControl: true };
+    const v = this.bild(front ? 'user' : 'environment'), a = { echoCancellation: true, noiseSuppression: true, autoGainControl: true };
+    if (au) return navigator.mediaDevices.getUserMedia({ video: false, audio: a });
     try { return await navigator.mediaDevices.getUserMedia({ video: v, audio: a }); }
     catch (e) {
       if (e && (e.name === 'NotFoundError' || e.name === 'OverconstrainedError' || e.name === 'NotReadableError')) {      // keine Kamera oder gerade belegt → wenigstens sprechen
@@ -20436,11 +20581,11 @@ const Ruf = {
       throw e;
     }
   },
-  why(e) {
+  why(e, au) {
     const n = e && e.name || '';
-    if (n === 'NotAllowedError' || n === 'SecurityError') return 'Kamera und Mikrofon sind hier noch nicht erlaubt.';
-    if (n === 'NotFoundError') return 'Dieses Gerät hat keine Kamera und kein Mikrofon.';
-    if (n === 'NotReadableError') return 'Die Kamera wird gerade von einer anderen App benutzt.';
+    if (n === 'NotAllowedError' || n === 'SecurityError') return au ? 'Das Mikrofon ist hier noch nicht erlaubt.' : 'Kamera und Mikrofon sind hier noch nicht erlaubt.';
+    if (n === 'NotFoundError') return au ? 'Dieses Gerät hat kein Mikrofon.' : 'Dieses Gerät hat keine Kamera und kein Mikrofon.';
+    if (n === 'NotReadableError') return (au ? 'Das Mikrofon' : 'Die Kamera') + ' wird gerade von einer anderen App benutzt.';
     return (e && e.message) || String(e);
   },
   /* Wege durchs Netz: kostenlose Auskunft (STUN) – und, wenn eingerichtet, die Umleitung von Cloudflare für unterwegs (TURN, kurzlebige Zugangsdaten von der Zwischenstation) */
@@ -20457,32 +20602,32 @@ const Ruf = {
   },
 
   /* ---------- anrufen ---------- */
-  async call(to, kid) {
-    if (!this.can()) return toast('Videoanrufe gehen auf diesem Gerät nicht.', { bad: true });
+  async call(to, kid, au = this.nurTon()) {
+    if (!this.can()) return toast('Anrufe gehen auf diesem Gerät nicht.', { bad: true });
     if (this.cur || Date.now() - this.last < 1500) return; this.last = Date.now(); this.mis = null; this.rail();
     const t = this.targets().find(x => x.k === to); if (!t) return toast('Dieses Gerät ist gerade nicht erreichbar.', { bad: true });
     if (t.wall && this.nacht() && !await UI.confirm('Am Tablet ist gerade Nachtruhe. Trotzdem klingeln?', { ok: 'Ja, klingeln' })) return; if (this.cur) return;
-    const id = this.id(), c = this.cur = { id, role: 'a', to, t, kid: kid || '', st: 'r', n: 0, cand: [], got: 0, t0: Date.now(), front: true };
+    const id = this.id(), c = this.cur = { id, role: 'a', to, t, kid: kid || '', st: 'r', n: 0, cand: [], got: 0, t0: Date.now(), front: true, lv: this.lv0(), au: !!au };
     this.show(c); this.ton(c, 'frei'); if (this.big()) Say.say('Ich rufe ' + (t.wall ? 'das Tablet' : this.call4(to)) + ' an.');
-    try { c.me = await this.media(); } catch (e) { return this.fail(c, this.why(e), 'Die Kamera ist noch nicht erlaubt. Hol bitte Mama oder Papa.'); }
+    try { c.me = await this.media(true, c.au); } catch (e) { return this.fail(c, this.why(e, c.au), 'Die Kamera ist noch nicht erlaubt. Hol bitte Mama oder Papa.'); }
     if (this.cur !== c) return this.stopMedia(c); this.local(c);
     try {
       await this.peer(c); const o = await c.pc.createOffer(); await c.pc.setLocalDescription(o); if (this.cur !== c) return;
-      await this.put(id, { f: { d: D.id, m: isWall() ? '' : (D.m || ''), w: isWall() ? 1 : 0, k: c.kid, n: this.meName(c.kid) }, t: to, at: Date.now(), hb: 1, st: 'r', o: { s: c.pc.localDescription.sdp, n: 0 } });
+      await this.put(id, { f: { d: D.id, m: isWall() ? '' : (D.m || ''), w: isWall() ? 1 : 0, k: c.kid, n: this.meName(c.kid) }, t: to, au: c.au ? 1 : undefined, at: Date.now(), hb: 1, st: 'r', o: { s: c.pc.localDescription.sdp, n: 0 } });
       c.on = true; this.flushCand(c);
     } catch (e) { return this.fail(c, 'Der Anruf kommt gerade nicht zustande: ' + e.message, 'Das klappt gerade nicht. Versuch es gleich nochmal.'); }
     let hb = 1; c.hb = setInterval(() => { if (this.cur === c && c.st === 'r') this.quiet(id + '/hb', ++hb); }, RUF_HB);
-    c.to2 = setTimeout(() => this.cur === c && c.st === 'r' && this.end('miss'), RUF_MS);
-    /* Handy klingeln lassen: Mitteilung, alle 8 Sekunden wieder (die erste nach 2,5 s – falls ein Kind sich vertippt hat) */
-    if (t.wall) c.ps = setTimeout(() => { if (this.cur === c && c.st === 'r' && !c.ri) Push.send(['wall'], '📹 ' + this.meName() + ' ruft an', 'Videoanruf – antippen und dann annehmen', { tag: 'ruf', url: './?ruf=' + id, ttl: 40 }); }, 5000);      // das Tablet meldet sich nicht (App zu) – dann über eine Mitteilung
-    else { let n = 0; const go = () => { if (this.cur !== c || c.st !== 'r' || n++ >= 5) return; c.np = n; Push.send([to], '📹 ' + this.meName(c.kid) + (isWall() && c.kid ? ' ruft vom Tablet an' : ' ruft an'), 'Videoanruf – antippen und dann annehmen', { tag: 'ruf', url: './?ruf=' + id, ttl: 40 }); c.ps = setTimeout(go, 8000); }; c.ps = setTimeout(go, 2500); }
+    c.to2 = setTimeout(() => this.cur === c && c.st === 'r' && this.end('miss'), RUF_MS); c.sg = setTimeout(() => this.cur === c && this.draw(c), RUF_STILL + 300);
+    /* Handy klingeln lassen: Mitteilung, alle 4 Sekunden wieder (die erste nach 2,5 s – falls ein Kind sich vertippt hat). Die späteren verfallen schnell: War das Handy kurz ohne Netz, soll es danach nicht zehnmal hintereinander klingeln. */
+    if (t.wall) c.ps = setTimeout(() => { if (this.cur === c && c.st === 'r' && !c.ri) Push.send(['wall'], (c.au ? '📞 ' : '📹 ') + this.meName() + ' ruft an', (c.au ? 'Anruf (nur Ton)' : 'Videoanruf') + ' – antippen und dann annehmen', { tag: 'ruf', url: './?ruf=' + id, ttl: 40 }); }, 5000);      // das Tablet meldet sich nicht (App zu) – dann über eine Mitteilung
+    else { let n = 0; const go = () => { if (this.cur !== c || c.st !== 'r' || n++ >= 11) return; c.np = n; Push.send([to], (c.au ? '📞 ' : '📹 ') + this.meName(c.kid) + (isWall() && c.kid ? ' ruft vom Tablet an' : ' ruft an'), (c.au ? 'Anruf (nur Ton)' : 'Videoanruf') + ' – antippen und dann annehmen', { tag: 'ruf', url: './?ruf=' + id, ttl: n > 1 ? 12 : 40 }); c.ps = setTimeout(go, 4000); }; c.ps = setTimeout(go, 2500); }
   },
 
   /* ---------- Verbindung ---------- */
   async peer(c) {
     const pc = c.pc = new RTCPeerConnection({ iceServers: await this.servers(), bundlePolicy: 'max-bundle' });
     for (const tr of c.me.getTracks()) pc.addTrack(tr, c.me);
-    if (!c.me.getVideoTracks().length) pc.addTransceiver('video', { direction: 'recvonly' });      // ohne eigene Kamera trotzdem sehen
+    if (!c.au && !c.me.getVideoTracks().length) pc.addTransceiver('video', { direction: 'recvonly' });      // ohne eigene Kamera trotzdem sehen
     pc.onicecandidate = e => { if (!e.candidate) return; c.cand.push(e.candidate.toJSON()); this.flushCand(c); };
     pc.ontrack = e => { c.them = e.streams[0] || c.them || new MediaStream(); if (!e.streams[0]) c.them.addTrack(e.track); this.remote(c); };
     pc.onconnectionstatechange = () => this.state(c);
@@ -20498,15 +20643,15 @@ const Ruf = {
     try { for (const w of c.wait.splice(0)) try { await c.pc.addIceCandidate(w.x); } catch (e) { if (++w.n < 5) c.wait.push(w); } } finally { c.adding = false; }      // gehört ein Weg zu einer neuen Runde (Netzwechsel), klappt er erst mit deren Angebot
   },
   chan(c, ch) {
-    c.ch = ch; ch.onmessage = e => { let d = {}; try { d = JSON.parse(e.data); } catch (x) { } if (d.e) this.fly(d.e, true); if (d.hang) this.end('hang', true); if ('v' in d || 'a' in d) { c.th = Object.assign({}, c.th, d); this.draw(c); } };
+    c.ch = ch; ch.onmessage = e => { let d = {}; try { d = JSON.parse(e.data); } catch (x) { } if (d.e) this.fly(d.e, true); if (d.hang) this.end('hang', true); if ('q' in d && (+d.q || 0) !== (c.lw || 0)) { c.lw = +d.q || 0; this.rate(c); } if ('v' in d || 'a' in d) { c.th = Object.assign({}, c.th, d); this.draw(c); } };
     ch.onopen = () => this.tell(c);
   },
   send(o) { const c = this.cur; try { if (c && c.ch && c.ch.readyState === 'open') { c.ch.send(JSON.stringify(o)); return true; } } catch (e) { } return false; },
-  tell(c) { const v = c.me && c.me.getVideoTracks()[0], a = c.me && c.me.getAudioTracks()[0]; this.send({ v: !!(v && v.enabled), a: !!(a && a.enabled) }); },
+  tell(c) { const v = c.me && c.me.getVideoTracks()[0], a = c.me && c.me.getAudioTracks()[0]; this.send({ v: !!(v && v.enabled), a: !!(a && a.enabled), q: c.lv || 0 }); },
   state(c) {
     const s = c.pc && c.pc.connectionState; if (this.cur !== c) return;
     if (s === 'connected') {
-      if (c.st !== 'c') { c.st = 'c'; c.t1 = Date.now(); this.ton(c); clearInterval(c.hb); clearTimeout(c.to2); clearTimeout(c.ps); if (c.role === 'a') this.quiet(c.id + '/st', 'c'); this.rate(c); this.tell(c); c.tick = setInterval(() => this.draw(c), 1000); }
+      if (c.st !== 'c') { c.st = 'c'; c.t1 = Date.now(); this.ton(c); clearInterval(c.hb); clearTimeout(c.to2); clearTimeout(c.ps); if (c.role === 'a') this.quiet(c.id + '/st', 'c'); this.rate(c); this.tell(c); document.body.classList.add('rufc'); c.tick = setInterval(() => { this.draw(c); this.puls(c); }, 1000); }
       clearTimeout(c.lost); c.weak = false; c.tries = 0; this.draw(c);
     }
     if (s === 'disconnected') { c.weak = true; this.draw(c); clearTimeout(c.lost); c.lost = setTimeout(() => this.again(c), 3000); }
@@ -20519,8 +20664,25 @@ const Ruf = {
     if (c.role === 'a') try { const o = await c.pc.createOffer({ iceRestart: true }); await c.pc.setLocalDescription(o); c.n++; await this.put(c.id + '/o', { s: c.pc.localDescription.sdp, n: c.n }); } catch (e) { Log.add('Anruf: ' + e.message); }
     clearTimeout(c.lost); c.lost = setTimeout(() => this.again(c), 7000);
   },
-  /* höchstens 1,2 Mbit/s fürs Bild – reicht für ein gutes Bild und schont das Datenvolumen unterwegs */
-  rate(c) { try { for (const s of c.pc.getSenders()) if (s.track && s.track.kind === 'video') { const p = s.getParameters(); if (!p.encodings || !p.encodings.length) p.encodings = [{}]; p.encodings[0].maxBitrate = 1200000; s.setParameters(p).catch(() => { }); } } catch (e) { } },
+  /* So groß geht das eigene Bild hinaus: nach der kleineren Stufe von beiden Geräten. Höchstens 1,2 Mbit/s – reicht für ein gutes Bild und schont das Datenvolumen unterwegs. */
+  rate(c, n = 0) {
+    const [h, fps, kb] = RUF_ST[Math.min(RUF_ST.length - 1, Math.max(c.lv || 0, c.lw || 0))];
+    try {
+      for (const s of c.pc.getSenders()) if (s.track && s.track.kind === 'video') {
+        const g = s.track.getSettings ? s.track.getSettings() : {}, k = Math.min(g.width || 0, g.height || 0), p = s.getParameters(); if (!p.encodings || !p.encodings.length) p.encodings = [{}];
+        Object.assign(p.encodings[0], { maxBitrate: kb * 1000, maxFramerate: fps, scaleResolutionDownBy: k > h ? k / h : 1 });
+        s.setParameters(p).catch(() => { if (n < 3 && this.cur === c) setTimeout(() => this.cur === c && this.rate(c, n + 1), 500); });
+      }
+    } catch (e) { }
+  },
+  /* Kommt das Gerät hinterher? Einmal je Sekunde: Wie lange dauern fünf gezeichnete Bilder? Dreimal hintereinander zu lange (unter 12 Bilder je Sekunde) → eine Stufe kleiner, für den Rest des Gesprächs */
+  puls(c) {
+    if (c.au || document.visibilityState !== 'visible' || c.mi) return; const t = performance.now(), g = c.pg = (c.pg || 0) + 1; let n = 0; c.mi = true;
+    const f = () => {
+      if (this.cur !== c || c.pg !== g) return; if (++n < 5) return requestAnimationFrame(f); c.mi = false; const d = c.lag = (performance.now() - t) / 5; c.zn = d > 85 ? (c.zn || 0) + 1 : 0;
+      if (c.zn >= 3 && c.lv < RUF_ST.length - 1) { c.zn = 0; c.lv++; Log.add('Anruf: Gerät kommt nicht hinterher – Bild kleiner (Stufe ' + c.lv + ')'); this.rate(c); this.tell(c); }
+    }; requestAnimationFrame(f);
+  },
 
   /* ---------- Neues unter vc/… ---------- */
   on() {
@@ -20560,7 +20722,7 @@ const Ruf = {
 
   /* ---------- es klingelt ---------- */
   ring(id, o) {
-    const c = this.cur = { id, role: 'b', from: o.f, st: 'r', n: 0, cand: [], on: true, seenDb: true, t0: Date.now(), front: true };
+    const c = this.cur = { id, role: 'b', from: o.f, st: 'r', n: 0, cand: [], on: true, seenDb: true, t0: Date.now(), front: true, lv: this.lv0(), au: !!o.au };
     if (typeof Night !== 'undefined' && isWall() && Night.on) { Night.wakeUntil = Date.now() + 10 * 60000; Night.hide(); } if (typeof Frame !== 'undefined' && Frame.on) Frame.stop(); Idle.last = Date.now();
     this.show(c); this.ton(c, 'klingel'); this.quiet(id + '/ri/' + D.id, 1);
     const n = this.whoName(c); if (this.big()) { const sag = () => this.cur === c && c.st === 'r' && !c.pc && Say.say(n + ' ruft an!'); setTimeout(sag, 700); c.sag = setInterval(sag, 9000); }
@@ -20570,7 +20732,7 @@ const Ruf = {
   whoName(c) { const f = c.from; if (f.w) { const k = f.k && M.get(f.k); return k ? k.n : 'Das Tablet'; } return this.big() ? this.call4(f.m) || f.n : M.name(f.m) || f.n || 'Jemand'; },
   async accept() {
     const c = this.cur; if (!c || c.role !== 'b' || c.pc || c.acc) return; c.acc = true; this.ton(c); clearInterval(c.sag); try { speechSynthesis.cancel(); } catch (e) { } this.draw(c);
-    try { c.me = await this.media(); } catch (e) { c.acc = false; this.quiet(c.id + '/no/' + D.id, 'n'); return this.fail(c, this.why(e), 'Die Kamera ist noch nicht erlaubt.'); }
+    try { c.me = await this.media(true, c.au); } catch (e) { c.acc = false; this.quiet(c.id + '/no/' + D.id, 'n'); return this.fail(c, this.why(e, c.au), (c.au ? 'Das Mikrofon' : 'Die Kamera') + ' ist noch nicht erlaubt.'); }
     if (this.cur !== c) return this.stopMedia(c); this.local(c);
     const o = getP(S(), 'vc/' + c.id); if (!o || !o.o || o.st !== 'r' || (o.win && o.win !== D.id)) return this.end('hang', true);
     try {
@@ -20587,17 +20749,19 @@ const Ruf = {
     if (!remote) { try { if (c.ch && c.ch.readyState === 'open') c.ch.send('{"hang":1}'); } catch (e) { } if (c.on) this.quiet(c.id, { st: 'e', e: why }, 'PATCH'); }
     /* wer auflegt, räumt die Vermittlungsdaten nach 4 s weg; ist das Gerät da schon zu, macht es das andere nach 12 s – aber nur, wenn der Anruf wirklich vorbei ist (vielleicht sprechen dort noch andere) */
     setTimeout(() => { if (c.role === 'a' || !remote || getP(S(), 'vc/' + c.id + '/st') === 'e') this.quiet(c.id, null, 'DELETE'); }, c.role === 'a' || !remote ? 4000 : 12000);
-    this.ton(c); for (const k of ['hb', 'sag', 'wd', 'tick']) clearInterval(c[k]); for (const k of ['to2', 'ps', 'ct', 'lost', 'bz']) clearTimeout(c[k]);
+    this.ton(c); for (const k of ['hb', 'sag', 'wd', 'tick']) clearInterval(c[k]); for (const k of ['to2', 'ps', 'ct', 'lost', 'bz', 'sg']) clearTimeout(c[k]);
     this.stopMedia(c); try { c.pc && c.pc.close(); } catch (e) { }
     const m = c.role === 'a' && c.st === 'r', wer = c.t ? (c.t.wall ? 'Am Tablet' : this.big() ? this.call4(c.to) : c.t.n) : '';
-    const tx = (c.role === 'a' ? { miss: wer + (c.t.wall ? ' geht gerade niemand ran.' : ' geht gerade nicht ran.'), no: wer + (c.t.wall ? ' wurde abgelehnt.' : ' kann gerade nicht.'), busy: wer + (c.t.wall ? ' wird gerade telefoniert.' : ' telefoniert gerade.') } : {})[why]      // diese drei sieht nur, wer angerufen hat
+    const tx = (c.role === 'a' ? { miss: this.still(c) ? 'Nicht erreichbar – dort ist der Familienplaner gerade nicht offen.' : wer + (c.t.wall ? ' geht gerade niemand ran.' : ' geht gerade nicht ran.'), no: wer + (c.t.wall ? ' wurde abgelehnt.' : ' kann gerade nicht.'), busy: wer + (c.t.wall ? ' wird gerade telefoniert.' : ' telefoniert gerade.') } : {})[why]      // diese drei sieht nur, wer angerufen hat
       || { net: 'Die Verbindung kam nicht zustande.', else: 'Auf einem anderen Gerät angenommen.' }[why];
     /* auch wer vorher auflegt, hat angerufen: Die Mitteilung „verpasst“ ersetzt dann das „ruft an“ auf dem Handy */
     if (m && !c.win && c.t && !c.t.wall && (why === 'miss' || (c.np && (why === 'busy' || (why === 'hang' && !remote))))) this.missed(c);
     if (c.role === 'b') this.tidy();
     this.bye(c, tx || (c.t1 ? 'Gespräch beendet – ' + this.dauer(c) : ''), m || why === 'net');
-    if (why === 'net' && !isWall()) toast('Tipp: Unterwegs hilft oft die kostenlose Umleitung – unter Mehr → Videoanruf.', { ms: 7000 });
-    document.body.classList.remove('rufon'); Wake.sync(); this.streams(true);
+    if (why === 'net' && !isWall()) toast('Tipp: Unterwegs hilft oft die kostenlose Umleitung – unter Mehr → Anrufen.', { ms: 7000 });
+    document.body.classList.remove('rufon', 'rufc'); Wake.sync(); this.streams(true);
+    /* was sich währenddessen in der Familie geändert hat, jetzt nachzeichnen */
+    UI.refresh(); if (Kids.el) Kids.refresh(); if (typeof Mit !== 'undefined') setTimeout(() => Mit.check(), 4000);
     if (c.door && isWall() && Date.now() - (c.door.at || 0) < 4 * 60000) setTimeout(() => Bell.ring(c.door).catch(() => { }), 500);
     /* am Tablet verpasst: das Gesicht bleibt mit einem Punkt am 📹-Knopf stehen – antippen ruft zurück */
     if (c.role === 'b' && this.big()) { if (c.st === 'r' && !c.acc && why !== 'else' && why !== 'no') this.mis = { m: c.from.m || '', at: Date.now() }; else this.mis = null; this.rail(); if (typeof Kids !== 'undefined' && Kids.el) Kids.draw(); }
@@ -20607,13 +20771,13 @@ const Ruf = {
   dauer(c) { const s = Math.max(0, Math.round((Date.now() - (c.t1 || Date.now())) / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); },
   /* verpasst: Mitteilung zum Nachlesen, und „Was ist neu“ */
   missed(c) {
-    const who = this.meName(c.kid); Push.send([c.to], '📹 Verpasster Videoanruf', who + (isWall() && c.kid ? ' hat vom Tablet angerufen' : ' hat angerufen') + ' – ' + Dt.hm(new Date()) + ' Uhr', { tag: 'ruf', url: './?rufe=' + (isWall() ? 'wall' : D.m || ''), ttl: 86400 });
+    const who = this.meName(c.kid); Push.send([c.to], c.au ? '📞 Verpasster Anruf' : '📹 Verpasster Videoanruf', who + (isWall() && c.kid ? ' hat vom Tablet angerufen' : ' hat angerufen') + ' – ' + Dt.hm(new Date()) + ' Uhr', { tag: 'ruf', url: './?rufe=' + (isWall() ? 'wall' : D.m || ''), ttl: 86400 });
     /* in „Was ist neu“ höchstens ein Eintrag je halbe Stunde und Person – Kinder probieren es gern mehrmals */
-    const lg = this.lg = this.lg || {}; if (Date.now() - (lg[c.to] || 0) > 30 * 60000) { lg[c.to] = Date.now(); try { Act.log('vc', 'hat per Video angerufen (nicht angenommen)', { m: c.kid || D.m || '' }); } catch (e) { } }
+    const lg = this.lg = this.lg || {}; if (Date.now() - (lg[c.to] || 0) > 30 * 60000) { lg[c.to] = Date.now(); try { Act.log('vc', 'hat ' + (c.au ? '' : 'per Video ') + 'angerufen (nicht angenommen)', { m: c.kid || D.m || '' }); } catch (e) { } }
   },
 
   /* „… ruft an“ verschwindet aus der Mitteilungszentrale, sobald die App offen ist (dort klingelt sie ja selbst) – „verpasst“ bleibt stehen */
-  tidy() { try { navigator.serviceWorker.getRegistration().then(r => r && r.getNotifications({ tag: 'ruf' })).then(l => (l || []).forEach(n => /[?]ruf=/.test((n.data || {}).url || '') && n.close())).catch(() => { }); } catch (e) { } },
+  tidy() { try { navigator.serviceWorker.getRegistration().then(r => r && r.getNotifications()).then(l => (l || []).forEach(n => /^ruf/.test(n.tag || '') && /[?]ruf=/.test((n.data || {}).url || '') && n.close())).catch(() => { }); } catch (e) { } },
   /* Mitteilung zu spät angetippt: Der Anruf ist vorbei – sagen und Zurückrufen anbieten (vorher warten, bis die Familiendaten frisch geladen sind) */
   spaet(id) {
     const t0 = Date.now(), seh = () => {
@@ -20640,11 +20804,19 @@ const Ruf = {
   /* Es klingelt an der Haustür, während hier telefoniert wird: Hinweis im Gespräch – die Kamera kommt gleich nach dem Auflegen */
   door(a, t) { const c = this.cur; if (!c) return false; c.door = a; Snd.chime(); const o = $('.rf-door', c.el); if (o) o.remove(); const d = document.createElement('div'); d.className = 'rf-door'; d.innerHTML = '🔔 <b>' + esc(t) + '</b>'; c.el.appendChild(d); setTimeout(() => d.remove(), 20000); return true; },
 
+  /* Das andere Gerät hat sich nach ein paar Sekunden nicht gemeldet, und eine Mitteilung kann es nicht wecken: Dort klingelt nichts. Das sollen Erwachsene gleich wissen, statt 45 Sekunden zu warten. */
+  still(c) { return c.role === 'a' && c.st === 'r' && !!c.on && !c.ri && !c.st2 && Date.now() - c.t0 > RUF_STILL && this.erw() && !this.weckbar(c.to); },
+
   /* ---------- Bild ---------- */
   show(c) {
     this.streams(false); document.body.classList.add('rufon'); Wake.sync(); $$('#ruf').forEach(x => x.remove()); const el = c.el = document.createElement('div'); el.id = 'ruf'; el.className = 'ruf ' + (c.role === 'a' ? 'out' : 'in') + (this.big() ? ' wall' : '');
     el.innerHTML = '<video class="rf-them" playsinline autoplay></video><div class="rf-who"></div><video class="rf-me" playsinline autoplay muted></video><div class="rf-top"></div><div class="rf-emo"></div><div class="rf-bar"></div>';
-    document.body.appendChild(el); el.addEventListener('click', e => { const b = e.target.closest('[data-rf]'); if (!b) return; Idle.last = Date.now(); const x = b.dataset.rf; if (x === 'ja') this.accept(); if (x === 'nein') this.decline(); if (x === 'aus') this.end('hang'); if (x === 'mic') this.tog('audio'); if (x === 'cam') this.tog('video'); if (x === 'flip') this.flip(); if (x === 'e') { this.fly(b.dataset.e); this.send({ e: b.dataset.e }); } });
+    document.body.appendChild(el);
+    /* „stumm“ wirkt schon beim Drücken, nicht erst beim Loslassen – der Klick danach zählt dann nicht noch einmal (Tastatur und Bedienhilfen schicken nur den Klick) */
+    el.addEventListener('pointerdown', e => { if (e.button > 0 || !e.target.closest('[data-rf="mic"]')) return; c.pd = true; Idle.last = Date.now(); this.stumm(); });
+    const los = () => setTimeout(() => { c.pd = false; }, 700); el.addEventListener('pointerup', los); el.addEventListener('pointercancel', los);
+    el.addEventListener('touchstart', () => { }, { passive: true });                               // iPhone: erst damit zeigen Knöpfe, dass sie gedrückt sind
+    el.addEventListener('click', e => { const b = e.target.closest('[data-rf]'); if (!b) return; Idle.last = Date.now(); const x = b.dataset.rf; if (x === 'ja') this.accept(); if (x === 'nein') this.decline(); if (x === 'aus') this.end('hang'); if (x === 'mic') { if (c.pd) c.pd = false; else this.stumm(); } if (x === 'flip') this.flip(); if (x === 'e') { this.fly(b.dataset.e); this.send({ e: b.dataset.e }); } });
     this.draw(c);
   },
   local(c) { const v = c.el && $('.rf-me', c.el); if (!v) return; v.srcObject = c.me; v.classList.toggle('on', !!c.me.getVideoTracks().length); v.play().catch(() => { }); },
@@ -20656,22 +20828,33 @@ const Ruf = {
   draw(c) {
     const el = c.el; if (!el) return; const f = c.from, on = c.st === 'c', t = c.t, who = c.role === 'a' ? (t.wall ? 'Tablet' : this.big() ? this.call4(c.to) : t.n) : this.whoName(c);
     const p = c.role === 'a' ? (t.wall ? 'wall' : t.m) : f.w ? (f.k && M.get(f.k)) || 'wall' : M.get(f.m) || 'wall';
-    const st = on ? '' : c.role === 'b' ? (c.acc ? 'Verbinde …' : f.w && f.k ? 'ruft vom Tablet an' : 'ruft an') : c.st2 ? 'Verbinde …' : c.ri ? 'Es klingelt …' : 'Rufe an …';
-    el.classList.toggle('live', on); el.classList.toggle('noimg', on && !!c.th && c.th.v === false);
+    const ton = !c.au ? '' : this.erw() ? ' · nur Ton' : '', st = on ? '' : c.role === 'b' ? (c.acc ? 'Verbinde …' : (f.w && f.k ? 'ruft vom Tablet an' : 'ruft an') + ton) : c.st2 ? 'Verbinde …' : this.still(c) ? 'Das Gerät meldet sich nicht. Ist dort der Familienplaner offen?' : (c.ri ? 'Es klingelt …' : 'Rufe an …') + ton;
+    el.classList.toggle('live', on); el.classList.toggle('noimg', on && (c.au || !!c.th && c.th.v === false));
     const sz = this.big() ? 210 : 150, wh = $('.rf-who', el), ws = '<div class="rf-av">' + (p === 'wall' ? this.face('wall', sz) : av(p, sz)) + '</div><b>' + esc(who) + '</b><span>' + st + '</span>'; if (wh.dataset.h !== ws) { wh.dataset.h = ws; wh.innerHTML = ws; UI.blobs(wh); }
     const top = $('.rf-top', el), ts = on ? '<b>' + esc(who) + '</b><i>' + this.dauer(c) + '</i>' + (c.th && c.th.a === false ? '<em aria-label="Mikrofon ist dort aus">🔇</em>' : '') + (c.weak ? '<em>Verbindung wackelt …</em>' : '') : ''; if (top.dataset.h !== ts) { top.dataset.h = ts; top.innerHTML = ts; }
-    const v = c.me && c.me.getVideoTracks()[0], a = c.me && c.me.getAudioTracks()[0], bt = (x, e, n, cl) => '<button type="button" class="rf-b ' + (cl || '') + '" data-rf="' + x + '" aria-label="' + n + '">' + e + '</button>';
+    /* Knöpfe: stumm, andere Kamera (nicht am Wand-Tablet), auflegen. „Kamera aus“ gibt es bewusst nicht – Kinder drücken es sonst aus Versehen. */
+    const v = c.me && c.me.getVideoTracks()[0], bt = (x, e, n, cl) => '<button type="button" class="rf-b ' + (cl || '') + '" data-rf="' + x + '" aria-label="' + n + '">' + e + '</button>';
     const bs = c.role === 'b' && !c.acc && !on ? bt('nein', RUF_IC, 'Ablehnen', 'red') + bt('ja', RUF_IC, 'Annehmen', 'green') :
-      (on ? bt('mic', a && a.enabled ? '🎤' : '🔇', 'Mikrofon', a && a.enabled ? '' : 'off') + (v ? bt('cam', v.enabled ? '📷' : '🚫', 'Kamera', v.enabled ? '' : 'off') : '') + (v && !isWall() ? bt('flip', '🔄', 'Kamera wechseln') : '') : '') + bt('aus', RUF_IC, 'Auflegen', 'red');
-    const bar = $('.rf-bar', el); if (bar.dataset.h !== bs) { bar.dataset.h = bs; bar.innerHTML = bs; }
+      (on ? bt('mic', RUF_MIC, 'Mikrofon') + (v && !isWall() ? bt('flip', RUF_FLIP, 'Kamera wechseln') : '') : '') + bt('aus', RUF_IC, 'Auflegen', 'red');
+    const bar = $('.rf-bar', el); if (bar.dataset.h !== bs) { bar.dataset.h = bs; bar.innerHTML = bs; this.mikro(c); }
     const em = $('.rf-emo', el), es = on ? RUF_EMO.map(x => '<button type="button" data-rf="e" data-e="' + x + '" aria-label="' + x + ' schicken">' + x + '</button>').join('') : ''; if (em.dataset.h !== es) { em.dataset.h = es; em.innerHTML = es; }
   },
-  tog(k) { const c = this.cur, t = c && c.me && c.me['get' + (k === 'audio' ? 'Audio' : 'Video') + 'Tracks']()[0]; if (!t) return; t.enabled = !t.enabled; const v = $('.rf-me', c.el); if (k === 'video' && v) v.classList.toggle('on', t.enabled); this.tell(c); this.draw(c); },
+  /* stumm an/aus: nur dieser eine Knopf ändert sich, nichts wird neu aufgebaut */
+  stumm() { const c = this.cur, t = c && c.me && c.me.getAudioTracks()[0]; if (!t) return; t.enabled = !t.enabled; this.mikro(c); this.tell(c); },
+  mikro(c) { const b = c.el && $('[data-rf="mic"]', c.el), t = c.me && c.me.getAudioTracks()[0], an = !!(t && t.enabled); if (!b) return; b.classList.toggle('off', !an); b.setAttribute('aria-pressed', !an); b.setAttribute('aria-label', an ? 'Mikrofon ausschalten' : 'Mikrofon einschalten'); },
+  /* andere Kamera: Beim iPhone kann immer nur eine offen sein – also erst zu, dann auf. Klappt die andere nicht, geht die bisherige wieder an. */
   async flip() {
-    const c = this.cur; if (!c || !c.me || c.fl) return; c.fl = true; c.front = !c.front; const old = c.me.getVideoTracks()[0];
-    try { if (old) old.stop(); const s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: c.front ? 'user' : 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } } }), nt = s.getVideoTracks()[0]; if (this.cur !== c) return nt.stop(); if (old) c.me.removeTrack(old); c.me.addTrack(nt); for (const x of c.pc.getSenders()) if (x.track && x.track.kind === 'video' || (!x.track && old)) { await x.replaceTrack(nt); break; } this.local(c); $('.rf-me', c.el).classList.toggle('back', !c.front); }
-    catch (e) { toast(esc(this.why(e)), { bad: true }); } finally { c.fl = false; }
+    const c = this.cur; if (!c || !c.me || c.fl) return; c.fl = true; c.el.classList.add('dreht');
+    const old = c.me.getVideoTracks()[0], auf = f => navigator.mediaDevices.getUserMedia({ video: this.bild({ ideal: f ? 'user' : 'environment' }) });
+    try {
+      if (old) old.stop(); let s; try { s = await auf(!c.front); c.front = !c.front; } catch (e) { if (this.cur === c && !this.big()) this.note(c, 'Die andere Kamera geht gerade nicht.'); s = await auf(c.front); }
+      const nt = s.getVideoTracks()[0]; if (this.cur !== c) return nt.stop();
+      if (old) c.me.removeTrack(old); c.me.addTrack(nt); for (const x of c.pc.getSenders()) if (x.track && x.track.kind === 'video' || (!x.track && old)) { await x.replaceTrack(nt); break; }
+      this.rate(c); this.local(c); $('.rf-me', c.el).classList.toggle('back', !c.front);
+    } catch (e) { Log.add('Anruf: ' + this.why(e)); if (this.cur === c && !this.big()) this.note(c, this.why(e)); } finally { c.fl = false; c.el.classList.remove('dreht'); }
   },
+  /* kurzer Hinweis mitten im Gespräch (die üblichen Meldungen liegen hinter dem Bild) */
+  note(c, t) { $$('.rf-note', c.el).forEach(x => x.remove()); const d = document.createElement('div'); d.className = 'rf-door rf-note'; d.textContent = t; c.el.appendChild(d); setTimeout(() => d.remove(), 5000); },
   fly(e, them) { const c = this.cur; if (!c || !c.el || !RUF_EMO.includes(e)) return; for (let i = 0; i < 6; i++) { const s = document.createElement('span'); s.className = 'rf-fly'; s.textContent = e; s.style.cssText = 'left:' + (10 + Math.random() * 80) + '%;animation-delay:' + (i * 90) + 'ms;font-size:' + (34 + Math.random() * 34) + 'px'; c.el.appendChild(s); setTimeout(() => s.remove(), 2600 + i * 90); } if (them) Snd.pling(); },
   bye(c, t, sag) { const el = c.el; if (!el) return; if (!t) { el.classList.add('weg'); setTimeout(() => el.remove(), 250); return; } el.className = 'ruf fin' + (this.big() ? ' wall' : ''); el.innerHTML = '<div class="rf-fin"><b>' + esc(t) + '</b></div>'; if (sag && this.big()) Say.say(t); const z = () => { el.classList.add('weg'); setTimeout(() => el.remove(), 250); }; el.onclick = z; setTimeout(z, 3200); },
 
@@ -20689,34 +20872,43 @@ const Ruf = {
     addEventListener('pagehide', () => { if (this.cur) this.end('hang'); });
     addEventListener('resize', () => { const c = this.cur; if (c && c.fit) c.fit(); });
     /* App kurz im Hintergrund: Das Handy hält die Kamera an – die andere Seite sieht dann das Foto statt eines eingefrorenen Bildes */
-    document.addEventListener('visibilitychange', () => { const c = this.cur; if (!c) { if (document.visibilityState === 'visible') setTimeout(() => { this.on(); this.tidy(); }, 600); return; } if (c.st !== 'c') return; if (document.visibilityState === 'visible') { this.local(c); this.tell(c); } else this.send({ v: false }); });
+    document.addEventListener('visibilitychange', () => { const c = this.cur; if (c) { c.pg = (c.pg || 0) + 1; c.mi = false; c.zn = 0; } if (!c) { if (document.visibilityState === 'visible') setTimeout(() => { this.on(); this.tidy(); }, 600); return; } if (c.st !== 'c') return; if (document.visibilityState === 'visible') { this.local(c); this.tell(c); } else this.send({ v: false }); });
     const q = new URLSearchParams(location.search); if (q.has('ruf') || q.has('rufe')) { const id = q.get('ruf'); try { history.replaceState(null, '', location.pathname); } catch (e) { } if (id) this.spaet(id); else setTimeout(() => UI.go('ruf'), 600); }
     setTimeout(() => this.tidy(), 1500);
   }
 };
-/* Knopf im Kids-Modus: 📹 – nach einem verpassten Anruf mit dem Gesicht der Person und rotem Punkt */
-Ruf.kidsBtn = function () { if (!this.can() || !this.kidsOk() || !this.targets().length) return ''; const m = this.miss1(); return '<button class="kd-b b4' + (m ? ' mis' : '') + '" data-act="rufPick"><i>' + (m ? av(m, 54) : '📹') + '</i>Anrufen</button>'; };
+/* Kids-Seite, ganz oben: je Elternteil eine große Telefon-Karte – links das Gesicht, rechts der grüne Hörer; ein Tipp irgendwo auf die Karte ruft sofort an. Das Tablet und Geschwister mit
+   eigenem Gerät stehen kleiner daneben. Nach einem verpassten Anruf wackelt die Karte und trägt einen roten Punkt. */
+Ruf.kidsFaces = function () {
+  if (!this.can() || !this.kidsOk()) return ''; const mi = this.miss1(), rg = x => x.wall ? 1 : x.m && x.m.r === 'p' ? 0 : 2, t = this.targets().sort((a, b) => rg(a) - rg(b)); if (!t.length) return '';
+  const gr = x => rg(x) === 0 || !t.some(y => rg(y) === 0);
+  return '<div class="kd-call' + (t.length > 3 ? ' v' : '') + '">' + t.map(x => { const n = x.wall ? 'Tablet' : this.call4(x.k) || x.n; return '<button type="button" class="kd-f ' + (gr(x) ? 'g' : 'k') + (mi && mi.id === x.k ? ' mis' : '') + '" style="--l:' + Math.max(4, n.length) + '" data-act="rufGo" data-to="' + x.k + '" aria-label="' + esc(n) + ' anrufen">' + this.face(x, 84) + '<b>' + esc(n) + '</b><i>' + RUF_IC + '</i></button>'; }).join('') + '</div>';
+};
+/* Hörer oben auf der Startseite, neben dem Auto */
+Ruf.tool = function () { if (!this.can() || !this.targets().length) return ''; const m = this.miss1() ? ' mis' : ''; return UI.wide ? '<button class="btn ghost rf-tool' + m + '" data-act="rufPick">' + RUF_IC + ' Anrufen</button>' : '<button class="ib rf-tool' + m + '" data-act="rufPick" aria-label="Anrufen">' + RUF_IC + '</button>'; };
+/* Telefon oder Video: gilt für dieses Gerät, bis man es wieder ändert */
+ACT.rufArt = a => { D.rufTon = a.dataset.v === '1'; saveDev(); Snd.ok(); $$('.rf-art button').forEach(b => b.setAttribute('aria-pressed', (b.dataset.v === '1') === D.rufTon)); };
 ACT.rufPick = a => {
-  if (!Ruf.can()) return toast('Videoanrufe gehen auf diesem Gerät nicht.', { bad: true }); const t = Ruf.targets(), kid = (a && a.dataset.m) || '', mi = Ruf.miss1();
-  if (!t.length) return Sheet.open({ title: '📹 Videoanruf', small: true, html: '<p>Noch kann niemand angerufen werden. Auf den Handys der Eltern muss der Familienplaner eingerichtet sein und die Mitteilungen müssen an sein.</p>' });
-  const big = Ruf.big(), [sz, cols] = Ruf.fit(t.length, Math.min(innerWidth * (UI.wide ? .94 : 1), 820) - 72, innerHeight * (UI.wide ? .88 : .92) - 96);
-  const s = Sheet.open({ title: '<span aria-label="Videoanruf">📹</span>', small: !big, wide: big, cls: 'rf-pick', html: '<div class="rf-ppl' + (big ? ' big" style="--c:' + cols : '') + '">' + t.map(x => '<button type="button" data-to="' + x.k + '"' + (mi && mi.id === x.k ? ' class="mis"' : '') + ' aria-label="' + esc(x.n) + ' anrufen">' + Ruf.face(x, big ? sz : 96) + '<b>' + esc(x.wall ? 'Tablet' : Ruf.call4(x.k) || x.n) + '</b></button>').join('') + '</div>' });
+  if (!Ruf.can()) return toast('Anrufe gehen auf diesem Gerät nicht.', { bad: true }); const t = Ruf.targets(), kid = (a && a.dataset.m) || '', mi = Ruf.miss1(), art = Ruf.artHtml();
+  if (!t.length) return Sheet.open({ title: '📞 Anrufen', small: true, html: '<p>Noch kann niemand angerufen werden. Auf den Handys der Eltern muss der Familienplaner eingerichtet sein und die Mitteilungen müssen an sein.</p>' });
+  const big = Ruf.big(), [sz, cols] = Ruf.fit(t.length, Math.min(innerWidth * (UI.wide ? .94 : 1), 820) - 72, innerHeight * (UI.wide ? .88 : .92) - 96 - (art ? 104 : 0));
+  const s = Sheet.open({ title: art ? 'Anrufen' : '<span aria-label="Videoanruf">📹</span>', small: !big, wide: big, cls: 'rf-pick', html: art + '<div class="rf-ppl' + (big ? ' big" style="--c:' + cols : '') + '">' + t.map(x => '<button type="button" data-to="' + x.k + '"' + (mi && mi.id === x.k ? ' class="mis"' : '') + ' aria-label="' + esc(x.n) + ' anrufen">' + Ruf.face(x, big ? sz : 96) + '<b>' + esc(x.wall ? 'Tablet' : big ? Ruf.call4(x.k) || x.n : x.n) + '</b>' + (art ? '<small>' + esc(Ruf.gear(x)) + '</small>' : '') + '</button>').join('') + '</div>' });
   s.el.addEventListener('click', e => { const b = e.target.closest('[data-to]'); if (!b) return; s.close(); Ruf.call(b.dataset.to, kid); });
 };
 
-/* ---------- Seite „Videoanruf“ (Mehr): anrufen, einrichten, prüfen ---------- */
+/* ---------- Seite „Anrufen“ (Mehr): anrufen, einrichten, prüfen ---------- */
 V.ruf = {
-  title() { return backBtn() + '<h2>Videoanruf</h2>'; },
+  title() { return backBtn() + '<h2>Anrufen</h2>'; },
   tools() { return ''; },
   render() {
-    if (!Ruf.can()) return '<div class="card warn"><b>Hier gehen keine Videoanrufe.</b><p>' + (isCar() ? 'Im Auto gibt es keine Anrufe.' : 'Dieser Browser kann weder Kamera noch Videoanrufe. Am iPhone die App vom Home-Bildschirm öffnen, am Tablet Chrome benutzen.') + '</p></div>';
+    if (!Ruf.can()) return '<div class="card warn"><b>Hier gehen keine Anrufe.</b><p>' + (isCar() ? 'Im Auto gibt es keine Anrufe.' : 'Dieser Browser kann keine Anrufe. Am iPhone die App vom Home-Bildschirm öffnen, am Tablet Chrome benutzen.') + '</p></div>';
     const t = Ruf.targets(), par = !isWall() && (M.get(D.m) || {}).r === 'p', tu = getP(S(), 'set/vct');
-    let h = '<div class="card rf-page"><h4>📹 Wen möchtest du anrufen?</h4>' + (t.length ? '<div class="rf-ppl">' + t.map(x => '<button type="button" data-act="rufGo" data-to="' + x.k + '">' + Ruf.face(x, 92) + '<b>' + esc(x.wall ? 'Tablet' : x.n) + '</b><small>' + esc(Ruf.gear(x)) + '</small></button>').join('') + '</div>' : '<p>Noch ist niemand erreichbar. Auf dem anderen Gerät muss der Familienplaner eingerichtet sein – am Handy mit eingeschalteten Mitteilungen.</p>') +
-      '<p class="hint">Bild und Ton sind verschlüsselt und gehen direkt von Gerät zu Gerät' + (tu && tu.s ? ' – klappt das unterwegs nicht, reicht Cloudflare sie verschlüsselt weiter' : '') + '. Nichts wird aufgezeichnet. Es muss immer jemand annehmen, und das Tablet zeigt groß und mit Ton, wer anruft.</p></div>';
+    let h = '<div class="card rf-page"><h4>📞 Wen möchtest du anrufen?</h4>' + (t.length ? Ruf.artHtml() + '<div class="rf-ppl">' + t.map(x => '<button type="button" data-act="rufGo" data-to="' + x.k + '">' + Ruf.face(x, 92) + '<b>' + esc(x.wall ? 'Tablet' : x.n) + '</b><small>' + esc(Ruf.gear(x)) + '</small></button>').join('') + '</div>' : '<p>Noch ist niemand erreichbar. Auf dem anderen Gerät muss der Familienplaner eingerichtet sein – am Handy mit eingeschalteten Mitteilungen.</p>') +
+      '<p class="hint">' + (t.length && Ruf.erw() ? '<b>Telefon</b> heißt: nur Ton, die Kamera bleibt aus. Beides läuft über die App – also über WLAN oder mobiles Internet, nicht über deine Handynummer. ' : '') + 'Bild und Ton sind verschlüsselt und gehen direkt von Gerät zu Gerät' + (tu && tu.s ? ' – klappt das unterwegs nicht, reicht Cloudflare sie verschlüsselt weiter' : '') + '. Nichts wird aufgezeichnet. Es muss immer jemand annehmen, und das Tablet zeigt groß und mit Ton, wer anruft.</p></div>';
     h += '<div class="card"><h4>🔎 Klappt alles auf diesem Gerät?</h4><ul class="rf-chk" id="rfchk">' + Ruf.chkHtml() + '</ul>' +
       '<div class="row wrap"><button class="btn pri" data-act="rufTest"' + (Ruf.chk && Ruf.chk.busy ? ' disabled' : '') + '>Jetzt prüfen</button>' + (!isWall() && !Push.active() && Push.supported() && Push.worker() ? '<button class="btn ghost" data-act="pushOn">Mitteilungen einschalten</button>' : '') + '</div>' +
       '<p class="hint">Beim ersten Mal fragt das Gerät, ob es Kamera und Mikrofon benutzen darf – dort bitte <b>Erlauben</b> tippen. ' + (isWall() ? 'Am besten machen das die Eltern einmal, bevor die Kinder anrufen.' : 'Am iPhone kann diese Frage auch später wiederkommen. Klingeln kann das Handy nur, wenn die Mitteilungen an sind.') + '</p></div>';
-    if (par || isWall()) h += '<div class="card set">' + F.sw('vcKids', Ruf.kidsOk(), '🧒 Kinder dürfen anrufen', 'Im Kids-Modus erscheint ein 📹-Knopf mit den Fotos der Eltern') + '</div>';
+    if (par || isWall()) h += '<div class="card set">' + F.sw('vcKids', Ruf.kidsOk(), '🧒 Kinder dürfen anrufen', 'Auf der Kids-Seite stehen oben eure Gesichter mit einem grünen Hörer – antippen ruft euch an') + '</div>' + Rufname.card();
     if (par) h += '<details class="card help rf-turn"><summary><b>Für unterwegs: Umleitung einrichten (kostenlos, einmalig)</b>' + (tu && tu.s ? ' · ✓ eingerichtet' : '') + '</summary>' +
       '<p>Zu Hause im selben WLAN klappt der Anruf immer direkt. Unterwegs lassen manche Handynetze keine direkte Verbindung zu. Dafür gibt es bei Cloudflare – dort läuft schon eure Zwischenstation – eine Umleitung: 1.000 GB im Monat sind frei, das reicht für hunderte Stunden.</p>' +
       '<ol><li>Am Computer oder Handy <b>dash.cloudflare.com</b> öffnen und anmelden.</li><li>Links im Menü <b>Realtime</b> → <b>TURN Server</b> → <b>Create</b>, Name zum Beispiel <i>Familienplaner</i>.</li><li><b>Turn Token ID</b> und <b>API Token</b> kopieren (der API Token wird nur dieses eine Mal gezeigt) und hier einfügen.</li></ol>' +
