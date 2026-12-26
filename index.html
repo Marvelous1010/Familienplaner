@@ -2234,10 +2234,33 @@ body.wide .kok-tim .tmrs{flex-direction:row;flex-wrap:wrap;justify-content:cente
 .hm-h{margin:20px 0 2px}.hm-q{display:flex;flex-wrap:wrap;gap:8px}.hm-q .chip{padding:4px 14px 4px 10px}.hm-q .chip span{font-size:19px}.hm-q .chip[aria-pressed=true]{background:var(--acc);color:var(--accink);border-color:var(--acc)}
 [data-theme=dark] .hm-w .hm-l{background:var(--bg)}body.wide .sheet.heimsheet{width:min(1180px,calc(100vw - 40px));max-width:none}@media (max-width:1240px){.hm-w .hm-t small{display:none}}@media (max-width:1000px){.hm-w{gap:8px}.hm-w .hm-l{padding:5px}.hm-w .hm-g{width:32px}.hm-w .hm-e{width:26px;font-size:20px}.hm-w .hm-t b{font-size:14.5px;hyphens:auto;overflow-wrap:anywhere}.hm-w .hm-r{gap:5px;padding-right:6px}}
 .wk-t:not(:empty){margin-bottom:14px}
+/* ===== Tablet vom Handy steuern ===== */
+/* am Tablet: Balken ganz oben, wird mit der Zeit kürzer */
+#fsbar{position:fixed;left:0;right:0;top:0;z-index:60;height:calc(9px + var(--safe-t));padding-top:var(--safe-t);box-sizing:border-box;pointer-events:none;background:rgba(29,31,36,.3)}#fsbar i{display:block;width:calc(var(--p,1)*100%);min-width:14px;height:9px;border-radius:0 6px 6px 0;background:linear-gradient(90deg,#FFD84D,#4CC46A);transition:width 1s linear}#fsbar.rot i{background:#FF5A4D;animation:fsp .9s ease-in-out infinite alternate}#fsbar span{position:absolute;left:3px;top:var(--safe-t);font-size:9px;line-height:10px}@keyframes fsp{to{opacity:.5}}
+/* Pause: Nacht, schlafender Mond, das Fabelwesen schläft auf dem Hügel; unten Papa und Mama zum Anrufen */
+.fs-nacht{position:fixed;inset:0;z-index:49;overflow:hidden;background:linear-gradient(180deg,#0F1437 0%,#26306B 55%,#4A4F9B 100%);color:#fff;opacity:0;transition:opacity .35s;touch-action:none;user-select:none;-webkit-user-select:none}.fs-nacht.in{opacity:1}
+.fs-st{position:absolute;left:0;right:0;top:0;height:62%;background-image:radial-gradient(circle,#fff 1.4px,transparent 2.1px),radial-gradient(circle,#FFF3C4 1.1px,transparent 1.8px),radial-gradient(circle,#fff .9px,transparent 1.6px);background-size:170px 130px,230px 190px,110px 90px;background-position:20px 30px,90px 70px,50px 10px;animation:fstw 3.6s ease-in-out infinite alternate}.fs-st.b{background-position:110px 95px,20px 140px,85px 60px;animation-delay:-1.8s}@keyframes fstw{from{opacity:.3}to{opacity:.95}}
+.fs-mond{position:absolute;top:calc(5vh + var(--safe-t));right:7vw;width:clamp(84px,21vmin,200px);height:auto}
+.fs-huegel{position:absolute;left:-12%;right:-12%;bottom:0;height:40%;border-radius:50% 50% 0 0/36% 36% 0 0;background:linear-gradient(180deg,#3B7A63 0%,#275852 45%,#1D4149 100%)}
+.fs-tier{position:absolute;z-index:1;left:50%;bottom:31%;width:clamp(170px,48vmin,430px);transform:translateX(-50%)}.fs-tier .fw-art,.fs-tier .pa-svg{position:relative;display:block;width:100%;height:auto;animation:fsatm 4.4s ease-in-out infinite;transform-origin:50% 88%}.fs-tier .fw-art img{display:block;width:100%;height:auto}.fs-tier .fs-maske{position:absolute;height:auto;transform:translate(-50%,-50%);animation:fsatm 4.4s ease-in-out infinite;transform-origin:50% 300%}@keyframes fsatm{50%{scale:1 1.018}}
+.fs-z{position:absolute;right:-7%;top:-4%;font-size:clamp(30px,8.5vmin,76px);line-height:1;animation:fsz 3.4s ease-in-out infinite}@keyframes fsz{0%{transform:translate(-14px,16px) scale(.7);opacity:0}35%,65%{opacity:1}100%{transform:translate(12px,-20px) scale(1.1);opacity:0}}
+.fs-ruf{position:absolute;z-index:2;left:0;right:0;bottom:calc(3.5vh + var(--safe-b));display:flex;justify-content:center;padding:0 70px}.fs-ruf .kd-call{--h:clamp(64px,15vmin,104px);--nf:clamp(18px,4.4vmin,30px)}.fs-ruf .kd-f{max-width:300px}
+/* noch kein Fabelwesen: Der Mond schläft groß in der Mitte */
+.fs-nacht.leer .fs-mond{left:50%;right:auto;top:9%;width:min(46vmin,44vh);transform:translateX(-50%)}.fs-nacht.leer .fs-tier{bottom:auto;top:12%;height:0}.fs-nacht.leer .fs-z{right:-4%;top:0}
+.fs-eltern{position:absolute;z-index:3;right:calc(12px + env(safe-area-inset-right));bottom:calc(12px + var(--safe-b));display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.16);color:#fff}.fs-eltern .ic{width:20px;height:20px}.fs-eltern.hold{background:rgba(255,255,255,.5);transform:scale(1.15);transition:all 1s}
+@media (max-width:600px) and (orientation:portrait){.fs-tier{bottom:36%;width:min(72vw,40vh)}.fs-huegel{height:46%}.fs-ruf{padding:0 14px;bottom:calc(76px + var(--safe-b))}.fs-ruf .kd-call{flex:1;--h:100px}}
+/* am Handy: je Tablet eine Karte */
+.fs-l{display:grid;gap:14px}body.wide .fs-l{grid-template-columns:repeat(auto-fill,minmax(360px,1fr));align-items:start}.fs-k{padding:16px}.fs-kopf{display:flex;align-items:center;gap:12px;margin-bottom:12px}.fs-kopf>div{flex:1;min-width:0}.fs-kopf b{display:block;font-size:19px;font-weight:750;overflow-wrap:anywhere}.fs-kopf small{font-size:14px;color:var(--ink2)}.fs-ic{display:grid;place-items:center;flex:none;width:46px;height:46px;border-radius:50%;background:var(--bg2);font-size:25px}
+.fs-da{display:flex;align-items:center;gap:6px;flex:none;font-size:14px;font-weight:650;color:var(--ink2)}.fs-da:before{content:"";width:11px;height:11px;border-radius:50%;background:var(--ink3)}.fs-da.da:before{background:var(--ok)}.fs-da.bg:before{background:var(--warn)}
+.fs-t{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 8px;margin:4px 0 10px}.fs-t b{font-size:18px;font-weight:750;font-variant-numeric:tabular-nums}.fs-t small{font-size:14.5px;color:var(--ink2)}
+.fs-m{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:9px}.fs-m .btn{min-height:52px;padding:0 4px;justify-content:center;white-space:nowrap}.fs-k .row{gap:8px;flex-wrap:wrap}.fs-k .row .btn{flex:1 1 auto;justify-content:center;min-height:50px;padding:0 12px;white-space:nowrap}
+.fs-b{height:10px;margin-bottom:12px;border-radius:99px;background:var(--line);overflow:hidden}.fs-b i{display:block;height:100%;border-radius:99px;background:var(--acc);transition:width 1s linear}
+.fs-z2{display:flex;align-items:center;gap:10px;width:100%;min-height:58px;margin-top:12px;padding:10px 0 0;border-top:1px solid var(--line);color:var(--ink);font-size:16px;font-weight:650;text-align:left}.fs-z2>span:first-child{flex:1}.fs-z2+.fs-z2{margin-top:8px}.fs-z2 .ib{width:46px;height:46px;font-size:25px;background:var(--bg2);color:var(--ink)}.fs-z2 .ib:disabled{opacity:.35}[data-theme=dark] .fs-z2 .ib{background:var(--segon)}.fs-z2 .sw{padding:0;pointer-events:none}
+.fs-v{display:flex;gap:4px}.fs-v i{width:10px;height:24px;border-radius:4px;background:var(--line)}.fs-v i.on{background:var(--acc)}.fs-h{margin:0 0 10px;padding:9px 12px;border-radius:12px;background:var(--bg2);font-size:14.5px;line-height:1.35}.fs-h.ok{padding:0;background:none;color:var(--ok);font-weight:700}
 </style>
 </head>
 <body>
-<!-- Familienplaner · Version 1.52.1 · Stand 26.12.2026 17:42 -->
+<!-- Familienplaner · Version 1.53.0 · Stand 26.12.2026 18:01 -->
 <div class="app"><nav id="rail"></nav><div id="main"><header id="top"></header><section id="view"></section><nav id="tabs"></nav></div></div>
 <button id="fab" aria-label="Neu" style="display:none"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
 <div id="sheets"></div><div id="toasts"></div>
@@ -2280,7 +2303,7 @@ body.wide .kok-tim .tmrs{flex-direction:row;flex-wrap:wrap;justify-content:cente
 <script>
 'use strict';
 /* ===== Familienplaner · Kern ===== */
-const APP_V = '1.52.1', APP_STAND = '26.12.2026 17:42', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
+const APP_V = '1.53.0', APP_STAND = '26.12.2026 18:01', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -3614,6 +3637,7 @@ const UI = {
     if (typeof p === 'string' && /^\/?(cam\/(bell|use|lv|at)|set\/kcb)(\/|$)/.test(p) && this.cur !== 'kameras') return;
     /* das Vermitteln eines Videoanrufs ändert an den Seiten nichts; und solange einer läuft, wird dahinter nichts neu gezeichnet (Ruf.end holt es nach) */
     if (typeof p === 'string' && /^\/?(vc|tim)(\/|$)/.test(p) || (typeof Ruf !== 'undefined' && Ruf.cur)) return;      // (Koch-Timer zeichnen sich selbst)
+    if (typeof p === 'string' && /^\/?(fs|dev\/[^/]+\/z)(\/|$)/.test(p)) return;                       // Tablet steuern: Die Seite zeichnet sich selbst, sonst ändert sich nirgends etwas
     /* im Chat mit Claude zeichnet die Seite sich selbst neu – Änderungen bei der Familie sollen nicht dazwischenfunken (außer es geht um Claude oder die Sperre) */
     if (this.cur === 'chat' && typeof p === 'string' && p !== '/' && !/^\/?set\/(ai|worker|pin|kids)(\/|$)/.test(p)) { for (const s of Sheet.stack) s.onData && s.onData(p); return; }
     if (typeof p === 'string' && /^\/?sh\/st(\/|$)/.test(p)) { if (this.cur === 'shelly' || (typeof Sh !== 'undefined' && Sh.sheet)) Sh.paint(); return; }   // Zustand der Shelly-Geräte: nur dort neu zeichnen, wo man ihn sieht
@@ -3934,7 +3958,7 @@ const Heim = {
     const c = std.map((_, i) => String(t[i] || '').split(',').filter(k => alle.includes(k) && !da.has(k) && da.add(k))); std.forEach((x, i) => { const fehlt = x.filter(k => !da.has(k)); if (fehlt.length) this.rein(c[i], x.filter(k => c[i].includes(k) || fehlt.includes(k))); }); return c;
   },
   /* alles, was als eigener Knopf auf die Startseite darf */
-  kn() { return [['kalender', 'Kalender', '📅'], ['aufgaben', 'Aufgaben', '✅'], ['listen', 'Listen', '🛒'], ['essen', 'Essen & Rezepte', '🍽️'], ['timer', 'Timer', '⏱️', 'timOpen']].concat(MORE_FAM.map(([k, t, e, , a]) => [k, t, e, a])).filter(x => !(isCar() && /^(kids|ruf|timer)$/.test(x[0]))); },
+  kn() { return [['kalender', 'Kalender', '📅'], ['aufgaben', 'Aufgaben', '✅'], ['listen', 'Listen', '🛒'], ['essen', 'Essen & Rezepte', '🍽️'], ['timer', 'Timer', '⏱️', 'timOpen']].concat(MORE_FAM.map(([k, t, e, , a]) => [k, t, e, a])).filter(x => moreOk(x[0])); },
   q() { const a = this.kn(); return String(this.cfg().q || '').split(',').map(k => a.find(x => x[0] === k)).filter(Boolean); },
   knoepfe() { const l = this.q(); return l.length ? '<div class="card qkcard"><div class="qk">' + l.map(([k, t, e, a]) => '<button type="button" class="qk-b" data-b="' + k + '" data-act="' + (a || 'go') + '" data-v="' + k + '"><span>' + e + '</span><small>' + esc(t) + '</small></button>').join('') + '</div></div>' : ''; },
   /* neue Reihenfolge merken; was dieses Gerät nicht anzeigt, bleibt hinten erhalten */
@@ -7117,7 +7141,7 @@ setInterval(() => Wake.sync(), 30000);
 
 /* ===== Mehr: Stundenplan, Wecker, Erinnerungen, Familie, Kalender verbinden, Handys verbinden, Einstellungen (die Anleitung liegt in 57h_hilfe.js) ===== */
 /* Mehr: nur noch die Sachen für die Familie – alles zum Einrichten liegt unter Einstellungen */
-const MORE_FAM = [['punkte', 'Punkte & Belohnungen', '⭐', 1], ['fotos', 'Fotos & Bilderrahmen', '🖼️', 1], ['kameras', 'Kameras', '📷', 1], ['pinnwand', 'Pinnwand', '📝'], ['abstimmen', 'Abstimmungen', '🗳️'], ['kids', 'Kids-Modus', '🧒'], ['muell', 'Müllkalender', '🗑️'], ['haus', 'Haus & Fristen', '🏠', 0, 'hfOpen'],
+const MORE_FAM = [['punkte', 'Punkte & Belohnungen', '⭐', 1], ['fotos', 'Fotos & Bilderrahmen', '🖼️', 1], ['kameras', 'Kameras', '📷', 1], ['pinnwand', 'Pinnwand', '📝'], ['abstimmen', 'Abstimmungen', '🗳️'], ['kids', 'Kids-Modus', '🧒'], ['steuern', 'Tablet steuern', '🎛️', 0, 'fsOpen'], ['muell', 'Müllkalender', '🗑️'], ['haus', 'Haus & Fristen', '🏠', 0, 'hfOpen'],
   ['stundenplan', 'Stundenplan', '🗓️'], ['ruf', 'Anrufen', '📞'], ['bringen', 'Bringen & Holen', '🚸'], ['drucken', 'Ausdrucken', '🖨️', 0, 'prnOpen'], ['krank', 'Krank-Protokoll', '🌡️', 0, 'krOpen'], ['bericht', 'Eltern-Bericht', '📊', 0, 'ebOpen'], ['party', 'Party-Rechner', '🎉'], ['shelly', 'Licht & Rollläden', '💡'], ['chat', 'KI-Assistent', '🤖', 0, 'clOpen'], ['wecker', 'Wecker', '⏰'], ['erinnerungen', 'Erinnerungen', '🔔'], ['notfall', 'Notfall & Babysitter', '🆘'], ['neu', 'Was ist neu', '✨']];
 const SET_HUB = [['Familie', [['familie', '👨‍👩‍👧‍👦', 'Familie & Profile', 'Namen, Farben, Geburtstage'], ['kids', '🧒', 'Kids-Modus & Eltern-PIN', 'Was die Kinder dürfen'], ['symbol', '🖼️', 'App-Symbol', 'Motiv oder eigenes Foto']]],
   ['Verbinden', [['handy', '📱', 'Handys verbinden', 'iPhone per QR-Code'], ['konten', '🔗', 'Konten verbinden', 'Google, iCloud, E-Mail'], ['kalverb', '📅', 'Kalender verbinden', 'Abos und Feiertage'],
@@ -7140,11 +7164,13 @@ V.mehr = {
   },
   soft(vw) { const i = $('[data-k="mq"]', vw), b = $('#mbody', vw); if (!i || !b || document.activeElement !== i) return false; if (i.value !== (UI.p.mq || '')) i.value = UI.p.mq || ''; b.innerHTML = mehrBody(); return true; }
 };
+/* was es auf diesem Gerät nicht gibt: im Auto kein Kids-Modus und keine Anrufe, auf dem Gerät eines Kindes keine Fernbedienung für Tablets */
+const moreOk = k => !(isCar() && /^(kids|ruf|steuern|timer)$/.test(k)) && !(k === 'steuern' && !isShared() && (M.get(D.m) || {}).r === 'k');
 /* Inhalt unter dem Suchfeld: ohne Suchwort die Kacheln, mit Suchwort die Treffer (Funktionen + Anleitung) */
 function mehrBody() {
   const q = (UI.p.mq || '').trim(); if (q) return Find.html(q);
   return '<div class="card list mguide"><button class="mrow" data-act="go" data-v="hilfe"><span class="hube">📖</span><div class="mrow-t"><b>Anleitung</b><small>Alles erklärt, Schritt für Schritt – mit Suche</small></div>' + ic('r') + '</button></div>' +
-    '<h5 class="mh">Für die Familie</h5><div class="tiles">' + MORE_FAM.filter(x => !(x[3] && UI.wide) && !(isCar() && /^(kids|ruf)$/.test(x[0]))).map(([k, t, e, , act]) => '<button class="tile" data-act="' + (act || 'go') + '" data-v="' + k + '"><span class="tle">' + e + '</span><span>' + t + '</span></button>').join('') + '</div>' +
+    '<h5 class="mh">Für die Familie</h5><div class="tiles">' + MORE_FAM.filter(x => !(x[3] && UI.wide) && moreOk(x[0])).map(([k, t, e, , act]) => '<button class="tile" data-act="' + (act || 'go') + '" data-v="' + k + '"><span class="tle">' + e + '</span><span>' + t + '</span></button>').join('') + '</div>' +
     '<h5 class="mh">Einstellungen</h5><button class="setbig" data-act="go" data-v="einstellungen"><span class="sbe">⚙️</span><span class="sbt"><b>Einstellungen</b><small>Familie & Profile · Handys · Konten · Kalender · Claude · Gerät</small></span>' + ic('r') + '</button>' +
     '<p class="hint c">Familienplaner ' + APP_V + ' · Stand ' + APP_STAND + '</p>';
 }
@@ -7323,7 +7349,7 @@ V.handy = {
   }
 };
 ACT.shareJoin = () => { const url = joinUrl(); if (navigator.share) navigator.share({ title: 'Unser Familienplaner', text: 'Hier verbinden (Familiencode ' + D.code + '):', url }).catch(() => { }); else navigator.clipboard.writeText(url).then(() => toast('Link kopiert')); };
-ACT.devDel = a => Lock.need('x', async () => { if (await UI.confirm('Gerät aus der Liste entfernen? (Es kann sich mit dem Code wieder verbinden.)', { ok: 'Entfernen', danger: true })) { Store.del('dev/' + a.dataset.id); Store.del('push/subs/' + a.dataset.id); } });
+ACT.devDel = a => Lock.need('x', async () => { if (await UI.confirm('Gerät aus der Liste entfernen? (Es kann sich mit dem Code wieder verbinden.)', { ok: 'Entfernen', danger: true })) { Store.del('dev/' + a.dataset.id); Store.del('push/subs/' + a.dataset.id); Store.del('fs/' + a.dataset.id); } });
 
 /* --- Einstellungen --- */
 V.einstellungen = {
@@ -7582,6 +7608,9 @@ const HELP = [
   { g: 'kids', k: 'bericht', e: '📊', t: 'Eltern-Bericht – was die Kinder geübt haben',
     kw: 'eltern bericht wochenbericht lernstand fortschritt üben geübt klappt hakt stufen auswertung statistik woche spiele runden richtig spielzeit', to: ['Eltern-Bericht', 'ebOpen', ''],
     b: '<p>Mehr → <b>📊 Eltern-Bericht</b> (nur für Eltern; am Wand-Tablet mit der Eltern-PIN). Je Kind steht dort die Woche auf einen Blick: wie viele Runden gespielt wurden, wie viel davon gleich beim ersten Antippen richtig war, wie lange gespielt und gemalt wurde, die Lern-Sterne, die gemalten Bilder und an welchen Tagen gespielt wurde.</p><ul><li><b>Das klappt schon gut:</b> Spiele, die fast ohne Fehlgriff laufen oder schwerer geworden sind.</li><li><b>Das braucht noch Übung:</b> Spiele mit vielen Fehlgriffen – jeweils mit einem Tipp für den Alltag.</li><li><b>Alle Spiele der Woche:</b> nach Zahlen, Sehen, Denken, Buchstaben, zum Anfassen und zusammen Spielen.</li><li><b>Das könnte als Nächstes dran sein:</b> Spiele, die noch nie oder lange nicht gespielt wurden.</li><li><b>Stufen bisher:</b> Jedes Spiel passt sich an – ein Stern heißt: eine Stufe schwerer als zum Alter.</li></ul><p>Mit den Pfeilen oben blättert ihr bis zu neun Wochen zurück. Mitgezählt wird, seit es den Bericht gibt; ältere Wochen bleiben leer. Der Bericht bleibt in euren Familiendaten – an die KI geht davon nichts.</p>' },
+  { g: 'kids', k: 'steuern', e: '🎛️', t: 'Tablet vom Handy steuern – noch 5 Minuten, Schluss, leiser',
+    kw: 'fernbedienung fernsteuern fernsteuerung tablet steuern pause schluss aus noch minuten countdown bildschirmzeit leiser lauter lautstärke ton kids-modus von weitem vom sofa beenden sperren freigeben', to: ['Tablet steuern', 'fsOpen', ''],
+    b: '<p>Mehr → <b>🎛️ Tablet steuern</b>. Dort stehen die Tablets eurer Kinder und das Tablet an der Wand. Nur für Eltern.</p><ul><li><b>Noch 5, 10, 15 oder 30 Minuten:</b> Das Tablet sagt es an, und oben wird ein Balken kürzer. Eine Minute vorher sagt es noch einmal Bescheid. Mit +5 Min verlängerst du.</li><li><b>🌙 Schluss jetzt:</b> Spiele gehen zu (ein angefangenes Bild wird gespeichert), und das Fabelwesen schläft. Papa und Mama anrufen geht weiter. <b>☀️ Es geht weiter</b> hebt die Pause auf, am Tablet geht das über das Schloss unten rechts. Morgens um 5 Uhr endet sie von selbst.</li><li><b>Lautstärke und Kids-Modus</b> stellst du genauso vom Handy um.</li></ul><p>Das klappt, solange der Familienplaner auf dem Tablet offen ist – der grüne Punkt zeigt es. Ist er zu, kommt es an, sobald er wieder aufgeht. Andere Apps auf dem Tablet kann er nicht sperren, und die Lautstärke gilt nur für den Familienplaner. Am Tablet an der Wand gilt die Pause nur im Kids-Modus, damit der Kalender für alle da bleibt.</p><p>Fehlt ein Kinder-Tablet? Dort unter Einstellungen → Dieses Gerät <b>„Mein Handy“</b> und das Kind auswählen.</p>' },
   { g: 'kids', k: 'spielzeit', e: '⏰', t: 'Spielzeit am Tag begrenzen',
     kw: 'spielzeit bildschirmzeit begrenzen grenze limit minuten zeit pro tag zu lange spielen sperren verlängern eltern', to: ['Kids-Modus', 'go', 'kids'],
     b: '<p>Für Eltern, je Kind: ⚙️ in der Spiele-Auswahl (🎓 im Tierzimmer) oder Mehr → Kids-Modus → „Lernspiele einstellen“ → <b>Spielzeit am Tag</b>: ohne Grenze, 15, 30, 45, 60 oder 90 Minuten.</p><ul><li>Gezählt wird die Zeit in den <b>Lernspielen, Spielen und beim Malen</b>. Tierzimmer, Zahnputz-Uhr, Händewaschen, Bewegung und Geschichten zählen nicht mit.</li><li>Zwei Minuten vor Schluss sagt das Tier Bescheid. Ist die Zeit um, gehen die Spiele zu – ein angefangenes Bild wird vorher gespeichert.</li><li><b>Verlängern:</b> im Hinweis auf „🔒 +15“ – mit der Eltern-PIN; am Tablet ohne PIN den Knopf eine Sekunde gedrückt halten. Jedes Mal 15 Minuten für heute.</li><li>Um Mitternacht beginnt der Tag neu. Im Einstell-Blatt steht, wie viel heute schon gespielt wurde.</li></ul><p>Die Zeit zählt für das Kind, dessen Tierzimmer offen ist – auf allen Geräten der Familie zusammen.</p>' },
@@ -7726,7 +7755,7 @@ const Help = {
 const FIND_KW = {
   heute: 'startseite übersicht tag wetter', kalender: 'termine termin monat woche tag eintragen', aufgaben: 'todo routinen abhaken sterne aufgabe', essen: 'essensplan wochenplan kochen mahlzeit mittagessen abendessen',
   punkte: 'sterne belohnungen taschengeld geld auszahlen guthaben', fotos: 'bilder bilderrahmen diashow hochladen galerie foto', kameras: 'kamera ezviz live video klingel haustür überwachung', pinnwand: 'zettel nachricht notiz malen',
-  abstimmen: 'abstimmung umfrage wahl voting', kids: 'kinder kindermodus tier haustier lernspiele spiele eltern-pin pin sperre malen ausmalen puzzle labyrinth tic tac toe zahnputz-uhr zähne putzen geschichte spielzeit', muell: 'abfall tonne abfuhr müll', haus: 'fristen tüv heizung vertrag kündigen garantie beleg zähler zählerstand strom wasser gas wartung',
+  steuern: 'fernbedienung fernsteuern pause schluss noch minuten leiser lauter lautstärke tablet kinder von weitem beenden', abstimmen: 'abstimmung umfrage wahl voting', kids: 'kinder kindermodus tier haustier lernspiele spiele eltern-pin pin sperre malen ausmalen puzzle labyrinth tic tac toe zahnputz-uhr zähne putzen geschichte spielzeit', muell: 'abfall tonne abfuhr müll', haus: 'fristen tüv heizung vertrag kündigen garantie beleg zähler zählerstand strom wasser gas wartung',
   bericht: 'eltern bericht wochenbericht lernen lernstand fortschritt üben geübt stufen spiele auswertung statistik kinder', stundenplan: 'schule fächer stunden', bringen: 'abholen kita schule fahren', drucken: 'drucker pdf papier wochenplan drucken', krank: 'fieber medizin temperatur krankheit', party: 'gäste mengen feier grillen geburtstag',
   shelly: 'licht lampe rollladen rolladen rollo jalousie markise smart home', chat: 'ki claude künstliche intelligenz fragen chat assistent', wecker: 'alarm klingeln aufstehen', erinnerungen: 'erinnern erinnerung', notfall: 'babysitter 112 giftnotruf notruf arzt',
   neu: 'neuigkeiten verlauf wer hat was eingetragen', einstellungen: 'einstellung optionen dunkel dark mode aussehen design farben farbe optik lautstärke wetter ort feiertage pin kindersicherung sicherung backup fehlerprotokoll mitteilungen push abmelden zwischenstation familiencode',
@@ -7747,12 +7776,12 @@ const FIND_X = [
 const Find = {
   _l: null, _ro: '',
   list() {
-    if (this._l && this._ro === (D.ro || '')) return this._l;
-    this._ro = D.ro || '';
+    const ro = (D.ro || '') + '|' + (D.m || ''); if (this._l && this._ro === ro) return this._l;
+    this._ro = ro;
     const out = [], seen = new Set(), add = (t, e, kw, act, v, p) => { const id = act + '|' + v + '|' + JSON.stringify(p || 0); if (seen.has(id)) return; seen.add(id); out.push({ t, e, act, v, p, nt: Help.n(t), nk: Help.n(kw || ''), nb: '' }); };
     for (const [v, t, e] of [['heute', 'Heute', '🏠'], ['kalender', 'Kalender', '📅'], ['aufgaben', 'Aufgaben', '✅'], ['essen', 'Essen & Wochenplan', '🍽️']]) add(t, e, FIND_KW[v], 'go', v);
     for (const x of FIND_X) add(...x);
-    for (const [k, t, e, , act] of MORE_FAM) if (!(isCar() && k === 'kids')) add(t, e, FIND_KW[k], act || 'go', k);
+    for (const [k, t, e, , act] of MORE_FAM) if (moreOk(k)) add(t, e, FIND_KW[k], act || 'go', k);
     add('Einstellungen', '⚙️', FIND_KW.einstellungen, 'go', 'einstellungen');
     for (const [, rows] of SET_HUB) for (const [k, e, t] of rows) if (!(isCar() && k === 'kids')) add(t, e, FIND_KW[k], 'go', k);
     add('Anleitung', '📖', 'hilfe erklärung beschreibung handbuch', 'go', 'hilfe');
@@ -9265,6 +9294,8 @@ const Say = {
   },
   /* Sprechtempo gilt für alle Geräte der Familie (früher nur für das eine Gerät) */
   rate() { const r = +setting('kRate', 0) || +D.kRate || .9; return Math.min(1.3, Math.max(.5, r)); },
+  /* die Stimme wird mit der Lautstärke des Geräts leiser (ab der üblichen Einstellung ist sie voll da) */
+  laut() { return Math.min(1, Math.max(.2, (D.vol ?? .7) / .7)); },
   clean(t) { return String(t || '').replace(EMO_RE, '').replace(/\s*[·–]\s*/g, ', ').replace(/„|“/g, '').replace(/\s+([,.!?])/g, '$1').replace(/,\s*,/g, ',').replace(/\s+/g, ' ').trim(); },
   /* lange Texte in Stücke bis ca. 220 Zeichen (manche Geräte brechen sehr lange Texte ab), kurze als ein Stück */
   chunks(txt) {
@@ -9286,7 +9317,7 @@ const Say = {
         const rate = this.rate() * (o.rateMul || 1), v = this.voice();
         const parts = rate < .85 ? (txt.match(rate < .7 ? /[^.!?,;:]+[.!?,;:]*/g : /[^.!?]+[.!?]*/g) || [txt]).map(x => x.trim()).filter(Boolean).flatMap(x => this.chunks(x)) : this.chunks(txt);
         parts.forEach((p, i) => {
-          const u = new SpeechSynthesisUtterance(p); u.lang = 'de-DE'; if (v) u.voice = v; u.rate = rate; u.pitch = o.pitch || 1.05; u.volume = o.volume || 1;
+          const u = new SpeechSynthesisUtterance(p); u.lang = 'de-DE'; if (v) u.voice = v; u.rate = rate; u.pitch = o.pitch || 1.05; u.volume = (o.volume || 1) * this.laut();
           if (i === 0) u.onstart = () => { if (my === this._n) this.state(true); };
           u.onerror = e => { const er = e && e.error; if (er === 'language-unavailable' || er === 'voice-unavailable') toast('Auf diesem Gerät fehlt die deutsche Stimme. In den Geräte-Einstellungen unter Sprachausgabe Deutsch laden.', { ms: 7000 }); if (my === this._n && er !== 'interrupted' && er !== 'canceled') { this.done(); fertig && fertig(); } };
           if (i === parts.length - 1) u.onend = () => { if (my === this._n) { this.done(); fertig && fertig(); } };
@@ -9553,7 +9584,7 @@ const Kids = {
   on() { return !!D.kids; },
   talk() { return D.ksay !== false && D.snd !== false; },
   init() {
-    Store.on(p => { if (this.el && p && p !== '#queue' && p !== '#status' && !/^\/?(vc|tim)(\/|$)/.test(p) && !Ruf.cur) this.refresh(); });
+    Store.on(p => { if (this.el && p && p !== '#queue' && p !== '#status' && !/^\/?(vc|tim|fs)(\/|$)/.test(p) && !/^\/?dev\/[^/]+\/z/.test(p) && !Ruf.cur) this.refresh(); });
     setInterval(() => { if (!this.el || Ruf.cur) return; this.clock(); if (Date.now() - Idle.last > 8000 && Date.now() - this._drawn > 55000 && !Sheet.stack.length) this.draw(); }, 10000);
     if (Say.ok()) { try { speechSynthesis.getVoices(); } catch (e) { } }
     if (this.on()) this.show();
@@ -9813,6 +9844,7 @@ V.kids = {
       '<button class="btn pri" data-act="kidsOn">🧒 Kids-Modus einschalten</button>' +
       '<p class="hint">Einschalten kann jeder. ' + (Lock.on() ? 'Ausschalten geht nur mit der Eltern-PIN.' : 'Beim Einschalten kannst du eine Eltern-PIN festlegen, dann können nur Eltern ihn wieder ausschalten.') + '</p>' +
       (M.kids().length ? '<div class="pet-adm kstars"><label class="lbl">⭐ Sterne der Kinder</label>' + M.kids().map(k => '<div class="row"><span class="grow">' + av(k, 26) + ' <b>' + esc(k.n) + '</b> · ' + Pts.f(Pts.bal(k.id)) + '</span><button class="btn ghost sm" data-act="ptEdit" data-m="' + k.id + '">＋ Geben</button><button class="btn ghost sm" data-act="ptEdit" data-m="' + k.id + '" data-minus="1">－ Abziehen</button></div>').join('') + '<p class="hint">Hier oder unter „Punkte“: Sterne geben, abziehen oder auf 0 setzen.</p></div>' : '') +
+      '<button class="btn ghost" data-act="fsOpen">🎛️ Tablet steuern</button><p class="hint">„Noch 5 Minuten“, Schluss, lauter oder leiser – vom Handy aus.</p>' +
       F.sw('pets', setting('pets', true), '🦄 Sternen-Haustier', 'Jedes Kind hat ein Fabelwesen, das mit den Sternen wächst – mit Levels und Abzeichen') +
       (setting('pets', true) ? '<label class="lbl">🎓 Lernspiele beim Tier – Sterne am Tag<select class="inp" name="lnmax">' + [[0, 'Keine Sterne (nur spielen)'], [1, '1 Stern'], [2, '2 Sterne'], [3, '3 Sterne'], [5, '5 Sterne']].map(([v, t]) => '<option value="' + v + '"' + (v === Lern.max() ? ' selected' : '') + '>' + t + '</option>').join('') + '</select></label><p class="hint">Im Tierzimmer auf 🎓: Zählen, Farben, Formen, Buchstaben und mehr – ohne Schrift, das Tier fragt. Für jede geschaffte Runde gibt es einen Stern, bis die Zahl hier erreicht ist.</p>' +
         '<label class="lbl">🎓 Sprechtempo beim Lernen<select class="inp" name="lnrate">' + [[.6, 'Viel langsamer'], [.75, 'Langsamer'], [.88, 'Etwas langsamer'], [1, 'So schnell wie sonst']].map(([v, t]) => '<option value="' + v + '"' + (Math.abs(v - Lern.slow()) < .02 ? ' selected' : '') + '>' + t + '</option>').join('') + '</select></label><p class="hint">Beim Lernen fragt das Tier langsamer und ruhiger als sonst, damit die Kinder jede Frage gut verstehen. Beim Umstellen spricht es einen Probesatz.</p>' +
@@ -16580,6 +16612,118 @@ ACT.bellSet = () => Lock.need('x', () => {
   });
 });
 
+/* ===== Tablet vom Handy steuern (für Eltern): „noch 5 Minuten“, Schluss, lauter und leiser, Kids-Modus an und aus =====
+   fs/<Gerät> = { e: ab wann dort Pause ist, j: 1 = sofort (auch wenn die Uhren der Geräte nicht gleich gehen), d: wie lang der Countdown ist, b: wer, v: Lautstärke 0–1, va: seit wann, k: Kids-Modus 1/0, ka: seit wann, p: { <Handy>: Zahl } „bist du da?“ }
+   Das Gerät antwortet: dev/<Gerät>/z = { p, va, ka, e: was angekommen ist, k: Kids-Modus, v: Lautstärke, h: 1 = gerade im Hintergrund }.
+   Die Pause gilt, bis Eltern sie aufheben, spätestens bis fünf Uhr früh. Am Wand-Tablet gilt sie nur im Kids-Modus – der Kalender bleibt für alle da. */
+const FERN_V = [0, .15, .3, .5, .7, 1], FERN_M = [5, 10, 15, 30];
+const Fern = {
+  el: null, bar: null, le: undefined, sig: '', pg: {}, pt: {}, seit: {}, vor: {},
+  st(id = D.id) { return getP(S(), 'fs/' + id) || {}; },
+  /* fünf Uhr früh nach diesem Zeitpunkt */
+  bis(e) { const d = new Date(e); d.setHours(d.getHours() >= 5 ? 29 : 5, 0, 0, 0); return d.getTime(); },
+  pause(f, now = Date.now()) { const e = +f.e || 0; return e > 0 && (now >= e || !!f.j) && now < this.bis(e); },
+  rest(f, now = Date.now()) { const e = +f.e || 0; return e > now && !f.j ? e - now : 0; },
+  hier() { return !isCar() && (!isWall() || Kids.on()); },
+
+  /* ---------- auf dem Tablet ---------- */
+  tick() {
+    if (!D.fk || !Store.ready || isCar()) return; const f = this.st(), now = Date.now(), m = LS.get('fp_fs', {}) || {}, frisch = t => now - t < 12 * 36e5; let neu = false;
+    if (f.va && f.va > (m.va || 0)) { m.va = f.va; neu = true; if (frisch(f.va)) { D.vol = +f.v || .15; D.snd = +f.v > 0; saveDev(); Snd.ok(); } }
+    if (f.ka && f.ka > (m.ka || 0)) { m.ka = f.ka; neu = true; if (frisch(f.ka) && !!f.k !== Kids.on()) { if (f.k) { Sheet.closeAll(); if (typeof Koch !== 'undefined' && Koch.el) Koch.zu(true); Kids.enable(); } else { D.kids = 0; saveDev(); Kids.hide(); } } }
+    if (neu) LS.set('fp_fs', m);
+    const e = +f.e || 0, aus = this.hier() && this.pause(f, now), rest = this.hier() ? this.rest(f, now) : 0;
+    if (e !== this.le) { const erst = this.le === undefined; this.le = e; if (rest && (!erst || rest > 60000)) { this.gong(); this.sag('Noch ' + this.wort(rest) + ', dann ist Pause.'); } else if (!e && !erst && !this.el && this.hier()) this.sag('Du darfst weiterspielen!'); }
+    if (rest && rest <= 60000 && this.s1 !== e && (+f.d || 0) > 90000) { this.s1 = e; this.gong(); this.sag('Noch eine Minute, dann ist Pause!'); }
+    if (aus && !this.el) this.schlaf(f); else if (!aus && this.el) this.wach(!e);
+    this.balken(rest, +f.d || rest); this.melden(f);
+  },
+  wort(ms) { const s = Math.max(1, Math.round(ms / 1000)), n = Math.round(s / 60); return s < 50 ? s + ' Sekunden' : n <= 1 ? 'eine Minute' : n + ' Minuten'; },
+  gong() { Snd.tone(660, 0, .5, 'sine', .2); Snd.tone(495, .28, .8, 'sine', .2); },
+  sag(t) { if (D.snd !== false && Say.ok() && !(typeof Ruf !== 'undefined' && Ruf.cur)) setTimeout(() => Say.say(t), 700); },
+  /* zurückmelden, was angekommen ist – nur Geräte, die schon einmal gesteuert oder angefragt wurden, und nur, wenn sich etwas geändert hat */
+  melden(f) {
+    if (!f.p && !f.va && !f.ka && !f.e) return; const h = document.visibilityState === 'visible' ? 0 : 1, z = { p: f.p || null, va: f.va || 0, ka: f.ka || 0, e: +f.e || 0, k: Kids.on() ? 1 : 0, v: Math.round(Snd.vol() * 100) / 100, h }, sig = stable(z);
+    if (sig === this.sig) return; this.sig = sig; Store.set('dev/' + D.id + '/z', z);
+  },
+  /* schmaler Balken ganz oben: wird kürzer, je näher die Pause kommt – das verstehen auch Kinder, die noch nicht lesen */
+  balken(rest, d) {
+    if (!rest) { if (this.bar) { this.bar.remove(); this.bar = null; } return; }
+    if (!this.bar) { const b = this.bar = document.createElement('div'); b.id = 'fsbar'; b.setAttribute('role', 'timer'); b.innerHTML = '<i></i><span>🌙</span>'; document.body.appendChild(b); }
+    const p = Math.max(0, Math.min(1, rest / Math.max(d, 1000))); this.bar.style.setProperty('--p', p.toFixed(4)); this.bar.classList.toggle('rot', rest <= 60000); this.bar.setAttribute('aria-label', 'Noch ' + this.wort(rest) + ' bis zur Pause');
+  },
+  /* Pause: Spiele gehen zu (ein angefangenes Bild wird aufgehoben), das Tier schläft. Papa und Mama anrufen geht weiter */
+  schlaf(f) {
+    try { Say.stop(); Ear.stop(); } catch (e) { } this.zu();
+    const w = Kids.curWho() || ((M.get(D.m) || {}).r === 'k' ? D.m : (M.kids().find(k => Pet.get(k.id)) || {}).id), i0 = w ? Pet.info(w) : null, i = i0 && (i0.egg || i0.p) ? i0 : null, el = this.el = document.createElement('div'); el.className = 'fs-nacht' + (i ? '' : ' leer'); el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Pause');
+    el.innerHTML = '<i class="fs-st a"></i><i class="fs-st b"></i>' + FERN_MOND + '<div class="fs-tier">' + (i ? Pet.art(i, { hat: '', face: '' }) : '') + (i && !i.egg && i.p ? this.maske(i.p.e) : '') + '<b class="fs-z">💤</b></div><div class="fs-huegel"></div><div class="fs-ruf"></div><button type="button" class="fs-eltern" aria-label="Eltern: Pause beenden">' + ic('lock') + '</button>';
+    document.body.appendChild(el); requestAnimationFrame(() => el.classList.add('in')); this.rufe(); this.gong();
+    const wer = f.b && M.get(f.b) ? M.call(f.b) : ''; this.sag((wer ? wer + ' sagt: ' : '') + 'Jetzt ist Pause. Bis später!');
+    /* Schloss: mit Eltern-PIN fragen, ohne PIN eine Sekunde gedrückt halten */
+    const b = $('.fs-eltern', el), frei = () => { Store.upd('fs/' + D.id, { e: null, d: null, j: null }); this.tick(); }; let t = 0; const los = () => { clearTimeout(t); t = 0; b.classList.remove('hold'); };
+    b.addEventListener('pointerdown', () => { if (Lock.on()) return; los(); b.classList.add('hold'); t = setTimeout(() => { los(); frei(); }, 1000); }); for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) b.addEventListener(ev, () => { if (t) { los(); toast('Für Eltern: das Schloss eine Sekunde gedrückt halten'); } });
+    b.addEventListener('click', async () => { if (Lock.on() && await Lock.ask()) frei(); }); b.addEventListener('contextmenu', e => e.preventDefault());
+    if (typeof Wake !== 'undefined') Wake.sync();
+  },
+  rufe() { const r = this.el && $('.fs-ruf', this.el); if (!r) return; const h = Ruf.kidsFaces(true); if (r._h !== h) { r._h = h; r.innerHTML = h; UI.blobs(r); } },
+  /* laut nur, wenn Eltern die Pause aufheben – um fünf Uhr früh verschwindet sie still */
+  wach(laut) { const el = this.el; this.el = null; el.classList.remove('in'); setTimeout(() => el.remove(), 350); if (laut && this.hier()) { Snd.chime(); this.sag('Es geht weiter!'); } if (typeof Wake !== 'undefined') Wake.sync(); },
+  zu() {
+    try { Sheet.closeAll(); if (typeof Koch !== 'undefined' && Koch.el) Koch.zu(true); $$('.zt-aus').forEach(x => x.remove()); if (Mal.el) Mal.leave(true); if (Xt.el) Xt.close(true); if (Mix.el) Mix.close(true); if (Lern.el) Lern.close(true); if (PetPark.el) PetPark.close(true); if (PetRoom.isOpen()) PetRoom.close(true); } catch (e) { Log.add('Pause: ' + e.message); }
+  },
+  /* Schlafmaske über den Augen des Fabelwesens (Platz der Brille) */
+  maske(e) { const d = FW_DATA[Fw.key(e)], b = d && (d.br || d.rig.eye); return b ? '<svg class="fs-maske" viewBox="0 0 120 52" style="left:' + b[0] + '%;top:' + b[1] + '%;width:' + (b[2] * 2.5).toFixed(1) + '%" aria-hidden="true"><path d="M8 24C8 10 30 6 60 6s52 4 52 18-16 22-29 22c-11 0-15-8-23-8s-12 8-23 8C24 46 8 38 8 24z" fill="#7C6BD6"/><path d="M8 24C8 10 30 6 60 6s52 4 52 18" fill="none" stroke="#A89BF0" stroke-width="4" stroke-linecap="round"/><path d="M24 24q11 9 22 0M74 24q11 9 22 0" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round"/></svg>' : ''; },
+  init() { setInterval(() => this.tick(), 1000); Store.on(p => { if (typeof p === 'string' && (p === '/' || /^\/?fs(\/|$)/.test(p))) this.tick(); if (this.el && typeof p === 'string' && /^\/?(dev|push|mem|vcm|set)(\/|$)/.test(p)) this.rufe(); if (UI.cur === 'steuern' && typeof p === 'string' && /^\/?dev(\/|$)/.test(p)) this.paint(); }); document.addEventListener('visibilitychange', () => this.tick()); },
+
+  /* ---------- auf dem Handy der Eltern ---------- */
+  geraete() { return Object.entries(S().dev || {}).map(([id, d]) => ({ id, ...(d || {}), kind: M.get((d || {}).m) })).filter(d => d.id !== D.id && d.ro !== 'car' && (d.ro === 'wall' || (d.kind && d.kind.r === 'k')) && Date.now() - (+d.seen || 0) < 60 * 864e5).sort((a, b) => (a.ro === 'wall') - (b.ro === 'wall') || (b.seen || 0) - (a.seen || 0)); },
+  name(d) { return d.ro === 'wall' ? (d.nm && d.nm !== 'Tablet' ? d.nm : 'Tablet an der Wand') : d.kind ? d.kind.n : d.nm || 'Tablet'; },
+  art(d) { return d.ro === 'wall' ? 'für alle' : d.cn && d.nm ? d.nm : d.ty || 'Tablet'; },
+  darf(fn) { return Lock.need('x', fn); },
+  setz(id, u) { this.seit[id] = Date.now(); Store.upd('fs/' + id, { ...u, b: D.m || null }); this.ping(id); this.paint(); },
+  zeit(id, min) { const now = Date.now(), f = this.st(id), r = this.rest(f, now), neu = r + min * 60000; this.setz(id, { e: now + neu, d: Math.max(neu, r ? +f.d || 0 : 0), j: null }); },
+  schluss(id) { this.setz(id, { e: Date.now(), d: null, j: 1 }); },
+  frei(id) { this.setz(id, { e: null, d: null, j: null }); },
+  laut(id, dir) { const z = this.stand(id), i = FERN_V.reduce((b, x, j) => Math.abs(x - z.v) < Math.abs(FERN_V[b] - z.v) ? j : b, 0), n = Math.max(0, Math.min(FERN_V.length - 1, i + dir)); if (n !== i) this.setz(id, { v: FERN_V[n], va: Date.now() }); },
+  kids(id) { const z = this.stand(id); this.setz(id, { k: z.k ? 0 : 1, ka: Date.now() }); },
+  /* Stand des Tablets: was es gemeldet hat – und was wir gerade geschickt haben, zählt sofort */
+  stand(id) { const f = this.st(id), z = getP(S(), 'dev/' + id + '/z') || {}; return { v: f.va && f.va !== z.va ? +f.v : z.v ?? .7, k: f.ka && f.ka !== z.ka ? +f.k : z.k || 0, an: (!f.va || f.va === z.va) && (!f.ka || f.ka === z.ka) && (+f.e || 0) === (+z.e || 0), h: z.h }; },
+  ping(id) { this.pg[id] = Date.now() % 1e9; this.pt[id] = Date.now(); Store.set('fs/' + id + '/p/' + D.id, this.pg[id]); },
+  /* ist der Familienplaner dort gerade offen? 'da' · 'bg' (eine andere App ist vorn) · '…' (fragt noch) · 'weg' */
+  da(id) { const z = getP(S(), 'dev/' + id + '/z') || {}; if (z.p && z.p[D.id] === this.pg[id]) return this.vor[id] = z.h ? 'bg' : 'da'; if (Date.now() - (this.pt[id] || 0) < 5000) return this.vor[id] || '…'; return this.vor[id] = 'weg'; },
+  karte(d) {
+    const f = this.st(d.id), now = Date.now(), s = this.stand(d.id), pz = this.pause(f, now), r = this.rest(f, now), da = this.da(d.id), i = FERN_V.reduce((b, x, j) => Math.abs(x - s.v) < Math.abs(FERN_V[b] - s.v) ? j : b, 0), b = (act, t, cls = '', x = '') => '<button type="button" class="btn ' + cls + '" data-act="' + act + '" data-d="' + d.id + '"' + x + '>' + t + '</button>';
+    const zeit = pz ? '<div class="fs-t"><b>🌙 Pause seit ' + Dt.hm(new Date(+f.e)) + ' Uhr</b></div><div class="row">' + b('fsFrei', '☀️ Es geht weiter', 'pri big wide') + '</div>'
+      : r ? '<div class="fs-t"><b>⏳ Noch <span data-fsr="' + d.id + '">' + Tim.fmt(r) + '</span></b><small>dann ist Pause</small></div><div class="fs-b"><i style="width:' + (100 * r / Math.max(+f.d || r, r)).toFixed(1) + '%"></i></div><div class="row">' + b('fsZeit', '+5 Min', 'ghost', ' data-m="5"') + b('fsFrei', 'Aufheben', 'ghost') + b('fsAus', '🌙 Schluss jetzt', 'pri') + '</div>'
+        : '<div class="fs-t"><b>⏳ Wie lange noch?</b></div><div class="fs-m">' + FERN_M.map(m => b('fsZeit', m + ' Min', 'ghost', ' data-m="' + m + '"')).join('') + '</div><div class="row">' + b('fsAus', '🌙 Schluss jetzt', 'pri big wide') + '</div>';
+    const meld = this.seit[d.id] && !s.an && now - this.seit[d.id] > 5000 ? '<p class="fs-h">⏳ Kommt an, sobald der Familienplaner dort offen ist.</p>' : this.seit[d.id] && s.an && now - this.seit[d.id] < 60000 ? '<p class="fs-h ok">✓ angekommen</p>' : '';
+    return '<div class="card fs-k" data-fs="' + d.id + '"><div class="fs-kopf">' + (d.ro === 'wall' ? '<span class="fs-ic">🖼️</span>' : av(d.kind, 46)) + '<div><b>' + esc(this.name(d)) + '</b><small>' + esc(this.art(d)) + '</small></div><span class="fs-da ' + (da === '…' ? 'f' : da) + '">' + { da: 'offen', bg: 'andere App vorn', '…': 'fragt nach …', weg: 'gerade zu' }[da] + '</span></div>' + meld +
+      (d.ro === 'wall' && !s.k ? '<p class="hint">Zeit und Schluss gelten hier nur im Kids-Modus.</p>' : zeit) +
+      '<div class="fs-z2"><span>🔊 Lautstärke</span><button type="button" class="ib" data-act="fsLaut" data-d="' + d.id + '" data-r="-1" aria-label="leiser"' + (i ? '' : ' disabled') + '>−</button><span class="fs-v" aria-label="Stufe ' + i + ' von 5">' + [1, 2, 3, 4, 5].map(n => '<i' + (n <= i ? ' class="on"' : '') + '></i>').join('') + '</span><button type="button" class="ib" data-act="fsLaut" data-d="' + d.id + '" data-r="1" aria-label="lauter"' + (i < 5 ? '' : ' disabled') + '>+</button></div>' +
+      '<button type="button" class="fs-z2" data-act="fsKids" data-d="' + d.id + '" role="switch" aria-checked="' + !!s.k + '"><span>🧒 Kids-Modus</span><span class="sw"><input type="checkbox" tabindex="-1"' + (s.k ? ' checked' : '') + '><i></i></span></button></div>';
+  },
+  html() { const l = this.geraete(); return (l.length ? '<div class="fs-l">' + l.map(d => this.karte(d)).join('') + '</div>' : '<div class="empty">Hier stehen die Tablets eurer Kinder und das Tablet an der Wand. Damit ein Kinder-Tablet erscheint, dort unter Einstellungen → Dieses Gerät „Mein Handy“ und das Kind auswählen.</div>') +
+    '<p class="hint">Das klappt, solange der Familienplaner auf dem Tablet offen ist. Andere Apps kann er dort nicht sperren, und die Lautstärke gilt nur für den Familienplaner selbst. Eine Pause endet spätestens morgens um 5 Uhr.</p>'; },
+  /* nur neu zeichnen, was sich geändert hat – sonst springt die Seite jede Sekunde */
+  paint() { const v = $('#view .fs-seite'); if (!v || UI.cur !== 'steuern') return; const h = this.html(), k = h.replace(/(data-fsr="\w+">)[\d:]+/g, '$1').replace(/<i style="width:[\d.]+%">/g, ''); if (v._k !== k) { v._k = k; v.innerHTML = h; UI.blobs(v); return; } for (const d of this.geraete()) { const r = this.rest(this.st(d.id)), c = $('[data-fs="' + d.id + '"]', v), t = c && $('[data-fsr]', c), b = c && $('.fs-b i', c); if (t) t.textContent = Tim.fmt(r); if (b) b.style.width = (100 * r / Math.max(+this.st(d.id).d || r, r, 1)).toFixed(1) + '%'; } },
+  lauf() { if (this.iv) return; let n = 0; this.iv = setInterval(() => { if (UI.cur !== 'steuern') { clearInterval(this.iv); this.iv = 0; this.offen = false; this.seit = {}; return; } if (document.visibilityState !== 'visible') return; if (++n % 12 === 0) for (const d of this.geraete()) this.ping(d.id); this.paint(); }, 1000); }
+};
+/* schlafender Mond (eigene Zeichnung) */
+const FERN_MOND = '<svg class="fs-mond" viewBox="0 0 200 200" aria-hidden="true"><defs><radialGradient id="fsm" cx="40%" cy="35%" r="75%"><stop offset="0" stop-color="#FFF9DC"/><stop offset=".7" stop-color="#FFE99A"/><stop offset="1" stop-color="#F3CE63"/></radialGradient></defs><path d="M128 18a84 84 0 1 0 54 128A70 70 0 0 1 128 18z" fill="url(#fsm)"/><path d="M46 104q9 9 18 0M78 106q8 8 16 0" fill="none" stroke="#8A6A1E" stroke-width="5" stroke-linecap="round"/><path d="M62 134q10 9 21 3" fill="none" stroke="#8A6A1E" stroke-width="5" stroke-linecap="round"/><circle cx="42" cy="124" r="8" fill="#F7B7A0" opacity=".6"/><circle cx="101" cy="127" r="7" fill="#F7B7A0" opacity=".6"/></svg>';
+
+V.steuern = {
+  title() { return backBtn() + '<h2>Tablet steuern</h2>'; },
+  render() { return Lock.can('x') ? '<div class="fs-seite"></div>' : '<div class="empty">Nur für Eltern.</div><div class="row c"><button type="button" class="btn pri" data-act="fsAuf">' + ic('lock') + ' Mit Eltern-PIN öffnen</button></div>'; },
+  after() { if (!Lock.can('x')) return; const l = Fern.geraete(); if (!Fern.offen) { Fern.offen = true; for (const d of l) Fern.ping(d.id); } Fern.paint(); Fern.lauf(); }
+};
+ACT.fsOpen = () => Lock.need('x', () => UI.go('steuern'));
+ACT.fsAuf = () => ACT.fsOpen();
+ACT.fsZeit = a => Fern.darf(() => Fern.zeit(a.dataset.d, +a.dataset.m));
+ACT.fsAus = a => Fern.darf(() => Fern.schluss(a.dataset.d));
+ACT.fsFrei = a => Fern.darf(() => Fern.frei(a.dataset.d));
+ACT.fsLaut = a => Fern.darf(() => Fern.laut(a.dataset.d, +a.dataset.r));
+ACT.fsKids = a => Fern.darf(() => Fern.kids(a.dataset.d));
+
 /* ===== Mitmachen: 🎁 Wunschzettel per Sprache · 📝 Zettel ans Tablet · 🗳️ Familien-Abstimmung ===== */
 
 /* Wer ist es? – große Gesichter zum Antippen (Tablet, Kids-Modus) */
@@ -17721,6 +17865,7 @@ const Pflege = {
     for (const [z, l] of Object.entries(S().vcm || {})) for (const [k, at] of Object.entries(l || {})) if (now - (+at || 0) > 7 * DAY) u['vcm/' + z + '/' + k] = null;      // verpasste Anrufe, die niemand mehr abholt
     for (const [id, t] of Object.entries(S().tim || {})) if (!t || now - (+t.at || 0) > 2 * DAY) u['tim/' + id] = null;      // liegen gebliebene Koch-Timer
     for (const [id, d] of Object.entries(S().dev || {})) if (d && id !== D.id && now - (+d.seen || 0) > 365 * DAY) { u['dev/' + id] = null; if (getP(S(), 'push/subs/' + id)) u['push/subs/' + id] = null; }
+    for (const [id, f] of Object.entries(S().fs || {})) { if (!(S().dev || {})[id]) u['fs/' + id] = null; else if (f && f.e && now - f.e > 2 * DAY) u['fs/' + id + '/e'] = null; }      // Tablet steuern: entfernte Geräte, längst abgelaufene Pausen
   }
 };
 setInterval(() => Pflege.run(), 30 * 60000); setTimeout(() => Pflege.run(), 60000);
@@ -17773,7 +17918,7 @@ const BK_PARTS = [['cal', 'Termine, Erinnerungen, Wecker, Stundenplan', ['ev', '
 /* bleibt beim Zurückholen von „Alles“, wie es jetzt ist: Geräte, Mitteilungs-Anmeldungen, Kameras, Neuigkeiten, Papierkorb –
    und das Malbuch der Kinder (die Bilder selbst sind nicht in der Sicherung; so passt das Verzeichnis immer zu den Bildern) samt der Spielzeit von heute
    und der Aufzeichnung für den Eltern-Bericht */
-const BK_KEEP = ['dev', 'push', 'cam', 'act', 'tr', 'mal', 'pt', 'eb', 'vc', 'vcm', 'tim'];
+const BK_KEEP = ['dev', 'push', 'cam', 'act', 'tr', 'mal', 'pt', 'eb', 'vc', 'vcm', 'tim', 'fs'];
 ACT.bkNow = () => Lock.need('x', async () => { try { toast('Sichere …'); await Bk.save(Bk.key(), 'hand'); toast('Sicherung gespeichert ✓'); if (Sheet.stack.length) ACT.bkList(); } catch (e) { toast(esc(e.message), { bad: true }); } });
 ACT.bkList = () => Lock.need('x', async () => {
   Sheet.closeAll();
@@ -21498,8 +21643,8 @@ const Ruf = {
 };
 /* Kids-Seite, ganz oben: je Elternteil eine große Telefon-Karte – links das Gesicht, rechts der grüne Hörer; ein Tipp irgendwo auf die Karte ruft sofort an. Sonst steht dort niemand.
    Nach einem verpassten Anruf wackelt die Karte und trägt einen roten Punkt. */
-Ruf.kidsFaces = function () {
-  if (!this.can() || !this.kidsOk()) return ''; const mi = this.miss(), t = this.targets(); if (!t.length) return '';
+Ruf.kidsFaces = function (nurEltern) {
+  if (!this.can() || !this.kidsOk()) return ''; const mi = this.miss(), t = this.targets().filter(x => !nurEltern || (x.m && x.m.r === 'p')); if (!t.length) return '';
   return '<div class="kd-call' + (t.length > 2 ? ' v' : '') + '">' + t.map(x => { const n = this.call4(x.k) || x.n; return '<button type="button" class="kd-f' + (mi[x.k] ? ' mis' : '') + '" style="--l:' + Math.max(4, n.length) + '" data-act="rufGo" data-to="' + x.k + '" aria-label="' + esc(n) + ' anrufen">' + this.face(x, 84) + '<b>' + esc(n) + '</b><i>' + RUF_IC + '</i></button>'; }).join('') + '</div>';
 };
 /* Hörer oben auf der Startseite, neben dem Auto */
@@ -21722,7 +21867,7 @@ function start() {
   Act.init(); AppleIn.init(); Cam.init(); Acc.init(); CamDash.init(); Talk.init(); Rec.init(); Sym.init();
   const v = D.start || 'heute'; UI.go(V[v] ? v : 'heute');
   Store.connect(); Store.watch(); Alerts.init(); Idle.init(); Wake.sync();
-  Kids.init(); Cmd.init(); Muell.init(); Bell.init(); Ruf.init(); Tim.init(); Mit.init(); Bk.init(); Wk.init();
+  Kids.init(); Cmd.init(); Muell.init(); Bell.init(); Ruf.init(); Tim.init(); Fern.init(); Mit.init(); Bk.init(); Wk.init();
   Store.on(p => { if (p && p[0] !== '#') { Push.sync(); if (p === '/' || /^cal/.test(p)) Ext.refresh(); } });
   setTimeout(() => { Wx.refresh(); Ext.refresh(); devBeat(true); Push.sync(true); if (Push.worker() && D.pushOn) Push.reg(); }, 1500);
   /* Mitteilungs-Anmeldung prüfen: nach dem Start und am Tablet alle 6 Stunden (abgelaufene Anmeldungen erneuern sich selbst) */
