@@ -2292,10 +2292,106 @@ body.wide .kok-tim .tmrs{flex-direction:row;flex-wrap:wrap;justify-content:cente
 .vl-gr{width:min(100%,560px);aspect-ratio:4/3;margin:0 auto 8px;border-radius:14px;overflow:hidden;background:#fff;box-shadow:inset 0 0 0 1px var(--line)}.vl-gr img,.vl-gr canvas{display:block;width:100%;height:100%;object-fit:contain}
 .bs-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px;margin:14px 0 4px}.bs-t{position:relative;aspect-ratio:4/3;padding:0;border-radius:14px;overflow:hidden;background:#fff;box-shadow:inset 0 0 0 1px var(--line)}.bs-t img{display:block;width:100%;height:100%;object-fit:cover}.bs-g.fr .bs-t{aspect-ratio:1;background:#EEF7E6}.bs-g.fr img{object-fit:contain;padding:8px}
 .bs-t.on:after{content:"✓";position:absolute;right:6px;top:6px;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#3E9A4E;color:#fff;font-weight:800}.bs-k{margin:2px 0 12px}.basteln label.btn{display:inline-flex}
+
+/* ===== Auto: Startseite, die sich dem Fenster anpasst (50c_auto.js) ===== */
+body.car.wide #view{padding-right:32px}body.car.wide #top{padding-right:32px}
+body.car.wide[data-view=heute] #top{display:none}
+body.car.wide[data-view=heute] #view{padding:0;scroll-snap-type:y mandatory;scrollbar-width:none}body.car.wide[data-view=heute] #view::-webkit-scrollbar{display:none}
+.au-lager{visibility:hidden;position:absolute;left:0;top:0}
+.au-s{position:relative;display:flex;flex-direction:column;padding:12px 32px 12px 20px;scroll-snap-align:start;scroll-snap-stop:always;overflow:hidden}
+.au-kopf{flex:none}.au-s>.au-kopf{margin-bottom:12px}
+.au-z{flex:1;min-height:0;display:flex;gap:14px;align-items:flex-start}.au-sp{flex:1 1 0;min-width:0}.au-sp>.card{margin-bottom:11px}.au-sp>.card:last-child,.au-lager>.card{margin-bottom:0}.au-sp .heimlnk{margin:0;min-height:40px}
+/* dichter als am Tablet: gespart wird an den Rändern, nicht an der Schrift */
+.au-sp>.card,.au-lager>.card{padding:12px 14px}.au-sp .card h4,.au-lager .card h4{margin:0 2px 8px}.au-sp .ag,.au-lager .ag{min-height:52px;padding-top:7px;padding-bottom:7px}.au-sp .tsum,.au-lager .tsum{padding:6px 0}.au-sp .chipsline,.au-lager .chipsline{margin-top:6px}
+.au-sp .cdl,.au-lager .cdl{grid-template-columns:repeat(auto-fit,minmax(118px,1fr))}
+.au-band{display:flex;align-items:center;gap:20px;margin:0;padding:10px 22px;border-radius:22px}.au-band.solo{justify-content:center}
+.au-uhr{font-size:74px;font-weight:300;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums;flex:none}
+.au-tag{display:flex;flex-direction:column;align-items:flex-start;gap:1px;flex:0 1 auto;min-width:0}.au-tag>b{font-size:21px;line-height:1.2}.au-tag>span:not(.holtag){font-size:17px;color:var(--ink2);white-space:nowrap}.au-tag .holtag{margin:4px 0 0}
+.au-weg{margin-top:4px;padding:3px 9px;border-radius:99px;background:var(--acc2);color:var(--acc);font-size:12.5px;font-weight:700;white-space:nowrap}
+.au-wx{display:flex;align-items:center;gap:12px;flex:0 1 auto;min-width:0;padding-left:20px;border-left:1px solid var(--line)}.au-wx i{font-style:normal;font-size:50px;line-height:1;flex:none}.au-wx>div{min-width:0}.au-wx b{display:block;font-size:34px;font-weight:650;line-height:1}
+.au-wx span{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.au-wx small{display:block;color:var(--ink3);white-space:nowrap}
+.au-tage{display:flex;gap:2px;flex:1 1 0;justify-content:space-between}.au-tage .wd{flex:0 1 52px;min-width:38px}
+[data-theme=dark] .au-band{background:linear-gradient(110deg,var(--g1) 0%,var(--g2) 52%,var(--g3) 100%);border:0;color:#fff;box-shadow:0 14px 40px rgba(0,0,0,.45)}
+[data-theme=dark] .au-uhr{font-weight:800}[data-theme=dark] .au-tag>span:not(.holtag){color:var(--gink)}[data-theme=dark] .au-band small,[data-theme=dark] .au-band .wd span{color:var(--gink2)}[data-theme=dark] .au-wx{border-color:rgba(255,255,255,.2)}
+.au-ft{position:absolute;right:32px;bottom:12px;display:flex;align-items:center;gap:16px}.au-pkt{display:flex;gap:7px}.au-pkt i{width:9px;height:9px;border-radius:50%;background:var(--line)}.au-pkt i.on{background:var(--acc)}
+.rail-ft .wegbtn{padding:6px 2px;font-size:11px;line-height:1.15}.wg-r{font-size:22px;line-height:1}.wegbtn.an{background:var(--acc2);color:var(--acc)}
+/* „Gemeinsam“ und die Personen: Spalten nur, wenn eine Aufgabe darin auch lesbar bleibt */
+.al-t .board{grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr))}.alsplit .board .tcol.joint .tsec,.alsplit .board .tcol.joint .tdone[open]{grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr))}
+/* lange Knopf-Texte kürzer, wenn oben wenig Platz ist (kleines Tablet, Auto) – sonst wäre die Überschrift abgeschnitten */
+.t-kurz{display:none}@media (max-width:1180px){.t-lang{display:none}.t-kurz{display:inline}}
+/* Kamera erlauben: Schritte für dieses Gerät */
+.rf-weg{margin:8px 0 6px;padding-left:22px;line-height:1.5}.rf-weg li{margin:7px 0}.rf-erg{margin:10px 0 0;padding:10px 13px;border-radius:12px;background:var(--bg2);font-weight:650}.rf-erg.ok{color:var(--ok)}.rf-erg.bad{color:var(--bad)}
+.toast.bad button{color:#fff;background:rgba(255,255,255,.24);padding:6px 12px;border-radius:10px;white-space:nowrap}
+body.wide .sheet.heimsheet.eins{width:min(640px,calc(100vw - 40px))}
+
+/* ===== Kinder-Tablet: Zoomen gesperrt; Seiten im Querformat ohne Rollen ===== */
+html.nozoom{touch-action:pan-x pan-y}
+/* Welten aussuchen: am Tablet quer fünf in einer Reihe, dann passen alle 15 auf einmal */
+@media (min-width:900px) and (max-height:760px){body.wide .sheet.weltsheet{width:min(900px,calc(100vw - 40px));max-width:none}.weltsheet .fw-welten{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media (min-width:760px) and (max-height:640px){body.wide .sheet.kdask .ka{gap:9px}body.wide .sheet.kdask .ka-mic{width:92px;height:92px;font-size:42px;margin:10px 0 4px}body.wide .sheet.petpick{width:680px}body.wide .sheet.petpick .pet-grid{grid-template-columns:repeat(5,minmax(0,1fr));margin-bottom:8px}.petpick .pet-o{padding:4px}.petpick .pet-o .pet-art{zoom:.95}body.wide .sheet.petpick .hint{margin:2px 0}}
+/* Aufgaben der Kinder in schmalen Spalten: etwas kleiner, damit die Namen ganz bleiben */
+@media (min-width:760px) and (max-width:1180px) and (max-height:640px){.kd-task{font-size:17.5px;gap:9px;padding:6px 10px}.kd-task .e{font-size:25px;width:30px}.kd-task .pt{font-size:14.5px}.kd-task .ck{width:33px;height:33px;border-width:3.5px}.kd-task.done .ck::after{font-size:21px}.kd-kh{gap:8px}.kd-kh>.av{width:42px!important;height:42px!important;font-size:23px!important}.kd-kn small{font-size:12px}.kd-stars{font-size:16px;padding:4px 8px}.kd-ev{gap:10px}.kd-ev .e{font-size:26px;width:32px}.kd-ev b{font-size:17px}.kd-ev small{font-size:13px}}
+/* Spiele aussuchen in flachen Fenstern: Umschalter und Sterne in die Kopfzeile, die Spiele füllen den Rest – immer alle auf einmal und so groß wie möglich */
+@media (max-height:640px) and (min-width:700px) and (orientation:landscape){
+  .ln[data-s="menu"]{gap:8px;padding-top:calc(8px + env(safe-area-inset-top));padding-bottom:calc(12px + env(safe-area-inset-bottom))}.ln[data-s="menu"] .ln-top{pointer-events:none}.ln[data-s="menu"] .ln-top>button{pointer-events:auto}
+  .ln[data-s="menu"] .ln-scene{position:absolute;z-index:0;left:82px;top:calc(8px + env(safe-area-inset-top));width:190px;height:56px;margin:0}.ln[data-s="menu"] .ln-pet,.ln[data-s="menu"] .ln-ground i{display:none}.ln[data-s="menu"] .ln-ground{position:fixed;left:-10vw;right:-10vw;top:84px}
+  .ln[data-s="menu"] .ln-stand{height:56px;max-width:none;padding:0;background:none}.ln[data-s="menu"] .ln-board{border-width:5px;border-radius:16px;padding:0 8px;box-shadow:0 4px 10px rgba(0,0,0,.18)}.ln[data-s="menu"] .ln-board::after{display:none}.ln[data-s="menu"] .ln-tally{font-size:min(30px,calc((170px - (var(--n,3) - 1)*6px)/(var(--n,3)*1.32)));gap:6px}.ln[data-s="menu"] .ln-ask{font-size:32px}
+  .ln[data-s="menu"] .ln-ans{flex:1;min-height:0;max-height:none;max-width:none;overflow:visible;align-items:stretch;padding:0;z-index:1}.ln[data-s="menu"] .ln-mw{gap:0;height:100%}
+  .ln[data-s="menu"] .ln-tabs{position:absolute;left:50%;top:-64px;transform:translateX(-50%);z-index:3}.ln-tab{width:96px;height:54px}
+  .ln[data-s="menu"] .ln-menu{--sp:6;flex:1;min-height:0;display:grid;max-width:none;grid-template-columns:repeat(var(--sp),minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:12px}.ln[data-s="menu"] .ln-menu.n-s{--sp:4}.ln[data-s="menu"] .ln-menu.n-x{--sp:7}.ln[data-s="menu"] .ln-menu.n-xx{--sp:8}
+  .ln[data-s="menu"] .ln-menu .ln-g{width:auto;height:auto;min-height:0;aspect-ratio:auto;border-width:4px;border-radius:20px;font-size:min(74px,12vh)}.ln[data-s="menu"] .ln-menu .ln-g .ln-ico{width:min(84px,14vh);height:min(84px,14vh)}
+  .ln[data-s="menu"] .ln-menu.n-s .ln-g{font-size:min(104px,16.5vh)}.ln[data-s="menu"] .ln-menu.n-s .ln-g .ln-ico{width:min(118px,19vh);height:min(118px,19vh)}
+}
+/* Sehr niedriges Fenster (kleines Tablet quer mit Adressleiste, Handy quer): alles auf eine Seite, nichts abgeschnitten */
+@media (max-height:520px) and (min-width:700px) and (orientation:landscape){
+  /* Anruf: Bild links, Name rechts daneben; im Gespräch Zeichen und Knöpfe in einer Zeile */
+  .rf-who,.ruf.live.noimg .rf-who{display:grid;grid-template-columns:auto auto;grid-template-rows:1fr 1fr;justify-content:center;column-gap:44px;row-gap:6px;text-align:left;padding:10px 20px 116px}
+  .ruf.live:not(.noimg) .rf-who{display:none}
+  .rf-who>.rf-av{grid-row:1 / 3;align-self:center}.rf-who>b{align-self:end;font-size:clamp(34px,12vh,58px)}.rf-who>span{align-self:start;font-size:22px;max-width:15em}
+  .rf-bar{bottom:calc(16px + env(safe-area-inset-bottom))}.ruf.wall .rf-b{width:84px;height:84px}.ruf.wall .rf-b .ic{width:42px;height:42px}
+  .ruf.live .rf-emo{left:calc(18px + env(safe-area-inset-left));transform:none;bottom:calc(24px + env(safe-area-inset-bottom))}.ruf.live .rf-bar{justify-content:flex-end;padding-right:calc(18px + env(safe-area-inset-right))}
+  /* Fragen und Wünsche: links Kind und Mikrofon, rechts die Vorschläge */
+  .kdask .sh-head{padding-top:8px;padding-bottom:0}.kdask .sh-body{padding-bottom:10px}
+  .ka{display:grid;grid-template-columns:260px minmax(0,1fr);grid-template-rows:auto auto auto;gap:6px 22px;align-items:center}.ka-who,.ka-mic,.ka-st{grid-column:1;justify-self:center}.ka-who{grid-row:1}.ka-mic{grid-row:2;width:88px;height:88px;font-size:40px;margin:20px 0 16px}.ka-st{grid-row:3;font-size:16px}.ka-k{padding:4px 10px}.ka-q,.ka-a,.ka-sug,.ka-in{grid-column:2}.ka-q{grid-row:1;justify-self:center}.ka-a{grid-row:2}.ka-sug{grid-row:1 / 3}.ka-in{grid-row:3}.ka-q:not([hidden])~.ka-sug,.ka-a:not([hidden])~.ka-sug{display:none}
+  .wishsheet .wi-mic{flex-direction:row;justify-content:center;gap:20px;padding:4px 0 10px}.wishsheet .vc-btn{width:80px;height:80px;flex:none}.wishsheet .hint{margin:4px 0 0}
+  .ln{padding-top:calc(8px + env(safe-area-inset-top));padding-bottom:calc(12px + env(safe-area-inset-bottom))}.ln-things{font-size:min(44px,9.4vh)!important}
+  /* Spiele zum Anfassen: das Spielfeld bekommt die ganze Höhe, das Tier schaut oben zu */
+  .ln[data-big] .ln-scene{position:absolute;z-index:1;left:78px;top:calc(4px + env(safe-area-inset-top));width:70px;height:64px;margin:0}.ln[data-big] .ln-pet{width:64px;height:64px;max-height:64px}.ln[data-big] .ln-art{font-size:44px}.ln[data-big] .ln-bub,.ln[data-big] .ln-ground i{display:none}.ln[data-big] .ln-ground{position:fixed;left:-10vw;right:-10vw;top:52px}.ln[data-big] .ln-ans{position:relative;z-index:2}
+  /* Malen: Werkzeug links, Farben rechts, das Blatt so hoch wie das Fenster */
+  .ml{padding-top:calc(8px + env(safe-area-inset-top));padding-bottom:calc(8px + env(safe-area-inset-bottom))}.ml-menu{grid-template-columns:repeat(7,minmax(0,1fr));gap:12px;padding-bottom:8px}.ml-t{border-radius:16px;border-width:4px;font-size:46px;box-shadow:0 4px 0 rgba(0,0,0,.14),0 6px 12px rgba(0,0,0,.1)}
+  .ml[data-s="paint"] .ml-top{position:absolute;z-index:3;left:14px;right:14px;top:calc(8px + env(safe-area-inset-top));pointer-events:none}.ml[data-s="paint"] .ml-top>button{pointer-events:auto}
+  .ml-work{grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:minmax(0,1fr);gap:12px}.ml-pw{grid-column:2;grid-row:1}
+  .ml-tools{grid-column:1;grid-row:1;display:grid;grid-template-columns:repeat(2,50px);justify-content:start;align-content:end;gap:7px;padding-top:62px}.ml-tl{width:50px;height:50px;font-size:24px;border-radius:15px;border-width:3px}.ml-sz{grid-column:1 / -1;gap:2px;padding:3px;border-radius:15px}.ml-s{width:32px;height:40px}
+  .ml-cols{grid-column:3;grid-row:1;grid-template-columns:repeat(4,auto);justify-content:center;align-content:end;gap:7px;padding:62px 4px 4px;min-width:182px;overflow:visible}.ml-c{width:39px;height:39px;border-width:3px}
+  .ml-stamps{left:126px;bottom:0;transform:none}
+  .ml-empty{flex-direction:row;font-size:80px}
+  /* Extras: Tier kleiner, Uhr und Bilder passen darunter */
+  .xt{gap:4px;padding-top:calc(8px + env(safe-area-inset-top));padding-bottom:calc(10px + env(safe-area-inset-bottom))}.xt-body{gap:8px}.xt-pet{width:104px;height:104px;font-size:64px;margin-top:-50px}.xt-menu{grid-template-columns:repeat(4,minmax(0,172px));gap:18px}.xt-t{font-size:74px}
+  .xt.run .xt-pet{position:absolute;left:4%;bottom:4%;width:150px;height:150px;margin:0}.xt-ringw{width:min(62vh,360px);margin-top:-40px}.xt-emo{font-size:30vh}.xt-fin{position:absolute;right:4%;top:50%;transform:translateY(-50%);flex-direction:column}
+  .xt.gn .xt-pet{width:84px;height:84px;margin-top:-54px}.gn-menu{grid-template-columns:repeat(5,minmax(0,124px));gap:14px}.gn-menu .xt-t{font-size:56px;border-radius:24px}.gn-moon{right:15%;top:-50px;width:58px;height:58px}.xt.gn[data-s="story"] .xt-pet,.xt.gn[data-s="gnend"] .xt-pet{margin:0;width:110px;height:110px}
+  .zt-card{padding:14px 30px;gap:8px;border-radius:26px}.zt-pet{width:96px;height:96px;font-size:60px}.zt-pic{font-size:52px}
+  /* Auswahl-Blätter im Tierzimmer */
+  .prsheet .sh-head,.petpick .sh-head{padding-top:8px;padding-bottom:0}.prsheet .sh-body,.petpick .sh-body{padding-bottom:12px}.fw-balls{grid-template-columns:repeat(6,minmax(0,1fr))}.weltsheet .fw-welten{grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+  .petpick .pet-grid,body.wide .sheet.petpick .pet-grid{grid-template-columns:repeat(10,minmax(0,1fr))}.petpick .pet-o .pet-art{zoom:.86}.petpick .lbl{margin-top:4px}.petpick .hint{display:none}.petpick .pet-names{margin:6px 0 0}.petpick .row.sticky{margin-top:0;padding:8px 0 0}
+}
+/* Kids-Seite nur in ganz flachen Fenstern (mit Adressleiste) kompakter – ab 460 Punkten Höhe bleibt alles so groß wie sonst */
+@media (max-height:460px) and (min-width:700px) and (orientation:landscape){
+  .kids{padding:calc(6px + var(--safe-t)) 18px calc(6px + var(--safe-b))}.tel .kd-call{--h:62px!important;--nf:21px!important}.kd-f{border-width:3px}.tel .kd-hi{font-size:19px}.tel .kd-day{font-size:12.5px;margin-top:1px}.tel .kd-clock b{font-size:32px}.tel .kd-clock span{margin-top:2px;max-width:none;white-space:nowrap;font-size:12.5px}
+  .kd-grid{margin:7px 0;gap:12px}.kd-kid,.kd-next{border-radius:20px;padding:8px 10px}.kd-kid{border-top-width:5px}.kd-kh{padding:0 2px 4px}.kd-kh>.av{width:38px!important;height:38px!important;font-size:21px!important}.kd-kn b{font-size:19px}.kd-kn small{font-size:12.5px;margin-top:0}.kd-stars{font-size:16px;padding:3px 9px}
+  .kd-pet{padding:1px 8px 1px 6px;margin-bottom:6px;border-radius:15px}.kd-pet .pe{zoom:.66}.kd-pet .mood{display:none}
+  .kd-tasks,.kd-evs{gap:6px}.kd-task{min-height:44px;font-size:17px;padding:3px 10px;border-radius:14px}.kd-task .e{font-size:23px;width:30px}.kd-task .ck{width:30px;height:30px;border-width:3px}.kd-task.done .ck::after{font-size:19px}
+  .kd-next h3{font-size:18px;margin:0 2px 6px}.kd-ev{min-height:44px;padding:4px 10px;border-radius:14px;gap:10px}.kd-ev .e{font-size:25px;width:32px}.kd-ev b{font-size:16.5px}.kd-ev small{font-size:13px;margin-top:0}
+  .kd-bar{min-height:48px;gap:12px}.kd-b{font-size:17px;padding:4px 18px 4px 5px;gap:9px}.kd-b i{width:38px;height:38px;font-size:20px}.kd-exit{padding:8px 12px;font-size:14px}
+  .kd-mit{margin-top:7px;max-height:84px}.kd-note{padding:7px 10px}.kd-note b{font-size:15px}
+}
+/* kleines Tablet hochkant: Auswahl der Spiele und Malbilder passt ohne Rollen */
+@media (min-width:560px) and (max-width:760px) and (min-height:640px) and (orientation:portrait){.ln[data-s="menu"] .ln-pet{flex-basis:96px;max-height:96px}.ln[data-s="menu"] .ln-ans{max-height:none}.ln[data-s="menu"] .ln-g,.ln[data-s="menu"] .ln-menu.n-l .ln-g,.ln[data-s="menu"] .ln-menu.n-x .ln-g{aspect-ratio:1.18}.ml-menu{grid-template-columns:repeat(4,minmax(0,1fr))}}
+/* einmalige Aufgabe: Tag antippen */
+.frm [data-f=dq] .chip{padding:4px 13px;min-width:46px;justify-content:center}.frm [data-f=dq] .chip small{font-weight:600;opacity:.75;margin-left:3px}
 </style>
 </head>
 <body>
-<!-- Familienplaner · Version 1.54.0 · Stand 26.12.2026 20:03 -->
+<!-- Familienplaner · Version 1.55.0 · Stand 26.12.2026 21:23 -->
 <div class="app"><nav id="rail"></nav><div id="main"><header id="top"></header><section id="view"></section><nav id="tabs"></nav></div></div>
 <button id="fab" aria-label="Neu" style="display:none"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
 <div id="sheets"></div><div id="toasts"></div>
@@ -2338,7 +2434,7 @@ body.wide .kok-tim .tmrs{flex-direction:row;flex-wrap:wrap;justify-content:cente
 <script>
 'use strict';
 /* ===== Familienplaner · Kern ===== */
-const APP_V = '1.54.0', APP_STAND = '26.12.2026 20:03', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
+const APP_V = '1.55.0', APP_STAND = '26.12.2026 21:23', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -3002,11 +3098,11 @@ const Tk = {
   own(mid, d) { return this.forMember(mid, d).filter(t => !this.shared(t, d)); },
   /* alles, was an dem Tag nicht einer Person allein gehört: gemeinsame Aufgaben und offene („wer Zeit hat“) – jede einmal */
   joint(d) { return this.all().filter(t => this.onDay(t, d) && (this.shared(t, d) || this.open(t, d))); },
-  /* was nach dem Tag td noch kommt, nach Datum: einmalige Aufgaben mit späterem Datum – und Routinen, die „nur dieses Mal“ auf einen späteren Tag geschoben wurden. Liste aus { t, d } */
+  /* was nach dem Tag td noch kommt, nach Datum: einmalige Aufgaben mit späterem Datum (nicht die mit „ab heute bis dahin“, die stehen schon in der Liste) – und Routinen, die „nur dieses Mal“ auf einen späteren Tag geschoben wurden. Liste aus { t, d } */
   later(td) {
     const l = [];
     for (const t of this.all()) {
-      if (t.k !== 'r') { if (t.d && t.d > td && !this.allDone(t)) l.push({ t, d: t.d }); }
+      if (t.k !== 'r') { if (t.d && t.d > td && !t.bis && !this.allDone(t)) l.push({ t, d: t.d }); }
       else if (t.mv) for (const k in t.mv) if (t.mv[k] > td && t.mv[k] !== k) l.push({ t, d: t.mv[k] });
     }
     return l.sort((a, b) => a.d < b.d ? -1 : a.d > b.d ? 1 : 0);
@@ -3015,7 +3111,7 @@ const Tk = {
   isHH(t) { return t.hh != null ? !!t.hh : t.k === 'r' && HH_RX.test(norm(t.t)); },
   /* Rhythmus in Worten: „täglich“, „Mo Do“, „Sa · alle 2 Wochen“ */
   when(t) {
-    if (t.k !== 'r') return t.d ? 'am ' + Dt.fmt(t.d, 'day') : 'einmalig';
+    if (t.k !== 'r') return t.d ? (t.bis ? 'bis ' : 'am ') + Dt.fmt(t.d, 'day') : 'einmalig';
     return ((t.wd && t.wd.length && t.wd.length < 7) ? t.wd.map(w => Dt.WDS[w - 1]).join(' ') : 'täglich') + (+t.iv > 1 ? ' · alle ' + t.iv + ' Wochen' : '');
   },
   /* wer ist an diesem Tag zuständig? Bei „reihum“ wechselt die Person jede Woche; ohne Person: „für alle“ */
@@ -3051,7 +3147,11 @@ const Tk = {
       if (+t.iv > 1 && (this.week(d) - this.week(t.from || d)) % +t.iv) return false;        // alle 2 oder 4 Wochen, gezählt ab der Start-Woche
       return !t.wd || !t.wd.length || t.wd.includes(Dt.dow(d));
     }
-    if (t.d) { if (t.d === d) return true; return d === Dt.today() && t.d < d && (!this.allDone(t) || this.doneToday(t)); }
+    if (t.d) {
+      if (t.d === d) return true; const td = Dt.today();
+      if (t.bis && d >= td && d < t.d) return !this.allDone(t) || (d === td && this.doneToday(t));      // „ab heute bis dahin“: steht jeden Tag da, bis sie erledigt ist
+      return d === td && t.d < d && (!this.allDone(t) || this.doneToday(t));
+    }
     return d === Dt.today() && (!this.allDone(t) || this.doneToday(t));
   },
   doneToday(t) { const td = Dt.today(); return Object.values(t.x || {}).some(ts => Dt.ymd(new Date(ts)) === td); },
@@ -3616,7 +3716,7 @@ const UI = {
     $('#rail').innerHTML = '<div class="logo" data-act="go" data-v="heute">' + Sym.logo() + '</div>' +
       /* Menü darf bei wenig Höhe rollen – der Fuß (Sprechen, Kids, Schloss, Live) bleibt IMMER im Bild */
       '<div class="rail-nav">' + NAV.map(([k, t, i]) => '<button class="nv" data-act="go" data-v="' + k + '" data-nav="' + k + '">' + ic(i) + '<span>' + t + '</span></button>').join('') + '</div>' +
-      '<div class="rail-ft"><button class="nv micbtn" data-act="voice" id="micbtn" hidden>' + ic('mic') + '<span>Sprechen</span></button>' +
+      '<div class="rail-ft"><button class="nv wegbtn" id="wegbtn" hidden></button><button class="nv micbtn" data-act="voice" id="micbtn" hidden>' + ic('mic') + '<span>Sprechen</span></button>' +
       '<div class="rail-sm"><button class="rb kidsbtn" data-act="kidsOn" id="kidsbtn" aria-label="Kids-Modus einschalten" title="Kids-Modus">' + ic('kid') + '<span>Kids</span></button><button class="rb rufbtn" data-act="rufPick" id="rufbtn" aria-label="Videoanruf" title="Videoanruf" hidden>' + RUF_IC + '<span>Anruf</span></button><button class="rb lockbtn" data-act="lockToggle" id="lockbtn" aria-label="Eltern-Sperre"></button></div>' +
       '<button class="nv" data-act="syncInfo" id="syncbtn"><span class="dot"></span><span class="st">Live</span></button></div>';
     $('#tabs').innerHTML = PHONE_NAV.map(k => { const n = NAV.find(x => x[0] === k); return '<button class="tb" data-act="go" data-v="' + k + '" data-nav="' + k + '"><span class="tbi">' + ic(n[2]) + '<i class="bdg" hidden></i></span><span>' + (NAV_SHORT[k] || n[1]) + '</span></button>'; }).join('') +
@@ -3662,7 +3762,7 @@ const UI = {
     const tops = (this.wide ? NAV.map(n => n[0]) : PHONE_NAV).concat('listen', 'urlaub', 'packen'), nk = navKey(this.cur);
     for (const b of $$('[data-nav]')) b.classList.toggle('on', b.dataset.nav === nk || (b.dataset.nav === 'mehr' && !tops.includes(this.cur)));
     this.badges();
-    this.status(); this.tick(); UI.blobs(document);
+    this.status(); this.tick(); UI.blobs(document); if (typeof Weg !== 'undefined') Weg.rail(); if (typeof Zoom !== 'undefined') Zoom.sync();
     $('#fab').style.display = v.fab ? '' : 'none';
   },
   refresh: debounce(function () { UI.render(); }, 80),
@@ -3871,9 +3971,10 @@ function agRow(it, d) {
     '<span class="ag-main"><b>' + esc(it.t) + '</b>' + (it.loc ? '<small>📍 ' + esc(it.loc) + '</small>' : '') + (it.src === 'ics' ? '<small class="src">' + ic('link') + ' ' + esc(it.calName || 'Kalender') + '</small>' : '') + '</span>' +
     (it.m && it.m.length ? avs(it.m, 24) : '<span class="avs"><i class="cdot" style="background:' + cs[0] + '"></i></span>') + '</button>';
 }
-function agList(items, d, emptyText) {
+function agList(items, d, emptyText, max = 0) {
   if (!items.length) return '<div class="empty sm">' + (emptyText || 'Keine Termine') + '</div>';
-  return '<div class="aglist">' + items.map(it => agRow(it, d)).join('') + '</div>';
+  const n = max && items.length > max ? max - 1 : items.length;
+  return '<div class="aglist">' + items.slice(0, n).map(it => agRow(it, d)).join('') + '</div>' + (n < items.length ? '<button class="lnk" data-act="go" data-v="kalender" data-p=\'{"d":"' + d + '","v":"d"}\'>+' + (items.length - n) + ' weitere ›</button>' : '');
 }
 function greet() { const h = new Date().getHours(); return h < 5 ? 'Gute Nacht' : h < 11 ? 'Guten Morgen' : h < 17 ? 'Hallo' : h < 22 ? 'Guten Abend' : 'Gute Nacht'; }
 
@@ -3947,23 +4048,24 @@ function rmCard(always) {
 
 V.heute = {
   fab: true,
-  title() { return UI.wide ? '<h2>' + esc(getP(S(), 'meta/name') || 'Familienplaner') + '</h2>' : '<h2>' + greet() + (M.me() ? ', ' + esc(M.me().n) : '') + '</h2><small>' + Dt.fmt(Dt.today(), 'dayLong') + '</small>'; },
-  tools() { const wg = (typeof Weg !== 'undefined' ? Weg.tool() : '') + (typeof Ruf !== 'undefined' ? Ruf.tool() : ''); return UI.wide ? wg : wg + '<button class="ib" data-act="ntNew" aria-label="Zettel ans Tablet">📝</button>' + (typeof Ear !== 'undefined' && Ear.ok() ? '<button class="ib" data-act="voice" aria-label="Sprechen">' + ic('mic') + '</button>' : ''); },
+  title() { return Auto.on() ? '' : UI.wide ? '<h2>' + esc(getP(S(), 'meta/name') || 'Familienplaner') + '</h2>' : '<h2>' + greet() + (M.me() ? ', ' + esc(M.me().n) : '') + '</h2><small>' + Dt.fmt(Dt.today(), 'dayLong') + '</small>'; },
+  tools() { const wg = (typeof Weg !== 'undefined' ? Weg.tool() : '') + (typeof Ruf !== 'undefined' ? Ruf.tool() : ''); return Auto.on() ? '' : UI.wide ? wg : wg + '<button class="ib" data-act="ntNew" aria-label="Zettel ans Tablet">📝</button>' + (typeof Ear !== 'undefined' && Ear.ok() ? '<button class="ib" data-act="voice" aria-label="Sprechen">' + ic('mic') + '</button>' : ''); },
   render() {
     UI.items = {};
     const d = Dt.today(), tm = Dt.add(d, 1), h = hol(d);
     const todayItems = Cal.day(d, { all: true }), tomItems = Cal.day(tm, { all: true });        // „Heute“ zeigt immer alles – der Filter (Personen, Arten) gilt nur im Kalender
-    const fe = Fer.at(d), feT = Fer.at(tm);
-    const agToday = '<div class="card grow"><h4>' + ic('cal') + ' Heute <small>' + Dt.fmt(d, 'day') + '</small>' + (h ? '<span class="holtag ' + h.t + '">' + esc(h.n) + '</span>' : fe ? '<span class="holtag fe">🏖️ ' + fe.t + '</span>' : '') + '</h4>' + agList(todayItems, d, 'Heute ist nichts eingetragen') + '</div>';
-    const agTom = '<div class="card"><h4>Morgen <small>' + Dt.fmt(tm, 'day') + '</small>' + (hol(tm) ? '<span class="holtag ' + hol(tm).t + '">' + esc(hol(tm).n) + '</span>' : feT && !fe ? '<span class="holtag fe">🏖️ ' + feT.t + ' beginnen</span>' : '') + '</h4>' + agList(tomItems, tm, 'Morgen ist noch frei') + '</div>';
+    const fe = Fer.at(d), feT = Fer.at(tm), au = Auto.on(), max = au ? 6 : 0;                          // im Auto steht der Feiertag schon oben im Band, und eine Karte darf nie höher als das Fenster werden
+    const agToday = '<div class="card grow"><h4>' + ic('cal') + ' Heute <small>' + Dt.fmt(d, 'day') + '</small>' + (au ? '' : h ? '<span class="holtag ' + h.t + '">' + esc(h.n) + '</span>' : fe ? '<span class="holtag fe">🏖️ ' + fe.t + '</span>' : '') + '</h4>' + agList(todayItems, d, 'Heute ist nichts eingetragen', max) + '</div>';
+    const agTom = '<div class="card"><h4>Morgen <small>' + Dt.fmt(tm, 'day') + '</small>' + (hol(tm) ? '<span class="holtag ' + hol(tm).t + '">' + esc(hol(tm).n) + '</span>' : feT && !fe ? '<span class="holtag fe">🏖️ ' + feT.t + ' beginnen</span>' : '') + '</h4>' + agList(tomItems, tm, 'Morgen ist noch frei', max && 4) + '</div>';
     const uhr = () => '<div class="card clockcard"><div id="bigclock" class="big">' + Dt.hm(new Date()) + '</div><div class="bdate">' + Dt.fmt(d, 'dayLong') + '</div>' + (h ? '<div class="holtag ' + h.t + '">' + esc(h.n) + '</div>' : '') + '</div>';
     /* welche Karten, in welcher Reihenfolge: richtet jeder für sich ein (Heim) */
-    const K = { uhr, qk: () => Heim.knoepfe(), wx: () => wxCard(!UI.wide), mit: () => Mit.cards(), heute: () => agToday, morgen: () => agTom, bh: bhCard, hf: hfCard, sg: sgCard, rm: () => rmCard(UI.wide), tk: taskSummary, ml: mealCard, sh: shopCard, nw: () => newsCard(3), cd: cdCard, tt: ttCard, al: nextAlarmCard, cam: camCard };
+    const K = { uhr, qk: () => Heim.knoepfe(), wx: () => wxCard(!UI.wide), mit: () => Mit.cards(), heute: () => agToday, morgen: () => agTom, bh: bhCard, hf: hfCard, sg: sgCard, rm: () => rmCard(UI.wide && !au), tk: taskSummary, ml: mealCard, sh: shopCard, nw: () => newsCard(3), cd: cdCard, tt: ttCard, al: nextAlarmCard, cam: camCard };
     const karte = k => Heim.aus(k) ? '' : K[k](), stift = '<button class="lnk heimlnk" data-act="heimSet">' + ic('edit') + ' Startseite einrichten</button>', leer = '<div class="empty">Hier ist gerade alles ausgeblendet.</div>';
+    if (au) return Auto.html(karte);
     if (UI.wide) { const c = Heim.cols().map(l => l.map(karte).join('')); c[0] = Weg.banner() + c[0]; const v = c.filter(Boolean); return '<div class="heute" data-n="' + v.length + '">' + v.map((x, i) => '<div class="hcol">' + x + (i === v.length - 1 ? stift : '') + '</div>').join('') + '</div>' + (v.length ? '' : leer + stift); }
     return '<div class="pstack">' + Weg.banner() + accCard() + Rufname.ask() + (Heim.list().map(karte).join('') || leer) + stift + '</div>';
   },
-  after(vw) { const g = $('.qkcard .qk', vw); if (g) Heim.sortier(g, true, l => Heim.qSet(l)); }
+  after(vw) { if (Auto.on()) return Auto.leg(vw); const g = $('.qkcard .qk', vw); if (g) Heim.sortier(g, true, l => Heim.qSet(l)); }
 };
 ACT.quickAdd = () => { const i = $('[data-k="hq"]'); if (!i || !i.value.trim()) return; Lock.need('ls', () => { Ls.add(i.dataset.l, i.value.trim()); i.value = ''; Snd.ok(); toast('Auf der Liste ✓'); }); };
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.dataset && e.target.dataset.k === 'hq') { e.preventDefault(); ACT.quickAdd(); } });
@@ -3987,7 +4089,9 @@ const Heim = {
   aus(k) { return String(this.cfg().x || '').split(',').includes(k); },
   /* fehlt etwas in der gespeicherten Liste, kommt es hinter den Nachbarn, hinter dem es sonst auch steht */
   rein(out, std) { std.forEach((k, i) => { if (out.includes(k)) return; let j = i - 1; while (j >= 0 && !out.includes(std[j])) j--; out.splice(j < 0 ? 0 : out.indexOf(std[j]) + 1, 0, k); }); return out; },
-  list() { const std = HEIM_P.split(','), s = this.cfg().p; return s ? this.rein([...new Set(s.split(','))].filter(k => std.includes(k)), std) : std; },
+  /* drei Spalten zum Einrichten gibt es nur am Tablet – im Auto verteilen sich die Karten von selbst (eine Liste, wie am Handy) */
+  sp() { return UI.wide && !isCar(); },
+  list() { const std = (Auto.on() ? AUTO_STD : HEIM_P).split(','), s = this.cfg().p; return s ? this.rein([...new Set(s.split(','))].filter(k => std.includes(k)), std) : std; },
   cols() {
     const std = HEIM_W.split('|').map(c => c.split(',')), s = this.cfg().w; if (!s) return std; const alle = std.flat(), da = new Set(), t = s.split('|');
     const c = std.map((_, i) => String(t[i] || '').split(',').filter(k => alle.includes(k) && !da.has(k) && da.add(k))); std.forEach((x, i) => { const fehlt = x.filter(k => !da.has(k)); if (fehlt.length) this.rein(c[i], x.filter(k => c[i].includes(k) || fehlt.includes(k))); }); return c;
@@ -4002,17 +4106,17 @@ const Heim = {
   kacheln() { const l = this.q(); return l.length ? '<div class="qk">' + l.map(([k, t, e]) => '<button type="button" class="qk-b" data-b="' + k + '"' + (l.length > 1 ? ' aria-label="' + esc(t) + ' verschieben"' : '') + '><span>' + e + '</span><small>' + esc(t) + '</small></button>').join('') + '</div>' : ''; },
   qText() { const n = this.q().length; return n > 1 ? '<b>Sortieren:</b> Knopf an seinen Platz ziehen. Auf der Startseite geht es auch: gedrückt halten, dann ziehen.' : n ? 'Noch einen dazu? Einfach antippen.' : 'Antippen, was du mit einem Tipp öffnen willst.'; },
   qLink() { return '<button type="button" class="lnk" data-x="zuq">' + (this.q().length > 1 ? 'unten sortieren ›' : 'unten auswählen ›') + '</button>'; },
-  fuer() { return isWall() ? 'Gilt für das Tablet an der Wand. Eure Handys haben ihre eigene Startseite.' : isCar() ? 'Gilt für das Auto.' : D.m ? 'Gilt nur für dich, ' + esc(M.name(D.m)) + ' – auf jedem Gerät, auf dem du angemeldet bist. Die anderen richten ihre Startseite selbst ein.' : 'Gilt nur für dieses Gerät.'; },
+  fuer() { return isWall() ? 'Gilt für das Tablet an der Wand. Eure Handys haben ihre eigene Startseite.' : isCar() ? 'Gilt für das Auto. Die Spalten füllen sich dort von selbst.' : D.m ? 'Gilt nur für dich, ' + esc(M.name(D.m)) + ' – auf jedem Gerät, auf dem du angemeldet bist. Die anderen richten ihre Startseite selbst ein.' : 'Gilt nur für dieses Gerät.'; },
   html() {
     const zeile = k => '<div class="hm-r' + (this.aus(k) ? ' aus' : '') + '" data-k="' + k + '"><button type="button" class="hm-g" aria-label="' + esc(HEIM[k][0]) + ' verschieben">' + ic('drag') + '</button><span class="hm-e">' + HEIM[k][1] + '</span><span class="hm-t"><b>' + esc(HEIM[k][0]) + '</b>' + (k === 'qk' ? '<small>' + this.qLink() + '</small>' : HEIM_NUR[k] ? '<small>' + HEIM_NUR[k] + '</small>' : '') + '</span><label class="sw"><input type="checkbox" data-h="' + k + '"' + (this.aus(k) ? '' : ' checked') + ' aria-label="' + esc(HEIM[k][0]) + ' anzeigen"><i></i></label></div>';
     const q = this.q().map(x => x[0]);
     return '<p class="hint">' + this.fuer() + ' Am Griff ' + ic('drag') + ' ziehen verschiebt, der Schalter blendet aus.</p>' +
-      (UI.wide ? '<div class="hm-w">' + this.cols().map((c, i) => '<div><h5>' + ['Links', 'Mitte', 'Rechts'][i] + '</h5><div class="hm-l">' + c.map(zeile).join('') + '</div></div>').join('') + '</div>' : '<div class="hm-l">' + this.list().map(zeile).join('') + '</div>') +
+      (this.sp() ? '<div class="hm-w">' + this.cols().map((c, i) => '<div><h5>' + ['Links', 'Mitte', 'Rechts'][i] + '</h5><div class="hm-l">' + c.map(zeile).join('') + '</div></div>').join('') + '</div>' : '<div class="hm-l">' + this.list().map(zeile).join('') + '</div>') +
       '<h4 class="hm-h">🚀 Eigene Knöpfe</h4><div class="hm-qs"></div><p class="hint hm-qt"></p><div class="hm-q">' + this.kn().map(([k, t, e]) => '<button type="button" class="chip" data-q="' + k + '" aria-pressed="' + q.includes(k) + '"><span>' + e + '</span>' + esc(t) + '</button>').join('') + '</div>' +
       '<div class="row end sticky"><button type="button" class="btn ghost" data-x="neu">Wie am Anfang</button><button type="button" class="btn pri" data-x="ok">Fertig</button></div>';
   },
   form() {
-    const s = Sheet.open({ title: '🏠 Startseite einrichten', wide: UI.wide, cls: 'heimsheet', html: this.html() }), el = s.el, sichern = () => { const L = $$('.hm-l', el).map(l => $$('.hm-r', l).map(r => r.dataset.k).join(',')); this.set({ [UI.wide ? 'w' : 'p']: L.join('|'), x: $$('.hm-r.aus', el).map(r => r.dataset.k).concat(String(this.cfg().x || '').split(',').filter(k => HEIM[k] && !$('.hm-r[data-k="' + k + '"]', el))).join(',') || null }); };
+    const s = Sheet.open({ title: '🏠 Startseite einrichten', wide: this.sp(), cls: 'heimsheet' + (UI.wide && !this.sp() ? ' eins' : ''), html: this.html() }), el = s.el, sichern = () => { const L = $$('.hm-l', el).map(l => $$('.hm-r', l).map(r => r.dataset.k).join(',')); this.set({ [this.sp() ? 'w' : 'p']: L.join('|'), x: $$('.hm-r.aus', el).map(r => r.dataset.k).concat(String(this.cfg().x || '').split(',').filter(k => HEIM[k] && !$('.hm-r[data-k="' + k + '"]', el))).join(',') || null }); };
     el.addEventListener('change', e => { const k = e.target.dataset.h; if (!k) return; e.target.closest('.hm-r').classList.toggle('aus', !e.target.checked); sichern(); });
     el.addEventListener('click', e => {
       const b = e.target.closest('[data-q],[data-x]'); if (!b) return; if (b.dataset.x === 'ok') return s.close(); if (b.dataset.x === 'zuq') return $('.hm-h', el).scrollIntoView({ block: 'start', behavior: 'smooth' }); if (b.dataset.x === 'neu') { this.reset(); s.set(this.html()); kach(); toast('Startseite ist wieder wie am Anfang'); return; }
@@ -4071,6 +4175,73 @@ const Heim = {
   }
 };
 ACT.heimSet = () => isShared() ? Lock.need('x', () => Heim.form()) : Heim.form();
+
+/* ===== Auto: die Startseite für den Bildschirm im Auto =====
+   Während der Fahrt bekommt der Browser im Auto nur einen Teil des Bildschirms. Darum richtet sich die Seite dort nach dem Fenster:
+   oben ein Band über die ganze Breite (Uhr, Tag, Wetter), darunter die Karten in Spalten – so groß geschrieben, wie es passt.
+   Keine Karte wird halb abgeschnitten: Was nicht mehr ganz hinpasst, steht auf der nächsten Seite (wischen oder „Weiter“). */
+const AUTO_STD = 'uhr,wx,heute,morgen,mit,qk,rm,bh,tk,ml,sh,nw,cd,tt,hf,sg,al,cam';
+const AUTO_Z = [1.3, 1.22, 1.15, 1.08, 1, .95];                // Schriftgrößen, die größte zuerst
+const Auto = {
+  on() { return isCar() && UI.wide; },
+  /* das Band oben: Uhr und Tag, Wetter jetzt, die nächsten Tage */
+  band() {
+    const d = Dt.today(), h = hol(d), fe = Fer.at(d), da = !Heim.aus('uhr'), w = Heim.aus('wx') ? null : Wx.now(), td = Wx.day(d), lang = Dt.fmt(d, 'dayLong').split(', ');
+    const tag = h ? '<span class="holtag ' + h.t + '">' + esc(h.n) + '</span>' : fe ? '<span class="holtag fe">🏖️ ' + fe.t + '</span>' : '';
+    const weg = Weg.on() ? '<button type="button" class="au-weg" data-act="bellHist">🚗 weg' + (Weg.since() ? ' seit ' + Weg.since() : '') + '</button>' : '';
+    let t = ''; if (w) for (let i = 1; i <= 9; i++) { const x = Wx.day(Dt.add(d, i)); if (x) t += '<div class="wd"><span>' + Dt.WDS[Dt.dow(Dt.add(d, i)) - 1] + '</span><i>' + Wx.icon(x.c) + '</i><b>' + x.hi + '°</b><small>' + x.lo + '°</small></div>'; }
+    if (!da && !w && !weg) return '';
+    return '<div class="card au-band' + (w ? '' : ' solo') + '">' + (da ? '<b id="bigclock" class="au-uhr">' + Dt.hm(new Date()) + '</b><div class="au-tag"><b>' + lang[0] + '</b><span>' + lang[1] + '</span>' + tag + weg + '</div>' : weg) +
+      (w ? '<div class="au-wx"><i>' + Wx.icon(w.c, !w.day) + '</i><div><b>' + w.t + '°</b><span>' + esc(Wx.text(w.c)) + '</span>' + (td ? '<small>↑' + td.hi + '° ↓' + td.lo + '°' + (td.pp != null ? ' · 💧' + td.pp + '%' : '') + '</small>' : '') + '</div></div><div class="au-tage">' + t + '</div>' : '') + '</div>';
+  },
+  html(karte) {
+    const k = Heim.list().filter(x => x !== 'uhr' && x !== 'wx').map(karte).join('');
+    return '<div class="au-lager">' + (k || '<div class="empty">Hier ist gerade alles ausgeblendet.</div>') + '</div><template>' + this.band() + '</template>';
+  },
+  /* Karten l in n Spalten legen: der Reihe nach immer in die kürzeste (Heute | Morgen nebeneinander). Passt es so nicht, werden andere Aufteilungen probiert.
+     Ergebnis: je Spalte die Karten, oder null. lim(c) = Platz in Spalte c */
+  packe(l, h, n, lim, g) {
+    const y = Array(n).fill(0), sp = y.map(() => []); let ok = true;
+    for (const i of l) { let b = -1; for (let c = 0; c < n; c++) if ((y[c] ? y[c] + g : 0) + h[i] <= lim(c) && (b < 0 || y[c] < y[b])) b = c; if (b < 0) { ok = false; break; } y[b] += (y[b] ? g : 0) + h[i]; sp[b].push(i); }
+    if (ok) return sp;
+    let best = null, wert = Infinity, zahl = 0; const wo = Array(n).fill(0), teil = wo.map(() => []);
+    const geh = k => {
+      if (++zahl > 30000) return; if (k === l.length) { const m = Math.max(...wo); if (m < wert) { wert = m; best = teil.map(x => x.slice()); } return; }
+      let leer = false; for (let c = 0; c < n; c++) { if (!wo[c]) { if (leer) continue; leer = true; } const alt = wo[c], p = (alt ? alt + g : 0) + h[l[k]]; if (p > lim(c) || p >= wert) continue; wo[c] = p; teil[c].push(l[k]); geh(k + 1); teil[c].pop(); wo[c] = alt; }
+    };
+    geh(0); return best;
+  },
+  /* auf Seiten verteilen: auf jede so viele Karten, wie der Reihe nach ganz hinpassen. ft = Platz für den Knopf unten rechts */
+  seiten(h, n, H1, H, g, ft) {
+    const S = []; let l = h.map((_, i) => i);
+    while (l.length) { const L = S.length ? H : H1, lim = c => L - (c === n - 1 ? ft : 0); let k = Math.min(l.length, 12), sp = null; for (; k > 0 && !(sp = this.packe(l.slice(0, k), h, n, lim, g)); k--); if (!sp) { k = 1; sp = [[l[0]]]; } S.push(sp.filter(x => x.length)); l = l.slice(k); }
+    return S;
+  },
+  leg(vw) {
+    const lager = $('.au-lager', vw), tpl = $('template', vw); if (!lager) return;
+    const el = [...lager.children], R = { l: 20, r: 32, o: 12, u: 12 }, W = vw.clientWidth - R.l - R.r, Hv = vw.clientHeight, G = 14, g = 11, FT = 54;
+    const kopf = document.createElement('div'); kopf.className = 'au-kopf'; kopf.append(tpl.content); tpl.remove(); vw.insertBefore(kopf, lager);
+    const bz = Math.max(.8, Math.min(1.3, W / 905)); kopf.style.width = W + 'px'; const band = kopf.firstElementChild; if (band) { band.style.zoom = bz; const tage = Math.max(2, 5 + Math.floor((W / bz - 905) / 60 + .01)); $$('.au-tage .wd', band).forEach((e, i) => { if (i >= tage) e.remove(); }); } const bh = band ? kopf.offsetHeight + 12 : 0, P = Hv - R.o - R.u;
+    /* die größte Schrift suchen, bei der alles auf eine Seite passt; geht es mit keiner, wird geblättert: möglichst wenige Seiten, auf der ersten möglichst viel */
+    const mess = (z, n) => { lager.style.width = Math.floor((W - (n - 1) * G) / n / z) + 'px'; return { z, n, h: el.map(e => e.offsetHeight) }; }, M = [];
+    for (const z of AUTO_Z) { const viel = Math.max(1, Math.min(4, el.length, Math.floor((W + G) / (320 * z + G)))); for (let n = Math.min(viel, Math.max(2, Math.ceil((W + G) / (640 + G)))); n <= viel; n++) M.push([z, n]); }
+    let m = null, S = null;
+    for (const [z, n] of M) { const x = mess(z, n), sp = this.packe(x.h.map((_, i) => i), x.h, n, () => (P - bh) / z, g); if (sp) { m = x; S = [sp.filter(l => l.length)]; break; } }
+    if (!S) { let w = 0; for (const [z, n] of M) { if (z > 1.1 || z < 1) continue; const x = mess(z, n), t = this.seiten(x.h, n, (P - bh) / z, P / z, g, FT / z), k = t[0].flat().length - 100 * t.length; if (!S || k > w) { m = x; S = t; w = k; } } }
+    const seiten = S.map((sp, i) => {
+      const s = document.createElement('section'), z = document.createElement('div'), lim = Math.floor((P - (i ? 0 : bh)) / m.z); s.className = 'au-s'; s.style.height = Hv + 'px'; z.className = 'au-z'; if (!i && band) { kopf.style.width = ''; s.append(kopf); }
+      for (const l of sp) { const c = document.createElement('div'); c.className = 'au-sp'; c.style.zoom = m.z; for (const x of l) { if (m.h[x] > lim) { el[x].style.maxHeight = lim + 'px'; el[x].style.overflowY = 'auto'; } c.append(el[x]); } z.append(c); }
+      s.append(z);
+      if (S.length > 1) s.insertAdjacentHTML('beforeend', '<div class="au-ft"><span class="au-pkt">' + S.map((_, j) => '<i' + (i === j ? ' class="on"' : '') + '></i>').join('') + '</span><button type="button" class="btn" data-act="auSeite" data-n="' + (i < S.length - 1 ? i + 1 : 0) + '">' + (i < S.length - 1 ? 'Weiter ↓' : '↑ Nach oben') + '</button></div>');
+      return s;
+    });
+    /* „Startseite einrichten“ nur, wo dafür noch Platz ist (sonst: Mehr → Einstellungen) */
+    const lz = S[S.length - 1], frei = lz.map((l, c) => (P - (S.length > 1 ? (c === m.n - 1 ? FT : 0) : bh)) / m.z - l.reduce((s, x) => s + m.h[x] + g, 0)), wo = frei.lastIndexOf(Math.max(...frei));
+    if (frei[wo] > 46) $$('.au-sp', seiten[seiten.length - 1])[wo].insertAdjacentHTML('beforeend', '<button class="lnk heimlnk" data-act="heimSet">' + ic('edit') + ' Startseite einrichten</button>');
+    if (!band) kopf.remove(); lager.remove(); vw.append(...seiten); this.n = seiten.length;
+  }
+};
+ACT.auSeite = a => { const vw = $('#view'); vw.scrollTo({ top: +a.dataset.n * vw.clientHeight, behavior: 'smooth' }); };
 
 /* ===== Ansicht: Kalender (Monat, Woche, Tag, Liste) ===== */
 const CVIEWS = [['m', 'Monat'], ['w', 'Woche'], ['d', 'Tag'], ['l', 'Liste']];
@@ -4564,7 +4735,7 @@ function taskCard(t, d, mid, joint, fut) {
   const done = Tk.isDone(t, d, mid), open = mid === '_all', who = t.sh || open ? Tk.whoDid(t, d).filter(x => M.get(x)) : [], m = shd ? (done && who.length ? M.get(who[0]) : null) : M.get(mid);
   const overdue = t.k === 'o' && t.d && t.d < d && !done;
   return '<div class="tcw"><button class="tcard' + (done ? ' done' : '') + (overdue ? ' late' : '') + (shd ? ' shd' : '') + (fut ? ' fut' : '') + '" data-act="tick" data-t="' + t.id + '" data-m="' + mid + '" data-d="' + d + '"' + (shd ? ' data-any="1"' : '') + ' style="--c:' + (m ? m.c : '#8C919B') + '">' +
-    '<span class="te">' + esc(t.ic || '✅') + '</span><span class="tt"><b>' + esc(t.t) + '</b><small>' + [fut ? '<em class="tfd">' + Dt.fmt(d, 'rel') + '</em>' : overdue ? 'überfällig seit ' + Dt.fmt(t.d, 'dm') : t.k === 'o' && t.d ? 'bis ' + Dt.fmt(t.d, 'day') : '', shd ? (ms.length >= M.people().length ? '👪 alle – ' : avs(ms, 18) + ' ') + 'einer reicht' : t.sh && ms.length > 1 ? 'gemeinsam – einer reicht' : '', Tk.rot(t).length > 1 ? '🔁 diese Woche dran' : '', open && Tk.isHH(t) ? 'wer Zeit hat' : '', t.rt ? '⏰ ' + t.rt : ''].filter(Boolean).join(' · ') + '</small></span>' +
+    '<span class="te">' + esc(t.ic || '✅') + '</span><span class="tt"><b>' + esc(t.t) + '</b><small>' + [fut ? '<em class="tfd">' + Dt.fmt(d, 'rel') + '</em>' : overdue ? 'überfällig seit ' + Dt.fmt(t.d, 'dm') : t.k === 'o' && t.d ? (t.bis ? 'bis ' + Dt.fmt(t.d, 'day') : t.d === Dt.today() ? 'heute' : '') : '', shd ? (ms.length >= M.people().length ? '👪 alle – ' : avs(ms, 18) + ' ') + 'einer reicht' : t.sh && ms.length > 1 ? 'gemeinsam – einer reicht' : '', Tk.rot(t).length > 1 ? '🔁 diese Woche dran' : '', open && Tk.isHH(t) ? 'wer Zeit hat' : '', t.rt ? '⏰ ' + t.rt : ''].filter(Boolean).join(' · ') + '</small></span>' +
     (+t.p ? '<span class="tp">+' + Pts.short(t.p) + '</span>' : '') + (done && who.length && (shd || who[0] !== mid) ? av(M.get(who[0]), 26) : '') + '<span class="tchk">' + ic('check') + '</span></button>' + tkMore(t, d, mid) + '</div>';
 }
 /* gehört die Aufgabe an dem Tag in die Spalte von mid ('_all' = „Gemeinsam“)? */
@@ -4572,7 +4743,7 @@ const tkIn = (t, d, mid) => mid === '_all' ? Tk.shared(t, d) || Tk.open(t, d) : 
 /* „Demnächst“ unter den Aufgaben von heute: alles ab morgen mit Datum – sonst sieht eine verschobene Aufgabe aus, als wäre sie weg */
 const tkLater = (mid, d) => d !== Dt.today() ? [] : Tk.later(d).filter(x => tkIn(x.t, x.d, mid) && !Tk.isDone(x.t, x.d, mid));
 /* die Aufgaben einer Spalte an diesem Tag; was heute schon vor der Zeit abgehakt wurde, steht heute bei „Erledigt“ */
-const tkOf = (mid, d) => (mid === '_all' ? Tk.joint(d) : Tk.own(mid, d)).concat(d !== Dt.today() ? [] : Tk.all().filter(t => t.k !== 'r' && t.d && t.d > d && tkIn(t, t.d, mid) && Tk.isDone(t, t.d, mid) && Tk.doneToday(t)));
+const tkOf = (mid, d) => (mid === '_all' ? Tk.joint(d) : Tk.own(mid, d)).concat(d !== Dt.today() ? [] : Tk.all().filter(t => t.k !== 'r' && t.d && t.d > d && !t.bis && tkIn(t, t.d, mid) && Tk.isDone(t, t.d, mid) && Tk.doneToday(t)));
 function taskColumn(m, d) {
   /* je Person nur das Eigene; alles Gemeinsame und Offene steht einmal in der Spalte „Gemeinsam“ */
   const J = m.id === '_all', ts = tkOf(m.id, d), lat = tkLater(m.id, d), card = t => taskCard(t, d, m.id, J), lcard = x => taskCard(x.t, x.d, m.id, J, true);
@@ -4614,7 +4785,7 @@ V.aufgaben = {
     const d = tkDay(); return '<button class="ib" data-act="tkNav" data-n="-1">' + ic('l') + '</button><h2 class="calt">' + Dt.fmt(d, 'rel') + (Dt.fmt(d, 'rel').includes(',') ? '' : ' <small>' + Dt.fmt(d, 'day') + '</small>') + '</h2><button class="ib" data-act="tkNav" data-n="1">' + ic('r') + '</button>';
   },
   tools() {
-    if (UI.wide) return tkSeg() + (UI.p.mode === 'woche' ? '<button class="btn ghost" data-act="hhCat">🏠 Standard-Aufgaben</button>' : '<button class="btn ghost" data-act="lsNew">' + ic('plus') + ' Liste</button>') + '<button class="btn pri" data-act="tkNew">' + ic('plus') + ' Aufgabe</button>';
+    if (UI.wide) return tkSeg() + (UI.p.mode === 'woche' ? '<button class="btn ghost" data-act="hhCat"><span class="t-lang">🏠 Standard-Aufgaben</span><span class="t-kurz">🏠 Standard</span></button>' : '<button class="btn ghost" data-act="lsNew">' + ic('plus') + ' Liste</button>') + '<button class="btn pri" data-act="tkNew">' + ic('plus') + ' Aufgabe</button>';
     return '<button class="ib" data-act="tkMode" data-v="' + (UI.p.mode === 'verw' ? '' : 'verw') + '" aria-label="' + (UI.p.mode === 'verw' ? 'Zurück zu heute' : 'Aufgaben verwalten') + '">' + ic(UI.p.mode === 'verw' ? 'check' : 'gear') + '</button>';
   },
   /* Handy: oben umschalten zwischen Aufgaben und Listen · Tablet: Aufgaben und Listen nebeneinander */
@@ -4645,7 +4816,7 @@ function tkManage() {
   const all = Tk.all();
   if (!all.length) return '<div class="empty big"><p>Noch keine Aufgaben.</p><div class="row c"><button class="btn pri" data-act="tkTpl">Vorlagen nutzen</button><button class="btn ghost" data-act="hhCat">🏠 Haushalt</button><button class="btn ghost" data-act="tkNew">Eigene Aufgabe</button></div></div>';
   const who = t => Tk.rot(t).length > 1 ? Tk.rot(t) : Tk.members(t).filter(x => x !== '_all');
-  const row = t => '<div class="mrow"><span class="te sm">' + esc(t.ic || '✅') + '</span><div class="mrow-t"><b>' + esc(t.t) + '</b><small>' + (t.k === 'r' ? Tk.when(t) + ' · ' + (TOD.find(x => x[0] === (t.tod || ''))[1]) : (t.d ? 'bis ' + Dt.fmt(t.d, 'day') : 'einmalig')) + (Tk.rot(t).length > 1 ? ' · 🔁 reihum' : !who(t).length ? ' · wer Zeit hat' : '') + (+t.p ? ' · ' + (Pts.money() ? Pts.short(t.p) : t.p + ' ⭐') : '') + (t.rt ? ' · ⏰ ' + t.rt : '') + '</small></div>' + avs(who(t), 24) + '<button class="ib" data-act="tkEdit" data-t="' + t.id + '">' + ic('edit') + '</button><button class="ib" data-act="tkDel" data-t="' + t.id + '">' + ic('trash') + '</button></div>';
+  const row = t => '<div class="mrow"><span class="te sm">' + esc(t.ic || '✅') + '</span><div class="mrow-t"><b>' + esc(t.t) + '</b><small>' + (t.k === 'r' ? Tk.when(t) + ' · ' + (TOD.find(x => x[0] === (t.tod || ''))[1]) : Tk.when(t)) + (Tk.rot(t).length > 1 ? ' · 🔁 reihum' : !who(t).length ? ' · wer Zeit hat' : '') + (+t.p ? ' · ' + (Pts.money() ? Pts.short(t.p) : t.p + ' ⭐') : '') + (t.rt ? ' · ⏰ ' + t.rt : '') + '</small></div>' + avs(who(t), 24) + '<button class="ib" data-act="tkEdit" data-t="' + t.id + '">' + ic('edit') + '</button><button class="ib" data-act="tkDel" data-t="' + t.id + '">' + ic('trash') + '</button></div>';
   const hh = all.filter(t => Tk.isHH(t)), r = all.filter(t => t.k === 'r' && !Tk.isHH(t)), o = all.filter(t => t.k !== 'r' && !Tk.isHH(t));
   return '<div class="manage"><div class="row"><button class="btn pri" data-act="tkNew">' + ic('plus') + ' Neue Aufgabe</button><button class="btn ghost" data-act="tkTpl">Vorlagen</button><button class="btn ghost" data-act="hhCat">🏠 Haushalt</button></div>' +
     (hh.length ? '<h4>🏠 Haushaltsplan</h4><div class="card list">' + hh.map(row).join('') + '</div>' : '') +
@@ -4699,6 +4870,11 @@ function hhPlan() {
     (UI.wide ? '' : '<div class="row c hh-more"><button class="btn ghost" data-act="hhCat">🏠 Standard-Aufgaben</button></div>') + '</div>';
 }
 /* ===== „⋮“ an einer Aufgabe: an jemand anderen geben, auf einen anderen Tag schieben, bearbeiten, löschen ===== */
+/* einmalige Aufgaben: Tage zum Antippen (heute, morgen und die nächsten fünf) · „morgen“ oder „am Mo, 28. Dez“ */
+const tkTage = td => [[td, 'Heute'], [Dt.add(td, 1), 'Morgen']].concat(Array.from({ length: 5 }, (_, i) => { const x = Dt.add(td, i + 2); return [x, Dt.WDS[Dt.dow(x) - 1] + ' <small>' + +x.slice(8) + '.</small>']; }));
+const tkWann = d => Dt.diff(Dt.today(), d) === 1 ? 'morgen' : 'am ' + Dt.fmt(d, 'day');
+/* der Tag in einfachen Worten: „Donnerstag“ (in den nächsten sechs Tagen) oder „6. Januar“ */
+const tkTag = d => Dt.diff(Dt.today(), d) < 7 ? Dt.WD[Dt.dow(d) - 1] : +d.slice(8, 10) + '. ' + Dt.MON[+d.slice(5, 7) - 1];
 ACT.tkMenu = a => Lock.need('x', () => tkMenu(a.dataset.t, a.dataset.d, a.dataset.m));
 function tkMenu(id, d, mid) {
   const t = Tk.get(id); if (!t) return;
@@ -4707,7 +4883,7 @@ function tkMenu(id, d, mid) {
   const dchip = (x, n, on, off) => '<button type="button" class="chip" data-day="' + x + '" aria-pressed="' + !!on + '"' + (off ? ' disabled' : '') + '>' + n + '</button>';
   const dayRow = daily ? '' : '<label class="lbl">Auf welchen Tag?</label><div class="chips days tm-d">' + (rout
     ? Array.from({ length: 7 }, (_, i) => Dt.add(w, i)).map(x => dchip(x, wdn(x), x === d, x < td && x !== d)).join('') + dchip(Dt.add(d, 7), '+1 Woche')
-    : [[td, 'Heute'], [Dt.add(td, 1), 'Morgen']].concat(Array.from({ length: 5 }, (_, i) => { const x = Dt.add(td, i + 2); return [x, wdn(x)]; })).map(([x, n]) => dchip(x, n, t.d === x)).join('')) + '</div>' +
+    : tkTage(td).map(([x, n]) => dchip(x, n, t.d === x)).join('')) + '</div>' +
     (rout ? '' : '<label class="lbl">oder ein Datum<input class="inp" type="date" data-k="tmd" value="' + (t.d || '') + '"></label>');
   const html = '<div class="tmenu"><p class="hint">' + esc(Tk.when(t)) + ' · ' + (cur.length ? esc(joinDe(cur.map(x => M.name(x)))) + (Tk.rot(t).length > 1 ? ' (reihum)' : t.sh && cur.length > 1 ? ' (einer reicht)' : '') : 'offen – wer Zeit hat') + '</p>' +
     (rout ? F.seg('sc', [['1', 'Nur am ' + Dt.fmt(d, 'dm')], ['a', 'Immer']], '1') : '') +
@@ -4728,7 +4904,7 @@ function tkMenu(id, d, mid) {
   };
   const move = nd => {
     if (!nd || nd === d) return; const nu = JSON.parse(JSON.stringify(old));
-    if (!rout) { nu.d = nd; save(nu, 'Verschoben auf ' + (Dt.diff(td, nd) === 1 ? 'morgen' : Dt.fmt(nd, 'day')) + (nd > td ? ' – steht jetzt unter „Demnächst“' : '')); return; }
+    if (!rout) { nu.d = nd; delete nu.bis; save(nu, 'Verschoben auf ' + (Dt.diff(td, nd) === 1 ? 'morgen' : Dt.fmt(nd, 'day')) + (nd > td ? ' – steht jetzt unter „Demnächst“' : '')); return; }
     if (Tk.isDone(t, d, mid)) { toast('Schon erledigt – nimm zuerst den Haken weg', { bad: true }); return; }
     if (once()) {
       nu.mv = { ...(nu.mv || {}) }; if (nd === orig) delete nu.mv[orig]; else nu.mv[orig] = nd;
@@ -4837,7 +5013,8 @@ function tkForm(id, pre) {
     '<label class="lbl">Wie oft?</label>' + F.seg('iv', [['1', 'Jede Woche'], ['2', 'Alle 2 Wochen'], ['3', 'Alle 3'], ['4', 'Alle 4']], String(iv0)) +
     '<div class="ivrow"><label class="lbl">Das nächste Mal</label><div class="seg chips" data-f="ph" data-multi="0"></div></div>' +
     '<label class="lbl">Tageszeit</label>' + F.seg('tod', TOD.map(([v, n, e]) => [v, e + ' ' + n]), src.tod || '') + '</div>' +
-    '<div class="k-o"><label class="lbl">Bis wann? (optional)<input class="inp" type="date" name="d" value="' + (src.d || '') + '"></label></div>' +
+    '<div class="k-o"><label class="lbl">Wann?</label>' + F.seg('dq', [['', 'Ohne Datum']].concat(tkTage(td).slice(0, 6)), src.d || '') + '<label class="lbl">oder ein Datum<input class="inp" type="date" name="d" value="' + (src.d || '') + '"></label>' +
+    '<div class="bisrow"><label class="lbl">Wann ist sie dran?</label>' + F.seg('bis', [['0', ''], ['1', '']], src.bis ? 1 : 0) + '</div><p class="hint" data-h="tag"></p></div>' +
     F.sw('hh', hh0, '🏠 Im Haushaltsplan zeigen', 'Steht dann in der Wochen-Übersicht') +
     '<label class="lbl">Erinnerung (optional)<input class="inp" type="time" name="rt" value="' + (src.rt || '') + '"></label><p class="hint">Ton am Tablet, Mitteilung aufs Handy der Person.</p>' +
     '<div class="row end sticky"><button type="button" class="btn ghost" data-x="0">Abbrechen</button><button class="btn pri">' + (t ? 'Speichern' : 'Anlegen') + '</button></div></form>';
@@ -4862,9 +5039,14 @@ function tkForm(id, pre) {
     $('[data-f="rn"]', f).innerHTML = ms.map(x => { const m = M.get(x); return '<button type="button" class="chip" data-v="' + x + '" aria-pressed="' + (x === rn) + '" style="' + mcol(m) + '">' + av(m, 24) + '<span>' + esc(m.n) + '</span></button>'; }).join('');
     const iv = clamp(+v.iv || 1, 1, 4); if (ph >= iv) ph = 0;
     $('.ivrow', f).hidden = iv < 2; $('[data-h="rn"]', f).textContent = iv > 1 ? 'Beim nächsten Mal ist dran' : 'Diese Woche ist dran';
+    const dv = f.d.value, bald = dv > td; for (const b of $$('[data-f="dq"] .chip', f)) b.setAttribute('aria-pressed', String(b.dataset.v === dv));
+    $('.bisrow', f).hidden = !bald; const ht = $('[data-h="tag"]', f); ht.hidden = !!dv && !bald;
+    if (bald) { const mo = Dt.diff(td, dv) === 1, b = $$('[data-f="bis"] .chip', f); b[0].textContent = mo ? 'Nur morgen' : 'Nur am ' + tkTag(dv); b[1].textContent = mo ? 'Heute und morgen' : 'Jeden Tag bis ' + tkTag(dv); }
+    ht.textContent = !dv ? 'Steht in der Liste, bis sie erledigt ist.' : v.bis === '1' ? 'Steht ab heute in der Liste, bis sie erledigt ist.' : 'Heute siehst du sie schon unter „Demnächst“.';
     $('[data-f="ph"]', f).innerHTML = Array.from({ length: iv }, (_, i) => chip(i, i === 0 ? 'diese Woche' : i === 1 ? 'nächste Woche' : 'in ' + i + ' Wochen', i === ph)).join('');
   };
-  f.addEventListener('chips', e => { if (e.target && e.target.dataset && e.target.dataset.f === 'mm') mmT = true; sync(); }); sync();
+  f.addEventListener('chips', e => { const g = e.target && e.target.dataset ? e.target.dataset.f : ''; if (g === 'mm') mmT = true; if (g === 'dq') f.d.value = ($('.chip[aria-pressed="true"]', e.target) || { dataset: {} }).dataset.v || ''; sync(); }); sync();
+  for (const n of ['input', 'change']) f.d.addEventListener(n, sync);
   /* neue Aufgabe: der Schalter „Haushaltsplan“ folgt dem Namen (Staubsaugen → an), bis man ihn selbst umlegt */
   let hhT = !!t; f.hh.addEventListener('change', () => { hhT = true; });
   f.t.addEventListener('input', () => {
@@ -4885,7 +5067,7 @@ function tkForm(id, pre) {
       if (iv > 1) { out.iv = iv; out.from = t && +t.iv === iv && ph === ph0 && t.from ? t.from : ph ? Dt.add(Dt.weekStart(td), 7 * ph) : td; }       // die gewählte Woche gibt den Takt vor
       else out.from = t && t.from && t.from <= td ? t.from : td;
       if (mm === 'rot') { const n = ms.length, i = Math.max(0, ms.indexOf(rn)), k = Math.floor((wk + (iv > 1 ? ph : 0) - Tk.week(out.from)) / iv); out.rot = ms; out.ro = (((i - k) % n) + n) % n; }
-    } else if (v.d) out.d = v.d;
+    } else if (v.d) { out.d = v.d; if (v.bis === '1' && v.d > td) out.bis = 1; }
     if (v.rt) out.rt = v.rt;
     if (t && t.x && out.k === 'o') out.x = t.x;
     if (t) {
@@ -4894,7 +5076,7 @@ function tkForm(id, pre) {
       if (sig(t) === sig(out)) { if (t.mv) out.mv = t.mv; if (t.sw) out.sw = t.sw; }           // einmalige Ausnahmen gelten nur, solange Personen und Tage gleich bleiben
     }
     Store.set('tk/' + (id || uid()), JSON.parse(JSON.stringify(out))); sh.close(); Snd.ok();
-    toast((t ? 'Gespeichert' : 'Aufgabe angelegt ✓') + (out.k === 'o' && out.d > td ? ' – kommt ' + (Dt.diff(td, out.d) === 1 ? 'morgen' : 'am ' + Dt.fmt(out.d, 'day')) + ' dran, steht unter „Demnächst“' : ''));
+    toast((t ? 'Gespeichert' : 'Aufgabe angelegt ✓') + (out.k === 'o' && out.d > td ? out.bis ? ' – steht ab heute in der Liste, bis ' + Dt.fmt(out.d, 'day') : ' – kommt ' + tkWann(out.d) + ' dran, steht unter „Demnächst“' : ''));
     if (!t) Act.log('tk', 'hat die Aufgabe „' + out.t + '“ angelegt' + ((out.m || []).length ? ' (für ' + joinDe(out.m.map(x => M.name(x)).filter(Boolean)) + ')' : ''));
   });
 }
@@ -5125,7 +5307,7 @@ V.essen = {
   },
   tools() {
     return (UI.wide ? esSeg() : '') +
-      (UI.p.tab === 'rez' ? '<button class="btn ghost" data-act="rcShopPick">' + ic('cart') + (UI.wide ? ' Einkaufen' : '') + '</button><button class="btn pri" data-act="rcNew">' + ic('plus') + (UI.wide ? ' Rezept' : '') + '</button>' : '<button class="btn pri" data-act="esShop">' + ic('cart') + (UI.wide ? ' Was fehlt? → Einkaufsliste' : '') + '</button>');
+      (UI.p.tab === 'rez' ? '<button class="btn ghost" data-act="rcShopPick">' + ic('cart') + (UI.wide ? ' Einkaufen' : '') + '</button><button class="btn pri" data-act="rcNew">' + ic('plus') + (UI.wide ? ' Rezept' : '') + '</button>' : '<button class="btn pri" data-act="esShop">' + ic('cart') + (UI.wide ? '<span class="t-lang">Was fehlt? → Einkaufsliste</span><span class="t-kurz">Was fehlt?</span>' : '') + '</button>');
   },
   render() { return (UI.wide ? '' : '<div class="subbar">' + esSeg() + '</div>') + this.body(); },
   body() {
@@ -7515,8 +7697,8 @@ const HELP = [
     kw: 'standby display geht aus schlafen anheften kiosk fully stromausfall bildschirm dunkel timeout wach bleiben', to: ['Einstellungen', 'go', 'einstellungen'],
     b: '<ol><li>Im Familienplaner: Mehr → Einstellungen → Gerät ist <b>Tablet an der Wand</b>, <b>Bildschirm anlassen</b> ist an. Dort steht auch, ob es gerade klappt („✓ Bildschirm bleibt an“).</li><li>Android-Bildschirmschoner aus: Einstellungen → Anzeige → <b>Bildschirmschoner</b> → <b>Ohne</b>. (Samsung zeigt ihn sonst beim Laden.)</li><li>Einstellungen → Anzeige → <b>Bildschirm-Timeout</b> auf das Maximum.</li><li>Ganz sicher: Entwickleroptionen freischalten (Einstellungen → Tablet-Info → Softwareinformationen → 7× auf <b>Buildnummer</b> tippen). Dann unter Entwickleroptionen <b>„Aktiv lassen“</b> (manchmal „Wach bleiben“) einschalten – am Ladekabel geht der Bildschirm dann nie aus.</li><li>App anheften: Einstellungen → Sicherheit und Datenschutz → Weitere Sicherheitseinstellungen → <b>App anheften</b> an. Danach „Zuletzt verwendet“ öffnen, oben auf das Familienplaner-Symbol tippen → <b>Diese App anheften</b>. Lösen: Zurück und Übersicht gleichzeitig gedrückt halten.</li><li>Damit Android die App nicht schlafen legt: Einstellungen → Apps → Chrome → Akku → <b>Nicht eingeschränkt</b>.</li><li>Nach einem Stromausfall startet Android keine Apps von selbst. Wer das möchte, braucht eine Kiosk-App (z. B. „Fully Kiosk Browser“), die beim Hochfahren den Familienplaner öffnet.</li></ol><p class="hint">Die Namen der Menüs können je nach Tablet etwas anders heißen.</p>' },
   { g: 'start', k: 'auto', e: '🚗', t: 'Im Auto nutzen (Tesla)',
-    kw: 'tesla auto fahrzeug wagen browser fahrt fahren beifahrer unterwegs bildschirm model', to: ['Einstellungen', 'go', 'einstellungen'],
-    b: '<p>Der Familienplaner läuft auch im Browser des Autos – zum Beispiel im Tesla.</p><ol><li>Im Auto den <b>Browser</b> öffnen und die Adresse des Familienplaners eintippen (dieselbe wie am Handy).</li><li><b>Mit meiner Familie verbinden</b> antippen und den Familiencode eingeben – 8 Zeichen, sie stehen unter Mehr → Einstellungen → Handys verbinden.</li><li>Im Tesla erkennt der Familienplaner das Auto von selbst: mit <b>Verstanden – los</b> bestätigen. In einem anderen Auto <b>🚗 Das ist ein Bildschirm im Auto</b> wählen.</li><li>Die Seite im Browser als <b>Favorit</b> speichern – dann ist sie beim nächsten Mal mit einem Tipp offen.</li></ol><p><b>Die Auto-Ansicht bleibt ruhig:</b> Es geht nichts von selbst auf, es gibt keinen Ton, keinen Kids-Modus und keine Spiele. Private Termine und geheime Listen sind nicht zu sehen; Bereiche nur für die Eltern öffnen sich mit der Eltern-PIN.</p><p><b>Während der Fahrt</b> ist die Ansicht für den Beifahrer gedacht – wer fährt, schaut auf die Straße. Videos spielt das Auto beim Fahren nicht ab, deshalb gibt es Live-Bilder der Kameras nur im Stand. Internet braucht das Auto auch unterwegs: über den Datentarif des Autos oder über den Hotspot des Handys (dann im Auto beim WLAN einstellen, dass die Verbindung beim Fahren bestehen bleibt).</p><p>Im Tesla ist die Auto-Ansicht fest. Jedes andere Gerät stellst du unter Mehr → Einstellungen → Dieses Gerät → „Gerät ist …“ auf 🚗 Auto – und dort auch wieder zurück.</p>' },
+    kw: 'tesla auto fahrzeug wagen browser fahrt fahren beifahrer unterwegs bildschirm model abgeschnitten halber groß größer schrift', to: ['Einstellungen', 'go', 'einstellungen'],
+    b: '<p>Der Familienplaner läuft auch im Browser des Autos – zum Beispiel im Tesla.</p><ol><li>Im Auto den <b>Browser</b> öffnen und die Adresse des Familienplaners eintippen (dieselbe wie am Handy).</li><li><b>Mit meiner Familie verbinden</b> antippen und den Familiencode eingeben – 8 Zeichen, sie stehen unter Mehr → Einstellungen → Handys verbinden.</li><li>Im Tesla erkennt der Familienplaner das Auto von selbst: mit <b>Verstanden – los</b> bestätigen. In einem anderen Auto <b>🚗 Das ist ein Bildschirm im Auto</b> wählen.</li><li>Die Seite im Browser als <b>Favorit</b> speichern – dann ist sie beim nächsten Mal mit einem Tipp offen.</li></ol><p><b>Die Auto-Ansicht bleibt ruhig:</b> Es geht nichts von selbst auf, es gibt keinen Ton, keinen Kids-Modus und keine Spiele. Private Termine und geheime Listen sind nicht zu sehen; Bereiche nur für die Eltern öffnen sich mit der Eltern-PIN.</p><p><b>Die Startseite füllt das Browserfenster von selbst:</b> oben Uhrzeit, Tag und Wetter über die ganze Breite, darunter die Karten in Spalten – so groß geschrieben, wie es passt. Was nicht mehr ganz hinpasst, steht auf der nächsten Seite: wischen oder <b>Weiter ↓</b>. Während der Fahrt gibt das Auto dem Browser nur einen Teil des Bildschirms. Im Stand lässt sich der Browser im Tesla auf den ganzen Bildschirm vergrößern – die Seite wächst dann mit. <b>🚗 Wir sind weg</b> steht im Auto links in der Leiste, auf jeder Seite.</p><p><b>Während der Fahrt</b> ist die Ansicht für den Beifahrer gedacht – wer fährt, schaut auf die Straße. Videos spielt das Auto beim Fahren nicht ab, deshalb gibt es Live-Bilder der Kameras nur im Stand. Internet braucht das Auto auch unterwegs: über den Datentarif des Autos oder über den Hotspot des Handys (dann im Auto beim WLAN einstellen, dass die Verbindung beim Fahren bestehen bleibt).</p><p>Im Tesla ist die Auto-Ansicht fest. Jedes andere Gerät stellst du unter Mehr → Einstellungen → Dieses Gerät → „Gerät ist …“ auf 🚗 Auto – und dort auch wieder zurück.</p>' },
   { g: 'start', k: 'familie', e: '👨‍👩‍👧‍👦', t: 'Familie & Profile – Personen, Farben, Geburtstage',
     kw: 'person anlegen hinzufügen name farbe foto profilbild symbol geburtstag kategorie kind elternteil rolle löschen mitglied', to: ['Familie & Profile', 'go', 'familie'],
     b: '<p>Mehr → Einstellungen → <b>Familie &amp; Profile</b>. <b>Neue Person</b> legt jemanden an, Antippen öffnet das Profil: Name, <b>Rolle</b> (Elternteil, Kind oder Kategorie), Farbe, Foto oder Symbol und – wenn du magst – der Geburtstag. Der steht dann im Kalender, und die Lernspiele richten sich nach dem Alter.</p><p><b>Kategorien</b> (z. B. „Müllabfuhr“ oder „Familie“) haben eine eigene Farbe im Kalender, aber keine Aufgaben oder Punkte.</p><p>Löschst du eine Person, bleiben ihre Termine und Aufgaben – nur die Zuordnung fällt weg.</p>' },
@@ -7558,7 +7740,7 @@ const HELP = [
     b: '<p>Mehr → <b>Müllkalender</b> → Ort, Straße und Hausnummer wählen. Die Abfuhrtermine kommen vom Bergischen Abfallwirtschaftsverband (AbfallNavi) und stehen im Kalender. Am Vorabend erinnert das Tablet und schickt eine Mitteilung aufs Handy. Frag auch „Welcher Müll kommt morgen?“.</p>' },
   { g: 'auf', k: 'aufgaben', e: '✅', t: 'Aufgaben, Routinen & Punkte',
     kw: 'todo abhaken sterne belohnung routine täglich aufgabe anlegen demnächst morgen später datum verschwunden weg überfällig', to: ['Aufgaben', 'go', 'aufgaben'],
-    b: '<p>Routinen wiederholen sich an den gewählten Tagen (z. B. Zähne putzen morgens und abends). Kinder haken am Tablet selbst ab und sammeln Sterne ⭐. Unter „Punkte“ tauschen sie Sterne gegen Belohnungen, die ihr festlegt.</p><p><b>Aufgabe mit Datum:</b> Sie steht bis dahin unter den Aufgaben von heute bei <b>📅 Demnächst</b>, mit dem Tag davor. An ihrem Tag rutscht sie nach oben. Ist sie dann nicht erledigt, bleibt sie als „überfällig“ stehen. Einmalige Aufgaben lassen sich auch schon vorher abhaken.</p>' },
+    b: '<p>Routinen wiederholen sich an den gewählten Tagen (z. B. Zähne putzen morgens und abends). Kinder haken am Tablet selbst ab und sammeln Sterne ⭐. Unter „Punkte“ tauschen sie Sterne gegen Belohnungen, die ihr festlegt.</p><p><b>Aufgabe mit Datum:</b> Bei „Einmalig“ den Tag antippen (heute, morgen, die nächsten Tage) oder ein Datum wählen. Liegt der Tag in der Zukunft, wählst du: <b>Nur morgen</b> – heute siehst du sie dann schon unter <b>📅 Demnächst</b>, an ihrem Tag rutscht sie nach oben. Oder <b>Heute und morgen</b> – dann steht sie jeden Tag bei den Aufgaben. Ist sie an ihrem Tag nicht erledigt, bleibt sie als „überfällig“ stehen. Einmalige Aufgaben lassen sich auch schon vorher abhaken.</p>' },
   { g: 'auf', k: 'haushalt', e: '🧹', t: 'Haushaltsplan, Aufgaben teilen und verschieben',
     kw: 'putzplan wochenplan reihum gemeinsam zuteilen wer macht was standard-aufgaben haushalt verschieben', to: ['Haushaltsplan', 'go', 'aufgaben', {mode: 'woche'}],
     b: '<p>Aufgaben → <b>🏠 Woche</b> zeigt, wer in dieser Woche was im Haushalt macht. Mit <b>🏠 Standard-Aufgaben</b> kreuzt ihr an, was bei euch anfällt (Staubsaugen, Bad putzen, Müll …) – jede mit passendem Rhythmus, auch alle 2 oder 4 Wochen.</p><p><b>Wer macht das?</b> Eine Person antippen = nur diese Person. Mehrere antippen = teilen: <b>gemeinsam</b> (einer reicht), <b>jeder für sich</b> oder <b>reihum</b> (jedes Mal ist die nächste Person dran). Niemand angetippt = <b>offen</b>: Wer Zeit hat, macht es. Gemeinsame und offene Aufgaben stehen <b>einmal</b> unter <b>„Gemeinsam“</b> – nicht bei jeder Person noch einmal. „Jeder für sich“ steht dagegen bei jeder Person einzeln. Sterne sind bei jeder Aufgabe möglich; es bekommt sie, wer abhakt.</p><p><b>⋮ an jeder Aufgabe</b> (nur Eltern): an jemand anderen geben, auf einen anderen Tag schieben – „nur an diesem Tag“ oder „immer“ –, alles bearbeiten oder löschen. Jede Änderung lässt sich direkt rückgängig machen.</p>' },
@@ -7596,8 +7778,8 @@ const HELP = [
     kw: 'bilder hochladen diashow bilderrahmen galerie mehrere fotos löschen memory', to: ['Fotos & Bilderrahmen', 'go', 'fotos'],
     b: '<p>Mehr → <b>Fotos &amp; Bilderrahmen</b> (am Tablet links „Fotos“). <b>Fotos auswählen</b> lädt Bilder vom Handy hoch – auch mehrere auf einmal: in der Fotomediathek mehrere antippen, nicht „Kamera“ wählen. Sie erscheinen sofort im Bilderrahmen am Tablet und im Familien-Memory der Kinder.</p><p>Oben startet <b>Bilderrahmen</b> die Diashow. Einstellen lässt sich, wie oft das Bild wechselt, ob Uhr, Wetter und Termine mit im Bild stehen und ob der Bilderrahmen nach einer Weile ohne Berührung von selbst startet („Nie“ = nur per Tipp).</p><p>Steht oben „Fotos werden übertragen“, die App so lange offen lassen. Ein gelöschtes Foto verschwindet auf allen Geräten.</p>' },
   { g: 'alltag', k: 'ruf', e: '📞', t: 'Anrufen – mit Video oder nur Ton',
-    kw: 'telefon hörer telefonieren anrufen anruf videoanruf nur ton facetime videotelefonie video call papa mama kinder klingeln kamera mikrofon stumm erlauben unterwegs umleitung turn hintergrund app zu geschlossen verpassen', to: ['Anrufen', 'go', 'ruf'],
-    b: '<p><b>Vom Tablet:</b> Auf der Kids-Seite steht ganz oben je eine Karte mit Gesicht und grünem Hörer: auf <b>Papa</b> oder <b>Mama</b> tippen – deren Handy klingelt. Andere Geräte und Geschwister sind im Kids-Modus nicht zu sehen und nicht anzurufen. Ohne Kids-Modus: der <b>Hörer oben auf der Startseite</b> (neben dem Auto) oder Mehr → <b>📞 Anrufen</b>.</p><p><b>Vom Handy:</b> Hörer oben auf der Startseite → Gesicht oder <b>Tablet</b> antippen. Erwachsene wählen darüber <b>Telefon</b> (nur Ton, die Kamera bleibt aus) oder <b>Video</b>; das Gerät merkt sich die Wahl. Kinder rufen immer mit Video an. Beides läuft über die App und kostet nichts extra. Das Tablet klingelt, zeigt groß, wer anruft, und sagt es an. Angenommen wird immer von Hand – niemand kann heimlich hineinschauen, und nichts wird aufgezeichnet.</p><p><b>Einmal einrichten:</b> auf jedem Gerät Mehr → 📞 Anrufen → <b>Jetzt prüfen</b> und Kamera und Mikrofon erlauben. Unter <b>Wie nennen euch die Kinder?</b> einmal Papa und Mama antippen – dann steht das auf ihren Tablets.</p><p><b>App zu?</b> Kein Problem: Sind am Handy die Mitteilungen an (Mehr → Einstellungen → Mitteilungen), klingelt es trotzdem – alle paar Sekunden eine Mitteilung, antippen und annehmen. Am iPhone unter Einstellungen → Mitteilungen → Familienplaner Töne, Sperrbildschirm und Banner einschalten und den Familienplaner im Fokus („Nicht stören“) erlauben.</p><p><b>Ein Kind hat ein eigenes Tablet?</b> Dann steht auch sein Gesicht in der Auswahl. Auf einem Fire-Tablet klingelt es aber nur, solange der Familienplaner dort offen ist – Mitteilungen kann es nicht empfangen. Meldet sich das Gerät nicht, sagt es dein Handy nach ein paar Sekunden.</p><p><b>Unterwegs</b> verbinden sich manche Handynetze nicht direkt. Dafür lässt sich auf derselben Seite kostenlos die Umleitung von Cloudflare eintragen.</p><p>Im Gespräch: Das Mikrofon schaltet stumm (durchgestrichen = dich hört gerade niemand), die zwei Pfeile wechseln die Kamera, ❤️ 😂 👍 fliegen auf beiden Seiten über das Bild, der rote Knopf legt auf. „Kamera aus“ gibt es bewusst nicht, damit Kinder es nicht aus Versehen drücken.</p><p><b>Verpasst?</b> Auf dem Handy steht dann eine Mitteilung, am Tablet ein roter Punkt am Anruf-Knopf – antippen und zurückrufen. Habt ihr vom Handy ein Kind angerufen, wackelt auf seinem Tablet oben eure Karte mit einem roten Punkt, und die App sagt einmal, wer angerufen hat. Das klappt auch, wenn der Familienplaner dort beim Anruf zu war. Nach einem Tag verschwindet der Hinweis von selbst.</p>' },
+    kw: 'telefon hörer telefonieren anrufen anruf videoanruf nur ton facetime videotelefonie video call papa mama kinder klingeln kamera mikrofon stumm erlauben erlaubt gesperrt blockiert zulassen berechtigung silk fire unterwegs umleitung turn hintergrund app zu geschlossen verpassen', to: ['Anrufen', 'go', 'ruf'],
+    b: '<p><b>Vom Tablet:</b> Auf der Kids-Seite steht ganz oben je eine Karte mit Gesicht und grünem Hörer: auf <b>Papa</b> oder <b>Mama</b> tippen – deren Handy klingelt. Andere Geräte und Geschwister sind im Kids-Modus nicht zu sehen und nicht anzurufen. Ohne Kids-Modus: der <b>Hörer oben auf der Startseite</b> (neben dem Auto) oder Mehr → <b>📞 Anrufen</b>.</p><p><b>Vom Handy:</b> Hörer oben auf der Startseite → Gesicht oder <b>Tablet</b> antippen. Erwachsene wählen darüber <b>Telefon</b> (nur Ton, die Kamera bleibt aus) oder <b>Video</b>; das Gerät merkt sich die Wahl. Kinder rufen immer mit Video an. Beides läuft über die App und kostet nichts extra. Das Tablet klingelt, zeigt groß, wer anruft, und sagt es an. Angenommen wird immer von Hand – niemand kann heimlich hineinschauen, und nichts wird aufgezeichnet.</p><p><b>Einmal einrichten:</b> auf jedem Gerät Mehr → 📞 Anrufen → <b>Jetzt prüfen</b> und Kamera und Mikrofon erlauben. Heißt es „noch nicht erlaubt“, zeigt <b>So geht’s</b> die Schritte für genau dieses Gerät – auch für das Fire-Tablet. Unter <b>Wie nennen euch die Kinder?</b> einmal Papa und Mama antippen – dann steht das auf ihren Tablets.</p><p><b>App zu?</b> Kein Problem: Sind am Handy die Mitteilungen an (Mehr → Einstellungen → Mitteilungen), klingelt es trotzdem – alle paar Sekunden eine Mitteilung, antippen und annehmen. Am iPhone unter Einstellungen → Mitteilungen → Familienplaner Töne, Sperrbildschirm und Banner einschalten und den Familienplaner im Fokus („Nicht stören“) erlauben.</p><p><b>Ein Kind hat ein eigenes Tablet?</b> Dann steht auch sein Gesicht in der Auswahl. Auf einem Fire-Tablet klingelt es aber nur, solange der Familienplaner dort offen ist – Mitteilungen kann es nicht empfangen. Meldet sich das Gerät nicht, sagt es dein Handy nach ein paar Sekunden.</p><p><b>Unterwegs</b> verbinden sich manche Handynetze nicht direkt. Dafür lässt sich auf derselben Seite kostenlos die Umleitung von Cloudflare eintragen.</p><p>Im Gespräch: Das Mikrofon schaltet stumm (durchgestrichen = dich hört gerade niemand), die zwei Pfeile wechseln die Kamera, ❤️ 😂 👍 fliegen auf beiden Seiten über das Bild, der rote Knopf legt auf. „Kamera aus“ gibt es bewusst nicht, damit Kinder es nicht aus Versehen drücken.</p><p><b>Verpasst?</b> Auf dem Handy steht dann eine Mitteilung, am Tablet ein roter Punkt am Anruf-Knopf – antippen und zurückrufen. Habt ihr vom Handy ein Kind angerufen, wackelt auf seinem Tablet oben eure Karte mit einem roten Punkt, und die App sagt einmal, wer angerufen hat. Das klappt auch, wenn der Familienplaner dort beim Anruf zu war. Nach einem Tag verschwindet der Hinweis von selbst.</p>' },
   { g: 'alltag', k: 'pinnwand', e: '📝', t: 'Pinnwand – Zettel ans Tablet',
     kw: 'zettel nachricht notiz malen bild vorlesen wunschzettel wünsche wunsch', to: ['Pinnwand', 'go', 'pinnwand'],
     b: '<p>Mehr → <b>Pinnwand</b>. <b>+ Zettel</b> hängt eine Nachricht ans Tablet, z. B. „Essen steht im Ofen“: für wen, wie lange er hängt und ob das Tablet ihn einmal laut vorliest. Eltern, die du auswählst, bekommen ihn auch als Mitteilung aufs Handy.</p><p>Mit <b>✏️ Malen</b> wird es ein Bild statt Text; auch antworten kann man mit einem gemalten Bild. <b>✓ Gelesen</b> nimmt den Zettel ab.</p><p><b>Wunschzettel:</b> Im Kids-Modus tippen die Kinder auf 🎁 Wunsch und sagen ihren Wunsch ins Mikrofon – er geht heimlich an die Eltern.</p>' },
@@ -7620,8 +7802,8 @@ const HELP = [
     kw: '112 giftnotruf arzt adresse wlan babysitter oma notruf', to: ['Notfall & Babysitter', 'go', 'notfall'],
     b: '<p>Mehr → <b>🆘 Notfall & Babysitter</b>: eine Karte für alle, die auf die Kinder aufpassen. Oben stehen 112 und 110 und eure Adresse (das fragt die Leitstelle zuerst), darunter Giftnotruf, ärztlicher Bereitschaftsdienst und Apotheken-Notdienst. Am Handy ruft ein Tipp auf die Nummer direkt an.</p><p>Mit <b>Bearbeiten</b> (nur Eltern) tragt ihr ein, wen man erreicht, was jedes Kind braucht (Schlafenszeit, Essen, Kuscheltier) und was sonst gut zu wissen ist. Wer möchte, hinterlegt das <b>Gäste-WLAN</b> – daraus wird ein Code zum Scannen.</p>' },
   { g: 'kids', k: 'kids', e: '🧒', t: 'Kids-Modus',
-    kw: 'kinder kinderansicht kindermodus vorlesen frag mich sperre schloss einschalten ausschalten', to: ['Kids-Modus', 'go', 'kids'],
-    b: '<p><b>Einschalten</b> geht von jeder Seite: am Tablet links unten das kleine Gesicht 🙂 neben dem Schloss (es bleibt auf jeder Seite im Bild), am Handy klein ganz rechts in der unteren Leiste „Kids“ (oder Mehr → Kids-Modus). <b>Ausschalten:</b> im Kids-Modus das kleine Schloss oben rechts – mit der Eltern-PIN. Dann sehen die Kinder ihre Aufgaben groß zum Abhaken, was als Nächstes kommt und was es zu essen gibt. <b>Vorlesen</b> liest den Tag vor, bei <b>Frag mich!</b> fragen sie per Stimme, zum Beispiel „Wann ist Fußball?“ oder „Wie oft muss ich noch schlafen bis Weihnachten?“. Die Antworten kommen aus eurem Familienplaner, ohne KI und ohne Kosten.</p><p><b>Ausschalten:</b> unten rechts auf „Eltern“ tippen – im Tierzimmer, im Spieltreff und bei den Lernspielen auf das kleine Schloss oben. Mit Eltern-PIN geht das nur mit der PIN. Damit die Kinder auch nicht aus der App herauskommen: App anheften (siehe „So bleibt die App immer vorne“).</p>' },
+    kw: 'kinder kinderansicht kindermodus vorlesen frag mich sperre schloss einschalten ausschalten tablet der kinder amazon fire silk vollbild adressleiste zoomen zoom vergrößern zwei finger', to: ['Kids-Modus', 'go', 'kids'],
+    b: '<p><b>Einschalten</b> geht von jeder Seite: am Tablet links unten das kleine Gesicht 🙂 neben dem Schloss (es bleibt auf jeder Seite im Bild), am Handy klein ganz rechts in der unteren Leiste „Kids“ (oder Mehr → Kids-Modus). <b>Ausschalten:</b> im Kids-Modus das kleine Schloss oben rechts – mit der Eltern-PIN. Dann sehen die Kinder ihre Aufgaben groß zum Abhaken, was als Nächstes kommt und was es zu essen gibt. <b>Vorlesen</b> liest den Tag vor, bei <b>Frag mich!</b> fragen sie per Stimme, zum Beispiel „Wann ist Fußball?“ oder „Wie oft muss ich noch schlafen bis Weihnachten?“. Die Antworten kommen aus eurem Familienplaner, ohne KI und ohne Kosten.</p><p><b>Ausschalten:</b> unten rechts auf „Eltern“ tippen – im Tierzimmer, im Spieltreff und bei den Lernspielen auf das kleine Schloss oben. Mit Eltern-PIN geht das nur mit der PIN. Damit die Kinder auch nicht aus der App herauskommen: App anheften (siehe „So bleibt die App immer vorne“).</p><p><b>Eigenes Tablet der Kinder</b> (zum Beispiel Amazon Fire im Silk-Browser): Im Kids-Modus verschwinden Adressleiste und Reiter beim ersten Tippen von selbst. Wischt ein Kind das Vollbild weg, ist es beim nächsten Tippen wieder da. Vergrößern mit zwei Fingern ist dort gesperrt. Ohne Vollbild: Mehr → Kids-Modus → <b>📱 Vollbild</b> ausschalten.</p>' },
   { g: 'kids', k: 'tier', e: '🦄', t: 'Fabelwesen füttern, streicheln, spielen',
     kw: 'tierzimmer haustier einhorn drache phönix pegasus greif yeti seedrache zauberfuchs flügelkatze hase spieltreff ball bälle baden schwimmen trinken futter welt welten see strand zauberwald antippen bauernhof schneeland dschungel jahrmarkt wolkenschloss zuckerland dracheninsel mond rakete drache märchengarten schaukel wichtel ritterburg ritter burg schloss unterwasser krake weltraum roboter', to: ['Kids-Modus', 'go', 'kids'],
     b: '<p>Im Kids-Modus aufs Tier tippen – es hat ein eigenes Zimmer. Dort lebt es: atmet, hüpft, läuft herum, gähnt abends und schläft nachts.</p><ul><li><b>Unten steht immer nur eine Reihe</b>, damit viel von der Welt zu sehen ist. Die runden Bilder schalten um: 🍎 Essen und Trinken, ❤️ Kuscheln, Baden und Schlafen, ⚽ Spielen, 🎓 Lernen und Malen, 🎀 Welten, Fotos und Anziehen. Oben auf Apfel, Herz oder Ball tippen geht auch. Fehlt dem Tier etwas, pulsiert das passende Bild.</li><li><b>Füttern:</b> Essen aufs Tier ziehen oder antippen. Jeden Tag 2 Portionen, für jede erledigte Aufgabe eine mehr. Jedes Tier hat ein Lieblingsessen.</li><li><b>Streicheln:</b> mit dem Finger übers Tier – Herzchen und sein eigenes Geräusch. Dreimal schnell tippen kitzelt.</li><li><b>Ball:</b> werfen oder antippen – das Tier holt ihn. Der Korb 🧺 daneben zeigt sechs Bälle (Fußball, Tennisball, Wasserball, Basketball, Flummi, Wollknäuel); jeder springt und rollt anders.</li><li><b>Welten:</b> Der Knopf mit dem kleinen Bild öffnet die Auswahl mit 15 Welten – Märchengarten, Am See, Strand und Zauberwald sind sofort da; Bauernhof (Level 2), Ritterburg (3), Schneeland (4), Unterwasser (5), Dschungel (6), Jahrmarkt (7), Weltraum (8), Wolkenschloss (9), Zuckerland (10), Dracheninsel (11) und Mond (12) kommen mit den Leveln. Eltern können in den Einstellungen zum Kids-Modus mit „Alle Welten sofort frei“ auch gleich alle freigeben. In den Welten lässt sich vieles antippen: Frosch, Enten, Boot, Krabbe, Schatzkiste, Laternen, Pilze, die wie ein Xylofon klingen, die Kuh in der Scheune, Windmühle, Traktor, Schneemann, Pinguine, Papagei, Äffchen, Riesenrad, Karussell, Zirkuszelt, Regenbogen, Lebkuchenhaus, Vulkan, Drachenei, Rakete, Ufo, der Wichtel im Pilzhaus, Zugbrücke, Ritter, Krake, U-Boot, Sternenwal … Am See, am Strand, im Gartenteich, im Burggraben, im Teich auf dem Bauernhof, im Becken unter dem Wasserfall, in der heißen Quelle, im Limo-See und im Sternensee geht das Tier baden (Baden-Knopf oder aufs Wasser tippen); am Wasser, am Trog, am Eisloch und am Brunnen trinkt es. Hochkant stehen Dinge aus der Welt größer vorn auf dem Boden.</li><li><b>Baden, Bürsten, Tricks</b> – neue Tricks und Kleidung kommen mit den Leveln, ohne Sterne auszugeben.</li><li><b>Hunger, Liebe, Spaß</b> sinken tagsüber langsam. Das Tier wird nie krank – es vermisst die Kinder höchstens.</li><li><b>Spieltreff:</b> alle Tiere zusammen auf der Wiese.</li></ul>' },
@@ -9658,7 +9840,7 @@ const Kids = {
   show() {
     if (!this.el) {
       const el = this.el = document.createElement('div'); el.id = 'kids'; el.className = 'kids'; document.body.appendChild(el);
-      document.body.classList.add('kidsmode'); this._first = true;
+      document.body.classList.add('kidsmode'); this._first = true; Zoom.sync();
     }
     this.draw();
   },
@@ -9666,7 +9848,7 @@ const Kids = {
     Say.stop(); Ear.stop();
     /* auch Tierzimmer, Spieltreff und Lernspiele gehen mit zu – der kleine Eltern-Knopf dort schaltet den Kids-Modus direkt aus */
     try { if (typeof Lern !== 'undefined') Lern.close(true); if (typeof PetRoom !== 'undefined' && PetRoom.isOpen()) PetRoom.close(true); if (typeof PetPark !== 'undefined' && PetPark.el) PetPark.close(true); } catch (e) { }
-    if (this.el) { this.el.remove(); this.el = null; } document.body.classList.remove('kidsmode'); UI.render();
+    if (this.el) { this.el.remove(); this.el = null; } document.body.classList.remove('kidsmode'); Voll.raus(); Zoom.sync(); UI.render();
   },
   clock() { const c = this.el && $('.kd-clock b', this.el); if (c) c.textContent = Dt.hm(new Date()); },
   tasks(mid, d) {
@@ -9895,6 +10077,7 @@ V.kids = {
       Rufname.card() +
       '<div class="card set"><h4>🔊 Stimme</h4><label class="lbl">Sprechtempo<select class="inp" name="krate">' + RATES.map(([v, t]) => '<option value="' + v + '"' + (v === cur ? ' selected' : '') + '>' + t + '</option>').join('') + '</select></label><p class="hint">Gilt für alle Geräte – Tablet und Handys. Auch die Tiere sprechen so schnell.</p>' +
       '<label class="lbl">Stimme<select class="inp" id="kvoice">' + Kids.voiceOpts() + '</select></label>' +
+      (Voll.kann ? F.sw('voll', D.voll !== false, '📱 Vollbild', 'Im Kids-Modus verschwinden Adressleiste und Reiter, sobald das erste Mal getippt wird. Gilt für dieses Gerät') : '') +
       F.sw('ksay', D.ksay !== false, 'Erinnerungen und Lob ansagen', 'Im Kids-Modus sagt das Gerät Erinnerungen an und lobt beim Abhaken') +
       F.sw('ktalk', D.kTalk !== false, 'Gesprächsmodus', 'Nach jeder Antwort hört das Gerät gleich wieder zu') +
       '<button class="btn ghost" data-act="kidsTest">🔊 Stimme testen</button><p class="hint">Nichts zu hören? Am iPhone den Stummmodus ausschalten und lauter stellen, am Tablet die Medien-Lautstärke hochdrehen.</p>' +
@@ -9909,6 +10092,7 @@ V.kids = {
     el.addEventListener('change', e => {
       const t = e.target;
       if (t.name === 'ksay') { D.ksay = t.checked; saveDev(); }
+      if (t.name === 'voll') { D.voll = t.checked; Voll.nein = 0; saveDev(); }
       if (t.name === 'ktalk') { D.kTalk = t.checked; saveDev(); }
       if (t.name === 'krate') { const v = +t.value; D.kRate = v; saveDev(); Store.set('set/kRate', v); Say.say('So schnell spreche ich jetzt. Ist das gut so?'); }
       if (t.name === 'pets') { const v = t.checked; Lock.need('x', () => Store.set('set/pets', v)).then(() => { t.checked = !!setting('pets', true); }); }
@@ -11946,7 +12130,7 @@ const PetRoom = {
   /* ---- Welt aussuchen: Bilder statt Schrift; was noch zu ist, zeigt ein Schloss ---- */
   weltSheet() {
     const kid = this.kid, i = this.info(), cur = PetLife.bg(kid, i.L);
-    const s = Sheet.open({ title: '<span class="sh-emo" aria-label="Welt aussuchen">🗺️</span>', cls: 'prsheet', html: '<div class="pr-grid fw-pick fw-welten">' + PL_BGS.map(([L, b, n]) => { const ok = i.L >= L || PetLife.allW(); return '<button type="button" class="pr-it' + (ok ? '' : ' lock') + (cur === b ? ' on' : '') + '" data-welt="' + b + '" aria-label="' + n + (ok ? '' : ' (ab Level ' + L + ')') + '"><span>' + Fw.weltIcon(b) + '</span>' + (ok ? '' : '<i class="fw-lock">🔒</i>') + '</button>'; }).join('') + '</div>' });
+    const s = Sheet.open({ title: '<span class="sh-emo" aria-label="Welt aussuchen">🗺️</span>', cls: 'prsheet weltsheet', html: '<div class="pr-grid fw-pick fw-welten">' + PL_BGS.map(([L, b, n]) => { const ok = i.L >= L || PetLife.allW(); return '<button type="button" class="pr-it' + (ok ? '' : ' lock') + (cur === b ? ' on' : '') + '" data-welt="' + b + '" aria-label="' + n + (ok ? '' : ' (ab Level ' + L + ')') + '"><span>' + Fw.weltIcon(b) + '</span>' + (ok ? '' : '<i class="fw-lock">🔒</i>') + '</button>'; }).join('') + '</div>' });
     s.el.addEventListener('click', e => {
       const b = e.target.closest('[data-welt]'); if (!b) return;
       if (b.classList.contains('lock')) { PetSnd.pock(); this.say('Diese Welt bekomme ich, wenn ich größer bin. Sammle Sterne!'); return; }
@@ -16522,7 +16706,7 @@ const Knips = {
       if (n !== this.seq || !this.el) return s.getTracks().forEach(t => t.stop()); this.str = s; v.srcObject = s; v.muted = true; v.play().catch(() => { }); const fm = (s.getVideoTracks()[0].getSettings() || {}).facingMode; v.classList.toggle('sp', fm ? fm === 'user' : this.front);
       try { const l = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'videoinput'); if (n === this.seq && this.el) $('[data-kn="dreh"]', this.el).hidden = l.length < 2; } catch (e) { }
       this.sag(art === 'blatt' ? 'Halt die Kamera über dein Bild und drück auf den großen Knopf!' : 'Was möchtest du ausmalen? Drück auf den großen Knopf!');
-    } catch (e) { if (n !== this.seq || !this.el) return; Log.add('Kamera zum Malen: ' + (e.name || '') + ' ' + (e.message || e)); this.zustand('leer'); this.sag(Kids.on() ? 'Die Kamera geht gerade nicht. Hol bitte Mama oder Papa.' : 'Hier geht keine Kamera. Such ein Bild aus!'); }
+    } catch (e) { if (n !== this.seq || !this.el) return; Log.add('Kamera zum Malen: ' + (e.name || '') + ' ' + (e.message || e)); this.zustand('leer'); this.sag(Kids.on() ? 'Die Kamera geht gerade nicht. Hol bitte Mama oder Papa.' : 'Hier geht keine Kamera. Such ein Bild aus!'); if (/NotAllowed|Security/.test(e.name || '')) toast('Die Kamera ist hier noch nicht erlaubt.', { bad: true, ms: 15000, act: 'So geht’s', fn: () => { this.zu(); Ruf.hilf(); } }); }
   },
   /* Auslösen: genau der Ausschnitt, der zu sehen ist (beim gemalten Bild immer das ganze Kamerabild – damit nichts abgeschnitten wird) */
   aus() {
@@ -18199,6 +18383,41 @@ const Rec = {
 };
 ACT.recLast = () => { const L = Cam.live, v = L && Rec.lastVisit(L.id); if (!v) return; Bell.userClose(); Cam.stop(true); Rec.open([v], 0, { all: true }); };
 
+/* ===== Kinder-Tablet im Browser (zum Beispiel Fire-Tablet) =====
+   Dort lässt sich der Familienplaner nicht als App einrichten: Reiter, Adressleiste und Knöpfe des Browsers nehmen viel Platz weg, und mit zwei Fingern wird die Seite groß gezogen.
+   Voll: Im Kids-Modus geht es beim ersten Tippen von selbst ins Vollbild (ohne Tippen erlaubt das kein Browser). Wer aus Versehen herauswischt, ist beim nächsten Tippen wieder drin.
+   Zoom: Vergrößern mit zwei Fingern ist im Kids-Modus und auf dem Tablet eines Kindes gesperrt. */
+const Voll = {
+  kann: false, selbst: false, nein: 0,
+  an() { return !!document.fullscreenElement; },
+  soll() { return this.kann && D.voll !== false && Kids.on() && this.nein < 3; },
+  init() {
+    this.kann = /Android|\bSilk\//.test(navigator.userAgent) && !isStandalone() && !isCar() && typeof document.documentElement.requestFullscreen === 'function';
+    if (this.kann) document.addEventListener('click', () => { if (this.soll() && !this.an()) this.rein(); }, true);
+    document.addEventListener('fullscreenchange', () => { if (!this.an()) this.selbst = false; });
+  },
+  rein() { try { const p = document.documentElement.requestFullscreen({ navigationUI: 'hide' }); this.selbst = true; if (p && p.then) p.then(() => { this.nein = 0; }, e => { this.selbst = false; if (++this.nein === 3) Log.add('Vollbild geht hier nicht: ' + (e && e.message || e)); }); } catch (e) { this.nein = 3; } },
+  /* Kids-Modus aus: das Vollbild, das er selbst eingeschaltet hat, geht mit aus */
+  raus() { if (this.an() && this.selbst) try { document.exitFullscreen().catch(() => { }); } catch (e) { } }
+};
+const Zoom = {
+  da: false,
+  zu() { return Kids.on() || devKind() === 'Fire-Tablet' || (M.get(D.m) || {}).r === 'k'; },
+  halt(e) { if (e.touches && e.touches.length > 1 && e.cancelable) e.preventDefault(); },
+  /* Die Sperre hängt nur dran, wo sie gebraucht wird – sonst müsste der Browser bei jedem Rollen erst nachfragen */
+  sync() {
+    const zu = this.zu(); document.documentElement.classList.toggle('nozoom', zu); if (zu !== this.da) { this.da = zu; const f = zu ? 'addEventListener' : 'removeEventListener'; for (const t of ['touchstart', 'touchmove']) document[f](t, this.halt, { passive: false, capture: true }); document[f]('gesturestart', this.stopp, { passive: false }); }
+    if (zu) this.zurueck();
+  },
+  stopp(e) { e.preventDefault(); },
+  /* Seite ist schon vergrößert: Ändert sich die Anfangsgröße, stellt der Browser sie neu ein */
+  zurueck() {
+    const v = window.visualViewport, m = $('meta[name="viewport"]'); if (!v || !m || v.scale < 1.02 || !this.zu() || this.dran) return; this.dran = true; const alt = m.content;
+    m.content = alt.replace('initial-scale=1', 'initial-scale=1.001'); setTimeout(() => { m.content = alt; setTimeout(() => { this.dran = false; }, 400); }, 60);
+  },
+  init() { const v = window.visualViewport; if (v) v.addEventListener('resize', debounce(() => this.zurueck(), 180)); this.sync(); }
+};
+
 /* ===== „Wir sind weg“: ein Knopf für unterwegs. Solange er an ist, zählen ALLE Kameras (nicht nur die Haustür), jede Bewegung wird gemeldet,
    und die Mitteilung geht auf die Handys aller Eltern. Gespeichert unter set/weg { on, at, by }.
    Die Klingel (69_klingel.js) nimmt dann alle Kameras; die Zwischenstation schickt die Mitteilung an alle Eltern (egal, wer sich die Haustür-Meldung sonst wünscht). ===== */
@@ -18222,6 +18441,8 @@ const Weg = {
   },
   /* Knopf zum Einschalten: Kameras-Seite und oben auf „Heute“ */
   btn(cls) { return this.can() && !this.on() ? '<button type="button" class="' + (cls || 'btn sm ghost') + '" data-act="wegOn">🚗 Wir sind weg</button>' : ''; },
+  /* im Auto steht der Knopf links in der Leiste – auf jeder Seite, an wie aus */
+  rail() { const b = $('#wegbtn'); if (!b) return; const an = this.on(); b.hidden = !isCar() || !(an || this.can()); b.dataset.act = an ? 'wegOff' : 'wegOn'; b.classList.toggle('an', an); b.innerHTML = '<span class="wg-r">' + (an ? '🏠' : '🚗') + '</span><span>' + (an ? 'Wieder da' : 'Wir sind weg') + '</span>'; },
   tool() { return this.can() && !this.on() ? (UI.wide ? '<button class="btn ghost" data-act="wegOn">🚗 Wir sind weg</button>' : '<button class="ib" data-act="wegOn" aria-label="Wir sind weg">🚗</button>') : ''; }
 };
 ACT.wegOn = () => {
@@ -22199,7 +22420,8 @@ const Ruf = {
     /* verpasst: das Gesicht trägt einen roten Punkt – antippen ruft zurück. Abgelehnt, angenommen oder woanders angenommen: kein Punkt (mehr) */
     if (c.role === 'b') { const k = c.from.w ? 'wall' : c.from.m || ''; if (c.st !== 'r' || c.acc || why === 'else' || why === 'no') this.erl(k); else if (this.big()) this.mis[k] = Date.now(); this.rail(); if (typeof Kids !== 'undefined' && Kids.el) Kids.draw(); }
   },
-  fail(c, t, kid) { if (this.cur !== c) return; Log.add('Anruf: ' + t); this.end('err'); toast(esc(t), { bad: true, ms: 7000 }); if (this.big() && kid) Say.say(kid); },
+  fail(c, t, kid) { if (this.cur !== c) return; Log.add('Anruf: ' + t); this.end('err'); const zu = this.gesperrt(t); toast(esc(t), { bad: true, ms: zu ? 15000 : 7000, act: zu ? 'So geht’s' : '', fn: () => this.hilf() }); if (this.big() && kid) Say.say(kid); },
+  gesperrt: t => /nicht erlaubt/.test(String(t || '')),
   stopMedia(c) { try { c.me && c.me.getTracks().forEach(t => t.stop()); } catch (e) { } },
   dauer(c) { const s = Math.max(0, Math.round((Date.now() - (c.t1 || Date.now())) / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); },
   /* verpasst: Mitteilung zum Nachlesen, und „Was ist neu“ */
@@ -22377,11 +22599,29 @@ V.ruf = {
   },
   after(el) { const s = $('[name="vcKids"]', el); if (s) s.addEventListener('change', () => { const v = s.checked; Lock.need('x', () => Store.set('set/vcKids', v)).then(() => { s.checked = Ruf.kidsOk(); }); }); }
 };
+/* Kamera oder Mikrofon gesperrt: die Schritte für genau dieses Gerät – und gleich noch einmal prüfen */
+Ruf.wege = function () {
+  const k = devKind(), li = l => '<ol class="rf-weg">' + l.map(x => '<li>' + x + '</li>').join('') + '</ol>', hier = 'Hier auf <b>Jetzt prüfen</b> tippen. Kommt eine Frage nach Kamera und Mikrofon: <b>Zulassen</b>.';
+  if (k === 'Fire-Tablet') return li(['Am Tablet: <b>Einstellungen → Apps und Benachrichtigungen → Alle Apps anzeigen → Silk-Browser → Berechtigungen</b>. Dort Kamera und Mikrofon zulassen.', 'Im Silk-Browser: <b>Menü → Einstellungen → Erweiterte Einstellungen → Website-Einstellungen → Kamera</b>. Steht der Familienplaner unter „Blockiert“, antippen und zulassen. Danach dasselbe bei <b>Mikrofon</b>.', hier]) +
+    '<p class="hint">Läuft das Tablet im Kinderprofil von Amazon (Amazon Kids), muss die Kamera dort in den Einstellungen für das Kind zusätzlich eingeschaltet sein. Die Menüpunkte können je nach Tablet etwas anders heißen.</p>';
+  if (isIOS) return li(['Den Familienplaner ganz schließen und neu öffnen.', hier, 'Kommt keine Frage: <b>Einstellungen → Apps → Safari</b>, dort <b>Kamera</b> und <b>Mikrofon</b> auf „Fragen“ oder „Erlauben“ stellen.']);
+  if (/Android/.test(navigator.userAgent)) return li(['Am Gerät: <b>Einstellungen → Apps → Chrome → Berechtigungen</b>. Dort Kamera und Mikrofon zulassen.', 'In Chrome: <b>⋮ → Einstellungen → Website-Einstellungen → Kamera</b>. Steht der Familienplaner unter „Blockiert“, antippen und zulassen. Danach dasselbe bei <b>Mikrofon</b>.', hier]);
+  return li(['Im Browser auf das Symbol links neben der Adresse klicken und Kamera und Mikrofon zulassen.', 'Die Seite neu laden.', hier]);
+};
+Ruf.hilf = function () {
+  const s = Sheet.open({ title: '📷 Kamera und Mikrofon erlauben', small: true, cls: 'rf-hilf', html: '<p>Das macht ein Erwachsener einmal, danach merkt es sich das Gerät.</p>' + this.wege() + '<p class="rf-erg" hidden></p><div class="row end"><button type="button" class="btn ghost" data-x="0">Schließen</button><button type="button" class="btn pri" data-x="1">Jetzt prüfen</button></div>' });
+  s.el.addEventListener('click', async e => {
+    const b = e.target.closest('[data-x]'); if (!b) return; if (b.dataset.x === '0') return s.close(); const o = $('.rf-erg', s.el), sag = (t, c) => { o.hidden = false; o.className = 'rf-erg ' + c; o.textContent = t; }; b.disabled = true; sag('prüfe …', ''); let ms = null;
+    try { ms = await this.media(); const v = ms.getVideoTracks().length; sag(v ? '✓ Kamera und Mikrofon gehen – jetzt klappt auch der Anruf.' : '✓ Das Mikrofon geht. Eine Kamera findet das Gerät gerade nicht.', 'ok'); Snd.ok(); } catch (x) { sag('✗ ' + this.why(x), 'bad'); }
+    if (ms) ms.getTracks().forEach(t => t.stop()); try { if (navigator.audioSession) navigator.audioSession.type = 'auto'; } catch (x) { } b.disabled = false; b.textContent = 'Noch einmal prüfen';
+  });
+};
+ACT.rufHilf = () => Ruf.hilf();
 ACT.rufGo = a => Ruf.call(a.dataset.to);
 /* Ergebnis der Prüfung: [Text, ok] je Zeile – gemerkt, solange die App offen ist */
 Ruf.chkHtml = function () {
   const c = this.chk || {}, li = (e, t, v) => '<li>' + e + ' ' + t + ' <b class="' + (!v || v[1] == null ? '' : v[1] ? 'ok' : 'bad') + '">' + esc(v ? (v[1] == null ? '' : v[1] ? '✓ ' : '✗ ') + v[0] : '–') + '</b></li>';
-  return li('📷', 'Kamera und Mikrofon', c.cam) + li('🔔', 'Mitteilungen', isWall() ? ['nicht nötig – das Tablet klingelt selbst'] : Push.active() ? ['an', true] : ['aus', false]) + li('🌐', 'Weg nach draußen', c.net);
+  return li('📷', 'Kamera und Mikrofon', c.cam) + (c.cam && c.cam[1] === false && this.gesperrt(c.cam[0]) ? '<li><button type="button" class="lnk" data-act="rufHilf">So erlaubst du es auf diesem Gerät ›</button></li>' : '') + li('🔔', 'Mitteilungen', isWall() ? ['nicht nötig – das Tablet klingelt selbst'] : Push.active() ? ['an', true] : ['aus', false]) + li('🌐', 'Weg nach draußen', c.net);
 };
 ACT.rufTest = async a => {
   a.disabled = true; const c = Ruf.chk = { busy: 1, cam: ['prüfe …'], net: ['prüfe …'] }, show = () => { const u = $('#rfchk'); if (u) u.innerHTML = Ruf.chkHtml(); }; let ms = null; show();
@@ -22563,7 +22803,7 @@ function start() {
   Act.init(); AppleIn.init(); Cam.init(); Acc.init(); CamDash.init(); Talk.init(); Rec.init(); Sym.init();
   const v = D.start || 'heute'; UI.go(V[v] ? v : 'heute');
   Store.connect(); Store.watch(); Alerts.init(); Idle.init(); Wake.sync();
-  Kids.init(); Cmd.init(); Muell.init(); Bell.init(); Ruf.init(); Tim.init(); Fern.init(); Gf.init(); Mit.init(); Bk.init(); Wk.init();
+  Voll.init(); Kids.init(); Zoom.init(); Cmd.init(); Muell.init(); Bell.init(); Ruf.init(); Tim.init(); Fern.init(); Gf.init(); Mit.init(); Bk.init(); Wk.init();
   Store.on(p => { if (p && p[0] !== '#') { Push.sync(); if (p === '/' || /^cal/.test(p)) Ext.refresh(); } });
   setTimeout(() => { Wx.refresh(); Ext.refresh(); devBeat(true); Push.sync(true); if (Push.worker() && D.pushOn) Push.reg(); }, 1500);
   /* Mitteilungs-Anmeldung prüfen: nach dem Start und am Tablet alle 6 Stunden (abgelaufene Anmeldungen erneuern sich selbst) */
