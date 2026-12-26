@@ -1535,6 +1535,8 @@ body.wide .wk-list{display:grid;grid-template-columns:1fr 1fr}body.wide .wk-list
 .clx-hr{display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--line)}.clx-ho{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;text-align:left;background:none;border:0;padding:10px 2px;color:var(--ink);font:inherit;cursor:pointer}.clx-ho b{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.clx-ho small{color:var(--ink3);font-size:12.5px}
 /* Aufgaben: gemeinsame Karte (mehrere Köpfe) und am Handy der Hinweis „Dazu gemeinsam …“ unter den eigenen Aufgaben */
 .tcard.shd .tt small .avs{vertical-align:-4px;margin-right:3px}.mselect.fit{gap:6px}.mselect.fit .msel{flex:1 1 0;min-width:0;padding:8px 2px;font-size:12.5px;letter-spacing:-.1px}.mselect.fit .msel>span:not(.av){max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mselect.fit .msel[data-m="_all"]>span:not(.av){font-size:10.5px;letter-spacing:-.3px;line-height:17px}.alsplit .board .tcol.joint{grid-column:1/-1}.alsplit .board .tcol.joint .tsec,.alsplit .board .tcol.joint .tdone[open]{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px}.alsplit .board .tcol.joint .tsec h5,.alsplit .board .tcol.joint .tdone summary{grid-column:1/-1}.tjoint{display:flex;align-items:center;gap:8px;width:100%;margin-top:10px;padding:11px 12px;border:1.5px dashed var(--line);border-radius:14px;background:none;color:var(--ink2);font:inherit;font-size:14.5px;text-align:left;cursor:pointer}
+/* „Demnächst“: Aufgaben ab morgen, unter denen von heute – ruhiger als das, was heute dran ist */
+.tlater{margin-top:16px;padding-top:4px;border-top:2px dashed var(--line)}.tcard.fut{background:none;border:1.5px solid var(--line);min-height:58px}.tcard.fut .te{opacity:.85}.tfd{font-style:normal;font-weight:800;color:var(--acc)}.tlater .tlmore{margin-top:4px}.tlater .tlmore .tcard{opacity:1}.alsplit .board .tcol.joint .tlmore{grid-column:1/-1}
 .tjoint span{flex:1;min-width:0;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-height:1.3}.tjoint b{color:var(--ink)}.tjoint svg{flex:none;width:18px;height:18px;opacity:.6}
 /* Claude-Chat: Modell-Knopf oben und Auswahl-Fenster */
 .clx-tt{display:flex;flex-direction:column;min-width:0}.clx-tt h2{line-height:1.15}.clx-mo{align-self:flex-start;display:inline-flex;align-items:center;gap:4px;margin:0 0 -4px -6px;padding:4px 6px;border:0;border-radius:8px;background:none;color:var(--ink2);font:inherit;font-size:13.5px;font-weight:600;line-height:1.2;cursor:pointer;white-space:nowrap}.clx-mo i{font-style:normal;font-size:11px;opacity:.7;margin-left:1px}.clx-mo:active{background:var(--bg2)}
@@ -2185,7 +2187,7 @@ body.rufc>*:not(#ruf):not(.alert-wrap){visibility:hidden!important;content-visib
 </style>
 </head>
 <body>
-<!-- Familienplaner · Version 1.50.0 · Stand 26.12.2026 11:00 -->
+<!-- Familienplaner · Version 1.50.1 · Stand 26.12.2026 12:13 -->
 <div class="app"><nav id="rail"></nav><div id="main"><header id="top"></header><section id="view"></section><nav id="tabs"></nav></div></div>
 <button id="fab" aria-label="Neu" style="display:none"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
 <div id="sheets"></div><div id="toasts"></div>
@@ -2228,7 +2230,7 @@ body.rufc>*:not(#ruf):not(.alert-wrap){visibility:hidden!important;content-visib
 <script>
 'use strict';
 /* ===== Familienplaner · Kern ===== */
-const APP_V = '1.50.0', APP_STAND = '26.12.2026 11:00', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
+const APP_V = '1.50.1', APP_STAND = '26.12.2026 12:13', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -2892,6 +2894,15 @@ const Tk = {
   own(mid, d) { return this.forMember(mid, d).filter(t => !this.shared(t, d)); },
   /* alles, was an dem Tag nicht einer Person allein gehört: gemeinsame Aufgaben und offene („wer Zeit hat“) – jede einmal */
   joint(d) { return this.all().filter(t => this.onDay(t, d) && (this.shared(t, d) || this.open(t, d))); },
+  /* was nach dem Tag td noch kommt, nach Datum: einmalige Aufgaben mit späterem Datum – und Routinen, die „nur dieses Mal“ auf einen späteren Tag geschoben wurden. Liste aus { t, d } */
+  later(td) {
+    const l = [];
+    for (const t of this.all()) {
+      if (t.k !== 'r') { if (t.d && t.d > td && !this.allDone(t)) l.push({ t, d: t.d }); }
+      else if (t.mv) for (const k in t.mv) if (t.mv[k] > td && t.mv[k] !== k) l.push({ t, d: t.mv[k] });
+    }
+    return l.sort((a, b) => a.d < b.d ? -1 : a.d > b.d ? 1 : 0);
+  },
   /* gehört die Aufgabe in den Haushaltsplan? (Schalter in der Aufgabe; ältere Aufgaben werden am Namen erkannt) */
   isHH(t) { return t.hh != null ? !!t.hh : t.k === 'r' && HH_RX.test(norm(t.t)); },
   /* Rhythmus in Worten: „täglich“, „Mo Do“, „Sa · alle 2 Wochen“ */
@@ -4331,17 +4342,23 @@ const tkDay = () => UI.p.td || Dt.today();
 /* Knopf „⋮“ an jeder Aufgabe: weitergeben, verschieben, bearbeiten, löschen (nur Eltern) */
 const tkMore = (t, d, mid) => '<button class="tmore" data-act="tkMenu" data-t="' + t.id + '" data-m="' + mid + '" data-d="' + d + '" aria-label="' + esc(t.t) + ': bearbeiten oder verschieben">⋮</button>';
 /* joint = die Karte steht in der Spalte „Gemeinsam“: Eine geteilte Aufgabe („einer reicht“) erscheint dort einmal, mit allen Beteiligten – nicht bei jeder Person */
-function taskCard(t, d, mid, joint) {
+function taskCard(t, d, mid, joint, fut) {
   const ms = Tk.members(t, d), shd = !!joint && Tk.shared(t, d); if (shd) mid = ms[0];
   const done = Tk.isDone(t, d, mid), open = mid === '_all', who = t.sh || open ? Tk.whoDid(t, d).filter(x => M.get(x)) : [], m = shd ? (done && who.length ? M.get(who[0]) : null) : M.get(mid);
   const overdue = t.k === 'o' && t.d && t.d < d && !done;
-  return '<div class="tcw"><button class="tcard' + (done ? ' done' : '') + (overdue ? ' late' : '') + (shd ? ' shd' : '') + '" data-act="tick" data-t="' + t.id + '" data-m="' + mid + '" data-d="' + d + '"' + (shd ? ' data-any="1"' : '') + ' style="--c:' + (m ? m.c : '#8C919B') + '">' +
-    '<span class="te">' + esc(t.ic || '✅') + '</span><span class="tt"><b>' + esc(t.t) + '</b><small>' + [overdue ? 'überfällig seit ' + Dt.fmt(t.d, 'dm') : t.k === 'o' && t.d ? 'bis ' + Dt.fmt(t.d, 'day') : '', shd ? (ms.length >= M.people().length ? '👪 alle – ' : avs(ms, 18) + ' ') + 'einer reicht' : t.sh && ms.length > 1 ? 'gemeinsam – einer reicht' : '', Tk.rot(t).length > 1 ? '🔁 diese Woche dran' : '', open && Tk.isHH(t) ? 'wer Zeit hat' : '', t.rt ? '⏰ ' + t.rt : ''].filter(Boolean).join(' · ') + '</small></span>' +
+  return '<div class="tcw"><button class="tcard' + (done ? ' done' : '') + (overdue ? ' late' : '') + (shd ? ' shd' : '') + (fut ? ' fut' : '') + '" data-act="tick" data-t="' + t.id + '" data-m="' + mid + '" data-d="' + d + '"' + (shd ? ' data-any="1"' : '') + ' style="--c:' + (m ? m.c : '#8C919B') + '">' +
+    '<span class="te">' + esc(t.ic || '✅') + '</span><span class="tt"><b>' + esc(t.t) + '</b><small>' + [fut ? '<em class="tfd">' + Dt.fmt(d, 'rel') + '</em>' : overdue ? 'überfällig seit ' + Dt.fmt(t.d, 'dm') : t.k === 'o' && t.d ? 'bis ' + Dt.fmt(t.d, 'day') : '', shd ? (ms.length >= M.people().length ? '👪 alle – ' : avs(ms, 18) + ' ') + 'einer reicht' : t.sh && ms.length > 1 ? 'gemeinsam – einer reicht' : '', Tk.rot(t).length > 1 ? '🔁 diese Woche dran' : '', open && Tk.isHH(t) ? 'wer Zeit hat' : '', t.rt ? '⏰ ' + t.rt : ''].filter(Boolean).join(' · ') + '</small></span>' +
     (+t.p ? '<span class="tp">+' + Pts.short(t.p) + '</span>' : '') + (done && who.length && (shd || who[0] !== mid) ? av(M.get(who[0]), 26) : '') + '<span class="tchk">' + ic('check') + '</span></button>' + tkMore(t, d, mid) + '</div>';
 }
+/* gehört die Aufgabe an dem Tag in die Spalte von mid ('_all' = „Gemeinsam“)? */
+const tkIn = (t, d, mid) => mid === '_all' ? Tk.shared(t, d) || Tk.open(t, d) : !Tk.shared(t, d) && Tk.members(t, d).includes(mid);
+/* „Demnächst“ unter den Aufgaben von heute: alles ab morgen mit Datum – sonst sieht eine verschobene Aufgabe aus, als wäre sie weg */
+const tkLater = (mid, d) => d !== Dt.today() ? [] : Tk.later(d).filter(x => tkIn(x.t, x.d, mid) && !Tk.isDone(x.t, x.d, mid));
+/* die Aufgaben einer Spalte an diesem Tag; was heute schon vor der Zeit abgehakt wurde, steht heute bei „Erledigt“ */
+const tkOf = (mid, d) => (mid === '_all' ? Tk.joint(d) : Tk.own(mid, d)).concat(d !== Dt.today() ? [] : Tk.all().filter(t => t.k !== 'r' && t.d && t.d > d && tkIn(t, t.d, mid) && Tk.isDone(t, t.d, mid) && Tk.doneToday(t)));
 function taskColumn(m, d) {
   /* je Person nur das Eigene; alles Gemeinsame und Offene steht einmal in der Spalte „Gemeinsam“ */
-  const J = m.id === '_all', ts = J ? Tk.joint(d) : Tk.own(m.id, d), card = t => taskCard(t, d, m.id, J);
+  const J = m.id === '_all', ts = tkOf(m.id, d), lat = tkLater(m.id, d), card = t => taskCard(t, d, m.id, J), lcard = x => taskCard(x.t, x.d, m.id, J, true);
   const done = ts.filter(t => Tk.isDone(t, d, m.id)).length;
   /* Erledigtes rutscht in „Erledigt“ – zugeklappt, erst per Knopf zu sehen (sonst wird die Liste zu voll) */
   const open = ts.filter(t => !Tk.isDone(t, d, m.id)), fin = ts.filter(t => Tk.isDone(t, d, m.id));
@@ -4354,7 +4371,8 @@ function taskColumn(m, d) {
   const more = mine.length ? '<button type="button" class="tjoint" data-act="tkPick" data-m="_all">👥 <span>Dazu gemeinsam: <b>' + esc(mine.slice(0, 2).map(t => t.t).join(', ')) + (mine.length > 2 ? ' +' + (mine.length - 2) : '') + '</b></span>' + ic('r') + '</button>' : '';
   const pct = ts.length ? Math.round(done / ts.length * 100) : 0;
   return '<div class="tcol' + (J ? ' joint' : '') + '" style="--c:' + m.c + '"><div class="tch">' + av(m, UI.wide ? 46 : 40) + '<div><b>' + esc(m.n) + '</b><small>' + (ts.length ? done + ' von ' + ts.length + ' erledigt' : 'nichts zu tun') + '</small></div>' + (m.id !== '_all' ? '<span class="tpts">' + (Pts.money() ? '💶 ' : '') + Pts.f(Pts.bal(m.id)) + '</span>' : '') + '</div>' +
-    (ts.length ? '<div class="tprog"><i style="width:' + pct + '%"></i></div>' : '') + (h || (more ? '' : '<div class="empty sm">Frei! 🎈</div>')) + (ts.length && done === ts.length ? '<div class="alldone">🎉 Alles geschafft!</div>' : '') + more + '</div>';
+    (ts.length ? '<div class="tprog"><i style="width:' + pct + '%"></i></div>' : '') + (h || (more ? '' : '<div class="empty sm">' + (lat.length ? 'Heute frei! 🎈' : 'Frei! 🎈') + '</div>')) + (ts.length && done === ts.length ? '<div class="alldone">🎉 Alles geschafft!</div>' : '') + more +
+    (lat.length ? '<div class="tsec tlater"><h5>📅 Demnächst</h5>' + lat.slice(0, 6).map(lcard).join('') + (lat.length > 6 ? '<details class="tdone tlmore"' + (UI.p.tlm && UI.p.tlm[m.id] ? ' open' : '') + ' data-m="' + m.id + '"><summary>' + (lat.length - 6) + ' weitere</summary>' + lat.slice(6).map(lcard).join('') + '</details>' : '') + '</div>' : '') + '</div>';
 }
 
 /* Handy: Aufgaben (Tag) · Woche (Haushaltsplan) · Listen */
@@ -4394,14 +4412,14 @@ V.aufgaben = {
     if (UI.p.mode === 'woche') return hhPlan();
     const d = tkDay(), ppl = M.people();
     if (!ppl.length) return '<div class="empty">Lege zuerst unter „Mehr → Einstellungen → Familie“ Personen an.</div>';
-    const cols = ppl.slice(), joint = Tk.joint(d); if (joint.length) cols.push({ id: '_all', n: 'Gemeinsam', c: '#8C919B' });
+    const cols = ppl.slice(), joint = tkOf('_all', d); if (joint.length || tkLater('_all', d).length) cols.push({ id: '_all', n: 'Gemeinsam', c: '#8C919B' });
     if (!Tk.all().length) return '<div class="empty big">' + ic('check') + '<p>Noch keine Aufgaben.</p><div class="row c"><button class="btn pri" data-act="tkTpl">Vorlagen nutzen</button><button class="btn ghost" data-act="tkNew">Eigene Aufgabe</button></div></div>';
     /* Tablet: „Gemeinsam“ steht oben über die ganze Breite (es geht alle an), darunter die Personen */
     if (UI.wide) return '<div class="board" data-keep="board">' + cols.filter(m => m.id === '_all').concat(cols.filter(m => m.id !== '_all')).map(m => taskColumn(m, d)).join('') + '</div>';
     /* Handy: die Kacheln oben sind Reiter – gezeigt wird eine Person (nur ihr Eigenes) oder „Gemeinsam“ (geteilte Aufgaben und solche ohne feste Person, jede einmal) */
-    const cnt = m => m.id === '_all' ? joint : Tk.own(m.id, d);
+    const cnt = m => m.id === '_all' ? joint : tkOf(m.id, d), lat = m => tkLater(m.id, d).length, me = D.m && cols.find(m => m.id === D.m);
     const forMe = D.m && joint.some(t => Tk.open(t, d) || Tk.members(t, d).includes(D.m));          // habe ich nichts Eigenes, aber etwas Gemeinsames: dort anfangen
-    const sel = UI.p.m && cols.find(m => m.id === UI.p.m) ? UI.p.m : (D.m && cols.find(m => m.id === D.m && cnt(m).length) ? D.m : D.m && cols.find(m => m.id === D.m) && forMe ? '_all' : (cols.find(m => cnt(m).length) || cols[0]).id);
+    const sel = UI.p.m && cols.find(m => m.id === UI.p.m) ? UI.p.m : me && (cnt(me).length || lat(me)) ? D.m : me && forMe ? '_all' : (cols.find(m => cnt(m).length) || cols.find(lat) || cols[0]).id;
     return '<div class="mselect' + (cols.length <= 5 ? ' fit' : '') + '">' + cols.map(m => { const ts = cnt(m), dn = ts.filter(t => Tk.isDone(t, d, m.id)).length; return '<button class="msel' + (m.id === sel ? ' on' : '') + '" data-act="tkPick" data-m="' + m.id + '" style="--c:' + m.c + '">' + av(m, 40) + '<span>' + esc(m.n) + '</span>' + (ts.length ? '<small>' + dn + '/' + ts.length + '</small>' : '') + '</button>'; }).join('') + '</div>' +
       taskColumn(cols.find(m => m.id === sel), d);
   }
@@ -4493,7 +4511,7 @@ function tkMenu(id, d, mid) {
   };
   const move = nd => {
     if (!nd || nd === d) return; const nu = JSON.parse(JSON.stringify(old));
-    if (!rout) { nu.d = nd; save(nu, 'Verschoben auf ' + Dt.fmt(nd, 'day')); return; }
+    if (!rout) { nu.d = nd; save(nu, 'Verschoben auf ' + (Dt.diff(td, nd) === 1 ? 'morgen' : Dt.fmt(nd, 'day')) + (nd > td ? ' – steht jetzt unter „Demnächst“' : '')); return; }
     if (Tk.isDone(t, d, mid)) { toast('Schon erledigt – nimm zuerst den Haken weg', { bad: true }); return; }
     if (once()) {
       nu.mv = { ...(nu.mv || {}) }; if (nd === orig) delete nu.mv[orig]; else nu.mv[orig] = nd;
@@ -4563,7 +4581,7 @@ ACT.tkNav = a => {
 ACT.tkPick = a => { UI.p.m = a.dataset.m; UI.render(); };
 ACT.tick = a => {
   const t = Tk.get(a.dataset.t), d = a.dataset.d, mid0 = a.dataset.m; if (!t) return;
-  if (d > Dt.today()) { toast('Das geht erst am ' + Dt.fmt(d, 'day')); return; }
+  if (d > Dt.today() && t.k === 'r') { toast('Das geht erst am ' + Dt.fmt(d, 'day')); return; }      // Routinen gelten für ihren Tag; eine einmalige Aufgabe darf man auch früher erledigen
   const r = a.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
   const run = mid => {
     const done = Tk.toggle(t, d, mid);
@@ -4658,7 +4676,8 @@ function tkForm(id, pre) {
       const sig = o => JSON.stringify([o.k, o.m || [], o.rot || [], !!o.sh, o.wd || [], +o.iv || 1]);
       if (sig(t) === sig(out)) { if (t.mv) out.mv = t.mv; if (t.sw) out.sw = t.sw; }           // einmalige Ausnahmen gelten nur, solange Personen und Tage gleich bleiben
     }
-    Store.set('tk/' + (id || uid()), JSON.parse(JSON.stringify(out))); sh.close(); Snd.ok(); toast(t ? 'Gespeichert' : 'Aufgabe angelegt ✓');
+    Store.set('tk/' + (id || uid()), JSON.parse(JSON.stringify(out))); sh.close(); Snd.ok();
+    toast((t ? 'Gespeichert' : 'Aufgabe angelegt ✓') + (out.k === 'o' && out.d > td ? ' – kommt ' + (Dt.diff(td, out.d) === 1 ? 'morgen' : 'am ' + Dt.fmt(out.d, 'day')) + ' dran, steht unter „Demnächst“' : ''));
     if (!t) Act.log('tk', 'hat die Aufgabe „' + out.t + '“ angelegt' + ((out.m || []).length ? ' (für ' + joinDe(out.m.map(x => M.name(x)).filter(Boolean)) + ')' : ''));
   });
 }
@@ -6255,6 +6274,7 @@ document.addEventListener('change', e => {
 document.addEventListener('toggle', e => {
   const t = e.target; if (!t.classList) return;
   if (t.classList.contains('ldone')) { const l = curList(); UI.p.dopen = t.open && l ? l.id : null; }
+  if (t.classList.contains('tlmore')) { UI.p.tlm = UI.p.tlm || {}; if (t.open) UI.p.tlm[t.dataset.m] = 1; else delete UI.p.tlm[t.dataset.m]; return; }
   if (t.classList.contains('tdone')) { UI.p.tdo = UI.p.tdo || {}; const k = t.dataset.m + (typeof tkDay === 'function' ? tkDay() : Dt.today()); if (t.open) UI.p.tdo[k] = 1; else delete UI.p.tdo[k]; }
 }, true);
 ACT.liAdd = a => {
@@ -6984,8 +7004,8 @@ const HELP = [
     kw: 'abfall tonne abfuhr gelber sack papier bio restmüll abholung', to: ['Müllkalender', 'go', 'muell'],
     b: '<p>Mehr → <b>Müllkalender</b> → Ort, Straße und Hausnummer wählen. Die Abfuhrtermine kommen vom Bergischen Abfallwirtschaftsverband (AbfallNavi) und stehen im Kalender. Am Vorabend erinnert das Tablet und schickt eine Mitteilung aufs Handy. Frag auch „Welcher Müll kommt morgen?“.</p>' },
   { g: 'auf', k: 'aufgaben', e: '✅', t: 'Aufgaben, Routinen & Punkte',
-    kw: 'todo abhaken sterne belohnung routine täglich aufgabe anlegen', to: ['Aufgaben', 'go', 'aufgaben'],
-    b: '<p>Routinen wiederholen sich an den gewählten Tagen (z. B. Zähne putzen morgens und abends). Kinder haken am Tablet selbst ab und sammeln Sterne ⭐. Unter „Punkte“ tauschen sie Sterne gegen Belohnungen, die ihr festlegt.</p>' },
+    kw: 'todo abhaken sterne belohnung routine täglich aufgabe anlegen demnächst morgen später datum verschwunden weg überfällig', to: ['Aufgaben', 'go', 'aufgaben'],
+    b: '<p>Routinen wiederholen sich an den gewählten Tagen (z. B. Zähne putzen morgens und abends). Kinder haken am Tablet selbst ab und sammeln Sterne ⭐. Unter „Punkte“ tauschen sie Sterne gegen Belohnungen, die ihr festlegt.</p><p><b>Aufgabe mit Datum:</b> Sie steht bis dahin unter den Aufgaben von heute bei <b>📅 Demnächst</b>, mit dem Tag davor. An ihrem Tag rutscht sie nach oben. Ist sie dann nicht erledigt, bleibt sie als „überfällig“ stehen. Einmalige Aufgaben lassen sich auch schon vorher abhaken.</p>' },
   { g: 'auf', k: 'haushalt', e: '🧹', t: 'Haushaltsplan, Aufgaben teilen und verschieben',
     kw: 'putzplan wochenplan reihum gemeinsam zuteilen wer macht was standard-aufgaben haushalt verschieben', to: ['Haushaltsplan', 'go', 'aufgaben', {mode: 'woche'}],
     b: '<p>Aufgaben → <b>🏠 Woche</b> zeigt, wer in dieser Woche was im Haushalt macht. Mit <b>🏠 Standard-Aufgaben</b> kreuzt ihr an, was bei euch anfällt (Staubsaugen, Bad putzen, Müll …) – jede mit passendem Rhythmus, auch alle 2 oder 4 Wochen.</p><p><b>Wer macht das?</b> Eine Person antippen = nur diese Person. Mehrere antippen = teilen: <b>gemeinsam</b> (einer reicht), <b>jeder für sich</b> oder <b>reihum</b> (jedes Mal ist die nächste Person dran). Niemand angetippt = <b>offen</b>: Wer Zeit hat, macht es. Gemeinsame und offene Aufgaben stehen <b>einmal</b> unter <b>„Gemeinsam“</b> – nicht bei jeder Person noch einmal. „Jeder für sich“ steht dagegen bei jeder Person einzeln. Sterne sind bei jeder Aufgabe möglich; es bekommt sie, wer abhakt.</p><p><b>⋮ an jeder Aufgabe</b> (nur Eltern): an jemand anderen geben, auf einen anderen Tag schieben – „nur an diesem Tag“ oder „immer“ –, alles bearbeiten oder löschen. Jede Änderung lässt sich direkt rückgängig machen.</p>' },
