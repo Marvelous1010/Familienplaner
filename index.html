@@ -2225,7 +2225,9 @@ body.wide .kok-tim .tmrs{flex-direction:row;flex-wrap:wrap;justify-content:cente
 /* ===== Startseite einrichten ===== */
 .heimlnk{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;min-height:44px;margin:2px 0 6px;color:var(--ink3);text-decoration:none;font-size:14.5px}.heimlnk .ic{width:17px;height:17px}
 .heute[data-n="2"]{grid-template-columns:1fr 1fr}body.wide .heute[data-n="1"]{grid-template-columns:minmax(0,760px);justify-content:center}
-.qkcard{padding:12px 10px}.qk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 6px}.qk-b{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;padding:4px 2px;border-radius:14px;text-align:center}.qk-b span{display:grid;place-items:center;width:56px;height:56px;border-radius:18px;background:var(--bg2);font-size:28px}.qk-b small{width:100%;font-size:12.5px;font-weight:600;line-height:1.2;color:var(--ink);overflow-wrap:anywhere;hyphens:auto}.qk-b:active span{transform:scale(.94)}
+.qkcard{padding:12px 10px}.qk{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 6px}.qk-b{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;padding:4px 2px;border-radius:14px;text-align:center}.qk-b span{display:grid;place-items:center;width:56px;height:56px;border-radius:18px;background:var(--bg2);font-size:28px}.qk-b small{width:100%;font-size:12.5px;font-weight:600;line-height:1.2;color:var(--ink);overflow-wrap:anywhere;hyphens:auto}.qk-b:active span{transform:scale(.94)}
+/* Knöpfe sortieren: der gezogene hängt am Finger (qk-geist), an seinem neuen Platz steht er blass */
+.qk-b{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.qkcard .qk-b{touch-action:pan-y}.hm-qs:not(:empty){max-width:430px;margin:8px 0 10px;padding:12px 10px;border-radius:18px;box-shadow:inset 0 0 0 1.5px var(--line)}.hm-qs .qk-b{touch-action:none;cursor:grab}.qk-b.platz{opacity:.2}.qk-geist{position:fixed;left:0;top:0;z-index:60;margin:0;pointer-events:none;transform-origin:0 0}.qk-geist span{box-shadow:0 10px 22px rgba(0,0,0,.3)}
 .heimsheet .hint .ic{width:17px;height:17px;vertical-align:-3px}.hm-l{display:flex;flex-direction:column;gap:7px;min-height:64px}.hm-w{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.hm-w h5{margin:0 0 8px;font-size:14px;color:var(--ink2)}.hm-w .hm-l{height:calc(100% - 26px);padding:7px;border-radius:18px;background:var(--bg2)}
 .hm-r{display:flex;align-items:center;gap:9px;min-height:56px;padding:5px 10px 5px 2px;border-radius:15px;background:var(--card);box-shadow:inset 0 0 0 1.5px var(--line);transition:box-shadow .15s,transform .15s}.hm-r.aus .hm-e,.hm-r.aus .hm-t{opacity:.42}.hm-r.zieh{position:relative;z-index:3;transform:scale(1.03);box-shadow:var(--sh2),inset 0 0 0 2px var(--acc)}
 .hm-g{display:grid;place-items:center;flex:none;width:44px;height:48px;padding:0;color:var(--ink3);touch-action:none;cursor:grab}.hm-e{flex:none;font-size:24px;width:32px;text-align:center}.hm-t{flex:1;min-width:0}.hm-t b{display:block;font-size:16px;font-weight:650;line-height:1.25}.hm-t small{display:block;font-size:13px;color:var(--ink2);line-height:1.25}.hm-r .sw{flex:none;padding:0;margin:0}
@@ -2235,7 +2237,7 @@ body.wide .kok-tim .tmrs{flex-direction:row;flex-wrap:wrap;justify-content:cente
 </style>
 </head>
 <body>
-<!-- Familienplaner · Version 1.52.0 · Stand 26.12.2026 16:19 -->
+<!-- Familienplaner · Version 1.52.1 · Stand 26.12.2026 17:42 -->
 <div class="app"><nav id="rail"></nav><div id="main"><header id="top"></header><section id="view"></section><nav id="tabs"></nav></div></div>
 <button id="fab" aria-label="Neu" style="display:none"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
 <div id="sheets"></div><div id="toasts"></div>
@@ -2278,7 +2280,7 @@ body.wide .kok-tim .tmrs{flex-direction:row;flex-wrap:wrap;justify-content:cente
 <script>
 'use strict';
 /* ===== Familienplaner · Kern ===== */
-const APP_V = '1.52.0', APP_STAND = '26.12.2026 16:19', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
+const APP_V = '1.52.1', APP_STAND = '26.12.2026 17:42', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -3585,7 +3587,7 @@ const UI = {
     this.render(); const vw = $('#view'); if (vw && !p.keep) vw.scrollTop = 0;
   },
   render() {
-    const v = V[this.cur]; if (!v) return;
+    const v = V[this.cur]; if (!v) return; if (typeof Heim !== 'undefined' && Heim.zug && Date.now() - Heim.zug < 15000) { Heim.nach = 1; return; }      // gerade hängt ein Knopf am Finger: danach
     const vw = $('#view'), keep = {};
     for (const el of $$('[data-keep]', vw)) keep[el.dataset.keep] = [el.scrollTop, el.scrollLeft];
     const ae = document.activeElement, fk = ae && ae.dataset && ae.dataset.k && vw.contains(ae) ? { k: ae.dataset.k, v: ae.value, s: ae.selectionStart, e: ae.selectionEnd } : null;
@@ -3901,7 +3903,8 @@ V.heute = {
     const karte = k => Heim.aus(k) ? '' : K[k](), stift = '<button class="lnk heimlnk" data-act="heimSet">' + ic('edit') + ' Startseite einrichten</button>', leer = '<div class="empty">Hier ist gerade alles ausgeblendet.</div>';
     if (UI.wide) { const c = Heim.cols().map(l => l.map(karte).join('')); c[0] = Weg.banner() + c[0]; const v = c.filter(Boolean); return '<div class="heute" data-n="' + v.length + '">' + v.map((x, i) => '<div class="hcol">' + x + (i === v.length - 1 ? stift : '') + '</div>').join('') + '</div>' + (v.length ? '' : leer + stift); }
     return '<div class="pstack">' + Weg.banner() + accCard() + Rufname.ask() + (Heim.list().map(karte).join('') || leer) + stift + '</div>';
-  }
+  },
+  after(vw) { const g = $('.qkcard .qk', vw); if (g) Heim.sortier(g, true, l => Heim.qSet(l)); }
 };
 ACT.quickAdd = () => { const i = $('[data-k="hq"]'); if (!i || !i.value.trim()) return; Lock.need('ls', () => { Ls.add(i.dataset.l, i.value.trim()); i.value = ''; Snd.ok(); toast('Auf der Liste ✓'); }); };
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.dataset && e.target.dataset.k === 'hq') { e.preventDefault(); ACT.quickAdd(); } });
@@ -3933,25 +3936,64 @@ const Heim = {
   /* alles, was als eigener Knopf auf die Startseite darf */
   kn() { return [['kalender', 'Kalender', '📅'], ['aufgaben', 'Aufgaben', '✅'], ['listen', 'Listen', '🛒'], ['essen', 'Essen & Rezepte', '🍽️'], ['timer', 'Timer', '⏱️', 'timOpen']].concat(MORE_FAM.map(([k, t, e, , a]) => [k, t, e, a])).filter(x => !(isCar() && /^(kids|ruf|timer)$/.test(x[0]))); },
   q() { const a = this.kn(); return String(this.cfg().q || '').split(',').map(k => a.find(x => x[0] === k)).filter(Boolean); },
-  knoepfe() { const l = this.q(); return l.length ? '<div class="card qkcard"><div class="qk">' + l.map(([k, t, e, a]) => '<button type="button" class="qk-b" data-act="' + (a || 'go') + '" data-v="' + k + '"><span>' + e + '</span><small>' + esc(t) + '</small></button>').join('') + '</div></div>' : ''; },
+  knoepfe() { const l = this.q(); return l.length ? '<div class="card qkcard"><div class="qk">' + l.map(([k, t, e, a]) => '<button type="button" class="qk-b" data-b="' + k + '" data-act="' + (a || 'go') + '" data-v="' + k + '"><span>' + e + '</span><small>' + esc(t) + '</small></button>').join('') + '</div></div>' : ''; },
+  /* neue Reihenfolge merken; was dieses Gerät nicht anzeigt, bleibt hinten erhalten */
+  qSet(l, u = {}) { const da = this.kn().map(x => x[0]), rest = String(this.cfg().q || '').split(',').filter(k => k && !da.includes(k)); this.set({ q: l.concat(rest).join(',') || null, ...u }); },
+  /* beim Einrichten: die ausgewählten Knöpfe, angeordnet wie auf der Startseite, zum Ziehen */
+  kacheln() { const l = this.q(); return l.length ? '<div class="qk">' + l.map(([k, t, e]) => '<button type="button" class="qk-b" data-b="' + k + '"' + (l.length > 1 ? ' aria-label="' + esc(t) + ' verschieben"' : '') + '><span>' + e + '</span><small>' + esc(t) + '</small></button>').join('') + '</div>' : ''; },
+  qText() { const n = this.q().length; return n > 1 ? '<b>Sortieren:</b> Knopf an seinen Platz ziehen. Auf der Startseite geht es auch: gedrückt halten, dann ziehen.' : n ? 'Noch einen dazu? Einfach antippen.' : 'Antippen, was du mit einem Tipp öffnen willst.'; },
+  qLink() { return '<button type="button" class="lnk" data-x="zuq">' + (this.q().length > 1 ? 'unten sortieren ›' : 'unten auswählen ›') + '</button>'; },
   fuer() { return isWall() ? 'Gilt für das Tablet an der Wand. Eure Handys haben ihre eigene Startseite.' : isCar() ? 'Gilt für das Auto.' : D.m ? 'Gilt nur für dich, ' + esc(M.name(D.m)) + ' – auf jedem Gerät, auf dem du angemeldet bist. Die anderen richten ihre Startseite selbst ein.' : 'Gilt nur für dieses Gerät.'; },
   html() {
-    const zeile = k => '<div class="hm-r' + (this.aus(k) ? ' aus' : '') + '" data-k="' + k + '"><button type="button" class="hm-g" aria-label="' + esc(HEIM[k][0]) + ' verschieben">' + ic('drag') + '</button><span class="hm-e">' + HEIM[k][1] + '</span><span class="hm-t"><b>' + esc(HEIM[k][0]) + '</b>' + (k === 'qk' && !this.q().length ? '<small><button type="button" class="lnk" data-x="zuq">unten auswählen ›</button></small>' : HEIM_NUR[k] ? '<small>' + HEIM_NUR[k] + '</small>' : '') + '</span><label class="sw"><input type="checkbox" data-h="' + k + '"' + (this.aus(k) ? '' : ' checked') + ' aria-label="' + esc(HEIM[k][0]) + ' anzeigen"><i></i></label></div>';
+    const zeile = k => '<div class="hm-r' + (this.aus(k) ? ' aus' : '') + '" data-k="' + k + '"><button type="button" class="hm-g" aria-label="' + esc(HEIM[k][0]) + ' verschieben">' + ic('drag') + '</button><span class="hm-e">' + HEIM[k][1] + '</span><span class="hm-t"><b>' + esc(HEIM[k][0]) + '</b>' + (k === 'qk' ? '<small>' + this.qLink() + '</small>' : HEIM_NUR[k] ? '<small>' + HEIM_NUR[k] + '</small>' : '') + '</span><label class="sw"><input type="checkbox" data-h="' + k + '"' + (this.aus(k) ? '' : ' checked') + ' aria-label="' + esc(HEIM[k][0]) + ' anzeigen"><i></i></label></div>';
     const q = this.q().map(x => x[0]);
     return '<p class="hint">' + this.fuer() + ' Am Griff ' + ic('drag') + ' ziehen verschiebt, der Schalter blendet aus.</p>' +
       (UI.wide ? '<div class="hm-w">' + this.cols().map((c, i) => '<div><h5>' + ['Links', 'Mitte', 'Rechts'][i] + '</h5><div class="hm-l">' + c.map(zeile).join('') + '</div></div>').join('') + '</div>' : '<div class="hm-l">' + this.list().map(zeile).join('') + '</div>') +
-      '<h4 class="hm-h">🚀 Eigene Knöpfe</h4><p class="hint">Antippen, was du mit einem Tipp öffnen willst.</p><div class="hm-q">' + this.kn().map(([k, t, e]) => '<button type="button" class="chip" data-q="' + k + '" aria-pressed="' + q.includes(k) + '"><span>' + e + '</span>' + esc(t) + '</button>').join('') + '</div>' +
+      '<h4 class="hm-h">🚀 Eigene Knöpfe</h4><div class="hm-qs"></div><p class="hint hm-qt"></p><div class="hm-q">' + this.kn().map(([k, t, e]) => '<button type="button" class="chip" data-q="' + k + '" aria-pressed="' + q.includes(k) + '"><span>' + e + '</span>' + esc(t) + '</button>').join('') + '</div>' +
       '<div class="row end sticky"><button type="button" class="btn ghost" data-x="neu">Wie am Anfang</button><button type="button" class="btn pri" data-x="ok">Fertig</button></div>';
   },
   form() {
     const s = Sheet.open({ title: '🏠 Startseite einrichten', wide: UI.wide, cls: 'heimsheet', html: this.html() }), el = s.el, sichern = () => { const L = $$('.hm-l', el).map(l => $$('.hm-r', l).map(r => r.dataset.k).join(',')); this.set({ [UI.wide ? 'w' : 'p']: L.join('|'), x: $$('.hm-r.aus', el).map(r => r.dataset.k).concat(String(this.cfg().x || '').split(',').filter(k => HEIM[k] && !$('.hm-r[data-k="' + k + '"]', el))).join(',') || null }); };
     el.addEventListener('change', e => { const k = e.target.dataset.h; if (!k) return; e.target.closest('.hm-r').classList.toggle('aus', !e.target.checked); sichern(); });
     el.addEventListener('click', e => {
-      const b = e.target.closest('[data-q],[data-x]'); if (!b) return; if (b.dataset.x === 'ok') return s.close(); if (b.dataset.x === 'zuq') return $('.hm-q', el).scrollIntoView({ block: 'center', behavior: 'smooth' }); if (b.dataset.x === 'neu') { this.reset(); s.set(this.html()); toast('Startseite ist wieder wie am Anfang'); return; }
+      const b = e.target.closest('[data-q],[data-x]'); if (!b) return; if (b.dataset.x === 'ok') return s.close(); if (b.dataset.x === 'zuq') return $('.hm-h', el).scrollIntoView({ block: 'start', behavior: 'smooth' }); if (b.dataset.x === 'neu') { this.reset(); s.set(this.html()); kach(); toast('Startseite ist wieder wie am Anfang'); return; }
       const an = b.getAttribute('aria-pressed') !== 'true', l = this.q().map(x => x[0]).filter(k => k !== b.dataset.q); if (an && l.length >= 12) { toast('Zwölf Knöpfe reichen – nimm erst einen weg'); return; } if (an) l.push(b.dataset.q); b.setAttribute('aria-pressed', an);
-      const x = String(this.cfg().x || '').split(',').filter(k => k && k !== 'qk'); this.set({ q: l.join(',') || null, ...(an ? { x: x.join(',') || null } : {}) }); const r = $('.hm-r[data-k="qk"]', el); if (r) { if (an) { r.classList.remove('aus'); $('input', r).checked = true; } const m = $('small', r); if (m) m.hidden = l.length > 0; }
+      const x = String(this.cfg().x || '').split(',').filter(k => k && k !== 'qk'); this.qSet(l, an ? { x: x.join(',') || null } : {}); const r = $('.hm-r[data-k="qk"]', el); if (r && an) { r.classList.remove('aus'); $('input', r).checked = true; } kach();
     });
-    this.zieh(el, sichern); return s;
+    /* ausgewählte Knöpfe neu zeichnen – die Auswahl darunter bleibt dabei unter dem Finger stehen */
+    const kach = () => { const b = $('.sh-body', el), c = $('.hm-q', el), y = c.getBoundingClientRect().top; $('.hm-qs', el).innerHTML = this.kacheln(); $('.hm-qt', el).innerHTML = this.qText(); const m = $('.hm-r[data-k="qk"] small', el); if (m) m.innerHTML = this.qLink(); if (b.scrollTop) b.scrollTop += c.getBoundingClientRect().top - y; const g = $('.hm-qs .qk', el); if (g) this.sortier(g, false, l => this.qSet(l)); };
+    kach(); this.zieh(el, sichern); return s;
+  },
+  /* Knöpfe sortieren: Der Knopf hängt am Finger, die anderen rücken zur Seite. Beim Einrichten gleich ziehen; auf der Startseite erst gedrückt halten (lang) –
+     sonst würde man beim Rollen aus Versehen verschieben. fertig(liste) bekommt die neue Reihenfolge */
+  sortier(g, lang, fertig) {
+    let r = null, geist = null, pid = 0, x = 0, y = 0, sx = 0, sy = 0, dx = 0, dy = 0, t = 0, iv = 0, bew = false, stumm = 0; const roll = g.closest('.sh-body') || $('#view'), kn = () => $$('.qk-b', g);
+    const setz = () => {
+      const G = g.getBoundingClientRect(), px = x - G.left, py = y - G.top, l = kn().filter(b => b !== r), vor = l.find(b => py < b.offsetTop + b.offsetHeight + 5 && (py < b.offsetTop - 5 || px < b.offsetLeft + b.offsetWidth / 2)) || null;
+      if (r.nextElementSibling === vor) return; const alt = l.map(b => [b, b.offsetLeft, b.offsetTop]); g.insertBefore(r, vor); bew = true;
+      for (const [b, L, T] of alt) { const ex = L - b.offsetLeft, ey = T - b.offsetTop; if ((ex || ey) && b.animate) b.animate([{ transform: 'translate(' + ex + 'px,' + ey + 'px)' }, { transform: 'none' }], { duration: 170, easing: 'ease-out' }); }
+    };
+    const folg = () => { geist.style.transform = 'translate(' + (x - dx) + 'px,' + (y - dy) + 'px) scale(1.12)'; };
+    const los = () => {
+      t = 0; if (isShared() && !Lock.can('x')) { ende(); stumm = Date.now() + 700; ACT.heimSet(); return; }
+      const q = r.getBoundingClientRect(); dx = x - q.left; dy = y - q.top; bew = false; geist = r.cloneNode(true); geist.classList.add('qk-geist'); geist.style.width = q.width + 'px'; geist.style.transformOrigin = dx + 'px ' + dy + 'px'; document.body.appendChild(geist); folg(); r.classList.add('platz');
+      Snd.tone(1200, 0, .05, 'sine', .1); try { if (navigator.vibrate) navigator.vibrate(12); } catch (e) { }
+      iv = setInterval(() => { const b = roll.getBoundingClientRect(), G = g.getBoundingClientRect(), u = b.bottom - (lang ? 30 : 84), d = y < b.top + 36 && G.top < b.top ? -7 : y > u && G.bottom > u ? 7 : 0; if (d) { roll.scrollTop += d; setz(); } }, 16);
+    };
+    const move = e => { if (e.pointerId !== pid) return; this.zug = Date.now(); x = e.clientX; y = e.clientY; if (!geist) { if (Math.hypot(x - sx, y - sy) > 9) ende(); return; } e.preventDefault(); folg(); setz(); };
+    const ende = e => {
+      if (e && e.pointerId !== pid) return; clearTimeout(t); t = 0; for (const [n, f] of [['pointermove', move], ['pointerup', ende], ['pointercancel', ende]]) document.removeEventListener(n, f);
+      const nach = () => { this.zug = 0; if (this.nach) { this.nach = 0; UI.refresh(); } }; if (!geist) { r = null; return nach(); } clearInterval(iv); stumm = Date.now() + 500; const el = r, f = geist, q = el.getBoundingClientRect(), weg = () => { f.remove(); el.classList.remove('platz'); }; r = geist = null;
+      f.style.transition = 'transform .15s ease-out'; f.style.transform = 'translate(' + q.left + 'px,' + q.top + 'px)'; setTimeout(weg, 160); if (bew) { Snd.tone(900, 0, .06, 'sine', .12); fertig(kn().map(b => b.dataset.b)); } nach();
+    };
+    g.addEventListener('pointerdown', e => {
+      const b = e.target.closest('.qk-b'); if (!b || r || e.button > 0 || kn().length < 2) return; r = b; pid = e.pointerId; x = sx = e.clientX; y = sy = e.clientY; this.zug = Date.now();      // solange der Finger drauf liegt, zeichnet sich die Seite nicht neu
+      document.addEventListener('pointermove', move, { passive: false }); document.addEventListener('pointerup', ende); document.addEventListener('pointercancel', ende); if (lang) t = setTimeout(los, 380); else { e.preventDefault(); los(); }
+    });
+    g.addEventListener('touchmove', e => { if (geist) e.preventDefault(); }, { passive: false });                                  // solange der Knopf am Finger hängt, rollt die Seite nicht
+    g.addEventListener('contextmenu', e => { if (r) e.preventDefault(); });
+    g.addEventListener('click', e => { if (Date.now() < stumm) { e.stopPropagation(); e.preventDefault(); } }, true);             // loslassen nach dem Ziehen öffnet nichts
+    if (!lang) g.addEventListener('keydown', e => { const b = e.target.closest('.qk-b'), d = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 }[e.key]; if (!b || !d) return; e.preventDefault(); const l = kn(), j = l.indexOf(b) + d; if (!l[j]) return; g.insertBefore(b, d < 0 ? l[j] : l[j].nextElementSibling); b.focus(); fertig(kn().map(q => q.dataset.b)); });
   },
   /* Zeile am Griff ziehen – am Tablet auch in eine andere Spalte. Am Rand rollt das Fenster mit. */
   zieh(el, fertig) {
@@ -7421,8 +7463,8 @@ const HELP = [
     kw: 'pin sperre kindersicherung code schloss ändern entfernen kinder dürfen gesperrt geheimzahl', to: ['Einstellungen', 'go', 'einstellungen'],
     b: '<p>Mehr → Einstellungen → <b>Kindersicherung</b> → <b>Eltern-PIN festlegen</b> (4 Ziffern). Mit PIN können Kinder am Tablet nur abhaken und ansehen: Einstellungen, Löschen, das Bearbeiten von Aufgaben und Belohnungen und geheime Listen brauchen die PIN.</p><p>Unter „Ohne PIN dürfen Kinder …“ legt ihr fest, was trotzdem geht: Termine eintragen, Listen und Essensplan bearbeiten, Belohnungen selbst einlösen, Licht und Rollläden schalten.</p><p>Am selben Ort stehen <b>PIN ändern</b> und <b>PIN entfernen</b>. Bereiche nur für Eltern (z. B. Krank-Protokoll, Haus &amp; Fristen) öffnen sich am Tablet erst mit der PIN.</p>' },
   { g: 'start', k: 'heim', e: '🏠', t: 'Startseite einrichten – jeder für sich',
-    kw: 'startseite heute karten ausblenden verschieben reihenfolge sortieren eigene knöpfe schnellzugriff aufräumen übersichtlich kacheln', to: ['Startseite einrichten', 'heimSet', ''],
-    b: '<p>Auf der Startseite ganz unten: <b>✏️ Startseite einrichten</b>.</p><ul><li><b>Ausblenden:</b> den Schalter hinter einer Karte ausschalten.</li><li><b>Verschieben:</b> am Griff ≡ ziehen. Am Tablet gibt es drei Spalten; Karten lassen sich auch von einer in die andere ziehen.</li><li><b>🚀 Eigene Knöpfe:</b> antippen, was du mit einem Tipp öffnen willst, zum Beispiel Anrufen, Licht & Rollläden oder den Timer. Die Knöpfe stehen dann zusammen auf einer Karte.</li><li><b>Wie am Anfang</b> stellt alles zurück.</li></ul><p>Das gilt nur für dich, auf jedem Gerät, auf dem du angemeldet bist – die anderen richten ihre Startseite selbst ein. Das Tablet an der Wand hat eine eigene; dort fragt die App nach der Eltern-PIN, wenn ihr eine habt. Manche Karten zeigen sich nur, wenn es etwas zu zeigen gibt, zum Beispiel ein Countdown oder ein Zettel.</p>' },
+    kw: 'startseite heute karten ausblenden verschieben reihenfolge sortieren eigene knöpfe icons symbole schnellzugriff aufräumen übersichtlich kacheln', to: ['Startseite einrichten', 'heimSet', ''],
+    b: '<p>Auf der Startseite ganz unten: <b>✏️ Startseite einrichten</b>.</p><ul><li><b>Ausblenden:</b> den Schalter hinter einer Karte ausschalten.</li><li><b>Verschieben:</b> am Griff ≡ ziehen. Am Tablet gibt es drei Spalten; Karten lassen sich auch von einer in die andere ziehen.</li><li><b>🚀 Eigene Knöpfe:</b> antippen, was du mit einem Tipp öffnen willst, zum Beispiel Anrufen, Licht & Rollläden oder den Timer. Die Knöpfe stehen dann zusammen auf einer Karte. <b>Sortieren:</b> den Knopf an seinen Platz ziehen – oder direkt auf der Startseite gedrückt halten und dann ziehen.</li><li><b>Wie am Anfang</b> stellt alles zurück.</li></ul><p>Das gilt nur für dich, auf jedem Gerät, auf dem du angemeldet bist – die anderen richten ihre Startseite selbst ein. Das Tablet an der Wand hat eine eigene; dort fragt die App nach der Eltern-PIN, wenn ihr eine habt. Manche Karten zeigen sich nur, wenn es etwas zu zeigen gibt, zum Beispiel ein Countdown oder ein Zettel.</p>' },
   { g: 'start', k: 'geraet', e: '🎨', t: 'Aussehen, Startseite, Wetter und Feiertage',
     kw: 'dunkel dark mode darkmode hell nachtmodus design theme farben farbe optik optiken bunt blau grün rosa lila rot gelb grau lautstärke ton leise startseite ort wetter bundesland feiertage karneval schulferien gerätename frühstück familienname', to: ['Einstellungen', 'go', 'einstellungen'],
     b: '<p>Mehr → Einstellungen → <b>Dieses Gerät</b> – gilt nur für das Gerät, das du gerade in der Hand hast: <b>Aussehen</b> (automatisch wie das Gerät, hell, dunkel oder „hell, nachts dunkel“), <b>Farben</b> (zehn Optiken von Klassisch über Meer, Wald und Beere bis Graphit – jede gibt es hell und dunkel), <b>Beim Öffnen zeigen</b> (welche Seite zuerst kommt), <b>Lautstärke</b>, Gerätename – und wer du bist.</p><p>Weiter unten unter <b>Familie</b>, für alle Geräte: Familienname, Ort fürs Wetter, Bundesland für die Feiertage, Schulferien und Karnevalstage anzeigen, Frühstück im Essensplan.</p>' },
@@ -7699,7 +7741,7 @@ const FIND_X = [
   ['Kalorien-Tagebuch', '🔥', 'kalorien kcal abnehmen essen fotografieren', 'go', 'essen', { tab: 'kal' }],
   ['Papierkorb', '🗑️', 'gelöscht wiederherstellen zurückholen löschen', 'go', 'papierkorb'],
   ['Timer', '⏱️', 'timer eieruhr kurzzeitwecker küchenwecker stoppuhr kochen minuten', 'timOpen', ''],
-  ['Startseite einrichten', '🏠', 'startseite heute karten ausblenden verschieben reihenfolge sortieren eigene knöpfe schnellzugriff aufräumen übersichtlich', 'heimSet', ''],
+  ['Startseite einrichten', '🏠', 'startseite heute karten ausblenden verschieben reihenfolge sortieren eigene knöpfe icons symbole schnellzugriff aufräumen übersichtlich', 'heimSet', ''],
   ['Urlaubs-Schein', '🏝️', 'urlaub verreist anwesenheit einbrecher licht abends automatisch simulation rollläden zeitschaltuhr', 'shuOpen', '']
 ];
 const Find = {
