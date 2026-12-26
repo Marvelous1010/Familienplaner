@@ -2000,16 +2000,21 @@ body.car .kidsbtn,body.car .tbk{display:none}
 .tt-top .tt-m.tier .fw-art,.tt-fin .tt-m.tier .fw-art{transform:scale(1.25)}
 /* Ball-Auswahl: große Bälle */
 .fw-balls .pr-it{padding:10%}
-/* viele Knöpfe: ab Tablet-Breite zwei Reihen neben dem Futter – alles auf einen Blick */
-@media (min-width:1100px){
-  .pr-bar.two{flex-direction:row;align-items:center;justify-content:space-between}
-  .pr-bar.two .pr-food{flex:0 1 auto;min-width:0}
-  .pr-acts.two{--ab:clamp(44px,calc((100vw - 500px) / var(--ac,12) - 6px),54px);display:grid;grid-template-columns:repeat(var(--ac,12),var(--ab));gap:6px;overflow:visible;flex:none;padding:0}
-  .pr-acts.two .pr-a{width:var(--ab);height:var(--ab);border-radius:15px}
-  .pr-acts.two .pr-a span{font-size:calc(var(--ab) * .54)}
-  .pr-acts.two .pr-a .fw-ball{width:calc(var(--ab) * .68);height:calc(var(--ab) * .68)}
-  .pr-acts.two .pr-a .fw-welt{width:calc(var(--ab) * .8);height:calc(var(--ab) * .52);border-radius:7px;box-shadow:0 0 0 2px #fff}
-}
+/* Leiste im Tierzimmer: eine einzige Reihe Bilder und kleine Umschalter für die Gruppen (--kn = Größe der Bilder, --tb = Umschalter; gerechnet in 67g, im ruhigen Zimmer nach der Breite) */
+.pr-tabs:empty{display:none}.pr-tabs{display:flex;justify-content:center;align-items:center;gap:8px;flex:none}
+.pr-tab{display:grid;place-items:center;flex:none;width:var(--tb,48px);height:var(--tb,48px);border-radius:50%;background:rgba(255,255,255,.72);box-shadow:0 3px 9px rgba(0,0,0,.18);border:3px solid transparent;transition:transform .15s,background .15s;-webkit-tap-highlight-color:transparent}
+.pr-tab span{font-size:calc(var(--tb,48px)*.5);line-height:1}.pr-tab:active{transform:scale(.9)}
+.pr-tab.on{background:#fff;border-color:var(--c,#4FAE62);transform:scale(1.1)}.pr-tab.low:not(.on){animation:prtab 1.6s ease-in-out infinite}@keyframes prtab{50%{box-shadow:0 0 0 6px rgba(242,169,59,.6)}}
+.pr-row{--k:var(--kn,clamp(40px,calc((100vw - 60px)/7.2),62px));display:flex;align-items:center;justify-content:center;gap:7px;min-width:0}.pr-row.neu{animation:prrow .22s ease-out}@keyframes prrow{from{opacity:.2;transform:translateY(10px)}}
+.pr-row [hidden]{display:none!important}
+.pr-row .pr-food,.pr-row .pr-acts{display:flex;flex:none;justify-content:center;align-items:center;gap:7px;padding:0;overflow:visible}
+.pr-row .pr-a,.pr-row .pr-fd{width:var(--k);height:var(--k);min-width:0;padding:0;justify-content:center;border-radius:calc(var(--k)*.28)}
+.pr-row .pr-a span{font-size:calc(var(--k)*.56)}.pr-row .pr-fd span{font-size:calc(var(--k)*.62)}
+.pr-row .pr-a .fw-ball{width:calc(var(--k)*.7);height:calc(var(--k)*.7)}.pr-row .pr-a .fw-welt{width:calc(var(--k)*.82);height:calc(var(--k)*.53);border-radius:7px;box-shadow:0 0 0 2px #fff}
+.pr-row .pf-n{flex-direction:column;justify-content:center;gap:2px;width:calc(var(--k)*1.1);height:var(--k);padding:0;border-radius:calc(var(--k)*.28)}.pr-row .pf-n i{font-size:calc(var(--k)*.42);line-height:1}.pr-row .pf-n b{font-size:calc(var(--k)*.2);line-height:.9;width:3.3em;word-break:break-all;text-align:center}
+.pr-row .pf-egg{font-size:calc(var(--k)*.66);padding:0;width:calc(var(--k)*1.15);height:var(--k);border-radius:calc(var(--k)*.28)}
+.pr:not(.photo) .pr-bar,.pr-bar:has(.pr-row){flex-direction:column;align-items:center;justify-content:flex-start}
+@media (min-width:760px) and (orientation:landscape){.pr:not(.photo) .pr-bar:has(.pr-row){flex-direction:row;justify-content:center;gap:18px}}
 /* ruhiges Zimmer: das Bild der Welt als Hintergrund */
 .pr.bg-welt{background-image:var(--wb,none);background-size:cover;background-position:50% 100%;background-repeat:no-repeat}
 /* … und die Dinge der Welt als stilles Bild an ihrem Platz (gleicher Ausschnitt: füllend, unten bündig) */
@@ -2046,31 +2051,18 @@ body.car .kidsbtn,body.car .tbk{display:none}
 .pr.photo .pr-x,.pr.photo .pr-need,.pr.photo .pg-path,.pr.photo .pg-t,.pr.photo .pr-title,.pr.photo .pr-bar,.pr.photo .pr-bubble{-webkit-backdrop-filter:none;backdrop-filter:none}
 .pr.photo .pr-x,.pr.photo .pr-need,.pr.photo .pg-path,.pr.photo .pg-t{background:rgba(255,255,255,.88)}.pr.photo .pr-bar{background:rgba(255,255,255,.86)}
 .pr.photo[data-form=flach] .pr-a,.pr.photo[data-form=hoch] .pr-a{min-width:0;padding:0;justify-content:center}
-/* kleiner Bildschirm quer: Futter links, Knöpfe rechts, oben eine einzige Zeile */
+/* kleiner Bildschirm quer: oben eine einzige Zeile, unten Umschalter und Reihe nebeneinander */
 .pr.photo[data-form=flach]{padding:calc(8px + env(safe-area-inset-top)) calc(8px + env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) calc(8px + env(safe-area-inset-left))}
 .pr.photo[data-form=flach] .pr-top{height:46px;gap:8px;flex-wrap:nowrap}.pr.photo[data-form=flach] .pr-title{display:none}.pr.photo[data-form=flach] .pr-needs{order:0;width:auto;margin-right:auto}.pr.photo[data-form=flach] .pr-need{flex:none}.pr.photo[data-form=flach] .pr-need i{width:52px;flex:none}
 .pr.photo[data-form=flach] .pr-grow{position:absolute;margin:0;height:46px;top:calc(8px + env(safe-area-inset-top));left:var(--gl,400px);right:calc(60px + env(safe-area-inset-right));flex-wrap:nowrap;container-type:inline-size}
 .pr.photo[data-form=flach] .pg-bar{max-width:none;min-width:60px}
 @container (max-width:430px){.pr.photo[data-form=flach] .pg-t{display:none}}@container (max-width:290px){.pr.photo[data-form=flach] .pg-path{display:none}}
-.pr.photo[data-form=flach] .pr-bar{display:contents}
-.pr.photo[data-form=flach] .pr-food,.pr.photo[data-form=flach] .pr-acts{position:absolute;z-index:6;top:calc(62px + env(safe-area-inset-top));bottom:calc(8px + env(safe-area-inset-bottom));padding:6px;gap:6px;overflow:hidden;background:rgba(255,255,255,.86);border-radius:20px;box-shadow:0 6px 18px rgba(0,0,0,.2)}
-.pr.photo[data-form=flach] .pr-food{left:calc(8px + env(safe-area-inset-left));width:calc(var(--fd,60px) + 12px);flex-direction:column;justify-content:center}
-.pr.photo[data-form=flach] .pr-acts{right:calc(8px + env(safe-area-inset-right));display:grid;grid-template-columns:repeat(var(--sp,3),var(--kn,52px));grid-auto-rows:var(--kn,52px);align-content:center;justify-content:center}
-.pr.photo[data-form=flach] .pr-fd,.pr.photo[data-form=hoch] .pr-fd{width:var(--fd,60px);height:var(--fd,60px);padding:0;justify-content:center;border-radius:16px}.pr.photo[data-form=flach] .pr-fd span,.pr.photo[data-form=hoch] .pr-fd span{font-size:calc(var(--fd,60px)*.6)}
-.pr.photo[data-form=flach] .pf-n{flex-direction:column;gap:3px;width:var(--fd,60px);padding:5px 0;border-radius:14px}.pr.photo[data-form=flach] .pf-n i{font-size:24px;line-height:1}.pr.photo[data-form=flach] .pf-n b{font-size:13px;line-height:.85;width:3.1em;word-break:break-all;text-align:center}
-/* hochkant: alle Knöpfe in Reihen */
-@media (max-width:1099px){
-.pr.photo[data-form=hoch] .pr-bar{flex-direction:column;align-items:stretch;gap:8px}
-.pr.photo[data-form=hoch] .pr-food{justify-content:center;overflow:hidden;flex:none}
-.pr.photo[data-form=hoch] .pr-acts{display:grid;grid-template-columns:repeat(var(--sp,8),var(--kn,54px));grid-auto-rows:var(--kn,54px);justify-content:center;gap:6px;overflow:visible;padding:0;flex:none}
-}
-.pr.photo[data-form=flach] .pr-a,.pr.photo[data-form=hoch] .pr-a{width:var(--kn,52px);height:var(--kn,52px);border-radius:15px}
-.pr.photo[data-form=flach] .pr-a span,.pr.photo[data-form=hoch] .pr-a span{font-size:calc(var(--kn,52px)*.54)}
-.pr.photo[data-form=flach] .pr-a .fw-ball,.pr.photo[data-form=hoch] .pr-a .fw-ball{width:calc(var(--kn,52px)*.68);height:calc(var(--kn,52px)*.68)}
-.pr.photo[data-form=flach] .pr-a .fw-welt,.pr.photo[data-form=hoch] .pr-a .fw-welt{width:calc(var(--kn,52px)*.8);height:calc(var(--kn,52px)*.52);border-radius:7px;box-shadow:0 0 0 2px #fff}
-@media (max-width:479px){.pr.photo[data-form=hoch] .pr-grow{flex-wrap:nowrap}.pr.photo[data-form=hoch] .pg-t{display:none}.pr.photo[data-form=hoch] .pf-n{width:58px;padding:4px 0;border-radius:14px}.pr.photo[data-form=hoch] .pf-n i{font-size:22px;line-height:1}.pr.photo[data-form=hoch] .pf-n b{font-size:13px;line-height:.85;width:3.1em;word-break:break-all;text-align:center}}
-/* ruhiges Zimmer auf schmalen Bildschirmen: auch hier alle Knöpfe auf einmal, nichts zum Schieben */
-@media (max-width:1099px){.pr:not(.photo) .pr-acts{flex-wrap:wrap;justify-content:center;overflow:visible}.pr:not(.photo) .pr-a{min-width:0;width:58px;height:58px;padding:0;justify-content:center}}
+.pr.photo[data-form=flach] .pr-bar,.pr.photo[data-form=quer] .pr-bar{flex-direction:row;align-items:center;justify-content:center;gap:12px;align-self:center;width:max-content;max-width:100%;padding:6px 10px}
+.pr.photo[data-form=flach] .pr-tabs,.pr.photo[data-form=quer] .pr-tabs{gap:6px;padding-right:12px;border-right:2px solid rgba(0,0,0,.12)}.pr.photo[data-form=flach] .pr-row,.pr.photo[data-form=quer] .pr-row{min-width:var(--rb,0)}
+/* hochkant: Umschalter frei über der Reihe, nur die Reihe hat einen hellen Grund */
+.pr.photo[data-form=hoch] .pr-bar{background:none;box-shadow:none;padding:0;gap:8px;align-self:stretch}
+.pr.photo[data-form=hoch] .pr-row{align-self:stretch;background:rgba(255,255,255,.88);border-radius:22px;padding:8px 6px;box-shadow:0 8px 24px rgba(0,0,0,.24)}
+@media (max-width:479px){.pr.photo[data-form=hoch] .pr-grow{flex-wrap:nowrap}.pr.photo[data-form=hoch] .pg-t{display:none}}
 /* ===== 📹 Videoanruf ===== */
 .ruf{position:fixed;inset:0;z-index:94;background:radial-gradient(circle at 50% 28%,#3A5BA8 0%,#1B2A5C 55%,#0D1533 100%);color:#fff;overflow:hidden;display:block;user-select:none;-webkit-user-select:none;touch-action:manipulation;animation:fadein .25s}
 .ruf.weg{opacity:0;transition:opacity .25s}
@@ -2118,30 +2110,31 @@ body.rufc>*:not(#ruf):not(.alert-wrap){visibility:hidden!important;content-visib
 .rn-r{display:flex;align-items:center;gap:12px;margin:8px 0}.rn-r .chips{flex:1}.rn .hint{margin:8px 0 0}.rn-ask{border:2px solid var(--acc2)}
 .rf-door{position:absolute;z-index:6;left:50%;top:calc(18px + env(safe-area-inset-top));transform:translateX(-50%);background:#FFF3C4;color:#4A3500;border-radius:999px;padding:12px 24px;font-size:20px;box-shadow:0 8px 26px rgba(0,0,0,.35)}
 /* Kids-Modus: Eltern anrufen (nach einem verpassten Anruf mit Gesicht und rotem Punkt) */
+/* bis 820 Punkte Breite (Tablet hochkant) lag der Eltern-Knopf über „Wunsch“: kleinere Knöpfe, links ausgerichtet, daneben bleibt Platz */
+@media (min-width:761px) and (max-width:820px){.kd-bar{gap:10px;justify-content:flex-start}.kd-b{font-size:18px;padding:9px 16px 9px 9px;gap:9px;white-space:nowrap}.kd-b i{width:42px;height:42px;font-size:22px}}
 @media (min-width:821px) and (max-width:1180px){.kd-bar{gap:12px}.kd-b{font-size:20px;padding:10px 20px 10px 10px;gap:10px;white-space:nowrap}.kd-b i{width:44px;height:44px;font-size:24px}}
-/* Anrufen auf der Kids-Seite: ganz oben, je Person eine große Telefon-Karte (Gesicht, Name, grüner Hörer) – ein Tipp irgendwo darauf ruft an */
+/* Anrufen auf der Kids-Seite: ganz oben, nur Papa und Mama, je eine große Telefon-Karte (Gesicht, Name, grüner Hörer) – ein Tipp irgendwo darauf ruft an */
 .kd-hi em,.kd-day em{font-style:normal}
 .kd-call{--h:100px;--nf:29px;display:flex;align-items:center;justify-content:center;gap:14px;min-width:0}
 .kd-f{position:relative;display:flex;align-items:center;justify-content:space-between;gap:calc(var(--h)*.12);height:var(--h);min-width:0;box-sizing:border-box;padding:0 calc(var(--h)*.1) 0 calc(var(--h)*.05);border:4px solid #2BA84A;border-radius:calc(var(--h)/2);background:#fff;color:#1D1F24;box-shadow:0 8px 20px rgba(24,84,44,.2);-webkit-tap-highlight-color:transparent;transition:transform .12s}
 .kd-f:active{transform:scale(.95);background:#DDF4E3}
-.kd-f .av,.kd-f .rf-tab{width:calc(var(--h) - 18px)!important;height:calc(var(--h) - 18px)!important;flex:none}.kd-f .av{font-size:calc(var(--h)*.36)!important}.kd-f .rf-tab{background:#EAF4FF}
+.kd-f .av{width:calc(var(--h) - 18px)!important;height:calc(var(--h) - 18px)!important;flex:none;font-size:calc(var(--h)*.36)!important}
 .kd-f b{font-size:calc(var(--nf)*min(1,5.4/var(--l,5)));font-weight:900;line-height:1.1;white-space:nowrap}
 .kd-f i{display:grid;place-items:center;flex:none;width:calc(var(--h)*.66);height:calc(var(--h)*.66);border-radius:50%;background:#2BA84A;color:#fff}.kd-f i .ic{width:58%;height:58%}
-.kd-f.k{width:calc(var(--h)*.84);height:calc(var(--h)*.84);padding:0;justify-content:center}.kd-f.k .av,.kd-f.k .rf-tab{width:calc(var(--h)*.84 - 14px)!important;height:calc(var(--h)*.84 - 14px)!important}.kd-f.k b{display:none}.kd-f.k i{position:absolute;right:-7px;bottom:-5px;width:calc(var(--h)*.4);height:calc(var(--h)*.4);border:3px solid #fff}
 .kd-f.mis{animation:kdmis 1.8s ease-in-out infinite}.kd-f.mis:after{content:"";position:absolute;left:0;top:-4px;width:26px;height:26px;border-radius:50%;background:#E5383B;border:3px solid #fff}
-/* mehr als drei: Gesicht und Hörer reichen, damit alle in eine Zeile passen (ganz schmal: die kleinen darunter) */
-@media (min-width:480px){.kd-call.v .kd-f.g b{display:none}}@media (max-width:479px){.kd-call.v{flex-wrap:wrap}.kd-call.v .kd-f.g{flex:1 1 40%}}
+/* mehr als zwei Erwachsene: Gesicht und Hörer reichen, damit alle in eine Zeile passen */
+@media (min-width:480px){.kd-call.v .kd-f b{display:none}}@media (max-width:479px){.kd-call.v{flex-wrap:wrap}.kd-call.v .kd-f{flex:1 1 28%}}
 @keyframes kdmis{0%,60%,100%{transform:none}70%,90%{transform:rotate(-2deg) scale(1.03)}80%{transform:rotate(2deg) scale(1.03)}}
-[data-theme=dark] .kd-f{background:#22262E;color:#F1F2F5;box-shadow:none}[data-theme=dark] .kd-f:active{background:#1D3A29}[data-theme=dark] .kd-f.k i,[data-theme=dark] .kd-f.mis:after{border-color:#22262E}[data-theme=dark] .kd-f .rf-tab{background:#DCEBFA}
+[data-theme=dark] .kd-f{background:#22262E;color:#F1F2F5;box-shadow:none}[data-theme=dark] .kd-f:active{background:#1D3A29}[data-theme=dark] .kd-f.mis:after{border-color:#22262E}
 /* quer: Gruß links, Karten in der Mitte, Uhr rechts */
-@media (min-width:760px) and (orientation:landscape){.kd-top.tel{align-items:center;gap:20px}.tel .kd-hello{flex:1 1 0;min-width:0}.tel .kd-hi{font-size:clamp(20px,2.3vw,36px)}.tel .kd-hi em{display:block}.tel .kd-day{font-size:clamp(13px,1.3vw,19px)}.tel .kd-day em{display:none}.tel .kd-clock b{font-size:clamp(34px,4vw,56px)}.tel .kd-clock span{font-size:clamp(13px,1.3vw,18px);max-width:11em;white-space:normal;margin-left:auto}.tel .kd-call{--h:clamp(78px,8vw,108px);--nf:clamp(22px,2.4vw,34px);flex:none}}
+@media (min-width:760px) and (orientation:landscape){.kd-top.tel{align-items:center;gap:20px}.tel .kd-hello{flex:1 1 0;min-width:0}.tel .kd-hi{font-size:clamp(20px,2.3vw,36px)}.tel .kd-hi em{display:block}.tel .kd-day{font-size:clamp(13px,1.3vw,19px)}.tel .kd-day em{display:none}.tel .kd-clock b{font-size:clamp(34px,4vw,56px)}.tel .kd-clock span{font-size:clamp(13px,1.3vw,18px);max-width:11em;white-space:normal;margin-left:auto}.tel .kd-call{--h:clamp(78px,8vw,108px);--nf:clamp(22px,2.4vw,34px);flex:none;display:grid;grid-auto-flow:column;grid-auto-columns:1fr}}
 @media (min-width:900px) and (max-width:1010px) and (orientation:landscape){.tel .kd-call{--h:76px!important;--nf:22px!important;gap:12px}.kd-top.tel{gap:16px}}
-@media (min-width:760px) and (max-width:899px) and (orientation:landscape){.tel .kd-call{--h:66px!important;gap:12px}.kd-f.g b{display:none}}
+@media (min-width:760px) and (max-width:899px) and (orientation:landscape){.tel .kd-call{--h:66px!important;--nf:19px!important;gap:12px}.kd-f{gap:6px}.kd-pet .mood{display:none}.kids .kd-pet .pnd{gap:4px}.kids .kd-pet .pnd i b{width:14px}}
 /* hochkant: eigene Zeile unter Gruß und Uhr, über die ganze Breite */
-@media (max-width:759px),(orientation:portrait){.kd-top.tel{flex-wrap:wrap}.tel .kd-hello{flex:1 1 0;min-width:0}.tel .kd-call{order:3;flex:1 0 100%}.kd-f.g{flex:1 1 0;max-width:330px}}
-@media (min-width:480px) and (max-width:759px){.tel .kd-call{--h:15vw;--nf:3.15vw}.kd-f.g{gap:calc(var(--h)*.08)}}
-@media (min-width:760px) and (orientation:portrait){.tel .kd-call{--h:14vw;--nf:3.5vw;gap:18px}.kd-f.g{gap:calc(var(--h)*.08);max-width:none}}
-@media (max-width:479px){.tel .kd-hi{font-size:19.5px}.tel .kd-day em{display:none}.kd-call{--h:92px;gap:10px;align-items:stretch}.kd-f{height:auto;border-radius:30px}.kd-f.g{flex-direction:column;justify-content:flex-start;gap:3px;padding:9px 6px 8px;font-size:0}.kd-f.g b{font-size:calc(22px*min(1,6/var(--l,5)))}.kd-f.g i{position:absolute;left:calc(50% + var(--h)*.14);top:calc(var(--h)*.48);width:40px;height:40px;border:3px solid #fff}.kd-f.k{width:86px;height:auto}.kd-f.k .av,.kd-f.k .rf-tab{width:62px!important;height:62px!important}[data-theme=dark] .kd-f.g i{border-color:#22262E}}
+@media (max-width:759px),(orientation:portrait){.kd-top.tel{flex-wrap:wrap}.tel .kd-hello{flex:1 1 0;min-width:0}.tel .kd-call{order:3;flex:1 0 100%}.kd-f{flex:1 1 0;max-width:330px}}
+@media (min-width:480px) and (max-width:759px){.tel .kd-call{--h:15vw;--nf:3.15vw}.kd-f{gap:calc(var(--h)*.08)}}
+@media (min-width:760px) and (orientation:portrait){.tel .kd-call{--h:14vw;--nf:3.5vw;gap:18px}.kd-f{gap:calc(var(--h)*.08);max-width:none}}
+@media (max-width:479px){.tel .kd-hi{font-size:19.5px}.tel .kd-day em{display:none}.kd-call{--h:92px;gap:10px;align-items:stretch}.kd-f{height:auto;border-radius:30px;flex-direction:column;justify-content:flex-start;gap:3px;padding:9px 6px 8px;font-size:0}.kd-f b{font-size:calc(22px*min(1,6/var(--l,5)))}.kd-f i{position:absolute;left:calc(50% + var(--h)*.14);top:calc(var(--h)*.48);width:40px;height:40px;border:3px solid #fff}[data-theme=dark] .kd-f i{border-color:#22262E}}
 /* niedrige Bildschirme (Fire-Tablet quer): Kopf kleiner, damit für Aufgaben und Tiere mehr Platz bleibt */
 @media (min-width:760px) and (max-height:640px){.tel .kd-call{--h:80px;--nf:24px}.kd-bar{min-height:62px}.kd-b{font-size:19px;padding:8px 20px 8px 9px;gap:10px;white-space:nowrap}.kd-b i{width:44px;height:44px;font-size:23px}}
 @media (min-width:760px) and (max-height:640px){.kids{padding-top:calc(10px + var(--safe-t));padding-bottom:calc(10px + var(--safe-b))}.kd-hi{font-size:30px}.kd-day{font-size:16px;margin-top:3px}.kd-clock b{font-size:40px}.kd-clock span{font-size:15px;margin-top:4px;max-width:none;white-space:nowrap}.kd-grid{margin:10px 0;gap:14px}.kd-kid,.kd-next{border-radius:24px;padding:12px}.kd-kh{padding-bottom:6px;gap:10px}.kd-kh>.av{width:46px!important;height:46px!important;font-size:25px!important}.kd-kn b{font-size:22px}.kd-kn small{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.kd-stars{font-size:18px;padding:5px 10px}.kd-pet .pnd{gap:5px}.kd-pet .pnd i b{width:20px}.kd-pet .mood{font-size:22px}.kd-tasks,.kd-evs{gap:8px}.kd-task{min-height:54px;font-size:19px;padding:6px 12px;border-radius:18px}.kd-task .e{font-size:28px;width:36px}.kd-task .ck{width:36px;height:36px}.kd-next h3{font-size:19px;margin-bottom:8px}.kd-ev{min-height:54px;padding:7px 12px;border-radius:18px}.kd-ev .e{font-size:29px;width:38px}.kd-ev b{font-size:18px}.kd-ev small{font-size:14px}}
@@ -2187,7 +2180,7 @@ body.rufc>*:not(#ruf):not(.alert-wrap){visibility:hidden!important;content-visib
 </style>
 </head>
 <body>
-<!-- Familienplaner · Version 1.50.1 · Stand 26.12.2026 12:13 -->
+<!-- Familienplaner · Version 1.51.0 · Stand 26.12.2026 13:42 -->
 <div class="app"><nav id="rail"></nav><div id="main"><header id="top"></header><section id="view"></section><nav id="tabs"></nav></div></div>
 <button id="fab" aria-label="Neu" style="display:none"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
 <div id="sheets"></div><div id="toasts"></div>
@@ -2230,7 +2223,7 @@ body.rufc>*:not(#ruf):not(.alert-wrap){visibility:hidden!important;content-visib
 <script>
 'use strict';
 /* ===== Familienplaner · Kern ===== */
-const APP_V = '1.50.1', APP_STAND = '26.12.2026 12:13', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
+const APP_V = '1.51.0', APP_STAND = '26.12.2026 13:42', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -7041,7 +7034,7 @@ const HELP = [
     b: '<p>Mehr → <b>Fotos &amp; Bilderrahmen</b> (am Tablet links „Fotos“). <b>Fotos auswählen</b> lädt Bilder vom Handy hoch – auch mehrere auf einmal: in der Fotomediathek mehrere antippen, nicht „Kamera“ wählen. Sie erscheinen sofort im Bilderrahmen am Tablet und im Familien-Memory der Kinder.</p><p>Oben startet <b>Bilderrahmen</b> die Diashow. Einstellen lässt sich, wie oft das Bild wechselt, ob Uhr, Wetter und Termine mit im Bild stehen und ob der Bilderrahmen nach einer Weile ohne Berührung von selbst startet („Nie“ = nur per Tipp).</p><p>Steht oben „Fotos werden übertragen“, die App so lange offen lassen. Ein gelöschtes Foto verschwindet auf allen Geräten.</p>' },
   { g: 'alltag', k: 'ruf', e: '📞', t: 'Anrufen – mit Video oder nur Ton',
     kw: 'telefon hörer telefonieren anrufen anruf videoanruf nur ton facetime videotelefonie video call papa mama kinder klingeln kamera mikrofon stumm erlauben unterwegs umleitung turn hintergrund app zu geschlossen verpassen', to: ['Anrufen', 'go', 'ruf'],
-    b: '<p><b>Vom Tablet:</b> Auf der Kids-Seite steht ganz oben je eine Karte mit Gesicht und grünem Hörer: auf <b>Papa</b> oder <b>Mama</b> tippen – deren Handy klingelt. Ohne Kids-Modus: der <b>Hörer oben auf der Startseite</b> (neben dem Auto) oder Mehr → <b>📞 Anrufen</b>.</p><p><b>Vom Handy:</b> Hörer oben auf der Startseite → Gesicht oder <b>Tablet</b> antippen. Erwachsene wählen darüber <b>Telefon</b> (nur Ton, die Kamera bleibt aus) oder <b>Video</b>; das Gerät merkt sich die Wahl. Kinder rufen immer mit Video an. Beides läuft über die App und kostet nichts extra. Das Tablet klingelt, zeigt groß, wer anruft, und sagt es an. Angenommen wird immer von Hand – niemand kann heimlich hineinschauen, und nichts wird aufgezeichnet.</p><p><b>Einmal einrichten:</b> auf jedem Gerät Mehr → 📞 Anrufen → <b>Jetzt prüfen</b> und Kamera und Mikrofon erlauben. Unter <b>Wie nennen euch die Kinder?</b> einmal Papa und Mama antippen – dann steht das auf ihren Tablets.</p><p><b>App zu?</b> Kein Problem: Sind am Handy die Mitteilungen an (Mehr → Einstellungen → Mitteilungen), klingelt es trotzdem – alle paar Sekunden eine Mitteilung, antippen und annehmen. Am iPhone unter Einstellungen → Mitteilungen → Familienplaner Töne, Sperrbildschirm und Banner einschalten und den Familienplaner im Fokus („Nicht stören“) erlauben.</p><p><b>Ein Kind hat ein eigenes Tablet?</b> Dann steht auch sein Gesicht in der Auswahl. Auf einem Fire-Tablet klingelt es aber nur, solange der Familienplaner dort offen ist – Mitteilungen kann es nicht empfangen. Meldet sich das Gerät nicht, sagt es dein Handy nach ein paar Sekunden.</p><p><b>Unterwegs</b> verbinden sich manche Handynetze nicht direkt. Dafür lässt sich auf derselben Seite kostenlos die Umleitung von Cloudflare eintragen.</p><p>Im Gespräch: Das Mikrofon schaltet stumm (durchgestrichen = dich hört gerade niemand), die zwei Pfeile wechseln die Kamera, ❤️ 😂 👍 fliegen auf beiden Seiten über das Bild, der rote Knopf legt auf. „Kamera aus“ gibt es bewusst nicht, damit Kinder es nicht aus Versehen drücken.</p><p><b>Verpasst?</b> Auf dem Handy steht dann eine Mitteilung, am Tablet ein roter Punkt am Anruf-Knopf – antippen und zurückrufen.</p>' },
+    b: '<p><b>Vom Tablet:</b> Auf der Kids-Seite steht ganz oben je eine Karte mit Gesicht und grünem Hörer: auf <b>Papa</b> oder <b>Mama</b> tippen – deren Handy klingelt. Andere Geräte und Geschwister sind im Kids-Modus nicht zu sehen und nicht anzurufen. Ohne Kids-Modus: der <b>Hörer oben auf der Startseite</b> (neben dem Auto) oder Mehr → <b>📞 Anrufen</b>.</p><p><b>Vom Handy:</b> Hörer oben auf der Startseite → Gesicht oder <b>Tablet</b> antippen. Erwachsene wählen darüber <b>Telefon</b> (nur Ton, die Kamera bleibt aus) oder <b>Video</b>; das Gerät merkt sich die Wahl. Kinder rufen immer mit Video an. Beides läuft über die App und kostet nichts extra. Das Tablet klingelt, zeigt groß, wer anruft, und sagt es an. Angenommen wird immer von Hand – niemand kann heimlich hineinschauen, und nichts wird aufgezeichnet.</p><p><b>Einmal einrichten:</b> auf jedem Gerät Mehr → 📞 Anrufen → <b>Jetzt prüfen</b> und Kamera und Mikrofon erlauben. Unter <b>Wie nennen euch die Kinder?</b> einmal Papa und Mama antippen – dann steht das auf ihren Tablets.</p><p><b>App zu?</b> Kein Problem: Sind am Handy die Mitteilungen an (Mehr → Einstellungen → Mitteilungen), klingelt es trotzdem – alle paar Sekunden eine Mitteilung, antippen und annehmen. Am iPhone unter Einstellungen → Mitteilungen → Familienplaner Töne, Sperrbildschirm und Banner einschalten und den Familienplaner im Fokus („Nicht stören“) erlauben.</p><p><b>Ein Kind hat ein eigenes Tablet?</b> Dann steht auch sein Gesicht in der Auswahl. Auf einem Fire-Tablet klingelt es aber nur, solange der Familienplaner dort offen ist – Mitteilungen kann es nicht empfangen. Meldet sich das Gerät nicht, sagt es dein Handy nach ein paar Sekunden.</p><p><b>Unterwegs</b> verbinden sich manche Handynetze nicht direkt. Dafür lässt sich auf derselben Seite kostenlos die Umleitung von Cloudflare eintragen.</p><p>Im Gespräch: Das Mikrofon schaltet stumm (durchgestrichen = dich hört gerade niemand), die zwei Pfeile wechseln die Kamera, ❤️ 😂 👍 fliegen auf beiden Seiten über das Bild, der rote Knopf legt auf. „Kamera aus“ gibt es bewusst nicht, damit Kinder es nicht aus Versehen drücken.</p><p><b>Verpasst?</b> Auf dem Handy steht dann eine Mitteilung, am Tablet ein roter Punkt am Anruf-Knopf – antippen und zurückrufen. Habt ihr vom Handy ein Kind angerufen, wackelt auf seinem Tablet oben eure Karte mit einem roten Punkt, und die App sagt einmal, wer angerufen hat. Das klappt auch, wenn der Familienplaner dort beim Anruf zu war. Nach einem Tag verschwindet der Hinweis von selbst.</p>' },
   { g: 'alltag', k: 'pinnwand', e: '📝', t: 'Pinnwand – Zettel ans Tablet',
     kw: 'zettel nachricht notiz malen bild vorlesen wunschzettel wünsche wunsch', to: ['Pinnwand', 'go', 'pinnwand'],
     b: '<p>Mehr → <b>Pinnwand</b>. <b>+ Zettel</b> hängt eine Nachricht ans Tablet, z. B. „Essen steht im Ofen“: für wen, wie lange er hängt und ob das Tablet ihn einmal laut vorliest. Eltern, die du auswählst, bekommen ihn auch als Mitteilung aufs Handy.</p><p>Mit <b>✏️ Malen</b> wird es ein Bild statt Text; auch antworten kann man mit einem gemalten Bild. <b>✓ Gelesen</b> nimmt den Zettel ab.</p><p><b>Wunschzettel:</b> Im Kids-Modus tippen die Kinder auf 🎁 Wunsch und sagen ihren Wunsch ins Mikrofon – er geht heimlich an die Eltern.</p>' },
@@ -7068,22 +7061,22 @@ const HELP = [
     b: '<p><b>Einschalten</b> geht von jeder Seite: am Tablet links unten das kleine Gesicht 🙂 neben dem Schloss (es bleibt auf jeder Seite im Bild), am Handy klein ganz rechts in der unteren Leiste „Kids“ (oder Mehr → Kids-Modus). <b>Ausschalten:</b> im Kids-Modus das kleine Schloss oben rechts – mit der Eltern-PIN. Dann sehen die Kinder ihre Aufgaben groß zum Abhaken, was als Nächstes kommt und was es zu essen gibt. <b>Vorlesen</b> liest den Tag vor, bei <b>Frag mich!</b> fragen sie per Stimme, zum Beispiel „Wann ist Fußball?“ oder „Wie oft muss ich noch schlafen bis Weihnachten?“. Die Antworten kommen aus eurem Familienplaner, ohne KI und ohne Kosten.</p><p><b>Ausschalten:</b> unten rechts auf „Eltern“ tippen – im Tierzimmer, im Spieltreff und bei den Lernspielen auf das kleine Schloss oben. Mit Eltern-PIN geht das nur mit der PIN. Damit die Kinder auch nicht aus der App herauskommen: App anheften (siehe „So bleibt die App immer vorne“).</p>' },
   { g: 'kids', k: 'tier', e: '🦄', t: 'Fabelwesen füttern, streicheln, spielen',
     kw: 'tierzimmer haustier einhorn drache phönix pegasus greif yeti seedrache zauberfuchs flügelkatze hase spieltreff ball bälle baden schwimmen trinken futter welt welten see strand zauberwald antippen bauernhof schneeland dschungel jahrmarkt wolkenschloss zuckerland dracheninsel mond rakete drache märchengarten schaukel wichtel ritterburg ritter burg schloss unterwasser krake weltraum roboter', to: ['Kids-Modus', 'go', 'kids'],
-    b: '<p>Im Kids-Modus aufs Tier tippen – es hat ein eigenes Zimmer. Dort lebt es: atmet, hüpft, läuft herum, gähnt abends und schläft nachts.</p><ul><li><b>Füttern:</b> Essen aufs Tier ziehen oder antippen. Jeden Tag 2 Portionen, für jede erledigte Aufgabe eine mehr. Jedes Tier hat ein Lieblingsessen.</li><li><b>Streicheln:</b> mit dem Finger übers Tier – Herzchen und sein eigenes Geräusch. Dreimal schnell tippen kitzelt.</li><li><b>Ball:</b> werfen oder antippen – das Tier holt ihn. Der Korb 🧺 daneben zeigt sechs Bälle (Fußball, Tennisball, Wasserball, Basketball, Flummi, Wollknäuel); jeder springt und rollt anders.</li><li><b>Welten:</b> Der Knopf mit dem kleinen Bild öffnet die Auswahl mit 15 Welten – Märchengarten, Am See, Strand und Zauberwald sind sofort da; Bauernhof (Level 2), Ritterburg (3), Schneeland (4), Unterwasser (5), Dschungel (6), Jahrmarkt (7), Weltraum (8), Wolkenschloss (9), Zuckerland (10), Dracheninsel (11) und Mond (12) kommen mit den Leveln. Eltern können in den Einstellungen zum Kids-Modus mit „Alle Welten sofort frei“ auch gleich alle freigeben. In den Welten lässt sich vieles antippen: Frosch, Enten, Boot, Krabbe, Schatzkiste, Laternen, Pilze, die wie ein Xylofon klingen, die Kuh in der Scheune, Windmühle, Traktor, Schneemann, Pinguine, Papagei, Äffchen, Riesenrad, Karussell, Zirkuszelt, Regenbogen, Lebkuchenhaus, Vulkan, Drachenei, Rakete, Ufo, der Wichtel im Pilzhaus, Zugbrücke, Ritter, Krake, U-Boot, Sternenwal … Am See, am Strand, im Gartenteich, im Burggraben, im Teich auf dem Bauernhof, im Becken unter dem Wasserfall, in der heißen Quelle, im Limo-See und im Sternensee geht das Tier baden (Baden-Knopf oder aufs Wasser tippen); am Wasser, am Trog, am Eisloch und am Brunnen trinkt es. Am Handy lässt sich die Welt mit dem Finger zur Seite schieben.</li><li><b>Baden, Bürsten, Tricks</b> – neue Tricks und Kleidung kommen mit den Leveln, ohne Sterne auszugeben.</li><li><b>Hunger, Liebe, Spaß</b> sinken tagsüber langsam. Das Tier wird nie krank – es vermisst die Kinder höchstens.</li><li><b>Spieltreff:</b> alle Tiere zusammen auf der Wiese.</li></ul>' },
+    b: '<p>Im Kids-Modus aufs Tier tippen – es hat ein eigenes Zimmer. Dort lebt es: atmet, hüpft, läuft herum, gähnt abends und schläft nachts.</p><ul><li><b>Unten steht immer nur eine Reihe</b>, damit viel von der Welt zu sehen ist. Die runden Bilder schalten um: 🍎 Essen und Trinken, ❤️ Kuscheln, Baden und Schlafen, ⚽ Spielen, 🎓 Lernen und Malen, 🎀 Welten, Fotos und Anziehen. Oben auf Apfel, Herz oder Ball tippen geht auch. Fehlt dem Tier etwas, pulsiert das passende Bild.</li><li><b>Füttern:</b> Essen aufs Tier ziehen oder antippen. Jeden Tag 2 Portionen, für jede erledigte Aufgabe eine mehr. Jedes Tier hat ein Lieblingsessen.</li><li><b>Streicheln:</b> mit dem Finger übers Tier – Herzchen und sein eigenes Geräusch. Dreimal schnell tippen kitzelt.</li><li><b>Ball:</b> werfen oder antippen – das Tier holt ihn. Der Korb 🧺 daneben zeigt sechs Bälle (Fußball, Tennisball, Wasserball, Basketball, Flummi, Wollknäuel); jeder springt und rollt anders.</li><li><b>Welten:</b> Der Knopf mit dem kleinen Bild öffnet die Auswahl mit 15 Welten – Märchengarten, Am See, Strand und Zauberwald sind sofort da; Bauernhof (Level 2), Ritterburg (3), Schneeland (4), Unterwasser (5), Dschungel (6), Jahrmarkt (7), Weltraum (8), Wolkenschloss (9), Zuckerland (10), Dracheninsel (11) und Mond (12) kommen mit den Leveln. Eltern können in den Einstellungen zum Kids-Modus mit „Alle Welten sofort frei“ auch gleich alle freigeben. In den Welten lässt sich vieles antippen: Frosch, Enten, Boot, Krabbe, Schatzkiste, Laternen, Pilze, die wie ein Xylofon klingen, die Kuh in der Scheune, Windmühle, Traktor, Schneemann, Pinguine, Papagei, Äffchen, Riesenrad, Karussell, Zirkuszelt, Regenbogen, Lebkuchenhaus, Vulkan, Drachenei, Rakete, Ufo, der Wichtel im Pilzhaus, Zugbrücke, Ritter, Krake, U-Boot, Sternenwal … Am See, am Strand, im Gartenteich, im Burggraben, im Teich auf dem Bauernhof, im Becken unter dem Wasserfall, in der heißen Quelle, im Limo-See und im Sternensee geht das Tier baden (Baden-Knopf oder aufs Wasser tippen); am Wasser, am Trog, am Eisloch und am Brunnen trinkt es. Hochkant stehen Dinge aus der Welt größer vorn auf dem Boden.</li><li><b>Baden, Bürsten, Tricks</b> – neue Tricks und Kleidung kommen mit den Leveln, ohne Sterne auszugeben.</li><li><b>Hunger, Liebe, Spaß</b> sinken tagsüber langsam. Das Tier wird nie krank – es vermisst die Kinder höchstens.</li><li><b>Spieltreff:</b> alle Tiere zusammen auf der Wiese.</li></ul>' },
   { g: 'kids', k: 'sterntier', e: '🥚', t: 'Sternen-Haustier',
     kw: 'ei schlüpfen level wachsen tier', to: ['Kids-Modus', 'go', 'kids'],
     b: '<p>Im Kids-Modus hat jedes Kind ein eigenes Fabelwesen: Einhorn, Drache, Phönix, Pegasus, Greif, Baby-Yeti, Seedrache, Zauberfuchs, Flügelkatze oder Geweih-Hase – alle selbst gezeichnet, ohne Internet. Tauschen geht jederzeit: Mehr → Kids-Modus → „Die Tiere der Kinder“ → das Tier antippen → „Tier oder Name ändern“; Level und Abzeichen bleiben. Wer vorher einen Hund, Panda, eine Schildkröte, einen Pinguin oder Dino hatte, hat jetzt Greif, Baby-Yeti, Seedrache, Phönix oder Drache. Es schlüpft nach 5 Sternen aus dem Ei und wächst mit allen Sternen, die das Kind je verdient – Einlösen macht es nicht kleiner. Ab Level 4, 6, 10 und 15 gibt es etwas zum Anziehen. Abzeichen: 7-Tage-Serie, Zahnputz-Profi, Frühaufsteher, Ordnungs-Held, Leseratte, 50/100/500 Sterne – und fürs Mitmachen: Malkünstler (10 Bilder), Puzzle-Profi (10 Puzzles), Spielefuchs (25 Spielrunden), Putz-Meister (10× Zahnputz-Uhr), Saubere Hände (10×), Flitzer (10 Bewegungs-Pausen), Träumer (10 Geschichten). Ausschalten: Mehr → Kids-Modus.</p>' },
   { g: 'kids', k: 'lernen', e: '🎓', t: 'Lernspiele beim Tier',
     kw: 'spiele zahlen buchstaben memory schwierigkeit alter stufe rechnen uhr lernen schule farben mischen', to: ['Kids-Modus', 'go', 'kids'],
-    b: '<p>Im Tierzimmer auf <b>🎓</b> tippen: Das Tier wird zum Lehrer und fragt mit seiner Stimme – ganz ohne Schrift. An der Tafel steht die Aufgabe als Bild, geantwortet wird durch Antippen.</p><ul><li><b>Zwei Seiten:</b> 🎓 Lernen und 🎲 Spielen – oben in der Auswahl umschalten.</li><li><b>🎓 27 Lernspiele in vier Farben:</b> Zahlen (gelb): Zählen, Mehr oder weniger, Zahlen suchen, Zahlenreihe, Plus, Minus, Malnehmen, Uhr, Würfelbilder. Sehen (rosa): Farben, Farben mischen, Formen, Groß und klein, Schatten, Reihen. Denken (grün): Suchen, Gefühle, Was passt nicht, Paare finden, Jahreszeiten, Gegensätze, Was fehlt?, Sortieren. Buchstaben (blau): Anfangsbuchstaben, Buchstaben suchen, Silben klatschen, Reime.</li><li><b>🎲 Spielen:</b> Puzzle, Labyrinth, Punkte verbinden, Nachspuren, Xylophon, Farb-Labor, Familien-Memory und Tic-Tac-Toe – siehe „Spielen beim Tier“.</li><li><b>Einstellen (Eltern):</b> ⚙️ oben in der Spiele-Auswahl oder Mehr → Kids-Modus → „Lernspiele einstellen“. Je Kind: Schwierigkeit (automatisch nach Alter oder „Aufgaben wie für 3 bis 9 Jahre“), „Passt sich an“ und welche Spiele es sieht. Für alle: Aufgaben pro Runde (3, 5, 8, 10), Sterne am Tag und Sprechtempo.</li><li><b>Schwierigkeit:</b> Ohne eigene Einstellung richtet sie sich nach dem Alter (Geburtstag unter Familie & Profile) und passt sich an – klappt eine Runde ohne Fehler, wird es beim nächsten Mal etwas schwerer, bei vielen Fehlern leichter.</li><li><b>Sterne:</b> Für eine geschaffte Runde gibt es einen Stern, höchstens drei am Tag (einstellbar von 0 bis 5).</li><li><b>Ohne Schimpfen:</b> Bei einer falschen Antwort hilft das Tier, nach dem zweiten Versuch zeigt es die richtige.</li><li><b>Stimme:</b> Beim Lernen spricht das Tier langsamer und ruhiger als sonst – wie langsam, stellt ihr bei „Sprechtempo beim Lernen“ ein.</li></ul><p>Nachts schläft das Tier – dann wird nicht gelernt. Ist der Ton am Gerät aus, zeigt die Tafel bei manchen Spielen ein Bild als Hilfe.</p><p><b>Von selbst schwerer:</b> Ist eine Runde geschafft (höchstens ein Fehlgriff), wird genau dieses Spiel beim nächsten Mal eine Stufe schwerer – bei sehr vielen Fehlgriffen wieder leichter. Die Kinder sehen dafür kleine Sterne am Spiel, Eltern die Stufe im Einstell-Blatt (⚙️). Dort lässt sich „Passt sich an“ auch ausschalten.</p><p><b>🖼️ Familien-Memory:</b> auf der Seite 🎲 Spielen. Paare finden mit euren eigenen Fotos – allein oder reihum zu mehreren: Bilder der Mitspieler antippen, dann der grüne Knopf. Wer ein Paar findet, ist noch einmal dran. Im Spiel sind nur die Fotos, die ihr unter „Fotos & Bilderrahmen“ hochgeladen habt (nicht die Profilbilder), jedes Motiv einmal – auch wenn ein Foto doppelt hochgeladen ist. Bei wenigen Fotos gibt es weniger Paare; erst unter drei Fotos helfen Tier- und Obstbilder aus.</p>' },
+    b: '<p>Im Tierzimmer unten auf <b>🎓</b> umschalten und in der Reihe noch einmal auf 🎓 tippen: Das Tier wird zum Lehrer und fragt mit seiner Stimme – ganz ohne Schrift. An der Tafel steht die Aufgabe als Bild, geantwortet wird durch Antippen.</p><ul><li><b>Zwei Seiten:</b> 🎓 Lernen und 🎲 Spielen – oben in der Auswahl umschalten.</li><li><b>🎓 27 Lernspiele in vier Farben:</b> Zahlen (gelb): Zählen, Mehr oder weniger, Zahlen suchen, Zahlenreihe, Plus, Minus, Malnehmen, Uhr, Würfelbilder. Sehen (rosa): Farben, Farben mischen, Formen, Groß und klein, Schatten, Reihen. Denken (grün): Suchen, Gefühle, Was passt nicht, Paare finden, Jahreszeiten, Gegensätze, Was fehlt?, Sortieren. Buchstaben (blau): Anfangsbuchstaben, Buchstaben suchen, Silben klatschen, Reime.</li><li><b>🎲 Spielen:</b> Puzzle, Labyrinth, Punkte verbinden, Nachspuren, Xylophon, Farb-Labor, Familien-Memory und Tic-Tac-Toe – siehe „Spielen beim Tier“.</li><li><b>Einstellen (Eltern):</b> ⚙️ oben in der Spiele-Auswahl oder Mehr → Kids-Modus → „Lernspiele einstellen“. Je Kind: Schwierigkeit (automatisch nach Alter oder „Aufgaben wie für 3 bis 9 Jahre“), „Passt sich an“ und welche Spiele es sieht. Für alle: Aufgaben pro Runde (3, 5, 8, 10), Sterne am Tag und Sprechtempo.</li><li><b>Schwierigkeit:</b> Ohne eigene Einstellung richtet sie sich nach dem Alter (Geburtstag unter Familie & Profile) und passt sich an – klappt eine Runde ohne Fehler, wird es beim nächsten Mal etwas schwerer, bei vielen Fehlern leichter.</li><li><b>Sterne:</b> Für eine geschaffte Runde gibt es einen Stern, höchstens drei am Tag (einstellbar von 0 bis 5).</li><li><b>Ohne Schimpfen:</b> Bei einer falschen Antwort hilft das Tier, nach dem zweiten Versuch zeigt es die richtige.</li><li><b>Stimme:</b> Beim Lernen spricht das Tier langsamer und ruhiger als sonst – wie langsam, stellt ihr bei „Sprechtempo beim Lernen“ ein.</li></ul><p>Nachts schläft das Tier – dann wird nicht gelernt. Ist der Ton am Gerät aus, zeigt die Tafel bei manchen Spielen ein Bild als Hilfe.</p><p><b>Von selbst schwerer:</b> Ist eine Runde geschafft (höchstens ein Fehlgriff), wird genau dieses Spiel beim nächsten Mal eine Stufe schwerer – bei sehr vielen Fehlgriffen wieder leichter. Die Kinder sehen dafür kleine Sterne am Spiel, Eltern die Stufe im Einstell-Blatt (⚙️). Dort lässt sich „Passt sich an“ auch ausschalten.</p><p><b>🖼️ Familien-Memory:</b> auf der Seite 🎲 Spielen. Paare finden mit euren eigenen Fotos – allein oder reihum zu mehreren: Bilder der Mitspieler antippen, dann der grüne Knopf. Wer ein Paar findet, ist noch einmal dran. Im Spiel sind nur die Fotos, die ihr unter „Fotos & Bilderrahmen“ hochgeladen habt (nicht die Profilbilder), jedes Motiv einmal – auch wenn ein Foto doppelt hochgeladen ist. Bei wenigen Fotos gibt es weniger Paare; erst unter drei Fotos helfen Tier- und Obstbilder aus.</p>' },
   { g: 'kids', k: 'spielen', e: '🎲', t: 'Spielen beim Tier – Puzzle, Labyrinth, Tic-Tac-Toe',
     kw: 'spiele spiel puzzle puzzeln labyrinth irrgarten punkte verbinden nachspuren schwungübung schreiben xylophon musik töne melodie tic tac toe tictactoe drei gewinnt bot zu zweit mitspieler memory würfel reime gegensätze sortieren farben mischen farblabor farb-labor schüssel töpfe', to: ['Kids-Modus', 'go', 'kids'],
-    b: '<p>Im Tierzimmer auf <b>🎓</b> tippen und oben auf <b>🎲</b> umschalten. Alles ohne Schrift – das Tier erklärt mit seiner Stimme.</p><ul><li><b>Puzzle:</b> Teile an ihren Platz ziehen (oder zwei nacheinander antippen – sie tauschen). Das Auge zeigt kurz das fertige Bild. Gepuzzelt werden gemalte Bilder und eure eigenen Fotos aus „Fotos &amp; Bilderrahmen“; je nach Alter 4 bis 16 Teile.</li><li><b>Labyrinth:</b> das Tier mit dem Finger zum Futter führen.</li><li><b>Punkte verbinden:</b> der Reihe nach antippen oder entlangfahren – am Ende erscheint das Bild. Für die Kleinen blinkt der nächste Punkt, ab etwa 5 stehen Zahlen dran.</li><li><b>Nachspuren:</b> Linien mit dem Finger nachfahren – erst Striche, Wellen und Schlaufen, später Zahlen und Buchstaben.</li><li><b>Xylophon:</b> Das Tier spielt ein paar Töne vor, das Kind spielt sie nach. Das Ohr spielt noch einmal vor.</li><li><b>Farb-Labor:</b> Zwölf Töpfe – Rot, Gelb, Blau, Weiß, Schwarz und Grau, dazu die fertig gemischten Farben Orange, Grün, Lila, Rosa, Hellblau und Braun. Jede Farbe lässt sich mit jeder mischen: Antippen, und ein Klecks fliegt in die Schüssel; das Tier sagt, welche Farbe entsteht („Rot und Gelb ergibt Orange“, „Grün und Schwarz ergibt Dunkelgrün“), und unter der Schüssel steht die Rechnung als Bild. Oben stehen Farben zum Nachmischen – getroffen gibt es einen Haken (der fertige Topf mit demselben Namen zählt dabei nicht). Mehr von einer Farbe ändert den Ton, Weiß macht heller, Schwarz dunkler; der Schwamm wischt die Schüssel aus. Wer eine Farbe oben antippt, hört ihren Namen, beim zweiten Mal zeigt das Tier die Töpfe dafür. Alles andere darf frei ausprobiert werden.</li><li><b>Tic-Tac-Toe:</b> Bilder der Mitspieler antippen (höchstens zwei), dann der grüne Knopf. Wer allein spielt, spielt gegen sein Tier – bei kleinen Kindern passt das Tier weniger gut auf.</li><li><b>Familien-Memory:</b> siehe „Lernspiele beim Tier“.</li></ul><p>Schwierigkeit und Sterne wie bei den Lernspielen: nach dem Alter, „Passt sich an“, ein Stern für eine geschaffte Runde (höchstens so viele am Tag, wie eingestellt). Einzelne Spiele ausblenden: ⚙️ in der Auswahl.</p>' },
+    b: '<p>Im Tierzimmer unten auf <b>🎓</b> umschalten, in der Reihe auf 🎓 tippen und oben auf <b>🎲</b> umschalten. Alles ohne Schrift – das Tier erklärt mit seiner Stimme.</p><ul><li><b>Puzzle:</b> Teile an ihren Platz ziehen (oder zwei nacheinander antippen – sie tauschen). Das Auge zeigt kurz das fertige Bild. Gepuzzelt werden gemalte Bilder und eure eigenen Fotos aus „Fotos &amp; Bilderrahmen“; je nach Alter 4 bis 16 Teile.</li><li><b>Labyrinth:</b> das Tier mit dem Finger zum Futter führen.</li><li><b>Punkte verbinden:</b> der Reihe nach antippen oder entlangfahren – am Ende erscheint das Bild. Für die Kleinen blinkt der nächste Punkt, ab etwa 5 stehen Zahlen dran.</li><li><b>Nachspuren:</b> Linien mit dem Finger nachfahren – erst Striche, Wellen und Schlaufen, später Zahlen und Buchstaben.</li><li><b>Xylophon:</b> Das Tier spielt ein paar Töne vor, das Kind spielt sie nach. Das Ohr spielt noch einmal vor.</li><li><b>Farb-Labor:</b> Zwölf Töpfe – Rot, Gelb, Blau, Weiß, Schwarz und Grau, dazu die fertig gemischten Farben Orange, Grün, Lila, Rosa, Hellblau und Braun. Jede Farbe lässt sich mit jeder mischen: Antippen, und ein Klecks fliegt in die Schüssel; das Tier sagt, welche Farbe entsteht („Rot und Gelb ergibt Orange“, „Grün und Schwarz ergibt Dunkelgrün“), und unter der Schüssel steht die Rechnung als Bild. Oben stehen Farben zum Nachmischen – getroffen gibt es einen Haken (der fertige Topf mit demselben Namen zählt dabei nicht). Mehr von einer Farbe ändert den Ton, Weiß macht heller, Schwarz dunkler; der Schwamm wischt die Schüssel aus. Wer eine Farbe oben antippt, hört ihren Namen, beim zweiten Mal zeigt das Tier die Töpfe dafür. Alles andere darf frei ausprobiert werden.</li><li><b>Tic-Tac-Toe:</b> Bilder der Mitspieler antippen (höchstens zwei), dann der grüne Knopf. Wer allein spielt, spielt gegen sein Tier – bei kleinen Kindern passt das Tier weniger gut auf.</li><li><b>Familien-Memory:</b> siehe „Lernspiele beim Tier“.</li></ul><p>Schwierigkeit und Sterne wie bei den Lernspielen: nach dem Alter, „Passt sich an“, ein Stern für eine geschaffte Runde (höchstens so viele am Tag, wie eingestellt). Einzelne Spiele ausblenden: ⚙️ in der Auswahl.</p>' },
   { g: 'kids', k: 'malen', e: '🎨', t: 'Malen – Malblock, Ausmalbilder, Meine Bilder',
     kw: 'malen zeichnen ausmalen ausmalbild ausmalbilder malblock pinsel farben mischen eigene farbe stempel radierer bild bilder speichern malbuch kunstwerk pinnwand aufhängen', to: ['Kids-Modus', 'go', 'kids'],
-    b: '<p>Im Tierzimmer auf <b>🎨</b> tippen.</p><ul><li><b>Malblock</b> (die Kachel mit dem Pinsel): frei malen mit 14 Farben und dem Regenbogen-Stift, drei Stiftdicken, Radierer und Stempeln.</li><li><b>Eigene Farbe mischen:</b> Der Knopf mit den drei Punkten am Ende der Farben öffnet die Schüssel mit zwölf Töpfen – Farben hineintippen (alle lassen sich miteinander mischen, auch Grau und Schwarz) und mit dem grünen Pinsel-Knopf übernehmen. Die gemischte Farbe bleibt auf dem Gerät für das Kind gemerkt.</li><li><b>12 Ausmalbilder:</b> Farbe antippen, dann die Fläche – sie füllt sich. Mit dem Pinsel lässt sich darübermalen; die schwarzen Linien bleiben immer sichtbar.</li><li><b>↩️</b> nimmt den letzten Schritt zurück, <b>🗑️</b> wischt alles weg (das Tier fragt vorher).</li><li><b>💾 Speichern:</b> Das Bild kommt ins Malbuch des Kindes (🖼️ oben rechts, bis zu 40 Bilder). Dort: <b>📌</b> an die Pinnwand der Familie hängen, <b>✏️</b> weitermalen, <b>🗑️</b> löschen.</li></ul><p>Wer zurückgeht, ohne zu speichern, wird gefragt, ob das Bild aufgehoben werden soll. Die Bilder liegen bei euren Fotos in den Familiendaten; wie die Fotos sind sie nicht in der nächtlichen Sicherung, und beim Zurückholen einer Sicherung bleibt das Malbuch, wie es ist. Nachts schläft das Tier – dann wird nicht gemalt.</p>' },
+    b: '<p>Im Tierzimmer unten auf 🎓 umschalten und auf <b>🎨</b> tippen.</p><ul><li><b>Malblock</b> (die Kachel mit dem Pinsel): frei malen mit 14 Farben und dem Regenbogen-Stift, drei Stiftdicken, Radierer und Stempeln.</li><li><b>Eigene Farbe mischen:</b> Der Knopf mit den drei Punkten am Ende der Farben öffnet die Schüssel mit zwölf Töpfen – Farben hineintippen (alle lassen sich miteinander mischen, auch Grau und Schwarz) und mit dem grünen Pinsel-Knopf übernehmen. Die gemischte Farbe bleibt auf dem Gerät für das Kind gemerkt.</li><li><b>12 Ausmalbilder:</b> Farbe antippen, dann die Fläche – sie füllt sich. Mit dem Pinsel lässt sich darübermalen; die schwarzen Linien bleiben immer sichtbar.</li><li><b>↩️</b> nimmt den letzten Schritt zurück, <b>🗑️</b> wischt alles weg (das Tier fragt vorher).</li><li><b>💾 Speichern:</b> Das Bild kommt ins Malbuch des Kindes (🖼️ oben rechts, bis zu 40 Bilder). Dort: <b>📌</b> an die Pinnwand der Familie hängen, <b>✏️</b> weitermalen, <b>🗑️</b> löschen.</li></ul><p>Wer zurückgeht, ohne zu speichern, wird gefragt, ob das Bild aufgehoben werden soll. Die Bilder liegen bei euren Fotos in den Familiendaten; wie die Fotos sind sie nicht in der nächtlichen Sicherung, und beim Zurückholen einer Sicherung bleibt das Malbuch, wie es ist. Nachts schläft das Tier – dann wird nicht gemalt.</p>' },
   { g: 'kids', k: 'extras', e: '🌟', t: 'Zahnputz-Uhr, Händewaschen, Bewegung und Gute-Nacht-Geschichte',
     kw: 'zähne putzen zahnputzuhr zahnbürste timer uhr zwei minuten hände waschen seife bewegung bewegungspause turnen sport hüpfen geschichte gute nacht einschlafen vorlesen märchen abzeichen', to: ['Kids-Modus', 'go', 'kids'],
-    b: '<p>Im Tierzimmer auf <b>🌟</b> tippen.</p><ul><li><b>🪥 Zahnputz-Uhr:</b> zwei Minuten. Das Tier sagt an, wo gerade geputzt wird (oben links, oben rechts, unten links, unten rechts); der Ring füllt sich. Gibt es heute eine offene Aufgabe mit „Zähne“ oder „Zahn“ im Namen, lässt sie sich danach mit dem grünen Haken gleich abhaken (morgens die Morgen-Aufgabe, abends die vom Abend).</li><li><b>🧼 Hände waschen:</b> knapp 40 Sekunden in acht Schritten – nass machen, Seife, Handflächen, Handrücken, zwischen den Fingern, Daumen, abspülen, abtrocknen.</li><li><b>🤸 Bewegungs-Pause:</b> fünf Übungen zum Mitmachen, je 16 Sekunden – jedes Mal andere.</li><li><b>🌙 Gute-Nacht-Geschichte:</b> Das Tier erzählt eine von acht kurzen Geschichten; ⏸️ hält an. Am Ende geht das Fenster von selbst zu. Kann das Gerät nicht sprechen, steht der Text zum Vorlesen da.</li><li><b>✨ Neue Geschichte</b> (nur mit eingerichteter KI): Thema antippen, das Tier denkt sich eine neue aus. Abschalten: Mehr → Einstellungen → Claude (KI) → „Neue Gute-Nacht-Geschichten“. Was dafür an Claude geht, steht dort.</li></ul><p>Solange eine Uhr läuft oder erzählt wird, bleibt der Bildschirm an. Fürs Mitmachen gibt es Abzeichen (siehe „Sternen-Haustier“).</p>' },
+    b: '<p>Im Tierzimmer unten auf 🎓 umschalten und auf <b>🌟</b> tippen.</p><ul><li><b>🪥 Zahnputz-Uhr:</b> zwei Minuten. Das Tier sagt an, wo gerade geputzt wird (oben links, oben rechts, unten links, unten rechts); der Ring füllt sich. Gibt es heute eine offene Aufgabe mit „Zähne“ oder „Zahn“ im Namen, lässt sie sich danach mit dem grünen Haken gleich abhaken (morgens die Morgen-Aufgabe, abends die vom Abend).</li><li><b>🧼 Hände waschen:</b> knapp 40 Sekunden in acht Schritten – nass machen, Seife, Handflächen, Handrücken, zwischen den Fingern, Daumen, abspülen, abtrocknen.</li><li><b>🤸 Bewegungs-Pause:</b> fünf Übungen zum Mitmachen, je 16 Sekunden – jedes Mal andere.</li><li><b>🌙 Gute-Nacht-Geschichte:</b> Das Tier erzählt eine von acht kurzen Geschichten; ⏸️ hält an. Am Ende geht das Fenster von selbst zu. Kann das Gerät nicht sprechen, steht der Text zum Vorlesen da.</li><li><b>✨ Neue Geschichte</b> (nur mit eingerichteter KI): Thema antippen, das Tier denkt sich eine neue aus. Abschalten: Mehr → Einstellungen → Claude (KI) → „Neue Gute-Nacht-Geschichten“. Was dafür an Claude geht, steht dort.</li></ul><p>Solange eine Uhr läuft oder erzählt wird, bleibt der Bildschirm an. Fürs Mitmachen gibt es Abzeichen (siehe „Sternen-Haustier“).</p>' },
   { g: 'kids', k: 'bericht', e: '📊', t: 'Eltern-Bericht – was die Kinder geübt haben',
     kw: 'eltern bericht wochenbericht lernstand fortschritt üben geübt klappt hakt stufen auswertung statistik woche spiele runden richtig spielzeit', to: ['Eltern-Bericht', 'ebOpen', ''],
     b: '<p>Mehr → <b>📊 Eltern-Bericht</b> (nur für Eltern; am Wand-Tablet mit der Eltern-PIN). Je Kind steht dort die Woche auf einen Blick: wie viele Runden gespielt wurden, wie viel davon gleich beim ersten Antippen richtig war, wie lange gespielt und gemalt wurde, die Lern-Sterne, die gemalten Bilder und an welchen Tagen gespielt wurde.</p><ul><li><b>Das klappt schon gut:</b> Spiele, die fast ohne Fehlgriff laufen oder schwerer geworden sind.</li><li><b>Das braucht noch Übung:</b> Spiele mit vielen Fehlgriffen – jeweils mit einem Tipp für den Alltag.</li><li><b>Alle Spiele der Woche:</b> nach Zahlen, Sehen, Denken, Buchstaben, zum Anfassen und zusammen Spielen.</li><li><b>Das könnte als Nächstes dran sein:</b> Spiele, die noch nie oder lange nicht gespielt wurden.</li><li><b>Stufen bisher:</b> Jedes Spiel passt sich an – ein Stern heißt: eine Stufe schwerer als zum Alter.</li></ul><p>Mit den Pfeilen oben blättert ihr bis zu neun Wochen zurück. Mitgezählt wird, seit es den Bericht gibt; ältere Wochen bleiben leer. Der Bericht bleibt in euren Familiendaten – an die KI geht davon nichts.</p>' },
@@ -7511,7 +7504,7 @@ const Act = {
     if (!fresh.length) return;
     this.seen = fresh[0].at; LS.set('fp_actseen_' + D.fk, this.seen);
     const show = fresh.filter(a => Date.now() - a.at < 3 * 60000);
-    if (!show.length || $('#setup') || Night.on || isCar()) return;                 // im Auto keine Hinweise, die von selbst erscheinen
+    if (!show.length || $('#setup') || Night.on || isCar() || Kids.on()) return;      // im Auto keine Hinweise, die von selbst erscheinen; im Kids-Modus lägen sie als Text über den Knöpfen der Kinder
     this.note(show[0], show.length - 1);
   },
   /* immer nur EIN Hinweis: Neues ersetzt ihn, statt dass sich Meldungen stapeln */
@@ -9320,7 +9313,7 @@ V.kids = {
       (setting('pets', true) ? '<label class="lbl">🎓 Lernspiele beim Tier – Sterne am Tag<select class="inp" name="lnmax">' + [[0, 'Keine Sterne (nur spielen)'], [1, '1 Stern'], [2, '2 Sterne'], [3, '3 Sterne'], [5, '5 Sterne']].map(([v, t]) => '<option value="' + v + '"' + (v === Lern.max() ? ' selected' : '') + '>' + t + '</option>').join('') + '</select></label><p class="hint">Im Tierzimmer auf 🎓: Zählen, Farben, Formen, Buchstaben und mehr – ohne Schrift, das Tier fragt. Für jede geschaffte Runde gibt es einen Stern, bis die Zahl hier erreicht ist.</p>' +
         '<label class="lbl">🎓 Sprechtempo beim Lernen<select class="inp" name="lnrate">' + [[.6, 'Viel langsamer'], [.75, 'Langsamer'], [.88, 'Etwas langsamer'], [1, 'So schnell wie sonst']].map(([v, t]) => '<option value="' + v + '"' + (Math.abs(v - Lern.slow()) < .02 ? ' selected' : '') + '>' + t + '</option>').join('') + '</select></label><p class="hint">Beim Lernen fragt das Tier langsamer und ruhiger als sonst, damit die Kinder jede Frage gut verstehen. Beim Umstellen spricht es einen Probesatz.</p>' +
         '<button class="btn ghost" data-act="lnSet">🎓 Lernspiele einstellen</button><p class="hint">Je Kind: Schwierigkeit, welche Spiele und wie viele Aufgaben pro Runde.</p>' : '') +
-      F.sw('vcKids', Ruf.kidsOk(), '📹 Kinder dürfen anrufen', 'Auf der Kids-Seite stehen oben eure Gesichter mit einem grünen Hörer – antippen ruft euch an (Videoanruf aufs Handy)') +
+      F.sw('vcKids', Ruf.kidsOk(), '📹 Kinder dürfen anrufen', 'Auf der Kids-Seite stehen oben nur Papa und Mama mit einem grünen Hörer – antippen ruft euch an (Videoanruf aufs Handy)') +
       F.sw('petLive', setting('petLive', true) !== false, '🐾 Tiere bewegen sich', 'Die Fabelwesen laufen in ihrer Welt herum, holen den Ball, fressen aus der Hand, und vieles lässt sich antippen. Aus = ruhiges Bild (für ältere Tablets)') +
       (setting('pets', true) ? F.sw('petAll', setting('petAll', false) === true, '🗺️ Alle Welten sofort frei', 'Aus = die 15 Welten kommen nach und nach mit den Leveln (das spornt an). An = die Kinder dürfen gleich jede Welt aussuchen') : '') +
       (typeof Pet !== 'undefined' && setting('pets', true) && M.kids().length ? '<div class="pet-adm"><label class="lbl">Die Tiere der Kinder</label>' + M.kids().map(k => { const p = Pet.get(k.id); if (!p) return '<button class="btn ghost" data-act="petPick" data-m="' + k.id + '">' + esc(k.n) + ': Tier aussuchen</button>'; const i = Pet.info(k.id); return '<button class="btn ghost" data-act="petInfo" data-m="' + k.id + '">' + (p.e || '🥚') + ' ' + esc(k.n) + ': ' + esc(p.n || 'Tier') + ' · Level ' + i.L + '</button>'; }).join('') + '<p class="hint">Name, Level und Abzeichen ansehen, Fabelwesen oder Name ändern. Bei den Kindern selbst gibt es bei den Tieren keine Schrift – die Tiere sprechen alles.</p></div>' : '') + '</div>' +
@@ -11050,6 +11043,11 @@ const PetVoice = {
 };
 
 /* ---------- das Tierzimmer ---------- */
+/* Eine Reihe statt vieler: Die Knöpfe sind in Gruppen geteilt, zu sehen ist immer nur eine – umgeschaltet wird mit den kleinen Bildern daneben oder darüber (oder oben mit Apfel, Herz und Ball).
+   So bleibt der Bildschirm für die Welt und das Tier frei. [Gruppe, Bild, Name, Bedürfnis] */
+const PR_GR = [['essen', '🍎', 'Essen und Trinken', 'h'], ['lieb', '❤️', 'Kuscheln und Pflegen', 'l'], ['spiel', '⚽', 'Spielen', 'f'], ['lern', '🎓', 'Lernen und Malen', ''], ['schau', '🎀', 'Anziehen, Welten und Fotos', '']];
+const PR_IN = { drink: 'essen', cuddle: 'lieb', tickle: 'lieb', bath: 'lieb', brush: 'lieb', five: 'lieb', nap: 'lieb', ball: 'spiel', balls: 'spiel', bubbles: 'spiel', hide: 'spiel', tricks: 'spiel', park: 'spiel',
+  learn: 'lern', malen: 'lern', extra: 'lern', fact: 'lern', talk: 'lern', sing: 'lern', wear: 'schau', welt: 'schau', photo: 'schau', badges: 'schau' };
 const PetRoom = {
   el: null, kid: null, last: 0, busy: 0,
   isOpen(kid) { return !!(this.el && this.el.isConnected && (!kid || this.kid === kid)); },
@@ -11059,7 +11057,7 @@ const PetRoom = {
     const el = this.el = document.createElement('div'); el.id = 'petroom'; el.className = 'pr'; el.style.setProperty('--c', k.c);
     el.innerHTML = '<div class="pr-top"><button class="pr-x" data-x="close" aria-label="Zurück">' + ic('l') + '</button><div class="pr-title"></div><div class="pr-needs"></div></div>' +
       '<div class="pr-grow"></div><div class="pr-stage"><div class="pr-pet"><div class="pr-shadow"></div><div class="pr-body"><span class="pr-emo"></span><span class="pr-hat"></span><span class="pr-face"></span></div><div class="pr-bubble"></div></div><div class="pr-fx"></div></div>' +
-      '<div class="pr-bar"><div class="pr-food"></div><div class="pr-acts"></div></div>';
+      '<div class="pr-bar"><div class="pr-tabs" role="tablist"></div><div class="pr-row"><div class="pr-food"></div><div class="pr-acts"></div></div></div>';
     document.body.appendChild(el);
     el.addEventListener('click', e => this.click(e));
     this.bindPet(); this.bindFood();
@@ -11088,7 +11086,7 @@ const PetRoom = {
     el.className = 'pr bg-' + PetLife.bg(kid, i.L) + (night ? ' night' : '') + (i.egg ? ' egg' : '') + (el.classList.contains('out') ? ' out' : '');
     $('.pr-title', el).innerHTML = '';
     el.setAttribute('aria-label', (i.p.n || 'Mein Tier') + ', Level ' + i.L);
-    $('.pr-needs', el).innerHTML = PL_NEEDS.map(([key, t, e]) => '<div class="pr-need' + (n[key] < 35 ? ' low' : '') + '" data-k="' + key + '" aria-label="' + t + '"><span>' + e + '</span><i><b style="width:' + n[key] + '%"></b></i></div>').join('');
+    $('.pr-needs', el).innerHTML = PL_NEEDS.map(([key, t, e]) => '<div class="pr-need' + (n[key] < 35 ? ' low' : '') + '" data-k="' + key + '" data-tab="' + PR_GR.find(g => g[3] === key)[0] + '" aria-label="' + t + '"><span>' + e + '</span><i><b style="width:' + n[key] + '%"></b></i></div>').join('');
     const idx = PL_STAGES.indexOf(st);
     /* Wachsen ohne Schrift: Bilder der Stufen, Balken und so viele Sterne, wie noch fehlen */
     $('.pr-grow', el).innerHTML = '<div class="pg-path">' + PL_STAGES.map((s, j) => '<span class="' + (j < idx ? 'done' : j === idx ? 'on' : '') + '" aria-label="' + s[1] + '">' + s[2] + '</span>').join('<i>›</i>') + '</div>' +
@@ -11104,7 +11102,9 @@ const PetRoom = {
     if (first || this._bg !== bg + night) { this._bg = bg + night; const key = this._bg; Welt.still(el, bg, night, PetLive.use(i) ? null : () => this._bg === key && this.el === el); }
     $('.pr-pet', el).classList.toggle('sleep', night);
     if (first) $('.pr-pet', el).style.left = '50%';
-    const fav = PL_FAV[i.p.e];
+    /* womit fängt die Leiste an? Mit dem, was gerade fehlt – sonst mit dem, was dieses Kind zuletzt offen hatte */
+    if (first) this.gr = i.egg ? 'lieb' : n.h < 35 && f.left ? 'essen' : n.f < 35 ? 'spiel' : n.l < 35 ? 'lieb' : (this.grs || {})[kid] || (f.left ? 'essen' : 'spiel');
+    const fav = PL_FAV[i.p.e]; $('.pr-food', el).dataset.g = i.egg ? 'lieb' : 'essen';
     $('.pr-food', el).innerHTML = PetRoom.foodBar(i, f, ((FW_DATA[i.p.e] && FW_DATA[i.p.e].food) || PL_FOOD).concat(fav ? [fav] : []), fav);
     const others = M.kids().filter(x => x.id !== kid && Pet.get(x.id)).length;
     const bl = FW_BALL.find(b => b.k === w.ball) || FW_BALL[0];
@@ -11120,10 +11120,23 @@ const PetRoom = {
   },
   actBtns(A) { return A.map(([x, e, t]) => '<button type="button" class="pr-a" data-x="' + x + '" aria-label="' + t + '"><span>' + e + '</span></button>').join(''); },
   /* Knöpfe nur neu setzen, wenn sich etwas geändert hat – sonst flackern die Bilder (Ball, Welt) bei jedem Neuzeichnen */
-  /* viele Knöpfe (lebendiges Zimmer): am Tablet stehen sie in zwei Reihen – alle sind zu sehen, niemand muss schieben (die Anzahl je Reihe kennt das Layout über --ac) */
   setActs(A) {
-    const bar = $('.pr-acts', this.el), h = PetRoom.actBtns(A); if (!bar || bar._h === h) return; bar._h = h; bar.innerHTML = h;
-    const n = bar.children.length, two = n > 11, b = bar.closest('.pr-bar'); bar.classList.toggle('two', two); bar.style.setProperty('--ac', Math.ceil(n / 2)); if (b) b.classList.toggle('two', two);
+    const bar = $('.pr-acts', this.el), h = PetRoom.actBtns(A); if (!bar) return; if (bar._h === h) return this.tab(this.gr, true); bar._h = h; bar.innerHTML = h;
+    const l = $$('.pr-a', bar); l.forEach(b => { b.dataset.g = PR_IN[b.dataset.x] || 'schau'; });
+    /* bis sieben Bilder passen ohne Umschalter in eine Reihe */
+    const food = $('.pr-food', this.el).dataset.g, gs = l.length > 7 ? PR_GR.filter(g => g[0] === food || l.some(b => b.dataset.g === g[0])) : [];
+    $('.pr-tabs', this.el).innerHTML = gs.map(([g, e, t, k]) => '<button type="button" class="pr-tab" role="tab" data-tab="' + g + '" data-k="' + k + '" aria-label="' + t + '"><span>' + e + '</span></button>').join('');
+    this.tab(this.gr, true);
+  },
+  /* so viele Bilder stehen höchstens in einer Reihe (der Napf mit den Punkten ist etwas breiter) */
+  reihe() { const n = {}, f = $('.pr-food', this.el); $$('.pr-a', this.el).forEach(b => { n[b.dataset.g] = (n[b.dataset.g] || 0) + 1; }); n[f.dataset.g] = (n[f.dataset.g] || 0) + $$('.pr-fd', f).length + 1.1; return Math.max(4, ...($$('.pr-tab', this.el).length ? Object.values(n) : [Object.values(n).reduce((a, b) => a + b, 0)])); },
+  /* andere Reihe zeigen */
+  tab(g, still) {
+    const el = this.el, bar = el && $('.pr-bar', el); if (!bar) return; const da = $$('.pr-tab', bar).map(b => b.dataset.tab); if (da.length && !da.includes(g)) g = da[0];
+    this.gr = g; (this.grs = this.grs || {})[this.kid] = g; const zeig = x => !da.length || x === g;
+    const n = PetLife.needs(this.kid); $$('.pr-tab', bar).forEach(b => { const on = b.dataset.tab === g; b.classList.toggle('on', on); b.classList.toggle('low', !!b.dataset.k && n[b.dataset.k] < 35); b.setAttribute('aria-selected', on); });
+    $$('.pr-a', bar).forEach(b => { b.hidden = !zeig(b.dataset.g); }); const f = $('.pr-food', bar); f.hidden = !zeig(f.dataset.g);
+    if (!still) { PetSnd.pock(); const r = $('.pr-row', bar); r.classList.remove('neu'); void r.offsetWidth; r.classList.add('neu'); }
   },
   /* ---- Sprechen: das Tier sagt es laut (höhere Stimme) – die Blase zeigt nur, dass es gerade spricht, ohne Schrift ----
      voice=false: leise (nachts immer leise) · o.done: wenn es fertig gesprochen hat · o.pitch: andere Stimmlage */
@@ -11232,7 +11245,7 @@ const PetRoom = {
     };
     body.addEventListener('pointerup', up); body.addEventListener('pointercancel', up);
   },
-  needBar() { if (!this.el) return; const n = PetLife.needs(this.kid); $$('.pr-need', this.el).forEach(x => { const v = n[x.dataset.k]; $('b', x).style.width = v + '%'; x.classList.toggle('low', v < 35); }); },
+  needBar() { if (!this.el) return; const n = PetLife.needs(this.kid); $$('.pr-need', this.el).forEach(x => { const v = n[x.dataset.k]; $('b', x).style.width = v + '%'; x.classList.toggle('low', v < 35); }); $$('.pr-tab', this.el).forEach(x => x.classList.toggle('low', !!x.dataset.k && n[x.dataset.k] < 35)); },
   tickle() { PetSnd.giggle(); this.anim('wiggle', 900); PetLife.add(this.kid, 'f', 6); this.needBar(); this.say(pick(['Hihi, das kitzelt!', 'Hahaha, aufhören!', 'Hihihi!'])); const c = this.center(.4); for (let j = 0; j < 4; j++) this.fx(pick(['😆', '✨', '💛']), c.x + Math.random() * 120 - 60, c.y, { ms: 1200 }); },
   /* ---- Füttern: Essen aufs Tier ziehen oder antippen ---- */
   bindFood() {
@@ -11361,6 +11374,7 @@ const PetRoom = {
     s.el.addEventListener('click', e => { const b = e.target.closest('[data-b]'); if (!b) return; const x = PET_BADGES.find(y => y[0] === b.dataset.b); if (!x) return; PetSnd.pock(); this.say(x[2] + '! ' + x[3].replace('×', ' mal') + (have[x[0]] ? '. Das hast du geschafft!' : '. Das schaffst du noch!')); });
   },
   click(e) {
+    const tb = e.target.closest('[data-tab]'); if (tb) { this.touch(); return this.tab(tb.dataset.tab); }
     const b = e.target.closest('[data-x]'); if (!b) return; this.touch();
     const x = b.dataset.x;
     if (x === 'close') return this.close();
@@ -11850,7 +11864,7 @@ const PetScene = (() => {
       if (ra) {
         /* ganze Welt auf einer Seite: Alles, was es zu sehen und anzutippen gibt, liegt zwischen den Leisten. Bleibt Platz übrig, ist oben mehr Himmel und vorn mehr Boden – dort läuft das Tier auch */
         const bw = W - ra.l - ra.r, bh = H - ra.t - ra.b, him = .045, nz = 1 - frei - him, k = Math.min(bw / sc.W, bh / (nz * sc.H)), rest = Math.max(0, bh - nz * sc.H * k);
-        dw = sc.W * k; dh = sc.H * k; x0 = ra.l + (bw - dw) / 2; y0 = ra.t - him * dh + rest * .38; vorn = H - ra.b;
+        dw = sc.W * k; dh = sc.H * k; x0 = ra.l + (bw - dw) / 2; y0 = ra.t - him * dh + rest * .26; vorn = H - ra.b;
       } else {
         const Hp = sc.welt ? Math.min(H, Math.max(H * .6, (H - bot) / (1 - frei))) : H, vis = (sc.bottom - sc.top) / 100, k = Math.max(W / sc.W, Hp / (vis * sc.H)); dw = sc.W * k; dh = sc.H * k;
         /* Unterkante des Bildes: sonst am Bildschirmrand. Welten: so, dass der freie Rand unten gerade hinter der Leiste liegt – dafür darf oben ein schmaler Streifen Himmel fehlen (höchstens 6 %) */
@@ -11868,6 +11882,7 @@ const PetScene = (() => {
       root.style.background = !sc.welt ? '' : ra && c ? 'linear-gradient(rgba(0,10,40,.13),rgba(0,10,40,0) ' + px(Math.max(1, y0)) + '),linear-gradient(rgba(0,20,0,0) ' + px(ub) + ',rgba(0,20,10,.16)),linear-gradient(' + c[0] + ' ' + px(yh) + ',' + c[1] + ' ' + px(yh) + ')' : (sc.bo || [])[sc.nacht ? 1 : 0] || '';
       const mk = ra ? [y0 > 2 || ext ? kante('to bottom', y0 > 2 ? dh * .06 : 0, ext ? dh * .07 : 0) : '', x0 > 2 ? kante('to right', 16, 16) : ''].filter(Boolean).join(',') : '';
       bg.style.webkitMaskImage = bg.style.maskImage = mk; bg.style.webkitMaskComposite = mk ? 'source-in' : ''; bg.style.maskComposite = mk ? 'intersect' : '';
+      if (S.dinge) Welt.aufstellen(S);
       for (const ob of S.objs) ob.layout && ob.layout();
       const d = dpr(); cvs.width = Math.round(W * d); cvs.height = Math.round(H * d); cvs.style.width = W + 'px'; cvs.style.height = H + 'px';
     };
@@ -11883,6 +11898,7 @@ const PetScene = (() => {
     /* Mitte der Wiese: der Durchschnitt der Ecken. Liegt der gar nicht auf der Wiese (See mit vielen Ecken am Ufer), dann die Stelle mit dem meisten Platz ringsum – von hier aus sucht clampLawn, sie muss also immer trocken sein */
     S.lawnC = () => {
       if (!S.lawn) return { X: S.cx, Z: S.Zmax * .2 }; if (S.lc) return S.lc;
+      if (S.ext > S.dh * .28) { const q = S.unproj(S.cx, S.y0 + S.dh + S.ext * .64); if (S.onLawn(q.X, q.Z, 30)) return S.lc = { X: q.X, Z: q.Z }; }      // hochkant: vorn in der Mitte, zwischen den Dingen links und rechts (Welt.aufstellen)
       const mi = S.sc && S.sc.mitte; if (mi) { const my = S.y0 + mi[1] / 100 * S.dh, q = S.unproj(S.x0 + mi[0] / 100 * S.dw, S.ext > 20 ? my + (S.yn - my) * .55 : my); if (S.onLawn(q.X, q.Z, 30)) return S.lc = { X: q.X, Z: q.Z }; }      // Welt gibt ihren Stammplatz selbst an
       const q = S.unproj(S.lawn.reduce((a, p) => a + p[0], 0) / S.lawn.length, Math.min(S.yn - 20, S.proj(0, S.Zmax * .2).y)); let c = { X: q.X, Z: q.Z };
       if (!S.onLawn(c.X, c.Z, 60)) {
@@ -12436,30 +12452,22 @@ const LVR = {
     return L;
   },
   /* ---------- Die ganze Welt auf EINER Seite – nichts ragt über den Rand, niemand muss schieben ----------
-     Je nach Bildschirm stehen die Leisten anders (steht als data-form am Zimmer, das Aussehen macht die CSS-Datei):
+     Unten steht nur eine Reihe Bilder mit den Umschaltern (steht als data-form am Zimmer, das Aussehen macht die CSS-Datei):
      quer  = breites Tablet: Die Welt füllt den Bildschirm genau, die Leiste liegt unten auf dem freien Rand (nur wenn dabei nichts abgeschnitten wird)
-     flach = kleines Tablet oder Handy quer: Futter links, Knöpfe rechts, die Welt ganz dazwischen
-     hoch  = hochkant (oder fast quadratisch): alle Knöpfe unten in Reihen, die Welt so breit wie der Bildschirm, darüber mehr Himmel, davor mehr Wiese
-     Gewählt wird die Aufteilung, in der die Welt am größten ist; die Knöpfe so groß wie möglich (--sp = Knöpfe je Reihe, --kn = ihre Größe, --fd = Größe des Futters) */
+     flach = kleiner Bildschirm quer: oben eine einzige Zeile, unten Umschalter und Reihe nebeneinander, die Welt ganz dazwischen
+     hoch  = hochkant: Umschalter über der Reihe, die Welt so breit wie der Bildschirm, darüber mehr Himmel, davor mehr Wiese
+     --kn = Größe der Bilder: so groß wie möglich, für alle Gruppen gleich (die Leiste bleibt beim Umschalten gleich hoch) */
   form(R) {
-    const el = R.el, W = el.clientWidth || innerWidth, H = el.clientHeight || innerHeight, n = $$('.pr-acts .pr-a', el).length || 22, nf = $$('.pr-food .pr-fd', el).length || 1, K = 800 * .825, mut = b => Math.min(1, b / 50);
-    let f = 'quer', b = null;
-    if (!(W >= 1270 && H - 140 >= W * .49 && (H - 140) / .87 * 1.6 <= W + 2)) {
-      const fl = { v: -1 }, ho = { v: -1 };
-      for (let c = 2; c <= 6; c++) for (let a = Math.min(60, Math.floor((H - 78) / Math.ceil(n / c)) - 6); a >= 34; a -= 2) { const k = Math.min((W - c * (a + 6) - 104) / 1280, (H - 74) / K), v = k * mut(a); if (v > fl.v + .002) Object.assign(fl, { v, sp: c, ab: a }); }
-      for (let c = 14; c >= 5; c--) { const a = Math.min(60, Math.floor((W - 38) / c) - 6); if (a < 34) continue; const z = Math.ceil(n / c), k = Math.min(W / 1280, (H - (W <= 600 ? 150 : 104) - (W >= 1100 ? 156 : 102 + z * (a + 6))) / K), v = k * mut(a) + a * 1e-5; if (v > ho.v) Object.assign(ho, { v, sp: c, ab: a }); }
-      f = fl.v > ho.v ? 'flach' : 'hoch'; b = f === 'flach' ? fl : ho;
-    }
-    el.dataset.form = f; const st = el.style; if (!b || !b.sp) return;
-    st.setProperty('--sp', b.sp); st.setProperty('--kn', b.ab + 'px');
-    st.setProperty('--fd', Math.max(34, Math.min(60, f === 'flach' ? Math.floor((H - 140) / nf) - 6 : Math.floor((W - 44 - (W < 480 ? 66 : 146)) / nf) - 8)) + 'px');
+    const el = R.el, W = el.clientWidth || innerWidth, H = el.clientHeight || innerHeight, nt = $$('.pr-tab', el).length, sp = R.reihe();
+    const f = W < 760 || W < H * 1.05 ? 'hoch' : W >= 1270 && H - 104 >= W * .49 && (H - 104) / .87 * 1.6 <= W + 2 ? 'quer' : 'flach', max = f === 'hoch' ? (W >= 700 ? 84 : W >= 560 ? 74 : 60) : H < 460 ? 48 : H < 640 ? 62 : 74;
+    const tb = f === 'hoch' ? Math.min(W >= 560 ? 60 : 50, Math.floor((W - 24) / Math.max(1, nt)) - 8) : Math.min(56, max - 8), platz = f === 'hoch' ? W - 44 : W - 60 - (nt ? nt * (tb + 6) + 26 : 0), kn = Math.max(38, Math.min(max, Math.floor((platz + 7) / sp) - 7));
+    el.dataset.form = f; const st = el.style; st.setProperty('--kn', kn + 'px'); st.setProperty('--tb', tb + 'px'); st.setProperty('--rb', Math.round(sp * (kn + 7) - 7) + 'px');      // --rb: Breite der längsten Reihe – so stehen die Umschalter immer an derselben Stelle
     if (f === 'flach') { const r = $('.pr-needs', el).getBoundingClientRect(); st.setProperty('--gl', Math.round(r.right - el.getBoundingClientRect().left + 8) + 'px'); }
   },
-  /* so viel Platz brauchen die Leisten ringsum (für den Motor); null = quer, das Bild füllt den Bildschirm */
+  /* so viel Platz brauchen die Leisten oben und unten (für den Motor); null = quer, das Bild füllt den Bildschirm */
   rahmen(R) {
     const el = R.el, f = el && el.dataset.form; if (!f || f === 'quer') return null;
-    const s = $('.pr-stage', el).getBoundingClientRect(), r = q => $(q, el).getBoundingClientRect(), t = Math.max(0, r('.pr-grow').bottom - s.top);
-    return f === 'hoch' ? { l: 0, r: 0, t, b: this.barH(R) } : { l: r('.pr-food').right - s.left + 6, r: s.right - r('.pr-acts').left + 6, t: t + 4, b: Math.max(6, s.bottom - r('.pr-acts').bottom) };
+    const s = $('.pr-stage', el).getBoundingClientRect(); return { l: 0, r: 0, t: Math.max(0, $('.pr-grow', el).getBoundingClientRect().bottom - s.top) + (f === 'flach' ? 4 : 0), b: this.barH(R) + (f === 'flach' ? 4 : 0) };
   },
   fit(R, L) { this.form(R); L.fitBot = this.barH(R); L.nAct = $$('.pr-acts .pr-a', R.el).length; L.fitW = innerWidth; L.fitH = innerHeight; },
   /* Bildschirm gedreht oder Fenster anders: Aufteilung neu, das Tier (oder Ei) steht wieder an seinem Platz */
@@ -12468,7 +12476,7 @@ const LVR = {
     if (L.egg) { const c = S.lawnC(); L.egg.X = c.X; L.egg.Z = c.Z; } this.rehome(R, L);
   },
   /* so hoch ragt die Leiste unten ins Bild */
-  barH(R) { const st = $('.pr-stage', R.el), b = $('.pr-bar', R.el); return !st || !b || R.el.dataset.form === 'flach' ? 0 : Math.round(Math.max(0, st.getBoundingClientRect().bottom - b.getBoundingClientRect().top)); },
+  barH(R) { const st = $('.pr-stage', R.el), b = $('.pr-bar', R.el); return !st || !b ? 0 : Math.round(Math.max(0, st.getBoundingClientRect().bottom - b.getBoundingClientRect().top)); },
   /* andere Welt gewählt: Das Tier steht wieder an einem guten Platz mitten im Bild; was es gerade tat (baden, Ball holen), ist vorbei */
   rehome(R, L) {
     const S = L.S, P = L.P, B = L.B; if (L.sw) { L.sw = null; if (L.game === 'swim') L.game = null; }
@@ -12486,7 +12494,7 @@ const LVR = {
   /* Futter und Spiele in den Leisten (alles ohne Schrift) */
   food(R, i) {
     const d = PetLive.data(i.p.e), f = PetLife.food(R.kid), fav = d && d.fav, list = ((d && d.food) || PL_FOOD).concat(fav ? [fav] : []);
-    $('.pr-food', R.el).innerHTML = R.foodBar(i, f, list, fav);
+    $('.pr-food', R.el).innerHTML = R.foodBar(i, f, list, fav); $('.pr-food', R.el).dataset.g = i.egg ? 'lieb' : 'essen';
   },
   acts(R, i) {
     const others = M.kids().filter(x => x.id !== R.kid && Pet.get(x.id)).length;
@@ -12585,7 +12593,8 @@ const LVR = {
       L.idleT -= dt; if (L.idleT > 0 || Date.now() < R.busy) return;
       const r = Math.random();
       if (r < .16 && this.chase(R)) return;   // einen Schmetterling jagen, der im Gras sitzt
-      if (r < .5) { const q = S.randLawn(.04, .5, P.mg()); this.setMode(R, 'walk'); P.go(q.X, q.Z, false, () => this.setMode(R, 'idle', rnd(1.5, 3.5))); }
+      if (r < .5) { const vorn = S.ext > S.dh * .28 && Math.random() < .75, q = S.randLawn(vorn ? 0 : .04, vorn ? Math.min(.5, S.f / S.Zmax) : .5, P.mg()); this.setMode(R, 'walk');      // hochkant bleibt es meistens vorn, wo es groß zu sehen ist
+        P.go(q.X, q.Z, false, () => this.setMode(R, 'idle', rnd(1.5, 3.5))); }
       else if (r < .72) this.setMode(R, 'sniff');
       else if (r < .85) { this.setMode(R, 'idle', rnd(1.5, 3)); P.faceT = -P.faceT; }
       else this.setMode(R, 'rest');
@@ -15227,6 +15236,13 @@ const WeltSnd = {
 
 /* Farbe des Bildes ganz oben und ganz unten: [oben Tag, oben Nacht, unten Tag, unten Nacht] – damit gehen Himmel und Boden über dem und unter dem Bild ohne Kante weiter */
 const WELT_RAND = { garten: ['#7accff', '#0b123e', '#41a14c', '#265a49'], see: ['#6fc7ff', '#0b123e', '#3c9b48', '#245747'], strand: ['#36b7f2', '#0b1240', '#ebc777', '#7b6d5e'], wald: ['#1a4e62', '#153e59', '#134640', '#103841'], bauernhof: ['#75c9ff', '#0b123e', '#3d9c48', '#245847'], schloss: ['#70c3ff', '#0b123e', '#429e4a', '#275948'], schnee: ['#80c9ff', '#090e38', '#cfe2f5', '#7d8bab'], meer: ['#b5f4f6', '#162758', '#c8a764', '#6a5d55'], dschungel: ['#80d8f2', '#081439', '#2d8842', '#1d5243'], jahrmarkt: ['#70c3ff', '#0a1140', '#a3b172', '#5d695d'], weltraum: ['#1a1251', '#090a2c', '#42358f', '#2f2976'], wolken: ['#90ccff', '#0b113d', '#e9ddfb', '#8c88af'], zucker: ['#ffc3de', '#191149', '#73d3a3', '#49867e'], drachen: ['#70c5ff', '#0b113b', '#4c9c48', '#2c5847'], mond: ['#161a53', '#070a2c', '#a8b0c5', '#727b9a'] };
+/* Hochkant (Handy, Tablet hochkant) ist vor dem Bild viel freier Boden. Dorthin rücken Dinge aus der vorderen Reihe: Näher heißt größer – so ist der Bildschirm gefüllt, und auch kleine Finger treffen.
+   bleibt = gehört zum Hintergrund · dazu = steht weiter hinten, darf aber mit nach vorn · leih = kommt aus einer anderen Welt zu Besuch, weil hier vorn sonst zu wenig steht (nur hochkant zu sehen)
+   Tonleitern (Glocken, Röhren, Sterne …) rücken gemeinsam. */
+const WELT_VORN = {
+  bauernhof: { dazu: ['heu', 'schaf', 'traktor'] }, drachen: {}, dschungel: { dazu: ['frosch'], leih: [['garten', 'schnecke'], ['garten', 'kaefer']] }, garten: { bleibt: ['frosch'] }, jahrmarkt: {}, meer: {}, mond: { bleibt: ['alien'] },
+  schloss: { bleibt: ['glocke1', 'glocke2', 'glocke3'] }, schnee: { bleibt: ['baum'] }, see: { leih: [['garten', 'strauch'], ['garten', 'schnecke'], ['garten', 'kaefer']] }, strand: {}, wald: { bleibt: ['tuer', 'bach'], dazu: ['igel'] }, weltraum: {}, wolken: { leih: [['schloss', 'krone'], ['schnee', 'geschenke']] }, zucker: { dazu: ['muffin'] }
+};
 const Welt = {
   data: new Map(),                                   // Schlüssel → Promise auf { dinge, props }
   def(k) { return (typeof FW_WELT !== 'undefined' && FW_WELT.find(w => w.k === k)) || null; },
@@ -15269,11 +15285,44 @@ const Welt = {
     }
     if (S.dead || S.sc !== sc) return;
     sc.props = props; if (S.redecorate) S.redecorate();
-    S.dinge = [];
-    for (const t of d.dinge.map(x => this.ganz(x))) {
-      const th = this.thing(S, t); S.dinge.push(th);
-      if (t.s) this.img(t.s).then(c => { if (c && !S.dead && S.sc === sc) { th.m1 = this.mask(c); th.t = S.texOf(c); } });
-      if (t.s2) this.img(t.s2).then(c => { if (c && !S.dead && S.sc === sc) { th.m2 = this.mask(c); th.t2 = S.texOf(c); } });
+    const gast = await this.gaeste(S, sc); if (S.dead || S.sc !== sc) return;
+    S.dinge = []; d.dinge.forEach(x => this.stell(S, sc, { ...this.ganz(x) })); gast.forEach(x => this.stell(S, sc, x)); this.aufstellen(S);
+  },
+  stell(S, sc, t) {
+    const th = this.thing(S, t); S.dinge.push(th);
+    if (t.s) this.img(t.s).then(c => { if (c && !S.dead && S.sc === sc) { th.m1 = this.mask(c); th.t = S.texOf(c); } });
+    if (t.s2) this.img(t.s2).then(c => { if (c && !S.dead && S.sc === sc) { th.m2 = this.mask(c); th.t2 = S.texOf(c); } });
+  },
+  /* Besuch aus einer anderen Welt: nur holen, wenn er auch gebraucht wird (hochkant), und nur einmal je Szene */
+  async gaeste(S, sc) {
+    const lei = (WELT_VORN[sc.welt] || {}).leih || []; if (!lei.length || S.gda === sc || !(S.ext / S.dh > .28)) return []; S.gda = sc;
+    const q = await Promise.all([...new Set(lei.map(x => x[0]))].map(async w => [w, await this.load(w)]));
+    return lei.map(([w, id]) => { const m = q.find(x => x[0] === w)[1], t = m && m.dinge.find(x => x.id === id); return t && { ...this.ganz(t), id: 'gast_' + id, gast: true }; }).filter(Boolean);
+  },
+  /* Dinge auf dem freien Boden vor dem Bild verteilen (siehe WELT_VORN): zwei ganz nach vorn, links und rechts – die Mitte bleibt für das Tier –, bis zu vier auf halbem Weg, der Rest bleibt im Bild.
+     Wird bei jedem neuen Maß gerechnet (gedreht, andere Leiste); quer steht alles an seinem alten Platz. */
+  aufstellen(S) {
+    const D = S.dinge, w = S.sc && WELT_VORN[S.sc.welt]; if (!D) return; for (const t of D) { if (!t.d0) t.d0 = { b: t.d.b, h: t.d.h, y: t.d.y }; Object.assign(t.d, t.d0); t.da = false; }
+    const frei = S.ext / S.dh * 100; if (!w || !(frei > 28)) return;
+    if (w.leih && S.gda !== S.sc) { const sc = S.sc; this.gaeste(S, sc).then(g => { if (!g.length || S.dead || S.sc !== sc || !S.dinge) return; g.forEach(x => this.stell(S, sc, x)); this.aufstellen(S); }); }      // erst quer geöffnet, dann gedreht
+    /* einzelne Dinge und Tonleitern, von links nach rechts: Mitte, Breite, Höhe, Fuß (in % des Bildes) */
+    const nein = w.bleibt || [], ja = w.dazu || [], ein = {}, maß = l => { const x0 = Math.min(...l.map(t => t.d.b[0])), x1 = Math.max(...l.map(t => t.d.b[0] + t.d.b[2])), y = Math.max(...l.map(t => t.d.y)); return { l, x: (x0 + x1) / 2, w: x1 - x0, h: y - Math.min(...l.map(t => t.d.b[1])), y }; };
+    for (const t of D) {
+      const d = t.d; if (!d.s || d.nur || nein.includes(t.id) || /^(trink|schwimm|bad|zu|sonne|mond)$/.test(d.a) || !(d.gast || ja.includes(t.id) || (d.y >= 78 && d.y < 92 && d.b[2] <= 21))) continue;
+      const g = d.a === 'klang' ? t.id.replace(/\d+$/, '') : t.id; (ein[g] = ein[g] || []).push(t);
+    }
+    const U = Object.values(ein).flatMap(l => { const a = maß(l); return l.length > 1 && a.w > 36 ? l.map(t => maß([t])) : [a]; }).sort((a, b) => a.x - b.x); if (!U.length) return;
+    const eng = S.W < 560, setz = (u, x, y, k) => { for (const t of u.l) { const q = b => b && [x + (b[0] - u.x) * k, y + (b[1] - u.y) * k, b[2] * k, b[3] * k]; t.d.b = q(t.d0.b); t.d.h = q(t.d0.h); t.d.y = y + (t.d0.y - u.y) * k; t.da = true; } u.r = [x - u.w * k / 2, y - u.h * k, x + u.w * k / 2, y]; };
+    /* wer steht ganz vorn? Je Seite das größte Stück; hat eine Seite nichts, eins von der anderen */
+    const gr = l => l.slice().sort((a, b) => b.w * b.h - a.w * a.h)[0]; let li = gr(U.filter(u => u.x < 50)), re = gr(U.filter(u => u.x >= 50)); if (!li) li = gr(U.filter(u => u !== re)); if (!re) re = gr(U.filter(u => u !== li));
+    /* auf halbem Weg: bis zu vier, gleichmäßig über die Breite */
+    const mi = U.filter(u => u !== li && u !== re), nimm = mi.length <= 4 ? mi : Array.from({ length: 4 }, (_, i) => mi[Math.round(i * (mi.length - 1) / 3)]), pl = 100 / Math.max(1, nimm.length);
+    nimm.forEach((u, i) => { const k = Math.min(1.55, pl * .84 / u.w, 30 / u.h); setz(u, Math.min(99 - u.w * k / 2, Math.max(1 + u.w * k / 2, pl * (i + .5))), 100 + frei * (i % 2 ? .37 : .29), k); });
+    /* ganz vorn: so groß, dass dahinter nichts Wichtiges verschwindet */
+    for (const u of [li, re]) {
+      if (!u) continue; let k = Math.min(2.3, (eng ? 33 : 27) / u.w, frei * .8 / u.h); const ort = () => { const wd = u.w * k / 2; setz(u, u === li ? Math.max(wd + 1.5, eng ? 0 : 14) : Math.min(98.5 - wd, eng ? 100 : 86), 100 + frei - Math.min(5, frei * .06), k); };
+      const eck = a => Math.max(0, Math.min(a.r[2], u.r[2]) - Math.max(a.r[0], u.r[0])) * Math.max(0, Math.min(a.r[3], u.r[3]) - Math.max(a.r[1], u.r[1])) / ((a.r[2] - a.r[0]) * (a.r[3] - a.r[1]));
+      for (ort(); k > 1.15 && nimm.some(a => eck(a) > .12); ort()) k -= .07;
     }
   },
   /* ruhiges Zimmer und Spieltreff: Bild der Welt als Hintergrund, Riesenrad, Rakete, Iglu … als stilles Bild an ihrem Platz (ok = null: nur der Hintergrund) */
@@ -15298,7 +15347,7 @@ const Welt = {
   thing(S, d) {
     const clamp = PetScene.clamp, lerp = PetScene.lerp, ease = { o: t => 1 - (1 - t) * (1 - t), i: t => t * t, io: t => t < .5 ? 2 * t * t : 1 - 2 * (1 - t) * (1 - t), l: t => t };
     const th = { kind: 'ding', d, id: d.id, t: null, t2: null, ox: 0, oy: 0, rot: 0, sx: 1, sy: 1, al: 1, fr: 0, a2: 0, x2: 0, y2: 0, r2: 0, q: [], cur: null, busy: false, on: false, said: 0,
-      vis() { return !(d.nur === 't' && S.nightOn) && !(d.nur === 'n' && !S.nightOn); },
+      vis() { return !(d.nur === 't' && S.nightOn) && !(d.nur === 'n' && !S.nightOn) && !(d.gast && !this.da); },
       z() { return d.z === 'h' ? 1e9 : d.z === 'v' ? -1e9 : S.unproj(S.cx, S.y0 + d.y / 100 * S.dh).Z; },
       /* Rahmen auf dem Bildschirm (mit Versatz) */
       rect() { return { x: S.x0 + (d.b[0] + this.ox) / 100 * S.dw, y: S.y0 + (d.b[1] + this.oy) / 100 * S.dh, w: d.b[2] / 100 * S.dw, h: d.b[3] / 100 * S.dh }; },
@@ -17151,6 +17200,7 @@ const Pflege = {
       for (const [, e] of es) if (e.img && /^kt_/.test(e.img)) { let used = false; for (const [d2, day2] of Object.entries(days)) if (d2 >= cutKt) for (const x of Object.values(day2 || {})) if (x && x.img === e.img) used = true; if (!used) Blobs.del(e.img); }
     }
     for (const d of Object.keys(S().aiuse || {})) if (d < Dt.add(td, -14)) u['aiuse/' + d] = null;                 // Tageszähler der KI
+    for (const [z, l] of Object.entries(S().vcm || {})) for (const [k, at] of Object.entries(l || {})) if (now - (+at || 0) > 7 * DAY) u['vcm/' + z + '/' + k] = null;      // verpasste Anrufe, die niemand mehr abholt
     for (const [id, d] of Object.entries(S().dev || {})) if (d && id !== D.id && now - (+d.seen || 0) > 365 * DAY) { u['dev/' + id] = null; if (getP(S(), 'push/subs/' + id)) u['push/subs/' + id] = null; }
   }
 };
@@ -20532,7 +20582,8 @@ if (typeof Weg !== 'undefined') { const b0 = Weg.banner; Weg.banner = function (
    Zwei Arten: mit Video – oder als Telefon-Anruf nur mit Ton (au: 1), das können Erwachsene wählen; die Kamera bleibt dann auf beiden Seiten aus. Kinder rufen immer mit Video an.
    Nichts passiert heimlich: Das angerufene Gerät zeigt groß und mit Ton, wer anruft, und es muss immer jemand annehmen. Im Auto gibt es keine Anrufe.
    vc/<id>: f { d Gerät, m Person, w Wand-Tablet, k Kind, n Name }, t Ziel ('wall' oder Person), at, au nur Ton, hb Lebenszeichen, st 'r' klingelt | 'c' verbunden | 'e' vorbei, e Grund,
-            o { s Angebot, n Nummer }, a { s Antwort, n, d Gerät }, win Gerät, das zuerst abgenommen hat, ri/<gerät> klingelt dort, no/<gerät> abgelehnt, ca|cb/<n> Wege (ICE) */
+            o { s Angebot, n Nummer }, a { s Antwort, n, d Gerät }, win Gerät, das zuerst abgenommen hat, ri/<gerät> klingelt dort, no/<gerät> abgelehnt, ca|cb/<n> Wege (ICE)
+   vcm/<ziel>/<wer>: Zeit – vergeblich angerufen (nur beim Wand-Tablet und bei Geräten der Kinder: Dort klingelt es nur, solange die App offen ist) */
 const RUF_MS = 45000, RUF_HB = 3000, RUF_STILL = 7000, RUF_STUN = [{ urls: ['stun:stun.cloudflare.com:3478', 'stun:stun.l.google.com:19302'] }];
 /* Bildgröße in Stufen: [kürzere Seite, Bilder je Sekunde, kbit/s]. Handys fangen mit der besten an, Tablets eine kleiner. Kommt ein Gerät nicht hinterher, geht es im Gespräch noch
    kleiner – für das eigene Bild und für das, was die andere Seite schickt: lieber etwas gröber als Knöpfe, die hängen. */
@@ -20564,9 +20615,10 @@ const Ruf = {
   /* eigene Geräte einer Person; was sich 30 Tage nicht gemeldet hat, zählt nicht mehr (alter Versuch, verkauftes Handy) */
   own(m) { return this.devs().filter(d => d.m === m && d.ro !== 'wall' && d.ro !== 'car' && d.id !== D.id && Date.now() - (+d.seen || 0) < 30 * 864e5).sort((a, b) => (b.seen || 0) - (a.seen || 0)); },
   phone(m) { const s = getP(S(), 'push/subs') || {}; return this.own(m).length > 0 || Object.entries(s).some(([id, x]) => id !== D.id && x && x.m === m); },
-  targets() {
-    const t = M.parents().concat(M.kids()).filter(p => p.id !== (isWall() ? '' : D.m) && this.phone(p.id)).map(p => ({ k: p.id, n: p.n, m: p }));      // Kinder nur, wenn sie ein eigenes Gerät haben
-    const w = !isWall() && this.hasWall() ? [{ k: 'wall', n: 'Tablet', wall: true }] : []; return (M.get(D.m) || {}).r === 'k' ? t.concat(w) : w.concat(t);      // auf dem Gerät eines Kindes stehen Papa und Mama vorne
+  /* Im Kids-Modus gibt es nur Papa und Mama – kein Tablet an der Wand, keine Geschwister (alle = trotzdem alle, für den Hörer der Erwachsenen dahinter) */
+  targets(alle) {
+    const nurP = !alle && typeof Kids !== 'undefined' && Kids.on(), t = M.parents().concat(nurP ? [] : M.kids()).filter(p => p.id !== (isWall() ? '' : D.m) && this.phone(p.id)).map(p => ({ k: p.id, n: p.n, m: p }));      // Kinder nur, wenn sie ein eigenes Gerät haben
+    const w = !nurP && !isWall() && this.hasWall() ? [{ k: 'wall', n: 'Tablet', wall: true }] : []; return (M.get(D.m) || {}).r === 'k' ? t.concat(w) : w.concat(t);      // auf dem Gerät eines Kindes stehen Papa und Mama vorne
   },
   /* Kann eine Mitteilung dort klingeln, auch wenn die App zu ist? (Fire-Tablets können das nicht, und auf manchen Handys sind Mitteilungen aus) */
   weckbar(k) { return Object.entries(getP(S(), 'push/subs') || {}).some(([id, x]) => id !== D.id && x && x.s && x.m === k); },
@@ -20624,7 +20676,7 @@ const Ruf = {
   /* ---------- anrufen ---------- */
   async call(to, kid, au = this.nurTon()) {
     if (!this.can()) return toast('Anrufe gehen auf diesem Gerät nicht.', { bad: true });
-    if (this.cur || Date.now() - this.last < 1500) return; this.last = Date.now(); this.mis = null; this.rail();
+    if (this.cur || Date.now() - this.last < 1500) return; this.last = Date.now(); this.erl(to);
     const t = this.targets().find(x => x.k === to); if (!t) return toast('Dieses Gerät ist gerade nicht erreichbar.', { bad: true });
     if (t.wall && this.nacht() && !await UI.confirm('Am Tablet ist gerade Nachtruhe. Trotzdem klingeln?', { ok: 'Ja, klingeln' })) return; if (this.cur) return;
     const id = this.id(), c = this.cur = { id, role: 'a', to, t, kid: kid || '', st: 'r', n: 0, cand: [], got: 0, t0: Date.now(), front: true, lv: this.lv0(), au: !!au };
@@ -20771,20 +20823,21 @@ const Ruf = {
     setTimeout(() => { if (c.role === 'a' || !remote || getP(S(), 'vc/' + c.id + '/st') === 'e') this.quiet(c.id, null, 'DELETE'); }, c.role === 'a' || !remote ? 4000 : 12000);
     this.ton(c); for (const k of ['hb', 'sag', 'wd', 'tick']) clearInterval(c[k]); for (const k of ['to2', 'ps', 'ct', 'lost', 'bz', 'sg']) clearTimeout(c[k]);
     this.stopMedia(c); try { c.pc && c.pc.close(); } catch (e) { }
-    const m = c.role === 'a' && c.st === 'r', wer = c.t ? (c.t.wall ? 'Am Tablet' : this.big() ? this.call4(c.to) : c.t.n) : '';
-    const tx = (c.role === 'a' ? { miss: this.still(c) ? 'Nicht erreichbar – dort ist der Familienplaner gerade nicht offen.' : wer + (c.t.wall ? ' geht gerade niemand ran.' : ' geht gerade nicht ran.'), no: wer + (c.t.wall ? ' wurde abgelehnt.' : ' kann gerade nicht.'), busy: wer + (c.t.wall ? ' wird gerade telefoniert.' : ' telefoniert gerade.') } : {})[why]      // diese drei sieht nur, wer angerufen hat
+    /* nicht erreicht: beim Wand-Tablet und bei den Kindern den Anruf hinterlegen (wer sich nur vertippt hat, nicht) */
+    const m = c.role === 'a' && c.st === 'r', still = this.still(c), da = m && !c.win && !!c.t && (why === 'miss' || why === 'busy' || (why === 'hang' && !remote && Date.now() - c.t0 > 2500)) && this.merk(c), merkt = still && da && !c.t.wall ? c.t.n + ' sieht beim nächsten Öffnen, dass du angerufen hast.' : '', wer = c.t ? (c.t.wall ? 'Am Tablet' : this.big() ? this.call4(c.to) : c.t.n) : '';
+    const tx = (c.role === 'a' ? { miss: still ? (merkt ? 'Nicht erreichbar. ' + merkt : 'Nicht erreichbar – dort ist der Familienplaner gerade nicht offen.') : wer + (c.t.wall ? ' geht gerade niemand ran.' : ' geht gerade nicht ran.'), no: wer + (c.t.wall ? ' wurde abgelehnt.' : ' kann gerade nicht.'), busy: wer + (c.t.wall ? ' wird gerade telefoniert.' : ' telefoniert gerade.') } : {})[why]      // diese drei sieht nur, wer angerufen hat
       || { net: 'Die Verbindung kam nicht zustande.', else: 'Auf einem anderen Gerät angenommen.' }[why];
     /* auch wer vorher auflegt, hat angerufen: Die Mitteilung „verpasst“ ersetzt dann das „ruft an“ auf dem Handy */
     if (m && !c.win && c.t && !c.t.wall && (why === 'miss' || (c.np && (why === 'busy' || (why === 'hang' && !remote))))) this.missed(c);
     if (c.role === 'b') this.tidy();
-    this.bye(c, tx || (c.t1 ? 'Gespräch beendet – ' + this.dauer(c) : ''), m || why === 'net');
+    this.bye(c, tx || (c.t1 ? 'Gespräch beendet – ' + this.dauer(c) : ''), m || why === 'net'); if (merkt && why === 'hang') toast(esc(merkt), { ms: 6000 });
     if (why === 'net' && !isWall()) toast('Tipp: Unterwegs hilft oft die kostenlose Umleitung – unter Mehr → Anrufen.', { ms: 7000 });
     document.body.classList.remove('rufon', 'rufc'); Wake.sync(); this.streams(true);
     /* was sich währenddessen in der Familie geändert hat, jetzt nachzeichnen */
     UI.refresh(); if (Kids.el) Kids.refresh(); if (typeof Mit !== 'undefined') setTimeout(() => Mit.check(), 4000);
     if (c.door && isWall() && Date.now() - (c.door.at || 0) < 4 * 60000) setTimeout(() => Bell.ring(c.door).catch(() => { }), 500);
-    /* am Tablet verpasst: das Gesicht bleibt mit einem Punkt am 📹-Knopf stehen – antippen ruft zurück */
-    if (c.role === 'b' && this.big()) { if (c.st === 'r' && !c.acc && why !== 'else' && why !== 'no') this.mis = { m: c.from.m || '', at: Date.now() }; else this.mis = null; this.rail(); if (typeof Kids !== 'undefined' && Kids.el) Kids.draw(); }
+    /* verpasst: das Gesicht trägt einen roten Punkt – antippen ruft zurück. Abgelehnt, angenommen oder woanders angenommen: kein Punkt (mehr) */
+    if (c.role === 'b') { const k = c.from.w ? 'wall' : c.from.m || ''; if (c.st !== 'r' || c.acc || why === 'else' || why === 'no') this.erl(k); else if (this.big()) this.mis[k] = Date.now(); this.rail(); if (typeof Kids !== 'undefined' && Kids.el) Kids.draw(); }
   },
   fail(c, t, kid) { if (this.cur !== c) return; Log.add('Anruf: ' + t); this.end('err'); toast(esc(t), { bad: true, ms: 7000 }); if (this.big() && kid) Say.say(kid); },
   stopMedia(c) { try { c.me && c.me.getTracks().forEach(t => t.stop()); } catch (e) { } },
@@ -20876,19 +20929,46 @@ const Ruf = {
   /* kurzer Hinweis mitten im Gespräch (die üblichen Meldungen liegen hinter dem Bild) */
   note(c, t) { $$('.rf-note', c.el).forEach(x => x.remove()); const d = document.createElement('div'); d.className = 'rf-door rf-note'; d.textContent = t; c.el.appendChild(d); setTimeout(() => d.remove(), 5000); },
   fly(e, them) { const c = this.cur; if (!c || !c.el || !RUF_EMO.includes(e)) return; for (let i = 0; i < 6; i++) { const s = document.createElement('span'); s.className = 'rf-fly'; s.textContent = e; s.style.cssText = 'left:' + (10 + Math.random() * 80) + '%;animation-delay:' + (i * 90) + 'ms;font-size:' + (34 + Math.random() * 34) + 'px'; c.el.appendChild(s); setTimeout(() => s.remove(), 2600 + i * 90); } if (them) Snd.pling(); },
-  bye(c, t, sag) { const el = c.el; if (!el) return; if (!t) { el.classList.add('weg'); setTimeout(() => el.remove(), 250); return; } el.className = 'ruf fin' + (this.big() ? ' wall' : ''); el.innerHTML = '<div class="rf-fin"><b>' + esc(t) + '</b></div>'; if (sag && this.big()) Say.say(t); const z = () => { el.classList.add('weg'); setTimeout(() => el.remove(), 250); }; el.onclick = z; setTimeout(z, 3200); },
+  bye(c, t, sag) { const el = c.el; if (!el) return; if (!t) { el.classList.add('weg'); setTimeout(() => el.remove(), 250); return; } el.className = 'ruf fin' + (this.big() ? ' wall' : ''); el.innerHTML = '<div class="rf-fin"><b>' + esc(t) + '</b></div>'; if (sag && this.big()) Say.say(t); const z = () => { el.classList.add('weg'); setTimeout(() => el.remove(), 250); }; el.onclick = z; setTimeout(z, t.length > 60 ? 5500 : 3200); },
 
   /* kleiner Knopf links in der Leiste am Tablet – nur wenn es jemanden zum Anrufen gibt */
-  rail() { const b = $('#rufbtn'); if (!b) return; b.hidden = !(this.can() && this.targets().length); b.classList.toggle('mis', !!this.miss1()); },
-  /* am Tablet verpasst (höchstens 6 Stunden her): wer war es? */
-  miss1() { return this.mis && Date.now() - this.mis.at < 6 * 36e5 ? M.get(this.mis.m) : null; },
+  rail() { const b = $('#rufbtn'); if (!b) return; b.hidden = !(this.can() && this.targets(true).length); b.classList.toggle('mis', this.missDa()); },
+
+  /* ---------- Verpasst: Wer hat hier vergeblich angerufen? ----------
+     Zwei Quellen: was auf diesem Gerät geklingelt hat (mis), und was der Anrufer hinterlegt hat (vcm/<ich>/<wer>) – dann war die App hier zu, und nichts konnte klingeln.
+     Am Wand-Tablet gilt der Hinweis sechs Stunden, auf dem Gerät eines Kindes einen Tag. */
+  mis: {},
+  ich() { return isWall() ? 'wall' : D.m || ''; },
+  frist() { return (isWall() ? 6 : 24) * 36e5; },
+  miss() {
+    const lim = Date.now() - this.frist(), o = {}, add = ([k, at]) => { if (+at > lim && (k === 'wall' ? !isWall() : !!M.get(k))) o[k] = Math.max(o[k] || 0, +at); };
+    Object.entries(this.mis).forEach(add); if (this.ich()) Object.entries(getP(S(), 'vcm/' + this.ich()) || {}).forEach(add); return o;
+  },
+  missDa() { const mi = this.miss(); return this.targets(true).some(x => mi[x.k]); },
+  /* true = der Hinweis ist dort sicher zu sehen: Im Kids-Modus stehen nur Papa und Mama oben, das Wand-Tablet und Geschwister nicht */
+  merk(c) { const von = this.ich(); if (!von || !(c.t.wall || (c.t.m || {}).r === 'k')) return false; Store.set('vcm/' + c.to + '/' + von, Date.now()); return (M.get(von) || {}).r === 'p'; },
+  /* zurückgerufen, gesprochen oder abgelehnt: Hinweis weg */
+  erl(k) { delete this.mis[k]; const p = 'vcm/' + this.ich() + '/' + k, sd = LS.get('fp_vcms', {}) || {}; if (sd[k]) { delete sd[k]; LS.set('fp_vcms', sd); } if (k && this.ich() && getP(S(), p)) Store.del(p); this.rail(); },
+  /* Kinder können nicht lesen: im Kids-Modus einmal je Anruf sagen, wer es war – aber nur, wenn die Karte gerade wirklich zu sehen ist (nicht mitten im Spiel).
+     Vor der ersten Berührung gibt der Browser keinen Ton, dann kommt es eben beim ersten Tipp. */
+  sagMiss(ms) {
+    clearTimeout(this.smt); this.smt = setTimeout(() => {
+      if (this.cur || Say.on || !Kids.on() || document.visibilityState !== 'visible' || (navigator.userActivation && !navigator.userActivation.hasBeenActive)) return;
+      const mi = this.miss(), sd = LS.get('fp_vcms', {}) || {}, neu = this.targets().map(x => x.k).filter(k => mi[k] - (sd[k] || 0) > 120000);
+      const vorn = k => { const b = $('#kids .kd-f[data-to="' + k + '"]'), r = b && b.getBoundingClientRect(); return !!r && r.width > 0 && b.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)); };
+      if (!neu.length || !neu.every(vorn)) return; for (const k of neu) sd[k] = mi[k]; LS.set('fp_vcms', sd);
+      const nm = neu.map(k => this.call4(k)); Say.say(joinDe(nm) + (nm.length > 1 ? ' haben' : ' hat') + ' angerufen. Tipp oben auf ' + (nm.length > 1 ? 'das Bild' : nm[0]) + ', dann rufst du zurück!');
+    }, ms);
+  },
 
   /* ---------- Start ---------- */
   init() {
-    Store.on(p => { const q = String(p || '').replace(/^\//, ''); if (q === '' || /^vc(\/|$)/.test(q)) this.on(); if (q === '' || /^(dev|push|mem|set)/.test(q)) this.rail(); });
+    Store.on(p => { const q = String(p || '').replace(/^\//, ''); if (q === '' || /^vc(\/|$)/.test(q)) this.on(); if (q === '' || /^(dev|push|mem|set|vcm)/.test(q)) this.rail(); });
+    document.addEventListener('pointerdown', () => { if (Kids.on() && !this.cur) this.sagMiss(700); }, true); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') this.sagMiss(1200); });
     setInterval(() => { if (!this.cur && getP(S(), 'vc')) this.on(); }, 5000);
     /* eigene Reste von abgebrochenen Anrufen wegräumen (App mitten im Klingeln geschlossen) */
-    setTimeout(() => { const now = Date.now(); for (const [id, o] of Object.entries(getP(S(), 'vc') || {})) if (o && (o.f && o.f.d === D.id && (!this.cur || this.cur.id !== id) || !(now - (o.at || 0) < 6 * 36e5))) this.quiet(id, null, 'DELETE'); }, 6000);
+    setTimeout(() => { const now = Date.now(); for (const [id, o] of Object.entries(getP(S(), 'vc') || {})) if (o && (o.f && o.f.d === D.id && (!this.cur || this.cur.id !== id) || !(now - (o.at || 0) < 6 * 36e5))) this.quiet(id, null, 'DELETE');
+      const ich = this.ich(); for (const [k, at] of Object.entries((ich && getP(S(), 'vcm/' + ich)) || {})) if (now - at > this.frist()) Store.del('vcm/' + ich + '/' + k); }, 6000);
     addEventListener('pagehide', () => { if (this.cur) this.end('hang'); });
     addEventListener('resize', () => { const c = this.cur; if (c && c.fit) c.fit(); });
     /* App kurz im Hintergrund: Das Handy hält die Kamera an – die andere Seite sieht dann das Foto statt eines eingefrorenen Bildes */
@@ -20897,22 +20977,21 @@ const Ruf = {
     setTimeout(() => this.tidy(), 1500);
   }
 };
-/* Kids-Seite, ganz oben: je Elternteil eine große Telefon-Karte – links das Gesicht, rechts der grüne Hörer; ein Tipp irgendwo auf die Karte ruft sofort an. Das Tablet und Geschwister mit
-   eigenem Gerät stehen kleiner daneben. Nach einem verpassten Anruf wackelt die Karte und trägt einen roten Punkt. */
+/* Kids-Seite, ganz oben: je Elternteil eine große Telefon-Karte – links das Gesicht, rechts der grüne Hörer; ein Tipp irgendwo auf die Karte ruft sofort an. Sonst steht dort niemand.
+   Nach einem verpassten Anruf wackelt die Karte und trägt einen roten Punkt. */
 Ruf.kidsFaces = function () {
-  if (!this.can() || !this.kidsOk()) return ''; const mi = this.miss1(), rg = x => x.wall ? 1 : x.m && x.m.r === 'p' ? 0 : 2, t = this.targets().sort((a, b) => rg(a) - rg(b)); if (!t.length) return '';
-  const gr = x => rg(x) === 0 || !t.some(y => rg(y) === 0);
-  return '<div class="kd-call' + (t.length > 3 ? ' v' : '') + '">' + t.map(x => { const n = x.wall ? 'Tablet' : this.call4(x.k) || x.n; return '<button type="button" class="kd-f ' + (gr(x) ? 'g' : 'k') + (mi && mi.id === x.k ? ' mis' : '') + '" style="--l:' + Math.max(4, n.length) + '" data-act="rufGo" data-to="' + x.k + '" aria-label="' + esc(n) + ' anrufen">' + this.face(x, 84) + '<b>' + esc(n) + '</b><i>' + RUF_IC + '</i></button>'; }).join('') + '</div>';
+  if (!this.can() || !this.kidsOk()) return ''; const mi = this.miss(), t = this.targets(); if (!t.length) return '';
+  return '<div class="kd-call' + (t.length > 2 ? ' v' : '') + '">' + t.map(x => { const n = this.call4(x.k) || x.n; return '<button type="button" class="kd-f' + (mi[x.k] ? ' mis' : '') + '" style="--l:' + Math.max(4, n.length) + '" data-act="rufGo" data-to="' + x.k + '" aria-label="' + esc(n) + ' anrufen">' + this.face(x, 84) + '<b>' + esc(n) + '</b><i>' + RUF_IC + '</i></button>'; }).join('') + '</div>';
 };
 /* Hörer oben auf der Startseite, neben dem Auto */
-Ruf.tool = function () { if (!this.can() || !this.targets().length) return ''; const m = this.miss1() ? ' mis' : ''; return UI.wide ? '<button class="btn ghost rf-tool' + m + '" data-act="rufPick">' + RUF_IC + ' Anrufen</button>' : '<button class="ib rf-tool' + m + '" data-act="rufPick" aria-label="Anrufen">' + RUF_IC + '</button>'; };
+Ruf.tool = function () { if (!this.can() || !this.targets().length) return ''; const m = this.missDa() ? ' mis' : ''; return UI.wide ? '<button class="btn ghost rf-tool' + m + '" data-act="rufPick">' + RUF_IC + ' Anrufen</button>' : '<button class="ib rf-tool' + m + '" data-act="rufPick" aria-label="Anrufen">' + RUF_IC + '</button>'; };
 /* Telefon oder Video: gilt für dieses Gerät, bis man es wieder ändert */
 ACT.rufArt = a => { D.rufTon = a.dataset.v === '1'; saveDev(); Snd.ok(); $$('.rf-art button').forEach(b => b.setAttribute('aria-pressed', (b.dataset.v === '1') === D.rufTon)); };
 ACT.rufPick = a => {
-  if (!Ruf.can()) return toast('Anrufe gehen auf diesem Gerät nicht.', { bad: true }); const t = Ruf.targets(), kid = (a && a.dataset.m) || '', mi = Ruf.miss1(), art = Ruf.artHtml();
+  if (!Ruf.can()) return toast('Anrufe gehen auf diesem Gerät nicht.', { bad: true }); const t = Ruf.targets(), kid = (a && a.dataset.m) || '', mi = Ruf.miss(), art = Ruf.artHtml();
   if (!t.length) return Sheet.open({ title: '📞 Anrufen', small: true, html: '<p>Noch kann niemand angerufen werden. Auf den Handys der Eltern muss der Familienplaner eingerichtet sein und die Mitteilungen müssen an sein.</p>' });
   const big = Ruf.big(), [sz, cols] = Ruf.fit(t.length, Math.min(innerWidth * (UI.wide ? .94 : 1), 820) - 72, innerHeight * (UI.wide ? .88 : .92) - 96 - (art ? 104 : 0));
-  const s = Sheet.open({ title: art ? 'Anrufen' : '<span aria-label="Videoanruf">📹</span>', small: !big, wide: big, cls: 'rf-pick', html: art + '<div class="rf-ppl' + (big ? ' big" style="--c:' + cols : '') + '">' + t.map(x => '<button type="button" data-to="' + x.k + '"' + (mi && mi.id === x.k ? ' class="mis"' : '') + ' aria-label="' + esc(x.n) + ' anrufen">' + Ruf.face(x, big ? sz : 96) + '<b>' + esc(x.wall ? 'Tablet' : big ? Ruf.call4(x.k) || x.n : x.n) + '</b>' + (art ? '<small>' + esc(Ruf.gear(x)) + '</small>' : '') + '</button>').join('') + '</div>' });
+  const s = Sheet.open({ title: art ? 'Anrufen' : '<span aria-label="Videoanruf">📹</span>', small: !big, wide: big, cls: 'rf-pick', html: art + '<div class="rf-ppl' + (big ? ' big" style="--c:' + cols : '') + '">' + t.map(x => '<button type="button" data-to="' + x.k + '"' + (mi[x.k] ? ' class="mis"' : '') + ' aria-label="' + esc(x.n) + ' anrufen">' + Ruf.face(x, big ? sz : 96) + '<b>' + esc(x.wall ? 'Tablet' : big ? Ruf.call4(x.k) || x.n : x.n) + '</b>' + (art ? '<small>' + esc(Ruf.gear(x)) + '</small>' : '') + '</button>').join('') + '</div>' });
   s.el.addEventListener('click', e => { const b = e.target.closest('[data-to]'); if (!b) return; s.close(); Ruf.call(b.dataset.to, kid); });
 };
 
@@ -20928,7 +21007,7 @@ V.ruf = {
     h += '<div class="card"><h4>🔎 Klappt alles auf diesem Gerät?</h4><ul class="rf-chk" id="rfchk">' + Ruf.chkHtml() + '</ul>' +
       '<div class="row wrap"><button class="btn pri" data-act="rufTest"' + (Ruf.chk && Ruf.chk.busy ? ' disabled' : '') + '>Jetzt prüfen</button>' + (!isWall() && !Push.active() && Push.supported() && Push.worker() ? '<button class="btn ghost" data-act="pushOn">Mitteilungen einschalten</button>' : '') + '</div>' +
       '<p class="hint">Beim ersten Mal fragt das Gerät, ob es Kamera und Mikrofon benutzen darf – dort bitte <b>Erlauben</b> tippen. ' + (isWall() ? 'Am besten machen das die Eltern einmal, bevor die Kinder anrufen.' : 'Am iPhone kann diese Frage auch später wiederkommen. Klingeln kann das Handy nur, wenn die Mitteilungen an sind.') + '</p></div>';
-    if (par || isWall()) h += '<div class="card set">' + F.sw('vcKids', Ruf.kidsOk(), '🧒 Kinder dürfen anrufen', 'Auf der Kids-Seite stehen oben eure Gesichter mit einem grünen Hörer – antippen ruft euch an') + '</div>' + Rufname.card();
+    if (par || isWall()) h += '<div class="card set">' + F.sw('vcKids', Ruf.kidsOk(), '🧒 Kinder dürfen anrufen', 'Auf der Kids-Seite stehen oben nur Papa und Mama mit einem grünen Hörer – antippen ruft euch an') + '</div>' + Rufname.card();
     if (par) h += '<details class="card help rf-turn"><summary><b>Für unterwegs: Umleitung einrichten (kostenlos, einmalig)</b>' + (tu && tu.s ? ' · ✓ eingerichtet' : '') + '</summary>' +
       '<p>Zu Hause im selben WLAN klappt der Anruf immer direkt. Unterwegs lassen manche Handynetze keine direkte Verbindung zu. Dafür gibt es bei Cloudflare – dort läuft schon eure Zwischenstation – eine Umleitung: 1.000 GB im Monat sind frei, das reicht für hunderte Stunden.</p>' +
       '<ol><li>Am Computer oder Handy <b>dash.cloudflare.com</b> öffnen und anmelden.</li><li>Links im Menü <b>Realtime</b> → <b>TURN Server</b> → <b>Create</b>, Name zum Beispiel <i>Familienplaner</i>.</li><li><b>Turn Token ID</b> und <b>API Token</b> kopieren (der API Token wird nur dieses eine Mal gezeigt) und hier einfügen.</li></ol>' +
