@@ -556,7 +556,7 @@ ol.steps{margin:0 0 10px;padding-left:20px;line-height:1.45}ol.steps li{margin:4
 .hub .mrow .ic,.mehr .mrow .ic{color:var(--ink3);width:18px;height:18px}.hubst{font-size:12.5px;font-weight:800;color:var(--ok);white-space:nowrap}
 .settings .mh:first-child{margin-top:2px}
 .alseg{flex:1}.alseg button{font-size:15px}
-.alsplit{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(300px,1fr);gap:18px;align-items:start;height:100%}
+.alsplit{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(300px,1fr);gap:18px;align-items:start;min-height:100%}
 .al-h{font-size:15px;font-weight:850;color:var(--ink2);margin:0 2px 10px;display:flex;gap:6px;align-items:center}
 .al-t .board{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;overflow:visible;min-height:0}.al-t .tcol{min-width:0;max-width:none}
 .al-l{position:sticky;top:0;display:flex;flex-direction:column;gap:10px}.al-l .lcards{gap:10px}
@@ -2177,10 +2177,65 @@ body.rufc>*:not(#ruf):not(.alert-wrap){visibility:hidden!important;content-visib
 .rv.max .rv-bar{padding:14px 26px 6px}.rv.max .rv-ctl{padding:0 16px calc(12px + var(--safe-b,0px))}.rv.max .rv-ctl .ib:not([data-rv="pp"]){color:#fff;background:rgba(255,255,255,.16)}.rv.max .rv-c{color:#C9CDD4}.rv.max .rv-nav{display:none}.rv.max .rv-note,.rv.max .rv-more{padding:4px 20px 8px}
 #camlive>.rvx{width:100%;min-height:50px;font-size:17px;gap:9px;flex:none;order:2}#camlive>.tkx{order:1}#camlive>.cl-more{order:3}
 @media (max-width:520px){.rv-nav .sp{display:none}.rv-nav{justify-content:space-between}.rv-nav [data-rv="alt"]~[data-rv="live"]{width:100%}}
+/* ===== Jetzt kochen: Rezept groß, Schritt für Schritt, mit Timern ===== */
+.rc-koch{min-height:60px;font-size:19px;margin:4px 0 12px;box-shadow:0 8px 22px var(--fabsh)}.rc-koch small{font-size:14px;font-weight:600;opacity:.9}[data-theme=dark] .rc-koch{box-shadow:none}
+.meal .ml-koch{position:relative;flex:none;width:36px;height:36px;margin:-7px -2px -5px -5px;font-size:20px;background:var(--bg2)}.meal .ml-koch:after{content:"";position:absolute;inset:-5px -8px}
+.koch{position:fixed;inset:0;z-index:46;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);padding:calc(8px + var(--safe-t)) calc(14px + env(safe-area-inset-right)) calc(10px + var(--safe-b)) calc(14px + env(safe-area-inset-left));opacity:0;transform:translateY(16px);transition:opacity .2s,transform .2s;user-select:none;-webkit-user-select:none}.koch.in{opacity:1;transform:none}
+.kok-top{display:flex;align-items:center;gap:8px;flex:none}.kok-top .ib{width:46px;height:46px;font-size:21px;background:var(--card);border:1px solid var(--line)}
+.kok-tt{flex:1;min-width:0;text-align:center}.kok-tt b{display:block;font-size:18px;font-weight:750;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.kok-tt small{font-size:14.5px;font-weight:600;color:var(--ink2)}
+.kok-dots{display:flex;gap:5px;flex:none;padding:10px 2px}.kok-dots button{position:relative;flex:1;height:8px;padding:0;border-radius:99px;background:var(--ink3);opacity:.35}.kok-dots .ok{background:var(--acc);opacity:.5}.kok-dots .on{background:var(--acc);opacity:1}.kok-dots button:after{content:"";position:absolute;inset:-14px 0}
+.kok-mid{flex:1;min-height:0;display:flex;gap:16px}.kok-zut{display:none}
+.kok-main{flex:1;min-width:0;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;background:var(--card);border-radius:24px;box-shadow:var(--sh);padding:20px 18px}.kok-main h3,.kok-zut h4{margin:0 0 12px;font-size:22px}.kok-zut h4{font-size:18px}
+.kok-main.kwei{animation:kwei .22s ease-out}.kok-main.kzur{animation:kzur .22s ease-out}@keyframes kwei{from{opacity:.2;transform:translateX(26px)}}@keyframes kzur{from{opacity:.2;transform:translateX(-26px)}}
+.kok-kopf{font-size:16px;font-weight:750;color:var(--acc);margin-bottom:8px}
+.kok-txt{margin:0;color:var(--ink);font-size:clamp(23px,6.6vw,30px);line-height:1.4;font-weight:560;overflow-wrap:anywhere}.kok-txt.lang{font-size:clamp(20px,5.6vw,26px)}
+.kok-z{display:inline;padding:0;font:inherit;font-weight:750;color:var(--acc);text-decoration:underline dotted;text-underline-offset:5px}
+.kok-da{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}.kok-da span{color:var(--ink);padding:8px 13px;border-radius:13px;background:var(--bg2);font-size:17px;font-weight:650}
+.kok-tb{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}.kok-tk{display:flex;align-items:center;gap:9px;min-height:60px;padding:6px 18px 6px 13px;border-radius:19px;border:2.5px solid var(--acc);background:var(--card);color:var(--ink);text-align:left}.kok-tk i{font-style:normal;font-size:25px}.kok-tk b{font-size:20px;font-weight:750;font-variant-numeric:tabular-nums}.kok-tk small{font-size:15.5px;font-weight:600;color:var(--ink2)}
+.kok-tk.an{background:var(--acc);color:var(--accink)}.kok-tk.an small{color:inherit}.kok-tk:active,.kok-nav .btn:active{transform:scale(.97)}
+.kok-por{display:flex;align-items:center;justify-content:center;gap:14px;margin-bottom:14px;font-size:18px}.kok-por .ib{width:48px;height:48px;font-size:25px;background:var(--bg2);color:var(--ink)}.kok-por b{font-size:22px}
+.kok-zl{display:grid;gap:8px}.kok-zi{display:flex;align-items:center;gap:12px;min-height:52px;padding:7px 13px 7px 9px;border-radius:15px;background:var(--bg2);text-align:left;font-size:18px;font-weight:600;line-height:1.25}.kok-zi i{display:grid;place-items:center;flex:none;width:30px;height:30px;border-radius:50%;border:2.5px solid var(--ink3);color:transparent}.kok-zi i .ic{width:18px;height:18px}.kok-zi.ok i{background:var(--ok);border-color:var(--ok);color:#fff}.kok-zi.ok span{opacity:.55;text-decoration:line-through}
+.kok-ek{width:100%;margin-top:14px;white-space:normal}.kok-fertig{text-align:center;padding:16px 0}.kok-fertig h3{font-size:28px;color:var(--ink)}.kok-smi{font-size:84px;line-height:1.2}.kok-fertig .row{flex-wrap:wrap;margin:14px 0}
+.kok-tim{flex:none}.kok-tim .tmrs:not(:empty){margin-top:10px;max-height:178px;overflow-y:auto}
+.kok-nav{display:flex;gap:9px;flex:none;margin-top:10px}.kok-nav .btn{min-height:62px;border-radius:20px;font-size:19px;padding:0 14px}.kok-nav [data-kok=vor]{flex:1}.kok-nav [data-kok=wei]{flex:1.5}.kok-neu{flex:none;width:70px}.kok-neu i{font-style:normal;font-size:25px}.kok-neu span{display:none}
+/* Timer-Zeile: Name, Zeit, kürzer, länger, anhalten, löschen – die Fläche füllt sich mit der Zeit */
+.tmrs{display:flex;flex-direction:column;gap:8px}.tmr{position:relative;display:flex;align-items:center;gap:6px;flex:none;padding:6px 7px 6px 14px;border-radius:17px;background:var(--card);box-shadow:inset 0 0 0 1.5px var(--line);overflow:hidden;isolation:isolate}.tmr:before{content:"";position:absolute;z-index:-1;left:0;top:0;bottom:0;width:calc(var(--p,0)*100%);background:var(--acc2)}
+.tmr-m{display:flex;align-items:center;gap:9px;flex:1;min-width:0;min-height:44px;padding:0;text-align:left;color:var(--ink)}.tmr-m b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:16.5px}.tmr-z{margin-left:auto;font-size:25px;font-weight:750;font-variant-numeric:tabular-nums}
+.tmr-b{display:grid;place-items:center;flex:none;width:42px;height:42px;padding:0;border-radius:13px;background:var(--bg2);color:var(--ink);font-size:16px;font-weight:750}.tmr-b .ic{width:20px;height:20px}.tmr-b.x{color:var(--ink2)}.tmr.pz .tmr-z{opacity:.5}.tmr.ab{box-shadow:inset 0 0 0 3px var(--acc)}.tmr.ab .tmr-z{font-size:18px;color:var(--acc)}
+.tmr-stumm{display:block;width:100%;margin-top:9px;padding:10px 12px;border-radius:13px;background:#FFE9C7;color:#5A3700;font-size:15px;font-weight:650;text-align:center}
+#timpill{position:fixed;left:14px;bottom:calc(84px + var(--safe-b));z-index:21;display:flex;align-items:center;max-width:calc(100vw - 104px);border-radius:99px;background:var(--deep);color:#fff;box-shadow:0 8px 24px rgba(0,0,0,.3)}body.wide #timpill{left:104px;bottom:18px}#timpill.pz{opacity:.75}[data-theme=dark] #timpill{background:var(--segon);box-shadow:0 0 0 2px var(--acc),0 8px 24px rgba(0,0,0,.5)}
+/* solange der Hinweis da ist, bleibt unten Platz – so verdeckt er nichts */
+body.timan.wide #view{padding-bottom:82px}body.timan:not(.wide).fillview #view{padding-bottom:72px}
+.tmp-m{display:flex;align-items:center;gap:8px;min-width:0;min-height:50px;padding:0 18px 0 14px;color:inherit;font-size:16px}.tmp-m i{font-style:normal;font-size:20px}.tmp-m b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tmp-m span{font-weight:750;font-variant-numeric:tabular-nums;white-space:nowrap}.tmp-m em{font-style:normal;padding:2px 8px;border-radius:99px;background:rgba(255,255,255,.2);font-size:14px;font-weight:700}.tmp-x{display:grid;place-items:center;width:44px;height:50px;padding:0 10px 0 0;color:inherit;opacity:.8}
+.tmg-i+.tmg-i{margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}.timring .alert h2{font-size:32px}.timring .alert .btn{flex:1 1 26%;padding:0 8px}.timring .alert .btn.pri{flex:1 0 100%;order:9}.timring .alert .row{flex-wrap:wrap}
+.tmf-t{display:flex;justify-content:center;gap:12px;margin:2px 0 14px}.tmf-s{display:flex;align-items:center;gap:4px}.tmf-s label{text-align:center}.tmf-s .inp{width:66px;padding:4px 2px;text-align:center;font-size:32px;font-weight:700;font-variant-numeric:tabular-nums}.tmf-s small{display:block;margin-top:3px;font-size:13px;color:var(--ink2)}.tmf-s .ib{width:44px;height:52px;margin-bottom:19px;font-size:24px;background:var(--bg2);color:var(--ink);touch-action:manipulation}
+.tmf-v{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:14px}.tmf-v .chip,.tmf-n .chip{justify-content:center;padding:4px 8px}.tmf-n{display:flex;flex-wrap:wrap;gap:7px;margin:9px 0 4px}.tmf-n .chip{padding:4px 13px}
+/* Tablet: Zutaten bleiben links stehen, der Schritt steht groß daneben */
+body.wide .koch{padding-left:20px;padding-right:20px}body.wide .kok-tt b{font-size:22px}body.wide .kok-tt small{font-size:16.5px}body.wide .kok-zb,.koch[data-p=z] .kok-zb{display:none}body.wide .kok-zut:not(:empty){display:block;flex:none;width:clamp(240px,31%,400px);overflow-y:auto;background:var(--card);border-radius:24px;box-shadow:var(--sh);padding:16px 14px}body.wide .kok-main{padding:28px 30px}
+body.wide .kok-txt{font-size:clamp(27px,3vw,40px)}body.wide .kok-txt.lang{font-size:clamp(24px,2.5vw,33px)}body.wide .kok-da span{font-size:20px;padding:10px 16px}body.wide .koch[data-p=z] .kok-zl{grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:11px}body.wide .koch[data-p=z] .kok-zi{min-height:64px;font-size:21px}body.wide .kok-zut .kok-por{gap:8px;font-size:16px}
+body.wide .kok-tim .tmrs{flex-direction:row;flex-wrap:wrap;justify-content:center}body.wide .kok-tim .tmr{flex:1 1 330px;max-width:520px}body.wide .kok-nav{justify-content:center}body.wide .kok-nav [data-kok=vor]{flex:0 1 220px}body.wide .kok-nav [data-kok=wei]{flex:0 1 360px}body.wide .kok-neu{width:auto;padding:0 24px}body.wide .kok-neu span{display:inline}
+/* Handy hochkant: Name über der Zeit, damit beides ganz dasteht */
+@media (max-width:520px){.tmr{padding-left:12px}.tmr-m{flex-direction:column;align-items:flex-start;justify-content:center;gap:0}.tmr-m b{max-width:100%;font-size:14px;line-height:1.25;color:var(--ink2)}.tmr-z{margin:0;font-size:23px;line-height:1.1}}
+/* kleines Tablet quer */
+@media (min-width:760px) and (max-height:640px){body.wide .koch{padding-top:calc(6px + var(--safe-t))}body.wide .kok-main{padding:18px 22px}body.wide .kok-txt{font-size:27px;line-height:1.34}body.wide .kok-txt.lang{font-size:23px}body.wide .kok-da,body.wide .kok-tb{margin-top:13px}body.wide .kok-da span{font-size:17px;padding:8px 13px}.kok-tk{min-height:54px}.kok-nav .btn{min-height:54px}body.wide .koch[data-p=z] .kok-zi{min-height:52px;font-size:18px}body.wide .koch[data-p=z] .kok-zl{grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:8px}}
+/* Handy quer: wenig Höhe */
+@media (max-height:480px){.koch{padding-top:calc(4px + var(--safe-t));padding-bottom:calc(5px + var(--safe-b))}.kok-top .ib{width:40px;height:40px}.kok-dots{padding:6px 2px}.kok-main{padding:12px 16px;border-radius:18px}.kok-txt,.kok-txt.lang{font-size:20px}.kok-da,.kok-tb{margin-top:10px}.kok-tk{min-height:48px}.kok-nav{margin-top:6px}.kok-nav .btn{min-height:46px;font-size:17px}.kok-tim .tmrs:not(:empty){flex-direction:row;overflow-x:auto;margin-top:6px}.kok-tim .tmr{flex:1 0 320px}.kok-zl{grid-template-columns:1fr 1fr}}
+/* dunkel sind Karte und Kästchen sonst fast gleich */
+[data-theme=dark] .kok-da span,[data-theme=dark] .kok-zi,[data-theme=dark] .kok-por .ib,[data-theme=dark] .tmr-b,[data-theme=dark] .tmf-s .ib,[data-theme=dark] .ml-koch,[data-theme=dark] .qk-b span{background:var(--segon)}
+/* ===== Startseite einrichten ===== */
+.heimlnk{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;min-height:44px;margin:2px 0 6px;color:var(--ink3);text-decoration:none;font-size:14.5px}.heimlnk .ic{width:17px;height:17px}
+.heute[data-n="2"]{grid-template-columns:1fr 1fr}body.wide .heute[data-n="1"]{grid-template-columns:minmax(0,760px);justify-content:center}
+.qkcard{padding:12px 10px}.qk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 6px}.qk-b{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;padding:4px 2px;border-radius:14px;text-align:center}.qk-b span{display:grid;place-items:center;width:56px;height:56px;border-radius:18px;background:var(--bg2);font-size:28px}.qk-b small{width:100%;font-size:12.5px;font-weight:600;line-height:1.2;color:var(--ink);overflow-wrap:anywhere;hyphens:auto}.qk-b:active span{transform:scale(.94)}
+.heimsheet .hint .ic{width:17px;height:17px;vertical-align:-3px}.hm-l{display:flex;flex-direction:column;gap:7px;min-height:64px}.hm-w{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.hm-w h5{margin:0 0 8px;font-size:14px;color:var(--ink2)}.hm-w .hm-l{height:calc(100% - 26px);padding:7px;border-radius:18px;background:var(--bg2)}
+.hm-r{display:flex;align-items:center;gap:9px;min-height:56px;padding:5px 10px 5px 2px;border-radius:15px;background:var(--card);box-shadow:inset 0 0 0 1.5px var(--line);transition:box-shadow .15s,transform .15s}.hm-r.aus .hm-e,.hm-r.aus .hm-t{opacity:.42}.hm-r.zieh{position:relative;z-index:3;transform:scale(1.03);box-shadow:var(--sh2),inset 0 0 0 2px var(--acc)}
+.hm-g{display:grid;place-items:center;flex:none;width:44px;height:48px;padding:0;color:var(--ink3);touch-action:none;cursor:grab}.hm-e{flex:none;font-size:24px;width:32px;text-align:center}.hm-t{flex:1;min-width:0}.hm-t b{display:block;font-size:16px;font-weight:650;line-height:1.25}.hm-t small{display:block;font-size:13px;color:var(--ink2);line-height:1.25}.hm-r .sw{flex:none;padding:0;margin:0}
+.hm-h{margin:20px 0 2px}.hm-q{display:flex;flex-wrap:wrap;gap:8px}.hm-q .chip{padding:4px 14px 4px 10px}.hm-q .chip span{font-size:19px}.hm-q .chip[aria-pressed=true]{background:var(--acc);color:var(--accink);border-color:var(--acc)}
+[data-theme=dark] .hm-w .hm-l{background:var(--bg)}body.wide .sheet.heimsheet{width:min(1180px,calc(100vw - 40px));max-width:none}@media (max-width:1240px){.hm-w .hm-t small{display:none}}@media (max-width:1000px){.hm-w{gap:8px}.hm-w .hm-l{padding:5px}.hm-w .hm-g{width:32px}.hm-w .hm-e{width:26px;font-size:20px}.hm-w .hm-t b{font-size:14.5px;hyphens:auto;overflow-wrap:anywhere}.hm-w .hm-r{gap:5px;padding-right:6px}}
+.wk-t:not(:empty){margin-bottom:14px}
 </style>
 </head>
 <body>
-<!-- Familienplaner · Version 1.51.0 · Stand 26.12.2026 13:42 -->
+<!-- Familienplaner · Version 1.52.0 · Stand 26.12.2026 16:19 -->
 <div class="app"><nav id="rail"></nav><div id="main"><header id="top"></header><section id="view"></section><nav id="tabs"></nav></div></div>
 <button id="fab" aria-label="Neu" style="display:none"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
 <div id="sheets"></div><div id="toasts"></div>
@@ -2223,7 +2278,7 @@ body.rufc>*:not(#ruf):not(.alert-wrap){visibility:hidden!important;content-visib
 <script>
 'use strict';
 /* ===== Familienplaner · Kern ===== */
-const APP_V = '1.51.0', APP_STAND = '26.12.2026 13:42', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
+const APP_V = '1.52.0', APP_STAND = '26.12.2026 16:19', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -3171,6 +3226,8 @@ const Sched = {
       const at = Dt.ms(x.d + 'T' + x.t); if (at < fromMs || at > toMs) continue;
       out.push({ id: x.id, at, kind: 'mu', t: x.title, b: x.b, to: x.to, snd: 'chime' });
     }
+    /* Koch-Timer: fürs gesperrte Handy. Auf die Sekunde meldet es das Wand-Tablet; die Zwischenstation ist die Reserve (darum 21 Sekunden später) */
+    if (typeof Tim !== 'undefined') for (const t of Tim.all()) { const x = Tim.mitt(t); if (x && x.at >= fromMs && x.at <= toMs) out.push(x); }
     /* Haus & Fristen: nur für die Eltern – am Wand-Tablet klingelt dafür nichts (priv) */
     if (typeof Hf !== 'undefined') for (const x of Hf.sched(fromD, toD)) {
       const at = Dt.ms(x.d + 'T' + x.t); if (at < fromMs || at > toMs) continue;
@@ -3554,7 +3611,7 @@ const UI = {
     /* reine Lebenszeichen (Kamera-Abfrage, Zähler, „wer rechnet gerade“) ändern nichts am Bildschirm – außer auf der Kamera-Seite */
     if (typeof p === 'string' && /^\/?(cam\/(bell|use|lv|at)|set\/kcb)(\/|$)/.test(p) && this.cur !== 'kameras') return;
     /* das Vermitteln eines Videoanrufs ändert an den Seiten nichts; und solange einer läuft, wird dahinter nichts neu gezeichnet (Ruf.end holt es nach) */
-    if (typeof p === 'string' && /^\/?vc(\/|$)/.test(p) || (typeof Ruf !== 'undefined' && Ruf.cur)) return;
+    if (typeof p === 'string' && /^\/?(vc|tim)(\/|$)/.test(p) || (typeof Ruf !== 'undefined' && Ruf.cur)) return;      // (Koch-Timer zeichnen sich selbst)
     /* im Chat mit Claude zeichnet die Seite sich selbst neu – Änderungen bei der Familie sollen nicht dazwischenfunken (außer es geht um Claude oder die Sperre) */
     if (this.cur === 'chat' && typeof p === 'string' && p !== '/' && !/^\/?set\/(ai|worker|pin|kids)(\/|$)/.test(p)) { for (const s of Sheet.stack) s.onData && s.onData(p); return; }
     if (typeof p === 'string' && /^\/?sh\/st(\/|$)/.test(p)) { if (this.cur === 'shelly' || (typeof Sh !== 'undefined' && Sh.sheet)) Sh.paint(); return; }   // Zustand der Shelly-Geräte: nur dort neu zeichnen, wo man ihn sieht
@@ -3630,7 +3687,7 @@ const Sheet = {
   closeAll() { while (this.stack.length) this.close(this.top()); }
 };
 /* Zurück-Taste (Android) schließt das oberste Fenster */
-addEventListener('popstate', () => { const s = Sheet.top(); if (s) { s.close(true); if (Sheet.stack.length) { try { history.pushState({ fpSheet: 1 }, ''); } catch (e) { } } } });
+addEventListener('popstate', () => { const s = Sheet.top(), k = typeof Koch !== 'undefined' && Koch.el; if (s) { s.close(true); if (Sheet.stack.length || k) { try { history.pushState({ fpSheet: 1 }, ''); } catch (e) { } } } else if (k) Koch.zu(); });
 addEventListener('keydown', e => { if (e.key === 'Escape' && Sheet.top()) Sheet.top().close(); });
 
 /* ===== Formular-Bausteine ===== */
@@ -3789,9 +3846,11 @@ function taskSummary() {
   if (!rows.length) return '<div class="card"><h4>' + ic('check') + ' Aufgaben</h4><div class="empty sm">Heute keine Aufgaben. <button class="lnk" data-act="go" data-v="aufgaben">Aufgaben anlegen</button></div></div>';
   return '<div class="card"><h4>' + ic('check') + ' Aufgaben heute</h4>' + rows.map(r => '<button class="tsum" data-act="go" data-v="aufgaben" data-p=\'{"m":"' + r.m.id + '"}\'>' + av(r.m, 34) + '<span class="tsn"><b>' + esc(r.m.n) + '</b><span class="bar"><i style="width:' + Math.round(r.done / r.n * 100) + '%;background:' + r.m.c + '"></i></span></span><span class="tsc">' + (r.done === r.n ? '🎉' : r.done + '/' + r.n) + '</span>' + (r.joint ? '' : '<span class="pts">' + Pts.f(Pts.bal(r.m.id)) + '</span>') + '</button>').join('') + '</div>';
 }
+/* steht ein Rezept dahinter, geht es von hier direkt ans Kochen */
+const mealKoch = v => { const r = v && v.r && !isCar() ? Rc.get(v.r) : null; return r && (r.st || r.ing) ? '<button class="ib ml-koch" data-act="kochen" data-r="' + r.id + '" aria-label="' + esc(r.t) + ' jetzt kochen">👩‍🍳</button>' : ''; };
 function mealCard() {
-  const d = Dt.today(), sl = Meal.slots(), rows = sl.map(([k, t, e]) => { const v = Meal.get(d, k), n = Meal.dessert(d, k); return v || n ? '<div class="meal"><span>' + e + ' ' + t + '</span><b>' + (v ? Meal.icon(v) + ' ' + esc(Meal.label(v)) : '') + (n ? '<small class="meal-n">' + (v ? ' + ' : '') + '🍮 ' + esc(Meal.label(n)) + '</small>' : '') + '</b></div>' : ''; }).join('') +
-    Meal.bake(d).map(b => '<div class="meal"><span>🧁 Backen</span><b>' + esc(Meal.label(b)) + '</b></div>').join('');
+  const d = Dt.today(), sl = Meal.slots(), rows = sl.map(([k, t, e]) => { const v = Meal.get(d, k), n = Meal.dessert(d, k); return v || n ? '<div class="meal"><span>' + e + ' ' + t + '</span><b>' + (v ? Meal.icon(v) + ' ' + esc(Meal.label(v)) : '') + (n ? '<small class="meal-n">' + (v ? ' + ' : '') + '🍮 ' + esc(Meal.label(n)) + '</small>' : '') + '</b>' + mealKoch(v) + '</div>' : ''; }).join('') +
+    Meal.bake(d).map(b => '<div class="meal"><span>🧁 Backen</span><b>' + esc(Meal.label(b)) + '</b>' + mealKoch(b) + '</div>').join('');
   return '<div class="card" data-act="go" data-v="essen"><h4>' + ic('food') + ' Essen heute</h4>' + (rows || '<div class="empty sm">Noch nichts geplant</div>') + '</div>';
 }
 function shopCard() {
@@ -3836,17 +3895,81 @@ V.heute = {
     const fe = Fer.at(d), feT = Fer.at(tm);
     const agToday = '<div class="card grow"><h4>' + ic('cal') + ' Heute <small>' + Dt.fmt(d, 'day') + '</small>' + (h ? '<span class="holtag ' + h.t + '">' + esc(h.n) + '</span>' : fe ? '<span class="holtag fe">🏖️ ' + fe.t + '</span>' : '') + '</h4>' + agList(todayItems, d, 'Heute ist nichts eingetragen') + '</div>';
     const agTom = '<div class="card"><h4>Morgen <small>' + Dt.fmt(tm, 'day') + '</small>' + (hol(tm) ? '<span class="holtag ' + hol(tm).t + '">' + esc(hol(tm).n) + '</span>' : feT && !fe ? '<span class="holtag fe">🏖️ ' + feT.t + ' beginnen</span>' : '') + '</h4>' + agList(tomItems, tm, 'Morgen ist noch frei') + '</div>';
-    if (UI.wide) {
-      return '<div class="heute">' +
-        '<div class="hcol">' + (typeof Weg !== 'undefined' ? Weg.banner() : '') + '<div class="card clockcard"><div id="bigclock" class="big">' + Dt.hm(new Date()) + '</div><div class="bdate">' + Dt.fmt(d, 'dayLong') + '</div>' + (h ? '<div class="holtag ' + h.t + '">' + esc(h.n) + '</div>' : '') + '</div>' + wxCard() + Mit.cards() + rmCard(true) + (typeof hfCard === 'function' ? hfCard() : '') + newsCard(3) + cdCard() + '</div>' +
-        '<div class="hcol">' + agToday + agTom + '</div>' +
-        '<div class="hcol">' + taskSummary() + mealCard() + shopCard() + (typeof bhCard === 'function' ? bhCard() : '') + ttCard() + nextAlarmCard() + '</div></div>';
-    }
-    return '<div class="pstack">' + (typeof Weg !== 'undefined' ? Weg.banner() : '') + accCard() + Rufname.ask() + wxCard(true) + Mit.cards() + agToday + (typeof bhCard === 'function' ? bhCard() : '') + (typeof hfCard === 'function' ? hfCard() : '') + sgCard() + rmCard() + taskSummary() + mealCard() + shopCard() + newsCard(3) + cdCard() + ttCard() + agTom + nextAlarmCard() + camCard() + '</div>';
+    const uhr = () => '<div class="card clockcard"><div id="bigclock" class="big">' + Dt.hm(new Date()) + '</div><div class="bdate">' + Dt.fmt(d, 'dayLong') + '</div>' + (h ? '<div class="holtag ' + h.t + '">' + esc(h.n) + '</div>' : '') + '</div>';
+    /* welche Karten, in welcher Reihenfolge: richtet jeder für sich ein (Heim) */
+    const K = { uhr, qk: () => Heim.knoepfe(), wx: () => wxCard(!UI.wide), mit: () => Mit.cards(), heute: () => agToday, morgen: () => agTom, bh: bhCard, hf: hfCard, sg: sgCard, rm: () => rmCard(UI.wide), tk: taskSummary, ml: mealCard, sh: shopCard, nw: () => newsCard(3), cd: cdCard, tt: ttCard, al: nextAlarmCard, cam: camCard };
+    const karte = k => Heim.aus(k) ? '' : K[k](), stift = '<button class="lnk heimlnk" data-act="heimSet">' + ic('edit') + ' Startseite einrichten</button>', leer = '<div class="empty">Hier ist gerade alles ausgeblendet.</div>';
+    if (UI.wide) { const c = Heim.cols().map(l => l.map(karte).join('')); c[0] = Weg.banner() + c[0]; const v = c.filter(Boolean); return '<div class="heute" data-n="' + v.length + '">' + v.map((x, i) => '<div class="hcol">' + x + (i === v.length - 1 ? stift : '') + '</div>').join('') + '</div>' + (v.length ? '' : leer + stift); }
+    return '<div class="pstack">' + Weg.banner() + accCard() + Rufname.ask() + (Heim.list().map(karte).join('') || leer) + stift + '</div>';
   }
 };
 ACT.quickAdd = () => { const i = $('[data-k="hq"]'); if (!i || !i.value.trim()) return; Lock.need('ls', () => { Ls.add(i.dataset.l, i.value.trim()); i.value = ''; Snd.ok(); toast('Auf der Liste ✓'); }); };
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.dataset && e.target.dataset.k === 'hq') { e.preventDefault(); ACT.quickAdd(); } });
+
+/* ===== Startseite: jeder richtet sie für sich ein – Karten ausblenden, verschieben, eigene Knöpfe dazu =====
+   hs/<wer> = { p: 'wx,heute,…' Reihenfolge am Handy, w: 'uhr,wx|heute,morgen|tk,ml' die drei Spalten am Tablet, x: 'nw,cd' ausgeblendet, q: 'ruf,shelly' eigene Knöpfe }
+   wer = die Person (gilt auf all ihren Geräten), 'wall' = Tablet an der Wand, 'car' = Auto. Karten, die in einer gespeicherten Reihenfolge noch fehlen (neu in einer späteren Fassung),
+   kommen an ihren üblichen Platz – so geht nie etwas verloren. */
+const HEIM = {
+  uhr: ['Uhrzeit', '🕘'], qk: ['Eigene Knöpfe', '🚀'], wx: ['Wetter', '⛅'], mit: ['Zettel & Abstimmungen', '📝'], heute: ['Termine heute', '📅'], morgen: ['Termine morgen', '🗓️'], bh: ['Bringen & Holen', '🚸'], hf: ['Haus & Fristen', '🏠'], sg: ['Termine aus E-Mails', '✉️'],
+  rm: ['Erinnerungen', '🔔'], tk: ['Aufgaben heute', '✅'], ml: ['Essen heute', '🍽️'], sh: ['Einkaufsliste', '🛒'], nw: ['Neu', '✨'], cd: ['Countdown', '⏳'], tt: ['Stundenplan heute', '🎒'], al: ['Wecker', '⏰'], cam: ['Kameras', '📷']
+};
+const HEIM_P = 'qk,wx,mit,heute,bh,hf,sg,rm,tk,ml,sh,nw,cd,tt,morgen,al,cam', HEIM_W = 'uhr,wx,mit,rm,hf,nw,cd|heute,morgen|qk,tk,ml,sh,bh,tt,al';
+/* diese Karten zeigen sich nur, wenn es etwas zu zeigen gibt */
+const HEIM_NUR = { mit: 'wenn ein Zettel hängt', bh: 'wenn ihr das eingetragen habt', hf: 'wenn etwas ansteht', sg: 'wenn es Vorschläge gibt', nw: 'wenn jemand etwas eingetragen hat', cd: 'wenn ein Countdown läuft', tt: 'an Schultagen', al: 'wenn ein Wecker gestellt ist', cam: 'mit eingerichteten Kameras' };
+const Heim = {
+  wer() { return isWall() ? 'wall' : isCar() ? 'car' : D.m || ''; },
+  cfg() { const w = this.wer(); return (w ? getP(S(), 'hs/' + w) : D.hs) || {}; },
+  set(u) { const w = this.wer(); if (w) Store.upd('hs/' + w, u); else { D.hs = JSON.parse(JSON.stringify({ ...(D.hs || {}), ...u }, (k, v) => v === null ? undefined : v)); saveDev(); UI.refresh(); } },
+  reset() { const w = this.wer(); if (w) Store.del('hs/' + w); else { delete D.hs; saveDev(); UI.refresh(); } },
+  aus(k) { return String(this.cfg().x || '').split(',').includes(k); },
+  /* fehlt etwas in der gespeicherten Liste, kommt es hinter den Nachbarn, hinter dem es sonst auch steht */
+  rein(out, std) { std.forEach((k, i) => { if (out.includes(k)) return; let j = i - 1; while (j >= 0 && !out.includes(std[j])) j--; out.splice(j < 0 ? 0 : out.indexOf(std[j]) + 1, 0, k); }); return out; },
+  list() { const std = HEIM_P.split(','), s = this.cfg().p; return s ? this.rein([...new Set(s.split(','))].filter(k => std.includes(k)), std) : std; },
+  cols() {
+    const std = HEIM_W.split('|').map(c => c.split(',')), s = this.cfg().w; if (!s) return std; const alle = std.flat(), da = new Set(), t = s.split('|');
+    const c = std.map((_, i) => String(t[i] || '').split(',').filter(k => alle.includes(k) && !da.has(k) && da.add(k))); std.forEach((x, i) => { const fehlt = x.filter(k => !da.has(k)); if (fehlt.length) this.rein(c[i], x.filter(k => c[i].includes(k) || fehlt.includes(k))); }); return c;
+  },
+  /* alles, was als eigener Knopf auf die Startseite darf */
+  kn() { return [['kalender', 'Kalender', '📅'], ['aufgaben', 'Aufgaben', '✅'], ['listen', 'Listen', '🛒'], ['essen', 'Essen & Rezepte', '🍽️'], ['timer', 'Timer', '⏱️', 'timOpen']].concat(MORE_FAM.map(([k, t, e, , a]) => [k, t, e, a])).filter(x => !(isCar() && /^(kids|ruf|timer)$/.test(x[0]))); },
+  q() { const a = this.kn(); return String(this.cfg().q || '').split(',').map(k => a.find(x => x[0] === k)).filter(Boolean); },
+  knoepfe() { const l = this.q(); return l.length ? '<div class="card qkcard"><div class="qk">' + l.map(([k, t, e, a]) => '<button type="button" class="qk-b" data-act="' + (a || 'go') + '" data-v="' + k + '"><span>' + e + '</span><small>' + esc(t) + '</small></button>').join('') + '</div></div>' : ''; },
+  fuer() { return isWall() ? 'Gilt für das Tablet an der Wand. Eure Handys haben ihre eigene Startseite.' : isCar() ? 'Gilt für das Auto.' : D.m ? 'Gilt nur für dich, ' + esc(M.name(D.m)) + ' – auf jedem Gerät, auf dem du angemeldet bist. Die anderen richten ihre Startseite selbst ein.' : 'Gilt nur für dieses Gerät.'; },
+  html() {
+    const zeile = k => '<div class="hm-r' + (this.aus(k) ? ' aus' : '') + '" data-k="' + k + '"><button type="button" class="hm-g" aria-label="' + esc(HEIM[k][0]) + ' verschieben">' + ic('drag') + '</button><span class="hm-e">' + HEIM[k][1] + '</span><span class="hm-t"><b>' + esc(HEIM[k][0]) + '</b>' + (k === 'qk' && !this.q().length ? '<small><button type="button" class="lnk" data-x="zuq">unten auswählen ›</button></small>' : HEIM_NUR[k] ? '<small>' + HEIM_NUR[k] + '</small>' : '') + '</span><label class="sw"><input type="checkbox" data-h="' + k + '"' + (this.aus(k) ? '' : ' checked') + ' aria-label="' + esc(HEIM[k][0]) + ' anzeigen"><i></i></label></div>';
+    const q = this.q().map(x => x[0]);
+    return '<p class="hint">' + this.fuer() + ' Am Griff ' + ic('drag') + ' ziehen verschiebt, der Schalter blendet aus.</p>' +
+      (UI.wide ? '<div class="hm-w">' + this.cols().map((c, i) => '<div><h5>' + ['Links', 'Mitte', 'Rechts'][i] + '</h5><div class="hm-l">' + c.map(zeile).join('') + '</div></div>').join('') + '</div>' : '<div class="hm-l">' + this.list().map(zeile).join('') + '</div>') +
+      '<h4 class="hm-h">🚀 Eigene Knöpfe</h4><p class="hint">Antippen, was du mit einem Tipp öffnen willst.</p><div class="hm-q">' + this.kn().map(([k, t, e]) => '<button type="button" class="chip" data-q="' + k + '" aria-pressed="' + q.includes(k) + '"><span>' + e + '</span>' + esc(t) + '</button>').join('') + '</div>' +
+      '<div class="row end sticky"><button type="button" class="btn ghost" data-x="neu">Wie am Anfang</button><button type="button" class="btn pri" data-x="ok">Fertig</button></div>';
+  },
+  form() {
+    const s = Sheet.open({ title: '🏠 Startseite einrichten', wide: UI.wide, cls: 'heimsheet', html: this.html() }), el = s.el, sichern = () => { const L = $$('.hm-l', el).map(l => $$('.hm-r', l).map(r => r.dataset.k).join(',')); this.set({ [UI.wide ? 'w' : 'p']: L.join('|'), x: $$('.hm-r.aus', el).map(r => r.dataset.k).concat(String(this.cfg().x || '').split(',').filter(k => HEIM[k] && !$('.hm-r[data-k="' + k + '"]', el))).join(',') || null }); };
+    el.addEventListener('change', e => { const k = e.target.dataset.h; if (!k) return; e.target.closest('.hm-r').classList.toggle('aus', !e.target.checked); sichern(); });
+    el.addEventListener('click', e => {
+      const b = e.target.closest('[data-q],[data-x]'); if (!b) return; if (b.dataset.x === 'ok') return s.close(); if (b.dataset.x === 'zuq') return $('.hm-q', el).scrollIntoView({ block: 'center', behavior: 'smooth' }); if (b.dataset.x === 'neu') { this.reset(); s.set(this.html()); toast('Startseite ist wieder wie am Anfang'); return; }
+      const an = b.getAttribute('aria-pressed') !== 'true', l = this.q().map(x => x[0]).filter(k => k !== b.dataset.q); if (an && l.length >= 12) { toast('Zwölf Knöpfe reichen – nimm erst einen weg'); return; } if (an) l.push(b.dataset.q); b.setAttribute('aria-pressed', an);
+      const x = String(this.cfg().x || '').split(',').filter(k => k && k !== 'qk'); this.set({ q: l.join(',') || null, ...(an ? { x: x.join(',') || null } : {}) }); const r = $('.hm-r[data-k="qk"]', el); if (r) { if (an) { r.classList.remove('aus'); $('input', r).checked = true; } const m = $('small', r); if (m) m.hidden = l.length > 0; }
+    });
+    this.zieh(el, sichern); return s;
+  },
+  /* Zeile am Griff ziehen – am Tablet auch in eine andere Spalte. Am Rand rollt das Fenster mit. */
+  zieh(el, fertig) {
+    let r = null, y = 0, x = 0, iv = 0, bew = false; const body = $('.sh-body', el);
+    const setz = () => {
+      const l = $$('.hm-l', el), L = l.find(q => { const b = q.getBoundingClientRect(); return x >= b.left - 8 && x <= b.right + 8; }) || r.parentNode, vor = $$('.hm-r', L).find(q => { if (q === r) return false; const b = q.getBoundingClientRect(); return y < b.top + b.height / 2; }) || null;
+      let nx = r.nextElementSibling; if (r.parentNode !== L || nx !== vor) { L.insertBefore(r, vor); bew = true; }
+    };
+    const move = e => { if (!r) return; e.preventDefault(); x = e.clientX; y = e.clientY; setz(); };
+    const up = () => { if (!r) return; clearInterval(iv); r.classList.remove('zieh'); r = null; document.removeEventListener('pointermove', move); document.removeEventListener('pointerup', up); document.removeEventListener('pointercancel', up); if (bew) { Snd.tone(900, 0, .06, 'sine', .12); fertig(); } };
+    el.addEventListener('pointerdown', e => {
+      const g = e.target.closest('.hm-g'); if (!g || r) return; e.preventDefault(); r = g.closest('.hm-r'); bew = false; x = e.clientX; y = e.clientY; r.classList.add('zieh');
+      document.addEventListener('pointermove', move, { passive: false }); document.addEventListener('pointerup', up); document.addEventListener('pointercancel', up);
+      iv = setInterval(() => { const b = body.getBoundingClientRect(), d = y < b.top + 50 ? -9 : y > b.bottom - 90 ? 9 : 0; if (d) { const v = body.scrollTop; body.scrollTop += d; if (body.scrollTop !== v) setz(); } }, 16);
+    });
+  }
+};
+ACT.heimSet = () => isShared() ? Lock.need('x', () => Heim.form()) : Heim.form();
 
 /* ===== Ansicht: Kalender (Monat, Woche, Tag, Liste) ===== */
 const CVIEWS = [['m', 'Monat'], ['w', 'Woche'], ['d', 'Tag'], ['l', 'Liste']];
@@ -3902,7 +4025,7 @@ const singleHtml = it => '<button class="ms" data-act="evOpen" data-key="' + esc
 function monthWide(d) {
   const ms = Dt.monthStart(d), ws0 = Dt.weekStart(ms), me = Dt.add(Dt.addMonths(ms, 1), -1);
   const weeks = Math.ceil((Dt.diff(ws0, me) + 1) / 7), to = Dt.add(ws0, weeks * 7 - 1), items = Cal.items(ws0, to, CALK), td = Dt.today();
-  const vh = (($('#view') && $('#view').clientHeight) || 700) - 48 - 30 - 12 - (calBarTop() ? 0 : 46), rowH = Math.max(64, Math.floor(vh / weeks));
+  const vh = (($('#view') && $('#view').clientHeight) || 700) - 48 - 30 - 12 - (calBarTop() ? 0 : 46) - (document.body.classList.contains('timan') ? 70 : 0), rowH = Math.max(64, Math.floor(vh / weeks));
   let h = '<div class="month" style="--rows:' + weeks + '"><div class="mhead">' + Dt.WDS.map((w, i) => '<span' + (i > 4 ? ' class="we"' : '') + '>' + Dt.WD[i] + '</span>').join('') + '</div><div class="mweeks">';
   for (let w = 0; w < weeks; w++) {
     const a = Dt.add(ws0, w * 7), b = Dt.add(a, 6), { bars, lanes } = barsFor(items, a, b);
@@ -5148,7 +5271,7 @@ ACT.rcOpen = a => {
   const kcHtml = () => { const k = Kcal.get(Rc.get(r.id) || r); return k ? '🔥 ca. <b>' + Kcal.fmt(k.v) + ' kcal</b> ' + Kcal.per(k, true) + (k.est ? ' (geschätzt)' : k.s === 'auto' && k.part ? '*' : '') + ' <span class="kc-i">ⓘ</span>' : '🔥 Kalorien: ' + esc(Kcal.why(Rc.get(r.id) || r) || 'antippen zum Eintragen') + ' <span class="kc-i">ⓘ</span>'; };
   const sh = Sheet.open({ title: '', cls: 'rcsheet', wide: UI.wide, html: (r.img ? '<div class="rchero"><img data-blob="' + r.img + '" alt=""></div>' : '<div class="rchero emo">' + esc(r.ic || '🍽️') + '<button class="btn ghost rc-imgweb" data-x="imgweb">🌐 Bild aus dem Internet</button>' + '</div>') +
     (r.img && r.ib && r.ib.src ? '<p class="hint rcib">📷 ' + esc(r.ib.by || 'Foto') + (r.ib.lic ? ' · ' + esc(r.ib.lic) : '') + ' · <a href="' + esc(r.ib.src) + '" target="_blank" rel="noopener noreferrer">' + esc(r.ib.via || 'Quelle') + '</a></p>' : '') +
-    '<h2>' + esc(r.t) + '</h2><p class="hint">' + (r.min ? '⏱ ' + r.min + ' Min. ' : '') + (r.por ? '· 👥 ' + r.por + ' Portionen' : '') + '</p>' + (Rc.trial(r) ? '<div class="tr-box"><b>🧪 Zum Testen</b><span>Neu von Claude – steht noch nicht bei deinen Rezepten.</span><div class="row"><button type="button" class="btn pri" data-x="trok">👍 Schmeckt – zu meinen Rezepten</button><button type="button" class="btn ghost" data-x="trno">👎 Nicht noch mal</button></div></div>' : '') +
+    '<h2>' + esc(r.t) + '</h2><p class="hint">' + (r.min ? '⏱ ' + r.min + ' Min. ' : '') + (r.por ? '· 👥 ' + r.por + ' Portionen' : '') + '</p>' + kochBtn(r) + (Rc.trial(r) ? '<div class="tr-box"><b>🧪 Zum Testen</b><span>Neu von Claude – steht noch nicht bei deinen Rezepten.</span><div class="row"><button type="button" class="btn pri" data-x="trok">👍 Schmeckt – zu meinen Rezepten</button><button type="button" class="btn ghost" data-x="trno">👎 Nicht noch mal</button></div></div>' : '') +
     '<button class="rc-kcal" data-x="kcal">' + kcHtml() + '</button>' + (r.no ? '<p class="rc-d">' + esc(r.no) + '</p>' : '') +
     (badG ? '<p class="ta-note">👎 Dieses Gericht mögt ihr nicht – Claude schlägt es nicht mehr vor. <button class="lnk" data-x="ok">Doch wieder okay</button></p>' : '') +
     (ings.length ? '<h4>Zutaten</h4><div class="card list rcings">' + ings.map(x => { const b = badOf(x); return '<div class="mrow' + (b ? ' bad' : '') + '"><div class="mrow-t"><b>' + esc(x) + '</b>' + (b ? '<small>👎 ' + esc(b.d.x) + ' ' + esc(b.f ? tfLab(b.f) : '') + ' mag ' + esc(Taste.who(b.d) === 'alle' ? 'ihr nicht' : Taste.who(b.d) + ' nicht') + '</small>' : '') + '</div></div>'; }).join('') + '</div><button class="btn ghost wide" data-x="shop">' + ic('cart') + ' Was fehlt mir? → Einkaufsliste</button>' : '') +
@@ -6202,6 +6325,336 @@ function ktRecipe(dataUrl, t) {
   });
 }
 
+/* ===== Jetzt kochen: das Rezept groß, Schritt für Schritt – mit den Mengen, die man gerade braucht, und einstellbaren Timern =====
+   Timer liegen in den Familiendaten: tim/<id> = { n Name, s Dauer in Sekunden, e Ende (ms) – oder p Rest (ms), solange er angehalten ist, b bis (Sekunden, bei „8–10 Minuten“),
+   m wer, d Gerät, r Rezept, k Stelle im Rezept, to Handys (nur vom Wand-Tablet), x hat dort geklingelt, at }.
+   So klingelt das Wand-Tablet mit, und ist das Handy gesperrt, kommt eine Mitteilung. Wie weit man beim Kochen ist (Schritt, abgehakte Zutaten, Portionen), bleibt auf dem Gerät. */
+
+/* ---------- Zeiten im Text finden ---------- */
+const KZ_W = { ein: 1, eine: 1, einer: 1, einem: 1, einen: 1, zwei: 2, drei: 3, vier: 4, 'fünf': 5, sechs: 6, sieben: 7, acht: 8, neun: 9, zehn: 10, elf: 11, 'zwölf': 12, 'fünfzehn': 15, zwanzig: 20, 'fünfundzwanzig': 25, 'dreißig': 30, vierzig: 40, 'fünfundvierzig': 45, 'fünfzig': 50, sechzig: 60, anderthalb: 1.5, eineinhalb: 1.5, zweieinhalb: 2.5 };
+const KZ_N = '(\\d+\\s+\\d\\/\\d|\\d+\\s*[½¼¾]|[½¼¾]|\\d\\/\\d|\\d+(?:[.,]\\d+)?|' + Object.keys(KZ_W).sort((a, b) => b.length - a.length).join('|') + ')';
+const KZ_RE = new RegExp('(^|[^\\wäöüÄÖÜß/])' + KZ_N + '(?:\\s*(?:-|–|—|bis(?:\\s+zu)?|oder)\\s*' + KZ_N + ')?\\s*(Sekunden?|Sek\\.?|Minuten?|Min\\.?|Stunden?|Std\\.?|h)(?![\\wäöüÄÖÜß-])', 'gi');
+const KZ_HALB = /(^|[^\wäöüÄÖÜß])((?:eine[rn]?\s+)?(halben?|dreiviertel|viertel)[\s-]*stunde)(?![\wäöüÄÖÜß-])/gi;
+function kzNum(x) {
+  x = String(x || '').trim().toLowerCase(); if (x in KZ_W) return KZ_W[x];
+  const F = { '½': .5, '¼': .25, '¾': .75 }; let m = x.match(/^(\d*)\s*([½¼¾])$/); if (m) return (+m[1] || 0) + F[m[2]];
+  m = x.match(/^(?:(\d+)\s+)?(\d)\/(\d)$/); if (m) return +m[3] ? (+m[1] || 0) + +m[2] / +m[3] : 0;
+  return parseFloat(x.replace(',', '.')) || 0;
+}
+/* „ca. 8–10 Minuten“ → [{ i, n, a: 480, b: 600, t }] in der Reihenfolge des Textes; „1 Stunde 30 Minuten“ zählt als eine Zeit */
+function kochZeiten(text) {
+  const s = String(text || ''), l = []; let m;
+  KZ_RE.lastIndex = 0; while ((m = KZ_RE.exec(s))) {
+    const u = /^s(?!t)/i.test(m[4]) ? 1 : /^m/i.test(m[4]) ? 60 : 3600, a = kzNum(m[2]) * u, b = m[3] ? kzNum(m[3]) * u : 0, i = m.index + m[1].length;
+    l.push({ i, n: m[0].length - m[1].length, a: Math.round(b && b < a ? b : a), b: Math.round(b > a ? b : 0), u }); KZ_RE.lastIndex = m.index + m[0].length;
+  }
+  KZ_HALB.lastIndex = 0; while ((m = KZ_HALB.exec(s))) { const i = m.index + m[1].length; l.push({ i, n: m[2].length, a: /^v/i.test(m[3]) ? 900 : /^h/i.test(m[3]) ? 1800 : 2700, b: 0, u: 60 }); }
+  l.sort((x, y) => x.i - y.i); const out = [];
+  for (const x of l) {
+    const v = out[out.length - 1];
+    if (v && v.u === 3600 && x.u === 60 && !v.b && !x.b && /^\s*(?:und|,)?\s*$/i.test(s.slice(v.i + v.n, x.i))) { v.a += x.a; v.n = x.i + x.n - v.i; v.u = 60; continue; }
+    if (v && x.i < v.i + v.n) continue; out.push(x);
+  }
+  return out.filter(x => x.a >= 10 && x.a <= 43200).map(x => ({ i: x.i, n: x.n, a: x.a, b: x.b > 43200 ? 0 : x.b, t: s.slice(x.i, x.i + x.n) }));
+}
+
+/* ---------- Zubereitung in Schritte teilen ---------- */
+const KO_ABK = /(?:^|[\s(/])(?:ca|min|std|sek|evtl|ggf|bzw|inkl|max|mind|nr|gr|kl|el|tl|pck|pkg|pkt|stk|msp|vgl|usw|etc|gem|geh|gestr|z\.\s?b|u\.\s?a|d\.\s?h|o\.\s?ä|[a-zäöü])\.$/i;
+/* in Sätze teilen: „ca.“, „z. B.“ und „2.“ beenden keinen Satz */
+function koSatz(x) {
+  const ps = String(x).match(/[^.!?]+(?:[.!?]+["“”)]*|$)\s*/g) || [String(x)], out = []; let cur = '';
+  ps.forEach((p, i) => { cur += p; const c = cur.trim(), nx = ps[i + 1]; if (nx != null && (KO_ABK.test(c) || /\d\.$/.test(c) || !/^["„“(]?[A-ZÄÖÜ0-9]/.test(nx))) return; if (c) out.push(c); cur = ''; });
+  if (cur.trim()) out.push(cur.trim()); return out;
+}
+/* zu lange Absätze werden zu Portionen von zwei, drei Sätzen – groß lesbar, ohne zu rollen */
+function koTeile(x) {
+  if (x.length <= 230) return [x]; const out = []; let cur = '';
+  for (const s of koSatz(x)) { if (cur && (cur + ' ' + s).length > 185) { out.push(cur); cur = s; } else cur = cur ? cur + ' ' + s : s; }
+  if (cur) out.push(cur); return out;
+}
+/* → [{ t: Text, k: Überschrift davor („Für den Teig“) }] */
+function kochSteps(st) {
+  const out = []; let kopf = '';
+  for (let x of String(st || '').replace(/\r/g, '').split('\n')) {
+    x = x.replace(/\s+/g, ' ').replace(/^[\s•*·▪–-]+/, '').trim(); if (!x || /^(?:schritt\s*)?\d{1,2}\s*[.):]?$/i.test(x)) continue;
+    x = x.replace(/^(?:schritt\s*)?\d{1,2}\s*(?:[.):]\s+|[.):](?=[A-Za-zÄÖÜäöü]))/i, '').replace(/^schritt\s*\d{1,2}\s+/i, '').trim();
+    if (!x || /^(?:zubereitung|anleitung|(?:und )?so geht['’]?s)\s*:?$/i.test(x)) continue;
+    if ((/:$/.test(x) && x.length <= 48) || /^für\s+(?:den|die|das)\s+\S+(?:\s+\S+){0,2}$/i.test(x) && !/[.!]$/.test(x)) { kopf = x.replace(/\s*:$/, ''); continue; }
+    for (const t of koTeile(x)) out.push({ t, k: kopf });
+  }
+  return out;
+}
+
+/* ---------- Welche Zutaten kommen in diesem Schritt dran? ---------- */
+const KO_WEG = new Set('frisch frische frischer frisches gross grosse grosser grosses klein kleine kleiner kleines fein feine grob grobe rot rote roter rotes weiss weisse weisser gelb gelbe grun grune gruner schwarz schwarzer schwarze getrocknet getrocknete gemahlen gemahlener gemahlene gehackt gehackte gerieben geriebener geriebene gewurfelt gewurfelte geschalt geschalte halbe halber halbes ganze ganzer ganzes etwas nach belieben bedarf zum zur fur und oder mit ohne von vom der die das den dem ein eine einen prise dose dosen bund zehe zehen scheibe scheiben stuck stucke blatt blatter becher glas tasse tassen warm warmes warme kalt kaltes kalte lauwarm lauwarmes weich weiche braun brauner optional evtl ca etwa mittel mittelgrosse mittelgross reif reife bio neutrales neutral'.split(' '));
+/* Wörter, die nur zufällig wie eine Zutat anfangen oder enden („hacken“ ist kein Hackfleisch, „Würfel“ kein Brühwürfel) */
+const KO_STOP = new Set('kochen kocht gekocht gekochte gekochten aufkochen koch braten brat gebraten anbraten backen backt gebacken back hacken hackt gehackt gehackte gehackten wurfel wurfeln streifen ringe rollen rolle scheiben stucke sosse sauce masse mischung topf pfanne ofen form blech schussel deckel loffel gabel teller tuch minuten minute stunde stunden sekunden grad hitze stufe seite seiten halfte rest alles dazu dann noch danach nun jetzt mit und oder den die das der dem des ein eine einen einem einer in im an am auf aus bei bis fur gut zu zum zur nach vor uber unter etwa ca zutaten geben gibt lassen legen stellen nehmen mischen vermischen ruhren verruhren unterruhren schneiden schalen reiben waschen putzen gar warm kalt heiss heissem klein fein grob gross mittlerer'.split(' '));
+const KO_NUDEL = 'spaghetti|penne|fusilli|tagliatelle|makkaroni|farfalle|rigatoni|linguine|lasagne|tortellini|ravioli|spatzle|maccheroni|bandnudel|orecchiette|gnocchi'.split('|');
+const KO_GRUPPE = { nudel: KO_NUDEL, pasta: KO_NUDEL.concat('nudel'), fleisch: 'gulasch rind schwein hahnchen pute schnitzel steak filet lamm hack'.split(' '), huhn: ['hahnchen', 'huhnch'], gemus: 'karott mohr zucchini paprika brokkoli blumenkohl lauch porree selleri erbs bohn mais kohlrabi spinat aubergin'.split(' '), kase: 'gouda parmesan mozzarella emmentaler cheddar feta gruyer camembert'.split(' '), eigelb: ['eier'], eiweis: ['eier'], kraut: 'petersil basilikum schnittlauch oregano thymian rosmarin dill koriander majoran'.split(' '), fisch: 'lachs kabeljau forell thunfisch zander scholl'.split(' '), sahn: ['schmand', 'cremefin'], mohr: ['karott'], karott: ['mohr'] };
+const koStem = w => /^ei(er|ern)?$/.test(w) ? 'eier' : w.length > 4 ? w.replace(/(en|er|n|e|s)$/, '') : w;
+const koW = t => norm(t).replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter(Boolean);
+function koTreffer(w0, L) {
+  const w = koStem(w0); if (KO_STOP.has(w0) || w.length < 2) return [];
+  let h = L.filter(l => l.n.includes(w)); if (h.length) return h;
+  if (w.length >= 4 || w === 'ol') { h = L.filter(l => l.n.some(n => n.length > w.length && n.endsWith(w))); if (!h.length && w.length >= 4) h = L.filter(l => l.n.some(n => n.length > w.length && n.startsWith(w))); if (h.length) return h; }
+  if (w.length >= 6) { h = L.filter(l => l.n.some(n => n.length >= 4 && w.length > n.length && (w.startsWith(n) || w.endsWith(n)))); if (h.length) return h; }
+  const g = KO_GRUPPE[w]; return g ? L.filter(l => l.n.some(n => g.some(x => n.startsWith(x) || (n.length > 4 && x.startsWith(n))))) : [];
+}
+const koListe = ings => ings.map((x, i) => ({ i, n: koW(qParse(x).t).filter(w => w.length > 1 && !KO_WEG.has(w) && !/^\d/.test(w)).map(koStem) }));
+/* → Nummern der Zutaten, die im Text vorkommen */
+function kochZut(text, ings) { const L = koListe(ings), hit = new Set(); for (const w of new Set(koW(text))) koTreffer(w, L).forEach(l => hit.add(l.i)); return [...hit].sort((a, b) => a - b); }
+/* Wie heißt der Timer? „Nudeln 10 Minuten kochen“ → Nudeln · „bei 180 °C 25 Minuten backen“ → Ofen · „20 Minuten köcheln“ → Köcheln */
+function kochName(text, at, ings, nr) {
+  let pos = 0, satz = text; for (const x of koSatz(text)) { const i = text.indexOf(x, pos); if (i < 0) continue; if (at >= i && at < i + x.length) { satz = x; pos = i; break; } pos = i + x.length; }
+  let q = 0, teil = satz; for (const x of satz.split(/([,;:]\s+|\s+(?:und|dann|danach|anschließend|inzwischen)\s+)/i)) { if (at - pos >= q && at - pos < q + x.length) { teil = x; break; } q += x.length; }
+  return koName(teil, at - pos - q, ings, satz) || koName(satz, at - pos, ings, satz) || 'Schritt ' + nr;
+}
+function koName(x, rel, ings, satz) {
+  const n = ' ' + koW(x).join(' ') + ' ';
+  if (/ (backen|backt|gebacken|backofen|ofen|backrohr|uberbacken|gratinieren|fertigbacken|weiterbacken|mitbacken|aufbacken|vorheizen) /.test(n)) return 'Ofen';
+  if (/ (kuhlschrank|kuhlen|kaltstellen|gefrieren|gefrierfach|auskuhlen|abkuhlen) | kalt stellen | fest werden /.test(n)) return 'Kühlen';
+  if (/ (marinieren|einlegen) /.test(n)) return 'Marinieren'; if (/ (quellen|einweichen) /.test(n)) return 'Quellen';
+  if (/ (gehen|aufgehen|ruhen) /.test(n)) return / \w*teig /.test(' ' + koW(satz).join(' ') + ' ') ? 'Teig' : 'Ruhen';
+  /* die Zutat, die als Letzte vor der Zeit steht – so, wie sie im Text heißt */
+  const L = koListe(ings), ws = [...x.matchAll(/[A-Za-zÄÖÜäöüß]+/g)].filter(m => /^[A-ZÄÖÜ]/.test(m[0]) && m[0].length > 1 && m[0].length <= 20 && !/^(Salz|Pfeffer|Öl|Wasser|Salzwasser)$/.test(m[0]) && koTreffer(koW(m[0])[0] || '', L).length);
+  const vor = ws.filter(m => m.index < rel).pop() || ws[0]; if (vor) return vor[0];
+  for (const [re, t] of [[/ \w*kochel/, 'Köcheln'], [/ (ziehen|ziehe) /, 'Ziehen lassen'], [/ \w*schmor/, 'Schmoren'], [/ \w*brat/, 'Braten'], [/ \w*dunst/, 'Dünsten'], [/ \w*rost/, 'Rösten'], [/ \w*grill/, 'Grillen'], [/ \w*knet/, 'Kneten'], [/ \w*(ruhr|schlag)/, 'Rühren'], [/ \w*(koch|gar) /, 'Kochen'], [/ \w*koch/, 'Kochen']]) if (re.test(n)) return t;
+  return '';
+}
+/* „200 °C (Umluft 180 °C)“ → ['200 °C', '180 °C Umluft'] */
+function kochGrad(text) {
+  const A = '(Umluft|Heißluft|Ober-?\\s?(?:\\/|und)?\\s?Unterhitze|O\\/U-?Hitze)', out = [], re = new RegExp('(?:' + A + '\\s*:?\\s*)?(\\d{2,3})\\s*(?:°\\s*C?|Grad(?:\\s*Celsius)?)(?:\\s*\\(?\\s*' + A + ')?', 'gi'); let m;
+  while ((m = re.exec(text))) { if (+m[2] < 40 || +m[2] > 320) continue; const a = m[1] || (m[3] && !/^\s*:?\s*\d{2,3}\s*(?:°|Grad)/i.test(text.slice(m.index + m[0].length)) ? m[3] : ''); if (!m[1] && m[3] && !a) re.lastIndex = m.index + m[0].length - m[3].length; const x = m[2] + ' °C' + (a ? ' ' + a.replace(/^ober.*/i, 'Ober-/Unterhitze') : ''); if (!out.includes(x)) out.push(x); }
+  return out.slice(0, 3);
+}
+
+/* ---------- Timer ---------- */
+const TIM_N = ['Nudeln', 'Kartoffeln', 'Reis', 'Eier', 'Ofen', 'Soße', 'Teig', 'Tee'];
+const TIM_V = [1, 3, 5, 8, 10, 12, 15, 20, 30, 45, 60, 90];
+/* Gewürze, Fett und Backzutaten geben keinen guten Namen für einen Timer ab */
+const TIM_KEIN = /salz|pfeffer|öl|zucker|wasser|essig|gewürz|oregano|basilikum|thymian|rosmarin|pulver|curry|muskat|zimt|vanill|natron|hefe|mehl|mark$|senf|brühe|sahne|milch|butter|margarine|kräuter|petersilie|schnittlauch|knoblauch|lorbeer|kümmel|chili|ingwer|honig|stärke/i;
+const Tim = {
+  box: null, rung: {}, sent: {}, pill: null,
+  all() { return Object.entries(S().tim || {}).map(([id, t]) => ({ id, ...(t || {}) })).filter(t => t.s && (t.e || t.p != null)).sort((a, b) => this.left(a) - this.left(b)); },
+  get(id) { const t = (S().tim || {})[id]; return t ? { id, ...t } : null; },
+  left(t, now = Date.now()) { return t.p != null ? +t.p : +t.e - now; },
+  over(t, now = Date.now()) { return t.p == null && +t.e <= now; },
+  /* klingelt es hier? Am Wand-Tablet immer (nachts nur, was dort gestellt wurde), am Handy das Eigene */
+  mine(t) { return isCar() ? false : isWall() ? t.d === D.id || !Night.on : t.d === D.id || (!!t.m && t.m === D.m); },
+  /* wer bekommt eine Mitteilung aufs Handy? */
+  to(t) { return t.m ? [t.m] : Array.isArray(t.to) ? t.to.filter(m => M.get(m)) : []; },
+  fmt(ms) { const s = Math.max(0, Math.ceil(ms / 1000 - .05)), h = Math.floor(s / 3600), z = x => String(x).padStart(2, '0'); return h ? h + ':' + z(Math.floor(s / 60) % 60) + ':' + z(s % 60) : Math.floor(s / 60) + ':' + z(s % 60); },
+  dur(s, kurz) { const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, k = s % 60, w = (n, a, b, c) => n ? n + ' ' + (kurz ? c : n === 1 ? a : b) : ''; return [w(h, 'Stunde', 'Stunden', 'Std'), w(m, 'Minute', 'Minuten', 'Min'), w(k, 'Sekunde', 'Sekunden', 'Sek')].filter(Boolean).join(' ') || '0 Min'; },
+  add(o) {
+    const id = uid(), now = Date.now(), s = Math.max(5, Math.min(86399, Math.round(o.s))), t = { n: String(o.n || 'Timer').slice(0, 30), s, e: now + s * 1000, d: D.id, at: now };
+    if (!isShared() && D.m) t.m = D.m; if (o.b > s) t.b = o.b; if (o.r) t.r = o.r; if (o.k) t.k = o.k; if (!t.m && o.to && o.to.length) t.to = o.to;
+    Store.set('tim/' + id, t); this.ein(id); Snd.ok(); if (typeof Wake !== 'undefined') Wake.sync(); this.tick(); return id;
+  },
+  /* die Mitteilung fürs gesperrte Handy, wie sie im Plan der Zwischenstation steht: 21 Sekunden nach dem Ende (bis dahin hat sich das Wand-Tablet gemeldet, falls es da ist) */
+  mitt(t) { const to = t.p == null && t.e ? this.to(t) : []; return to.length ? { id: 'tim_' + t.id, at: +t.e + 21000, kind: 'tim', t: '⏱️ ' + t.n + ' – die Zeit ist um', b: this.dur(t.s) + ' sind vorbei', to, tag: 'tim_' + t.id } : null; },
+  /* geändert oder fertig: die geplante Mitteilung gleich wegnehmen */
+  plan(t) { const k = 'push/ps/' + (+t.e + 21000) + '_tim_' + t.id; if (t.e && getP(S(), k)) Store.del(k); },
+  /* neu oder geändert: gleich einplanen. Push.sync käme erst vier Sekunden später – bis dahin steckt das Handy vielleicht schon gesperrt in der Tasche */
+  ein(id) { const t = this.get(id), x = t && Push.worker() ? this.mitt(t) : null; if (x) Store.set('push/ps/' + x.at + '_' + x.id, { at: x.at, t: x.t, b: x.b, to: x.to, tag: x.tag }); },
+  /* sofort aufs Handy melden, höchstens einmal je Timer und Endzeit */
+  melde(t, now = Date.now()) { const key = t.id + '_' + t.e, x = this.mitt(t); if (t.x || this.sent[key] || !x) return; this.sent[key] = 1; const k = 'push/pss/' + x.at + '_' + x.id; if (Push.worker() && !getP(S(), k)) { Store.set(k, now); Push.send(x.to, x.t, x.b, { tag: x.tag }); } },
+  /* länger oder kürzer (Minuten) – auch, wenn er schon geklingelt hat */
+  plus(id, min) {
+    const t = this.get(id), now = Date.now(); if (!t) return; const ms = min * 60000, u = { s: Math.max(5, Math.round(t.s + min * 60)), b: null, x: null };
+    if (t.p != null) u.p = Math.max(5000, +t.p + ms); else u.e = Math.max(now + 5000, Math.max(+t.e, min > 0 && this.over(t, now) ? now : 0) + ms);
+    this.plan(t); Store.upd('tim/' + id, u); this.ein(id); this.tick();
+  },
+  halt(id) { const t = this.get(id); if (!t) return; this.plan(t); Store.upd('tim/' + id, t.p != null ? { e: Date.now() + +t.p, p: null } : { p: Math.max(1000, this.left(t)), e: null }); this.ein(id); this.tick(); },
+  stop(id, still) {
+    const t = this.get(id); if (!t) return; const { id: _i, ...v } = t; this.plan(t); Store.del('tim/' + id); this.tick();
+    if (!still && !this.over(t)) toast('Timer „' + esc(t.n) + '“ gelöscht', { act: 'Rückgängig', fn: () => { Store.set('tim/' + id, v); this.ein(id); this.tick(); } });
+  },
+  /* eine Zeile mit allen Knöpfen – im Koch-Modus und im Timer-Fenster dieselbe */
+  row(t) {
+    const z = this.over(t); return '<div class="tmr' + (t.p != null ? ' pz' : '') + (z ? ' ab' : '') + '" data-t="' + t.id + '"><button type="button" class="tmr-m" data-tmr="ed" aria-label="' + esc(t.n) + ' ändern"><b>' + esc(t.n) + '</b><span class="tmr-z" data-tl="' + t.id + '">' + this.fmt(this.left(t)) + '</span></button>' +
+      '<button type="button" class="tmr-b" data-tmr="m" aria-label="1 Minute kürzer">−1</button><button type="button" class="tmr-b" data-tmr="p" aria-label="1 Minute länger">+1</button><button type="button" class="tmr-b" data-tmr="h" aria-label="' + (t.p != null ? 'weiter' : 'anhalten') + '">' + ic(t.p != null ? 'play' : 'pause') + '</button><button type="button" class="tmr-b x" data-tmr="x" aria-label="löschen">' + ic('x') + '</button></div>';
+  },
+  /* alle Zeilen und Anzeigen auf dem Bildschirm nachführen: neu gebaut wird nur, wenn sich etwas anderes als die Zeit ändert */
+  paint(l = this.all(), now = Date.now()) {
+    const sig = l.map(t => [t.id, t.n, t.p != null, this.over(t, now)].join('|')).join(';');
+    for (const b of $$('[data-tims]')) { if (b.dataset.sig !== sig) { b.dataset.sig = sig; b.innerHTML = l.map(t => this.row(t)).join('') || (b.dataset.tims === 'leer' ? '<div class="empty sm">Gerade läuft kein Timer.</div>' : ''); b.classList.toggle('leer', !l.length); if (typeof Koch !== 'undefined' && Koch.el && Koch.el.contains(b)) Koch.band(); } }
+    const by = Object.fromEntries(l.map(t => [t.id, t]));
+    for (const e of $$('[data-tl]')) { const t = by[e.dataset.tl]; if (!t) continue; const x = this.over(t, now) ? 'fertig' : this.fmt(this.left(t, now)); if (e.textContent !== x) e.textContent = x; const r = e.closest('.tmr'); if (r) r.style.setProperty('--p', Math.max(0, Math.min(1, 1 - this.left(t, now) / (t.s * 1000))).toFixed(3)); }
+    /* Knöpfe im Rezept: läuft der Timer von dieser Stelle schon, zeigt der Knopf die Zeit */
+    for (const b of $$('[data-tk]')) { const t = l.find(x => x.k === b.dataset.tk), an = !!t && !this.over(t, now); b.classList.toggle('an', an); const z = $('.z', b), x = an ? this.fmt(this.left(t, now)) : b.dataset.z; if (z && z.textContent !== x) z.textContent = x; }
+    this.mini(l, now);
+  },
+  /* kleiner Hinweis auf allen Seiten: Timer läuft / Kochen geht noch weiter */
+  mini(l, now) {
+    const own = l.filter(t => this.mine(t)), k = typeof Koch !== 'undefined' && !Koch.el && Koch.halb(), want = D.fk && !isCar() && !(typeof Koch !== 'undefined' && Koch.el) && !(typeof Kids !== 'undefined' && Kids.on()) && (own.length || k);
+    if (!want) { if (this.pill) { this.pill.remove(); this.pill = null; document.body.classList.remove('timan'); if (UI.cur === 'kalender') UI.refresh(); } return; }
+    if (!this.pill) { const p = this.pill = document.createElement('div'); p.id = 'timpill'; document.body.appendChild(p); document.body.classList.add('timan'); if (UI.cur === 'kalender') UI.refresh(); }
+    const t = own[0], h = '<button type="button" class="tmp-m" data-act="timOpen">' + (t ? '<i>⏱️</i><b>' + esc(t.n) + '</b><span data-tl="' + t.id + '">' + this.fmt(this.left(t, now)) + '</span>' + (own.length > 1 ? '<em>' + own.length + '</em>' : '') : '<i>👩‍🍳</i><b>' + esc(k.t) + '</b><span>' + esc(k.w) + '</span>') + '</button>' + (t ? '' : '<button type="button" class="tmp-x" data-act="kochEnde" aria-label="Kochen beenden">' + ic('x') + '</button>');
+    const sig = t ? t.id + own.length + t.n : k.t + k.w; if (this.pill.dataset.sig !== sig) { this.pill.dataset.sig = sig; this.pill.innerHTML = h; } this.pill.classList.toggle('pz', !!t && t.p != null);
+  },
+  tick() {
+    if (!D.fk || !Store.ready) return; const now = Date.now(), l = this.all();
+    for (const t of l) {
+      if (!this.over(t, now)) continue; const late = now - t.e, key = t.id + '_' + t.e;
+      if (late > 45 * 60000) { if (t.d === D.id || isWall()) Store.del('tim/' + t.id); continue; }      // niemand hat reagiert: nach 45 Minuten von selbst weg
+      if (this.mine(t) && !this.rung[key]) { this.rung[key] = now; if (t.d === D.id && !isWall() && document.visibilityState === 'visible') Store.set('tim/' + t.id + '/x', now); this.ring(); }
+      /* Handy gesperrt? Dann meldet es das Wand-Tablet, auf die Sekunde. Ohne Wand-Tablet schickt es die Zwischenstation im Minuten-Takt (Sched) */
+      if (isWall() && late > 3000 && late < 60000) this.melde(t, now);
+    }
+    this.paint(l, now); this.boxPaint(l, now);
+  },
+  /* ---------- Zeit ist um ---------- */
+  ab(l = this.all(), now = Date.now()) { return l.filter(t => this.over(t, now) && this.mine(t) && now - t.e < 45 * 60000); },
+  ring() {
+    if (!this.box) {
+      if (typeof Night !== 'undefined') Night.hide(); if (typeof Frame !== 'undefined') Frame.stop();
+      const el = this.box = document.createElement('div'); el.className = 'alert-wrap alarm timring'; el.innerHTML = '<div class="alert"><div class="al-ic">⏱️</div><div class="tmg-l"></div></div>'; document.body.appendChild(el); requestAnimationFrame(() => el.classList.add('in'));
+      let n = 0; clearInterval(this.iv); this.iv = setInterval(() => { n++; if (n < 70 || (n < 300 && n % 6 === 0)) this.laut(n % 14 === 0 && n < 45); }, 2500);
+    }
+    this.boxPaint(); this.laut(true);
+  },
+  laut(sagen) {
+    if (typeof Ruf !== 'undefined' && Ruf.cur) return;                                  // mitten im Gespräch reicht das Fenster
+    if (typeof Say !== 'undefined') Say.session(true); Snd.play('kueche'); try { if (navigator.vibrate) navigator.vibrate([250, 120, 250]); } catch (e) { }
+    if (sagen && typeof Say !== 'undefined' && Say.ok() && D.snd !== false) { const l = this.ab(); if (l.length) setTimeout(() => { if (this.box) Say.say(joinDe(l.map(t => t.n)) + ' – die Zeit ist um!'); }, 900); }
+  },
+  boxPaint(l = this.all(), now = Date.now()) {
+    if (!this.box) return; const a = this.ab(l, now);
+    if (!a.length) { const el = this.box; this.box = null; clearInterval(this.iv); if (typeof Say !== 'undefined') { Say.stop(); Say.session(false); } el.classList.remove('in'); setTimeout(() => el.remove(), 250); if (typeof Idle !== 'undefined') Idle.last = Date.now(); return; }
+    const sig = a.map(t => t.id + t.e).join(); const L = $('.tmg-l', this.box);
+    if (L.dataset.sig !== sig) {
+      L.dataset.sig = sig; L.innerHTML = a.map(t => { const r = t.b > t.s ? Math.round((t.b - t.s) / 60) : 0; return '<div class="tmg-i" data-t="' + t.id + '"><h2>' + esc(t.n) + '</h2><p>' + (r ? this.dur(t.s) + ' sind um – im Rezept steht bis ' + this.dur(t.b) + '.' : 'Die Zeit ist um') + ' <small data-seit="' + t.e + '"></small></p><div class="row c">' + [...new Set([r || 1, r === 2 ? 1 : 2, 5])].map(m => '<button type="button" class="btn ghost big" data-tmr="+' + m + '">+' + m + ' Min</button>').join('') + '<button type="button" class="btn pri big" data-tmr="ok">Fertig ✓</button></div></div>'; }).join('');
+    }
+    for (const e of $$('[data-seit]', L)) { const s = Math.round((now - e.dataset.seit) / 1000), x = s < 20 ? '' : '· seit ' + (s < 60 ? s + ' Sekunden' : this.dur(Math.floor(s / 60) * 60)); if (e.textContent !== x) e.textContent = x; }
+  },
+  /* ---------- stellen und ändern ---------- */
+  form(o = {}) {
+    const t = o.id ? this.get(o.id) : null, s0 = t ? Math.max(5, Math.round((t.p != null || !this.over(t) ? this.left(t) : t.s * 1000) / 1000)) : o.s || 600, ph = !t || !t.m ? M.parents().filter(p => Object.values(getP(S(), 'push/subs') || {}).some(x => x && x.m === p.id)) : [], shared = isShared() || !D.m, to0 = t ? t.to || [] : D.timTo || [];
+    const s = Sheet.open({ title: t ? '⏱️ Timer ändern' : '⏱️ Timer stellen', small: true, cls: 'timsheet', html: '<div class="tmf-t"><div class="tmf-s" data-u="60"><button type="button" class="ib" data-d="-1" aria-label="weniger Minuten">−</button><label><input class="inp" name="m" inputmode="numeric" maxlength="3" value="' + Math.floor(s0 / 60) + '"><small>Minuten</small></label><button type="button" class="ib" data-d="1" aria-label="mehr Minuten">+</button></div><div class="tmf-s" data-u="1"><button type="button" class="ib" data-d="-10" aria-label="weniger Sekunden">−</button><label><input class="inp" name="s" inputmode="numeric" maxlength="2" value="' + String(s0 % 60).padStart(2, '0') + '"><small>Sekunden</small></label><button type="button" class="ib" data-d="10" aria-label="mehr Sekunden">+</button></div></div>' +
+      '<div class="tmf-v">' + TIM_V.map(m => '<button type="button" class="chip" data-min="' + m + '">' + (m < 60 ? m + ' Min' : m === 90 ? '1½ Std' : this.dur(m * 60, true)) + '</button>').join('') + '</div>' +
+      '<label class="lbl">Wofür?<input class="inp" name="n" maxlength="30" placeholder="z. B. Nudeln" value="' + esc(t ? t.n : o.n || '') + '"></label><div class="tmf-n">' + [...new Set((o.vn || []).concat(TIM_N))].slice(0, 9).map(x => '<button type="button" class="chip" data-n="' + esc(x) + '">' + esc(x) + '</button>').join('') + '</div>' +
+      (shared && ph.length ? '<label class="lbl">Auch aufs Handy</label><div class="chips mem tmf-to">' + ph.map(p => '<button type="button" class="chip" data-to="' + p.id + '" aria-pressed="' + to0.includes(p.id) + '" style="' + mcol(p) + '">' + av(p, 24) + '<span>' + esc(p.n) + '</span></button>').join('') + '</div>' : '') +
+      '<div class="row end">' + (t ? '<button type="button" class="btn ghost" data-x="weg">' + ic('trash') + '</button>' : '') + '<button type="button" class="btn pri big" data-x="los">' + (t ? 'Ab jetzt so' : '▶ Start') + '</button></div>' });
+    const im = $('[name=m]', s.el), is = $('[name=s]', s.el), get = () => Math.max(0, (parseInt(im.value, 10) || 0) * 60 + Math.min(59, parseInt(is.value, 10) || 0)), set = v => { v = Math.max(0, Math.min(59999, v)); im.value = Math.floor(v / 60); is.value = String(v % 60).padStart(2, '0'); };
+    /* Knopf gedrückt halten: läuft weiter */
+    let iv = 0, to1 = 0; const aus = () => { clearInterval(iv); clearTimeout(to1); }; const tu = b => { const u = +b.closest('.tmf-s').dataset.u, d = +b.dataset.d * u, v = get(); set(u === 60 ? Math.max(0, v + d) : v + d); };
+    s.el.addEventListener('pointerdown', e => { const b = e.target.closest('[data-d]'); if (!b) return; tu(b); aus(); to1 = setTimeout(() => { iv = setInterval(() => tu(b), 110); }, 450); }); for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) s.el.addEventListener(ev, aus);
+    for (const i of [im, is]) { i.addEventListener('focus', () => setTimeout(() => { if (document.activeElement === i) i.select(); }, 30)); i.addEventListener('input', () => { i.value = i.value.replace(/\D/g, ''); }); }
+    s.el.addEventListener('click', e => {
+      const b = e.target.closest('[data-min],[data-n],[data-to],[data-x]'); if (!b) return;
+      if (b.dataset.min) { set(+b.dataset.min * 60); Snd.tone(900, 0, .06, 'sine', .12); return; }
+      if (b.dataset.n) { $('[name=n]', s.el).value = b.dataset.n; return; }
+      if (b.dataset.to) { b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true'); return; }
+      if (b.dataset.x === 'weg') { s.close(); return this.stop(o.id); }
+      const sec = get(), n = $('[name=n]', s.el).value.trim() || 'Timer', to = $$('.tmf-to [aria-pressed=true]', s.el).map(x => x.dataset.to); if (sec < 5) { toast('Bitte eine Zeit einstellen', { bad: true }); return; }
+      if (shared && ph.length) { D.timTo = to; saveDev(); }
+      if (t) { this.plan(t); Store.upd('tim/' + t.id, { n, s: sec, b: null, x: null, ...(t.p != null ? { p: sec * 1000 } : { e: Date.now() + sec * 1000 }), ...(t.m ? {} : { to: to.length ? to : null }) }); this.ein(t.id); this.tick(); } else this.add({ n, s: sec, b: o.b && sec === o.s ? o.b : 0, r: o.r, k: o.k, to });
+      s.close(); if (o.fertig) o.fertig();
+    });
+    return s;
+  },
+  sheet() { const s = Sheet.open({ title: '⏱️ Timer', small: true, html: '<div class="tmrs" data-tims="leer"></div><button type="button" class="btn ghost wide" data-act="timNeu">' + ic('plus') + ' Timer stellen</button>' + (this.still() || this.leise()) }); this.paint(); return s; },
+  /* Ton aus? Dann sagt es der Koch-Modus – ein stummer Timer nützt nichts */
+  still() { return Snd.vol() ? '' : '<button type="button" class="tmr-stumm" data-act="timTon">🔇 Auf diesem Gerät ist der Ton aus – antippen zum Einschalten</button>'; },
+  /* eigenes Handy ohne Mitteilungen: gesperrt bliebe es still – einmal antippen genügt */
+  leise() { return !isShared() && D.m && Push.worker() && Push.supported() && !Push.active() && Notification.permission !== 'denied' && this.all().some(t => t.m === D.m && !this.over(t)) ? '<button type="button" class="tmr-stumm" data-act="timPush">🔔 Auch bei gesperrtem Handy melden? Hier einschalten</button>' : ''; },
+  sagen() { const l = this.all().filter(t => !this.over(t)); return l.length ? joinDe(l.map(t => t.n + ' noch ' + this.dur(Math.max(1, Math.round(this.left(t) / (this.left(t) > 90000 ? 60000 : 1000)) * (this.left(t) > 90000 ? 60 : 1))) + (t.p != null ? ' (angehalten)' : ''))) + '.' : 'Gerade läuft kein Timer.'; },
+  init() { setInterval(() => this.tick(), 500); Store.on(p => { if (typeof p === 'string' && (p === '/' || /^\/?tim(\/|$)/.test(p))) this.tick(); }); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') this.tick(); }); }
+};
+Snd.kueche = function () { [0, .17, .34].forEach(t => { this.tone(1568, t, .15, 'triangle', .32); this.tone(2349, t + .02, .12, 'sine', .16); }); };
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('[data-tmr]'); if (!b) return; const r = b.closest('[data-t]'), id = r && r.dataset.t, x = b.dataset.tmr; if (!id) return; e.stopPropagation();
+  if (x === 'ed') Tim.form({ id }); else if (x === 'm') Tim.plus(id, -1); else if (x === 'p') Tim.plus(id, 1); else if (x === 'h') Tim.halt(id); else if (x === 'x') Tim.stop(id); else if (x === 'ok') { const t = Tim.get(id); if (t && isWall() && typeof Kids !== 'undefined' && Kids.on()) Tim.melde(t); Tim.stop(id, true); }      // im Kids-Modus drückt vielleicht ein Kind auf „Fertig“ – das Handy erfährt es trotzdem
+  else if (x[0] === '+') Tim.plus(id, +x.slice(1));
+});
+ACT.timNeu = () => Tim.form({});
+ACT.timTon = a => { D.snd = true; if (!D.vol) D.vol = .7; saveDev(); Snd.kueche(); a.remove(); };
+ACT.timPush = async a => { await ACT.pushOn(a); if (Push.active()) a.remove(); else a.disabled = false; };
+ACT.timOpen = () => { if (typeof Koch !== 'undefined' && Koch.halb()) Koch.open(Koch.s.r); else Tim.sheet(); };
+
+/* ---------- Koch-Modus ---------- */
+const Koch = {
+  el: null, s: null, r: null, st: [], ings: [],
+  /* angefangen und noch nicht fertig (höchstens vier Stunden alt)? → für „Weiter kochen“ */
+  halb() {
+    if (!this.s) { const x = LS.get('fp_koch', null); if (x && x.r) this.s = x; }
+    if (!this.s) return null; const r = Rc.get(this.s.r); if (!r || Date.now() - (this.s.at || 0) > 4 * 36e5) { if (Store.ready) this.weg(); return null; }
+    const n = kochSteps(r.st).length, i = this.s.i; return { t: r.t, w: i < 1 ? 'Zutaten' : i > n ? 'fertig' : 'Schritt ' + i + ' von ' + n };
+  },
+  merk() { if (this.s) { this.s.at = Date.now(); LS.set('fp_koch', this.s); } },
+  weg() { this.s = null; LS.set('fp_koch', null); },
+  open(id) {
+    const r = Rc.get(id); if (!r || isCar()) return; if (this.el) this.zu(true);
+    if (!this.halb() || this.s.r !== id) this.s = { r: id, i: 0, n: +r.por || 0, ck: {} }; this.r = r; this.st = kochSteps(r.st); this.ings = Rc.ings(r); this.s.i = Math.min(this.s.i, this.st.length + 1); this.merk();
+    Sheet.closeAll(); const el = this.el = document.createElement('div'); el.id = 'koch'; el.className = 'koch'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Jetzt kochen: ' + r.t);
+    el.innerHTML = '<div class="kok-top"><button type="button" class="ib" data-kok="zu" aria-label="Schließen">' + ic('x') + '</button><div class="kok-tt"><b>' + esc((r.ic ? r.ic + ' ' : '') + r.t) + '</b><small></small></div><button type="button" class="ib kok-zb" data-kok="zut" aria-label="Zutaten">🧺</button>' + (Say.ok() ? '<button type="button" class="ib kok-sb" data-kok="sag" aria-label="Vorlesen">🔊</button>' : '') + '</div><div class="kok-dots"></div>' +
+      '<div class="kok-mid"><aside class="kok-zut"></aside><div class="kok-main"></div></div><div class="kok-tim"><div class="tmrs" data-tims="1"></div></div><div class="kok-nav"><button type="button" class="btn big" data-kok="vor">' + ic('l') + '<span>Zurück</span></button><button type="button" class="btn big kok-neu" data-kok="neu" aria-label="Eigenen Timer stellen"><i>⏱️</i><span>Timer</span></button><button type="button" class="btn pri big" data-kok="wei"></button></div>';
+    document.body.appendChild(el); document.body.classList.add('kochen'); el.addEventListener('click', e => this.klick(e)); this.wisch(el);
+    if (!(history.state && history.state.fpSheet)) { try { history.pushState({ fpSheet: 1 }, ''); } catch (e) { } }
+    requestAnimationFrame(() => el.classList.add('in')); this.draw(); if (typeof Wake !== 'undefined') Wake.sync(); if (typeof Cam !== 'undefined' && Cam.live) Cam.stop(true);
+  },
+  /* zu = nur weggelegt: Mit „Weiter kochen“ geht es am selben Schritt weiter. Wer noch gar nicht angefangen hat, braucht das nicht. */
+  zu(gleich) {
+    const el = this.el; if (!el) return; this.el = null; document.body.classList.remove('kochen'); Say.stop(); if (this.s && !this.s.i && !Object.keys(this.s.ck || {}).length) this.weg();
+    el.classList.remove('in'); if (gleich) el.remove(); else setTimeout(() => el.remove(), 220); if (typeof Wake !== 'undefined') Wake.sync(); if (typeof Idle !== 'undefined') Idle.last = Date.now(); Tim.tick();
+  },
+  ende() { this.weg(); this.zu(); },
+  zutat(i) { const l = this.ings[i], b = +this.r.por, n = +this.s.n; return b > 0 && n > 0 && n !== b ? ingScale(l, n / b) : l; },
+  zutHtml(nurListe) {
+    const b = +this.r.por > 0; if (!this.ings.length) return '<div class="empty sm">Bei diesem Rezept stehen keine Zutaten.</div>';
+    return (nurListe ? '' : b ? '<div class="kok-por"><button type="button" class="ib" data-kok="p-" aria-label="weniger Portionen">−</button><span><b>' + this.s.n + '</b> ' + (this.s.n === 1 ? 'Portion' : 'Portionen') + '</span><button type="button" class="ib" data-kok="p+" aria-label="mehr Portionen">+</button></div>' : '') +
+      '<div class="kok-zl">' + this.ings.map((_, i) => '<button type="button" class="kok-zi' + (this.s.ck[i] ? ' ok' : '') + '" data-kok="ck" data-i="' + i + '" aria-pressed="' + !!this.s.ck[i] + '"><i>' + ic('check') + '</i><span>' + esc(this.zutat(i)) + '</span></button>').join('') + '</div>';
+  },
+  /* Text mit antippbaren Zeiten */
+  text(t, nr) { const z = kochZeiten(t); let o = '', p = 0; z.forEach((x, j) => { o += esc(t.slice(p, x.i)) + '<button type="button" class="kok-z" data-kok="z" data-j="' + j + '">' + esc(x.t) + '</button>'; p = x.i + x.n; }); return o + esc(t.slice(p)); },
+  schritt(nr) {
+    const s = this.st[nr - 1], z = kochZeiten(s.t), zu = kochZut(s.t, this.ings), g = kochGrad(s.t);
+    return (s.k ? '<div class="kok-kopf">' + esc(s.k) + '</div>' : '') + '<p class="kok-txt' + (s.t.length > 150 ? ' lang' : '') + '">' + this.text(s.t, nr) + '</p>' +
+      (zu.length || g.length ? '<div class="kok-da">' + zu.slice(0, 9).map(i => '<span>' + esc(this.zutat(i)) + '</span>').join('') + g.map(x => '<span class="g">🔥 ' + esc(x) + '</span>').join('') + '</div>' : '') +
+      (z.length ? '<div class="kok-tb">' + z.map((x, j) => { const n = kochName(s.t, x.i, this.ings, nr), k = this.r.id + ':' + nr + ':' + j, tx = x.b ? Tim.dur(x.a, true).replace(/ Min$/, '') + '–' + Tim.dur(x.b, true) : Tim.dur(x.a, true); return '<button type="button" class="kok-tk" data-kok="t" data-j="' + j + '" data-tk="' + esc(k) + '" data-z="' + esc(tx) + '"><i>⏱️</i><b class="z">' + esc(tx) + '</b><small>' + esc(n) + '</small></button>'; }).join('') + '</div>' : '');
+  },
+  draw() {
+    const el = this.el; if (!el) return; const n = this.st.length, i = this.s.i, q = x => $(x, el), z = i === 0, f = i > n; el.dataset.p = z ? 'z' : f ? 'f' : 's';
+    q('.kok-tt small').textContent = z ? 'Alles bereitlegen' : f ? 'Fertig' : 'Schritt ' + i + ' von ' + n;
+    q('.kok-dots').innerHTML = Array.from({ length: n + 2 }, (_, k) => '<button type="button" class="' + (k === i ? 'on' : k < i ? 'ok' : '') + '" data-kok="go" data-i="' + k + '" aria-label="' + (k === 0 ? 'Zutaten' : k > n ? 'Fertig' : 'Schritt ' + k) + '"></button>').join('');
+    q('.kok-zut').innerHTML = z || f ? '' : '<h4>Zutaten</h4>' + this.zutHtml(); const m = q('.kok-main');
+    m.innerHTML = z ? '<h3>Zutaten</h3>' + this.zutHtml() + (this.ings.length ? '<button type="button" class="btn ghost kok-ek" data-kok="shop">🛒 Fehlt etwas? Auf die Einkaufsliste</button>' : '') + (n ? '' : '<p class="hint">Bei diesem Rezept steht keine Zubereitung. Unter „Bearbeiten“ kannst du sie eintragen – Timer gehen trotzdem.</p>') :
+      f ? '<div class="kok-fertig"><div class="kok-smi">😋</div><h3>Guten Appetit!</h3>' + (Rc.trial(this.r) ? '<p>Neues Rezept – hat es geschmeckt?</p><div class="row c"><button type="button" class="btn ghost big" data-kok="nein">👎 Nein</button><button type="button" class="btn pri big" data-kok="ja">👍 Ja, zu meinen Rezepten</button></div>' : '') + (Tim.all().some(t => !Tim.over(t)) ? '<p class="hint">Es läuft noch ein Timer – der klingelt auch, wenn du hier zumachst.</p>' : '') + '</div>' : this.schritt(i);
+    m.scrollTop = 0; q('[data-kok=vor]').hidden = z; const w = q('[data-kok=wei]'); w.innerHTML = z ? (n ? '<span>Los geht’s</span>' + ic('r') : '<span>Fertig</span>') : f ? '<span>Beenden</span>' : '<span>' + (i === n ? 'Fertig' : 'Weiter') + '</span>' + ic('r');
+    this.band(); Tim.paint();
+  },
+  /* Hinweis unter den Timern: Ton aus, oder das Handy bliebe gesperrt still */
+  band() { const b = $('.kok-tim', this.el), h = Tim.still() || Tim.leise(), old = $('.tmr-stumm', b); if (old && old.outerHTML === h) return; if (old) old.remove(); if (h) b.insertAdjacentHTML('beforeend', h); },
+  go(i) { const n = this.st.length + 1, v = this.s.i; this.s.i = Math.max(0, Math.min(n, i)); if (this.s.i === v) return; this.merk(); Say.stop(); this.draw(); const m = $('.kok-main', this.el); m.classList.remove('kwei', 'kzur'); void m.offsetWidth; m.classList.add(this.s.i > v ? 'kwei' : 'kzur'); },
+  /* Timer aus dem Rezept: antippen startet ihn, noch einmal antippen öffnet das Einstellen */
+  timer(j) {
+    const nr = this.s.i, s = this.st[nr - 1], x = kochZeiten(s.t)[j]; if (!x) return; const k = this.r.id + ':' + nr + ':' + j, t = Tim.all().find(y => y.k === k && !Tim.over(y));
+    if (t) return Tim.form({ id: t.id }); const n = kochName(s.t, x.i, this.ings, nr); Tim.add({ n, s: x.a, b: x.b, r: this.r.id, k, to: D.timTo });
+  },
+  vorlesen() { const n = this.st.length, i = this.s.i; if (Say.on) return Say.stop(); Say.say(i === 0 ? 'Du brauchst: ' + joinDe(this.ings.map((_, k) => this.zutat(k))) + '.' : i > n ? 'Fertig. Guten Appetit!' : (this.st[i - 1].k ? this.st[i - 1].k + '. ' : '') + this.st[i - 1].t); },
+  klick(e) {
+    const b = e.target.closest('[data-kok]'); if (!b) return; const x = b.dataset.kok, n = this.st.length;
+    if (x === 'zu') return this.zu(); if (x === 'vor') return this.go(this.s.i - 1); if (x === 'wei') return this.s.i > n || (!n && !this.s.i) ? this.ende() : this.go(this.s.i + 1); if (x === 'go') return this.go(+b.dataset.i);
+    if (x === 'z' || x === 't') return this.timer(+b.dataset.j); if (x === 'sag') return this.vorlesen();
+    if (x === 'neu') { const nm = this.s.i && this.s.i <= n ? kochZut(this.st[this.s.i - 1].t, this.ings).map(i => qParse(this.ings[i]).t).filter(t => t.length <= 16 && !TIM_KEIN.test(t)).slice(0, 3) : []; return Tim.form({ r: this.r.id, vn: nm }); }
+    if (x === 'zut') { const s = Sheet.open({ title: '🧺 Zutaten', small: true, cls: 'kok-zs', html: this.zutHtml() }); s.el.addEventListener('click', ev => { const c = ev.target.closest('[data-kok]'); if (!c) return; this.klick(ev); s.set(this.zutHtml()); }); return; }
+    if (x === 'ck') { const i = b.dataset.i; if (this.s.ck[i]) delete this.s.ck[i]; else { this.s.ck[i] = 1; Snd.tone(1100, 0, .07, 'sine', .12); } this.merk(); for (const y of $$('.kok-zi[data-i="' + i + '"]', this.el)) { y.classList.toggle('ok', !!this.s.ck[i]); y.setAttribute('aria-pressed', !!this.s.ck[i]); } return; }
+    if (x === 'p-' || x === 'p+') { this.s.n = Math.max(1, Math.min(99, (+this.s.n || +this.r.por || 1) + (x === 'p+' ? 1 : -1))); this.merk(); return this.draw(); }
+    if (x === 'shop') return shopSheet([{ r: this.r.id, p: this.s.n || undefined }]);
+    if (x === 'ja') return Lock.need('x', () => { RcTest.keep(this.r.id); this.ende(); }); if (x === 'nein') return Lock.need('x', () => { const id = this.r.id; this.ende(); RcTest.drop(id); });
+  },
+  /* wischen: links = weiter, rechts = zurück */
+  wisch(el) {
+    let a = null; const m = $('.kok-main', el); m.addEventListener('pointerdown', e => { a = e.isPrimary && e.pointerType !== 'mouse' ? [e.clientX, e.clientY, Date.now()] : null; });
+    m.addEventListener('pointerup', e => { if (!a) return; const dx = e.clientX - a[0], dy = e.clientY - a[1]; if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.8 && Date.now() - a[2] < 700) this.go(this.s.i + (dx < 0 ? 1 : -1)); a = null; }); m.addEventListener('pointercancel', () => { a = null; });
+  }
+};
+ACT.kochen = a => { const h = Koch.halb(); if (h && Koch.s.r !== a.dataset.r && Koch.s.i > 0) { const id = a.dataset.r; UI.confirm('Du kochst gerade „' + esc(h.t) + '“ (' + esc(h.w) + '). Trotzdem mit diesem Rezept anfangen? Laufende Timer bleiben an.', { ok: 'Ja, dieses kochen' }).then(ja => { if (ja) { Koch.weg(); Koch.open(id); } }); return; } Koch.open(a.dataset.r); };
+ACT.kochEnde = () => { Koch.weg(); Tim.tick(); };
+/* Knopf im Rezept */
+const kochBtn = r => isCar() || !(r.st || r.ing) ? '' : '<button type="button" class="btn pri big wide rc-koch" data-act="kochen" data-r="' + r.id + '">👩‍🍳 ' + (Koch.halb() && Koch.s.r === r.id && Koch.s.i ? 'Weiter kochen <small>' + esc(Koch.halb().w) + '</small>' : 'Jetzt kochen') + '</button>';
+addEventListener('keydown', e => { if (!Koch.el || Sheet.stack.length || Tim.box) return; if (e.key === 'Escape') Koch.zu(); if (e.key === 'ArrowRight') Koch.go(Koch.s.i + 1); if (e.key === 'ArrowLeft') Koch.go(Koch.s.i - 1); });
+
 /* ===== Ansicht: Listen (Einkauf, Checklisten, geheime Geschenklisten) ===== */
 const LK = [['shop', '🛒 Einkauf'], ['list', '📝 Checkliste'], ['gift', '🎁 Geschenkliste (geheim)']];
 function curList() { const vis = Ls.visible(); const id = UI.p.l && vis.find(l => l.id === UI.p.l) ? UI.p.l : (UI.wide ? (vis[0] || {}).id : null); return id ? Ls.get(id) : null; }
@@ -6555,7 +7008,8 @@ const Idle = {
   check() {
     if (!isWall() || !D.fk) return;
     Night.check(); Wake.sync();
-    if (Frame.on || Night.on || Sheet.stack.length || $('#setup') || Alerts.open || (typeof Ruf !== 'undefined' && Ruf.cur)) return;
+    if (typeof Koch !== 'undefined' && Koch.el && Date.now() - this.last > 3 * 36e5) Koch.zu();      // offen vergessen
+    if (Frame.on || Night.on || Sheet.stack.length || $('#setup') || Alerts.open || (typeof Ruf !== 'undefined' && Ruf.cur) || (typeof Koch !== 'undefined' && (Koch.el || Tim.box))) return;
     const idle = Date.now() - this.last, camLive = typeof Cam !== 'undefined' && Cam.live && !Cam.live.paused && !Cam.live.failed;
     const home = D.home ?? 10, start = V[D.start] ? D.start : 'heute';
     if (home && !this.homed && !camLive && idle > home * 60000) {
@@ -6598,7 +7052,7 @@ setInterval(() => Night.on && Night.draw(), 30000);
    deshalb regelmäßig und bei jeder Berührung nachfassen */
 const Wake = {
   lock: null, err: '', since: 0, asking: false,
-  want() { return document.visibilityState === 'visible' && ((typeof Ruf !== 'undefined' && Ruf.cur) || (typeof Talk !== 'undefined' && Talk.on()) || (typeof Rec !== 'undefined' && Rec.cur) ? true : isWall() && D.keep !== false && !(Night.on && (D.night || {}).off)); },      // während eines Videoanrufs, beim Sprechen mit der Tür und beim Video zum Besuch auch am Handy
+  want() { return document.visibilityState === 'visible' && ((typeof Ruf !== 'undefined' && Ruf.cur) || (typeof Talk !== 'undefined' && Talk.on()) || (typeof Rec !== 'undefined' && Rec.cur) || (typeof Koch !== 'undefined' && Koch.el) ? true : isWall() && D.keep !== false && !(Night.on && (D.night || {}).off)); },      // während eines Videoanrufs, beim Sprechen mit der Tür, beim Video zum Besuch und beim Kochen auch am Handy
   async sync() {
     const want = this.want();
     if (want && !this.lock && !this.asking) {
@@ -6703,10 +7157,10 @@ ACT.ttPer = () => Lock.need('x', () => {
 const targetText = to => to === 'wall' ? 'am Tablet' : !to || to === '*' ? 'am Tablet + alle Handys' : 'Handy von ' + M.name(to);
 V.wecker = {
   title() { return backBtn() + '<h2>Wecker</h2>'; },
-  tools() { return '<button class="btn pri" data-act="alNew">' + ic('plus') + (UI.wide ? ' Wecker' : '') + '</button>'; },
+  tools() { return (isCar() ? '' : '<button class="btn ghost" data-act="timNeu">⏱️ Timer</button>') + '<button class="btn pri" data-act="alNew">' + ic('plus') + (UI.wide ? ' Wecker' : '') + '</button>'; },
   render() {
     const l = Al.all();
-    return (l.length ? '<div class="card list">' + l.map(a => '<div class="mrow al' + (a.on ? '' : ' off') + '"><button class="altime" data-act="alEdit" data-id="' + a.id + '"><b>' + a.h + '</b><small>' + esc(a.t || 'Wecker') + ' · ' + (a.wd && a.wd.length && a.wd.length < 7 ? a.wd.map(w => Dt.WDS[w - 1]).join(' ') : 'täglich') + ' · ' + esc(targetText(a.to)) + '</small></button><label class="sw"><input type="checkbox" data-act-change="alTog" data-id="' + a.id + '"' + (a.on ? ' checked' : '') + '><i></i></label></div>').join('') + '</div>' : '<div class="empty big">' + ic('alarm') + '<p>Noch kein Wecker. Der Wecker klingelt am Tablet und – mit eingerichteter Zwischenstation – als Mitteilung auf den Handys.</p></div>') +
+    return (isCar() ? '' : '<div class="tmrs wk-t" data-tims="1"></div>') + (l.length ? '<div class="card list">' + l.map(a => '<div class="mrow al' + (a.on ? '' : ' off') + '"><button class="altime" data-act="alEdit" data-id="' + a.id + '"><b>' + a.h + '</b><small>' + esc(a.t || 'Wecker') + ' · ' + (a.wd && a.wd.length && a.wd.length < 7 ? a.wd.map(w => Dt.WDS[w - 1]).join(' ') : 'täglich') + ' · ' + esc(targetText(a.to)) + '</small></button><label class="sw"><input type="checkbox" data-act-change="alTog" data-id="' + a.id + '"' + (a.on ? ' checked' : '') + '><i></i></label></div>').join('') + '</div>' : '<div class="empty big">' + ic('alarm') + '<p>Noch kein Wecker. Der Wecker klingelt am Tablet und – mit eingerichteter Zwischenstation – als Mitteilung auf den Handys.</p></div>') +
       (!Push.worker() ? '<p class="hint c">Für Wecker auf den Handys: Zwischenstation einrichten (Mehr → Einstellungen).</p>' : '');
   }
 };
@@ -6841,7 +7295,7 @@ V.einstellungen = {
         : '<label class="lbl">Gerät ist …</label>' + F.seg('ro', [['wall', '🖼️ Tablet an der Wand'], ['phone', '📱 Mein Handy'], ['car', '🚗 Auto']], D.ro || 'phone')) +
       '<div class="who"' + (isShared() ? ' hidden' : '') + '><label class="lbl">Wer bist du?</label>' + F.members(D.m ? [D.m] : [], { multi: false, name: 'me', people: true }) + '</div>' +
       '<label class="lbl">Gerätename<input class="inp" data-devname="1" value="' + esc(D.nm || '') + '" placeholder="z. B. Küchen-Tablet" maxlength="30"></label>' +
-      '<label class="lbl">Startseite<select class="inp" data-dev="start">' + [['heute', 'Heute'], ['kalender', 'Kalender'], ['aufgaben', 'Aufgaben'], ['listen', 'Listen']].map(([v, t]) => '<option value="' + v + '"' + ((D.start || 'heute') === v ? ' selected' : '') + '>' + t + '</option>').join('') + '</select></label>' +
+      '<label class="lbl">Beim Öffnen zeigen<select class="inp" data-dev="start">' + [['heute', 'Heute'], ['kalender', 'Kalender'], ['aufgaben', 'Aufgaben'], ['listen', 'Listen']].map(([v, t]) => '<option value="' + v + '"' + ((D.start || 'heute') === v ? ' selected' : '') + '>' + t + '</option>').join('') + '</select></label><button type="button" class="btn ghost wide" data-act="heimSet">🏠 Startseite einrichten</button>' +
       '<label class="lbl">Aussehen<select class="inp" data-dev="theme">' + [['auto', 'Automatisch (wie das Gerät)'], ['light', 'Hell'], ['dark', 'Dunkel'], ['night', 'Hell, nachts dunkel']].map(([v, t]) => '<option value="' + v + '"' + ((D.theme || (isWall() ? 'night' : 'auto')) === v ? ' selected' : '') + '>' + t + '</option>').join('') + '</select></label>' +
       '<label class="lbl">Farben</label><div class="lks">' + LOOKS.map(([k, n]) => '<button type="button" class="lk" data-act="lookSet" data-l="' + k + '" aria-pressed="' + (lookKey() === k) + '" aria-label="Farben: ' + n + '">' +
         '<span class="lk-sw"><i' + (k ? ' data-look="' + k + '"' : '') + ' data-theme="light"></i><i' + (k ? ' data-look="' + k + '"' : '') + ' data-theme="dark"></i></span><span class="lk-n">' + n + '</span></button>').join('') + '</div>' +
@@ -6966,9 +7420,12 @@ const HELP = [
   { g: 'start', k: 'pin', e: '🔒', t: 'Eltern-PIN – was Kinder dürfen',
     kw: 'pin sperre kindersicherung code schloss ändern entfernen kinder dürfen gesperrt geheimzahl', to: ['Einstellungen', 'go', 'einstellungen'],
     b: '<p>Mehr → Einstellungen → <b>Kindersicherung</b> → <b>Eltern-PIN festlegen</b> (4 Ziffern). Mit PIN können Kinder am Tablet nur abhaken und ansehen: Einstellungen, Löschen, das Bearbeiten von Aufgaben und Belohnungen und geheime Listen brauchen die PIN.</p><p>Unter „Ohne PIN dürfen Kinder …“ legt ihr fest, was trotzdem geht: Termine eintragen, Listen und Essensplan bearbeiten, Belohnungen selbst einlösen, Licht und Rollläden schalten.</p><p>Am selben Ort stehen <b>PIN ändern</b> und <b>PIN entfernen</b>. Bereiche nur für Eltern (z. B. Krank-Protokoll, Haus &amp; Fristen) öffnen sich am Tablet erst mit der PIN.</p>' },
+  { g: 'start', k: 'heim', e: '🏠', t: 'Startseite einrichten – jeder für sich',
+    kw: 'startseite heute karten ausblenden verschieben reihenfolge sortieren eigene knöpfe schnellzugriff aufräumen übersichtlich kacheln', to: ['Startseite einrichten', 'heimSet', ''],
+    b: '<p>Auf der Startseite ganz unten: <b>✏️ Startseite einrichten</b>.</p><ul><li><b>Ausblenden:</b> den Schalter hinter einer Karte ausschalten.</li><li><b>Verschieben:</b> am Griff ≡ ziehen. Am Tablet gibt es drei Spalten; Karten lassen sich auch von einer in die andere ziehen.</li><li><b>🚀 Eigene Knöpfe:</b> antippen, was du mit einem Tipp öffnen willst, zum Beispiel Anrufen, Licht & Rollläden oder den Timer. Die Knöpfe stehen dann zusammen auf einer Karte.</li><li><b>Wie am Anfang</b> stellt alles zurück.</li></ul><p>Das gilt nur für dich, auf jedem Gerät, auf dem du angemeldet bist – die anderen richten ihre Startseite selbst ein. Das Tablet an der Wand hat eine eigene; dort fragt die App nach der Eltern-PIN, wenn ihr eine habt. Manche Karten zeigen sich nur, wenn es etwas zu zeigen gibt, zum Beispiel ein Countdown oder ein Zettel.</p>' },
   { g: 'start', k: 'geraet', e: '🎨', t: 'Aussehen, Startseite, Wetter und Feiertage',
     kw: 'dunkel dark mode darkmode hell nachtmodus design theme farben farbe optik optiken bunt blau grün rosa lila rot gelb grau lautstärke ton leise startseite ort wetter bundesland feiertage karneval schulferien gerätename frühstück familienname', to: ['Einstellungen', 'go', 'einstellungen'],
-    b: '<p>Mehr → Einstellungen → <b>Dieses Gerät</b> – gilt nur für das Gerät, das du gerade in der Hand hast: <b>Aussehen</b> (automatisch wie das Gerät, hell, dunkel oder „hell, nachts dunkel“), <b>Farben</b> (zehn Optiken von Klassisch über Meer, Wald und Beere bis Graphit – jede gibt es hell und dunkel), <b>Startseite</b>, <b>Lautstärke</b>, Gerätename – und wer du bist.</p><p>Weiter unten unter <b>Familie</b>, für alle Geräte: Familienname, Ort fürs Wetter, Bundesland für die Feiertage, Schulferien und Karnevalstage anzeigen, Frühstück im Essensplan.</p>' },
+    b: '<p>Mehr → Einstellungen → <b>Dieses Gerät</b> – gilt nur für das Gerät, das du gerade in der Hand hast: <b>Aussehen</b> (automatisch wie das Gerät, hell, dunkel oder „hell, nachts dunkel“), <b>Farben</b> (zehn Optiken von Klassisch über Meer, Wald und Beere bis Graphit – jede gibt es hell und dunkel), <b>Beim Öffnen zeigen</b> (welche Seite zuerst kommt), <b>Lautstärke</b>, Gerätename – und wer du bist.</p><p>Weiter unten unter <b>Familie</b>, für alle Geräte: Familienname, Ort fürs Wetter, Bundesland für die Feiertage, Schulferien und Karnevalstage anzeigen, Frühstück im Essensplan.</p>' },
   { g: 'start', k: 'symbol', e: '🖼️', t: 'App-Symbol ändern (Motiv oder eigenes Foto)',
     kw: 'icon app-symbol appsymbol logo bild startbildschirm home-bildschirm homescreen motiv foto familienfoto zuhause herz stern regenbogen kleeblatt baum sonne neu hinzufügen', to: ['App-Symbol', 'go', 'symbol'],
     b: '<p>Mehr → Einstellungen → <b>App-Symbol</b>: Wählt eines von neun Motiven oder ein <b>eigenes Foto</b>. Das Foto rückst du selbst zurecht (schieben, vergrößern, drehen); es bleibt in euren Familiendaten. Die Wahl gilt für die ganze Familie.</p><p><b>In der App</b> seht ihr das neue Symbol sofort. <b>Auf dem Startbildschirm</b> übernimmt ein Gerät es nur in dem Moment, in dem die App hinzugefügt wird – also einmal neu hinzufügen. Das alte Symbol erst löschen, wenn das neue da ist.</p><ol><li><b>iPhone:</b> auf der Seite „App-Symbol“ den Link kopieren, in <b>Safari</b> einsetzen und öffnen, dann Teilen → <b>Zum Home-Bildschirm</b>. Danach die neue App öffnen, deinen Namen antippen und die Mitteilungen wieder einschalten.</li><li><b>Android:</b> das alte Symbol deinstallieren (ohne „Daten löschen“), in Chrome die Adresse der App öffnen, Menü ⋮ → <b>Zum Startbildschirm hinzufügen</b>. Mit einem eigenen Foto bleibt dort das klassische Symbol; die Motive gehen.</li></ol>' },
@@ -7014,6 +7471,9 @@ const HELP = [
   { g: 'essen', k: 'woche', e: '✨', t: 'Woche planen & Was koche ich?',
     kw: 'essensplan wochenplan kühlschrank vorschläge fleisch vegetarisch mag ich nicht zum testen kochen ideen', to: ['Essen', 'go', 'essen'],
     b: '<p>Essen → Wochenplan → <b>✨ Woche planen</b>: Wünsche wählen (gesund, kalorienarm, vegetarisch, schnell …) und bei <b>„Wie oft pro Woche?“</b> einstellen, wie oft es Fleisch, Fisch und Vegetarisches geben soll (z. B. 5× Fleisch, 1× Fisch, 1× vegetarisch – was schon geplant ist, zählt mit). Claude füllt die freien Mahlzeiten mit euren Rezepten und neuen Ideen. Einzelne Gerichte mit 🔄 tauschen oder weglassen, dann übernehmen und „Was fehlt?“ auf die Einkaufsliste. <b>📷 Was koche ich?</b>: Foto vom Kühlschrank – Claude schlägt passende Gerichte vor.</p><p><b>👎 Was ihr nicht mögt</b> merkt sich der Familienplaner – genau mit der Form: „Tomaten nicht ganz und nicht in Stücken“ heißt, Tomatenmark und Tomatensoße bleiben okay. Gelernt wird beim Weglassen oder Tauschen im Plan („Warum? 👎 Mag ich nicht“), am Rezept mit 👎 oder per Sprache: „Ich mag keine ganzen Tomaten, aber Tomatenmark geht“. Rezepte damit bekommen ein 👎 und gehen nicht mehr in den Plan.</p>' },
+  { g: 'essen', k: 'kochen', e: '👩‍🍳', t: 'Jetzt kochen – Schritt für Schritt mit Timern',
+    kw: 'kochmodus timer eieruhr kurzzeitwecker küchenwecker kochen küche schritte vorlesen zutaten portionen klingeln', to: ['Rezepte', 'go', 'essen'],
+    b: '<p>Rezept öffnen → <b>👩‍🍳 Jetzt kochen</b>. Auf der Startseite steht derselbe Knopf neben dem Essen von heute.</p><ol><li><b>Zutaten bereitlegen:</b> Portionen mit − und + einstellen, die Mengen rechnen sich um. Was daliegt, hakst du ab. Fehlt etwas, kommt es mit einem Tipp auf die Einkaufsliste.</li><li><b>Schritt für Schritt:</b> Weiter und Zurück tippen oder wischen. Unter dem Text stehen die Mengen, die gerade drankommen, und die Ofentemperatur. 🔊 liest vor. Am Tablet bleiben die Zutaten links stehen, am Handy öffnet sie der Korb 🧺.</li><li><b>Timer:</b> auf die Zeit im Text tippen, und er läuft. Es gehen mehrere gleichzeitig.</li></ol><p><b>Timer einstellen:</b> −1 und +1 machen ihn kürzer oder länger, ⏸ hält ihn an. Auf den Namen oder die Zeit tippen öffnet alles andere: Minuten, Sekunden, Name. Eigene Timer stellst du mit ⏱️ – auch ohne Rezept unter Mehr → <b>Wecker</b> → ⏱️ Timer oder per Sprache: „Timer 10 Minuten für die Nudeln“.</p><p><b>Wo klingelt er?</b> Auf dem Gerät, an dem du ihn gestellt hast, und am Wand-Tablet. Stellst du ihn am Wand-Tablet, kannst du „Auch aufs Handy“ antippen. Ist dein Handy gesperrt, kommt eine Mitteilung – steht kein Wand-Tablet bereit, bis zu eine Minute später. Solange der Koch-Modus offen ist, bleibt der Bildschirm an.</p><p><b>Zwischendurch zumachen?</b> Kein Problem: Die Timer laufen weiter, unten links steht, wie lange noch. Dort oder im Rezept mit <b>Weiter kochen</b> geht es am selben Schritt weiter.</p>' },
   { g: 'essen', k: 'rezepte', e: '📖', t: 'Rezepte übernehmen, umrechnen, teilen',
     kw: 'kochbuch foto chefkoch link portionen online suchen bild rezept anlegen', to: ['Rezepte', 'go', 'essen', {tab: 'rez'}],
     b: '<p><b>Online:</b> Bei „Online suchen“ oder „Link einfügen“ siehst du zuerst eine <b>Vorschau</b>. Nach „Übernehmen“ stehen im Rezept die Fotos und der Text der Seite: anderes Foto antippen, Text markieren → kopieren → bei Zutaten oder Zubereitung auf <b>📋 Einfügen</b>. „🌐 Original“ öffnet die Seite.</p><p><b>Kochbuch:</b> „📷 Kochbuch-Fotos“ – jede Seite nacheinander fotografieren (bis 6), dann „Rezept lesen“. Eine Seite mit Bild vom Gericht kann gleich das Rezeptfoto sein.</p><p><b>Portionen:</b> Änderst du die Zahl, fragt die App, ob alle Mengen umgerechnet werden sollen.</p><p><b>Teilen:</b> im Rezept auf 📤 – mit Foto oder als Text, z. B. per WhatsApp.</p><p><b>🌐 Online-Bild:</b> beim Foto auf „Online-Bild“ – die App sucht freie, schöne Fotos passend zum Namen, du tippst eins an.</p><p><b>🔥 Kalorien:</b> rechnet die App selbst aus den Zutaten (pro Portion). Kennt sie eine Zutat nicht, rechnet Claude nach. Antippen zeigt, was wie viel bringt – dort kannst du den Wert auch selbst eintragen.</p><p><b>Arten:</b> 🍽️ Essen, 🍮 Nachtisch, 🧁 Backen, 🍹 Getränke, 🥣 Soßen. Was du bei „Art“ wählst, bleibt so – auch ein Rezept aus „Backen“ kannst du als Mittagessen einplanen.</p>' },
@@ -7238,6 +7698,8 @@ const FIND_X = [
   ['Rezepte', '📖', 'rezept kochbuch backen nachtisch kuchen soßen getränke', 'go', 'essen', { tab: 'rez' }],
   ['Kalorien-Tagebuch', '🔥', 'kalorien kcal abnehmen essen fotografieren', 'go', 'essen', { tab: 'kal' }],
   ['Papierkorb', '🗑️', 'gelöscht wiederherstellen zurückholen löschen', 'go', 'papierkorb'],
+  ['Timer', '⏱️', 'timer eieruhr kurzzeitwecker küchenwecker stoppuhr kochen minuten', 'timOpen', ''],
+  ['Startseite einrichten', '🏠', 'startseite heute karten ausblenden verschieben reihenfolge sortieren eigene knöpfe schnellzugriff aufräumen übersichtlich', 'heimSet', ''],
   ['Urlaubs-Schein', '🏝️', 'urlaub verreist anwesenheit einbrecher licht abends automatisch simulation rollläden zeitschaltuhr', 'shuOpen', '']
 ];
 const Find = {
@@ -9049,7 +9511,7 @@ const Kids = {
   on() { return !!D.kids; },
   talk() { return D.ksay !== false && D.snd !== false; },
   init() {
-    Store.on(p => { if (this.el && p && p !== '#queue' && p !== '#status' && !/^\/?vc(\/|$)/.test(p) && !Ruf.cur) this.refresh(); });
+    Store.on(p => { if (this.el && p && p !== '#queue' && p !== '#status' && !/^\/?(vc|tim)(\/|$)/.test(p) && !Ruf.cur) this.refresh(); });
     setInterval(() => { if (!this.el || Ruf.cur) return; this.clock(); if (Date.now() - Idle.last > 8000 && Date.now() - this._drawn > 55000 && !Sheet.stack.length) this.draw(); }, 10000);
     if (Say.ok()) { try { speechSynthesis.getVoices(); } catch (e) { } }
     if (this.on()) this.show();
@@ -10280,7 +10742,7 @@ ACT.tasteList = () => {
 /* ===== Sprachbefehle (Mikrofon-Knopf am Tablet, am Handy auf „Heute“).
    Einfache Sachen versteht die App selbst („Milch und Eier auf die Einkaufsliste“, „Was gibt es heute zu essen?“).
    Alles andere („Trag Freitag 15 Uhr Zahnarzt mit Mia ein“) versteht Claude – nur wenn das eigens eingeschaltet ist. ===== */
-const VC_EX = ['Milch und Eier auf die Einkaufsliste', 'Trag Freitag um 15 Uhr Zahnarzt mit Mia ein', 'Erinnere mich morgen um 7 an den Müll', 'Mittwoch Abend gibt es Spaghetti', 'Was steht morgen an?'];
+const VC_EX = ['Milch und Eier auf die Einkaufsliste', 'Trag Freitag um 15 Uhr Zahnarzt mit Mia ein', 'Erinnere mich morgen um 7 an den Müll', 'Mittwoch Abend gibt es Spaghetti', 'Timer 10 Minuten für die Nudeln', 'Was steht morgen an?'];
 const Cmd = {
   init() { const b = $('#micbtn'); if (b) b.hidden = !Ear.ok(); },
   ai() { return AI.on() && !!setting('vcai', false); },
@@ -10310,6 +10772,14 @@ const Cmd = {
     let t = String(raw || '').trim().replace(/[.!]+$/, '').replace(/^(?:hey|hallo|ok|okay)\s+/i, '').replace(/^(?:familien)?planer[,\s]+/i, '').replace(/^(?:bitte|kannst du|könntest du|koenntest du|würdest du|wuerdest du)\s+/i, '').replace(/^bitte\s+/i, '').trim();
     const ab = t.match(/^(?:starte\s+)?(?:eine\s+)?(?:neue\s+)?abstimmung:?\s*(.*)$/i);
     if (ab) return { open: () => ACT.plNew({ q: this.cap(ab[1] || '') }) };
+    /* Timer: „Timer 10 Minuten für die Nudeln“, „Stell einen Timer auf acht Minuten“, „Wie lange läuft der Timer noch?“, „Timer aus“ */
+    if (/(?:^|\s)(?:\S*timer|eieruhr|kurzzeitwecker|küchenwecker|küchenuhr)(?=\s|[?,:]|$)/i.test(t)) {
+      const z = kochZeiten(t)[0];
+      if (z) { const o = t.slice(0, z.i) + ' ' + t.slice(z.i + z.n), n = o.match(/(?:^|\s)(?:für|fuer)\s+(?:(?:die|den|das|meinen?|unseren?|meine|unsere)\s+)?([A-Za-zÄÖÜäöüß-]{2,24})/i) || o.match(/timer\s+([A-ZÄÖÜ][A-Za-zäöüß-]{2,23})/i) && o.match(/[Tt]imer\s+([A-ZÄÖÜ][A-Za-zäöüß-]{2,23})/); return { acts: [{ t: 'timer', s: z.a, n: n ? this.cap(n[1]) : 'Timer' }] }; }
+      if (/(?:^|\s)(?:aus|stopp?|stoppen?|beenden?|lösche?n?|abbrechen|weg)(?=\s|$)/i.test(t)) return { acts: [{ t: 'timerweg' }] };
+      if (/\?$/.test(t) || /^(?:wie|wann|läuft|was|welche)\s/i.test(t)) return { say: Tim.sagen(), q: true };
+      return { open: () => Tim.form({}) };
+    }
     if (/\?$/.test(t) || /^(was|wann|wer|wie|wo|welche[rsmn]?|wieso|warum|weshalb|gibt es|gibts|haben wir|steht|stehen|muss|müssen|hat|habe|ist|sind|kommt|kommen|darf|dürfen)\b/i.test(t)) {
       const r = KQ.reply(t, M.me()); return r.fb ? { q: true, fb: /\bwann\b/i.test(t) ? 'Das finde ich nicht im Kalender.' : 'Das weiß ich leider nicht.' } : { say: r.a, q: true };
     }
@@ -10375,6 +10845,11 @@ const Cmd = {
       } else if (a.t === 'zettel') {
         const to = a.to ? [this.who(a.to)].filter(Boolean) : [], id = Note.add({ t: this.cap(a.x), c: 'y', to, say: true, exp: new Date(new Date().setHours(23, 59, 0, 0)).getTime() });
         done.push({ ic: '📝', t: 'Zettel' + (to.length ? ' für ' + esc(M.name(to[0])) : ' ans Tablet') + ': ' + esc(this.cap(a.x)), say: 'Der Zettel hängt am Tablet', undo: () => Store.set('nt/' + id, null) });
+      } else if (a.t === 'timer') {
+        const id = Tim.add({ n: a.n, s: a.s, to: D.timTo }); done.push({ ic: '⏱️', t: esc(a.n) + ' · ' + Tim.dur(a.s), say: 'Der Timer läuft: ' + Tim.dur(a.s), undo: () => Tim.stop(id, true) });
+      } else if (a.t === 'timerweg') {
+        const l = Tim.all().filter(t => Tim.mine(t)); l.forEach(t => Tim.stop(t.id, true));
+        done.push({ ic: '⏱️', t: l.length ? esc(joinDe(l.map(t => t.n))) + ' gelöscht' : 'Gerade läuft kein Timer', say: l.length ? (l.length > 1 ? 'Die Timer sind aus' : 'Der Timer ist aus') : 'Gerade läuft kein Timer', undo: () => { l.forEach(({ id, ...v }) => Store.set('tim/' + id, v)); Tim.tick(); } });
       } else if (a.t === 'magnicht' && a.x) {
         const w = a.w || [...new Set((a.m || []).map(x => this.who(x)).filter(Boolean))], f = (a.f || []).filter(x => TF.some(y => y[0] === x));
         const k = Taste.key(a.x), old = (Taste.raw().d || {})[k];
@@ -10394,7 +10869,7 @@ const Cmd = {
     }
     return done;
   },
-  perm(acts) { return acts.some(a => a.t === 'aufgabe') ? 'x' : acts.some(a => a.t === 'termin') ? 'ev' : 'ls'; },
+  perm(acts) { return acts.every(a => /^timer/.test(a.t)) ? 'tick' : acts.some(a => a.t === 'aufgabe') ? 'x' : acts.some(a => a.t === 'termin') ? 'ev' : 'ls'; },
   payload(t) {
     const now = new Date();
     return { a: 'befehl', t, now: Dt.today() + 'T' + Dt.hm(now), me: M.me() ? M.me().n : '', fam: M.list().map(m => ({ n: m.n, a: m.ka || '' })), ls: Ls.visible().map(l => l.t) };
@@ -16902,6 +17377,7 @@ const Alerts = {
   init() { setInterval(() => this.tick(), 10000); setTimeout(() => this.tick(), 3000); },
   mine(x) {
     if (isCar()) return false;                      // Auto: nie – dort geht nichts von selbst auf
+    if (x.kind === 'tim') return false;             // Koch-Timer haben ihr eigenes Fenster (Tim)
     if (isWall()) return !x.priv;                   // Tablet: alles außer private Termine
     if (x.to === 'wall') return false;
     if (Push.active()) return false;               // Handy mit Push: kommt als Mitteilung
@@ -17000,7 +17476,7 @@ Push.gotMs = 20000; Push.waiters = [];
 Push.lastGot = () => LS.get('fp_pushgot', null);
 if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => {
   const d = e.data;
-  if (d && d.fp === 'nclick') { if (d.tag === 'bell' && typeof Bell !== 'undefined') Bell.open(); if (/^hf/.test(d.tag || '') && ACT.hfOpen) ACT.hfOpen(); if (d.tag === 'ruf') { const m = /[?]ruf=(\w+)/.exec(d.url || ''); if (m) { Ruf.on(); Ruf.spaet(m[1]); } else UI.go('ruf'); } return; }   // Haustür-Mitteilung angetippt → Kamera zeigen · Haus & Fristen → die Seite
+  if (d && d.fp === 'nclick') { if (d.tag === 'bell' && typeof Bell !== 'undefined') Bell.open(); if (/^hf/.test(d.tag || '') && ACT.hfOpen) ACT.hfOpen(); if (/^tim_/.test(d.tag || '')) { Tim.tick(); if (!Tim.box) ACT.timOpen(); } if (d.tag === 'ruf') { const m = /[?]ruf=(\w+)/.exec(d.url || ''); if (m) { Ruf.on(); Ruf.spaet(m[1]); } else UI.go('ruf'); } return; }   // Haustür-Mitteilung angetippt → Kamera zeigen · Haus & Fristen → die Seite
   if (!d || d.fp !== 'push') return;
   LS.set('fp_pushgot', { t: String(d.t || '').slice(0, 80), at: Date.now() });
   Push.waiters = Push.waiters.filter(w => !w(d));
@@ -17201,6 +17677,7 @@ const Pflege = {
     }
     for (const d of Object.keys(S().aiuse || {})) if (d < Dt.add(td, -14)) u['aiuse/' + d] = null;                 // Tageszähler der KI
     for (const [z, l] of Object.entries(S().vcm || {})) for (const [k, at] of Object.entries(l || {})) if (now - (+at || 0) > 7 * DAY) u['vcm/' + z + '/' + k] = null;      // verpasste Anrufe, die niemand mehr abholt
+    for (const [id, t] of Object.entries(S().tim || {})) if (!t || now - (+t.at || 0) > 2 * DAY) u['tim/' + id] = null;      // liegen gebliebene Koch-Timer
     for (const [id, d] of Object.entries(S().dev || {})) if (d && id !== D.id && now - (+d.seen || 0) > 365 * DAY) { u['dev/' + id] = null; if (getP(S(), 'push/subs/' + id)) u['push/subs/' + id] = null; }
   }
 };
@@ -17254,7 +17731,7 @@ const BK_PARTS = [['cal', 'Termine, Erinnerungen, Wecker, Stundenplan', ['ev', '
 /* bleibt beim Zurückholen von „Alles“, wie es jetzt ist: Geräte, Mitteilungs-Anmeldungen, Kameras, Neuigkeiten, Papierkorb –
    und das Malbuch der Kinder (die Bilder selbst sind nicht in der Sicherung; so passt das Verzeichnis immer zu den Bildern) samt der Spielzeit von heute
    und der Aufzeichnung für den Eltern-Bericht */
-const BK_KEEP = ['dev', 'push', 'cam', 'act', 'tr', 'mal', 'pt', 'eb', 'vc'];
+const BK_KEEP = ['dev', 'push', 'cam', 'act', 'tr', 'mal', 'pt', 'eb', 'vc', 'vcm', 'tim'];
 ACT.bkNow = () => Lock.need('x', async () => { try { toast('Sichere …'); await Bk.save(Bk.key(), 'hand'); toast('Sicherung gespeichert ✓'); if (Sheet.stack.length) ACT.bkList(); } catch (e) { toast(esc(e.message), { bad: true }); } });
 ACT.bkList = () => Lock.need('x', async () => {
   Sheet.closeAll();
@@ -21203,7 +21680,7 @@ function start() {
   Act.init(); AppleIn.init(); Cam.init(); Acc.init(); CamDash.init(); Talk.init(); Rec.init(); Sym.init();
   const v = D.start || 'heute'; UI.go(V[v] ? v : 'heute');
   Store.connect(); Store.watch(); Alerts.init(); Idle.init(); Wake.sync();
-  Kids.init(); Cmd.init(); Muell.init(); Bell.init(); Ruf.init(); Mit.init(); Bk.init(); Wk.init();
+  Kids.init(); Cmd.init(); Muell.init(); Bell.init(); Ruf.init(); Tim.init(); Mit.init(); Bk.init(); Wk.init();
   Store.on(p => { if (p && p[0] !== '#') { Push.sync(); if (p === '/' || /^cal/.test(p)) Ext.refresh(); } });
   setTimeout(() => { Wx.refresh(); Ext.refresh(); devBeat(true); Push.sync(true); if (Push.worker() && D.pushOn) Push.reg(); }, 1500);
   /* Mitteilungs-Anmeldung prüfen: nach dem Start und am Tablet alle 6 Stunden (abgelaufene Anmeldungen erneuern sich selbst) */
