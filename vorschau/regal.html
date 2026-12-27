@@ -221,8 +221,10 @@ body:not(.wide) .tcol{min-width:0;max-width:none;border-radius:20px}
 .bz-w{display:flex;gap:2px;flex:none;flex-wrap:wrap;justify-content:flex-end;max-width:45%}.bz-w button{width:44px;height:44px;border-radius:50%;padding:0;display:flex;align-items:center;justify-content:center;border:3px solid transparent}.bz-w button>*{opacity:.32;filter:grayscale(.75)}.bz-w button[aria-pressed="true"]{border-color:var(--acc)}.bz-w button[aria-pressed="true"]>*{opacity:1;filter:none}
 .bz-q{font-size:13px;color:var(--ink3)}.bz-ql{list-style:none;padding:0;margin:0}.bz-ql li{padding:7px 0;border-bottom:1px solid var(--line);font-size:14px;overflow-wrap:anywhere}
 .bzimgs .rcis-it{aspect-ratio:1;background:#fff}.bzimgs .rcis-it img{object-fit:contain}.rcis-it.bz-z{border-color:var(--line)}.rcis-it.bz-z svg{width:100%;height:100%;display:block;padding:4px 4px 20px}.rcis-it.bz-z span{position:absolute;left:0;right:0;bottom:4px;font-size:12.5px;font-weight:650;color:#444;text-align:center}.rcis-it .bz-n{position:absolute;left:0;right:0;bottom:0;padding:3px 6px 4px;font-size:11.5px;line-height:1.2;font-weight:600;color:#333;background:rgba(255,255,255,.9);text-align:center;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.bz-g .rcis-h[hidden]{display:none}.prn-ek{margin-top:14px}
+/* Werkzeuge über der Einkaufsliste: Regal, Bilder-Zettel, Laden (1.60.0) */
+.lwz{display:flex;gap:7px;margin:0 0 10px}.lwz button{position:relative;flex:1 1 0;width:auto;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:60px;margin:0;padding:8px 3px 7px;border-radius:14px;background:var(--bg2);font-size:12.5px;font-weight:700;line-height:1.15;text-align:center}[data-theme=dark] .lwz button{background:var(--segon)}.lwz i{font-style:normal;font-size:23px;line-height:1}.lwz span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}body.wide .lwz button{flex-direction:row;gap:9px;min-height:50px;font-size:14.5px}
 /* Regal: Produkte als Bilder zum Antippen (1.60.0) */
-.sheet.rgsheet,body.wide .sheet.rgsheet{height:92vh;height:92dvh;max-height:92vh;max-height:92dvh}body.wide .sheet.rgsheet{width:min(1240px,96vw)}.rgsheet .sh-body{padding-top:0;flex:1}.lsug .pill.rgp{border-color:var(--acc);color:var(--acc)}
+.sheet.rgsheet,body.wide .sheet.rgsheet{height:92vh;height:92dvh;max-height:92vh;max-height:92dvh}body.wide .sheet.rgsheet{width:min(1240px,96vw)}.rgsheet .sh-body{padding-top:0;flex:1}
 .rg-kopf{position:sticky;top:0;z-index:3;background:var(--card);margin:0 -18px;padding:2px 18px 8px;border-bottom:1px solid var(--line)}[data-theme=dark] .rg-kopf{background:var(--sheet)}.rg-z1{display:flex;flex-wrap:wrap;gap:8px}.rg-z1 .agsearch{flex:1 1 210px;margin:0}.rg-l{flex-wrap:nowrap}.rg-l .chip{padding:4px 14px}
 .rg-a{display:flex;gap:6px;overflow-x:auto;margin:8px -18px 0;padding:0 18px 2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}.rg-a::-webkit-scrollbar{display:none}body.wide .rg-a{flex-wrap:wrap}body.wide .rg-a .chip{padding:4px 11px;font-size:14px;min-height:38px}.rg-a .chip{flex:none;padding:4px 12px;white-space:nowrap}.rg-a .chip[aria-pressed=true]{background:var(--acc);color:var(--accink);border-color:var(--acc)}.rg-st{margin:10px 0 0}
 .rg-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:12px 8px;padding:12px 0 6px}body.wide .rg-g{grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:16px 12px}.rg-g .empty,.rg-so,.rg-h{grid-column:1/-1}.rg-h{margin:6px 0 -4px;font-size:14px;font-weight:800;color:var(--ink2)}.rg-h:first-child{margin-top:0}
@@ -3829,7 +3831,7 @@ const Reg = {
     if (this._lade) return this._lade;
     const seite = async p => { for (let v = 0; ; v++) try { const r = await imgFetch('https://search.openfoodfacts.org/search?' + new URLSearchParams({ q: 'stores:"Lidl" AND countries:"en:germany" AND lang:de', langs: 'de', page_size: '100', page: String(p), sort_by: '-unique_scans_n', fields: 'code,product_name,product_name_de,brands,quantity,image_front_url,categories' }), 20000); if (!r.ok) throw new Error('Antwort ' + r.status); const j = await r.json(); if (!Array.isArray(j.hits)) throw new Error('unbekannte Antwort'); return j; } catch (e) { if (v > 1) throw e; await new Promise(z => setTimeout(z, 1500 * (v + 1))); } };
     return this._lade = (async () => {
-      const alt = getP(S(), 'bz/r/l') || {}, T = [], da = new Set(); let soll = 0, n = 0, fehl = 0; const nimm = (p, j) => { const o = []; for (const x of j.hits) { const z = this.zeile(x), k = z && this.kurz(z[2] + z[3] + z[4]); n++; if (z && !da.has(k)) { da.add(k); o.push(z.join('|')); } } T[p] = o; melde(n, soll); };
+      const alt = getP(S(), 'bz/r/l') || {}, T = [], da = new Set(); let soll = 0, n = 0, fehl = 0; const nimm = (p, j) => { const o = []; for (const x of j.hits) { const z = this.zeile(x), k = z && this.kurz(z[2] + z[3] + z[4]); n++; if (z && !da.has(k)) { da.add(k); o.push(z.join('|')); } } T[p] = o; melde(n, soll, T); };
       const a = await seite(1); soll = +a.count || a.hits.length; nimm(1, a); const N = Math.min(80, Math.ceil(soll / 100)); let p = 2;
       await Promise.all([0, 1].map(async () => { while (p <= N) { const q = p++; try { nimm(q, await seite(q)); } catch (e) { if (++fehl > 3) throw e; } await new Promise(z => setTimeout(z, 60)); } }));
       const L = T.flat().filter(Boolean); if (L.length < 100 || L.length < (alt.n || 0) * .6) throw new Error('nur ' + L.length + ' Produkte');
@@ -3890,6 +3892,7 @@ const Reg = {
       (eure.length ? '<button type="button" class="chip" data-c="eure">⭐ Oft gekauft</button>' : '') + CATS.map(([c, , e]) => '<button type="button" class="chip" data-c="' + c + '">' + e + ' ' + RG_KURZ[c] + '</button>').join('') + '</div></div><p class="hint rg-st" hidden></p><div class="rg-g"></div><div class="row end sticky rg-fuss"><span></span><button type="button" class="btn pri" data-x="fertig">Fertig</button></div></div>' });
     const el = sh.el, g = $('.rg-g', el), roll = sh.body, info = $('.rg-st', el), inp = $('input', el); if (!eure.length && st.c === 'eure') st.c = 'obst';
 
+    let laed = false;
     /* was steht auf der Liste? Name → Eintrag; bei den üblichen Sachen zählt jedes Wort dafür (Banane, Bananen) */
     let auf = new Map(), aufK = new Map(); const wk = this._wk || (this._wk = new Map([...Ekb.tab().W, ...Ekb.tab().P].filter(z => !z[3]).map(z => [z[0], z[1]])));
     const stand = () => { l = Ls.get(lid); auf = new Map(); aufK = new Map(); if (l) for (const i of Ls.items(l)) if (!i.x && Priv.ok(i.vis)) { const n = norm(i.t); if (!auf.has(n)) auf.set(n, i); const k = wk.get(n); if (k && !aufK.has(k)) aufK.set(k, i); } };
@@ -3913,7 +3916,7 @@ const Reg = {
     const teil = (a, b) => st.F.slice(a, b).map((x, i) => x.h ? '<h5 class="rg-h">' + esc(x.h) + '</h5>' : kachel(x, a + i)).join('');
     const zeig = oben => {
       st.F = liste(); const q = st.q.trim(); st.n = oben ? this.PORT : Math.max(st.n, this.PORT);
-      g.innerHTML = (q ? '<button type="button" class="rg-so" data-x="so">' + ic('plus') + '<span>„' + esc(q) + '“ so auf die Liste</span></button>' : '') + teil(0, st.n) + (st.F.length ? '' : '<div class="empty sm">' + (q ? 'Dazu gibt es kein Bild im Regal.' : st.s ? 'Hier steht von ' + this.LAD[st.s] + ' noch nichts.' : 'Hier ist noch nichts.') + '</div>');
+      g.innerHTML = (q ? '<button type="button" class="rg-so" data-x="so">' + ic('plus') + '<span>„' + esc(q) + '“ so auf die Liste</span></button>' : '') + teil(0, st.n) + (st.F.length ? '' : '<div class="empty sm">' + (q ? 'Dazu gibt es kein Bild im Regal.' : st.s && laed ? 'Wird gerade eingeräumt …' : st.s ? 'Hier steht von ' + this.LAD[st.s] + ' nichts.' : 'Hier ist noch nichts.') + '</div>');
       UI.blobs(g); $$('[data-c]', el).forEach(b => b.setAttribute('aria-pressed', !q && b.dataset.c === st.c)); $$('[data-s]', el).forEach(b => b.setAttribute('aria-pressed', b.dataset.s === st.s)); schau(); if (oben) roll.scrollTop = 0; mehr();
     };
     /* Fotos für das Übliche: nur für das, was gerade zu sehen ist, das Neueste zuerst. Einmal geholt, liegen sie bei den Familiendaten – bis dahin steht die Zeichnung da */
@@ -3925,11 +3928,15 @@ const Reg = {
     const neuStand = () => { stand(); if (!l) return sh.close(); $$('.rg-k', g).forEach(k => { const x = st.F[+k.dataset.n], i = x && drauf(x); k.classList.toggle('on', !!i); $('.rg-t', k).setAttribute('aria-pressed', !!i); if (i) $('.rg-m b', k).textContent = Bz.zahl(i.q); }); fuss(); };
     const sag = (t, dreh) => { info.hidden = !t; info.innerHTML = t ? (dreh ? '<i class="bz-dr"></i> ' : '') + t : ''; };
 
-    let laed = false; const lad = async () => { if (laed) return; laed = true; try { await lad1(); } finally { laed = false; } };
+    const lad = async () => { if (laed) return; laed = true; try { await lad1(); } finally { laed = false; } };
     const lad1 = async () => {
       st.L = await this.lidl().catch(() => []); if (st.zu) return; if (st.L.length) zeig(); this.penny().then(p => { if (st.zu || !p.length) return; st.P = p; zeig(); });
       const r = getP(S(), 'bz/r/l') || {}, frisch = r.b && st.L.length && Date.now() - r.t < this.ALT; if (frisch || navigator.onLine === false) { if (!st.L.length && !r.b) sag('Die Produkte von Lidl kommen dazu, sobald Internet da ist.'); return; }
-      try { await this.ladeLidl((n, soll) => { if (!st.zu && !r.b) sag('Das Lidl-Regal wird eingeräumt … ' + n.toLocaleString('de-DE') + ' von ' + soll.toLocaleString('de-DE'), true); }); if (st.zu) return; st.L = await this.lidl(); sag(''); zeig(); }
+      try { let da = 0; await this.ladeLidl((n, soll, T) => {
+        if (st.zu || r.b) return; sag('Das Lidl-Regal wird eingeräumt … ' + n.toLocaleString('de-DE') + ' von ' + soll.toLocaleString('de-DE'), true);
+        /* was schon da ist, gleich zeigen (das Beliebteste kommt zuerst) */
+        if (n - da >= 400 || !da) { da = n; st.L = this.lies('Regal 1\n' + T.flat().filter(Boolean).join('\n')); const x = st.F.length; if (liste().length !== x) zeig(); }
+      }); if (st.zu) return; st.L = await this.lidl(); sag(''); zeig(); }
       catch (e) { Log.add('Regal: ' + (e.message || e)); if (!st.zu && !r.b) sag('Die Produkte von Lidl lassen sich gerade nicht laden. <button type="button" class="lnk" data-x="noch">Nochmal</button>'); }
     };
     stand(); zeig(true); fuss(); lad();
