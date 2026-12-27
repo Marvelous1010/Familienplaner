@@ -1,0 +1,11 @@
+<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><title>Packungen</title><style>body{font:13px system-ui;margin:8px;background:#ddd}img{height:260px;background:#fff;margin:4px;vertical-align:top}pre{white-space:pre-wrap;background:#fff;padding:6px}</style></head><body><div id="o"></div><pre id="p"></pre><script>
+/* Probe: von welchen offenen Quellen darf die App Produktbilder laden? */
+const p = t => { document.getElementById('p').textContent += t + '\n'; };
+(async () => {
+  const B = ['https://cdn.penny.de/dam/jcr:f6c5b6d3-422b-42f2-a3e4-145f52a69849/9989074_47860055.png?impolicy=penny&imwidth=600', 'https://images.openfoodfacts.org/images/products/000/002/026/7605/front_en.596.400.jpg', 'https://images.openfoodfacts.org/images/products/301/908/123/8643/front_fr.115.400.jpg'];
+  for (const u of B) { const i = new Image(); i.src = u; document.getElementById('o').appendChild(i); await fetch(u, { credentials: 'omit' }).then(async r => p('direkt lesen: ' + r.status + ' ' + r.type + ' ' + (await r.blob()).size + ' · ' + u.slice(0, 60)), e => p('direkt lesen geht nicht: ' + e.message + ' · ' + u.slice(0, 60))); }
+  for (const u of ['https://www.penny.de/sortiment/milprima', 'https://search.openfoodfacts.org/search?q=stores_tags%3A%22lidl%22%20countries_tags%3A%22en%3Agermany%22&page_size=3&page=1&fields=code,product_name,brands,image_front_url,stores_tags', 'https://search.openfoodfacts.org/search?q=milch%20lidl&page_size=3&langs=de'])
+    await fetch(u, { credentials: 'omit' }).then(async r => p(r.status + ' ' + r.type + ' · ' + u.slice(0, 90) + '\n   ' + (await r.text()).slice(0, 900)), e => p('geht nicht: ' + e.message + ' · ' + u.slice(0, 90)));
+  document.title = 'fertig';
+})();
+</script></body></html>
