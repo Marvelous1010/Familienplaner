@@ -1520,6 +1520,20 @@ body.wide .wk-list{display:grid;grid-template-columns:1fr 1fr}body.wide .wk-list
 .fm-cr{position:absolute;top:-30px;left:0;right:0;text-align:center;font-style:normal;font-size:30px;line-height:1}
 .ln-mem.fm .ln-c{padding:0;overflow:hidden}.ln-mem.fm .ln-c.on .ln-cf{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
 .ln-mem.fm .ln-cf img{width:100%;height:100%;object-fit:cover;display:block}
+/* Memory: wie viele Karten – kleine Raster zum Antippen */
+.mk{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:10px;width:100%;max-width:860px;margin:0 auto}.mk-n{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;height:92px;padding:6px 4px;border:4px solid #fff;border-radius:20px;background:rgba(255,255,255,.72);color:#1D1F24;box-shadow:0 4px 0 rgba(0,0,0,.14);cursor:pointer}.mk-n:active{transform:translateY(3px)}
+.mk-n svg{height:42px;max-width:88%;fill:#3A8FD6}.mk-n b{font-size:21px;line-height:1;font-weight:900}.mk-n i{position:absolute;right:-8px;top:-10px;font-style:normal;font-size:19px;line-height:1}.mk-n.on{background:#fff;border-color:#58B368;box-shadow:0 0 0 4px #58B368,0 5px 0 4px rgba(0,0,0,.12)}.mk-n.on svg{fill:#58B368}
+.ln-ans:has(.mk){flex-direction:column;gap:14px}.mk-w{position:absolute;right:8px;top:8px;width:50px;height:50px;border-radius:50%;background:#fff;box-shadow:0 3px 8px rgba(0,0,0,.24);display:flex;align-items:center;justify-content:center;cursor:pointer}.mk-w:active{transform:scale(.92)}.mk-w svg{width:26px;fill:#3A8FD6}
+/* viele Karten: das Spielfeld füllt den Bildschirm, Tier und Mitspieler stehen schmal in der Kopfzeile */
+.ln-mem.frei{width:auto;max-width:none;grid-template-columns:repeat(var(--cols),var(--kw));justify-content:center;gap:var(--kg)}.ln-mem.frei .ln-c{width:var(--kw);height:var(--kh);border-radius:calc(var(--kh) * .17);border-width:3px;font-size:calc(var(--kh) * .56)}
+.ln[data-viel] .ln-scene{position:absolute;z-index:3;left:76px;right:76px;top:calc(10px + env(safe-area-inset-top));height:58px;width:auto;max-width:none;margin:0;flex-direction:row;align-items:center;justify-content:center;gap:12px;pointer-events:none}.ln[data-viel] .ln-pet{flex:none;width:58px;height:58px;min-height:0;max-height:58px;margin:0}.ln[data-viel] .ln-art{font-size:42px}.ln[data-viel] .ln-bub{display:none}
+.ln[data-viel] .ln-stand{flex:0 1 auto;width:auto;height:auto;max-width:none;max-height:none;padding:0;background:none}.ln[data-viel] .ln-board{flex:none;min-height:0;padding:0;border:0;background:none;box-shadow:none;gap:12px;container-type:normal}.ln[data-viel] .ln-board::after{display:none}.ln[data-viel] .ln-ground{display:none}.ln[data-viel] .ln-sky{background:radial-gradient(130% 62% at 50% 112%,#58AE42 0,#6CC050 62%,#96DA70 99.4%,transparent 100%),linear-gradient(180deg,#8FD0FF 0%,#C4EAFF 50%,#EAF8FF 78%)}.ln[data-viel] .ln-dots{visibility:hidden}
+.ln[data-viel] .ln-ans{flex:1;min-height:0;max-width:none;max-height:none;z-index:2;overflow:hidden;padding:0}.ln[data-viel] .ln-got{flex-wrap:nowrap;justify-content:flex-end;max-width:min(46vw,420px);min-height:0;overflow:hidden;font-size:26px;gap:4px}.ln[data-viel] .ln-ph{display:none}.ln[data-viel] .mk-w{position:static;margin-left:4px;flex:none;width:46px;height:46px;pointer-events:auto}
+.ln[data-viel] .fm-top{gap:12px;flex-wrap:nowrap;padding:0}.ln[data-viel] .fm-pl{gap:0}.ln[data-viel] .fm-pl .av{width:44px!important;height:44px!important}.ln[data-viel] .fm-pl b{position:absolute;right:-9px;bottom:-5px;min-width:21px;height:21px;padding:0 4px;font-size:14px;line-height:21px}.ln[data-viel] .fm-pl.now{transform:scale(1.1)}
+.ln[data-viel] .fm-top:has(.fm-pl:nth-child(2)){gap:18px}
+@media(max-width:760px){.ln[data-viel] .fm-top:has(.fm-pl:nth-child(2)){gap:12px}.mk{grid-template-columns:repeat(4,minmax(0,1fr));gap:9px 8px}.mk-n{height:66px;flex-direction:row;gap:8px;border-width:3px;border-radius:17px}.mk-n svg{height:30px;max-width:46%}.mk-n b{font-size:18px}.mk-w{width:44px;height:44px}.ln[data-viel] .fm-top{gap:12px}.ln[data-viel] .fm-pl .av{width:34px!important;height:34px!important}.ln[data-viel] .ln-pet{width:42px;height:42px}.ln[data-viel] .ln-scene:has(.fm-pl:nth-child(5)) .ln-pet{display:none}.ln[data-viel] .fm-top:has(.fm-pl:nth-child(6)){gap:9px}.ln[data-viel] .fm-top:has(.fm-pl:nth-child(6)) .av{width:28px!important;height:28px!important}}
+@media(max-width:380px){.ln[data-viel] .ln-scene:has(.fm-pl:nth-child(4)) .ln-pet{display:none}}
+@media(max-height:540px) and (min-width:761px){.mk-n{height:58px;flex-direction:row;gap:8px;border-width:3px;border-radius:16px}.mk-n svg{height:28px;max-width:46%}.ln-ans:has(.mk){gap:10px}}
 @media(max-width:700px){.fm-p .av{width:64px!important;height:64px!important}.fm-go{width:78px;height:78px;font-size:36px;margin-left:4px}.fm-pl .av{width:46px!important;height:46px!important}.fm-top{gap:14px}}
 
 /* Urlaubs-Kalender: Urlaubstag, an dem auch die Kinder frei haben (gelber Punkt) oder der ein Feiertag ist (roter Punkt) – die Urlaubsfarbe deckt sonst beides zu */
@@ -2336,7 +2350,11 @@ body.wide .kok-tim .tmrs{flex-direction:row;flex-wrap:wrap;justify-content:cente
 .fs-t{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 8px;margin:4px 0 10px}.fs-t b{font-size:18px;font-weight:750;font-variant-numeric:tabular-nums}.fs-t small{font-size:14.5px;color:var(--ink2)}
 .fs-m{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:9px}.fs-m .btn{min-height:52px;padding:0 4px;justify-content:center;white-space:nowrap}.fs-k .row{gap:8px;flex-wrap:wrap}.fs-k .row .btn{flex:1 1 auto;justify-content:center;min-height:50px;padding:0 12px;white-space:nowrap}
 .fs-b{height:10px;margin-bottom:12px;border-radius:99px;background:var(--line);overflow:hidden}.fs-b i{display:block;height:100%;border-radius:99px;background:var(--acc);transition:width 1s linear}
-.fs-z2{display:flex;align-items:center;gap:10px;width:100%;min-height:58px;margin-top:12px;padding:10px 0 0;border-top:1px solid var(--line);color:var(--ink);font-size:16px;font-weight:650;text-align:left}.fs-z2>span:first-child{flex:1}.fs-z2+.fs-z2{margin-top:8px}.fs-z2 .ib{width:46px;height:46px;font-size:25px;background:var(--bg2);color:var(--ink)}.fs-z2 .ib:disabled{opacity:.35}[data-theme=dark] .fs-z2 .ib{background:var(--segon)}.fs-z2 .sw{padding:0;pointer-events:none}
+.fs-z2{display:flex;align-items:center;gap:10px;width:100%;min-height:58px;margin-top:12px;padding:10px 0 0;border-top:1px solid var(--line);color:var(--ink);font-size:16px;font-weight:650;text-align:left}.fs-z2>span:first-child{flex:1}.fs-z2+.fs-z2{margin-top:8px}.fs-z2 .ib{width:46px;height:46px;font-size:25px;background:var(--bg2);color:var(--ink)}.fs-z2 .ib:disabled{opacity:.35}[data-theme=dark] .fs-z2 .ib{background:var(--segon)}.fs-z2 .sw{padding:0;pointer-events:none}.fs-z2 small{display:block;margin-top:1px;font-size:14px;font-weight:400;line-height:1.3;color:var(--ink2)}.fs-z2>.ic{flex:none;width:20px;height:20px;color:var(--ink3)}
+/* Spielzeit am Tag: − 40 Minuten + */
+.zr{margin-top:12px;padding-top:14px;border-top:1px solid var(--line)}.zr-t{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 8px;margin-bottom:10px}.zr-t b{font-size:18px;font-weight:750}.zr-t small{font-size:14.5px;color:var(--ink2)}
+.zr-r{display:flex;align-items:center;gap:10px;margin-bottom:9px;padding:5px;border-radius:16px;background:var(--bg2)}.zr-r .ib{flex:none;width:56px;height:52px;border-radius:12px;font-size:28px;background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.14)}.zr-r .ib:disabled{opacity:.35;box-shadow:none}[data-theme=dark] .zr-r .ib{background:var(--segon)}.zr-v{flex:1;text-align:center;font-size:21px;font-weight:800;font-variant-numeric:tabular-nums}.zr .row{gap:8px;flex-wrap:wrap}.zr .row .btn{flex:1 1 auto;justify-content:center;min-height:46px;padding:0 10px;white-space:nowrap}.lnset .zr{margin-bottom:4px}
+.fs-uhr{gap:10px}.fs-uhr .lbl{flex:1}.rf-ios{margin-top:10px}.rf-ios summary{min-height:44px;display:flex;align-items:center;font-weight:650;color:var(--acc);cursor:pointer}.rf-ios ol{margin:6px 0;padding-left:22px}.rf-ios li{margin:5px 0}
 .fs-v{display:flex;gap:4px}.fs-v i{width:10px;height:24px;border-radius:4px;background:var(--line)}.fs-v i.on{background:var(--acc)}.fs-h{margin:0 0 10px;padding:9px 12px;border-radius:12px;background:var(--bg2);font-size:14.5px;line-height:1.35}.fs-h.ok{padding:0;background:none;color:var(--ok);font-weight:700}
 /* ===== Ausmalbilder aus Fotos, Kamera der Kinder, gemalte Freunde ===== */
 .ml-fl,.ml-ln{position:absolute;inset:0;width:100%;height:100%;display:block}.ml-ln{pointer-events:none}
@@ -2472,7 +2490,7 @@ html.nozoom{touch-action:pan-x pan-y}
 </style>
 </head>
 <body>
-<!-- Familienplaner · Version 1.65.0 · Stand 27.12.2026 17:43 -->
+<!-- Familienplaner · Version 1.66.0 · Stand 27.12.2026 18:56 -->
 <div class="app"><nav id="rail"></nav><div id="main"><header id="top"></header><section id="view"></section><nav id="tabs"></nav></div></div>
 <button id="fab" aria-label="Neu" style="display:none"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
 <div id="sheets"></div><div id="toasts"></div>
@@ -2515,7 +2533,7 @@ html.nozoom{touch-action:pan-x pan-y}
 <script>
 'use strict';
 /* ===== Familienplaner · Kern ===== */
-const APP_V = '1.65.0', APP_STAND = '27.12.2026 17:43', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
+const APP_V = '1.66.0', APP_STAND = '27.12.2026 18:56', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -3999,6 +4017,7 @@ const UI = {
     if (typeof p === 'string' && /^\/?(vc|tim|bz)(\/|$)/.test(p) || (typeof Ruf !== 'undefined' && Ruf.cur)) return;      // (Koch-Timer zeichnen sich selbst, Einkaufsbilder zeigt nur der Bilder-Zettel)
     if (typeof p === 'string' && /^\/?ag(\/|$)/.test(p) && (this.cur !== 'listen' || !/^\/?ag\/[se]/.test(p))) return;       // Angebote sieht man nur auf der Liste
     if (typeof p === 'string' && /^\/?(fs|dev\/[^/]+\/z)(\/|$)/.test(p)) return;                       // Tablet steuern: Die Seite zeichnet sich selbst, sonst ändert sich nirgends etwas
+    if (typeof p === 'string' && /^\/?pt(\/|$)/.test(p)) { for (const s of Sheet.stack) s.onData && s.onData(p); return; }          // verbrauchte Spielzeit: sieht man nur in „Tablet steuern“ (zeichnet sich selbst) und im Einstell-Blatt
     /* im Chat mit Claude zeichnet die Seite sich selbst neu – Änderungen bei der Familie sollen nicht dazwischenfunken (außer es geht um Claude oder die Sperre) */
     if (this.cur === 'chat' && typeof p === 'string' && p !== '/' && !/^\/?set\/(ai|worker|pin|kids)(\/|$)/.test(p)) { for (const s of Sheet.stack) s.onData && s.onData(p); return; }
     if (typeof p === 'string' && /^\/?sh\/st(\/|$)/.test(p)) { if (this.cur === 'shelly' || (typeof Sh !== 'undefined' && Sh.sheet)) Sh.paint(); return; }   // Zustand der Shelly-Geräte: nur dort neu zeichnen, wo man ihn sieht
@@ -10063,7 +10082,7 @@ setInterval(() => Wake.sync(), 30000);
 /* Mehr: nur noch die Sachen für die Familie – alles zum Einrichten liegt unter Einstellungen */
 const MORE_FAM = [['punkte', 'Punkte & Belohnungen', '⭐', 1], ['fotos', 'Fotos & Bilderrahmen', '🖼️', 1], ['kameras', 'Kameras', '📷', 1], ['pinnwand', 'Pinnwand', '📝'], ['abstimmen', 'Abstimmungen', '🗳️'], ['kids', 'Kids-Modus', '🧒'], ['steuern', 'Tablet steuern', '🎛️', 0, 'fsOpen'], ['basteln', 'Malen & Basteln', '🖍️'], ['muell', 'Müllkalender', '🗑️'], ['haus', 'Haus & Fristen', '🏠', 0, 'hfOpen'],
   ['stundenplan', 'Stundenplan', '🗓️'], ['ruf', 'Anrufen', '📞'], ['bringen', 'Bringen & Holen', '🚸'], ['drucken', 'Ausdrucken', '🖨️', 0, 'prnOpen'], ['krank', 'Krank-Protokoll', '🌡️', 0, 'krOpen'], ['bericht', 'Eltern-Bericht', '📊', 0, 'ebOpen'], ['party', 'Party-Rechner', '🎉'], ['shelly', 'Licht & Rollläden', '💡'], ['chat', 'KI-Assistent', '🤖', 0, 'clOpen'], ['wecker', 'Wecker', '⏰'], ['erinnerungen', 'Erinnerungen', '🔔'], ['notfall', 'Notfall & Babysitter', '🆘'], ['neu', 'Was ist neu', '✨']];
-const SET_HUB = [['Familie', [['familie', '👨‍👩‍👧‍👦', 'Familie & Profile', 'Namen, Farben, Geburtstage'], ['kids', '🧒', 'Kids-Modus & Eltern-PIN', 'Was die Kinder dürfen'], ['symbol', '🖼️', 'App-Symbol', 'Motiv oder eigenes Foto']]],
+const SET_HUB = [['Familie', [['familie', '👨‍👩‍👧‍👦', 'Familie & Profile', 'Namen, Farben, Geburtstage'], ['kids', '🧒', 'Kids-Modus & Eltern-PIN', 'Große Ansicht für die Kinder'], ['steuern', '🎛️', 'Tablet steuern', 'Spielzeit, Pause, Spiele, Ton'], ['symbol', '🖼️', 'App-Symbol', 'Motiv oder eigenes Foto']]],
   ['Verbinden', [['handy', '📱', 'Handys verbinden', 'iPhone per QR-Code'], ['konten', '🔗', 'Konten verbinden', 'Google, iCloud, E-Mail'], ['kalverb', '📅', 'Kalender verbinden', 'Abos und Feiertage'],
     ['apple', '🍎', 'iPhone-Erinnerungen', 'Kurzbefehl & Automation'], ['kameras', '📷', 'Kameras (EZVIZ)', 'Zugang & Klingel'], ['claude', '✨', 'Claude (KI)', 'Schlüssel & Sprachbefehle']]]];
 function hubState(k) {
@@ -10277,7 +10296,7 @@ V.einstellungen = {
   render() {
     const me = M.me(), city = setting('city', null), kids = setting('kids', {}), n = D.night || {}, w = Push.worker();
     const sec = (t, body) => '<div class="card set"><h4>' + t + '</h4>' + body + '</div>';
-    let h = SET_HUB.map(([g, rows]) => '<h5 class="mh">' + g + '</h5><div class="card list hub">' + rows.filter(([k]) => !(isCar() && k === 'kids')).map(([k, e, t, sub]) => { const st = hubState(k); return '<button class="mrow" data-act="go" data-v="' + k + '"><span class="hube">' + e + '</span><div class="mrow-t"><b>' + t + '</b><small>' + sub + '</small></div>' + (st ? '<span class="hubst">' + st + '</span>' : '') + ic('r') + '</button>'; }).join('') + '</div>').join('') + '<h5 class="mh">Dieses Gerät & App</h5>';
+    let h = SET_HUB.map(([g, rows]) => '<h5 class="mh">' + g + '</h5><div class="card list hub">' + rows.filter(([k]) => moreOk(k)).map(([k, e, t, sub]) => { const st = hubState(k); return '<button class="mrow" data-act="go" data-v="' + k + '"><span class="hube">' + e + '</span><div class="mrow-t"><b>' + t + '</b><small>' + sub + '</small></div>' + (st ? '<span class="hubst">' + st + '</span>' : '') + ic('r') + '</button>'; }).join('') + '</div>').join('') + '<h5 class="mh">Dieses Gerät & App</h5>';
     h += sec(ic(isShared() ? 'tablet' : 'phone') + ' Dieses Gerät',
       (isCarUA() ? '<p class="car-fix">🚗 <b>Auto</b> – erkannt am Browser des Autos. Hier läuft immer die ruhige Auto-Ansicht.</p>'
         : '<label class="lbl">Gerät ist …</label>' + F.seg('ro', [['wall', '🖼️ Tablet an der Wand'], ['phone', '📱 Mein Handy'], ['car', '🚗 Auto']], D.ro || 'phone')) +
@@ -10493,8 +10512,8 @@ const HELP = [
     kw: 'bilder hochladen diashow bilderrahmen galerie mehrere fotos löschen memory', to: ['Fotos & Bilderrahmen', 'go', 'fotos'],
     b: '<p>Mehr → <b>Fotos &amp; Bilderrahmen</b> (am Tablet links „Fotos“). <b>Fotos auswählen</b> lädt Bilder vom Handy hoch – auch mehrere auf einmal: in der Fotomediathek mehrere antippen, nicht „Kamera“ wählen. Sie erscheinen sofort im Bilderrahmen am Tablet und im Familien-Memory der Kinder.</p><p>Oben startet <b>Bilderrahmen</b> die Diashow. Einstellen lässt sich, wie oft das Bild wechselt, ob Uhr, Wetter und Termine mit im Bild stehen und ob der Bilderrahmen nach einer Weile ohne Berührung von selbst startet („Nie“ = nur per Tipp).</p><p>Steht oben „Fotos werden übertragen“, die App so lange offen lassen. Ein gelöschtes Foto verschwindet auf allen Geräten.</p>' },
   { g: 'alltag', k: 'ruf', e: '📞', t: 'Anrufen – mit Video oder nur Ton',
-    kw: 'telefon hörer telefonieren anrufen anruf videoanruf nur ton facetime videotelefonie video call papa mama kinder klingeln kamera mikrofon stumm erlauben erlaubt gesperrt blockiert zulassen berechtigung silk fire unterwegs umleitung turn hintergrund app zu geschlossen verpassen', to: ['Anrufen', 'go', 'ruf'],
-    b: '<p><b>Vom Tablet:</b> Auf der Kids-Seite steht ganz oben je eine Karte mit Gesicht und grünem Hörer: auf <b>Papa</b> oder <b>Mama</b> tippen – deren Handy klingelt. Andere Geräte und Geschwister sind im Kids-Modus nicht zu sehen und nicht anzurufen. Ohne Kids-Modus: der <b>Hörer oben auf der Startseite</b> (neben dem Auto) oder Mehr → <b>📞 Anrufen</b>.</p><p><b>Vom Handy:</b> Hörer oben auf der Startseite → Gesicht oder <b>Tablet</b> antippen. Erwachsene wählen darüber <b>Telefon</b> (nur Ton, die Kamera bleibt aus) oder <b>Video</b>; das Gerät merkt sich die Wahl. Kinder rufen immer mit Video an. Beides läuft über die App und kostet nichts extra. Das Tablet klingelt, zeigt groß, wer anruft, und sagt es an. Angenommen wird immer von Hand – niemand kann heimlich hineinschauen, und nichts wird aufgezeichnet.</p><p><b>Einmal einrichten:</b> auf jedem Gerät Mehr → 📞 Anrufen → <b>Jetzt prüfen</b> und Kamera und Mikrofon erlauben. Heißt es „noch nicht erlaubt“, zeigt <b>So geht’s</b> die Schritte für genau dieses Gerät – auch für das Fire-Tablet. Unter <b>Wie nennen euch die Kinder?</b> einmal Papa und Mama antippen – dann steht das auf ihren Tablets.</p><p><b>App zu?</b> Kein Problem: Sind am Handy die Mitteilungen an (Mehr → Einstellungen → Mitteilungen), klingelt es trotzdem – alle paar Sekunden eine Mitteilung, antippen und annehmen. Am iPhone unter Einstellungen → Mitteilungen → Familienplaner Töne, Sperrbildschirm und Banner einschalten und den Familienplaner im Fokus („Nicht stören“) erlauben.</p><p><b>Ein Kind hat ein eigenes Tablet?</b> Dann steht auch sein Gesicht in der Auswahl. Auf einem Fire-Tablet klingelt es aber nur, solange der Familienplaner dort offen ist – Mitteilungen kann es nicht empfangen. Meldet sich das Gerät nicht, sagt es dein Handy nach ein paar Sekunden.</p><p><b>Unterwegs</b> verbinden sich manche Handynetze nicht direkt. Dafür lässt sich auf derselben Seite kostenlos die Umleitung von Cloudflare eintragen.</p><p>Im Gespräch: Das Mikrofon schaltet stumm (durchgestrichen = dich hört gerade niemand), die zwei Pfeile wechseln die Kamera, ❤️ 😂 👍 fliegen auf beiden Seiten über das Bild, der rote Knopf legt auf. „Kamera aus“ gibt es bewusst nicht, damit Kinder es nicht aus Versehen drücken.</p><p><b>Verpasst?</b> Auf dem Handy steht dann eine Mitteilung, am Tablet ein roter Punkt am Anruf-Knopf – antippen und zurückrufen. Habt ihr vom Handy ein Kind angerufen, wackelt auf seinem Tablet oben eure Karte mit einem roten Punkt, und die App sagt einmal, wer angerufen hat. Das klappt auch, wenn der Familienplaner dort beim Anruf zu war. Nach einem Tag verschwindet der Hinweis von selbst.</p>' },
+    kw: 'mikrofon kamera erlauben zulassen fragt jedes mal immer wieder telefon hörer telefonieren anrufen anruf videoanruf nur ton facetime videotelefonie video call papa mama kinder klingeln kamera mikrofon stumm erlauben erlaubt gesperrt blockiert zulassen berechtigung silk fire unterwegs umleitung turn hintergrund app zu geschlossen verpassen', to: ['Anrufen', 'go', 'ruf'],
+    b: '<p><b>Vom Tablet:</b> Auf der Kids-Seite steht ganz oben je eine Karte mit Gesicht und grünem Hörer: auf <b>Papa</b> oder <b>Mama</b> tippen – deren Handy klingelt. Andere Geräte und Geschwister sind im Kids-Modus nicht zu sehen und nicht anzurufen. Ohne Kids-Modus: der <b>Hörer oben auf der Startseite</b> (neben dem Auto) oder Mehr → <b>📞 Anrufen</b>.</p><p><b>Vom Handy:</b> Hörer oben auf der Startseite → Gesicht oder <b>Tablet</b> antippen. Erwachsene wählen darüber <b>Telefon</b> (nur Ton, die Kamera bleibt aus) oder <b>Video</b>; das Gerät merkt sich die Wahl. Kinder rufen immer mit Video an. Beides läuft über die App und kostet nichts extra. Das Tablet klingelt, zeigt groß, wer anruft, und sagt es an. Angenommen wird immer von Hand – niemand kann heimlich hineinschauen, und nichts wird aufgezeichnet.</p><p><b>Einmal einrichten:</b> auf jedem Gerät Mehr → 📞 Anrufen → <b>Jetzt prüfen</b> und Kamera und Mikrofon erlauben. Heißt es „noch nicht erlaubt“, zeigt <b>So geht’s</b> die Schritte für genau dieses Gerät – auch für das Fire-Tablet. Unter <b>Wie nennen euch die Kinder?</b> einmal Papa und Mama antippen – dann steht das auf ihren Tablets.</p><p><b>App zu?</b> Kein Problem: Sind am Handy die Mitteilungen an (Mehr → Einstellungen → Mitteilungen), klingelt es trotzdem – alle paar Sekunden eine Mitteilung, antippen und annehmen. Am iPhone unter Einstellungen → Mitteilungen → Familienplaner Töne, Sperrbildschirm und Banner einschalten und den Familienplaner im Fokus („Nicht stören“) erlauben.</p><p><b>Ein Kind hat ein eigenes Tablet?</b> Dann steht auch sein Gesicht in der Auswahl. Auf einem Fire-Tablet klingelt es aber nur, solange der Familienplaner dort offen ist – Mitteilungen kann es nicht empfangen. Meldet sich das Gerät nicht, sagt es dein Handy nach ein paar Sekunden.</p><p><b>Unterwegs</b> verbinden sich manche Handynetze nicht direkt. Dafür lässt sich auf derselben Seite kostenlos die Umleitung von Cloudflare eintragen.</p><p>Im Gespräch: Das Mikrofon schaltet stumm (durchgestrichen = dich hört gerade niemand), die zwei Pfeile wechseln die Kamera, ❤️ 😂 👍 fliegen auf beiden Seiten über das Bild, der rote Knopf legt auf. „Kamera aus“ gibt es bewusst nicht, damit Kinder es nicht aus Versehen drücken.</p><p><b>Verpasst?</b> Auf dem Handy steht dann eine Mitteilung, am Tablet ein roter Punkt am Anruf-Knopf – antippen und zurückrufen. Habt ihr vom Handy ein Kind angerufen, wackelt auf seinem Tablet oben eure Karte mit einem roten Punkt, und die App sagt einmal, wer angerufen hat. Das klappt auch, wenn der Familienplaner dort beim Anruf zu war. Nach einem Tag verschwindet der Hinweis von selbst.</p><p><b>Das iPhone fragt bei jedem Anruf nach dem Mikrofon?</b> Das kommt vom iPhone: Bei Apps auf dem Home-Bildschirm merkt es sich die Erlaubnis nicht dauerhaft. Abstellen: iPhone-Einstellungen → Apps → Safari → <b>Mikrofon</b> und <b>Kamera</b> auf <b>Erlauben</b>. Das gilt dann für alle Webseiten in Safari.</p>' },
   { g: 'alltag', k: 'pinnwand', e: '📝', t: 'Pinnwand – Zettel ans Tablet',
     kw: 'zettel nachricht notiz malen bild vorlesen wunschzettel wünsche wunsch', to: ['Pinnwand', 'go', 'pinnwand'],
     b: '<p>Mehr → <b>Pinnwand</b>. <b>+ Zettel</b> hängt eine Nachricht ans Tablet, z. B. „Essen steht im Ofen“: für wen, wie lange er hängt und ob das Tablet ihn einmal laut vorliest. Eltern, die du auswählst, bekommen ihn auch als Mitteilung aufs Handy.</p><p>Mit <b>✏️ Malen</b> wird es ein Bild statt Text; auch antworten kann man mit einem gemalten Bild. <b>✓ Gelesen</b> nimmt den Zettel ab.</p><p><b>Wunschzettel:</b> Im Kids-Modus tippen die Kinder auf 🎁 Wunsch und sagen ihren Wunsch ins Mikrofon – er geht heimlich an die Eltern.</p>' },
@@ -10527,7 +10546,7 @@ const HELP = [
     b: '<p>Im Kids-Modus hat jedes Kind ein eigenes Fabelwesen: Einhorn, Drache, Phönix, Pegasus, Greif, Baby-Yeti, Seedrache, Zauberfuchs, Flügelkatze oder Geweih-Hase – alle selbst gezeichnet, ohne Internet. Tauschen geht jederzeit: Mehr → Kids-Modus → „Die Tiere der Kinder“ → das Tier antippen → „Tier oder Name ändern“; Level und Abzeichen bleiben. Wer vorher einen Hund, Panda, eine Schildkröte, einen Pinguin oder Dino hatte, hat jetzt Greif, Baby-Yeti, Seedrache, Phönix oder Drache. Es schlüpft nach 5 Sternen aus dem Ei und wächst mit allen Sternen, die das Kind je verdient – Einlösen macht es nicht kleiner. Ab Level 4, 6, 10 und 15 gibt es etwas zum Anziehen. Abzeichen: 7-Tage-Serie, Zahnputz-Profi, Frühaufsteher, Ordnungs-Held, Leseratte, 50/100/500 Sterne – und fürs Mitmachen: Malkünstler (10 Bilder), Puzzle-Profi (10 Puzzles), Spielefuchs (25 Spielrunden), Putz-Meister (10× Zahnputz-Uhr), Saubere Hände (10×), Flitzer (10 Bewegungs-Pausen), Träumer (10 Geschichten). Ausschalten: Mehr → Kids-Modus.</p>' },
   { g: 'kids', k: 'lernen', e: '🎓', t: 'Lernspiele beim Tier',
     kw: 'spiele zahlen buchstaben memory schwierigkeit alter stufe rechnen uhr lernen schule farben mischen', to: ['Kids-Modus', 'go', 'kids'],
-    b: '<p>Im Tierzimmer unten auf <b>🎓</b> umschalten und in der Reihe noch einmal auf 🎓 tippen: Das Tier wird zum Lehrer und fragt mit seiner Stimme – ganz ohne Schrift. An der Tafel steht die Aufgabe als Bild, geantwortet wird durch Antippen.</p><ul><li><b>Zwei Seiten:</b> 🎓 Lernen und 🎲 Spielen – oben in der Auswahl umschalten.</li><li><b>🎓 27 Lernspiele in vier Farben:</b> Zahlen (gelb): Zählen, Mehr oder weniger, Zahlen suchen, Zahlenreihe, Plus, Minus, Malnehmen, Uhr, Würfelbilder. Sehen (rosa): Farben, Farben mischen, Formen, Groß und klein, Schatten, Reihen. Denken (grün): Suchen, Gefühle, Was passt nicht, Paare finden, Jahreszeiten, Gegensätze, Was fehlt?, Sortieren. Buchstaben (blau): Anfangsbuchstaben, Buchstaben suchen, Silben klatschen, Reime.</li><li><b>🎲 Spielen:</b> Puzzle, Labyrinth, Punkte verbinden, Nachspuren, Xylophon, Farb-Labor, Familien-Memory und Tic-Tac-Toe – siehe „Spielen beim Tier“.</li><li><b>Einstellen (Eltern):</b> ⚙️ oben in der Spiele-Auswahl oder Mehr → Kids-Modus → „Lernspiele einstellen“. Je Kind: Schwierigkeit (automatisch nach Alter oder „Aufgaben wie für 3 bis 9 Jahre“), „Passt sich an“ und welche Spiele es sieht. Für alle: Aufgaben pro Runde (3, 5, 8, 10), Sterne am Tag und Sprechtempo.</li><li><b>Schwierigkeit:</b> Ohne eigene Einstellung richtet sie sich nach dem Alter (Geburtstag unter Familie & Profile) und passt sich an – klappt eine Runde ohne Fehler, wird es beim nächsten Mal etwas schwerer, bei vielen Fehlern leichter.</li><li><b>Sterne:</b> Für eine geschaffte Runde gibt es einen Stern, höchstens drei am Tag (einstellbar von 0 bis 5).</li><li><b>Ohne Schimpfen:</b> Bei einer falschen Antwort hilft das Tier, nach dem zweiten Versuch zeigt es die richtige.</li><li><b>Stimme:</b> Beim Lernen spricht das Tier langsamer und ruhiger als sonst – wie langsam, stellt ihr bei „Sprechtempo beim Lernen“ ein.</li></ul><p>Nachts schläft das Tier – dann wird nicht gelernt. Ist der Ton am Gerät aus, zeigt die Tafel bei manchen Spielen ein Bild als Hilfe.</p><p><b>Von selbst schwerer:</b> Ist eine Runde geschafft (höchstens ein Fehlgriff), wird genau dieses Spiel beim nächsten Mal eine Stufe schwerer – bei sehr vielen Fehlgriffen wieder leichter. Die Kinder sehen dafür kleine Sterne am Spiel, Eltern die Stufe im Einstell-Blatt (⚙️). Dort lässt sich „Passt sich an“ auch ausschalten.</p><p><b>🖼️ Familien-Memory:</b> auf der Seite 🎲 Spielen. Paare finden mit euren eigenen Fotos – allein oder reihum zu mehreren: Bilder der Mitspieler antippen, dann der grüne Knopf. Wer ein Paar findet, ist noch einmal dran. Im Spiel sind nur die Fotos, die ihr unter „Fotos & Bilderrahmen“ hochgeladen habt (nicht die Profilbilder), jedes Motiv einmal – auch wenn ein Foto doppelt hochgeladen ist. Bei wenigen Fotos gibt es weniger Paare; erst unter drei Fotos helfen Tier- und Obstbilder aus.</p>' },
+    b: '<p>Im Tierzimmer unten auf <b>🎓</b> umschalten und in der Reihe noch einmal auf 🎓 tippen: Das Tier wird zum Lehrer und fragt mit seiner Stimme – ganz ohne Schrift. An der Tafel steht die Aufgabe als Bild, geantwortet wird durch Antippen.</p><ul><li><b>Zwei Seiten:</b> 🎓 Lernen und 🎲 Spielen – oben in der Auswahl umschalten.</li><li><b>🎓 27 Lernspiele in vier Farben:</b> Zahlen (gelb): Zählen, Mehr oder weniger, Zahlen suchen, Zahlenreihe, Plus, Minus, Malnehmen, Uhr, Würfelbilder. Sehen (rosa): Farben, Farben mischen, Formen, Groß und klein, Schatten, Reihen. Denken (grün): Suchen, Gefühle, Was passt nicht, Paare finden, Jahreszeiten, Gegensätze, Was fehlt?, Sortieren. Buchstaben (blau): Anfangsbuchstaben, Buchstaben suchen, Silben klatschen, Reime.</li><li><b>🎲 Spielen:</b> Puzzle, Labyrinth, Punkte verbinden, Nachspuren, Xylophon, Farb-Labor, Familien-Memory und Tic-Tac-Toe – siehe „Spielen beim Tier“.</li><li><b>Einstellen (Eltern):</b> Mehr → <b>Tablet steuern</b> → „Spiele und Schwierigkeit“ oder ⚙️ oben in der Spiele-Auswahl. Je Kind: Schwierigkeit (automatisch nach Alter oder „Aufgaben wie für 3 bis 9 Jahre“), „Passt sich an“ und welche Spiele es sieht. Für alle: Aufgaben pro Runde (3, 5, 8, 10), Sterne am Tag und Sprechtempo.</li><li><b>Schwierigkeit:</b> Ohne eigene Einstellung richtet sie sich nach dem Alter (Geburtstag unter Familie & Profile) und passt sich an – klappt eine Runde ohne Fehler, wird es beim nächsten Mal etwas schwerer, bei vielen Fehlern leichter.</li><li><b>Sterne:</b> Für eine geschaffte Runde gibt es einen Stern, höchstens drei am Tag (einstellbar von 0 bis 5).</li><li><b>Ohne Schimpfen:</b> Bei einer falschen Antwort hilft das Tier, nach dem zweiten Versuch zeigt es die richtige.</li><li><b>Stimme:</b> Beim Lernen spricht das Tier langsamer und ruhiger als sonst – wie langsam, stellt ihr bei „Sprechtempo beim Lernen“ ein.</li></ul><p>Nachts schläft das Tier – dann wird nicht gelernt. Ist der Ton am Gerät aus, zeigt die Tafel bei manchen Spielen ein Bild als Hilfe.</p><p><b>Von selbst schwerer:</b> Ist eine Runde geschafft (höchstens ein Fehlgriff), wird genau dieses Spiel beim nächsten Mal eine Stufe schwerer – bei sehr vielen Fehlgriffen wieder leichter. Die Kinder sehen dafür kleine Sterne am Spiel, Eltern die Stufe im Einstell-Blatt (⚙️). Dort lässt sich „Passt sich an“ auch ausschalten.</p><p><b>🖼️ Familien-Memory:</b> auf der Seite 🎲 Spielen. Paare finden mit euren eigenen Fotos – allein oder reihum zu mehreren: Bilder der Mitspieler antippen, dann der grüne Knopf. Wer ein Paar findet, ist noch einmal dran. Im Spiel sind nur die Fotos, die ihr unter „Fotos & Bilderrahmen“ hochgeladen habt (nicht die Profilbilder), jedes Motiv einmal – auch wenn ein Foto doppelt hochgeladen ist. Bei wenigen Fotos gibt es weniger Paare; erst unter drei Fotos helfen Tier- und Obstbilder aus.</p>' },
   { g: 'kids', k: 'spielen', e: '🎲', t: 'Spielen beim Tier – Puzzle, Labyrinth, Tic-Tac-Toe',
     kw: 'spiele spiel puzzle puzzeln labyrinth irrgarten punkte verbinden nachspuren schwungübung schreiben xylophon musik töne melodie tic tac toe tictactoe drei gewinnt bot zu zweit mitspieler memory würfel reime gegensätze sortieren farben mischen farblabor farb-labor schüssel töpfe', to: ['Kids-Modus', 'go', 'kids'],
     b: '<p>Im Tierzimmer unten auf <b>🎓</b> umschalten, in der Reihe auf 🎓 tippen und oben auf <b>🎲</b> umschalten. Alles ohne Schrift – das Tier erklärt mit seiner Stimme.</p><ul><li><b>Puzzle:</b> Teile an ihren Platz ziehen (oder zwei nacheinander antippen – sie tauschen). Das Auge zeigt kurz das fertige Bild. Gepuzzelt werden gemalte Bilder und eure eigenen Fotos aus „Fotos &amp; Bilderrahmen“; je nach Alter 4 bis 16 Teile.</li><li><b>Labyrinth:</b> das Tier mit dem Finger zum Futter führen.</li><li><b>Punkte verbinden:</b> der Reihe nach antippen oder entlangfahren – am Ende erscheint das Bild. Für die Kleinen blinkt der nächste Punkt, ab etwa 5 stehen Zahlen dran.</li><li><b>Nachspuren:</b> Linien mit dem Finger nachfahren – erst Striche, Wellen und Schlaufen, später Zahlen und Buchstaben.</li><li><b>Xylophon:</b> Das Tier spielt ein paar Töne vor, das Kind spielt sie nach. Das Ohr spielt noch einmal vor.</li><li><b>Farb-Labor:</b> Zwölf Töpfe – Rot, Gelb, Blau, Weiß, Schwarz und Grau, dazu die fertig gemischten Farben Orange, Grün, Lila, Rosa, Hellblau und Braun. Jede Farbe lässt sich mit jeder mischen: Antippen, und ein Klecks fliegt in die Schüssel; das Tier sagt, welche Farbe entsteht („Rot und Gelb ergibt Orange“, „Grün und Schwarz ergibt Dunkelgrün“), und unter der Schüssel steht die Rechnung als Bild. Oben stehen Farben zum Nachmischen – getroffen gibt es einen Haken (der fertige Topf mit demselben Namen zählt dabei nicht). Mehr von einer Farbe ändert den Ton, Weiß macht heller, Schwarz dunkler; der Schwamm wischt die Schüssel aus. Wer eine Farbe oben antippt, hört ihren Namen, beim zweiten Mal zeigt das Tier die Töpfe dafür. Alles andere darf frei ausprobiert werden.</li><li><b>Tic-Tac-Toe:</b> Bilder der Mitspieler antippen (höchstens zwei), dann der grüne Knopf. Wer allein spielt, spielt gegen sein Tier – bei kleinen Kindern passt das Tier weniger gut auf.</li><li><b>Familien-Memory:</b> siehe „Lernspiele beim Tier“.</li></ul><p>Schwierigkeit und Sterne wie bei den Lernspielen: nach dem Alter, „Passt sich an“, ein Stern für eine geschaffte Runde (höchstens so viele am Tag, wie eingestellt). Einzelne Spiele ausblenden: ⚙️ in der Auswahl.</p>' },
@@ -10543,12 +10562,12 @@ const HELP = [
   { g: 'kids', k: 'bericht', e: '📊', t: 'Eltern-Bericht – was die Kinder geübt haben',
     kw: 'eltern bericht wochenbericht lernstand fortschritt üben geübt klappt hakt stufen auswertung statistik woche spiele runden richtig spielzeit', to: ['Eltern-Bericht', 'ebOpen', ''],
     b: '<p>Mehr → <b>📊 Eltern-Bericht</b> (nur für Eltern; am Wand-Tablet mit der Eltern-PIN). Je Kind steht dort die Woche auf einen Blick: wie viele Runden gespielt wurden, wie viel davon gleich beim ersten Antippen richtig war, wie lange gespielt und gemalt wurde, die Lern-Sterne, die gemalten Bilder und an welchen Tagen gespielt wurde.</p><ul><li><b>Das klappt schon gut:</b> Spiele, die fast ohne Fehlgriff laufen oder schwerer geworden sind.</li><li><b>Das braucht noch Übung:</b> Spiele mit vielen Fehlgriffen – jeweils mit einem Tipp für den Alltag.</li><li><b>Alle Spiele der Woche:</b> nach Zahlen, Sehen, Denken, Buchstaben, zum Anfassen und zusammen Spielen.</li><li><b>Das könnte als Nächstes dran sein:</b> Spiele, die noch nie oder lange nicht gespielt wurden.</li><li><b>Stufen bisher:</b> Jedes Spiel passt sich an – ein Stern heißt: eine Stufe schwerer als zum Alter.</li></ul><p>Mit den Pfeilen oben blättert ihr bis zu neun Wochen zurück. Mitgezählt wird, seit es den Bericht gibt; ältere Wochen bleiben leer. Der Bericht bleibt in euren Familiendaten – an die KI geht davon nichts.</p>' },
-  { g: 'kids', k: 'steuern', e: '🎛️', t: 'Tablet vom Handy steuern – noch 5 Minuten, Schluss, leiser',
-    kw: 'fernbedienung fernsteuern fernsteuerung tablet steuern pause schluss aus noch minuten countdown bildschirmzeit leiser lauter lautstärke ton kids-modus von weitem vom sofa beenden sperren freigeben', to: ['Tablet steuern', 'fsOpen', ''],
-    b: '<p>Mehr → <b>🎛️ Tablet steuern</b>. Dort stehen die Tablets eurer Kinder und das Tablet an der Wand. Nur für Eltern.</p><ul><li><b>Noch 5, 10, 15 oder 30 Minuten:</b> Das Tablet sagt es an, und oben wird ein Balken kürzer. Eine Minute vorher sagt es noch einmal Bescheid. Mit +5 Min verlängerst du.</li><li><b>🌙 Schluss jetzt:</b> Spiele gehen zu (ein angefangenes Bild wird gespeichert), und das Fabelwesen schläft. Papa und Mama anrufen geht weiter. <b>☀️ Es geht weiter</b> hebt die Pause auf, am Tablet geht das über das Schloss unten rechts. Morgens um 5 Uhr endet sie von selbst.</li><li><b>Lautstärke und Kids-Modus</b> stellst du genauso vom Handy um.</li></ul><p>Das klappt, solange der Familienplaner auf dem Tablet offen ist – der grüne Punkt zeigt es. Ist er zu, kommt es an, sobald er wieder aufgeht. Andere Apps auf dem Tablet kann er nicht sperren, und die Lautstärke gilt nur für den Familienplaner. Am Tablet an der Wand gilt die Pause nur im Kids-Modus, damit der Kalender für alle da bleibt.</p><p>Fehlt ein Kinder-Tablet? Dort unter Einstellungen → Dieses Gerät <b>„Mein Handy“</b> und das Kind auswählen.</p>' },
+  { g: 'kids', k: 'steuern', e: '🎛️', t: 'Tablet steuern – Spielzeit, Pause, Spiele, Lautstärke',
+    kw: 'fernbedienung fernsteuern fernsteuerung tablet steuern pause schluss aus noch minuten countdown bildschirmzeit leiser lauter lautstärke ton kids-modus nachtruhe einstellen einstellungen spiele schwierigkeit von weitem vom sofa beenden sperren freigeben', to: ['Tablet steuern', 'fsOpen', ''],
+    b: '<p>Mehr → <b>🎛️ Tablet steuern</b>: alles rund um die Tablets an einem Ort, vom Handy aus. Nur für Eltern. Dort stehen die Tablets eurer Kinder, das Tablet an der Wand und Kinder ohne eigenes Tablet.</p><ul><li><b>⏳ Nur jetzt:</b> noch 5 bis 90 Minuten antippen, danach mit −5 und +5 genau einstellen. Das Tablet sagt es an, oben wird ein Balken kürzer, und eine Minute vorher sagt es noch einmal Bescheid.</li><li><b>🌙 Schluss jetzt:</b> Spiele gehen zu (ein angefangenes Bild wird gespeichert), und das Fabelwesen schläft. Papa und Mama anrufen geht weiter. <b>☀️ Es geht weiter</b> hebt die Pause auf, am Tablet geht das über das Schloss unten rechts. Morgens um 5 Uhr endet sie von selbst.</li><li><b>⏰ Jeden Tag spielen:</b> Spielzeit am Tag, siehe „Spielzeit am Tag begrenzen“.</li><li><b>🎓 Spiele und Schwierigkeit:</b> welche Spiele das Kind sieht und wie schwer sie sind.</li><li><b>🔊 Lautstärke</b> und <b>🧒 Kids-Modus</b>.</li><li><b>⚙️ Mehr zu diesem Tablet:</b> Nachtruhe und Bildschirm (Tablet an der Wand), Ansagen, Gesprächsmodus und Vollbild.</li><li><b>Für alle Kinder:</b> Papa und Mama anrufen, Fabelwesen, Welten, Tiere bewegen sich.</li></ul><p>Pause, Lautstärke und Kids-Modus wirken, solange der Familienplaner auf dem Tablet offen ist – der grüne Punkt zeigt es. Ist er zu, kommt es an, sobald er wieder aufgeht. Andere Apps auf dem Tablet kann er nicht sperren, und die Lautstärke gilt nur für den Familienplaner. Am Tablet an der Wand gilt die Pause nur im Kids-Modus, damit der Kalender für alle da bleibt.</p><p>Fehlt ein Kinder-Tablet? Dort unter Einstellungen → Dieses Gerät <b>„Mein Handy“</b> und das Kind auswählen.</p>' },
   { g: 'kids', k: 'spielzeit', e: '⏰', t: 'Spielzeit am Tag begrenzen',
-    kw: 'spielzeit bildschirmzeit begrenzen grenze limit minuten zeit pro tag zu lange spielen sperren verlängern eltern', to: ['Kids-Modus', 'go', 'kids'],
-    b: '<p>Für Eltern, je Kind: ⚙️ in der Spiele-Auswahl (🎓 im Tierzimmer) oder Mehr → Kids-Modus → „Lernspiele einstellen“ → <b>Spielzeit am Tag</b>: ohne Grenze, 15, 30, 45, 60 oder 90 Minuten.</p><ul><li>Gezählt wird die Zeit in den <b>Lernspielen, Spielen und beim Malen</b>. Tierzimmer, Zahnputz-Uhr, Händewaschen, Bewegung und Geschichten zählen nicht mit.</li><li>Zwei Minuten vor Schluss sagt das Tier Bescheid. Ist die Zeit um, gehen die Spiele zu – ein angefangenes Bild wird vorher gespeichert.</li><li><b>Verlängern:</b> im Hinweis auf „🔒 +15“ – mit der Eltern-PIN; am Tablet ohne PIN den Knopf eine Sekunde gedrückt halten. Jedes Mal 15 Minuten für heute.</li><li>Um Mitternacht beginnt der Tag neu. Im Einstell-Blatt steht, wie viel heute schon gespielt wurde.</li></ul><p>Die Zeit zählt für das Kind, dessen Tierzimmer offen ist – auf allen Geräten der Familie zusammen.</p>' },
+    kw: 'spielzeit bildschirmzeit begrenzen grenze limit minuten zeit pro tag zu lange spielen sperren verlängern eltern', to: ['Tablet steuern', 'fsOpen', ''],
+    b: '<p>Für Eltern, je Kind: Mehr → <b>Tablet steuern</b> → <b>⏰ Jeden Tag spielen</b>. Mit − und + stellst du die Minuten in Fünfer-Schritten ein, zum Beispiel 30 oder 40, höchstens 240. <b>Grenze weg</b> hebt sie auf.</p><p>Gezählt wird alles, was Spielen ist: Tierzimmer und Welten, Lernspiele, Spiele und Malen. Zahnputz-Uhr, Händewaschen, Bewegung und Geschichten zählen nicht mit.</p><p>In den letzten fünf Minuten wird oben ein Balken kürzer, zwei Minuten vor Schluss sagt das Tier Bescheid. <b>Ist die Zeit um, geht alles zu</b>, auch die Welten. Ein angefangenes Bild wird vorher gespeichert.</p><ul><li><b>Auf dem Tablet, das dem Kind gehört,</b> schläft im Kids-Modus der ganze Bildschirm. Nur Papa und Mama anrufen geht noch.</li><li><b>Am Tablet an der Wand</b> ist für dieses Kind Schluss, die Geschwister können weiterspielen.</li></ul><p><b>Heute mehr Zeit geben:</b> vom Handy in „Tablet steuern“ mit <b>Heute +15</b> oder <b>Heute frei</b> – oder am Tablet über das Schloss mit der Eltern-PIN (ohne PIN eine Sekunde gedrückt halten).</p><p>Der neue Spieltag beginnt morgens um 5 Uhr. Die Zeit zählt für das Kind, dessen Tierzimmer offen ist, auf allen Geräten der Familie zusammen. Auf euren eigenen Handys zählt das Tierzimmer nicht, nur Spiele und Malen.</p>' },
   { g: 'haus', k: 'haus', e: '🏠', t: 'Haus & Fristen – Wartung, Verträge, Garantien, Zähler',
     kw: 'tüv heizung schornsteinfeger vertrag kündigen kündigungsfrist garantie kassenbon beleg zählerstand strom wasser gas wartung versicherung rauchmelder', to: ['Haus & Fristen', 'hfOpen', 'haus'],
     b: '<p>Aufgaben → <b>Woche</b> oder <b>Monat</b> → ganz unten <b>🏠 Haus &amp; Fristen</b> (nur für die Eltern, am Tablet hinter der Eltern-PIN). Was ansteht, siehst du in Woche und Monat in Orange an seinem Tag. Oben steht, was <b>bald fällig</b> ist – rot heißt: in den nächsten zwei Wochen oder überfällig.</p><ul><li><b>Haus – regelmäßig:</b> Heizung, Schornsteinfeger, Rauchmelder, Wasserfilter … Auf <b>✓ Erledigt</b> tippen: Das Datum wird festgehalten und der Eintrag rückt weiter (jedes Jahr, alle 6 Monate …). Das nächste Datum lässt sich dabei ändern.</li><li><b>Frist / Vertrag:</b> ein Stichtag – TÜV, Versicherung, Handyvertrag, Ausweis. Bei „Vertrag kündbar“ rechnet <b>🧮 Stichtag ausrechnen</b> aus Vertragsende und Kündigungsfrist den letzten Tag aus. Maßgeblich bleibt, was im Vertrag steht.</li><li><b>Garantie:</b> Kaufdatum und Dauer eintragen, Kassenbon fotografieren – die App zeigt, wie lange die Garantie noch läuft, und erinnert vor dem Ende.</li><li><b>Zählerstände:</b> Strom, Wasser, Gas. Einmal im Monat erinnert die App ans Ablesen; die Balken zeigen den Verbrauch. Mit Claude genügt ein <b>Foto vom Zähler</b> – die Zahl wird vorgeschlagen, du bestätigst sie. Das Foto wird nicht gespeichert.</li></ul><p><b>Erinnert</b> wird morgens um 9 Uhr auf den Handys der Eltern (so viele Tage vorher, wie beim Eintrag gewählt, und am Tag selbst) – an die Person, die sich kümmert, sonst an beide. Am Wand-Tablet klingelt dafür nichts; ob „Bald fällig“ dort auf „Heute“ steht, bestimmt der Schalter unten auf der Seite.</p><p class="hint">Bitte keine Passwörter, Ausweis-, Karten- oder Kontonummern eintragen oder fotografieren – fürs Erinnern reicht das Datum. Gelöschtes liegt 30 Tage im Papierkorb.</p>' },
@@ -12793,16 +12812,9 @@ V.kids = {
     return '<div class="settings"><div class="card set"><h4>🧒 Kids-Modus</h4><p>Große Ansicht für die Kinder: Aufgaben abhaken, Sterne sammeln, <b>Vorlesen</b> und <b>„Frag mich!“</b>. Der Rest der App ist so lange gesperrt.</p>' +
       '<button class="btn pri" data-act="kidsOn">🧒 Kids-Modus einschalten</button>' +
       '<p class="hint">Einschalten kann jeder. ' + (Lock.on() ? 'Ausschalten geht nur mit der Eltern-PIN.' : 'Beim Einschalten kannst du eine Eltern-PIN festlegen, dann können nur Eltern ihn wieder ausschalten.') + '</p>' +
+      '<button class="btn ghost" data-act="fsOpen">🎛️ Tablet steuern</button><p class="hint">Alles an einem Ort: Spielzeit am Tag, Pause, Spiele und Schwierigkeit, Lautstärke, Anrufen und Fabelwesen.</p>' +
       (M.kids().length ? '<div class="pet-adm kstars"><label class="lbl">⭐ Sterne der Kinder</label>' + M.kids().map(k => '<div class="row"><span class="grow">' + av(k, 26) + ' <b>' + esc(k.n) + '</b> · ' + Pts.f(Pts.bal(k.id)) + '</span><button class="btn ghost sm" data-act="ptEdit" data-m="' + k.id + '">＋ Geben</button><button class="btn ghost sm" data-act="ptEdit" data-m="' + k.id + '" data-minus="1">－ Abziehen</button></div>').join('') + '<p class="hint">Hier oder unter „Punkte“: Sterne geben, abziehen oder auf 0 setzen.</p></div>' : '') +
-      '<button class="btn ghost" data-act="fsOpen">🎛️ Tablet steuern</button><p class="hint">„Noch 5 Minuten“, Schluss, lauter oder leiser – vom Handy aus.</p>' +
       '<button class="btn ghost" data-act="go" data-v="basteln">🖍️ Malen & Basteln</button><p class="hint">Aus einem Foto ein Ausmalbild machen und gemalte Tiere lebendig werden lassen.</p>' +
-      F.sw('pets', setting('pets', true), '🦄 Sternen-Haustier', 'Jedes Kind hat ein Fabelwesen, das mit den Sternen wächst – mit Levels und Abzeichen') +
-      (setting('pets', true) ? '<label class="lbl">🎓 Lernspiele beim Tier – Sterne am Tag<select class="inp" name="lnmax">' + [[0, 'Keine Sterne (nur spielen)'], [1, '1 Stern'], [2, '2 Sterne'], [3, '3 Sterne'], [5, '5 Sterne']].map(([v, t]) => '<option value="' + v + '"' + (v === Lern.max() ? ' selected' : '') + '>' + t + '</option>').join('') + '</select></label><p class="hint">Im Tierzimmer auf 🎓: Zählen, Farben, Formen, Buchstaben und mehr – ohne Schrift, das Tier fragt. Für jede geschaffte Runde gibt es einen Stern, bis die Zahl hier erreicht ist.</p>' +
-        '<label class="lbl">🎓 Sprechtempo beim Lernen<select class="inp" name="lnrate">' + [[.6, 'Viel langsamer'], [.75, 'Langsamer'], [.88, 'Etwas langsamer'], [1, 'So schnell wie sonst']].map(([v, t]) => '<option value="' + v + '"' + (Math.abs(v - Lern.slow()) < .02 ? ' selected' : '') + '>' + t + '</option>').join('') + '</select></label><p class="hint">Beim Lernen fragt das Tier langsamer und ruhiger als sonst, damit die Kinder jede Frage gut verstehen. Beim Umstellen spricht es einen Probesatz.</p>' +
-        '<button class="btn ghost" data-act="lnSet">🎓 Lernspiele einstellen</button><p class="hint">Je Kind: Schwierigkeit, welche Spiele und wie viele Aufgaben pro Runde.</p>' : '') +
-      F.sw('vcKids', Ruf.kidsOk(), '📹 Kinder dürfen anrufen', 'Auf der Kids-Seite stehen oben nur Papa und Mama mit einem grünen Hörer – antippen ruft euch an (Videoanruf aufs Handy)') +
-      F.sw('petLive', setting('petLive', true) !== false, '🐾 Tiere bewegen sich', 'Die Fabelwesen laufen in ihrer Welt herum, holen den Ball, fressen aus der Hand, und vieles lässt sich antippen. Aus = ruhiges Bild (für ältere Tablets)') +
-      (setting('pets', true) ? F.sw('petAll', setting('petAll', false) === true, '🗺️ Alle Welten sofort frei', 'Aus = die 15 Welten kommen nach und nach mit den Leveln (das spornt an). An = die Kinder dürfen gleich jede Welt aussuchen') : '') +
       (typeof Pet !== 'undefined' && setting('pets', true) && M.kids().length ? '<div class="pet-adm"><label class="lbl">Die Tiere der Kinder</label>' + M.kids().map(k => { const p = Pet.get(k.id); if (!p) return '<button class="btn ghost" data-act="petPick" data-m="' + k.id + '">' + esc(k.n) + ': Tier aussuchen</button>'; const i = Pet.info(k.id); return '<button class="btn ghost" data-act="petInfo" data-m="' + k.id + '">' + (p.e || '🥚') + ' ' + esc(k.n) + ': ' + esc(p.n || 'Tier') + ' · Level ' + i.L + '</button>'; }).join('') + '<p class="hint">Name, Level und Abzeichen ansehen, Fabelwesen oder Name ändern. Bei den Kindern selbst gibt es bei den Tieren keine Schrift – die Tiere sprechen alles.</p></div>' : '') + '</div>' +
       Rufname.card() +
       '<div class="card set"><h4>🔊 Stimme</h4><label class="lbl">Sprechtempo<select class="inp" name="krate">' + RATES.map(([v, t]) => '<option value="' + v + '"' + (v === cur ? ' selected' : '') + '>' + t + '</option>').join('') + '</select></label><p class="hint">Gilt für alle Geräte – Tablet und Handys. Auch die Tiere sprechen so schnell.</p>' +
@@ -12825,12 +12837,6 @@ V.kids = {
       if (t.name === 'voll') { D.voll = t.checked; Voll.nein = 0; saveDev(); }
       if (t.name === 'ktalk') { D.kTalk = t.checked; saveDev(); }
       if (t.name === 'krate') { const v = +t.value; D.kRate = v; saveDev(); Store.set('set/kRate', v); Say.say('So schnell spreche ich jetzt. Ist das gut so?'); }
-      if (t.name === 'pets') { const v = t.checked; Lock.need('x', () => Store.set('set/pets', v)).then(() => { t.checked = !!setting('pets', true); }); }
-      if (t.name === 'lnrate') { const v = +t.value; Lock.need('x', () => { Store.set('set/lnRate', v); Say.say('So spreche ich beim Lernen. Wie viele Äpfel siehst du?', null, { rateMul: v, pitch: 1.15 }); }).then(() => { const o = [...t.options].find(x => Math.abs(+x.value - Lern.slow()) < .02); if (o) t.value = o.value; }); }
-      if (t.name === 'lnmax') { const v = +t.value; Lock.need('x', () => Store.set('set/lnMax', v)).then(() => { t.value = String(Lern.max()); }); }
-      if (t.name === 'petLive') { const v = t.checked; Lock.need('x', () => Store.set('set/petLive', v)).then(() => { t.checked = setting('petLive', true) !== false; }); }
-      if (t.name === 'vcKids') { const v = t.checked; Lock.need('x', () => Store.set('set/vcKids', v)).then(() => { t.checked = Ruf.kidsOk(); }); }
-      if (t.name === 'petAll') { const v = t.checked; Lock.need('x', () => Store.set('set/petAll', v)).then(() => { t.checked = setting('petAll', false) === true; }); }
       if (t.id === 'kvoice') { D.kVoice = t.value || null; saveDev(); Say.say('Hallo! So klinge ich jetzt.'); }
     });
     /* Stimmen kommen auf manchen Geräten erst nach einem Moment */
@@ -17125,11 +17131,12 @@ const Lern = {
     this.answers('<div class="ln-opts' + (q.big ? ' big' : '') + (q.two ? ' two' : '') + (q.four ? ' four' : '') + '">' + q.opts.map((o, i) => '<button class="ln-o" data-o="' + i + '">' + o + '</button>').join('') + '</div>');
   },
   /* ---- Paare finden (Memory): alle Karten liegen verdeckt, immer zwei umdrehen; gefundene Paare sammeln sich an der Tafel ---- */
+  paare: a => a <= 4 ? 3 : a <= 6 ? 4 : a <= 8 ? 6 : 8,
   pairs(a) {
-    a = a || this.eff(this.kid, 'pairs'); const n = a <= 4 ? 3 : a <= 6 ? 4 : a <= 8 ? 6 : 8, pics = this.pick(LN_MEM, n), cards = this.mix(pics.concat(pics));
-    this.mem = { n, cards, open: [], miss: 0 }; this.q = null; this.lock = false; this.total = n; this.n = 0; this.dots();
-    this.board('<div class="ln-got"><span class="ln-ph">🐾</span><span class="ln-ph">🐾</span></div>');
-    this.answers('<div class="ln-mem k' + cards.length + '">' + cards.map((e, i) => '<button class="ln-c" data-c="' + i + '" aria-label="Karte"><span class="ln-cb">🐾</span><span class="ln-cf">' + e + '</span></button>').join('') + '</div>');
+    const w = MK.wahl('pairs'); a = a || this.eff(this.kid, 'pairs'); const n = w ? w / 2 : this.paare(a), pics = this.pick(LN_MEM, n), cards = this.mix(pics.concat(pics));
+    this.mem = { n, cards, open: [], miss: 0, fix: !!w }; this.q = null; this.lock = false; this.total = n; this.n = 0; this.dots();
+    this.board('<div class="ln-got"><span class="ln-ph">🐾</span><span class="ln-ph">🐾</span></div><button class="mk-w" data-mkw="1" aria-label="Wie viele Karten?">' + MK.bild(12) + '</button>');
+    this.answers(MK.html(cards.length, '', cards.map((e, i) => '<button class="ln-c" data-c="' + i + '" aria-label="Karte"><span class="ln-cb">🐾</span><span class="ln-cf">' + e + '</span></button>'))); MK.feld();
     this.prompt = 'Finde die Paare! Dreh immer zwei Karten um.'; this.say(this.prompt);
   },
   card(el) {
@@ -17143,7 +17150,8 @@ const Lern = {
       const r = B.getBoundingClientRect(); confetti(r.left + r.width / 2, r.top + r.height / 2, ['#F2A93B', '#58B368', '#3AA0E0', '#ffffff']);
       if (this.n < m.n) return;
       /* wenige Fehlgriffe → nächstes Mal mehr Karten, sehr viele → weniger */
-      this.lock = true; this.okN = m.miss <= m.n ? this.total : m.miss > m.n * 3 ? 0 : Math.ceil(this.total / 2); this.after(900, () => this.done());
+      this.lock = true; this.okN = m.fix ? Math.ceil(this.total / 2) : m.miss <= m.n ? this.total : m.miss > m.n * 3 ? 0 : Math.ceil(this.total / 2);      // Kartenzahl von Hand gewählt: die Stufe bleibt, wie sie ist
+      this.after(900, () => this.done());
     } else {
       m.miss++; this.lock = true; Snd.tone(330, 0, .16, 'sine', .16, 250);
       setTimeout(() => { if (this.seq !== s || !this.el) return; A.classList.remove('on'); B.classList.remove('on'); this.lock = false; }, 1200);
@@ -17152,6 +17160,7 @@ const Lern = {
   tap(e) {
     const x = e.target.closest('[data-x]'), g = e.target.closest('[data-g]'), o = e.target.closest('[data-o]'), c = e.target.closest('[data-c].ln-c');
     this.last = Date.now(); if (typeof PetRoom !== 'undefined' && PetRoom.isOpen()) PetRoom.touch();
+    if (MK.tap(e)) return;
     if (this.game === 'fmem' && typeof FMem !== 'undefined' && FMem.tap(e)) return;
     if (x) {
       if (x.dataset.x === 'again') return this.say(this.q ? this.q.say : this.prompt || 'Was wollen wir lernen?');
@@ -17200,7 +17209,7 @@ const Lern = {
   }
 };
 
-/* ---- Eltern: Lernspiele einstellen (je Kind: Schwierigkeit, anpassen, welche Spiele · für alle: Aufgaben pro Runde, Sterne am Tag, Sprechtempo) ---- */
+/* ---- Eltern: Spiele einstellen (je Kind: Schwierigkeit, anpassen, Spielzeit, welche Spiele · für alle: Aufgaben pro Runde, Sterne am Tag, Sprechtempo) ---- */
 const LN_SLOW = [[.6, 'Viel langsamer'], [.75, 'Langsamer'], [.88, 'Etwas langsamer'], [1, 'So schnell wie sonst']];
 ACT.lnSet = el => Lock.need('x', () => lnSheet(el && el.dataset ? el.dataset.m : null));
 function lnSheet(kid0) {
@@ -17213,8 +17222,7 @@ function lnSheet(kid0) {
       '<div class="card set"><h4>' + av(k, 26) + ' ' + esc(k.n) + '</h4>' +
       '<label class="lbl">Schwierigkeit<select class="inp" name="a">' + opt([['', 'Automatisch nach Alter (' + (hasB ? Lern.age(k.id) + ' Jahre' : 'kein Geburtstag eingetragen – wie mit 6') + ')']].concat([3, 4, 5, 6, 7, 8, 9].map(x => [x, 'Aufgaben wie für ' + x + ' Jahre' + (x === 3 ? ' (am leichtesten)' : x === 9 ? ' (am schwersten)' : '')])), c.a || '') + '</select></label>' +
       F.sw('ad', Lern.adapt(k.id), 'Passt sich an', 'Ist eine Runde geschafft (höchstens ein Fehler), wird dieses Spiel beim nächsten Mal eine Stufe schwerer – bei sehr vielen Fehlern wieder leichter') +
-      (typeof Zeit !== 'undefined' ? '<label class="lbl">Spielzeit am Tag (Lernspiele und Malen)<select class="inp" name="pt">' + opt([['', 'Ohne Grenze'], [15, '15 Minuten'], [30, '30 Minuten'], [45, '45 Minuten'], [60, '1 Stunde'], [90, '1½ Stunden']], Zeit.lim(k.id) || '') + '</select></label>' +
-        (Zeit.lim(k.id) ? '<p class="hint ptst">Heute gespielt: ' + Math.round(Zeit.used(k.id) / 60) + ' von ' + (Zeit.lim(k.id) + Math.round(Zeit.bonus(k.id) / 60)) + ' Minuten. Ist die Zeit um, sagt das Tier Bescheid und die Spiele gehen zu – Tierzimmer, Zahnputz-Uhr und Geschichten bleiben offen.</p>' : '') : '') +
+      Zeit.regler(k.id) + '<p class="hint ptst">Zählt Welten, Spiele und Malen auf allen Tablets zusammen. Ist die Zeit um, geht alles zu; auf dem eigenen Tablet im Kids-Modus schläft dann der ganze Bildschirm, nur Papa und Mama anrufen geht noch.</p>' +
       '<label class="lbl">Diese Spiele sieht ' + esc(k.n) + '</label><div class="chips lngs" data-f="g" data-multi="1">' + LN_GAMES.map(G => '<button type="button" class="chip" data-v="' + G.k + '" data-c="' + G.c + '" aria-pressed="' + Lern.shown(k.id, G.k) + '"><span class="lng-i">' + G.ic + '</span><span>' + G.t + '</span>' + (Lern.adapt(k.id) && Lern.lv(k.id, G.k) ? '<small class="lng-lv">' + (Lern.lv(k.id, G.k) > 0 ? '+' : '−') + Math.abs(Lern.lv(k.id, G.k)) + '</small>' : '') + '</button>').join('') + '</div>' +
       '<p class="hint">Antippen schaltet ein Spiel ein oder aus. Ohne eigene Auswahl richtet es sich nach der Schwierigkeit oben. Die kleine Zahl zeigt, um wie viele Stufen ein Spiel schon schwerer (+) oder leichter (−) geworden ist – die Kinder sehen dafür Sterne am Spiel.</p>' +
       '<div class="row wrap lnbtn"><button type="button" class="btn ghost sm" data-x="auto">Spiele wieder nach Alter</button><button type="button" class="btn ghost sm" data-x="lv0">Stufen zurücksetzen</button></div></div>' +
@@ -17224,7 +17232,7 @@ function lnSheet(kid0) {
       '<p class="hint">Für jede geschaffte Runde gibt es einen Stern, bis die Zahl erreicht ist. Beim Umstellen des Tempos spricht das Tier einen Probesatz.</p></div></div>';
   };
   const redraw = () => { const y = sh.body.scrollTop; sh.set(html()); sh.body.scrollTop = y; };
-  const sh = Sheet.open({ title: '🎓 Lernspiele einstellen', wide: true, html: html(),
+  const sh = Sheet.open({ title: '🎓 Spiele einstellen', wide: true, html: html(),
     onData: p => { if (p === '/' || /^(lnc|ln|set|mem|pt)(\/|$)/.test(String(p).replace(/^\//, ''))) redraw(); },
     onClose: () => { if (Lern.el && !Lern.game) Lern.menu(); } });
   sh.el.addEventListener('chips', e => {
@@ -17242,7 +17250,6 @@ function lnSheet(kid0) {
     const t = e.target;
     if (t.name === 'a') Store.set('lnc/' + cur + '/a', t.value ? +t.value : null);
     if (t.name === 'ad') Store.set('lnc/' + cur + '/ad', t.checked ? null : 0);
-    if (t.name === 'pt') Store.set('lnc/' + cur + '/pt', t.value ? +t.value : null);
     if (t.name === 'rate') { const v = +t.value; Store.set('set/lnRate', v); Say.say('So spreche ich beim Lernen. Wie viele Äpfel siehst du?', null, { rateMul: v, pitch: 1.15 }); }
   });
   sh.el.addEventListener('click', e => {
@@ -17287,6 +17294,35 @@ function lnSheet(kid0) {
    Bilder der Familienmitglieder (so gewünscht: ist das Profilbild dasselbe wie ein hochgeladenes Foto, gäbe es zwei gleich aussehende Paare,
    die nicht zusammenpassen). Dasselbe Foto zweimal hochgeladen zählt einmal. Gibt es weniger Fotos als Paare, wird das Spiel kleiner;
    erst bei weniger als drei Fotos füllen Tier- und Obstbilder auf, damit überhaupt gespielt werden kann. */
+/* Wie viele Karten? 6 bis 36, wählbar für beide Memorys („Familien-Memory“ und „Paare finden“). Ohne eigene Wahl richtet es sich nach dem Kind (⭐); gemerkt wird die Wahl auf dem Gerät (D.mk).
+   Ab 20 Karten füllt das Spielfeld den ganzen Bildschirm (data-viel); die Karten werden so groß wie möglich, geschoben werden muss nie */
+const MK = {
+  ZAHL: [6, 8, 12, 16, 20, 24, 30, 36], FORM: { 6: [3, 2], 8: [4, 2], 12: [4, 3], 16: [4, 4], 20: [5, 4], 24: [6, 4], 30: [6, 5], 36: [6, 6] },
+  wahl(g) { const n = +((D.mk || {})[g]) || 0; return this.ZAHL.includes(n) ? n : 0; },
+  setz(g, n) { const m = { ...(D.mk || {}) }; if (n) m[g] = n; else delete m[g]; D.mk = m; saveDev(); },
+  bild(n) { const [c, r] = this.FORM[n]; return '<svg viewBox="0 0 ' + (c * 10 - 2) + ' ' + (r * 10 - 2) + '" aria-hidden="true">' + Array.from({ length: n }, (_, i) => '<rect x="' + (i % c) * 10 + '" y="' + ((i / c) | 0) * 10 + '" width="8" height="8" rx="2"/>').join('') + '</svg>'; },
+  /* auto: so viele wären es von selbst · fotos: so viele Paare gehen mit den eigenen Bildern, darüber spielen Tierbilder mit (🐾) */
+  knoepfe(g, auto, fotos) {
+    const w = this.wahl(g) || auto; this._a = auto; this._f = fotos;
+    return '<div class="mk">' + this.ZAHL.map(n => '<button class="mk-n' + (n === w ? ' on' : '') + '" data-mkn="' + n + '" aria-label="' + n + ' Karten" aria-pressed="' + (n === w) + '">' + this.bild(n) + '<b>' + n + '</b>' + (n === auto ? '<i>⭐</i>' : fotos != null && n / 2 > fotos ? '<i>🐾</i>' : '') + '</button>').join('') + '</div>';
+  },
+  tap(e) {
+    const L = Lern, b = e.target.closest('[data-mkn]'), w = e.target.closest('[data-mkw]'); if (!b && !w) return false; if (L.lock && !L.mem) return true;
+    if (w) { Snd.ok(); L.seq++; L.mem = null; L.q = null; L.lock = false; L.total = 0; L.n = 0; L.dots(); this.viel(false); L.board('<div class="ln-ask">🃏</div>'); L.answers(this.knoepfe('pairs', L.paare(L.eff(L.kid, 'pairs')) * 2)); L.prompt = 'Wie viele Karten möchtest du?'; L.say(L.prompt); return true; }
+    const n = +b.dataset.mkn; this.setz(L.game, n === this._a ? 0 : n); Snd.ok();
+    if (L.game === 'pairs') { L.start('pairs'); return true; }
+    FMem.drawSel(); L.say(n + ' Karten.' + (this._f != null && n !== this._a && n / 2 > this._f ? ' Ein paar Tiere spielen mit.' : '')); return true;
+  },
+  viel(an) { const el = Lern.el; if (!el) return; if (an) el.dataset.viel = '1'; else delete el.dataset.viel; },
+  /* Karten auslegen; ab 20 Stück wird gerechnet, mit wie vielen Spalten sie am größten sind (volle Reihen gehen vor) */
+  html(n, cls, karten) { this.viel(n > 16); return '<div class="ln-mem ' + cls + 'k' + n + (n > 16 ? ' frei' : '') + '">' + karten.join('') + '</div>'; },
+  feld() {
+    const m = Lern.el && $('.ln-mem.frei', Lern.el); if (!m) return; const a = m.parentElement, n = m.children.length, g = Math.min(innerWidth, innerHeight) < 520 ? 6 : 10, W = a.clientWidth - 2, H = a.clientHeight - 2; let b = null;
+    for (let c = 3; c <= 12; c++) { const r = Math.ceil(n / c), w = Math.min((W - g * (c - 1)) / c, 200), h = Math.min((H - g * (r - 1)) / r, 200), s = Math.min(w, h) * (c * r === n ? 1 : .86); if (w > 20 && h > 20 && (!b || s > b.s)) b = { c, s, w: Math.min(w, h * 1.25), h: Math.min(h, w * 1.25) }; }
+    if (b) for (const [k, v] of [['--cols', b.c], ['--kw', Math.floor(b.w) + 'px'], ['--kh', Math.floor(b.h) + 'px'], ['--kg', g + 'px']]) m.style.setProperty(k, v);
+  }
+};
+addEventListener('resize', () => MK.feld());
 LN_G.fmem = { k: 'fmem', ic: '🖼️', n: 'Familien-Memory', t: 'Familien-Memory', log: 'Familien-Memory', min: 3, max: 99, c: 'f' };
 const FMem = {
   sel: null,                                                          // wer mitspielt – in dieser Reihenfolge wird gezogen
@@ -17298,12 +17334,12 @@ const FMem = {
     const L = Lern; L.mem = null; L.q = null; L.lock = false; L.total = 0; L.n = 0; L.dots();
     this.sel = (this.sel || []).filter(id => M.get(id)); if (!this.sel.length) this.sel = [L.kid];
     L.board('<div class="ln-ask">🖼️</div>'); this.drawSel();
-    L.prompt = 'Wer spielt mit? Tippt eure Bilder an – und dann auf den grünen Knopf.'; L.say(L.prompt);
+    L.prompt = 'Wer spielt mit? Und mit wie vielen Karten? Tippt eure Bilder an – und dann auf den grünen Knopf.'; L.say(L.prompt);
   },
   drawSel() {
     const L = Lern;
     L.answers('<div class="fm-sel">' + this.people().map(m => { const i = this.sel.indexOf(m.id); return '<button class="fm-p' + (i >= 0 ? ' on' : '') + '" data-fp="' + m.id + '" aria-label="' + esc(M.nm(m)) + '" aria-pressed="' + (i >= 0) + '">' + av(m, 84) + (i >= 0 ? '<i>' + (i + 1) + '</i>' : '') + '</button>'; }).join('') +
-      '<button class="fm-go" data-fx="go" aria-label="Los geht’s">▶</button></div>');
+      '<button class="fm-go" data-fx="go" aria-label="Los geht’s">▶</button></div>' + MK.knoepfe('fmem', this.size(this.sel.length) * 2, new Set(Ph.all().map(p => p.th).filter(Boolean)).size));
     UI.blobs(L.el);
   },
   tap(e) {
@@ -17334,8 +17370,9 @@ const FMem = {
   },
   diff(a, b) { if (!a || !b || a.length !== b.length) return 999; let sum = 0; for (let i = 0; i < a.length; i++) sum += Math.abs(a[i] - b[i]); return sum / a.length; },
   same(a, b) { return this.diff(a, b) < 6; },
-  /* höchstens n verschiedene Bilder – nur hochgeladene Fotos, jedes Motiv einmal. Die Zahl der Paare richtet sich nach dem, was da ist (3, 4, 6 oder 8). */
-  async pics(n) {
+  /* höchstens n verschiedene Bilder – nur hochgeladene Fotos, jedes Motiv einmal. Die Zahl der Paare richtet sich nach dem, was da ist (3, 4, 6 oder 8).
+     genau: die Zahl der Karten ist von Hand gewählt – dann füllen Tierbilder auf, was an Fotos fehlt */
+  async pics(n, genau) {
     const L = Lern, out = [], seen = new Set(), prints = [], img = u => '<img src="' + u + '" alt="">';
     for (const id of L.mix(Ph.all().filter(p => p.th).map(p => p.th))) {
       if (out.length >= n) break;
@@ -17345,17 +17382,18 @@ const FMem = {
         out.push(img(u));
       } catch (e) { }
     }
+    if (genau) { for (const e of L.pick(LN_MEM, n)) { if (out.length >= n) break; out.push(e); } return out; }
     if (out.length >= 3) return out.slice(0, [8, 6, 4, 3].find(k => k <= out.length && k <= n) || 3);
     for (const e of L.pick(LN_MEM, n)) { if (out.length >= Math.min(n, 3)) break; out.push(e); }      // weniger als drei Fotos: mit Bildchen auffüllen, sonst gäbe es kein Spiel
     return out;
   },
   async begin() {
-    const L = Lern, s = L.seq, pl = this.sel.slice(); L.lock = true; L.answers('<div class="fm-wait">⏳</div>');
-    const pics = await this.pics(this.size(pl.length)); if (!L.el || L.seq !== s || L.game !== 'fmem') return;
+    const L = Lern, s = L.seq, pl = this.sel.slice(), w = MK.wahl('fmem'); L.lock = true; L.answers('<div class="fm-wait">⏳</div>');
+    const pics = await this.pics(w ? w / 2 : this.size(pl.length), !!w); if (!L.el || L.seq !== s || L.game !== 'fmem') return;
     const ids = L.mix(pics.map((_, i) => i).concat(pics.map((_, i) => i)));
-    L.mem = { fm: 1, n: pics.length, cards: ids, open: [], miss: 0, who: 0, pl, got: pl.map(() => 0) };
+    L.mem = { fm: 1, fix: !!w, n: pics.length, cards: ids, open: [], miss: 0, who: 0, pl, got: pl.map(() => 0) };
     L.total = pics.length; L.n = 0; L.lock = false; L.dots(); this.drawTop();
-    L.answers('<div class="ln-mem fm k' + ids.length + '">' + ids.map((p, i) => '<button class="ln-c" data-c="' + i + '" aria-label="Karte"><span class="ln-cb">🐾</span><span class="ln-cf">' + pics[p] + '</span></button>').join('') + '</div>');
+    L.answers(MK.html(ids.length, 'fm ', ids.map((p, i) => '<button class="ln-c" data-c="' + i + '" aria-label="Karte"><span class="ln-cb">🐾</span><span class="ln-cf">' + pics[p] + '</span></button>'))); MK.feld();
     L.prompt = pl.length > 1 ? M.nm(pl[0]) + ' fängt an. Dreh zwei Karten um!' : 'Finde die Paare! Dreh immer zwei Karten um.'; L.say(L.prompt);
   },
   /* oben: wer spielt, wer dran ist (groß, mit Ring) und wie viele Paare jeder hat */
@@ -17385,8 +17423,8 @@ const FMem = {
     /* Lern-Stern für jedes Kind, das mitgespielt hat (bis zur Zahl am Tag; im Taschengeld-Modus gibt es fürs Spielen nichts) */
     if (!Pts.money()) for (const id of m.pl) { const p = M.get(id); if (p && p.r === 'k' && L.today(id) < L.max()) Store.set('lg/' + uid(), { m: id, p: 1, r: 'Lernspiel: Familien-Memory', ic: '🎓', at: Date.now(), ty: 'b', ln: 1 }); }
     /* allein gespielt: wenige Fehlgriffe → nächstes Mal mehr Karten, sehr viele → weniger */
-    if (!multi && L.adapt(L.kid)) { const lv = L.lv(L.kid, 'fmem'), b = L.base(L.kid), nl = m.miss <= m.n ? (b + lv < 9 ? Math.min(6, lv + 1) : lv) : m.miss > m.n * 3 ? (b + lv > 3 ? Math.max(-2, lv - 1) : lv) : lv; if (nl !== lv) Store.set('ln/' + L.kid + '/fmem', nl); }
-    L.q = null; L.mem = null; L.lock = false; L.el.dataset.s = 'done';
+    if (!multi && !m.fix && L.adapt(L.kid)) { const lv = L.lv(L.kid, 'fmem'), b = L.base(L.kid), nl = m.miss <= m.n ? (b + lv < 9 ? Math.min(6, lv + 1) : lv) : m.miss > m.n * 3 ? (b + lv > 3 ? Math.max(-2, lv - 1) : lv) : lv; if (nl !== lv) Store.set('ln/' + L.kid + '/fmem', nl); }
+    L.q = null; L.mem = null; L.lock = false; L.el.dataset.s = 'done'; MK.viel(false);
     Snd.fanfare(); confetti(innerWidth / 2, innerHeight / 3, win.map(id => (M.get(id) || {}).c || '#F2A93B').concat(['#F2A93B', '#58B368', '#3AA0E0'])); L.hop();
     L.n = L.total; L.dots();
     L.board('<div class="fm-top fin">' + m.pl.map((id, i) => { const w = multi && m.got[i] === best; return '<span class="fm-pl' + (w ? ' win' : '') + '" data-pl="' + id + '">' + (w ? '<i class="fm-cr">👑</i>' : '') + av(M.get(id), 72) + '<b>' + m.got[i] + '</b></span>'; }).join('') + '</div>'); UI.blobs(L.el);
@@ -17395,6 +17433,8 @@ const FMem = {
     L.say(L.prompt);
   }
 };
+{ const st = Lern.start, mn = Lern.menu, dn = Lern.done;
+  Lern.start = function (g) { MK.viel(false); return st.call(this, g); }; Lern.menu = function (...a) { MK.viel(false); return mn.apply(this, a); }; Lern.done = function () { MK.viel(false); return dn.call(this); }; }
 
 /* ===== Mehr Spiele für die Tier-Schule =====
    Fünf neue Lernspiele mit Karten (Reime, Gegensätze, Was fehlt?, Würfelbilder, Sortieren) und sechs zum Anfassen mit dem Finger
@@ -18039,7 +18079,7 @@ const Mal = {
 
 /* ===== Kinder-Extras im Tierzimmer =====
    🌟 „Mehr“: Zahnputz-Uhr (zwei Minuten), Händewaschen, Bewegungs-Pause (fünf kleine Übungen) und Gute-Nacht-Geschichte.
-   Dazu: Zähler je Kind (kc/<kind>/<was>) für neue Abzeichen · Spielzeit am Tag für Lernspiele und Malen (lnc/<kind>/pt Minuten;
+   Dazu: Zähler je Kind (kc/<kind>/<was>) für neue Abzeichen · Spielzeit am Tag für Tierzimmer, Welten, Spiele und Malen (lnc/<kind>/pt Minuten;
    verbraucht: pt/<kind>/<tag> Sekunden, von den Eltern dazugegeben: pt/<kind>/<tag>x) · die Knöpfe 🎨 Malen und 🌟 Mehr im Tierzimmer.
    Alles ohne Schrift – das Tier spricht, Bilder zeigen, was dran ist. Die Uhren zählen ihre eigenen Takte (nicht die Uhrzeit). */
 const Kc = {
@@ -18055,43 +18095,73 @@ for (const b of XT_BADGES) PET_BADGES.push(b.slice(0, 4));
   Pet.fresh = function (kid) { const l = fr0.call(this, kid), p = this.get(kid); if (!p) return l; const have = p.b || {}; return l.concat(PET_BADGES.filter(b => { const x = XT_BADGES.find(y => y[0] === b[0]); return x && !have[b[0]] && Kc.get(kid, x[4]) >= x[5]; })); };
 }
 
-/* ---- Spielzeit am Tag (Lernspiele und Malen) ---- */
+/* ---- Spielzeit am Tag: Tierzimmer und Welten, Lernspiele, Spiele, Malen ----
+   Ist sie um, geht alles zu. Auf dem eigenen Gerät des Kindes schläft im Kids-Modus dann der ganze Bildschirm (Fern in 69f_fern.js), nur Papa und Mama anrufen geht noch; am Wand-Tablet gilt es für jedes Kind einzeln.
+   Zähne, Hände, Bewegung und Geschichten zählen nicht mit. Der Spieltag beginnt morgens um fünf, sonst ginge es um Mitternacht weiter. Am Handy der Eltern zählen nur Spiele und Malen, nicht das Tierzimmer. */
 const Zeit = {
   acc: {}, warned: {}, _n: 0,
-  lim(kid) { const v = +(getP(S(), 'lnc/' + kid + '/pt')); return [15, 30, 45, 60, 90].includes(v) ? v : 0; },
-  used(kid) { return (+getP(S(), 'pt/' + kid + '/' + Dt.today()) || 0) + (this.acc[kid] || 0); },
-  bonus(kid) { return +getP(S(), 'pt/' + kid + '/' + Dt.today() + 'x') || 0; },
+  tag: (t = Date.now()) => Dt.ymd(new Date(t - 5 * 36e5)),
+  lim(kid) { const v = Math.round(+getP(S(), 'lnc/' + kid + '/pt')); return v >= 5 && v <= 600 ? v : 0; },
+  setz(kid, min) { Store.set('lnc/' + kid + '/pt', min >= 5 ? Math.min(240, min) : null); this.warned[kid] = ''; },
+  used(kid) { return (+getP(S(), 'pt/' + kid + '/' + this.tag()) || 0) + (this.acc[kid] || 0); },
+  bonus(kid) { return +getP(S(), 'pt/' + kid + '/' + this.tag() + 'x') || 0; },
   left(kid) { const l = this.lim(kid); return l ? l * 60 + this.bonus(kid) - this.used(kid) : Infinity; },
   ok(kid) { return this.left(kid) > 0; },
-  who() { return typeof Lern !== 'undefined' && Lern.el ? Lern.kid : typeof Mal !== 'undefined' && Mal.el ? Mal.kid : null; },
-  flush(kid) { const a = this.acc[kid] || 0; if (!a) return; this.acc[kid] = 0; const d = Dt.today(), all = getP(S(), 'pt/' + kid) || {}, u = { [d]: (+all[d] || 0) + a }; for (const k of Object.keys(all)) if (k.slice(0, 10) < Dt.add(d, -14)) u[k] = null; Store.upd('pt/' + kid, u); },
-  /* alle 5 Sekunden: läuft gerade ein Spiel oder wird gemalt, zählt die Zeit des Kindes */
+  /* Eltern geben Zeit dazu (Minuten; -1 = heute ohne Grenze). War schon überzogen, zählen die Minuten ab jetzt */
+  geben(kid, min) { const b = this.bonus(kid), l = this.left(kid); Store.set('pt/' + kid + '/' + this.tag() + 'x', min < 0 ? 86400 : b + min * 60 + Math.max(0, -Math.min(0, isFinite(l) ? l : 0))); this.warned[kid] = ''; },
+  frei(kid) { return this.bonus(kid) >= 86400; },
+  heute(kid) { const l = this.lim(kid), r = this.left(kid); return !l ? 'ohne Grenze' : this.frei(kid) ? 'heute ohne Grenze' : r > 0 ? 'heute noch ' + plural(Math.ceil(r / 60), 'Minute', 'Minuten') : 'für heute ist die Zeit um'; },
+  /* Regler für Eltern: Minuten je Tag in Fünfer-Schritten (Tablet steuern, Spiele einstellen) · um: die Knöpfe für heute stehen schon darüber */
+  regler(kid, um) {
+    const l = this.lim(kid), k = (r, t, a, aus) => '<button type="button" class="ib" data-act="ztTag" data-m="' + kid + '" data-r="' + r + '" aria-label="' + a + '"' + (aus ? ' disabled' : '') + '>' + t + '</button>', b = (act, v, t) => '<button type="button" class="btn ghost" data-act="' + act + '" data-m="' + kid + '" data-v="' + v + '">' + t + '</button>';
+    return '<div class="zr"><div class="zr-t"><b>⏰ Jeden Tag spielen</b><small>' + this.heute(kid) + '</small></div><div class="zr-r">' + k(-5, '−', '5 Minuten weniger', !l || l <= 5) + '<b class="zr-v">' + (l ? l + ' Minuten' : 'ohne Grenze') + '</b>' + k(5, '+', '5 Minuten mehr', l >= 240) + '</div>' +
+      (l ? '<div class="row">' + (this.frei(kid) || um ? '' : b('ztMehr', 15, 'Heute +15') + b('ztMehr', -1, 'Heute frei')) + b('ztTag', 0, 'Grenze weg') + '</div>' : '') + '</div>';
+  },
+  /* gespielt wird: Lernspiele, Spiele, Malen, Farben mischen, Kinder-Kamera */
+  spiel() { for (const X of [Lern, Mal, Mix, Knips]) if (X.el && !(X.o && X.o.eltern)) return X.kid || PetRoom.kid || null; return null; },
+  platz() { return !isCar() && (isWall() || Kids.on() || (M.get(D.m) || {}).r === 'k'); },
+  /* für wen läuft die Zeit gerade? Im Tierzimmer nur, wenn dort in den letzten zwei Minuten jemand etwas gemacht hat */
+  who() {
+    const s = this.spiel(); if (s) return s; if (Xt.el || !this.platz() || document.visibilityState !== 'visible') return null;
+    const R = PetRoom.isOpen() ? PetRoom : PetPark.el ? PetPark : null; return R && Date.now() - R.last < 12e4 ? (R === PetPark && R.back) || R.kid : null;
+  },
+  /* schläft hier der ganze Bildschirm? → das Kind, dem das Gerät gehört, sonst '' */
+  zu() { const k = Kids.on() && !isCar() ? M.get(D.m) : null; return k && k.r === 'k' && !this.ok(k.id) ? k.id : ''; },
+  /* die letzten fünf Minuten zeigt der Balken oben (Millisekunden, sonst 0) */
+  rest() { const k = this.who(), l = k ? this.left(k) : Infinity; return l <= 300 ? Math.max(1, l) * 1000 : 0; },
+  flush(kid) { const a = this.acc[kid] || 0; if (!a) return; this.acc[kid] = 0; const d = this.tag(), all = getP(S(), 'pt/' + kid) || {}, u = { [d]: (+all[d] || 0) + a }; for (const k of Object.keys(all)) if (k.slice(0, 10) < Dt.add(d, -14)) u[k] = null; Store.upd('pt/' + kid, u); },
+  /* alle 5 Sekunden: spielt gerade ein Kind, zählt seine Zeit */
   tick() {
     const kid = this.who(); this._n++;
     if (kid && this.lim(kid)) {
       this.acc[kid] = (this.acc[kid] || 0) + 5; const left = this.left(kid);
       if (left <= 0) { this.flush(kid); return this.stop(kid); }
-      if (left <= 120 && this.warned[kid] !== Dt.today()) { this.warned[kid] = Dt.today(); const t = 'Noch zwei Minuten – dann ist für heute Schluss mit Spielen.'; if (Lern.el) Lern.say(t); else if (Mal.el) Mal.say(t); }
+      if (left <= 120 && this.warned[kid] !== this.tag()) { this.warned[kid] = this.tag(); const t = 'Noch zwei Minuten – dann ist für heute Schluss mit Spielen.'; if (Lern.el) Lern.say(t); else if (Mal.el) Mal.say(t); else if (PetRoom.isOpen()) PetRoom.say(t, false); else if (PetPark.el) PetPark.say(t); }
     }
     if (this._n % 6 === 0 || !kid) for (const k of Object.keys(this.acc)) this.flush(k);
   },
   init() { if (this._iv) return; this._iv = setInterval(() => { try { this.tick(); } catch (e) { } }, 5000); },
   /* die Zeit ist um: Spiele zu (ein angefangenes Bild wird aufgehoben), das Tier sagt Bescheid; Eltern können mit der PIN verlängern */
   async stop(kid) {
-    try { if (Lern.el) Lern.close(true); if (Mal.el) await Mal.leave(true); } catch (e) { }
+    try { if (Knips.el) Knips.zu(true); if (Lern.el) Lern.close(true); if (Mix.el) Mix.close(true); if (Mal.el) await Mal.leave(true); if (this.platz()) { if (PetPark.el) PetPark.close(true); if (PetRoom.isOpen()) PetRoom.close(true); } } catch (e) { }
+    if (this.zu()) return Fern.tick();                                                                                  // eigenes Gerät: der ganze Bildschirm schläft
     $$('.zt-aus').forEach(x => x.remove()); const i = Pet.info(kid), k = M.get(kid), x = document.createElement('div'); x.className = 'zt-aus'; x.dataset.m = kid;
-    x.innerHTML = '<div class="zt-card"><div class="zt-pet">' + Pet.art(i, { ...Pet.worn(kid, i), px: 220 }) + '</div><div class="zt-pic">⏰<i>💤</i></div><div class="row c"><button class="ml-ay" data-z="ok" aria-label="In Ordnung">✔</button><button class="zt-more" data-z="more" aria-label="Eltern: Spielzeit verlängern">' + ic('lock') + '<b>+15</b></button></div></div>';
+    x.innerHTML = '<div class="zt-card"><div class="zt-pet">' + Pet.art(i, { ...Pet.worn(kid, i), px: 220 }) + '</div><div class="zt-pic">⏰<i>💤</i></div><div class="row c"><button class="ml-ay" data-z="ok" aria-label="In Ordnung">✔</button><button class="zt-more" data-z="more" aria-label="Eltern: Spielzeit verlängern">' + ic('lock') + '<b>+</b></button></div></div>';
     document.body.appendChild(x); UI.blobs(x);
     if (D.snd !== false) Say.say('Für heute ist die Spielzeit um' + (k ? ', ' + k.n : '') + '. Morgen spielen wir weiter!');
-    const more = () => { Store.set('pt/' + kid + '/' + Dt.today() + 'x', this.bonus(kid) + 15 * 60); this.warned[kid] = ''; x.remove(); toast('15 Minuten Spielzeit dazu für ' + esc(k ? k.n : '')); };
+    const more = () => Fern.mehr(kid, () => x.remove());
     x.addEventListener('click', e => { const b = e.target.closest('[data-z]'); if (!b) return; if (b.dataset.z === 'ok') return x.remove(); if (Lern.direct()) Lock.need('x', more); });
-    /* „+15“ ist für Eltern: mit Eltern-PIN oder am Handy antippen – am Tablet ohne PIN eine Sekunde gedrückt halten (wie beim Zahnrad der Lernspiele) */
+    /* „+“ ist für Eltern: mit Eltern-PIN oder am Handy antippen – am Tablet ohne PIN eine Sekunde gedrückt halten (wie beim Zahnrad der Lernspiele) */
     const mb = $('.zt-more', x); let ht = null; const end = () => { clearTimeout(ht); ht = null; mb.classList.remove('hold'); };
     mb.addEventListener('pointerdown', () => { if (Lern.direct()) return; end(); mb.classList.add('hold'); ht = setTimeout(() => { end(); more(); }, 900); });
-    for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) mb.addEventListener(ev, () => { if (ht) { end(); toast('Für Eltern: „+15“ eine Sekunde gedrückt halten'); } });
+    for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) mb.addEventListener(ev, () => { if (ht) { end(); toast('Für Eltern: das Schloss eine Sekunde gedrückt halten'); } });
     mb.addEventListener('contextmenu', e => e.preventDefault());
   }
 };
+
+const ztNeu = () => { if (UI.cur === 'steuern') Fern.paint(); };
+ACT.ztTag = a => Lock.need('x', () => { const kid = a.dataset.m, l = Zeit.lim(kid); if (!M.get(kid)) return; Zeit.setz(kid, a.dataset.v === '0' ? 0 : !l ? 30 : Math.max(5, l + (+a.dataset.r || 0))); ztNeu(); });
+ACT.ztMehr = a => Lock.need('x', () => { const k = M.get(a.dataset.m), v = +a.dataset.v; if (!k) return; Zeit.geben(k.id, v); ztNeu(); toast('⏰ ' + (v < 0 ? 'Heute ohne Grenze' : 'Heute ' + v + ' Minuten mehr') + ' für ' + esc(k.n)); });
 
 /* ---- Uhren und Bewegung ---- */
 const XT_MOVE = [['🐸', 'Hüpf wie ein Frosch!'], ['🦒', 'Mach dich lang wie eine Giraffe: Streck die Arme ganz nach oben!'], ['🦩', 'Steh auf einem Bein wie ein Flamingo!'], ['🐆', 'Lauf auf der Stelle, so schnell wie ein Gepard!'],
@@ -18279,6 +18349,9 @@ const Gn = {
   for (const k of Object.keys(PetSnd)) { const f = PetSnd[k]; if (typeof f === 'function') PetSnd[k] = function () { if (busy()) return; return f.apply(this, arguments); }; }
   if (typeof Wake !== 'undefined') { const w0 = Wake.want; Wake.want = function () { return (Xt.keep() && document.visibilityState === 'visible') || w0.call(this); }; }
   const lo0 = Lern.open; Lern.open = function (kid) { if (!Zeit.ok(kid)) return Zeit.stop(kid); return lo0.call(this, kid); };
+  const ma0 = Mal.open; Mal.open = function (kid) { if (!Zeit.ok(kid)) return Zeit.stop(kid); return ma0.apply(this, arguments); };
+  const po0 = PetRoom.open; PetRoom.open = function (kid) { if (Zeit.platz() && !Zeit.ok(kid)) return Zeit.stop(kid); return po0.apply(this, arguments); };
+  const pp0 = PetPark.open; PetPark.open = function (back) { if (back && Zeit.platz() && !Zeit.ok(back)) return Zeit.stop(back); return pp0.apply(this, arguments); };
   const kh0 = Kids.hide; Kids.hide = function () { try { if (Mal.el) { Mal.el.style.display = 'none'; Mal.leave(true); } Xt.close(true); $$('.zt-aus').forEach(x => x.remove()); } catch (e) { } return kh0.apply(this, arguments); };
   Zeit.init();
 }
@@ -18364,7 +18437,7 @@ Store.on(p => { if (p === '/' || p === '#status' || /^\/?kr(\/|$)/.test(String(p
     };
   }
   if (typeof Kc !== 'undefined') { const ka = Kc.add; Kc.add = function (kid, k) { const r = ka.call(this, kid, k); try { if (['zahn', 'hand', 'sport', 'story', 'mal'].includes(k)) Lr.count(kid, k); } catch (e) { } return r; }; }
-  if (typeof Zeit !== 'undefined') { const zt = Zeit.tick; Zeit.tick = function () { try { Lr.tick(this.who()); } catch (e) { } return zt.call(this); }; }
+  if (typeof Zeit !== 'undefined') { const zt = Zeit.tick; Zeit.tick = function () { try { Lr.tick(this.spiel()); } catch (e) { } return zt.call(this); }; }
 }
 
 const Eb = {
@@ -20611,13 +20684,21 @@ function camAuge() {
   }, 300);
 }
 
-/* ===== Tablet vom Handy steuern (für Eltern): „noch 5 Minuten“, Schluss, lauter und leiser, Kids-Modus an und aus =====
-   fs/<Gerät> = { e: ab wann dort Pause ist, j: 1 = sofort (auch wenn die Uhren der Geräte nicht gleich gehen), d: wie lang der Countdown ist, b: wer, v: Lautstärke 0–1, va: seit wann, k: Kids-Modus 1/0, ka: seit wann, p: { <Handy>: Zahl } „bist du da?“ }
-   Das Gerät antwortet: dev/<Gerät>/z = { p, va, ka, e: was angekommen ist, k: Kids-Modus, v: Lautstärke, h: 1 = gerade im Hintergrund }.
-   Die Pause gilt, bis Eltern sie aufheben, spätestens bis fünf Uhr früh. Am Wand-Tablet gilt sie nur im Kids-Modus – der Kalender bleibt für alle da. */
-const FERN_V = [0, .15, .3, .5, .7, 1], FERN_M = [5, 10, 15, 30];
+/* ===== Tablet steuern (für Eltern) – alles rund um die Tablets an einem Ort: „nur jetzt noch 20 Minuten“, Schluss, Spielzeit am Tag, Spiele, lauter und leiser, Kids-Modus, Nachtruhe =====
+   fs/<Gerät> = { e: ab wann dort Pause ist, j: 1 = sofort (auch wenn die Uhren der Geräte nicht gleich gehen), d: wie lang der Countdown ist, b: wer, v: Lautstärke 0–1, va: seit wann, k: Kids-Modus 1/0, ka: seit wann, g: { <Einstellung>: { v, a: seit wann } } (FERN_G), p: { <Handy>: Zahl } „bist du da?“ }
+   Das Gerät antwortet: dev/<Gerät>/z = { p, va, ka, e: was angekommen ist, k: Kids-Modus, v: Lautstärke, h: 1 = gerade im Hintergrund, g: seine Einstellungen, ga: { <Einstellung>: zuletzt übernommen } }.
+   Die Pause gilt, bis Eltern sie aufheben, spätestens bis fünf Uhr früh. Am Wand-Tablet gilt sie nur im Kids-Modus – der Kalender bleibt für alle da.
+   Dasselbe Nacht-Bild kommt, wenn auf dem eigenen Gerät eines Kindes die Spielzeit für heute um ist (Zeit.zu in 67l_extras.js). */
+const FERN_V = [0, .15, .3, .5, .7, 1], FERN_M = [5, 10, 15, 20, 30, 40, 60, 90];
+/* Einstellungen eines Tablets, die auch vom Handy aus gehen: lesen, setzen, was erlaubt ist */
+const FERN_JN = v => v === 0 || v === 1, FERN_UHR = v => /^([01]\d|2[0-3]):[0-5]\d$/.test(v), fernNacht = u => { D.night = { ...(D.night || {}), ...u }; };
+const FERN_G = {
+  kp: [() => D.keep !== false ? 1 : 0, v => { D.keep = !!v; }, FERN_JN], nr: [() => (D.night || {}).on ? 1 : 0, v => fernNacht({ on: !!v }), FERN_JN], ns: [() => (D.night || {}).black ? 1 : 0, v => fernNacht({ black: !!v }), FERN_JN],
+  na: [() => (D.night || {}).a || '22:00', v => fernNacht({ a: v }), FERN_UHR], nb: [() => (D.night || {}).b || '06:00', v => fernNacht({ b: v }), FERN_UHR], hm: [() => D.home ?? 10, v => { D.home = v; }, v => [0, 2, 5, 10, 30].includes(v)],
+  sa: [() => D.ksay !== false ? 1 : 0, v => { D.ksay = !!v; }, FERN_JN], ta: [() => D.kTalk !== false ? 1 : 0, v => { D.kTalk = !!v; }, FERN_JN], vo: [() => D.voll !== false ? 1 : 0, v => { D.voll = !!v; if (typeof Voll !== 'undefined') Voll.nein = 0; }, FERN_JN]
+};
 const Fern = {
-  el: null, bar: null, le: undefined, sig: '', pg: {}, pt: {}, seit: {}, vor: {},
+  el: null, bar: null, le: undefined, sig: '', grund: '', ztag: '', pg: {}, pt: {}, seit: {}, vor: {},
   st(id = D.id) { return getP(S(), 'fs/' + id) || {}; },
   /* fünf Uhr früh nach diesem Zeitpunkt */
   bis(e) { const d = new Date(e); d.setHours(d.getHours() >= 5 ? 29 : 5, 0, 0, 0); return d.getTime(); },
@@ -20630,19 +20711,22 @@ const Fern = {
     if (!D.fk || !Store.ready || isCar()) return; const f = this.st(), now = Date.now(), m = LS.get('fp_fs', {}) || {}, frisch = t => now - t < 12 * 36e5; let neu = false;
     if (f.va && f.va > (m.va || 0)) { m.va = f.va; neu = true; if (frisch(f.va)) { D.vol = +f.v || .15; D.snd = +f.v > 0; saveDev(); Snd.ok(); } }
     if (f.ka && f.ka > (m.ka || 0)) { m.ka = f.ka; neu = true; if (frisch(f.ka) && !!f.k !== Kids.on()) { if (f.k) { Sheet.closeAll(); if (typeof Koch !== 'undefined' && Koch.el) Koch.zu(true); Kids.enable(); } else { D.kids = 0; saveDev(); Kids.hide(); } } }
+    const ga = m.ga || (m.ga = {}); let ein = false; for (const [k, c] of Object.entries(f.g || {})) if (FERN_G[k] && c && c.a > (ga[k] || 0)) { ga[k] = c.a; neu = ein = true; if (FERN_G[k][2](c.v)) FERN_G[k][1](c.v); }
+    if (ein) { saveDev(); try { Wake.sync(); Night.check(); } catch (e) { } if (UI.cur === 'einstellungen' || UI.cur === 'kids') UI.refresh(); }
     if (neu) LS.set('fp_fs', m);
-    const e = +f.e || 0, aus = this.hier() && this.pause(f, now), rest = this.hier() ? this.rest(f, now) : 0;
+    const e = +f.e || 0, p = this.hier() && this.pause(f, now), z = !p && this.hier() ? Zeit.zu() : '', aus = p || !!z, gr = p ? 'p' : z, rest = this.hier() ? this.rest(f, now) : 0, zr = aus ? 0 : Zeit.rest();
     if (e !== this.le) { const erst = this.le === undefined; this.le = e; if (rest && (!erst || rest > 60000)) { this.gong(); this.sag('Noch ' + this.wort(rest) + ', dann ist Pause.'); } else if (!e && !erst && !this.el && this.hier()) this.sag('Du darfst weiterspielen!'); }
     if (rest && rest <= 60000 && this.s1 !== e && (+f.d || 0) > 90000) { this.s1 = e; this.gong(); this.sag('Noch eine Minute, dann ist Pause!'); }
-    if (aus && !this.el) this.schlaf(f); else if (!aus && this.el) this.wach(!e);
-    this.balken(rest, +f.d || rest); this.melden(f);
+    if (aus && (!this.el || this.grund !== gr)) { if (this.el) this.wach(false); this.grund = gr; this.ztag = Zeit.tag(); this.schlaf(f, z); }
+    else if (!aus && this.el) this.wach(this.grund === 'p' ? !e : this.ztag === Zeit.tag());                          // am nächsten Morgen still, nach „mehr Zeit“ mit Ansage
+    if (rest && (!zr || rest <= zr)) this.balken(rest, +f.d || rest); else this.balken(zr, 3e5); this.melden(f);
   },
   wort(ms) { const s = Math.max(1, Math.round(ms / 1000)), n = Math.round(s / 60); return s < 50 ? s + ' Sekunden' : n <= 1 ? 'eine Minute' : n + ' Minuten'; },
   gong() { Snd.tone(660, 0, .5, 'sine', .2); Snd.tone(495, .28, .8, 'sine', .2); },
   sag(t) { if (D.snd !== false && Say.ok() && !(typeof Ruf !== 'undefined' && Ruf.cur)) setTimeout(() => Say.say(t), 700); },
   /* zurückmelden, was angekommen ist – nur Geräte, die schon einmal gesteuert oder angefragt wurden, und nur, wenn sich etwas geändert hat */
   melden(f) {
-    if (!f.p && !f.va && !f.ka && !f.e) return; const h = document.visibilityState === 'visible' ? 0 : 1, z = { p: f.p || null, va: f.va || 0, ka: f.ka || 0, e: +f.e || 0, k: Kids.on() ? 1 : 0, v: Math.round(Snd.vol() * 100) / 100, h }, sig = stable(z);
+    if (!f.p && !f.va && !f.ka && !f.e) return; const h = document.visibilityState === 'visible' ? 0 : 1, z = { p: f.p || null, va: f.va || 0, ka: f.ka || 0, e: +f.e || 0, k: Kids.on() ? 1 : 0, v: Math.round(Snd.vol() * 100) / 100, h, g: Object.fromEntries(Object.entries(FERN_G).map(([k, x]) => [k, x[0]()])), ga: (LS.get('fp_fs', {}) || {}).ga || null }, sig = stable(z);
     if (sig === this.sig) return; this.sig = sig; Store.set('dev/' + D.id + '/z', z);
   },
   /* schmaler Balken ganz oben: wird kürzer, je näher die Pause kommt – das verstehen auch Kinder, die noch nicht lesen */
@@ -20652,17 +20736,24 @@ const Fern = {
     const p = Math.max(0, Math.min(1, rest / Math.max(d, 1000))); this.bar.style.setProperty('--p', p.toFixed(4)); this.bar.classList.toggle('rot', rest <= 60000); this.bar.setAttribute('aria-label', 'Noch ' + this.wort(rest) + ' bis zur Pause');
   },
   /* Pause: Spiele gehen zu (ein angefangenes Bild wird aufgehoben), das Tier schläft. Papa und Mama anrufen geht weiter */
-  schlaf(f) {
+  schlaf(f, z) {
     try { Say.stop(); Ear.stop(); } catch (e) { } this.zu();
     const w = Kids.curWho() || ((M.get(D.m) || {}).r === 'k' ? D.m : (M.kids().find(k => Pet.get(k.id)) || {}).id), i0 = w ? Pet.info(w) : null, i = i0 && (i0.egg || i0.p) ? i0 : null, el = this.el = document.createElement('div'); el.className = 'fs-nacht' + (i ? '' : ' leer'); el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Pause');
     el.innerHTML = '<i class="fs-st a"></i><i class="fs-st b"></i>' + FERN_MOND + '<div class="fs-tier">' + (i ? Pet.art(i, { hat: '', face: '' }) : '') + (i && !i.egg && i.p ? this.maske(i.p.e) : '') + '<b class="fs-z">💤</b></div><div class="fs-huegel"></div><div class="fs-ruf"></div><button type="button" class="fs-eltern" aria-label="Eltern: Pause beenden">' + ic('lock') + '</button>';
     document.body.appendChild(el); requestAnimationFrame(() => el.classList.add('in')); this.rufe(); this.gong();
-    const wer = f.b && M.get(f.b) ? M.call(f.b) : ''; this.sag((wer ? wer + ' sagt: ' : '') + 'Jetzt ist Pause. Bis später!');
+    const wer = f.b && M.get(f.b) ? M.call(f.b) : ''; this.sag(z ? 'Für heute ist die Spielzeit um, ' + M.nm(M.get(z)) + '. Morgen spielen wir weiter!' : (wer ? wer + ' sagt: ' : '') + 'Jetzt ist Pause. Bis später!');
     /* Schloss: mit Eltern-PIN fragen, ohne PIN eine Sekunde gedrückt halten */
-    const b = $('.fs-eltern', el), frei = () => { Store.upd('fs/' + D.id, { e: null, d: null, j: null }); this.tick(); }; let t = 0; const los = () => { clearTimeout(t); t = 0; b.classList.remove('hold'); };
+    const b = $('.fs-eltern', el), frei = () => { if (z) return this.mehr(z); Store.upd('fs/' + D.id, { e: null, d: null, j: null }); this.tick(); }; let t = 0; const los = () => { clearTimeout(t); t = 0; b.classList.remove('hold'); };
     b.addEventListener('pointerdown', () => { if (Lock.on()) return; los(); b.classList.add('hold'); t = setTimeout(() => { los(); frei(); }, 1000); }); for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) b.addEventListener(ev, () => { if (t) { los(); toast('Für Eltern: das Schloss eine Sekunde gedrückt halten'); } });
     b.addEventListener('click', async () => { if (Lock.on() && await Lock.ask()) frei(); }); b.addEventListener('contextmenu', e => e.preventDefault());
     if (typeof Wake !== 'undefined') Wake.sync();
+  },
+  /* Eltern am Schloss, wenn die Spielzeit um ist. Zähneputzen und Geschichten gehen auch ohne mehr Spielzeit */
+  async mehr(kid, fertig) {
+    const n = esc(M.name(kid)), v = await UI.choose('⏰ Mehr Spielzeit für ' + n + '?', [{ t: '15 Minuten', v: 15, pri: 1 }, { t: '30 Minuten', v: 30 }, { t: '1 Stunde', v: 60 }, { t: 'Heute ohne Grenze', v: -1 }, { t: '🪥 Nur Zähne putzen oder Geschichte', v: -3 }].concat(Kids.on() ? [{ t: 'Kids-Modus ausschalten', v: -2 }] : [])); if (!v) return;
+    if (v === -2) { D.kids = 0; saveDev(); Kids.hide(); } else if (v === -3) Xt.menu(kid);
+    else { Zeit.geben(kid, v); toast('⏰ ' + (v < 0 ? 'Heute ohne Grenze' : v + ' Minuten Spielzeit dazu') + ' für ' + n); }
+    if (fertig) fertig(); this.tick();
   },
   rufe() { const r = this.el && $('.fs-ruf', this.el); if (!r) return; const h = Ruf.kidsFaces(true); if (r._h !== h) { r._h = h; r.innerHTML = h; UI.blobs(r); } },
   /* laut nur, wenn Eltern die Pause aufheben – um fünf Uhr früh verschwindet sie still */
@@ -20680,31 +20771,49 @@ const Fern = {
   art(d) { return d.ro === 'wall' ? 'für alle' : d.cn && d.nm ? d.nm : d.ty || 'Tablet'; },
   darf(fn) { return Lock.need('x', fn); },
   setz(id, u) { this.seit[id] = Date.now(); Store.upd('fs/' + id, { ...u, b: D.m || null }); this.ping(id); this.paint(); },
-  zeit(id, min) { const now = Date.now(), f = this.st(id), r = this.rest(f, now), neu = r + min * 60000; this.setz(id, { e: now + neu, d: Math.max(neu, r ? +f.d || 0 : 0), j: null }); },
+  zeit(id, min) { const now = Date.now(), f = this.st(id), r = this.rest(f, now), neu = Math.max(r + min * 60000, 30000); this.setz(id, { e: now + neu, d: Math.max(neu, r ? +f.d || 0 : 0), j: null }); },
   schluss(id) { this.setz(id, { e: Date.now(), d: null, j: 1 }); },
   frei(id) { this.setz(id, { e: null, d: null, j: null }); },
   laut(id, dir) { const z = this.stand(id), i = FERN_V.reduce((b, x, j) => Math.abs(x - z.v) < Math.abs(FERN_V[b] - z.v) ? j : b, 0), n = Math.max(0, Math.min(FERN_V.length - 1, i + dir)); if (n !== i) this.setz(id, { v: FERN_V[n], va: Date.now() }); },
   kids(id) { const z = this.stand(id); this.setz(id, { k: z.k ? 0 : 1, ka: Date.now() }); },
+  /* eine Einstellung des Tablets: was wir geschickt haben, zählt, bis es angekommen ist – danach, was es meldet */
+  wert(id, k) { const c = (this.st(id).g || {})[k], z = getP(S(), 'dev/' + id + '/z') || {}; return c && c.a > ((z.ga || {})[k] || 0) ? c.v : (z.g || {})[k]; },
+  stelle(id, k, v) { this.seit[id] = Date.now(); Store.set('fs/' + id + '/g/' + k, { v, a: Date.now() }); this.ping(id); this.paint(); },
   /* Stand des Tablets: was es gemeldet hat – und was wir gerade geschickt haben, zählt sofort */
-  stand(id) { const f = this.st(id), z = getP(S(), 'dev/' + id + '/z') || {}; return { v: f.va && f.va !== z.va ? +f.v : z.v ?? .7, k: f.ka && f.ka !== z.ka ? +f.k : z.k || 0, an: (!f.va || f.va === z.va) && (!f.ka || f.ka === z.ka) && (+f.e || 0) === (+z.e || 0), h: z.h }; },
+  stand(id) { const f = this.st(id), z = getP(S(), 'dev/' + id + '/z') || {}; return { v: f.va && f.va !== z.va ? +f.v : z.v ?? .7, k: f.ka && f.ka !== z.ka ? +f.k : z.k || 0, an: (!f.va || f.va === z.va) && (!f.ka || f.ka === z.ka) && (+f.e || 0) === (+z.e || 0) && Object.entries(f.g || {}).every(([k, c]) => !c || c.a <= ((z.ga || {})[k] || 0)), h: z.h }; },
   ping(id) { this.pg[id] = Date.now() % 1e9; this.pt[id] = Date.now(); Store.set('fs/' + id + '/p/' + D.id, this.pg[id]); },
   /* ist der Familienplaner dort gerade offen? 'da' · 'bg' (eine andere App ist vorn) · '…' (fragt noch) · 'weg' */
   da(id) { const z = getP(S(), 'dev/' + id + '/z') || {}; if (z.p && z.p[D.id] === this.pg[id]) return this.vor[id] = z.h ? 'bg' : 'da'; if (Date.now() - (this.pt[id] || 0) < 5000) return this.vor[id] || '…'; return this.vor[id] = 'weg'; },
-  karte(d) {
-    const f = this.st(d.id), now = Date.now(), s = this.stand(d.id), pz = this.pause(f, now), r = this.rest(f, now), da = this.da(d.id), i = FERN_V.reduce((b, x, j) => Math.abs(x - s.v) < Math.abs(FERN_V[b] - s.v) ? j : b, 0), b = (act, t, cls = '', x = '') => '<button type="button" class="btn ' + cls + '" data-act="' + act + '" data-d="' + d.id + '"' + x + '>' + t + '</button>';
+  /* Zeile mit Schalter · Zeile mit Pfeil */
+  schalt(act, on, t, h, x) { return '<button type="button" class="fs-z2" data-act="' + act + '" ' + x + ' role="switch" aria-checked="' + !!on + '"><span>' + t + (h ? '<small>' + h + '</small>' : '') + '</span><span class="sw"><input type="checkbox" tabindex="-1"' + (on ? ' checked' : '') + '><i></i></span></button>'; },
+  pfeil(act, t, h, x) { return '<button type="button" class="fs-z2" data-act="' + act + '" ' + x + '><span>' + t + (h ? '<small>' + h + '</small>' : '') + '</span>' + ic('r') + '</button>'; },
+  /* was für ein Kind jeden Tag gilt: Spielzeit und welche Spiele */
+  regeln(k, um) { const n = LN_GAMES.filter(G => Lern.shown(k.id, G.k)).length, a = Lern.cfg(k.id).a; return Zeit.regler(k.id, um) + this.pfeil('lnSet', '🎓 Spiele und Schwierigkeit', n + ' von ' + LN_GAMES.length + ' Spielen, ' + (a ? 'schwer wie mit ' + a + ' Jahren' : 'Schwierigkeit nach Alter'), 'data-m="' + k.id + '"'); },
+  karte(d, regeln) {
+    const f = this.st(d.id), now = Date.now(), s = this.stand(d.id), pz = this.pause(f, now), r = this.rest(f, now), da = this.da(d.id), kid = d.kind ? d.kind.id : '', um = kid && !pz && s.k && !Zeit.ok(kid), i = FERN_V.reduce((b, x, j) => Math.abs(x - s.v) < Math.abs(FERN_V[b] - s.v) ? j : b, 0),
+      b = (act, t, cls = '', x = '') => '<button type="button" class="btn ' + cls + '" data-act="' + act + '" data-d="' + d.id + '"' + x + '>' + t + '</button>', mehr = (v, t, c = 'ghost') => '<button type="button" class="btn ' + c + '" data-act="ztMehr" data-m="' + kid + '" data-v="' + v + '">' + t + '</button>';
     const zeit = pz ? '<div class="fs-t"><b>🌙 Pause seit ' + Dt.hm(new Date(+f.e)) + ' Uhr</b></div><div class="row">' + b('fsFrei', '☀️ Es geht weiter', 'pri big wide') + '</div>'
-      : r ? '<div class="fs-t"><b>⏳ Noch <span data-fsr="' + d.id + '">' + Tim.fmt(r) + '</span></b><small>dann ist Pause</small></div><div class="fs-b"><i style="width:' + (100 * r / Math.max(+f.d || r, r)).toFixed(1) + '%"></i></div><div class="row">' + b('fsZeit', '+5 Min', 'ghost', ' data-m="5"') + b('fsFrei', 'Aufheben', 'ghost') + b('fsAus', '🌙 Schluss jetzt', 'pri') + '</div>'
-        : '<div class="fs-t"><b>⏳ Wie lange noch?</b></div><div class="fs-m">' + FERN_M.map(m => b('fsZeit', m + ' Min', 'ghost', ' data-m="' + m + '"')).join('') + '</div><div class="row">' + b('fsAus', '🌙 Schluss jetzt', 'pri big wide') + '</div>';
+      : um ? '<div class="fs-t"><b>⏰ Spielzeit für heute ist um</b><small>Das Tablet schläft bis morgen früh.</small></div><div class="row">' + mehr(15, '+15 Min', 'pri') + mehr(30, '+30 Min') + mehr(-1, 'Heute frei') + '</div>'
+        : r ? '<div class="fs-t"><b>⏳ Noch <span data-fsr="' + d.id + '">' + Tim.fmt(r) + '</span></b><small>dann ist Pause</small></div><div class="fs-b"><i style="width:' + (100 * r / Math.max(+f.d || r, r)).toFixed(1) + '%"></i></div><div class="row">' + b('fsZeit', '−5 Min', 'ghost', ' data-m="-5"') + b('fsZeit', '+5 Min', 'ghost', ' data-m="5"') + b('fsFrei', 'Aufheben', 'ghost') + b('fsAus', '🌙 Schluss jetzt', 'pri') + '</div>'
+          : '<div class="fs-t"><b>⏳ Nur jetzt: noch …</b><small>dann ist Pause</small></div><div class="fs-m">' + FERN_M.map(m => b('fsZeit', m + ' Min', 'ghost', ' data-m="' + m + '"')).join('') + '</div><div class="row">' + b('fsAus', '🌙 Schluss jetzt', 'pri big wide') + '</div>';
     const meld = this.seit[d.id] && !s.an && now - this.seit[d.id] > 5000 ? '<p class="fs-h">⏳ Kommt an, sobald der Familienplaner dort offen ist.</p>' : this.seit[d.id] && s.an && now - this.seit[d.id] < 60000 ? '<p class="fs-h ok">✓ angekommen</p>' : '';
     return '<div class="card fs-k" data-fs="' + d.id + '"><div class="fs-kopf">' + (d.ro === 'wall' ? '<span class="fs-ic">🖼️</span>' : av(d.kind, 46)) + '<div><b>' + esc(this.name(d)) + '</b><small>' + esc(this.art(d)) + '</small></div><span class="fs-da ' + (da === '…' ? 'f' : da) + '">' + { da: 'offen', bg: 'andere App vorn', '…': 'fragt nach …', weg: 'gerade zu' }[da] + '</span></div>' + meld +
-      (d.ro === 'wall' && !s.k ? '<p class="hint">Zeit und Schluss gelten hier nur im Kids-Modus.</p>' : zeit) +
+      (d.ro === 'wall' && !s.k ? '<p class="hint">Zeit und Schluss gelten hier nur im Kids-Modus.</p>' : zeit) + (regeln && d.kind ? this.regeln(d.kind, um) : '') +
       '<div class="fs-z2"><span>🔊 Lautstärke</span><button type="button" class="ib" data-act="fsLaut" data-d="' + d.id + '" data-r="-1" aria-label="leiser"' + (i ? '' : ' disabled') + '>−</button><span class="fs-v" aria-label="Stufe ' + i + ' von 5">' + [1, 2, 3, 4, 5].map(n => '<i' + (n <= i ? ' class="on"' : '') + '></i>').join('') + '</span><button type="button" class="ib" data-act="fsLaut" data-d="' + d.id + '" data-r="1" aria-label="lauter"' + (i < 5 ? '' : ' disabled') + '>+</button></div>' +
-      '<button type="button" class="fs-z2" data-act="fsKids" data-d="' + d.id + '" role="switch" aria-checked="' + !!s.k + '"><span>🧒 Kids-Modus</span><span class="sw"><input type="checkbox" tabindex="-1"' + (s.k ? ' checked' : '') + '><i></i></span></button></div>';
+      this.schalt('fsKids', s.k, '🧒 Kids-Modus', '', 'data-d="' + d.id + '"') + this.pfeil('fsGer', '⚙️ Mehr zu diesem Tablet', d.ro === 'wall' ? 'Nachtruhe, Bildschirm, Ansagen' : 'Ansagen, Vollbild', 'data-d="' + d.id + '"') + '</div>';
   },
-  html() { const l = this.geraete(); return (l.length ? '<div class="fs-l">' + l.map(d => this.karte(d)).join('') + '</div>' : '<div class="empty">Hier stehen die Tablets eurer Kinder und das Tablet an der Wand. Damit ein Kinder-Tablet erscheint, dort unter Einstellungen → Dieses Gerät „Mein Handy“ und das Kind auswählen.</div>') +
-    '<p class="hint">Das klappt, solange der Familienplaner auf dem Tablet offen ist. Andere Apps kann er dort nicht sperren, und die Lautstärke gilt nur für den Familienplaner selbst. Eine Pause endet spätestens morgens um 5 Uhr.</p>'; },
+  html() {
+    const l = this.geraete(), hat = new Set(), pets = !!setting('pets', true), sw = (k, on, t, h) => this.schalt('fsSw', on, t, h, 'data-k="' + k + '"');
+    const karten = l.map(d => { const erst = d.kind && !hat.has(d.kind.id); if (erst) hat.add(d.kind.id); return this.karte(d, erst); }).join('');
+    const rest = M.kids().filter(k => !hat.has(k.id)).map(k => '<div class="card fs-k" data-kind="' + k.id + '"><div class="fs-kopf">' + av(k, 46) + '<div><b>' + esc(k.n) + '</b><small>gilt an jedem Tablet, auch an der Wand</small></div></div>' + this.regeln(k) + '</div>').join('');
+    const alle = M.kids().length ? '<div class="card fs-k" data-kind="alle"><div class="fs-kopf"><span class="fs-ic">🧒</span><div><b>Für alle Kinder</b><small>gilt auf allen Tablets</small></div></div>' + sw('vcKids', Ruf.kidsOk(), '📹 Papa und Mama anrufen', 'Oben auf der Kinder-Seite, mit einem grünen Hörer') + sw('pets', pets, '🦄 Fabelwesen und Spiele', 'Jedes Kind hat ein Tier, das mit den Sternen wächst') +
+      (pets ? sw('petAll', setting('petAll', false) === true, '🗺️ Alle Welten sofort frei', 'Aus: Die 15 Welten kommen nach und nach dazu') + sw('petLive', setting('petLive', true) !== false, '🐾 Tiere bewegen sich', 'Aus: ruhiges Bild, gut für ältere Tablets') : '') + '</div>' : '';
+    return (l.length ? '' : '<div class="empty">Hier stehen die Tablets eurer Kinder und das Tablet an der Wand. Damit ein Kinder-Tablet erscheint, dort unter Einstellungen → Dieses Gerät „Mein Handy“ und das Kind auswählen.</div>') + '<div class="fs-l">' + karten + rest + alle +
+      (isWall() ? '<div class="card fs-k" data-kind="hier"><div class="fs-kopf"><span class="fs-ic">🖼️</span><div><b>Dieses Tablet</b><small>Ton, Nachtruhe, Bildschirm</small></div></div>' + this.pfeil('go', '⚙️ Einstellungen öffnen', '', 'data-v="einstellungen"') + '</div>' : '') + '</div>' +
+      '<p class="hint">Pause, Lautstärke und Kids-Modus wirken, solange der Familienplaner auf dem Tablet offen ist. Andere Apps kann er dort nicht sperren, und die Lautstärke gilt nur für den Familienplaner selbst. Eine Pause endet spätestens morgens um 5 Uhr, dann beginnt auch die neue Spielzeit.</p>';
+  },
   /* nur neu zeichnen, was sich geändert hat – sonst springt die Seite jede Sekunde */
-  paint() { const v = $('#view .fs-seite'); if (!v || UI.cur !== 'steuern') return; const h = this.html(), k = h.replace(/(data-fsr="\w+">)[\d:]+/g, '$1').replace(/<i style="width:[\d.]+%">/g, ''); if (v._k !== k) { v._k = k; v.innerHTML = h; UI.blobs(v); return; } for (const d of this.geraete()) { const r = this.rest(this.st(d.id)), c = $('[data-fs="' + d.id + '"]', v), t = c && $('[data-fsr]', c), b = c && $('.fs-b i', c); if (t) t.textContent = Tim.fmt(r); if (b) b.style.width = (100 * r / Math.max(+this.st(d.id).d || r, r, 1)).toFixed(1) + '%'; } },
+  paint() { const v = $('#view .fs-seite'); if (!v || UI.cur !== 'steuern') return; const h = this.html(), k = h.replace(/(data-fsr="\w+">)[\d:]+/g, '$1').replace(/<i style="width:[\d.]+%">/g, '').replace(/heute noch \d+ Minuten?/g, 'heute noch'); if (v._k !== k) { v._k = k; v.innerHTML = h; UI.blobs(v); return; } for (const d of this.geraete()) { const r = this.rest(this.st(d.id)), c = $('[data-fs="' + d.id + '"]', v), t = c && $('[data-fsr]', c), b = c && $('.fs-b i', c); if (t) t.textContent = Tim.fmt(r); if (b) b.style.width = (100 * r / Math.max(+this.st(d.id).d || r, r, 1)).toFixed(1) + '%'; } for (const z of $$('.zr', v)) { const t = $('small', z), k = $('[data-m]', z); if (t && k && t.textContent !== Zeit.heute(k.dataset.m)) t.textContent = Zeit.heute(k.dataset.m); } },
   lauf() { if (this.iv) return; let n = 0; this.iv = setInterval(() => { if (UI.cur !== 'steuern') { clearInterval(this.iv); this.iv = 0; this.offen = false; this.seit = {}; return; } if (document.visibilityState !== 'visible') return; if (++n % 12 === 0) for (const d of this.geraete()) this.ping(d.id); this.paint(); }, 1000); }
 };
 /* schlafender Mond (eigene Zeichnung) */
@@ -20720,6 +20829,19 @@ ACT.fsAuf = () => ACT.fsOpen();
 ACT.fsZeit = a => Fern.darf(() => Fern.zeit(a.dataset.d, +a.dataset.m));
 ACT.fsAus = a => Fern.darf(() => Fern.schluss(a.dataset.d));
 ACT.fsFrei = a => Fern.darf(() => Fern.frei(a.dataset.d));
+/* Schalter für alle Kinder (Familien-Einstellung) */
+ACT.fsSw = a => Fern.darf(() => { const k = a.dataset.k, an = { vcKids: () => Ruf.kidsOk(), pets: () => !!setting('pets', true), petAll: () => setting('petAll', false) === true, petLive: () => setting('petLive', true) !== false }[k]; if (!an) return; Store.set('set/' + k, !an()); Fern.paint(); });
+/* Einstellungen des Tablets selbst, vom Handy aus */
+ACT.fsGer = a => Fern.darf(() => {
+  const id = a.dataset.d, d = Fern.geraete().find(x => x.id === id); if (!d) return; const wand = d.ro === 'wall', w = k => Fern.wert(id, k), opt = [[0, 'nie'], [2, '2 Minuten'], [5, '5 Minuten'], [10, '10 Minuten'], [30, '30 Minuten']];
+  const html = () => w('kp') === undefined ? '<p>Öffne den Familienplaner einmal auf dem Tablet. Dann stehen hier seine Einstellungen.</p>'
+    : (wand ? F.sw('nr', w('nr'), '🌙 Nachtruhe', 'Bildschirm nachts schwarz mit kleiner Uhr') + (w('nr') ? '<div class="row fs-uhr"><label class="lbl">von<input class="inp" type="time" name="na" value="' + esc(w('na')) + '"></label><label class="lbl">bis<input class="inp" type="time" name="nb" value="' + esc(w('nb')) + '"></label></div>' + F.sw('ns', w('ns'), 'Ganz schwarz (ohne Uhr)') : '') +
+      F.sw('kp', w('kp'), '💡 Bildschirm anlassen', 'Damit Kalender, Wecker und Haustür immer laufen') + '<label class="lbl">Ohne Berührung zurück zur Startseite nach<select class="inp" name="hm">' + opt.map(([v, t]) => '<option value="' + v + '"' + (+w('hm') === v ? ' selected' : '') + '>' + t + '</option>').join('') + '</select></label><h5 class="mh">Im Kids-Modus</h5>' : '') +
+      F.sw('sa', w('sa'), '📣 Erinnerungen und Lob ansagen') + F.sw('ta', w('ta'), '🎤 Gesprächsmodus', 'Nach jeder Antwort hört das Tablet gleich wieder zu') + F.sw('vo', w('vo'), '📱 Vollbild', 'Adressleiste und Reiter verschwinden beim ersten Tippen');
+  const sh = Sheet.open({ title: '⚙️ ' + esc(Fern.name(d)), small: true, cls: 'fs-ger', html: html() }); Fern.ping(id); let da = w('kp') !== undefined;
+  const iv = setInterval(() => { if (!document.contains(sh.el)) return clearInterval(iv); if (!da && w('kp') !== undefined) { da = true; sh.set(html()); } }, 700);
+  sh.el.addEventListener('change', e => { const t = e.target, k = t.name; if (!FERN_G[k]) return; const v = t.type === 'checkbox' ? (t.checked ? 1 : 0) : k === 'hm' ? +t.value : t.value; if (!FERN_G[k][2](v)) return; Fern.stelle(id, k, v); if (k === 'nr') sh.set(html()); });
+});
 ACT.fsLaut = a => Fern.darf(() => Fern.laut(a.dataset.d, +a.dataset.r));
 ACT.fsKids = a => Fern.darf(() => Fern.kids(a.dataset.d));
 
@@ -25712,7 +25834,8 @@ V.ruf = {
       '<p class="hint">' + (t.length && Ruf.erw() ? '<b>Telefon</b> heißt: nur Ton, die Kamera bleibt aus. Beides läuft über die App – also über WLAN oder mobiles Internet, nicht über deine Handynummer. ' : '') + 'Bild und Ton sind verschlüsselt und gehen direkt von Gerät zu Gerät' + (tu && tu.s ? ' – klappt das unterwegs nicht, reicht Cloudflare sie verschlüsselt weiter' : '') + '. Nichts wird aufgezeichnet. Es muss immer jemand annehmen, und das Tablet zeigt groß und mit Ton, wer anruft.</p></div>';
     h += '<div class="card"><h4>🔎 Klappt alles auf diesem Gerät?</h4><ul class="rf-chk" id="rfchk">' + Ruf.chkHtml() + '</ul>' +
       '<div class="row wrap"><button class="btn pri" data-act="rufTest"' + (Ruf.chk && Ruf.chk.busy ? ' disabled' : '') + '>Jetzt prüfen</button>' + (!isWall() && !Push.active() && Push.supported() && Push.worker() ? '<button class="btn ghost" data-act="pushOn">Mitteilungen einschalten</button>' : '') + '</div>' +
-      '<p class="hint">Beim ersten Mal fragt das Gerät, ob es Kamera und Mikrofon benutzen darf – dort bitte <b>Erlauben</b> tippen. ' + (isWall() ? 'Am besten machen das die Eltern einmal, bevor die Kinder anrufen.' : 'Am iPhone kann diese Frage auch später wiederkommen. Klingeln kann das Handy nur, wenn die Mitteilungen an sind.') + '</p></div>';
+      '<p class="hint">Beim ersten Mal fragt das Gerät, ob es Kamera und Mikrofon benutzen darf – dort bitte <b>Erlauben</b> tippen. ' + (isWall() ? 'Am besten machen das die Eltern einmal, bevor die Kinder anrufen.' : 'Klingeln kann das Handy nur, wenn die Mitteilungen an sind.') + '</p>' +
+      (isIOS && !isWall() ? '<details class="rf-ios"><summary>Fragt dein iPhone bei jedem Anruf nach dem Mikrofon?</summary><p>Das kommt vom iPhone: Bei Apps auf dem Home-Bildschirm merkt es sich die Erlaubnis nicht dauerhaft. So stellst du es ab:</p><ol><li>iPhone-<b>Einstellungen → Apps → Safari</b></li><li>weit unten <b>Mikrofon → Erlauben</b></li><li>genauso <b>Kamera → Erlauben</b></li></ol><p class="hint">Das gilt dann für alle Webseiten in Safari, nicht nur für den Familienplaner.</p></details>' : '') + '</div>';
     if (par || isWall()) h += '<div class="card set">' + F.sw('vcKids', Ruf.kidsOk(), '🧒 Kinder dürfen anrufen', 'Auf der Kids-Seite stehen oben nur Papa und Mama mit einem grünen Hörer – antippen ruft euch an') + '</div>' + Rufname.card();
     if (par) h += '<details class="card help rf-turn"><summary><b>Für unterwegs: Umleitung einrichten (kostenlos, einmalig)</b>' + (tu && tu.s ? ' · ✓ eingerichtet' : '') + '</summary>' +
       '<p>Zu Hause im selben WLAN klappt der Anruf immer direkt. Unterwegs lassen manche Handynetze keine direkte Verbindung zu. Dafür gibt es bei Cloudflare – dort läuft schon eure Zwischenstation – eine Umleitung: 1.000 GB im Monat sind frei, das reicht für hunderte Stunden.</p>' +
