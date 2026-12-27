@@ -54,7 +54,7 @@ const SN_LAD = [
 const MEM = {}, Blobs = { put: async (p, t) => { MEM[p] = t; }, del() { }, get: async p => MEM[p] };
 const Ang = { PAUSE: 3000, async text(u) { const r = await fetch('https://familienplaner.unlegal.workers.dev/laden?u=' + encodeURIComponent(u), { credentials: 'omit', referrerPolicy: 'no-referrer' }), t = await r.text(); if (!r.ok) { let e = ''; try { e = JSON.parse(t).err; } catch (f) { } throw new Error(e || 'Antwort ' + r.status); } return t; } };
 const Pro = {
-  HEFT: { lidl: 's', kaufland: 's', aldi: 'p', hit: 'h', penny: 'b', hagebau: 'g', bauhaus: 'u', takko: 'k' }, MARKT: { hit: 'Hit', penny: 'Penny' }, FEST: { bauhaus: 'https://prospekte.bauhaus.info/bauhaus-handzettel/bauhaus-handzettel-20261/werbung-kw51/' }, SFLY: 'https://endpoints.leaflets.schwarz/v4/flyer?region_id=', ALDI: 'https://prospekt.aldi-sued.de', _h: {},
+  HEFT: { lidl: 's', kaufland: 's', aldi: 'p', hit: 'h', penny: 'b', hagebau: 'g', bauhaus: 'u', takko: 'k' }, MARKT: { hit: 'Hit', penny: 'Penny' }, FEST: { hagebau: 'https://beilagen-online.hagebau.com/markets/19391/', bauhaus: 'https://prospekte.bauhaus.info/bauhaus-handzettel/bauhaus-handzettel-20261/werbung-kw51/' }, SFLY: 'https://endpoints.leaflets.schwarz/v4/flyer?region_id=', ALDI: 'https://prospekt.aldi-sued.de', _h: {},
   wer: () => D.m || D.id,
   alle() { return SN_LAD.map(([id, n, g, f, s, u, h]) => ({ id, n, g, f, s, u, h })).concat(Object.entries(getP(S(), 'ag/pe') || {}).filter(([, x]) => x && x.n).map(([id, x]) => ({ id, n: x.n, u: x.u || '', g: 'x', f: '#5B6472', s: '#fff', eigen: 1 }))); },
   von(id) { return this.alle().find(x => x.id === id) || { id, n: id, u: '', f: '#5B6472', s: '#fff' }; },
@@ -140,17 +140,18 @@ const Pro = {
   async hol_b(id, H) {
     const td = Dt.today(), K = Object.keys(H), da = this.st(id).m, m = await this.markt(id); if (da && da.id === m.id && K.some(k => k.slice(0, 10) <= td && k.slice(11) >= td) && (Dt.dow(td) < 5 || K.some(k => k.slice(0, 10) > td))) return { m };
     const q = (await this.maerkte(id)).find(y => y.id === m.id); if (!q) throw new Error('Markt nicht gefunden'); let err = null;
-    for (const u of new Set(q.u)) { if (!/^https:\/\/penny-publish\.blaetterkatalog\.de\/frontend\/getcatalog\.do\?catalogId=\d+$/.test(u || '') || Object.values(H).some(h => h.u === u)) continue; try { const d = this.doc(await Ang.text(u)), z = this.zeitraum(d.body && d.body.textContent, d.title); if (!z) throw new Error('kein Datum im Prospekt'); this.rahm(H, z, { n: 'Handzettel', c: this.titelbild(d, u), u }); } catch (e) { err = e; } await sleep(Ang.PAUSE / 3); }
+    for (const u of new Set(q.u)) { if (!/^https:\/\/penny-publish\.blaetterkatalog\.de\/frontend\/getcatalog\.do\?catalogId=\d+$/.test(u || '') || Object.values(H).some(h => h.u === u)) continue; try { const d = this.doc(await Ang.text(u)), z = this.zeitraum(d.body && d.body.textContent, d.title); if (!z) throw new Error('kein Datum im Prospekt'); this.rahm(H, z, { n: 'Handzettel', u }); } catch (e) { err = e; } await sleep(Ang.PAUSE / 3); }
     if (err && !Object.keys(H).length) throw err; return { m };
   },
-  /* Hagebau: Die Angebots-Seite verlinkt die Beilage */
+  /* eigene Adresse („Adresse ändern“), wenn sie zur Blätter-Seite des Ladens gehört, sonst die bekannte */
+  fest(id, rx) { const e = this.link(getP(S(), 'ag/pu/' + id)); return rx.test(e) ? e : this.FEST[id]; },
+  /* Hagebau: Unter dieser Adresse liegt immer die neueste Beilage */
   async hol_g(id, H) {
-    const a = [...this.doc(await Ang.text('https://www.hagebau.de/angebote-fuer-dich/')).querySelectorAll('a[href]')].map(e => e.getAttribute('href')).find(u => /^https:\/\/beilagen-online\.hagebau\.com\/markets\/\d{2,7}\/$/.test(u)); if (!a) throw new Error('keine Beilage gefunden'); await sleep(Ang.PAUSE / 3);
-    const d = this.doc(await Ang.text(a)), t = d.querySelector('meta[name=description]'), z = this.zeitraum(t && t.getAttribute('content')); if (!z) throw new Error('kein Datum in der Beilage'); this.rahm(H, z, { n: 'Beilage', c: this.titelbild(d, a), u: a });
+    const u = this.fest(id, /^https:\/\/beilagen-online\.hagebau\.com\/markets\/\d{2,7}\/$/), d = this.doc(await Ang.text(u)), t = d.querySelector('meta[name=description]'), z = this.zeitraum(t && t.getAttribute('content')); if (!z) throw new Error('kein Datum in der Beilage'); this.rahm(H, z, { n: 'Beilage', c: this.titelbild(d, u), u });
   },
   /* Bauhaus sagt dem Prospekt kein Ende an: Er gilt als aktuell, solange es ihn gibt. Findet sich keiner, zeigt die App die Angebots-Seite, dort ist der neueste verlinkt */
   async hol_u(id, H) {
-    const e = this.link(getP(S(), 'ag/pu/' + id)), u = /^https:\/\/prospekte\.bauhaus\.info\/([a-z0-9-]+\/){1,5}$/.test(e) ? e : this.FEST[id]; let t = ''; try { t = await Ang.text(u); } catch (x) { if (!/ 404/.test(x.message)) throw x; }
+    const u = this.fest(id, /^https:\/\/prospekte\.bauhaus\.info\/([a-z0-9-]{2,60}\/){1,5}$/); let t = ''; try { t = await Ang.text(u); } catch (x) { if (!/ 404/.test(x.message)) throw x; }
     const d = t && this.doc(t), z = d && this.zeitraum('', d.title); for (const k of Object.keys(H)) if (!z || H[k].u !== u) delete H[k]; if (z && Dt.diff(z[0], Dt.today()) < 56) this.rahm(H, [z[0], Dt.add(z[0], 62)], { o: 1, n: d.title.replace(/^.*?(KW\s?\d+).*$/i, 'Prospekt $1'), c: this.titelbild(d, u), u }); else for (const k of Object.keys(H)) delete H[k];
   },
   /* Takko hat nicht immer einen */
@@ -162,14 +163,20 @@ const Pro = {
   async lauf() { for (const id of Object.keys(this.HEFT)) if (this.will(id) && Date.now() - (this.st(id).t || 0) > 20 * 36e5) await this.hole(id, 1); },
 
   /* ---- Anzeigen ---- */
+  /* kein Titelbild vom Laden: vier Angebote aus vier Abteilungen, die in dieser Woche gelten */
+  mini(id, h) {
+    if (id !== 'penny' || !h) return ''; if (!Ang._id && !this._mi && Object.keys(Ang.st('p') || {}).length) { this._mi = 1; Ang.bereit().then(() => Spar.mal()); } const L = Ang.L.filter(o => o.s === 'p' && o.g && o.p > 0 && (!o.b || o.b >= h.v) && (!o.v || o.v <= h.b)), K = [], da = new Set(); for (const o of L) if (!da.has(o.k || o.c)) { da.add(o.k || o.c); K.push(o); } for (const o of L) if (K.length < 4 && !K.includes(o)) K.push(o);
+    return K.length < 4 ? '' : '<span class="sn-mi">' + K.slice(0, 4).map(o => '<i><img src="' + esc(o.u || o.g) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><em>' + Ang.eur(o.p).replace(/\s*€/, '') + '</em></i>').join('') + '</span>';
+  },
+  _ohne: new Set(),
   kachel(x) {
-    const art = this.HEFT[x.id], eig = !!art && art !== 'k', st = this.st(x.id), h = eig && this.jetzt(x.id), frei = eig && !h && this.RAHMEN[x.id], i = '<span class="sn-f' + (h && h.c ? ' bild' : '') + '" style="--f:' + x.f + ';--s:' + x.s + '">' + (h && h.c ? '<img src="' + esc(h.c) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">' : '') + '<b>' + esc(x.n) + '</b></span><small>' + (eig ? (h ? this.wort(h) + '<br>' + esc(this.spanne(h)) : st.e === 'Ort fehlt' ? 'Markt wählen' : frei && st.t ? esc(x.h) : st.e ? 'gerade nicht zu erreichen' : 'wird geholt …') : st.k ? 'gerade kein Prospekt' : esc(x.h || 'zum Laden') + '\u00a0↗') + '</small>';
+    const art = this.HEFT[x.id], eig = !!art && art !== 'k', st = this.st(x.id), h = eig && this.jetzt(x.id), frei = eig && !h && this.RAHMEN[x.id], bi = h && h.c && !this._ohne.has(h.c), mi = !bi && this.mini(x.id, h), i = '<span class="sn-f' + (bi || mi ? ' bild' : '') + '" style="--f:' + x.f + ';--s:' + x.s + '">' + (mi || '') + (bi ? '<img src="' + esc(h.c) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">' : '') + '<b>' + esc(x.n) + '</b></span><small>' + (eig ? (h ? this.wort(h) + '<br>' + esc(this.spanne(h)) : st.e === 'Ort fehlt' ? 'Markt wählen' : frei && st.t ? esc(x.h) : st.e ? 'gerade nicht zu erreichen' : 'wird geholt …') : st.k ? 'gerade kein Prospekt' : esc(x.h || 'zum Laden') + '\u00a0↗') + '</small>';
     return eig ? '<button type="button" class="sn-k" data-act="snHeft" data-l="' + x.id + '">' + i + '</button>' : '<a class="sn-k" href="' + esc(this.url(x.id)) + '" target="_blank" rel="noopener noreferrer">' + i + '</a>';
   },
   seite() {
     const w = this.wahl(); if (!w || !w.length) return '<div class="card sn-leer"><p><b>Welche Prospekte willst du sehen?</b></p><p>Jeder sucht sich seine eigenen Läden aus. Du kannst sie jederzeit ändern.</p><button type="button" class="btn pri" data-act="snWahl">Läden aussuchen</button></div>';
     const L = w.map(id => this.von(id)).filter(x => x.n !== x.id || x.eigen), hol = L.filter(x => this.HEFT[x.id]), eig = hol.filter(x => this.HEFT[x.id] !== 'k'); for (const x of hol) { const h = !this._h[x.id] && this.hole(x.id); if (h) h.then(() => Spar.mal()); }
-    return '<div class="sn-g">' + L.map(x => this.kachel(x)).join('') + '<button type="button" class="sn-k plus" data-act="snWahl"><span class="sn-f"><b>＋</b></span><small>Läden aussuchen</small></button></div><p class="hint">' + (eig.length ? joinDe(eig.map(x => x.n)) + ' blätterst du direkt hier. Ist die Woche vorbei, bleibt der Prospekt noch eine Woche da. ' : '') + (L.length > eig.length ? 'Alles mit ↗ öffnet die Seite des Ladens, dort steht immer der aktuelle Prospekt.' : '') + '</p>';
+    return '<div class="sn-g">' + L.map(x => this.kachel(x)).join('') + '<button type="button" class="sn-k plus" data-act="snWahl"><span class="sn-f"><b>＋</b></span><small>Läden aussuchen</small></button></div><p class="hint">' + (eig.length ? joinDe(eig.map(x => x.n)) + ' blätterst du direkt hier. Ist die Woche vorbei, bleibt der Prospekt noch eine Woche da, solange der Laden ihn zeigt. ' : '') + (L.length > hol.length ? 'Alles mit ↗ öffnet die Seite des Ladens, dort steht immer der aktuelle Prospekt.' : '') + '</p>';
   },
   /* Diese Angebots-Seiten lassen sich in der App zeigen */
   RAHMEN: { bauhaus: 'https://www.bauhaus.info/ad/angebote' },
