@@ -1,0 +1,234 @@
+<!doctype html><html lang="de"><meta charset="utf-8"><meta name="robots" content="noindex"><title>läuft</title><pre id="o" style="white-space:pre-wrap;font:14px monospace">läuft …</pre><script>'use strict';
+const pad = n => String(n).padStart(2, '0'), sleep = ms => new Promise(r => setTimeout(r, ms)), getP = () => null, S = () => ({}), D = { id: 'x' }, Log = { add() { } }, setting = k => k === 'city' ? { n: 'Ort', lat: 50.9322, lon: 7.2835 } : null;
+const Dt = {
+  WD: ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'],
+  WDS: ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'],
+  MON: ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'],
+  MONS: ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'],
+  ymd(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); },
+  hm(d) { return pad(d.getHours()) + ':' + pad(d.getMinutes()); },
+  dt(d) { return Dt.ymd(d) + 'T' + Dt.hm(d); },
+  p(s) {
+    const x = new Date(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10));
+    if (s.length > 10) x.setHours(+s.slice(11, 13), +s.slice(14, 16), 0, 0);
+    return x;
+  },
+  ms(s) { return Dt.p(s).getTime(); },
+  add(s, n) { const d = Dt.p(s.slice(0, 10)); d.setDate(d.getDate() + n); return Dt.ymd(d); },
+  addMin(s, n) { const d = Dt.p(s); d.setMinutes(d.getMinutes() + n); return Dt.dt(d); },
+  diff(a, b) { return Math.round((Dt.p(b.slice(0, 10)) - Dt.p(a.slice(0, 10))) / 864e5); },
+  dow(s) { const d = typeof s === 'string' ? Dt.p(s) : s; return (d.getDay() + 6) % 7 + 1; },
+  today() { return Dt.ymd(new Date()); },
+  now() { return Dt.dt(new Date()); },
+  weekStart(s) { return Dt.add(s, 1 - Dt.dow(s)); },
+  monthStart(s) { return s.slice(0, 8) + '01'; },
+  addMonths(s, n) { let y = +s.slice(0, 4), m = +s.slice(5, 7) - 1 + n; y += Math.floor(m / 12); m = ((m % 12) + 12) % 12; return y + '-' + pad(m + 1) + '-01'; },
+  dim(y, m) { return new Date(y, m, 0).getDate(); },
+  min(s) { return s.length > 10 ? (+s.slice(11, 13)) * 60 + (+s.slice(14, 16)) : 0; },
+  kw(s) { const d = Dt.p(s); d.setDate(d.getDate() + 4 - Dt.dow(d)); const y0 = new Date(d.getFullYear(), 0, 1); return Math.ceil(((d - y0) / 864e5 + 1) / 7); },
+  fmt(s, st = 'day') {
+    const d = Dt.p(s.slice(0, 10)), wd = Dt.dow(d) - 1, dd = d.getDate(), mo = d.getMonth(), y = d.getFullYear();
+    if (st === 'rel') { const df = Dt.diff(Dt.today(), s); if (df === 0) return 'Heute'; if (df === 1) return 'Morgen'; if (df === -1) return 'Gestern'; st = 'day'; }
+    if (st === 'relLong') { const df = Dt.diff(Dt.today(), s); const base = Dt.WD[wd] + ', ' + dd + '. ' + Dt.MON[mo]; if (df === 0) return 'Heute · ' + base; if (df === 1) return 'Morgen · ' + base; return base; }
+    if (st === 'long') return Dt.WD[wd] + ', ' + dd + '. ' + Dt.MON[mo] + ' ' + y;
+    if (st === 'dayLong') return Dt.WD[wd] + ', ' + dd + '. ' + Dt.MON[mo];
+    if (st === 'short') return dd + '.' + (mo + 1) + '.';
+    if (st === 'month') return Dt.MON[mo] + ' ' + y;
+    if (st === 'dm') return dd + '. ' + Dt.MONS[mo];
+    return Dt.WDS[wd] + ', ' + dd + '. ' + Dt.MONS[mo];
+  },
+  until(s) { const n = Dt.diff(Dt.today(), s); return n === 0 ? 'heute' : n === 1 ? 'morgen' : n === -1 ? 'gestern' : n > 0 ? 'in ' + n + ' Tagen' : 'vor ' + (-n) + ' Tagen'; }
+};
+const snDm = d => +d.slice(8) + '.' + +d.slice(5, 7) + '.';
+const SN_LAD = [
+  ['lidl', 'Lidl', 'l', '#0A4FA3', '#FFE94A', 'https://www.lidl.de/c/online-prospekte/s10005610'], ['aldi', 'Aldi Süd', 'l', '#0B2A6B', '#fff', 'https://www.aldi-sued.de/prospekte'], ['penny', 'Penny', 'l', '#C8191E', '#fff', 'https://www.penny.de/angebote#handout', 'einmal den Markt wählen'],
+  ['netto', 'Netto', 'l', '#FFE000', '#B3121D', 'https://www.netto-online.de/filialangebote', 'einmal den Markt wählen'], ['norma', 'Norma', 'l', '#D81E2C', '#fff', 'https://www.norma-online.de/de/angebote/onlineprospekt/', 'einmal den Markt wählen'], ['kaufland', 'Kaufland', 'l', '#DC0F19', '#fff', 'https://filiale.kaufland.de/prospekte.html'],
+  ['rewe', 'Rewe', 'l', '#B8141F', '#fff', 'https://www.rewe.de/angebote/nationale-angebote/', 'einmal den Markt wählen'], ['edeka', 'Edeka', 'l', '#FFE24A', '#1A3E8C', 'https://www.edeka.de/maerkte/suche/', 'Markt suchen, dann Angebote'], ['hit', 'Hit', 'l', '#E3231F', '#fff', 'https://www.hit.de/prospekte', 'oben den Markt wählen'], ['globus', 'Globus', 'l', '#0E7A3C', '#fff', 'https://www.globus.de/', 'einmal den Markt wählen'],
+  ['rossmann', 'Rossmann', 'd', '#B5123A', '#fff', 'https://www.rossmann.de/de/kataloge/katalog/index.html'], ['mueller', 'Müller', 'd', '#F08A1D', '#fff', 'https://www.mueller.de/prospekte/'], ['dm', 'dm', 'd', '#2B2E83', '#fff', 'https://www.dm.de/ausverkauf', 'kein Prospekt, dafür Ausverkauf'],
+  ['obi', 'Obi', 'b', '#F2771A', '#fff', 'https://www.obi.de/prospekt/aktuell/'], ['bauhaus', 'Bauhaus', 'b', '#D3202B', '#fff', 'https://www.bauhaus.info/ad/angebote', 'aktuelle Angebote'], ['hornbach', 'Hornbach', 'b', '#F39A1E', '#2A2A2A', 'https://www.hornbach.de/aktuelles/prospekte-und-kataloge/'], ['toom', 'Toom', 'b', '#D11A2A', '#fff', 'https://toom.de/angebote-aktionen/'], ['hagebau', 'Hagebau', 'b', '#D9291C', '#fff', 'https://www.hagebau.de/angebote-fuer-dich/'],
+  ['ernstings', 'Ernsting’s family', 'k', '#2E7DBE', '#fff', 'https://www.ernstings-family.de/neu-prospekte'], ['smyths', 'Smyths Toys', 'k', '#16469B', '#fff', ''], ['rofu', 'Rofu', 'k', '#E2342B', '#fff', 'https://www.rofu.de/c/prospekte'], ['kik', 'KiK', 'k', '#D9101F', '#fff', 'https://unternehmen.kik.de/unternehmen/sortiment/prospekt'], ['takko', 'Takko', 'k', '#8E1B3A', '#fff', 'https://www.takko.com/de-de/aktuelle-prospekt-highlights/'],
+  ['action', 'Action', 'h', '#1762B5', '#fff', 'https://www.action.com/de-de/prospekt/'], ['tedi', 'Tedi', 'h', '#1E74BB', '#FFE24A', ''], ['woolworth', 'Woolworth', 'h', '#C61A2B', '#fff', 'https://woolworth.de/prospekt'], ['philipps', 'Thomas Philipps', 'h', '#1F6E43', '#fff', 'https://www.thomas-philipps.de/prospekte'], ['jysk', 'Jysk', 'h', '#1D3F8F', '#fff', 'https://jysk.de/campaign'],
+  ['mediamarkt', 'MediaMarkt', 'm', '#D31217', '#fff', 'https://www.mediamarkt.de/de/category/_prospekte-angebote-583019.html'], ['saturn', 'Saturn', 'm', '#EE7D10', '#fff', 'https://www.saturn.de/de/shop/prospekte-und-angebote.html'], ['ikea', 'Ikea', 'm', '#0E57A8', '#FFDC3A', 'https://www.ikea.com/de/de/customer-service/brochures/'], ['roller', 'Roller', 'm', '#C9152B', '#fff', 'https://www.roller.de/prospekte'], ['poco', 'Poco', 'm', '#E8451F', '#fff', 'https://www.poco.de/c/prospekte'], ['xxxlutz', 'XXXLutz', 'm', '#D01226', '#fff', 'https://www.xxxlutz.de/c/unsere-prospekte'],
+  ['fressnapf', 'Fressnapf', 't', '#3E8E41', '#fff', 'https://www.fressnapf.de/aktionen-angebote/aus-unserer-werbung/']
+];
+const MEM = {}, Blobs = { put: async (p, t) => { MEM[p] = t; }, del() { }, get: async p => MEM[p] };
+const Ang = { PAUSE: 3000, async text(u) { const r = await fetch('https://familienplaner.unlegal.workers.dev/laden?u=' + encodeURIComponent(u), { credentials: 'omit', referrerPolicy: 'no-referrer' }), t = await r.text(); if (!r.ok) { let e = ''; try { e = JSON.parse(t).err; } catch (f) { } throw new Error(e || 'Antwort ' + r.status); } return t; } };
+const Pro = {
+  HEFT: { lidl: 's', kaufland: 's', aldi: 'p', hit: 'h', penny: 'b', hagebau: 'g', bauhaus: 'u', takko: 'k' }, MARKT: { hit: 'Hit', penny: 'Penny' }, FEST: { bauhaus: 'https://prospekte.bauhaus.info/bauhaus-handzettel/bauhaus-handzettel-20261/werbung-kw51/' }, SFLY: 'https://endpoints.leaflets.schwarz/v4/flyer?region_id=', ALDI: 'https://prospekt.aldi-sued.de', _h: {},
+  wer: () => D.m || D.id,
+  alle() { return SN_LAD.map(([id, n, g, f, s, u, h]) => ({ id, n, g, f, s, u, h })).concat(Object.entries(getP(S(), 'ag/pe') || {}).filter(([, x]) => x && x.n).map(([id, x]) => ({ id, n: x.n, u: x.u || '', g: 'x', f: '#5B6472', s: '#fff', eigen: 1 }))); },
+  von(id) { return this.alle().find(x => x.id === id) || { id, n: id, u: '', f: '#5B6472', s: '#fff' }; },
+  wahl() { const p = getP(S(), 'ag/p/' + this.wer()); return p && Array.isArray(p.l) ? p.l : null; },
+  /* schaut sich irgendjemand diesen Laden an? Nur dann wird sein Prospekt geholt */
+  will(id) { return Object.values(getP(S(), 'ag/p') || {}).some(p => p && Array.isArray(p.l) && p.l.includes(id)); },
+  link: u => { u = String(u || '').trim(); if (u && !/^https?:\/\//i.test(u)) u = 'https://' + u; return /^https?:\/\/[^\s"'<>.]+\.[^\s"'<>]+$/i.test(u) ? u : ''; },
+  url(id) { const x = this.von(id); return this.link(getP(S(), 'ag/pu/' + id)) || this.link(x.u) || 'https://www.google.com/search?q=' + encodeURIComponent('Prospekt ' + x.n + ' aktuell'); },
+
+  /* ---- Prospekte, die man direkt hier blättert ---- */
+  st(id) { return getP(S(), 'ag/f/' + id) || {}; },
+  hefte(id) { return Object.entries(this.st(id).h || {}).map(([k, h]) => ({ ...h, k, v: k.slice(0, 10), b: k.slice(11) })).filter(h => (h.p || h.r) && h.b >= Dt.add(Dt.today(), -13)).sort((a, b) => a.v < b.v ? -1 : a.v > b.v ? 1 : a.b < b.b ? 1 : -1); },
+  /* der laufende, sonst der nächste, sonst der letzte */
+  jetzt(id) { const td = Dt.today(), L = this.hefte(id); return L.find(h => h.v <= td && h.b >= td) || L.find(h => h.v > td) || L[L.length - 1]; },
+  wort(h) { if (h.o) return 'Aktuell'; const n = Math.round(Dt.diff(Dt.weekStart(Dt.today()), Dt.weekStart(h.v)) / 7), z = h.b < Dt.today(); return z ? (n < -1 ? 'Vorletzte Woche' : 'Letzte Woche') : n < 1 ? 'Diese Woche' : n === 1 ? 'Nächste Woche' : 'In ' + n + ' Wochen'; },
+  spanne: h => h.o ? h.n : snDm(h.v) + ' bis ' + snDm(h.b),
+  /* gibt es nichts zu tun, kommt null zurück (sonst zeichnete sich die Seite endlos neu) */
+  hole(id, jetzt) {
+    if (this._h[id]) return this._h[id]; const x = this.st(id); if (!this.HEFT[id] || navigator.onLine === false || !jetzt && x.t && Date.now() - x.t < (x.e || !this.jetzt(id) ? 36e5 : 8 * 36e5)) return null;
+    return this._h[id] = (async () => {
+      const H = { ...(x.h || {}) }, td = Dt.today(); let err = '', z = x.m ? { m: x.m } : {}; try { z = await this['hol_' + this.HEFT[id]](id, H) || {}; } catch (e) { err = String(e.message || e).slice(0, 80); Log.add('Prospekt ' + this.von(id).n + ': ' + err); }
+      for (const [k, h] of Object.entries(H)) if (k.slice(11) < Dt.add(td, -13)) { if (h.p) Blobs.del(h.p); delete H[k]; }
+      Store.set('ag/f/' + id, { t: Date.now(), ...(Object.keys(H).length ? { h: H } : {}), ...(err ? { e: err } : {}), ...z });
+    })().finally(() => { delete this._h[id]; });
+  },
+  /* S = Seiten [[Bild, groß], …]; die Liste liegt im Bildspeicher, damit der Prospekt auch nach seiner Woche noch da ist */
+  async leg(id, H, v, b, S, o) { if (!/^20\d\d-\d\d-\d\d$/.test(v || '') || !/^20\d\d-\d\d-\d\d$/.test(b || '') || !S.length) return; const k = v + '_' + b; if (H[k] && H[k].z === S.length) return; const p = 'ph' + id + k.replace(/\D/g, ''); await Blobs.put(p, 'Prospekt 1\n' + JSON.stringify(S)); H[k] = { ...o, p, z: S.length }; },
+  bild: u => /^https:\/\/([a-z0-9-]+\.)*leaflets\.schwarz\/[^"'<>\s]+$/.test(u || '') ? u : '',
+  nimmS(id, H, f) { const [v, b] = Ang.zeit(f || {}), S = ((f || {}).pages || []).map(p => [this.bild(p.image), this.bild(p.zoom) || this.bild(p.image)]).filter(p => p[0]), u = this.link(f && f.flyerUrlAbsolute); return this.leg(id, H, v, b, S, { n: String(f && f.name || '').slice(0, 60), c: this.bild(((f || {}).pages || [{}])[0].thumbnail) || (S[0] || [])[0] || '', ...(u ? { u } : {}) }); },
+  /* Lidl: der neueste und die, die er selbst nennt. Kaufland: Die Kennung besteht aus Markt und Kalenderwoche */
+  async hol_s(id, H) {
+    const td = Dt.today(), lies = async (i, r) => JSON.parse(await Ang.text(this.SFLY + r + '&flyer_identifier=' + encodeURIComponent(i))).flyer;
+    if (id === 'lidl') { const f = await lies(Ang.LFD, 0); if (!f) throw new Error('kein Prospekt gefunden'); await this.nimmS(id, H, f); for (const r of f.relatedFlyers || []) { const z = Ang.zeit(r); if (!/aktionsprospekt/i.test(r.name || '') || !z[0] || H[z[0] + '_' + z[1]] || z[0] > Dt.add(td, 21) || !/^[\w-]{5,120}$/.test(r.slug || '')) continue; await sleep(Ang.PAUSE / 3); await this.nimmS(id, H, await lies(r.slug, 0)); } return; }
+    const m = (String(getP(S(), 'ag/pu/' + id) || '').match(/KDZ1_(\d{4})_|\/ar\/(\d{4})/) || []).slice(1).find(Boolean) || '3000'; let ok = 0, err = null;
+    for (const d of [td, Dt.add(td, 7)]) try { await this.nimmS(id, H, await lies('DE_de_KDZ1_' + m + '_D' + pad(Dt.kw(d)) + '-P', m)); ok++; } catch (e) { err = err || e; }
+    if (!ok) throw err;
+  },
+  /* Aldi Süd: Die Übersicht nennt die Kennungen (kw53-26-op-mp). Beim ersten Mal wird der von letzter Woche unter derselben Endung gesucht */
+  async hol_p(id, H) {
+    const t = await Ang.text('https://www.aldi-sued.de/prospekte'), K = [...new Set([...t.matchAll(/prospekt\.aldi-sued\.de(?:\\?\/)+(kw\d\d-\d\d[a-z0-9-]{0,24})/g)].map(m => m[1]))].slice(0, 4), hat = k => Object.values(H).some(h => h.i === k); if (!K.length) throw new Error('keine Prospekte gefunden');
+    const hol = async k => {
+      const j = JSON.parse(await Ang.text(this.ALDI + '/' + k + '/spreads.json')), P = (Array.isArray(j) ? j : []).flatMap(s => s && s.pages || []), b = (i, ...g) => { const u = g.map(x => (i || {})['at' + x]).find(Boolean); return /^\/[\w/.-]+\.(jpe?g|png|webp)$/.test(u || '') ? this.ALDI + u : ''; }, S = P.map(p => [b(p.images, 1200, 1000, 800), b(p.images, 2400, 2000, 1600, 1200)]).filter(p => p[0]), [v, e] = this.woche(k, P[0] && P[0].text);
+      await this.leg(id, H, v, e, S, { n: 'Prospekt', c: P[0] ? b(P[0].images, 600, 800, 1000) : '', u: this.ALDI + '/' + k, i: k });
+    };
+    let err = null; for (const k of K) if (!hat(k)) { await sleep(Ang.PAUSE / 2); try { await hol(k); } catch (e) { err = e; } } if (!Object.keys(H).length && err) throw err;
+    if (!Object.keys(H).some(k => k.slice(11) < Dt.today())) { const k = K.slice().sort((a, b) => this.woche(a)[0] < this.woche(b)[0] ? -1 : 1)[0], d = Dt.add(this.woche(k)[0], -7), alt = 'kw' + pad(Dt.kw(d)) + '-' + Dt.add(d, 3).slice(2, 4) + k.slice(7); if (!hat(alt)) try { await sleep(Ang.PAUSE / 2); await hol(alt); } catch (e) { } }
+  },
+  /* „kw53-26…“ und „Gültig von Mo. 28.12. – Sa. 2.1.“ → [2026-12-28, 2027-01-02] */
+  woche(k, text) {
+    const w = String(k).match(/^kw(\d\d)-(\d\d)/); if (!w) return ['', '']; const mo = Dt.add(Dt.weekStart('20' + w[2] + '-01-04'), (+w[1] - 1) * 7), m = String(text || '').match(/ltig von\D*(\d{1,2})\.(\d{1,2})\.\s*[–-]\D*(\d{1,2})\.(\d{1,2})\./);
+    if (!m) return [mo, Dt.add(mo, 5)]; const nah = (t, o) => [-1, 0, 1].map(j => (+mo.slice(0, 4) + j) + '-' + pad(+o) + '-' + pad(+t)).sort((a, b) => Math.abs(Dt.diff(mo, a)) - Math.abs(Dt.diff(mo, b)))[0]; return [nah(m[1], m[2]), nah(m[3], m[4])];
+  },
+  /* ---- Läden mit eigenem Prospekt je Markt: der ausgesuchte (ag/mk/<Laden>), sonst der nächste zum Ort der Familie (Einstellungen → Wetter) ---- */
+  _mk: {}, doc: t => new DOMParser().parseFromString(t, 'text/html'), wert: s => { try { return JSON.parse('"' + s + '"'); } catch (e) { return s; } },
+  maerkte(id) {
+    return this._mk[id] = this._mk[id] || (async () => {
+      if (id === 'hit') { const t = (await Ang.text('https://www.hit.de/maerkte')).replace(/&quot;/g, '"').replace(/\\\//g, '/'), M = new Map(); for (const m of t.matchAll(/"url":"https:\/\/www\.hit\.de\/maerkte\/([a-z0-9-]{2,60})","name":"([^"]+)","street":"([^"]*)","zip":"(\d{5})","city":"([^"]*)","location":\{"longitude":([\d.]+),"latitude":([\d.]+)\}/g)) M.set(m[1], { id: m[1], n: 'Hit ' + this.wert(m[2]), s: this.wert(m[3]), z: m[4], o: this.wert(m[5]), la: +m[7], lo: +m[6] }); return [...M.values()]; }
+      return (JSON.parse(await Ang.text('https://www.penny.de/.rest/market')) || []).filter(m => m && m.wwIdent && m.marketName).map(m => ({ id: String(m.wwIdent), n: String(m.marketName), s: String(m.streetWithHouseNumber || ''), z: String(m.zipCode || ''), o: String(m.city || ''), la: +m.latitude || 0, lo: +m.longitude || 0, u: [m.flippingBookURL, m.nextWeekFlippingBookURL] }));
+    })().then(L => { if (!L.length) throw new Error('keine Märkte gefunden'); return L; }).catch(e => { delete this._mk[id]; throw e; });
+  },
+  weit(m, c) { const r = Math.PI / 180, x = (m.lo - c.lon) * r * Math.cos((m.la + c.lat) / 2 * r), y = (m.la - c.lat) * r; return Math.sqrt(x * x + y * y) * 6371; },
+  async markt(id) {
+    const g = getP(S(), 'ag/mk/' + id); if (g && g.id) return { id: g.id, n: g.n, s: g.s || '' }; const c = setting('city', null), o = c ? c.lat + ',' + c.lon : '', da = this.st(id).m; if (!c) throw new Error('Ort fehlt'); if (da && da.o === o) return da;
+    const m = (await this.maerkte(id)).filter(y => y.la).sort((a, b) => this.weit(a, c) - this.weit(b, c))[0]; if (!m) throw new Error('kein Markt gefunden'); return { id: m.id, n: m.n, s: m.s, o };
+  },
+  /* „28.12.2026 – 2.1.2027“, „vom 02.01.2027 bis zum 30.01.2027“, sonst die Kalenderwoche */
+  zeitraum(t, titel) {
+    const m = String(t || '').match(/(\d{1,2})\.(\d{1,2})\.(20\d\d)\s*(?:[–—-]|bis(?:\s+zum)?)\s*(?:\p{L}+,?\s*)?(\d{1,2})\.(\d{1,2})\.(20\d\d)/u); if (m) return [m[3] + '-' + pad(+m[2]) + '-' + pad(+m[1]), m[6] + '-' + pad(+m[5]) + '-' + pad(+m[4])];
+    const k = String(titel || '').match(/KW\s?-?(\d{1,2})/i), td = Dt.today(); if (!k || +k[1] < 1 || +k[1] > 53) return null;
+    const mo = [-1, 0, 1].map(j => Dt.add(Dt.weekStart((+td.slice(0, 4) + j) + '-01-04'), (+k[1] - 1) * 7)).sort((a, b) => Math.abs(Dt.diff(a, td)) - Math.abs(Dt.diff(b, td)))[0]; return [mo, Dt.add(mo, 5)];
+  },
+  /* Die offizielle Blätter-Seite des Ladens, in der App gezeigt. Unter derselben Adresse liegt später ein anderer Prospekt: dann ersetzt der neue den alten */
+  rahm(H, z, o) { const k = z[0] + '_' + z[1]; for (const j of Object.keys(H)) if (H[j].u === o.u && j !== k) delete H[j]; H[k] = { r: 1, ...o }; },
+  titelbild(d, u) { const m = d.querySelector('meta[property="og:image"]'), a = m && m.getAttribute('content'); try { const z = a && new URL(a, u); return z && z.protocol === 'https:' ? z.href : ''; } catch (e) { return ''; } },
+  /* Hit nennt alle Seiten als Bilder */
+  async hol_h(id, H) {
+    const m = await this.markt(id), u = 'https://www.hit.de/maerkte/' + m.id + '/prospekte/wochenprospekt', x = (await Ang.text(u)).replace(/&quot;/g, '"').replace(/\\\//g, '/'), i = x.indexOf('"first_page"'), z = (i < 0 ? x : x.slice(i)).match(/"validFrom":"(20\d\d-\d\d-\d\d)[^"]*","validTo":"(20\d\d-\d\d-\d\d)/), B = {}; let wer = '';
+    for (const b of x.matchAll(/https:\/\/img\.hit\.de\/prospekt\/pdf\/([\w\/.-]+?)_(\d{3,4})px-(\d{1,3})\.webp/g)) { wer = wer || b[1]; if (b[1] === wer) (B[b[3]] = B[b[3]] || {})[b[2]] = b[0]; }
+    const L = Object.keys(B).map(Number).sort((a, b) => a - b).map(n => { const g = B[n], k = Object.keys(g).map(Number).sort((a, b) => a - b); return [g[k.find(y => y >= 800) || k[k.length - 1]], g[k[k.length - 1]]]; }); if (!z || !L.length) throw new Error('kein Prospekt gefunden');
+    await this.leg(id, H, z[1], z[2], L, { n: 'Wochenprospekt', c: L[0][0], u }); return { m };
+  },
+  /* Penny: Die Marktliste nennt die Blätter-Seite. Sie ist groß, darum nur, wenn etwas fehlt: der laufende Prospekt oder ab Freitag der für die nächste Woche */
+  async hol_b(id, H) {
+    const td = Dt.today(), K = Object.keys(H), da = this.st(id).m, m = await this.markt(id); if (da && da.id === m.id && K.some(k => k.slice(0, 10) <= td && k.slice(11) >= td) && (Dt.dow(td) < 5 || K.some(k => k.slice(0, 10) > td))) return { m };
+    const q = (await this.maerkte(id)).find(y => y.id === m.id); if (!q) throw new Error('Markt nicht gefunden'); let err = null;
+    for (const u of new Set(q.u)) { if (!/^https:\/\/penny-publish\.blaetterkatalog\.de\/frontend\/getcatalog\.do\?catalogId=\d+$/.test(u || '') || Object.values(H).some(h => h.u === u)) continue; try { const d = this.doc(await Ang.text(u)), z = this.zeitraum(d.body && d.body.textContent, d.title); if (!z) throw new Error('kein Datum im Prospekt'); this.rahm(H, z, { n: 'Handzettel', c: this.titelbild(d, u), u }); } catch (e) { err = e; } await sleep(Ang.PAUSE / 3); }
+    if (err && !Object.keys(H).length) throw err; return { m };
+  },
+  /* Hagebau: Die Angebots-Seite verlinkt die Beilage */
+  async hol_g(id, H) {
+    const a = [...this.doc(await Ang.text('https://www.hagebau.de/angebote-fuer-dich/')).querySelectorAll('a[href]')].map(e => e.getAttribute('href')).find(u => /^https:\/\/beilagen-online\.hagebau\.com\/markets\/\d{2,7}\/$/.test(u)); if (!a) throw new Error('keine Beilage gefunden'); await sleep(Ang.PAUSE / 3);
+    const d = this.doc(await Ang.text(a)), t = d.querySelector('meta[name=description]'), z = this.zeitraum(t && t.getAttribute('content')); if (!z) throw new Error('kein Datum in der Beilage'); this.rahm(H, z, { n: 'Beilage', c: this.titelbild(d, a), u: a });
+  },
+  /* Bauhaus sagt dem Prospekt kein Ende an: Er gilt als aktuell, solange es ihn gibt. Findet sich keiner, zeigt die App die Angebots-Seite, dort ist der neueste verlinkt */
+  async hol_u(id, H) {
+    const e = this.link(getP(S(), 'ag/pu/' + id)), u = /^https:\/\/prospekte\.bauhaus\.info\/([a-z0-9-]+\/){1,5}$/.test(e) ? e : this.FEST[id]; let t = ''; try { t = await Ang.text(u); } catch (x) { if (!/ 404/.test(x.message)) throw x; }
+    const d = t && this.doc(t), z = d && this.zeitraum('', d.title); for (const k of Object.keys(H)) if (!z || H[k].u !== u) delete H[k]; if (z && Dt.diff(z[0], Dt.today()) < 56) this.rahm(H, [z[0], Dt.add(z[0], 62)], { o: 1, n: d.title.replace(/^.*?(KW\s?\d+).*$/i, 'Prospekt $1'), c: this.titelbild(d, u), u }); else for (const k of Object.keys(H)) delete H[k];
+  },
+  /* Takko hat nicht immer einen */
+  async hol_k() { return { k: /keine Prospekte/i.test(this.doc(await Ang.text('https://www.takko.com/de-de/aktuelle-prospekt-highlights/')).body.textContent) ? 1 : 0 }; },
+  async seiten(h) { const t = await Blobs.get(h.p); if (!/^Prospekt 1\n/.test(t || '')) return []; try { return JSON.parse(t.slice(11)); } catch (e) { return []; } },
+  /* der Angebots-Melder liest den Lidl-Prospekt ohnehin: gleich mit merken, wenn ihn jemand ausgesucht hat */
+  async nebenbei(f) { if (!f || !this.will('lidl') || this._h.lidl) return; const x = this.st('lidl'), H = { ...(x.h || {}) }, n = Object.keys(H).length; await this.nimmS('lidl', H, f); if (Object.keys(H).length !== n) Store.set('ag/f/lidl', { t: x.t || Date.now() - 7 * 36e5, h: H }); },
+  /* einmal am Tag am Wand-Tablet: damit der von letzter Woche auch da ist, wenn ihn vorher niemand geöffnet hat */
+  async lauf() { for (const id of Object.keys(this.HEFT)) if (this.will(id) && Date.now() - (this.st(id).t || 0) > 20 * 36e5) await this.hole(id, 1); },
+
+  /* ---- Anzeigen ---- */
+  kachel(x) {
+    const art = this.HEFT[x.id], eig = !!art && art !== 'k', st = this.st(x.id), h = eig && this.jetzt(x.id), frei = eig && !h && this.RAHMEN[x.id], i = '<span class="sn-f' + (h && h.c ? ' bild' : '') + '" style="--f:' + x.f + ';--s:' + x.s + '">' + (h && h.c ? '<img src="' + esc(h.c) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">' : '') + '<b>' + esc(x.n) + '</b></span><small>' + (eig ? (h ? this.wort(h) + '<br>' + esc(this.spanne(h)) : st.e === 'Ort fehlt' ? 'Markt wählen' : frei && st.t ? esc(x.h) : st.e ? 'gerade nicht zu erreichen' : 'wird geholt …') : st.k ? 'gerade kein Prospekt' : esc(x.h || 'zum Laden') + '\u00a0↗') + '</small>';
+    return eig ? '<button type="button" class="sn-k" data-act="snHeft" data-l="' + x.id + '">' + i + '</button>' : '<a class="sn-k" href="' + esc(this.url(x.id)) + '" target="_blank" rel="noopener noreferrer">' + i + '</a>';
+  },
+  seite() {
+    const w = this.wahl(); if (!w || !w.length) return '<div class="card sn-leer"><p><b>Welche Prospekte willst du sehen?</b></p><p>Jeder sucht sich seine eigenen Läden aus. Du kannst sie jederzeit ändern.</p><button type="button" class="btn pri" data-act="snWahl">Läden aussuchen</button></div>';
+    const L = w.map(id => this.von(id)).filter(x => x.n !== x.id || x.eigen), hol = L.filter(x => this.HEFT[x.id]), eig = hol.filter(x => this.HEFT[x.id] !== 'k'); for (const x of hol) { const h = !this._h[x.id] && this.hole(x.id); if (h) h.then(() => Spar.mal()); }
+    return '<div class="sn-g">' + L.map(x => this.kachel(x)).join('') + '<button type="button" class="sn-k plus" data-act="snWahl"><span class="sn-f"><b>＋</b></span><small>Läden aussuchen</small></button></div><p class="hint">' + (eig.length ? joinDe(eig.map(x => x.n)) + ' blätterst du direkt hier. Ist die Woche vorbei, bleibt der Prospekt noch eine Woche da. ' : '') + (L.length > eig.length ? 'Alles mit ↗ öffnet die Seite des Ladens, dort steht immer der aktuelle Prospekt.' : '') + '</p>';
+  },
+  /* Diese Angebots-Seiten lassen sich in der App zeigen */
+  RAHMEN: { bauhaus: 'https://www.bauhaus.info/ad/angebote' },
+  heft(id, k0) {
+    const x = this.von(id), sh = Sheet.open({ title: esc(x.n), wide: true, cls: 'sn-heft', html: '<div class="sn-wo" role="group"></div><div class="sn-s"></div><div class="sn-mk"></div>' }), wo = $('.sn-wo', sh.el), box = $('.sn-s', sh.el), mk = $('.sn-mk', sh.el), frei = this.RAHMEN[id]; let k = k0 || (this.jetzt(id) || {}).k, S = [], da = null;
+    const rahmen = u => { sh.el.querySelector('.sheet').classList.add('rah'); box.innerHTML = '<iframe class="sn-fr" title="Prospekt von ' + esc(x.n) + '" src="' + esc(u) + '" sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-forms" referrerpolicy="no-referrer" allow="fullscreen"></iframe>'; };
+    const mal = async () => {
+      const L = this.hefte(id), h = k === '*' ? null : L.find(y => y.k === k) || this.jetzt(id), alle = frei && (k === '*' || !h), m = this.MARKT[id] && this.st(id).m, u = alle ? frei : h ? h.u || this.url(id) : this.url(id);
+      wo.innerHTML = L.map(y => '<button type="button" class="chip" data-k="' + y.k + '" aria-pressed="' + !!(h && y.k === h.k) + '"><b>' + this.wort(y) + '</b><small>' + esc(this.spanne(y)) + '</small></button>').join('') + (frei && L.length ? '<button type="button" class="chip" data-k="*" aria-pressed="' + !!alle + '"><b>Alle Angebote</b><small>Seite von ' + esc(x.n) + '</small></button>' : ''); wo.hidden = !wo.innerHTML;
+      mk.innerHTML = '<div class="row c">' + (this.MARKT[id] ? '<button type="button" class="btn ghost" data-x="mk">📍 ' + (m ? esc(m.n) + ' · ändern' : 'Markt wählen') + '</button>' : '') + '<a class="btn ghost" href="' + esc(u) + '" target="_blank" rel="noopener noreferrer" aria-label="Im Browser öffnen">Browser ↗</a></div>';
+      const neu = alle ? '*' : h ? h.k : ''; if (da === neu && (neu || this._h[id])) return; da = neu; if (h) k = h.k;
+      if (alle) return rahmen(frei); if (h && h.r) return rahmen(h.u); sh.el.querySelector('.sheet').classList.remove('rah');
+      if (!h) { box.innerHTML = '<div class="empty">' + (this._h[id] ? 'Der Prospekt wird geholt …' : this.st(id).e === 'Ort fehlt' ? 'Welcher Markt ist eurer?' : 'Der Prospekt ist gerade nicht zu erreichen.') + '</div>'; return; }
+      S = await this.seiten(h); if (da !== h.k) return;
+      box.innerHTML = S.length ? '<div class="sn-bl">' + S.map((s, n) => '<button type="button" class="sn-p" data-n="' + n + '" aria-label="Seite ' + (n + 1) + ' groß"><img src="' + esc(s[0]) + '" alt="" loading="' + (n < 3 ? 'eager' : 'lazy') + '" decoding="async" referrerpolicy="no-referrer"><i>' + (n + 1) + '</i></button>').join('') + '</div>' : '<div class="empty">Die Seiten lassen sich gerade nicht laden.</div>'; sh.body.scrollTop = 0;
+    };
+    sh.el.addEventListener('click', e => { const b = e.target.closest('[data-k]'), p = e.target.closest('.sn-p'); if (e.target.closest('[data-x=mk]')) { sh.close(); return setTimeout(() => this.marktWahl(id), 60); } if (b) { k = b.dataset.k; mal(); } else if (p) { const r = p.getBoundingClientRect(); this.gross(S, +p.dataset.n, x.n, (e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height); } });
+    box.addEventListener('error', e => { if (e.target.tagName === 'IMG') e.target.closest('.sn-p').classList.add('weg'); }, true); const h0 = this.hole(id); mal(); if (h0) h0.then(() => { da = da || null; mal(); }); return sh;
+  },
+  /* Markt aussuchen: nach Postleitzahl, Ort oder Straße; ohne Eingabe die nächsten zuerst. Gilt für die ganze Familie */
+  async marktWahl(id) {
+    const x = this.von(id), sh = Sheet.open({ title: '📍 ' + esc(x.n) + ': euer Markt', wide: true, cls: 'sn-markt', html: '<div class="agsearch"><span>' + ic('search') + '</span><input class="inp" type="search" placeholder="Postleitzahl oder Ort" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Markt suchen"></div><div class="sn-ml"><div class="empty">Die Märkte werden geholt …</div></div>' }), box = $('.sn-ml', sh.el), inp = $('input', sh.el); let L = [];
+    const c = setting('city', null), mal = () => { const q = norm(inp.value), T = q.split(' ').filter(Boolean), ist = (getP(S(), 'ag/mk/' + id) || this.st(id).m || {}).id, R = L.filter(m => T.every(t => /^\d+$/.test(t) ? m.z.startsWith(t) : norm(m.n + ' ' + m.o + ' ' + m.s).includes(t))).sort((a, b) => c ? this.weit(a, c) - this.weit(b, c) : a.z < b.z ? -1 : 1).slice(0, 15); box.innerHTML = R.length ? '<div class="card list">' + R.map(m => '<button type="button" class="mrow" data-m="' + esc(m.id) + '"><span class="mrow-t"><b>' + esc(m.n) + '</b><small>' + esc([m.s, m.z + ' ' + m.o].filter(Boolean).join(', ')) + (c && m.la ? ' · ' + (this.weit(m, c) < 10 ? this.weit(m, c).toFixed(1).replace('.', ',') : Math.round(this.weit(m, c))) + ' km' : '') + '</small></span>' + (m.id === ist ? '<b class="sn-w ok">✓</b>' : '') + '</button>').join('') + '</div>' : '<div class="empty">Kein Markt gefunden.</div>'; };
+    inp.addEventListener('input', mal); sh.el.addEventListener('click', e => { const b = e.target.closest('[data-m]'), m = b && L.find(y => y.id === b.dataset.m); if (!m) return; const alt = Object.values(this.st(id).h || {}); alt.forEach(h => { if (h.p) Blobs.del(h.p); }); Store.upd('', { ['ag/mk/' + id]: { id: m.id, n: m.n, s: m.s }, ['ag/f/' + id]: null }); Snd.ok(); sh.close(); setTimeout(() => this.heft(id), 60); });
+    try { L = await this.maerkte(id); mal(); } catch (e) { box.innerHTML = '<div class="empty">Die Märkte lassen sich gerade nicht holen.</div>'; } return sh;
+  },
+  /* eine Seite groß: gleich an der angetippten Stelle; noch einmal antippen = ganze Seite */
+  gross(S, n, name, x, y) {
+    const sh = Sheet.open({ title: '', wide: true, cls: 'agsheet agblatt sn-gr', html: '<div class="ag-bl"><img alt="" referrerpolicy="no-referrer"></div><div class="row sn-nav"><button type="button" class="btn ghost" data-x="-1" aria-label="Seite davor">' + ic('l') + '</button><span></span><button type="button" class="btn ghost" data-x="1" aria-label="Nächste Seite">' + ic('r') + '</button></div>' }), b = $('.ag-bl', sh.el), im = $('img', b), hin = (a, c) => { const q = im.getBoundingClientRect(); b.scrollLeft = a * q.width - b.clientWidth / 2; b.scrollTop = c * q.height - b.clientHeight / 2; };
+    const zeig = (a, c) => { im.src = S[n][0]; const g = new Image(); g.referrerPolicy = 'no-referrer'; const z = n; g.onload = () => { if (z === n) im.src = S[n][1]; }; g.src = S[n][1]; $('h3', sh.el).textContent = name + ', Seite ' + (n + 1) + ' von ' + S.length; $$('.sn-nav button', sh.el).forEach(k => { k.disabled = !S[n + +k.dataset.x]; }); b.classList.toggle('gr', a != null); const los = () => a != null ? hin(a, c) : (b.scrollTop = 0); im.complete && im.naturalWidth ? los() : im.addEventListener('load', los, { once: true }); };
+    im.addEventListener('click', e => { const r = im.getBoundingClientRect(), a = (e.clientX - r.left) / r.width, c = (e.clientY - r.top) / r.height; b.classList.toggle('gr'); hin(a, c); });
+    sh.el.addEventListener('click', e => { const k = e.target.closest('.sn-nav [data-x]'); if (k && S[n + +k.dataset.x]) { n += +k.dataset.x; zeig(b.classList.contains('gr') ? .5 : null, 0); } }); zeig(x, y);
+  },
+  /* Läden aussuchen: jeder für sich. Die Reihenfolge ist die, in der man sie antippt */
+  waehlen() {
+    const L = () => this.wahl() || [], html = () => { const w = L(), A = this.alle(); return '<p class="hint">Tipp an, was du sehen willst. ' + (D.m && M.get(D.m) ? 'Das gilt nur für dich, ' + esc(M.get(D.m).n) + '.' : 'Das gilt nur für dieses Tablet.') + '</p>' + SN_GR.map(([g, t]) => { const X = A.filter(x => x.g === g); return X.length ? '<h5 class="rg-h">' + t + '</h5><div class="chips sn-ch">' + X.map(x => '<button type="button" class="chip" data-l="' + x.id + '" aria-pressed="' + w.includes(x.id) + '"><i style="background:' + x.f + '"></i>' + esc(x.n) + '</button>').join('') + '</div>' : ''; }).join('') +
+      '<div class="sn-mehr"><button type="button" class="btn ghost" data-x="eig">＋ Eigener Laden</button><button type="button" class="btn ghost" data-x="adr">🔗 Adresse ändern</button></div><p class="hint">„Adresse ändern“ ist praktisch, wenn ein Laden nach dem Markt fragt: Öffne dort die Seite deines Marktes, kopier die Adresse und setz sie hier ein.</p><div class="row end sticky"><button type="button" class="btn pri" data-x="ok">Fertig' + (w.length ? ' (' + w.length + ')' : '') + '</button></div>'; };
+    const sh = Sheet.open({ title: '📰 Läden aussuchen', wide: true, cls: 'sn-wahl', html: html(), onClose: () => Spar.mal() }), neu = () => { const y = sh.body.scrollTop; sh.set(html()); sh.body.scrollTop = y; };
+    sh.el.addEventListener('click', async e => {
+      const c = e.target.closest('[data-l]'), b = e.target.closest('[data-x]'); if (c) { const w = L(), id = c.dataset.l; Store.set('ag/p/' + this.wer(), { l: w.includes(id) ? w.filter(x => x !== id) : [...w, id] }); Snd.tone(520, 0, .06, 'sine', .08); return neu(); }
+      if (!b) return; if (b.dataset.x === 'ok') return sh.close(); if (b.dataset.x === 'eig') return this.eigen(null, neu); if (b.dataset.x === 'adr') { const w = L().map(id => this.von(id)); if (!w.length) return toast('Such zuerst einen Laden aus'); const id = await UI.choose('🔗 Adresse ändern: welcher Laden?', w.map(x => ({ t: esc(x.n), v: x.id }))); if (id) this.eigen(id, neu); }
+    });
+  },
+  /* eigener Laden (id leer) oder andere Adresse für einen bekannten */
+  eigen(id, fertig) {
+    const x = id && this.von(id), eig = !x || x.eigen, alt = id ? getP(S(), 'ag/pu/' + id) || '' : '', sh = Sheet.open({ title: x ? esc(x.n) : '＋ Eigener Laden', small: true, html: '<form class="frm">' + (eig ? '<label class="lbl">Name<input class="inp" name="n" maxlength="30" value="' + esc(x ? x.n : '') + '" placeholder="zum Beispiel Getränkemarkt"></label>' : '') + '<label class="lbl">Adresse der Prospekt-Seite<input class="inp" name="u" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" value="' + esc(eig ? (x ? x.u : '') : alt || x.u) + '" placeholder="https://"></label>' + (eig && !x ? '<p class="hint">Ohne Adresse sucht die App den Prospekt im Internet.</p>' : '') +
+      '<div class="row end">' + (x && (eig || alt) ? '<button type="button" class="btn ghost" data-x="weg">' + (eig ? 'Löschen' : 'Zurücksetzen') + '</button>' : '') + '<button class="btn pri">Speichern</button></div></form>' });
+    sh.el.addEventListener('click', e => { if (!e.target.closest('[data-x=weg]')) return; if (eig) { Store.del('ag/pe/' + id); const w = (this.wahl() || []).filter(y => y !== id); Store.set('ag/p/' + this.wer(), { l: w }); } else Store.del('ag/pu/' + id); sh.close(); fertig && fertig(); });
+    $('form', sh.el).addEventListener('submit', e => { e.preventDefault(); const v = F.read(sh.el), n = String(v.n || '').trim(), u = this.link(v.u); if (eig && !n) return toast('Wie heißt der Laden?', { bad: true }); if (String(v.u || '').trim() && !u) return toast('Die Adresse sieht nicht richtig aus', { bad: true }); if (eig) { const i = id || 'x' + uid(); Store.set('ag/pe/' + i, { n, ...(u ? { u } : {}) }); if (!id) Store.set('ag/p/' + this.wer(), { l: [...(this.wahl() || []), i] }); } else if (u && u !== x.u) { Store.set('ag/pu/' + id, u); if (this.HEFT[id]) this.hole(id, 1); } else Store.del('ag/pu/' + id); Spar.mal(); Snd.ok(); sh.close(); fertig && fertig(); });
+  }
+};
+
+const out = document.getElementById('o'), sag = t => { out.textContent += t + '\n'; }, bild = u => new Promise(r => { if (!u) return r('kein Bild'); const i = new Image(); i.referrerPolicy = 'no-referrer'; const t = setTimeout(() => r('zu langsam'), 20000); i.onload = () => { clearTimeout(t); r(i.naturalWidth + 'x' + i.naturalHeight); }; i.onerror = () => { clearTimeout(t); r('FEHLT'); }; i.src = u; });
+(async () => {
+  out.textContent = ''; const t0 = Date.now();
+  for (const id of ['hit', 'penny', 'hagebau', 'bauhaus', 'takko']) { const H = {}, t1 = Date.now(); let e = '', z = {}; try { z = await Pro['hol_' + Pro.HEFT[id]](id, H) || {}; } catch (x) { e = String(x.message || x).slice(0, 90); }
+    sag(id + ': ' + Object.keys(H).length + ' Hefte in ' + Math.round((Date.now() - t1) / 1000) + ' s' + (z.m ? ' · ' + z.m.n + ', ' + z.m.s : '') + (z.k != null ? ' · k=' + z.k : '') + (e ? ' · Fehler: ' + e : ''));
+    for (const [k, h] of Object.entries(H).sort()) { const P = h.p ? JSON.parse(MEM[h.p].slice(11)) : []; sag('  ' + k + ' · ' + h.n + ' · Titelbild ' + await bild(h.c) + (P.length ? ' · ' + P.length + ' Seiten · S1 ' + await bild(P[0][0]) + ' / groß ' + await bild(P[0][1]) + ' · letzte ' + await bild(P[P.length - 1][0]) : ' · Rahmen ' + String(h.u).slice(0, 90))); }
+  }
+  sag('fertig nach ' + Math.round((Date.now() - t0) / 1000) + ' s'); document.title = 'fertig';
+})();
+</script></html>
