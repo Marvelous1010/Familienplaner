@@ -1001,16 +1001,21 @@ const Bz = {
   text(g, t, x, y, w, px, wt, min = px) { let p = px; this.ft(g, p, wt); while (g.measureText(t).width > w && p > min) this.ft(g, p -= .5, wt); let s = t; while (s.length > 1 && g.measureText(s + (s === t ? '' : '…')).width > w) s = s.slice(0, -1).trimEnd(); g.fillText(s + (s === t ? '' : '…'), x, y); },
   rahmen(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); },
   hell(c, k) { const m = /^#([0-9a-f]{6})/i.exec(c || '') || [0, '8a8a8a'], n = parseInt(m[1], 16); return 'rgb(' + [n >> 16, n >> 8 & 255, n & 255].map(v => Math.round(v + (255 - v) * k)).join(',') + ')'; },
-  /* Bild einer Sache: Foto, Zeichnung oder Umriss zum Ausmalen */
-  pic(g, i, x, y, s, st) { const im = st.B.get(i.t); if (im) g.drawImage(im, x, y, s, s); else Ekb.mal(g, Ekb.strich(i.t), x, y, s, !st.foto); },
+  /* der Teil des Fotos, auf dem wirklich etwas ist (ohne weißen Rand): so wird es auf dem Blatt so groß wie möglich */
+  rand(im) {
+    const N = 120, c = Bv.lein(N, N), g = c.getContext('2d', { willReadFrequently: true }); g.fillStyle = '#fff'; g.fillRect(0, 0, N, N); g.drawImage(im, 0, 0, N, N); const d = g.getImageData(0, 0, N, N).data; let a = N, b = N, e = 0, f = 0; for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const i = (y * N + x) * 4; if (Math.min(d[i], d[i + 1], d[i + 2]) < 246) { a = Math.min(a, x); e = Math.max(e, x + 1); b = Math.min(b, y); f = Math.max(f, y + 1); } }
+    c.width = c.height = 0; if (e - a < 12 || f - b < 12) { a = b = 0; e = f = N; } const k = im.width / N, l = im.height / N; return { im, x: a * k, y: b * l, w: (e - a) * k, h: (f - b) * l };
+  },
+  /* Bild einer Sache in ein Feld einpassen: Foto, Zeichnung oder Umriss zum Ausmalen */
+  pic(g, i, x, y, w, h, st) { const p = st.B.get(i.t); if (p) { const k = Math.min(w / p.w, h / p.h, .82), a = p.w * k, b = p.h * k; g.drawImage(p.im, p.x, p.y, p.w, p.h, x + (w - a) / 2, y + (h - b) / 2, a, b); } else { const s = Math.min(w, h, 330); Ekb.mal(g, Ekb.strich(i.t), x + (w - s) / 2, y + (h - s) / 2, s, !st.foto); } },
   /* ein Feld: großes Bild, darunter die Anzahl zum Zählen, das Wort für die Großen und das Kästchen */
   feld(g, i, x, y, w, h, c, st, haken, wer) {
-    const hs = Math.max(32, Math.min(46, h * .2)), s = Math.min(w - 16, h - hs - 14, 330), yb = y + h - hs - 5, bw = haken ? hs - 2 : 0, wl = w - bw - (haken ? 28 : 20), mitte = !haken, n = Math.min(i.n, 10), z = i.n > 1;
-    g.strokeStyle = st.foto ? this.hell(c, .45) : '#9a9a9a'; g.lineWidth = 2; this.rahmen(g, x, y, w, h, 13); g.stroke(); this.pic(g, i, x + (w - s) / 2, y + 7 + Math.max(0, (h - hs - 14 - s) / 2), s, st);
+    const hs = Math.max(32, Math.min(46, h * .2)), yb = y + h - hs - 5, bw = haken ? hs - 2 : 0, wl = w - bw - (haken ? 28 : 20), mitte = !haken, n = Math.min(i.n, 10), z = i.n > 1;
+    g.strokeStyle = st.foto ? this.hell(c, .45) : '#9a9a9a'; g.lineWidth = 2; this.rahmen(g, x, y, w, h, 13); g.stroke(); this.pic(g, i, x + 9, y + 9, w - 18, h - hs - 19, st);
     if (haken) { g.fillStyle = '#fff'; g.strokeStyle = '#222'; g.lineWidth = 3; this.rahmen(g, x + w - bw - 9, yb - 1, bw, bw, 8); g.fill(); g.stroke(); }
     if (wer) { const r = Math.min(46, w * .2); g.drawImage(wer, x + 6, y + 6, r, r * wer.height / wer.width); }
     const lw = 11.5, zz = n > 5 ? 2 : 1, hm = hs - lw - 4, je = Math.ceil(n / zz), m = Math.min(hm / zz - (zz > 1 ? 1 : 0), 27, (wl - 24) / je - 2);
-    if (z) { const bm = je * (m + 2), x0 = mitte ? x + (w - bm - 22) / 2 : x + 10; if (i.n <= 10) for (let q = 0; q < n; q++) this.pic(g, i, x0 + (q % je) * (m + 2), yb + Math.floor(q / je) * (m + 1) + (zz > 1 ? 0 : (hm - m) / 2), m, st); g.fillStyle = '#222'; this.ft(g, 21, 800); g.fillText(i.n, (i.n <= 10 ? x0 + bm + 4 : x0), yb + hm / 2 + 7.5); }
+    if (z) { const bm = je * (m + 2), x0 = mitte ? x + (w - bm - 22) / 2 : x + 10; if (i.n <= 10) for (let q = 0; q < n; q++) this.pic(g, i, x0 + (q % je) * (m + 2), yb + Math.floor(q / je) * (m + 1) + (zz > 1 ? 0 : (hm - m) / 2), m, m, st); g.fillStyle = '#222'; this.ft(g, 21, 800); g.fillText(i.n, (i.n <= 10 ? x0 + bm + 4 : x0), yb + hm / 2 + 7.5); }
     g.fillStyle = '#8a8a8a'; const ty = z ? yb + hs - 3 : yb + hs / 2 + 2.5; if (mitte) { g.textAlign = 'center'; this.text(g, i.t, x + w / 2, ty, w - 20, z ? lw : 13, 600, 9); g.textAlign = 'left'; } else this.text(g, i.t, x + 10, ty, wl, z ? lw : 13, 600, 9);
   },
   raster(n) { return n < 2 ? [1, 1] : n < 3 ? [1, 2] : n < 5 ? [2, 2] : n < 7 ? [2, 3] : n < 10 ? [3, 3] : n < 13 ? [3, 4] : [4, 4]; },
@@ -1042,7 +1047,7 @@ const Bz = {
   },
   async druck(st) {
     const kd = st.o.filter(i => i.wer && st.mitF(i)), fehlt = () => kd.some(i => !st.F.has(i.t)); if (fehlt()) { toast('Die Fotos werden noch geholt …', { id: 'bzl', ms: 4000 }); for (let t = 0; t < 200 && fehlt() && !st.zu; t++) await new Promise(z => setTimeout(z, 150)); if (st.zu) return; }
-    const lad = u => new Promise(z => { const im = new Image(); im.onload = () => z(im); im.onerror = () => z(null); im.src = u; }); st.B = new Map(); st.W = new Map(); await Promise.all([...new Set(kd.map(i => i.t))].map(async t => { const u = st.F.get(t), im = u && await lad(u); if (im) st.B.set(t, im); }));
+    const lad = u => new Promise(z => { const im = new Image(); im.onload = () => z(im); im.onerror = () => z(null); im.src = u; }); st.B = new Map(); st.W = new Map(); await Promise.all([...new Set(kd.map(i => i.t))].map(async t => { const u = st.F.get(t), im = u && await lad(u); if (im) st.B.set(t, this.rand(im)); }));
     for (const k of M.kids()) { const i = Pet.info(k.id), d = i && !i.egg && i.p && FW_DATA[i.p.e], im = d && await lad(d.f); if (im) { const s = 400 / Math.max(d.W, d.H), c = Bv.lein(d.W * s, d.H * s); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); st.W.set(k.id, c); } }
     Prn.show([0], 0, { cvs: this.seiten(st), name: 'Bilder-Zettel' });
   }
