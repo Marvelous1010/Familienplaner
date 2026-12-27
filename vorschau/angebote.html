@@ -3213,7 +3213,7 @@ waffeln|Waffles_with_Strawberries.jpg||B|waffel waffeln|Waffeln
 milch|Milk_glass.jpg||K|milch vollmilch frischmilch h-milch haltbare+milch fettarme+milch
 buttermilch|Buttermilk-(right)-and-Milk-(left).jpg|milch|K|buttermilch kefir ayran
 hafermilch|Oatmilk_1.jpg||G|hafermilch haferdrink sojamilch sojadrink mandelmilch mandeldrink kokosdrink reisdrink reismilch pflanzendrink pflanzenmilch erbsendrink barista *alpro *oatly
-kakaodrink|Chocolate_milk.JPG||K|kakaodrink trinkkakao schokomilch *müllermilch
+kakaodrink|Chocolate_milk.JPG||K|kakaodrink trinkkakao schokomilch *müllermilch milch+drink milchdrink
 joghurt|Fruity_dessert_in_a_jar_(Unsplash).jpg||K|joghurt naturjoghurt jogurt yoghurt skyr griechischer+joghurt joghurts griechischer+jogurt *activia *actimel *almighurt *froop
 fruchtjoghurt|Plain_yoghurt_and_strawberry_smoothie_(5700145998).jpg|joghurt|K|fruchtjoghurt erdbeerjoghurt kinderjoghurt trinkjoghurt vanillejoghurt kirschjoghurt ehrmann müller+joghurt joghurt+mit+der+ecke knuspermüsli-joghurt kirschjogurt *fruchtzwerge
 quark|Latte_016.jpg||K|quark magerquark speisequark kräuterquark quarkcreme quarkig
@@ -4274,7 +4274,7 @@ const Ang = {
   zeit(f) { const d = (String(f.title || '').match(/\d{1,2}\.\d{1,2}\.20\d\d/g) || []).map(this.dat), a = z => String(z || '').slice(0, 10); return d.length > 1 ? [d[0], d[1]] : [a(f.startDate || f.offerStartDate), a(f.endDate || f.offerEndDate)]; },
   /* Aldi: die Übersicht nennt die Tage („ab Montag, 28. Dezember“). Jeder Tag und die Preissenkungen der Woche haben mehrere Seiten; sie kommen langsam nacheinander. Lehnt Aldi eine Seite ab, geht es erst nach einer längeren Pause mit der nächsten weiter; lehnt es zwei hintereinander ab, ist Schluss. Was fehlt, kommt beim nächsten Mal */
   async hol_a(Q, td) {
-    let erst = true; const seite = async u => { if (!erst) await sleep(this.PAUSE); erst = false; return this.doc(await this.text(this.ALDI + u)); }, d = await seite('/angebote'), hr = [...d.querySelectorAll('a[href]')].map(a => a.getAttribute('href').replace(/^https:\/\/www\.aldi-sued\.de/, ''));
+    let erst = true; const seite = async u => { if (!erst) await sleep(this.PAUSE); erst = false; return this.doc((await this.text(this.ALDI + u)).replace(/<(script|style|svg)\b[\s\S]*?<\/\1>/g, '')); }, d = await seite('/angebote'), hr = [...d.querySelectorAll('a[href]')].map(a => a.getAttribute('href').replace(/^https:\/\/www\.aldi-sued\.de/, ''));
     const T = [...new Set(hr.map(h => (h.match(/^\/angebote\/(20\d\d-\d\d-\d\d)(?:[?#]|$)/) || [])[1]).filter(Boolean))].filter(t => t <= Dt.add(td, this.VOR) && this.sams(t) >= td).sort(), W = hr.find(h => /^\/produkte\/wochenangebote\/k\/\d{6,20}$/.test(h)) || '/produkte/wochenangebote/k/1588161426582123';
     let fehl = null, zwei = 0; const nimm = async f => { try { await f(); zwei = 0; } catch (e) { fehl = e; if (++zwei > 1) throw e; await sleep(this.PAUSE * 3); } };
     for (const [k, u] of [['w', W], ...T.map(t => [t, '/angebote/' + t])]) {
