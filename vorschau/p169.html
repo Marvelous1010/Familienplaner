@@ -1,0 +1,904 @@
+<!doctype html><html lang="de"><meta charset="utf-8"><meta name="robots" content="noindex"><title>läuft</title><style>#g{display:flex;flex-wrap:wrap;gap:8px}figure{margin:0;font:12px sans-serif}#g img{height:200px;display:block}pre{white-space:pre-wrap;font:12px monospace}</style><div id="g" aria-hidden="true"></div><pre id="o">läuft …</pre><script>'use strict';
+const pad = n => String(n).padStart(2, '0'), sleep = ms => new Promise(r => setTimeout(r, ms)), getP = () => null, S = () => ({}), D = { id: 'x' }, Log = { add() { } }, ORT = (location.hash.match(/^#([a-z-]{2,40})$/) || [])[1] || 'koeln', setting = k => k === 'city' ? { n: ORT, lat: 50.95, lon: 7.2 } : null, ACT = {}, isShared = () => false;
+const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ß/g, 'ss').trim();
+const htmlText = h => { try { return (new DOMParser().parseFromString(String(h || ''), 'text/html').body.textContent || '').replace(/\s+/g, ' ').trim(); } catch (e) { return ''; } };
+const Dt = {
+  WD: ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'],
+  WDS: ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'],
+  MON: ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'],
+  MONS: ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'],
+  ymd(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); },
+  hm(d) { return pad(d.getHours()) + ':' + pad(d.getMinutes()); },
+  dt(d) { return Dt.ymd(d) + 'T' + Dt.hm(d); },
+  p(s) {
+    const x = new Date(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10));
+    if (s.length > 10) x.setHours(+s.slice(11, 13), +s.slice(14, 16), 0, 0);
+    return x;
+  },
+  ms(s) { return Dt.p(s).getTime(); },
+  add(s, n) { const d = Dt.p(s.slice(0, 10)); d.setDate(d.getDate() + n); return Dt.ymd(d); },
+  addMin(s, n) { const d = Dt.p(s); d.setMinutes(d.getMinutes() + n); return Dt.dt(d); },
+  diff(a, b) { return Math.round((Dt.p(b.slice(0, 10)) - Dt.p(a.slice(0, 10))) / 864e5); },
+  dow(s) { const d = typeof s === 'string' ? Dt.p(s) : s; return (d.getDay() + 6) % 7 + 1; },
+  today() { return Dt.ymd(new Date()); },
+  now() { return Dt.dt(new Date()); },
+  weekStart(s) { return Dt.add(s, 1 - Dt.dow(s)); },
+  monthStart(s) { return s.slice(0, 8) + '01'; },
+  addMonths(s, n) { let y = +s.slice(0, 4), m = +s.slice(5, 7) - 1 + n; y += Math.floor(m / 12); m = ((m % 12) + 12) % 12; return y + '-' + pad(m + 1) + '-01'; },
+  dim(y, m) { return new Date(y, m, 0).getDate(); },
+  min(s) { return s.length > 10 ? (+s.slice(11, 13)) * 60 + (+s.slice(14, 16)) : 0; },
+  kw(s) { const d = Dt.p(s); d.setDate(d.getDate() + 4 - Dt.dow(d)); const y0 = new Date(d.getFullYear(), 0, 1); return Math.ceil(((d - y0) / 864e5 + 1) / 7); },
+  fmt(s, st = 'day') {
+    const d = Dt.p(s.slice(0, 10)), wd = Dt.dow(d) - 1, dd = d.getDate(), mo = d.getMonth(), y = d.getFullYear();
+    if (st === 'rel') { const df = Dt.diff(Dt.today(), s); if (df === 0) return 'Heute'; if (df === 1) return 'Morgen'; if (df === -1) return 'Gestern'; st = 'day'; }
+    if (st === 'relLong') { const df = Dt.diff(Dt.today(), s); const base = Dt.WD[wd] + ', ' + dd + '. ' + Dt.MON[mo]; if (df === 0) return 'Heute · ' + base; if (df === 1) return 'Morgen · ' + base; return base; }
+    if (st === 'long') return Dt.WD[wd] + ', ' + dd + '. ' + Dt.MON[mo] + ' ' + y;
+    if (st === 'dayLong') return Dt.WD[wd] + ', ' + dd + '. ' + Dt.MON[mo];
+    if (st === 'short') return dd + '.' + (mo + 1) + '.';
+    if (st === 'month') return Dt.MON[mo] + ' ' + y;
+    if (st === 'dm') return dd + '. ' + Dt.MONS[mo];
+    return Dt.WDS[wd] + ', ' + dd + '. ' + Dt.MONS[mo];
+  },
+  until(s) { const n = Dt.diff(Dt.today(), s); return n === 0 ? 'heute' : n === 1 ? 'morgen' : n === -1 ? 'gestern' : n > 0 ? 'in ' + n + ' Tagen' : 'vor ' + (-n) + ' Tagen'; }
+};
+const snDm = d => +d.slice(8) + '.' + +d.slice(5, 7) + '.';
+const SN_LAD = [
+  ['lidl', 'Lidl', 'l', '#0A4FA3', '#FFE94A', 'https://www.lidl.de/c/online-prospekte/s10005610'], ['aldi', 'Aldi Süd', 'l', '#0B2A6B', '#fff', 'https://www.aldi-sued.de/prospekte'], ['penny', 'Penny', 'l', '#C8191E', '#fff', 'https://www.penny.de/angebote#handout', 'einmal den Markt wählen'],
+  ['netto', 'Netto', 'l', '#FFE000', '#B3121D', 'https://www.netto-online.de/filialangebote', 'einmal den Markt wählen'], ['norma', 'Norma', 'l', '#D81E2C', '#fff', 'https://www.norma-online.de/de/angebote/onlineprospekt/', 'einmal den Markt wählen'], ['kaufland', 'Kaufland', 'l', '#DC0F19', '#fff', 'https://filiale.kaufland.de/prospekte.html'],
+  ['rewe', 'Rewe', 'l', '#B8141F', '#fff', 'https://www.rewe.de/angebote/nationale-angebote/', 'einmal den Markt wählen'], ['edeka', 'Edeka', 'l', '#FFE24A', '#1A3E8C', 'https://www.edeka.de/maerkte/suche/', 'Markt suchen, dann Angebote'], ['hit', 'Hit', 'l', '#E3231F', '#fff', 'https://www.hit.de/prospekte', 'oben den Markt wählen'], ['globus', 'Globus', 'l', '#0E7A3C', '#fff', 'https://www.globus.de/', 'einmal den Markt wählen'], ['trinkgut', 'Trinkgut', 'l', '#D8101C', '#fff', ''],
+  ['rossmann', 'Rossmann', 'd', '#B5123A', '#fff', 'https://www.rossmann.de/de/kataloge/katalog/index.html'], ['mueller', 'Müller', 'd', '#F08A1D', '#fff', 'https://www.mueller.de/prospekte/'], ['dm', 'dm', 'd', '#2B2E83', '#fff', 'https://www.dm.de/ausverkauf', 'kein Prospekt, dafür Ausverkauf'],
+  ['obi', 'Obi', 'b', '#F2771A', '#fff', 'https://www.obi.de/prospekt/aktuell/'], ['bauhaus', 'Bauhaus', 'b', '#D3202B', '#fff', 'https://www.bauhaus.info/ad/angebote', 'aktuelle Angebote'], ['hornbach', 'Hornbach', 'b', '#F39A1E', '#2A2A2A', 'https://www.hornbach.de/aktuelles/prospekte-und-kataloge/'], ['toom', 'Toom', 'b', '#D11A2A', '#fff', 'https://toom.de/angebote-aktionen/'], ['hagebau', 'Hagebau', 'b', '#D9291C', '#fff', 'https://www.hagebau.de/angebote-fuer-dich/'], ['hellweg', 'Hellweg', 'b', '#E2001A', '#fff', ''], ['sonderpreis', 'Sonderpreis Baumarkt', 'b', '#C4141B', '#fff', ''], ['dehner', 'Dehner', 'b', '#0B5B34', '#fff', ''],
+  ['ernstings', 'Ernsting’s family', 'k', '#2E7DBE', '#fff', 'https://www.ernstings-family.de/neu-prospekte'], ['smyths', 'Smyths Toys', 'k', '#16469B', '#fff', ''], ['rofu', 'Rofu', 'k', '#E2342B', '#fff', 'https://www.rofu.de/c/prospekte'], ['kik', 'KiK', 'k', '#D9101F', '#fff', 'https://unternehmen.kik.de/unternehmen/sortiment/prospekt'], ['takko', 'Takko', 'k', '#8E1B3A', '#fff', 'https://www.takko.com/de-de/aktuelle-prospekt-highlights/'], ['nkd', 'NKD', 'k', '#D81E1E', '#fff', ''], ['ca', 'C&A', 'k', '#1F4E9E', '#fff', ''], ['deichmann', 'Deichmann', 'k', '#0B7A3E', '#fff', ''], ['decathlon', 'Decathlon', 'k', '#2F4BC8', '#fff', ''], ['babyone', 'BabyOne', 'k', '#E1322B', '#fff', ''],
+  ['centershop', 'Centershop', 'h', '#15357F', '#fff', 'https://www.centershop.de/wochenangebote/'], ['action', 'Action', 'h', '#1762B5', '#fff', 'https://www.action.com/de-de/prospekt/'], ['tedi', 'Tedi', 'h', '#1E74BB', '#FFE24A', ''], ['woolworth', 'Woolworth', 'h', '#C61A2B', '#fff', 'https://woolworth.de/prospekt'], ['philipps', 'Thomas Philipps', 'h', '#1F6E43', '#fff', 'https://www.thomas-philipps.de/prospekte'], ['jysk', 'Jysk', 'h', '#1D3F8F', '#fff', 'https://jysk.de/campaign'], ['kodi', 'KODi', 'h', '#2D2A86', '#fff', ''], ['tchibo', 'Tchibo', 'h', '#8A6A2F', '#fff', ''],
+  ['hoeffner', 'Höffner', 'm', '#D3122A', '#fff', 'https://www.hoeffner.de/angebote'], ['segmueller', 'Segmüller', 'm', '#E2001A', '#fff', 'https://www.segmueller.de/prospekte/pulheim-prospekte'], ['mediamarkt', 'MediaMarkt', 'm', '#D31217', '#fff', 'https://www.mediamarkt.de/de/category/_prospekte-angebote-583019.html'], ['saturn', 'Saturn', 'm', '#EE7D10', '#fff', 'https://www.saturn.de/de/shop/prospekte-und-angebote.html'], ['ikea', 'Ikea', 'm', '#0E57A8', '#FFDC3A', 'https://www.ikea.com/de/de/customer-service/brochures/'], ['roller', 'Roller', 'm', '#C9152B', '#fff', 'https://www.roller.de/prospekte'], ['poco', 'Poco', 'm', '#E8451F', '#fff', 'https://www.poco.de/c/prospekte'], ['xxxlutz', 'XXXLutz', 'm', '#D01226', '#fff', 'https://www.xxxlutz.de/c/unsere-prospekte'], ['porta', 'Porta', 'm', '#8E1F52', '#fff', ''], ['momax', 'Mömax', 'm', '#C2187A', '#fff', ''], ['ostermann', 'Ostermann', 'm', '#0D5AA7', '#fff', ''], ['boss', 'SB Möbel Boss', 'm', '#D6187C', '#fff', ''],
+  ['fressnapf', 'Fressnapf', 't', '#3E8E41', '#fff', 'https://www.fressnapf.de/aktionen-angebote/aus-unserer-werbung/']
+];
+const MEM = {}, Blobs = { put: async (p, t) => { MEM[p] = t; }, del() { }, get: async p => MEM[p] };
+const EK_ABT = { O: 'obst', B: 'brot', K: 'kuehl', F: 'fleisch', T: 'tk', V: 'vorrat', S: 'suess', G: 'getr', D: 'drog', Y: 'baby', X: 'sonst' };
+const EK_NEIN = { reis: /([pk]|puff)reis$/, nuss: /genuss$/, wein: /schwein$/, weine: /schweine$/ };
+const EK_REST = /^(n|en|s)?(roschen|kopfe?|scheiben?|stucke?|stuckchen|wurfel|streifen|filets?|mix|mischung|packung|pack|netz|dosen?|becher|halften|spalten|ringe|sticks|glas)$/;
+const EK_OBER = Object.fromEntries('apfel birne tomate kartoffel salat kohl kuerbis brot broetchen kuchen:torte kaese frischkaese camembert pudding haehnchen schnitzel wuerstchen bratwurst salami schinken speck wurst:aufschnitt,wurstaufschnitt fisch lachs pizza eis:speiseeis,eiscreme nudeln:pasta reis kaffee:kaffeepulver,filterkaffee,espresso tee:teebeutel bruehe suppe:eintopf nuesse schokolade:schoki pralinen kekse:cookies,platzchen,geback lebkuchen saft:fruchtsaft bier wein sekt schnaps windeln feuchttuecher hering joghurt sahne oel:speiseol'.split(' ').map(z => { const [k, w] = z.split(':'); return [k, (w || '').split(',').filter(Boolean)]; }));
+const EK_GLEICH = { mayo: 'mayonnaise', majo: 'mayonnaise', zaziki: 'tzatziki', sauce: 'sosse', yoghurt: 'joghurt', jogurt: 'joghurt', mozarella: 'mozzarella' };
+const EKT = `
+apfel|Red_Apple.jpg||O|apfel elstar braeburn boskoop jonagold gala|Äpfel
+birne|Pear_DS.jpg||O|birne birnen|Birnen
+banane|Banana-Single.jpg||O|banane bananen|Bananen
+orange|Orange-Fruit-Pieces.jpg||O|orange orangen apfelsine apfelsinen blutorange blutorangen|Orangen
+mandarine|2023_Mandarynki.jpg||O|mandarine mandarinen clementine clementinen satsuma satsumas|Mandarinen
+zitrone|Lemon-Whole-Split.jpg||O|zitrone zitronen|Zitronen
+limette|Lime_-_whole_and_halved.jpg||O|limette limetten limone limonen|Limetten
+trauben|Table_grapes_on_white.jpg||O|traube trauben weintraube weintrauben|Trauben
+erdbeere|Three_Strawberries_on_White.jpg||O|erdbeere erdbeeren|Erdbeeren
+himbeere|Raspberries_(40971).jpg||O|himbeere himbeeren|Himbeeren
+heidelbeere|Blueberries_in_Austria.jpg||O|heidelbeere heidelbeeren blaubeere blaubeeren|Heidelbeeren
+brombeere|Blackberries_(Rubus_fruticosus).jpg||O|brombeere brombeeren|Brombeeren
+johannisbeere|Redcurrant_(Ribes_rubrum)_fruits.jpg||O|johannisbeere johannisbeeren|Johannisbeeren
+kirsche|Süßkirschen_by_Stepro_01.jpg||O|kirsche kirschen süßkirschen sauerkirschen|Kirschen
+kiwi|Kiwi_(Actinidia_chinensis)_1_Luc_Viatour.jpg||O|kiwi kiwis|Kiwis
+mango|Mangos_-_single_and_halved.jpg||O|mango mangos
+ananas|Pineapple_and_cross_section.jpg||O|ananas
+melone|Canary_melon_2010.jpg||O|melone melonen honigmelone galiamelone
+wassermelone|Watermelon_cross_BNC.jpg||sO|wassermelone wassermelonen
+pfirsich|White-Peaches-Bunch.jpg||O|pfirsich pfirsiche nektarine nektarinen|Pfirsiche
+aprikose|Apricot_whole444.jpg|pfirsich|O|aprikose aprikosen|Aprikosen
+pflaume|Prunus_-_Hauszwetschge.JPG||O|pflaume pflaumen zwetschge zwetschgen|Pflaumen
+avocado|Avocado_with_cross_section_edit.jpg||O|avocado avocados
+granatapfel|Pomegranate_fruit_-_whole_and_piece_with_arils.jpg||O|granatapfel
+kokosnuss|Coconut_on_white_background.jpg||O|kokosnuss kokosnüsse
+datteln|Świeży_daktyle_odmiany_MEDJOOL.jpg|rosinen|O|dattel datteln|Datteln
+feigen|Ficus_carica_whole_fruits_and_fruit_cut_open.jpg|pflaume|O|feige feigen|Feigen
+rhabarber|01-rhubarb_stalks.jpg||O|rhabarber
+obst|A_basket_of_fruits.jpg||O|=obst =früchte obstkorb =beeren|-
+tomate|Tomato_je.jpg||O|tomate tomaten rispentomaten fleischtomaten strauchtomaten|Tomaten
+kirschtomate|Tomates_cerises_Luc_Viatour.jpg|tomate|O|kirschtomate kirschtomaten cherrytomaten cocktailtomaten minitomaten datteltomaten cherrytomate cocktailtomate|Kirschtomaten
+gurke|Cucumber_picture.jpg||O|gurke gurken salatgurke salatgurken minigurken snackgurken
+paprika|Red-Pepper.jpg||O|paprika paprikas paprikaschote paprikaschoten spitzpaprika
+zucchini|Courgette.jpg||O|zucchini zucchinis
+aubergine|Aubergine.jpg||O|aubergine auberginen
+moehre|Carrots.JPG||O|möhre möhren karotte karotten wurzeln mohrrüben|Möhren
+kartoffel|Potatoes_2.jpg||O|kartoffel kartoffeln drillinge pellkartoffeln|Kartoffeln
+suesskartoffel|Ipomoea_batatas_006.JPG||O|süßkartoffel süßkartoffeln|Süßkartoffeln
+zwiebel|Onion_on_White.JPG||O|zwiebel zwiebeln schalotte schalotten gemüsezwiebel|Zwiebeln
+rotezwiebel|Red_Onion_on_White.JPG|zwiebel|O|rote+zwiebel rote+zwiebeln|Rote Zwiebeln
+knoblauch|Opened_garlic_bulb_with_garlic_clove.jpg||O|knoblauch knobi knoblauchzehen knoblauchknolle
+lauch|Leek_on_a_white_background.png||O|=lauch porree lauchstange lauchstangen
+salat|Kropsla_herfst.jpg||O|=salat kopfsalat blattsalat salatkopf salatherzen romanasalat lollo salatmischung salatmix pflücksalat endiviensalat endivie eichblattsalat
+eisbergsalat|Iceberg1.jpg|salat|O|eisbergsalat eissalat
+feldsalat|Ackersalat02.jpg|spinat|O|feldsalat
+rucola|Rucola_Fäulnis_in_Packung-1-JS.jpg|spinat|O|rucola rauke
+spinat|Spinach_leaves.jpg||O|spinat blattspinat babyspinat rahmspinat
+brokkoli|Good_broccoli_Deal!.jpg||O|brokkoli broccoli
+blumenkohl|Chou-fleur_02.jpg||O|blumenkohl
+kohl|Chou_cabus_blanc_01.jpg||O|kohl weißkohl weisskraut krautkopf kohlkopf
+rotkohl|Rotkohl_(Brassica_oleracea_convar).JPG||O|rotkohl blaukraut
+wirsing|Savoy_cabbage_-_London,_UK.jpg|kohl|O|wirsing
+chinakohl|Napa_Cabbage.jpg|kohl|O|chinakohl
+rosenkohl|Brussels_sprouts_on_white_background_5849.jpg||O|rosenkohl
+kohlrabi|Chou-rave_10.jpg||O|kohlrabi
+sellerie|Celery_(1).jpg||O|sellerie staudensellerie stangensellerie
+pilz|ChampignonMushroom.jpg||O|pilz pilze champignon champignons|Champignons
+ingwer|Ginger_(29114).jpg||O|ingwer
+petersilie|Petroselinum_crispum_003.JPG||O|petersilie kräuter
+schnittlauch|Chives_with_a_flower_bud.jpg|fruehlingszwiebel|O|schnittlauch
+basilikum|Basil_plant_in_a_pot_03.jpg||O|basilikum
+radieschen|Raphanus_sativus_Gaudry_(radish)_(SaatPilot).jpg||O|radieschen
+mais|VegCorn.jpg||O|maiskolben zuckermais
+kuerbis|Squash_(1351012634).jpg||sO|kürbis kürbisse hokkaido hokkaidokürbis butternut
+spargel|Espárragos_con_mayonesa_y_jamón.JPG||O|spargel
+fruehlingszwiebel|Spring_Onion.jpg||O|frühlingszwiebel frühlingszwiebeln lauchzwiebel lauchzwiebeln|Frühlingszwiebeln
+bohnengruen|Heaps_of_beans.jpg||O|grüne+bohnen buschbohnen prinzessbohnen brechbohnen stangenbohnen|Grüne Bohnen
+erbsen|Green_pea_pod_8872.jpg||O|erbse erbsen zuckerschoten|Erbsen
+rotebete|Beets-Bundle.jpg||O|rote+bete rote+beete|Rote Bete
+chili|Large_Cayenne.jpg||O|chili chilischote chilischoten peperoni jalapeno jalapenos
+fenchel|Foeniculum_vulgare_knolle.jpeg||O|fenchel
+gemuese|Vegetables_2.jpg||O|gemüse suppengemüse suppengrün wurzelgemüse|Suppengemüse
+brot|Fresh_made_bread_05.jpg||B|brot bauernbrot weißbrot graubrot mischbrot roggenbrot krustenbrot
+vollkornbrot|Slices_of_American_Pumpernickel_on_Plate.jpg||B|vollkornbrot schwarzbrot pumpernickel körnerbrot
+broetchen|13-08-31-Kochtreffen-Wien-RalfR-N3S_7849-024.jpg||B|brötchen semmel semmeln schrippen aufbackbrötchen milchbrötchen körnerbrötchen roggenbrötchen
+toast|ToastedWhiteBread.jpg||B|toast toastbrot buttertoast vollkorntoast sandwichtoast toasties toastscheiben sandwichbrot sandwich-toast
+baguette|Baguettes_-_stonesoup.jpg||B|baguette baguettes ciabatta kräuterbaguette stangenbrot
+croissant|Croissant-Petr_Kratochvil.jpg||B|croissant croissants hörnchen|Croissants
+brezel|Kampsbrezel.jpg||B|brezel brezeln breze laugenbrezel laugenstange laugenstangen laugengebäck|Brezeln
+knaeckebrot|Falu_råg-rut.JPG||B|knäckebrot knäcke *wasa
+zwieback|Zwieback-1.jpg||B|zwieback
+wraps|Flour_tortilla.jpg||B|wrap wraps tortilla tortillas weizentortillas wrap-fladen tacos soft+tacos taco-shells|Wraps
+fladenbrot|Classic_Turkish_pide.jpg||B|fladenbrot pide pita pitabrot naan
+burgerbroetchen|Sesame_seed_hamburger_buns.jpg||B|burgerbrötchen hamburgerbrötchen burgerbuns burger+buns hotdogbrötchen hot+dog+brötchen|Burgerbrötchen
+kuchen|Pound_layer_cake.jpg||B|kuchen torte torten marmorkuchen tortenboden
+muffin|Muffin_NIH.jpg||B|muffin muffins cupcakes|Muffins
+donut|Fat-Doughnut-Brooklyn-Strawberry-Frosted.jpg||B|donut donuts|Donuts
+berliner|Berliner_Pfannkuchen_5.jpg||B|berliner krapfen mutzen quarkbällchen|Berliner
+waffeln|Waffles_with_Strawberries.jpg||B|waffel waffeln|Waffeln
+milch|Milk_glass.jpg||K|milch vollmilch frischmilch h-milch haltbare+milch fettarme+milch
+buttermilch|Buttermilk-(right)-and-Milk-(left).jpg|milch|K|buttermilch kefir ayran
+hafermilch|Oatmilk_1.jpg||G|hafermilch haferdrink sojamilch sojadrink mandelmilch mandeldrink kokosdrink reisdrink reismilch pflanzendrink pflanzenmilch erbsendrink barista *alpro *oatly
+kakaodrink|Chocolate_milk.JPG||K|kakaodrink trinkkakao schokomilch *müllermilch milch+drink milchdrink
+joghurt|Fruity_dessert_in_a_jar_(Unsplash).jpg||K|joghurt naturjoghurt jogurt yoghurt skyr griechischer+joghurt joghurts griechischer+jogurt *activia *actimel *almighurt *froop
+fruchtjoghurt|Plain_yoghurt_and_strawberry_smoothie_(5700145998).jpg|joghurt|K|fruchtjoghurt erdbeerjoghurt kinderjoghurt trinkjoghurt vanillejoghurt kirschjoghurt ehrmann müller+joghurt joghurt+mit+der+ecke knuspermüsli-joghurt kirschjogurt *fruchtzwerge
+quark|Latte_016.jpg||K|quark magerquark speisequark kräuterquark quarkcreme quarkig
+schmand|Sour_Cream.jpg|sahne|K|schmand saure+sahne creme+fraiche sauerrahm creme+legere
+sahne|Crème_Chantilly.jpg||K|sahne schlagsahne kochsahne sprühsahne schlagrahm cremefine
+kaese|Emmental_015.jpg||K|käse gouda emmentaler bergkäse butterkäse edamer raclettekäse raclette tilsiter maasdamer babygouda appenzeller gruyere manchego jarlsberg *grünländer *fol+epi *landliebe+landkäse *patros *leerdammer
+scheibenkaese|White_cheddar_cheese_sliced_CNE.jpg||K|scheibenkäse käsescheiben schmelzkäse cheddar toastkäse scheibletten käseaufschnitt
+reibekaese|Grated_cheese_Annie_Mole.jpg||K|reibekäse streukäse geriebener+käse pizzakäse käse+gerieben gratinkäse
+frischkaese|Philly_cream_cheese.jpg||K|frischkäse hüttenkäse kräuterfrischkäse schmierkäse streichkäse *philadelphia *exquisa *kiri *bresso *almette *miree
+mozzarella|Mozzarella_di_bufala3.jpg||K|mozzarella mozarella burrata
+feta|Feta_Greece_2.jpg||K|feta schafskäse hirtenkäse fetakäse grillkäse
+parmesan|Parmesan_cheese_20.jpg|kaese|K|parmesan grana+padano pecorino
+camembert|Camembert_(Cheese).jpg|kaese|K|camembert brie limburger romadur munster géramont
+minikaese|Babybel_(143761741).jpeg|kaese|K|babybel minikäse käsesnack|Babybel
+butter|2023_Masło_w_maselniczce.jpg||K|butter süßrahmbutter kräuterbutter streichbutter butterschmalz landliebe+butter *kerrygold
+margarine|Margarine_BMK.jpg||K|margarine pflanzenmargarine *rama *lätta *deli+reform
+eier|6-Pack-Chicken-Eggs.jpg||gK|ei eier bio-eier freilandeier wachteleier eierpackung|Eier
+pudding|Jacky_Maitosuklaa.jpg||K|pudding schokopudding vanillepudding milchreis grießpudding grütze rote+grütze mousse+au+chocolat grießbrei =dessert =nachtisch *paula *monte *dany+sahne protein+creme protein+pudding
+hummus|Hummus_with_Olive_Oil.jpg|flach|K|hummus aufstrich brotaufstrich kräuteraufstrich
+tofu|Japanese_SilkyTofu_(Kinugoshi_Tofu).JPG|feta|K|tofu räuchertofu
+haehnchen|Max's_Roasted_Chicken_-_Evan_Swigart.jpg||F|hähnchen hühnchen huhn brathähnchen suppenhuhn grillhähnchen =gans maispoularde perlhuhn
+haehnchenbrust|Raw_chicken_slices.jpg||F|hähnchenbrust hähnchenfilet hähnchenbrustfilet putenbrust putenschnitzel hähnchenschnitzel pute putenfilet geflügel
+haehnchenschenkel|Uncooked_chicken_legs.jpg|haehnchen|F|hähnchenschenkel hähnchenkeulen hähnchenflügel chicken+wings|Hähnchenschenkel
+hackfleisch|Hackfleisch-1.jpg||F|hackfleisch hack gehacktes rinderhack rinderhackfleisch mett+hack gemischtes+hack
+mett|Mettbroetchen.jpg|hackfleisch|F|mett thüringer+mett zwiebelmett
+steak|Raw_beef_steak,_2011.jpg||F|steak steaks rindersteak rumpsteak nackensteak nackensteaks hüftsteak kotelett koteletts rindfleisch fleisch grillfleisch braten rinderbraten schweinebraten filet schweinefilet schwein schweinefleisch schweinelende hähnchen+fleisch gyros leber rinderleber =lamm =wild =reh =hirsch wildschwein rehrücken kaninchen steakhüfte fonduefleisch entrecôte minutensteak minutensteaks|Steak
+gulasch|Goulash_hungarian.jpg|steak|F|gulasch gulaschfleisch geschnetzeltes
+schnitzel|Breitenlesau_Krug_Bräu_Schnitzel.JPG||F|schnitzel schweineschnitzel cordon+bleu
+wuerstchen|Wiener_Wuerstchen_(fcm).jpg||F|würstchen wiener wienerle bockwurst bockwürstchen hotdogwürstchen hot+dog+würstchen geflügelwürstchen mini-wini|Würstchen
+bratwurst|Nürnberger_Würstchen_(10579337046).jpg||F|bratwurst bratwürste bratwürstchen grillwurst grillwürstchen nürnberger rostbratwürstchen currywurst
+salami|Salami_aka.jpg||F|salami salamis cabanossi minisalami salamisticks *bifi salame
+schinken|13-08-31-wien-redaktionstreffen-EuT-by-Bi-frie-168.jpg||F|schinken kochschinken serrano parmaschinken rohschinken lachsschinken schwarzwälder+schinken prosciutto
+speck|Two_slices_of_raw_bacon_and_parsley_on_the_wooden_board._Two_tomatoes_next_to_it.jpg||F|speck bacon schinkenwürfel speckwürfel katenschinken frühstücksspeck
+wurst|Aufschnitt.jpg||F|wurst aufschnitt lyoner fleischwurst mortadella kinderwurst bärchenwurst gesichterwurst putenwurst jagdwurst bierschinken wurstaufschnitt gelbwurst zungenwurst aspikwurst mettenden blutwurst krakauer *rügenwalder hähnchenbrust-aufschnitt almjause
+leberwurst|Pfälzer-Leberwurst.JPG||F|leberwurst teewurst mettwurst streichwurst
+frikadelle|2023_Kotlety_mielone.jpg||F|frikadelle frikadellen hackbällchen buletten köttbullar burgerpatties burger+patties patties burgerfleisch hamburger hamburger-pattys pattys burger-pattys|Frikadellen
+fisch|Trout.jpg||F|fisch forelle forellen fischfilet kabeljau dorade seelachs pangasius schlemmerfilet fischfilets rotbarsch scholle seehecht zander karpfen heilbutt steinbeißer viktoriabarsch tilapia backfisch seelachsfilet thunfischsteak
+lachs|Salmon2.jpg||F|lachs räucherlachs lachsfilet wildlachs|Lachs
+thunfisch|Tuna_can_(2).jpg|fischdose|V|thunfisch thunfischfilets thunfischfilet thunfischstücke
+garnelen|Nordseegarnelen_(Crangon_crangon).jpg||F|garnele garnelen shrimps krabben scampi|Garnelen
+pizza|Pizza-2.jpg||T|pizza pizzen tiefkühlpizza salamipizza steinofenpizza flammkuchenpizza pizzabaguette pizzabaguettes pizzasnack minipizza minipizzen *ristorante *wagner+pizza *big+pizza *piccolinis
+pommes|BK-French-Fries.jpg||T|pommes backofenpommes wedges kartoffelecken
+kroketten|AIMG_8491_Kroketten.jpg|fischstaebchen|T|kroketten kartoffelkroketten rösti reibekuchen kartoffelpuffer kartoffeltaschen rösti-ecken röstiecken|Kroketten
+eis|Strawberry-Vanilla_mix_Ice_Cream.jpg||T|=eis speiseeis eiscreme vanilleeis schokoeis erdbeereis wassereis eis+am+stiel kugeleis stieleis eishörnchen softeis sandwicheis eisbecher eistorte capri-eis kindereis bechereis fruchteis joghurteis milcheis zitroneneis nusseis *magnum *cornetto *nogger *calippo
+eiswuerfel|Ice_cubes_openphoto.jpg||T|eiswürfel crushed+ice
+fischstaebchen|Fishfinger_classic_frozen_1.jpg||T|fischstäbchen *iglo backfischstäbchen
+nuggets|McDonalds-Chicken-McNuggets.jpg||T|nuggets chickennuggets chicken+nuggets hähnchennuggets hähnchen+nuggets|Chicken Nuggets
+tkgemuese|Frozen_Vegetables.jpg||T|tk-gemüse tiefkühlgemüse tiefkühlerbsen tk-erbsen kaisergemüse buttergemüse|TK-Gemüse
+nudeln|Barilla_penne_1.jpg||V|nudel nudeln pasta penne rigatoni suppennudeln|Nudeln
+spiralnudeln|Rotini_-_Massachusetts.jpg||V|spiralnudeln fusilli spirelli
+spaghetti|Spaghetti_Bolognese_von_Unico_Tauberbischofsheim.jpg||V|spaghetti spagetti
+lasagne|Lasagne_Blätter01.jpg|nudeln|V|lasagne lasagneplatten lasagneblätter
+tortellini|Tortellini_Bolognesi.jpg|nudeln|K|tortellini tortelloni
+gnocchi|Gnocchi_di_Patate_I.jpg|knoedel|K|gnocchi
+maultaschen|Schwäbische_Maultaschen_(Ausschnitt).jpg|nudeln|K|maultaschen
+reis|Uncooked_ST25_rice_on_bamboo_surface.jpg||V|reis basmatireis langkornreis jasminreis risotto risottoreis basmati wildreis sushireis parboiled milchreis-reis
+couscous|Bulgur_pattern.jpg|griess|V|couscous bulgur quinoa hirse
+griess|Sa_semolina_far.jpg||V|grieß weichweizengrieß polenta maisgrieß
+mehl|All-Purpose_Flour_(4107895947).jpg||V|mehl weizenmehl dinkelmehl vollkornmehl speisestärke stärke mondamin roggenmehl mandelmehl
+zucker|Bowl_of_white_sugar_without_background.jpg||V|zucker rohrzucker brauner+zucker gelierzucker
+wuerfelzucker|Würfelzucker_--_2018_--_3582.jpg|wuerfel|V|würfelzucker
+puderzucker|PowderedSugar.png||V|puderzucker
+vanille|Vanilla_fruit_réunion3.jpg|backpulver|V|vanillezucker vanille vanilleschote vanillinzucker vanilleextrakt|Vanillezucker
+backpulver|Backpulver_RZ.jpg||V|backpulver natron puddingpulver tortenguss sahnesteif gelatine
+hefe|Fresh_yeast.jpg||V|hefe trockenhefe frischhefe
+streusel|Hagelslag.jpg||V|schokostreusel schokoladenstreusel|Schokostreusel
+zuckerstreusel|Rainbow_Candy_Birthday_Party_Sprinkles_Background_2021_(51143360649).jpg||V|streusel zuckerstreusel zuckerperlen dekostreusel|Zuckerstreusel
+blaetterteig|Making_puff_pastry_(butter_and_Water_dough_)_5.jpg|hefe|K|blätterteig pizzateig kuchenteig mürbeteig fertigteig pizza+teig flammkuchenteig knack+und+back hefeteig strudelteig filoteig yufka sonntagsbrötchen|Blätterteig
+paniermehl|Breadcrumb.jpg||V|paniermehl semmelbrösel
+salz|Salt_shaker_on_white_background.jpg||V|salz meersalz jodsalz speisesalz
+pfeffer|Black_Peppercorns_(4422070187).jpg||V|pfeffer pfefferkörner
+zimt|Canelle_Cinnamomum_burmanni_Luc_Viatour_crop1.jpg|gewuerz|V|zimt zimtstange zimtstangen
+paprikapulver|Sppon_of_Paprika.jpg|gewuerz|V|paprikapulver currypulver curry chilipulver|Paprikapulver
+gewuerze|Gewürze_in_Schalen.jpg|gewuerz|V|gewürz gewürze gewürzmischung oregano muskat kümmel muskatnuss|Gewürz
+oel|Bottle_1_liter_Sunflower_refined_oil.jpg||gV|=öl sonnenblumenöl rapsöl speiseöl bratöl pflanzenöl
+olivenoel|Bottle_of_olive_oil.jpg|oel|gV|olivenöl leinöl sesamöl walnussöl kürbiskernöl
+essig|Essig-1.jpg||gV|essig balsamico weinessig apfelessig essigessenz
+sojasosse|Kikkoman_soysauce.jpg||gV|sojasoße sojasauce worcestersoße worcestersauce würze sojawürze liquid+smoke *maggi *tabasco
+tomatenmark|Xinjiang_Guannong_Tomato_Paste,_2023_Retail_Cans.jpg||V|tomatenmark
+dosentomaten|Tomato_soup_in_a_can_pull_open_top.jpg||V|dosentomaten gehackte+tomaten tomaten+passiert tomaten+gehackt geschälte+tomaten tomaten+dose passata passierte+tomaten pizzatomaten tomatensoße tomatensauce tomatensuppe stückige+tomaten tomaten+gewürfelt tomaten+stückig tomaten+geschält gewürfelte+tomaten|Dosentomaten
+ketchup|Heinz_Tomato_Ketchup,_Canada_(front),_2026-02-19.jpg||V|ketchup currysoße grillsoße grillsauce bbq-soße bbq+sauce barbecuesoße barbecuesauce barbecue+sauce hamburgersauce burgersauce
+mayonnaise|Mayonnaise_(1).jpg||V|mayonnaise mayo remoulade majo salatcreme miracel *miracel+whip
+senf|Mautner_Markhof_Feinkost_Kremser_Senf.JPG||V|senf
+pesto|Jar_of_Pesto.jpg||gV|pesto
+honig|Antiguan_honey_products_at_an_exhibition_in_Saint_Lucia.jpg||gV|honig
+marmelade|Exploding_Strawberry_Jar.JPG||gV|marmelade marmeladen konfitüre gelee erdbeermarmelade fruchtaufstrich himbeermarmelade johannisbeergelee
+nussnougat|Nutella_ak.jpg||gV|nutella nuss-nougat-creme nussnougatcreme schokocreme schokoaufstrich *nuspli *nusspli|Nutella
+erdnussbutter|2020-03-24_20_57_22_An_open_jar_of_Skippy_Creamy_Peanut_Butter_in_the_Dulles_section_of_Sterling,_Loudoun_County,_Virginia.jpg||gV|erdnussbutter erdnusscreme
+ruebenkraut|Grafschafter_Goldsaft_500g.jpg|sirup|V|rübenkraut goldsaft zuckerrübensirup apfelkraut|Rübenkraut
+sirup|Syrup_grades_large.JPG||gV|sirup ahornsirup agavendicksaft
+haferflocken|Rolled_oats_2.jpg||V|haferflocken schmelzflocken porridge haferbrei overnight+oats
+muesli|Muesli.jpg||V|müsli knuspermüsli früchtemüsli schokomüsli *kölln+müsli
+cornflakes|Cornflakes_natur_2.jpg||V|cornflakes cerealien knusperflocken frühstücksflocken *kellogg's *frosties *smacks *cini+minis *cini-minis *honey+pops *choco+krispies *nougat+bits *cheerios *toppas *kelloggs choco+pops loops
+kaffee|Coffee_cup_surrounded_by_coffee_beans.jpg||V|kaffee kaffeepulver filterkaffee espresso cappuccino *lavazza *nescafe *dallmayr *melitta *tchibo *jacobs *eduscho *segafredo *mövenpick+caffè
+kaffeebohnen|Coffee-Beans.jpg|kaffee|V|kaffeebohnen espressobohnen ganze+bohne ganze+bohnen caffè+crema crema
+kaffeekapseln|Nespresso-capsules_AB-02.jpg|kaffee|V|kaffeekapseln kapseln kaffeekapsel *nespresso *tassimo *dolce+gusto
+kaffeepads|Kaffeepad_Senseo.jpg|kaffee|V|kaffeepads pads senseo
+tee|Teabag_with_green_tag.jpg||V|=tee teebeutel früchtetee kamillentee pfefferminztee fencheltee kräutertee grüntee schwarztee kindertee ingwertee rooibos rooibostee salbeitee brennnesseltee erkältungstee schlaftee matcha =chai
+kakao|Cocoa_Powder_and_Chocolate_on_Marble_Background.jpg||V|kakao kakaopulver backkakao trinkschokolade kakaogetränk *kaba *nesquik *ovomaltine
+bruehe|Brühwürfel-1.jpg||V|brühe gemüsebrühe hühnerbrühe rinderbrühe brühwürfel rinderfond gemüsefond fischfond wildfond geflügelfond =fond *fondor
+suppe|Vegetable_beef_barley_soup.jpg||V|suppe suppen eintopf fertigsuppe tütensuppe
+linsen|3_types_of_lentil.jpg||V|linsen berglinsen
+kichererbsen|Ordinary_chickpeas_in_a_ceramic_bowl.jpg||V|kichererbsen
+kidneybohnen|Red_kidney_beans_2024-11-27.jpg|bohnen|V|kidneybohnen bohnen baked+beans
+weissebohnen|Phaseolus_vulgaris_white_beans,_witte_boon.jpg|bohnen|V|weiße+bohnen|Weiße Bohnen
+dosenmais|Sweet_Corns.jpg||V|mais dosenmais goldmais sonnenmais|Mais
+gurkenglas|Cucumbers_-_Vladimir_Morozov.jpg||gV|gewürzgurken gewürzgurke essiggurken cornichons saure+gurken gurkenglas spreewaldgurken mixed+pickles perlzwiebeln silberzwiebeln|Gewürzgurken
+oliven|Czerwonsky_8-08a.JPG||gV|olive oliven|Oliven
+sauerkraut|Kapusta_z_grzybami_2013.jpg|dosentomaten|V|sauerkraut
+apfelmus|Applesauce.jpg||gV|apfelmus apfelmark fruchtmus apfel-mus fruchtmark
+kokosmilch|Coconut_milk_from_can01.JPG||V|kokosmilch kokosnussmilch
+knoedel|Semmelknödel.jpg||V|knödel klöße semmelknödel kartoffelklöße kloßteig kartoffelknödel dampfnudel dampfnudeln germknödel|Knödel
+pueree|MashedPotatoes.jpg||V|kartoffelpüree püree kartoffelbrei stampfkartoffeln *pfanni|Kartoffelpüree
+nuesse|Mixed_nuts_small_white1.jpg||S|nuss nüsse studentenfutter cashews cashewkerne pistazien nussmischung paranüsse pekannüsse macadamia nusskernmischung|Nüsse
+mandeln|Almonds_-_in_shell,_shell_cracked_open,_shelled,_blanched.jpg||V|mandel mandeln mandelblättchen mandelsplitter mandelstifte gemahlene+mandeln|Mandeln
+walnuesse|Walnuts_-_whole_and_open_with_halved_kernel.jpg||V|walnuss walnüsse walnusskerne|Walnüsse
+haselnuesse|Hazelnuts_(Corylus_avellana)_-_whole_with_kernels_(cropped2).jpg|haselnuss|V|haselnuss haselnüsse|Haselnüsse
+erdnuesse|Peanuts_(Arachis_hypogaea)_-_in_shell,_shell_cracked_open,_shelled,_peeled.jpg||S|erdnuss erdnüsse|Erdnüsse
+rosinen|Sunmaid-Raisin-Pile.jpg||V|rosine rosinen|Rosinen
+schokolade|Milka_Alpine_Milk_Chocolate_bar_100g.jpg||S|schokolade schoki tafel+schokolade vollmilchschokolade kuvertüre schokotafel milka *lindt *ritter+sport *ritter-sport
+kinderschokolade|KinderSchokolade.jpg|riegel|S|kinderschokolade kinder+schokolade
+kinderriegel|Kinder_Riegel_ak.jpg|riegel|S|kinderriegel kinder+riegel *kinder+bueno *kinder+country
+riegel|Candy-100Grand-Broken.jpg||S|riegel schokoriegel müsliriegel *twix *mars *snickers *bounty *duplo *hanuta *knoppers *corny *kitkat *kit+kat *lion *balisto|Schokoriegel
+milchschnitte|Milch-Schnitte_11-2015.jpg|kuchen|K|milchschnitte milchschnitten *kinder+pingui *kinder+maxi+king *maxi+king|Milchschnitte
+ueberraschungsei|Kinder_Surprise_Egg.jpg||S|überraschungsei überraschungseier ü-ei ü-eier ü-ei-er kinder+überraschung|Überraschungsei
+schokolinsen|Plain-M&Ms-Pile.jpg|zuckerstreusel|S|schokolinsen m+ms *smarties|Schokolinsen
+schokokuss|Schaumkuss-1.jpg||S|schokokuss schokoküsse schaumkuss schaumküsse dickmanns dickmann's dickmann|Schokoküsse
+pralinen|Pralines_Chocolate_Tasting_Club.jpg||S|praline pralinen marzipan marzipankartoffeln *merci *toffifee *raffaello *rocher *ferrero+rocher *celebrations *schokobons *schoko-bons *choco+crossies *after+eight|Pralinen
+chips|Potato-Chips.jpg||S|chips kartoffelchips paprikachips flips erdnussflips nachos tortillachips tortilla+chips pombären *funny-frisch *funny+frisch *chio *hula+hoops *pringles *doritos *crunchips *pombär *pom-bär erdnusslocken tortilla-chips linsenchips
+gummibaerchen|Gummy_bears.jpg||S|gummibärchen gummibären haribo weingummi fruchtgummi süßigkeiten goldbären lachgummi gummischlangen saure+schlangen fruchtgummis gummiringe *katjes *trolli *colorado
+kekse|2020-07-26_16_25_26_A_sample_of_Grandma's_Mini_Chocolate_Chip_cookies_in_the_Dulles_section_of_Sterling,_Loudoun_County,_Virginia.jpg||S|keks kekse cookies plätzchen gebäck spekulatius doppelkekse soft+cakes softcakes waffelröllchen amarettini russisch+brot makronen vanillekipferl kipferl haferkekse knusperkekse gebäckmischung dinkelkekse *oreo *oreos *prinzenrolle|Kekse
+butterkeks|Butterkeks.jpg||S|butterkeks butter+kekse butter+keks butterkekse löffelbiskuit löffelbiskuits löffelbisquits *leibniz
+cracker|RitzCrackers.jpg||S|cracker salzcracker *tuc
+salzstangen|Pretzel_sticks_(768591540).jpg||S|salzstangen salzbrezeln knabberzeug knabbergebäck knabbersachen knabbereien grissini käsestangen snack snacks *saltletts
+popcorn|Popcorn02.jpg||S|popcorn popcornmais
+bonbons|HardCandy.jpg||S|bonbon bonbons kaubonbons hustenbonbons traubenzucker kamelle brausebonbons brausepulver ahoj-brause pez *mamba *maoam *mentos *tictac *tic+tac *nimm+2 *nimm2|Bonbons
+lolli|Lollipop-Rainbox-Swirl.jpg||S|lolli lollis lutscher|Lollis
+kaugummi|Xylitol_chewing_gums.jpg||S|kaugummi kaugummis *hubba+bubba *airwaves
+marshmallow|Mini_marshmallows_in_bowl.JPG||S|marshmallow marshmallows mäusespeck|Marshmallows
+lakritz|Liquorice_wheels.jpg||S|lakritz lakritze lakritzschnecken
+lebkuchen|Finnish_Gingerbread_(14795888216).jpg||S|lebkuchen printen dominosteine stollen
+wasser|Evian_Bottle.jpg||sG|wasser mineralwasser stilles+wasser evian vilsa *volvic *gerolsteiner *vittel *adelholzener *saskia
+sprudel|Evian_Bottle.jpg||sG|sprudel sprudelwasser selters
+wasserkasten|Sprudelkasten_(fcm).jpg||sG|kasten+wasser wasserkasten kiste+wasser getränke getränkekiste|Kasten Wasser
+saft|Orangejuice.jpg||G|=saft multivitaminsaft multisaft fruchtsaft getränk *granini *hohes+c
+orangensaft|Orangejuice.jpg||G|orangensaft o-saft
+apfelsaft|Apple_juice_with_3apples.jpg||G|apfelsaft apfelschorle schorle saftschorle
+smoothie|2011.09_smoothie2.JPG||G|smoothie smoothies|Smoothie
+cola|Glass_cola.jpg||sG|cola cola+light coke *pepsi *coca-cola *mezzomix *mezzo+mix *spezi *cola+zero
+limo|Mug_of_Lemonade.jpg||sG|limo limonade orangenlimonade zitronenlimonade *fanta *sprite *schweppes *bionade *schwip+schwap
+eistee|Iced_tea.jpg||sG|eistee ice+tea icetea *durstlöscher *lipton *pfanner
+bier|Beer_wuerzburger_hofbraue_v.jpg||aG|bier biere kölsch pils weizen radler weizenbier alkoholfreies+bier *mixery *corona *becks *beck's *krombacher *bitburger *veltins
+bierkasten|PilsnerUrquell-20101030-01.jpeg|wasserkasten|aG|kasten+bier bierkasten kiste+bier|Kasten Bier
+wein|Glass_of_Red_Wine_with_a_bottle_of_Red_Wine_-_Evan_Swigart.jpg||aG|wein weine rotwein weißwein =rosé glühwein
+sekt|Verre_Champagne.jpg||aG|sekt prosecco champagner crémant aperol lillet hugo aperol+spritz wein+schorle secco fruchtsecco frizzante schaumwein
+schnaps|Tito's_Vodka_bottle_1.75L_size.jpg|wein|aG|schnaps likör eierlikör whisky whiskey wodka vodka gin rum =korn tequila baileys ouzo cognac weinbrand obstler *xuxu *underberg *pitu *kleiner+feigling *kleiner+klopfer *koskenkorva *asbach *jim+beam *jack+daniel's *jack+daniels *johnnie+walker *bacardi *captain+morgan *smirnoff *absolut+vodka *gorbatschow *jägermeister *havana+club *berentzen aquavit
+klopapier|Toiletpapier_(Gobran111).jpg||D|klopapier toilettenpapier wc-papier klorollen
+kuechenrolle|Paper_towel.png||D|küchenrolle küchenrollen küchentücher küchenpapier zewa haushaltsrolle küchenkrepp haushaltstücher
+taschentuecher|Kleenex-small-box.jpg||D|taschentuch taschentücher tempo tempos kosmetiktücher papiertaschentücher|Taschentücher
+servietten|Serviette,_table_napkin.jpg||D|serviette servietten|Servietten
+spuelmittel|Tesco_and_Sainsburys_own_dishwashing_liquid.jpg||pD|spülmittel spüli pril fairy
+spueltabs|Dishwasher_Tablets_White_Machine_Edited_2020_(49913643821).jpg||pD|spültabs spülmaschinentabs tabs geschirrspültabs klarspüler spülmaschinensalz spülmaschinenreiniger somat *finish|Spültabs
+waschmittel|Liquid_detergent.JPG||pD|waschmittel waschpulver flüssigwaschmittel colorwaschmittel persil ariel fleckenentferner
+weichspueler|Globus_Saarbrücken,_fabric_softener_pic1.JPG||pD|weichspüler lenor wäscheduft wäscheparfum
+reiniger|Diskflaskor.JPG||pD|reiniger putzmittel allzweckreiniger badreiniger glasreiniger wc-reiniger wcreiniger toilettenreiniger kloreiniger entkalker essigreiniger rohrreiniger scheuermilch desinfektionsmittel backofenspray rohrfrei chlor bleiche insektenspray fliegenspray mückenspray ameisengift schimmelspray fleckensalz scheibenklar frostschutzmittel wischwasser spiritus wc-stein wc-steine wc+stein wc+steine klostein klosteine kloblock desinfektionsspray abflussfrei domestos bref ajax frosch *sagrotan fleckenspray
+schwamm|Éponge_type_3_(1).jpg||D|schwamm schwämme spülschwamm putzschwamm putzlappen spültücher spüllappen mikrofasertuch mikrofasertücher wischtücher staubtücher stahlwolle topfreiniger topfkratzer putztücher putztuch bodentücher bodentuch swiffer swiffer+tücher geschirrtücher geschirrtuch schwammtücher staubtuch fensterleder lappen|Schwämme
+handschuhe|Chemikalienschutzhandschuhe.JPG||D|gummihandschuhe putzhandschuhe spülhandschuhe einmalhandschuhe haushaltshandschuhe arbeitshandschuhe latexhandschuhe|Gummihandschuhe
+muellbeutel|Black_garbage_bag.jpg||D|müllbeutel müllsäcke müllsack mülltüten abfallbeutel gelber+sack gelbe+säcke gelbe+sack biomüllbeutel kompostbeutel restmüllbeutel hundekotbeutel kotbeutel gassibeutel|Müllbeutel
+alufolie|Alufolie2.jpg||D|alufolie aluminiumfolie
+frischhaltefolie|Saran_Wrap_02.JPG||D|frischhaltefolie klarsichtfolie
+backpapier|Leivinarkki.jpg||D|backpapier butterbrotpapier
+batterien|01_-_Set_of_Energizer_Batteries.jpg||pD|batterie batterien aa-batterien aaa-batterien knopfzelle knopfzellen|Batterien
+gluehbirne|Gluehlampe_01_KMJ.png||gD|glühbirne glühbirnen leuchtmittel led-lampe birne+lampe led+lampe led+birne led-birne glühlampe glühlampen energiesparlampe halogenlampe|Glühbirnen
+kerze|White_candle_(transparent).png||D|kerze kerzen duftkerze duftkerzen grablicht grablichter adventskerzen geburtstagskerzen|Kerzen
+teelicht|Teelicht.jpg|kerze|D|teelicht teelichter|Teelichter
+streichhoelzer|Safety_matches_Independence.jpg||pD|streichholz streichhölzer feuerzeug grillanzünder anzünder|Streichhölzer
+shampoo|Shampoo_Bottle_made_of_PLA-Blend_Bio-Flex.jpg||D|shampoo kindershampoo haarwäsche spülung haarspülung
+duschgel|Care_lime_shower_gel_(2019)_01.jpg||D|duschgel duschbad badezusatz schaumbad badeschaum badesalz
+seife|Клеопатра_150гр.jpg||D|seife handseife seifenstück
+fluessigseife|Blue_liquid_soap_in_a_plastic_dispenser_2.jpg||D|flüssigseife seifenspender
+zahnpasta|2023_Pasta_do_zębów_Meridol.jpg||D|zahnpasta zahncreme kinderzahnpasta
+zahnbuerste|Toothbrush_x3_20050716_002.jpg||D|zahnbürste zahnbürsten aufsteckbürsten interdentalbürsten interdentalbürste|Zahnbürste
+zahnseide|Dental_floss_2.png|zahnpasta|D|zahnseide
+mundspuelung|Colgate_Alcohol_Free_Mouthwash.jpg|zahnpasta|pD|mundspülung mundwasser
+deo|20-06-18-Deodorants_RRK6899.jpg||D|=deo deodorant deospray deoroller
+creme|Cream_in_round_container.jpg||D|creme gesichtscreme handcreme bodylotion körperlotion nivea wundcreme penaten reinigungsmilch körpermilch sheabutter gesichtswasser mizellenwasser babyöl
+sonnencreme|LRP_sunscreen_bottle.jpg||D|sonnencreme sonnenmilch sonnenschutz sonnenspray after+sun aftersun
+rasierer|Mach-3-Razor.jpg||pD|rasierer rasierklingen rasierschaum rasiergel *gillette *wilkinson rasierklinge
+pflaster|Sparadrap_2.jpg||D|pflaster kinderpflaster
+wattestaebchen|Cotton_swab,_package_and_swabs.jpg||D|wattestäbchen ohrstäbchen
+wattepads|Cosmetic_Bag_made_of_PLA-Blend_Bio-Flex.jpg||D|wattepads abschminkpads watte
+windeln|Disposablediaper.JPG||Y|windel windeln pampers windelhöschen =pants wickelunterlagen wickelunterlage schwimmwindeln|Windeln
+feuchttuecher|Baby_wipes.jpg||Y|feuchttücher feuchttuch babytücher feuchtes+toilettenpapier abschminktücher erfrischungstücher|Feuchttücher
+babybrei|Storebought_baby_food_-_fruit_and_vegetable_puree_in_glass_and_pouch.jpg||gY|babybrei gläschen brei abendbrei babynahrung getreidebrei milchbrei *hipp *alete|Babybrei
+schnuller|Pacifier_for_newborn,_2015-08-03.jpg||Y|schnuller nuckel schnullerkette
+babyflasche|Transparante_kunststof_zuigfles_met_blauwe_dop_en_siliconen_speen,_antilekplaatje_en_schroefbevestiging,_objectnr_83556-A-E.JPG||Y|babyflasche fläschchen folgemilch babymilch pre-milch pre+nahrung flaschensauger pre+milch kindermilch
+blumen|Tulips_Bouquet_(255127573).jpeg|||blume blumen blumenstrauß tulpen rosen narzissen sonnenblumen rosenstrauß|Blumen
+blumenerde|Pro-Mix_Potting_Soil.jpg||s|blumenerde pflanzenerde dünger
+katzenfutter|Gastrointestinal_Haiball_cat_dry_food_(Royal_Canin).jpg|||katzenfutter nassfutter katzenmilch *whiskas *felix *sheba
+katzenstreu|Japanese_litter_box.jpg||s|katzenstreu
+hundefutter|Kibbles_How_Others_See_Me.jpg|||hundefutter trockenfutter
+hundeleckerli|A_Dog_biscuit.jpg|||hundeleckerli leckerli leckerlis kauknochen hundekuchen hundeknochen
+buntstifte|Colored-Pencils.jpg|||buntstift buntstifte filzstifte malstifte bleistift bleistifte stifte wachsmalstifte fasermaler filzer textilstifte wachsmaler kreide|Buntstifte
+klebestift|Pritt_Sticks.JPG|||klebestift klebestifte kleber klebstoff
+luftballon|InflatableBalloons.jpg|||luftballon luftballons ballons|Luftballons
+strohhalme|Drinking_straws_thrown_(4273847392).jpg|smoothie||strohhalme strohhalm trinkhalme|Strohhalme
+geschenkpapier|Christmas_wrapping_paper_display.jpg|||geschenkpapier geschenkband geschenktüte geschenktüten geschenkbeutel schleife schleifenband
+grillkohle|Smoldering_charcoal_briquettes.JPG||s|grillkohle holzkohle grillbriketts briketts
+trinkpaeckchen|-||G|trinkpäckchen *capri-sonne *capri+sonne *capri-sun *capri+sun *caprisonne|Trinkpäckchen
+quetschie|-||Y|quetschie quetschies quetschbeutel fruchtquetschies|Quetschies
+traubensaft|-||G|traubensaft
+medizin|-||pD|medizin medikament medikamente tabletten tablette ibuprofen paracetamol nurofen aspirin hustensaft hustenlöser nasenspray nasentropfen augentropfen salbe zäpfchen fieberzäpfchen fiebersaft fieberthermometer vitamintabletten magnesium bepanthen fenistil globuli voltaren grippostad wick vitamine halstabletten halsbonbons läusemittel läuseshampoo pille antibiotika coronatest selbsttest =test tropfen arznei rezept tierarznei wurmkur|-
+hygiene|-||pD|tampons tampon binden damenbinden slipeinlagen kondome schwangerschaftstest gleitgel stilleinlagen tena always o.b. periodenunterwäsche menstruationstasse intimpflege|Tampons
+messer|-||p|messer küchenmesser cuttermesser
+zigaretten|-|tasche|a|zigaretten zigarette tabak kippen e-zigarette vape liquids|-
+feuerwerk|-|stern|p|feuerwerk böller raketen silvesterraketen wunderkerzen knallerbsen *weco kanonenschläge wunschrakete
+streusalz||salz|sX|streusalz
+pfand|Sprudelkasten_(fcm).jpg|wasserkasten|sG|pfand pfandflaschen pfandflasche leergut|-
+vogelfutter||||vogelfutter meisenknödel
+maronen|Chestnuts_in_a_bowl.JPG|marone|O|maronen marone esskastanien kastanien maroni|Maronen
+sonnenblumenkerne|Sunflower_Seeds_Kaldari.jpg||V|sonnenblumenkerne
+pastinake|Parsnips_(4135142418).jpg||O|pastinake pastinaken petersilienwurzel petersilienwurzeln|Pastinaken
+kresse|Garden_Cress.jpg||O|kresse gartenkresse
+physalis|Wild_Cape_Gooseberry_(Physalis_Minima).jpg||O|physalis
+kokosraspeln|Grated_Coconut_-_Howrah_2013-10-18_3541.JPG||V|kokosraspeln kokosraspel kokosflocken
+kaki|Fuyu_persimmon_fruits,_one_cut_open.jpg||O|kaki kakis sharon persimon
+knete|Plastilin-ddr.jpg|||knete knetmasse play-doh playdoh
+mangold|202403_Raw_Sanyueqing_Leaves_Presentation_in_a_Restaurant_in_Jinhua.jpg||O|mangold
+steckruebe|Swede_-_rutabaga_-_veggiegroup.jpg||O|steckrübe steckrüben kohlrübe
+rettich|Daikon_radish_-_Minowase.jpg||O|rettich daikon
+artischocke|Artichoke_ready_to_cook.jpg||O|artischocke artischocken|Artischocken
+sprossen|Kongnamul_(soybean_sprout)_2.jpg||O|sprossen sojasprossen mungbohnensprossen alfalfa
+papaya|Papaya_-_longitudinal_section.jpg||O|papaya papayas
+maracuja|Purple_passionfruit.jpg||O|maracuja maracujas passionsfrucht
+cranberry|Dries_cranberries_auf_der_Messe_Bremen_01.JPG||V|cranberry cranberries cranberrys|Cranberrys
+stachelbeere|Gooseberries.jpg||O|stachelbeere stachelbeeren|Stachelbeeren
+meerrettich|Gemüsestand_am_Viktualienmarkt_München_04.jpg||V|meerrettich sahnemeerrettich
+topinambur|Tobinambur1.jpg|ingwer|O|topinambur
+schwarzwurzel|Schwarzwurzeln_roh.jpg||O|schwarzwurzel schwarzwurzeln|Schwarzwurzeln
+kapern|Kapern.jpg||gV|kapern
+leinsamen|Linum_Usitatissimum_(Brown_linseed).jpg||V|leinsamen
+chiasamen|-||V|chiasamen chia
+sesam|Sesame_seeds2.jpg||V|sesam sesamsaat
+mohn|Poppy_seeds.jpg||V|mohn mohnsamen
+hefezopf|Sephardic_Rose-Encrusted_Challah.jpg|zopf|B|hefezopf butterzopf nusszopf stuten rosinenstuten rosinenbrot milchbrot brioche hefekranz
+pappbecher|Cups,_disposable,_railway,India352.jpeg|||pappbecher plastikbecher partybecher|Pappbecher
+pappteller|Food_wm_2016_-_2.jpg|||pappteller einwegteller|Pappteller
+heft|Notebooks-rainbow.jpg|||=heft =hefte schulheft schulhefte collegeblock notizblock|Schulhefte
+litschi|ARS_Litchi_chinensis.jpg||O|litschi litschis lychee|Litschis
+muscheln|Blue_mussel_(Ifremer_00617-72906_-_28835).jpg|muschel|F|muscheln miesmuscheln|Muscheln
+hering|Pickled_herring_(Poznan).JPG|fisch|F|hering heringe matjes rollmops heringsfilet heringssalat bismarckhering bratheringe|Hering
+schokohase|Die_Kunst_der_Confiserie_von_Grund_auf_lernen_.jpg||uS|schokohase schokohasen osterhase osterhasen
+wasserfarben|Blick_in_einen_Malkasten_3.jpg|malkasten|X|wasserfarben malkasten tuschkasten farbkasten|Wasserfarben
+weihnachtsbaum|Christbaum_geschmückt_mit_traditionellen_Strohsternen,_Österreich.jpg|tanne|s|weihnachtsbaum tannenbaum christbaum
+sosse|Gravy.JPG||V|=soße =soßen =sauce bratensoße bratensauce rahmsoße *develey
+dressing|Ranch_dressing.jpg||V|dressing salatdressing salatsoße salatsauce|Salatdressing
+kaffeesahne|2016-03-26-Kondensmilch_in_Kaffee-4694.jpg||V|kaffeesahne kaffeemilch kondensmilch dosenmilch milchmädchen gezuckerte+kondensmilch
+nikolaus|Macro_Test_WMAT_Objektiv_2018_by-RaBoe_001_032.jpg||uS|nikolaus schokonikolaus schokoweihnachtsmann weihnachtsmann weihnachtsmänner|Schoko-Nikolaus
+wackelpudding|2019-10-10_22_15_43_Gelatin_from_a_single_opened_cup_of_Jell-O_strawberry_gelatin_snack_being_lifted_by_a_spoon_in_the_Franklin_Farm_section_of_Oak_Hill,_Fairfax_County,_Virginia.jpg|wackel|K|wackelpudding götterspeise wackelpeter
+fruehlingsrolle|Liat_Portal_for_Foodie_Disorder_-_Egg_rolls_with_sweet_chili_sauce.jpg|rolle|T|frühlingsrolle frühlingsrollen|Frühlingsrollen
+doener|Lamb_Gyros_Sydney.jpg||F|döner dönerfleisch
+sushi|Makizushi2.jpg||K|sushi
+klebeband|Sticky_tape.jpg|||klebeband tesafilm tesa paketband panzertape malerkrepp kreppband isolierband
+druckerpapier|15_reams_of_paper_stacked_on_the_floor.jpg|papier|s|druckerpapier kopierpapier
+zimtsterne|Handgemachte_Zimtsterne_aus_Nürnberg_2026_-_03_(cropped).jpg|stern|S|zimtsterne zimtstern
+leberkaese|Leberkäse-1.jpg||F|leberkäse fleischkäse
+kartoffelsalat|Kartoffelsalat.jpg||K|kartoffelsalat
+nudelsalat|Nudelsalat_klassisch.JPG||K|nudelsalat
+pfannkuchen|Eierkuchen_mit_Zucker.jpg||B|pfannkuchen eierkuchen crêpes
+kaffeefilter|Kaffeefilter.jpg||D|kaffeefilter filtertüten teefilter|Kaffeefilter
+flammkuchen|Flameukeusche_2.jpg|pizza|T|flammkuchen
+grapefruit|Grapefruit_Schnitt_2008-3-3.JPG||O|grapefruit grapefruits pampelmuse pomelo
+pinienkerne|Pinoli.jpg||V|pinienkerne
+kraeuterseitlinge|Kräuterseitling-1.jpg|pilz|O|kräuterseitlinge kräuterseitling|Kräuterseitlinge
+radiergummi|Radiergummies.jpg|||radiergummi radiergummis
+luftschlangen|Faschingsdeko_01.jpg|konfetti||luftschlangen konfetti|Luftschlangen
+quitte|Quitte_am_Baum.jpg||O|quitte quitten|Quitten
+rosmarin|Rosemary_cutting.jpg||O|rosmarin
+minze|Fresh_Mint_leaves.jpg||O|minze pfefferminze
+dill|Fresh_Dill_Leaves.JPG||O|dill
+koriander|Coriander_Leaves.jpg|petersilie|O|koriander
+reiswaffeln|Quaker-Popped-Rice-Snacks.jpg|reiswaffel|B|reiswaffel reiswaffeln maiswaffeln puffreis|Reiswaffeln
+spaetzle|2015_0718_Käsespätzle_Sölden.jpg||K|spätzle käsespätzle
+kamm|Plastic_comb,_2015-06-07.jpg||D|=kamm haarbürste haarbürsten|Haarbürste
+fischfutter|TetraMin_-_food_for_aquarium_fish.jpg||X|fischfutter
+regenschirm|Red_Umbrella_1.jpg|schirm||regenschirm regenschirme
+geschenk|-|stern|u|geschenk geschenke geburtstagsgeschenk weihnachtsgeschenk mitbringsel gutschein überraschung|-
+tiefkuehl|-||T|tiefkühl tiefkühlkost tiefkühlware|-
+konserve|-||V|konserve konserven|-
+aroma|||gvV|aroma backaroma bittermandelaroma rumaroma zitronenaroma vanillearoma|Backaroma
+croutons|||vV|croutons
+energy|||pvG|energy energydrink energydrinks energy+drink effect *red+bull *redbull *monster *rockstar|Energydrink
+cocktail|||aG|cocktail cocktails
+tonic|||svG|tonic tonic+water bitter+lemon ginger+ale ginger+beer wild+berry|Tonic Water
+schnecke|||B|zimtschnecke zimtschnecken rosinenschnecke rosinenschnecken streuselschnecke streuselschnecken puddingschnecke puddingschnecken nussschnecke nussschnecken nussecken plunder plunderteilchen teilchen franzbrötchen|Zimtschnecken
+apfelkuchen||kuchen|B|apfelkuchen käsekuchen streuselkuchen erdbeerkuchen donauwelle bienenstich obstkuchen zitronenkuchen schokokuchen apfelstrudel strudel gugelhupf biskuitrolle biskuitboden
+zwiebelkuchen||pizza|B|zwiebelkuchen quiche
+schmalz|||vK|schmalz griebenschmalz gänseschmalz
+tiramisu|||vK|tiramisu
+blaukaese|||vK|gorgonzola roquefort blauschimmelkäse edelpilzkäse cambozola|Gorgonzola
+harzer||kaese|vK|harzer handkäse
+halloumi||feta|vK|halloumi
+obazda||frischkaese|vK|obatzda obazda
+mascarpone||frischkaese|vK|mascarpone ricotta
+suelze||wurst|vF|sülze corned+beef aspik frühstücksfleisch dosenfleisch
+cevapcici||bratwurst|vF|cevapcici
+fleisch2||steak|F|kasseler rippchen spareribs spare+ribs lammfilet lammkeule lammkotelett lammfleisch roastbeef tafelspitz eisbein schweinshaxe rouladen rinderrouladen beinscheibe suppenfleisch pulled+pork sauerbraten|Kasseler
+ente||haehnchen|F|=ente entenbrust entenkeulen gänsekeulen gänsebrust weihnachtsgans|Ente
+veggie|||vK|tempeh seitan veggie+burger veggieburger falafel gemüsebratlinge gemüsebratling bratlinge sojahack sojagranulat gemüsefrikadellen veggie-burger veggie-burgers|Veggie-Burger
+makrele||fisch|vF|makrele makrelen makrelenfilet|Makrele
+sardinen||fischdose|vV|sardine sardinen ölsardinen sardellen sardellenfilets anchovis sprotten kaviar|Sardinen
+surimi||garnelen|vF|surimi|Surimi
+tintenfisch|||vF|tintenfisch tintenfischringe calamari calamares kalmare oktopus pulpo|Tintenfischringe
+fertiggericht||fertig|vV|fertiggericht fertiggerichte fertigessen mikrowellenessen paella nasi+goreng bami+goreng nasigoreng bamigoreng gemüsepfanne gyrospfanne pfannengericht auflauf|Fertiggericht
+schupfnudeln|||vK|schupfnudeln
+farfalle||nudeln|vV|farfalle makkaroni maccheroni bandnudeln tagliatelle linguine orecchiette glasnudeln reisnudeln muschelnudeln vollkornnudeln buchstabennudeln fadennudeln hörnchennudeln cannelloni
+ravioli||ravioliDose|vV|ravioli ravioli+dose dosenravioli
+miracoli|||vV|miracoli spaghetteria
+krautsalat|||vK|krautsalat coleslaw farmersalat
+fleischsalat|||vK|fleischsalat wurstsalat geflügelsalat thunfischsalat waldorfsalat heringsdip
+eiersalat|||vK|eiersalat
+tomatensalat||kartoffelsalat|K|gurkensalat tomatensalat bohnensalat bulgursalat couscoussalat hirtensalat|Gurkensalat
+nudelsosse|||gvV|nudelsoße nudelsauce pastasoße pastasauce bolognese bolognesesoße bolognesesauce arrabbiata carbonara
+suesssauer|||gvV|süß-saure+soße süß+saure+soße süß-sauer süßsauer sweet+chili sweet-chili chilisoße chilisauce sriracha sambal+oelek teriyaki teriyakisoße hoisinsoße|Süß-saure Soße
+hollandaise|||vV|hollandaise sauce+hollandaise soße+hollandaise|Sauce Hollandaise
+dip|||vK|tzatziki zaziki aioli sour+cream guacamole kräuterdip dip dips salsa|Tzatziki
+kokosoel|||gvV|kokosöl kokosfett palmin biskin plattenfett frittierfett
+fix|||vV|soßenbinder jägersoße fix+produkt fixprodukt knorr+fix maggi+fix soßenpulver =fix =knorr|Soßenbinder
+terrine|||vV|5+minuten+terrine fünf+minuten+terrine yum+yum yumyum instantnudeln instant+nudeln ramen cup+noodles mie+nudeln mienudeln asianudeln|5 Minuten Terrine
+trockenkraeuter||gewuerz|vV|majoran thymian lorbeer lorbeerblatt lorbeerblätter kurkuma chiliflocken knoblauchpulver zwiebelpulver nelken anis sternanis wacholderbeeren kardamom gyrosgewürz grillgewürz pommesgewürz kräuter+der+provence italienische+kräuter hähnchengewürz lebkuchengewürz spekulatiusgewürz pizzagewürz bohnenkraut liebstöckel estragon kerbel|Italienische Kräuter
+salbei|Salbei_(Salvia_officinalis)_mit_einem_Peronospora_salviae-officinalis_Befall_-_Hinrichs-Berger-1.jpg||O|salbei
+suessstoff|||vV|süßstoff stevia erythrit xylit birkenzucker
+backzutat|||vV|backoblaten =oblaten schokotropfen zuckerguss marzipanrohmasse orangeat zitronat lebensmittelfarbe backmischung backmischungen kuchenmischung schokoglasur kuchenglasur glasur zuckerschrift fondant tortendeko backzutaten|Backmischung
+trockenobst|||vV|trockenobst trockenfrüchte trockenpflaumen softpflaumen getrocknete+aprikosen trockenaprikosen
+kuerbiskerne|||vV|kürbiskerne
+foermchen|||V|muffinförmchen papierförmchen backförmchen|Muffinförmchen
+adventskalender|||uS|adventskalender
+fruchtsaft2||saft|vG|kirschsaft bananensaft tomatensaft möhrensaft karottensaft ananassaft cranberrysaft birnensaft grapefruitsaft kiba mangosaft johannisbeersaft nektar maracujasaft gemüsesaft holundersaft holunderblütensirup rhabarberschorle|Kirschsaft
+malzbier|||vG|malzbier malztrunk *vitamalz *karamalz
+punsch|||aG|punsch glühpunsch
+kinderpunsch||punsch|G|kinderpunsch apfelpunsch
+kartusche|||sG|sodastream sodastream+kartusche sprudelkartusche co2-zylinder co2+zylinder co2 kohlensäurezylinder sodastream-zylinder|Sodastream-Zylinder
+raumduft|||pD|raumduft raumspray lufterfrischer febreze duftspray duftstecker duftstäbchen
+klobuerste|-|spuelbuerste|D|klobürste toilettenbürste wc-bürste
+spuelbuerste|Dish-washing_brush_with_integrated_soap_dispenser.jpg||D|spülbürste spülbürsten flaschenbürste wurzelbürste handbürste nagelbürste =bürste
+gefrierbeutel|-||D|gefrierbeutel frühstücksbeutel brotbeutel zipbeutel zip-beutel brottüten butterbrottüten vakuumbeutel eiswürfelbeutel toppits|Gefrierbeutel
+staubsauger|-||sD|staubsauger staubsaugerbeutel|Staubsaugerbeutel
+klammer|Wooden_clothes_pegs_Wäscheklammern_Nachkriegszeit.JPG||D|wäscheklammer wäscheklammern klammern wäscheständer wäscheleine|Wäscheklammern
+haarspray|Hairspray.JPG||pD|haarkur haarspray haargel haarwachs haarfarbe haarschaum haartönung tönung conditioner trockenshampoo haaröl|Haarspray
+haargummi|Vaga-scrunchie-render.webp||D|haargummi haargummis haarspange haarspangen haarklammer haarklammern haarreif haarreifen zopfgummi zopfgummis|Haargummis
+parfum|-||gD|parfum aftershave after+shave eau+de+toilette
+lippenstift|ChapStick.jpg||D|lippenstift lippenpflege lippenpflegestift labello lippenbalsam
+nagellack|Two_bottles_of_nail_polish.jpg||pD|make-up makeup mascara wimperntusche nagellack nagellackentferner lidschatten kajal concealer schminke|Nagellack
+schere|Small_pair_of_blue_scissors.jpg||p|schere scheren nagelschere nagelfeile pinzette nagelknipser nagelclip haarschere bastelschere
+verband|A_first_aid_box.jpg||D|verbandszeug verbandskasten verband mullbinde mullbinden kompressen kühlpad kühlpads kühlpack wärmflasche taschenwärmer oropax ohrstöpsel zeckenzange|Verbandszeug
+babysnack|||vY|hirsekringel maisstangen babykekse dinkelstangen babysnack|Hirsekringel
+babypuder|-||Y|babypuder babyshampoo babylotion babybad
+trinklern|Anywayup-Cup.jpg||Y|trinklernbecher schnabeltasse trinkbecher
+laetzchen|Little_Girly_Baby_Bib_with_Adorable_Side_Bow.jpg||Y|lätzchen spucktuch spucktücher mullwindel mullwindeln mulltücher
+nagerfutter|-|||hamsterfutter kaninchenfutter nagerfutter meerschweinchenfutter hasenfutter =heu =stroh einstreu kleintierstreu|Hamsterfutter
+topfpflanze|Tomato_plant_2026_G2.jpg||g|topfpflanze zimmerpflanze pflanze pflanzen topfrose kalanchoe glücksklee anzuchtset bubikopf
+orchidee||topfpflanze|g|orchidee orchideen weihnachtsstern primeln stiefmütterchen geranien kaktus hyazinthe hyazinthen
+blumentopf|Plant_Pots.jpg||g|blumentopf blumentöpfe pflanztopf übertopf
+vase||blumentopf|g|blumenvase =vase
+samen|-|||samen rasensamen blumensamen gemüsesamen saatgut blumenzwiebeln tulpenzwiebeln|Blumensamen
+kugel|Christmas_Baubles_7482.jpg||g|christbaumkugel christbaumkugeln weihnachtskugeln lametta weihnachtsdeko|Christbaumkugeln
+lichterkette|-|||lichterkette lichterketten
+kuli||||kugelschreiber kuli kulis füller textmarker edding tinte tintenpatronen tintenkiller|Kugelschreiber
+anspitzer||||anspitzer spitzer
+malblock|-|||malblock malbuch zeichenblock bastelpapier tonpapier buntpapier transparentpapier ausmalbuch bastelblock
+pinsel|Brushes_2.jpg|||pinsel malerpinsel borstenpinsel
+sticker|-|||sticker aufkleber stickerheft glitzersticker|Sticker
+brief|Briefumschlag_(fcm).jpg|||briefumschlag briefumschläge umschlag umschläge briefmarke briefmarken postkarte postkarten geburtstagskarte glückwunschkarte grußkarte weihnachtskarten weihnachtskarte einladungskarten versandtasche paketaufkleber|Briefumschläge
+patrone|-|||druckerpatrone druckerpatronen tintenpatrone toner|Druckerpatronen
+zeitung|A_stack_of_newspapers.jpg|||zeitung zeitschrift zeitschriften comic comics rätselheft kinderzeitschrift
+buch||heft||=buch =bücher kinderbuch
+besteck|-|||plastikbesteck besteck gabel gabeln löffel teelöffel holzbesteck kuchengabeln|Plastikbesteck
+teller||pappteller||=teller =tellern partyteller suppenteller|Teller
+tassen||tasse|g|=tasse =tassen kaffeebecher kaffeetasse|Tassen
+glaeser|-||g|=gläser trinkgläser weingläser wassergläser sektgläser|Gläser
+schuessel||||schüssel schüsseln salatschüssel rührschüssel
+topf|Hahn_16cm_Saucepan.jpg||s|=topf töpfe kochtopf suppentopf
+pfanne|Frying_Pan_2_2019-03-21.jpg||s|=pfanne =pfannen bratpfanne wokpfanne =wok
+schneebesen|Balloon_spiral_ball_whisks.jpg|||schneebesen
+kuechenhelfer|-|||kochlöffel sparschäler dosenöffner flaschenöffner pfannenwender küchenreibe =reibe =sieb messbecher schneidebrett kartoffelstampfer|Kochlöffel
+brotdose|Brotdose_blau.jpg||X|brotdose brotdosen brotbox lunchbox vesperdose frischhaltedose frischhaltedosen tupperdose
+trinkflasche|-|||trinkflasche trinkflaschen thermoskanne thermobecher
+backform|-|||backform backformen springform kastenform kuchenform muffinform muffinblech backblech auflaufform
+ausstecher|-|||ausstechform ausstechformen ausstecher ausstechförmchen plätzchenausstecher|Ausstechformen
+spiesse|-||p|zahnstocher schaschlikspieße schaschlikspieß grillspieße holzspieße partyspieße|Zahnstocher
+besen|20140418_broom2.jpg||s|besen handfeger kehrblech kehrschaufel schrubber staubwedel fegeset
+eimer|Balde.PNG||s|=eimer putzeimer wischeimer wischmopp wischmop mopp bodenwischer abzieher
+socken|Björn_Borg_socks_3.jpg|||socken söckchen kindersocken strümpfe kniestrümpfe strumpfhose strumpfhosen stoppersocken|Socken
+kleidung|-|hemd||t-shirt t-shirts tshirt shirt unterhemd unterhemden bodys schlafanzug schlafanzüge pullover pulli jacke bluse kleid|T-Shirt
+hose|Levi's_506_front.jpg|||=hose =hosen jogginghose jeans
+unterwaesche|-|hose||unterhose unterhosen unterwäsche leggings schlafanzughose badehose badeanzug|Unterhosen
+muetze|Doll,_baby_(AM_2017.117.19-5).jpg|||mütze schal schals winterhandschuhe =handschuhe fäustlinge stirnband
+schuhe|Sailing_boots.jpg|gummistiefel||gummistiefel hausschuhe schuhe sandalen badelatschen flipflops schnürsenkel einlegesohlen|Gummistiefel
+buegeleisen|||s|bügeleisen bügelbrett
+handtuch|Stacks-of-gym-towels-on-wood-bench.jpg|||handtuch handtücher waschlappen badetuch badetücher badvorleger|Handtücher
+kissen|Pillows_on_a_hotel_bed.jpg|||bettwäsche spannbettlaken bettlaken kissen kopfkissen =decke bettdecke kuscheldecke wolldecke|Bettwäsche
+schrauben|Screw_for_wood.JPG||p|schraube schrauben =nägel dübel haken =muttern|Schrauben
+werkzeug|Claw_hammer-1.jpg|hammer|p|hammer zange schraubenzieher schraubendreher zollstock maßband säge bohrer schmirgelpapier schleifpapier spachtel spachtelmasse silikon kabelbinder werkzeug
+kabel|(20241007)_APC_power_strip.jpg||p|verlängerungskabel mehrfachsteckdose steckdosenleiste ladekabel usb-kabel kabel netzteil ladegerät
+taschenlampe|Flashlight.jpg|||taschenlampe stirnlampe
+farbe|Paint_cans.jpg||s|=farbe wandfarbe lack holzlasur farbrolle malerrolle abdeckfolie|Wandfarbe
+schloss|Padlock_klódka_ubt.JPG|||vorhängeschloss fahrradschloss =schloss
+auto|-||p|scheibenwischer eiskratzer scheibenreiniger scheibenwaschmittel frostschutz motoröl adblue autoshampoo =tanken =benzin =diesel|Scheibenwischer
+schneeschieber|Transparent_orange_snow_shovel_against_granite_at_F1.8_02.jpg||s|schneeschieber schneeschaufel
+schlitten|Wooden_sled.jpg||s|schlitten =bob
+obstsalat|||O|obstsalat
+beeren|||T|beerenmischung tk-beeren waldbeeren gemischte+beeren beerenmix tk+beeren|TK-Beeren
+drachenfrucht|Hylocereus_undatus_red_pitahaya.jpg||O|drachenfrucht pitahaya|Drachenfrucht
+sternfrucht|Carambola_Starfruit.jpg|stern|O|sternfrucht karambole
+knollensellerie|Celery_root_(8047803896).jpg||O|knollensellerie sellerieknolle
+romanesco||brokkoli|O|romanesco
+gruenkohl||spinat|O|grünkohl
+spitzkohl||kohl|O|spitzkohl
+pakchoi||salat|O|pak+choi pak+choy radicchio chicorée portulak postelein|Pak Choi
+edamame||bohnengruen|O|edamame
+pfifferlinge||pilz|O|pfifferling pfifferlinge steinpilz steinpilze shiitake austernpilze trüffel|Pfifferlinge
+kurkumawurzel|Curcuma_longa_roots.jpg|ingwer|O|kurkumawurzel|-
+preiselbeeren||cranberry|vV|preiselbeere preiselbeeren wildpreiselbeeren|Preiselbeeren
+baerlauch|-|spinat|O|bärlauch
+zuckerwatte|Pink_and_blue_cotton_candy_sold_on_a_shop.jpg|lolli|S|zuckerwatte
+`;
+const Ekb = {
+  tab() {
+    if (this._t) return this._t; const T = new Map(), W = [], P = [];
+    for (const z of EKT.trim().split('\n')) { const [k, f, b, g, w, n] = z.split('|'), e = w.split(' ')[0].replace(/^[=*]/, '').replace(/\+/g, ' '); T.set(k, { k, f, b: b || k, g: g.replace(/[^a-u]/g, ''), v: g.includes('v'), c: EK_ABT[(g.match(/[A-Z]/) || [])[0]] || '', n: n === '-' ? '' : n || e[0].toUpperCase() + e.slice(1) }); for (const x of w.split(' ')) { const m = x[0] === '*', nur = m || x[0] === '=', y = norm(x.slice(nur ? 1 : 0).replace(/\+/g, ' ')); (y.includes(' ') ? P : W).push([y, k, nur, m]); } }
+    return this._t = { T, W, P };
+  },
+  /* „Bio-Bananen“ → { k: 'banane', n: Punkte, m: Marke? } · das letzte Wort einer Zusammensetzung zählt mehr als das erste (Apfelsaft ist Saft) */
+  _f: new Map(),
+  finde(text) { let f = this._f.get(text); if (f === undefined) { if (this._f.size > 600) this._f.clear(); this._f.set(text, f = this.such1(text)); } return f; },
+  /* nur = Filter für die Abteilung. y = das Wort der Tabelle, das gepasst hat */
+  such1(text, nur) {
+    const { W, P, T } = this.tab(), ws = norm(text).replace(/(^|[^a-z])bio-(?=[a-z])/g, '$1').split(/[^a-z0-9-]+/).filter(Boolean), alles = ' ' + ws.join(' ') + ' '; let best = null; const nimm = (k, n, m, y) => { if (m) n += 200; if ((!best || n > best.n) && (!nur || nur(T.get(k).c))) best = { k, n, m: !!m, y }; };
+    for (const [y, k, , m] of P) if (alles.includes(' ' + y + ' ')) nimm(k, 2000 + y.length * 10, m, y);
+    /* zusammengesetzt, aber getrennt oder mit Strich geschrieben: „Raclette Käse“, „Hähnchen-Brustfilet“ */
+    const X = this._x || (this._x = new Map(W.map(z => [z[0], z]))); ws.forEach((w, i) => { for (const j of [w.includes('-') ? w.replace(/-/g, '') : '', ws[i + 1] ? (w + ws[i + 1]).replace(/-/g, '') : '']) { const z = j && X.get(j); if (z) nimm(z[1], 1400 + j.length * 10, z[3], z[0]); } const t = w.includes('-') && X.get(w.split('-').pop()); if (t && t[2] && !t[3]) nimm(t[1], 900 + t[0].length * 5, 0, t[0]); });
+    ws.forEach((w, i) => { for (const [y, k, ganz, m] of W) { const v = i ? 0 : 60; if (w === y) nimm(k, 1000 + y.length * 5 + v, m, y); else if (!ganz && y.length > 3) { if (w.endsWith(y) && !(EK_NEIN[y] && EK_NEIN[y].test(w))) nimm(k, 600 + y.length * 10 + v / 2, 0, y); else if (w.startsWith(y)) nimm(k, (EK_REST.test(w.slice(y.length)) ? 600 : 300) + y.length * 5, 0, y); } } });
+    return best;
+  },
+};
+const Ang = {
+  PAUSE: 3000, FLY: 'https://endpoints.leaflets.schwarz/v4/flyer?region_id=0&flyer_identifier=', LFD: 'latest-leaflet-f5771509-f19a-11e9-b196-005056ab0fb6',
+  stamm: w => { const x = norm(w).replace(/[^a-z0-9]/g, ''); return (EK_GLEICH[x] || x).replace(/(en|er|es|e|n|s)$/, ''); },
+  zeit(f) { const d = (String(f.title || '').match(/\d{1,2}\.\d{1,2}\.20\d\d/g) || []).map(this.dat), a = z => String(z || '').slice(0, 10); return d.length > 1 ? [d[0], d[1]] : [a(f.startDate || f.offerStartDate), a(f.endDate || f.offerEndDate)]; },
+  dat: s => { const m = String(s || '').match(/(\d{1,2})\.(\d{1,2})\.(20\d\d)/); return m ? m[3] + '-' + m[2].padStart(2, '0') + '-' + m[1].padStart(2, '0') : ''; },
+  doc: t => new DOMParser().parseFromString(t, 'text/html'),
+  sache(t, nur) { const f = Ekb.such1(t, nur && (c => nur.includes(c || 'sonst'))); return f && f.n >= 600 ? f : null; },
+  async text(u) { const r = await fetch(/^https:\/\/(www|prospekte?|penny-publish|beilagen-online)\./.test(u) ? 'https://familienplaner.unlegal.workers.dev/laden?u=' + encodeURIComponent(u) : u, { credentials: 'omit', referrerPolicy: 'no-referrer' }), t = await r.text(); if (!r.ok) { let e = ''; try { e = JSON.parse(t).err; } catch (f) { } throw new Error(e || 'Antwort ' + r.status); } return t; }
+};
+const Pro = {
+  HEFT: { lidl: 's', kaufland: 's', aldi: 'p', hit: 'h', penny: 'b', hagebau: 'g', bauhaus: 'u' }, MARKT: { hit: 'Hit', penny: 'Penny' }, FEST: { hagebau: 'https://beilagen-online.hagebau.com/markets/19391/', bauhaus: 'https://prospekte.bauhaus.info/bauhaus-handzettel/bauhaus-handzettel-20261/werbung-kw51/' }, SFLY: 'https://endpoints.leaflets.schwarz/v4/flyer?region_id=', ALDI: 'https://prospekt.aldi-sued.de', _h: {},
+  wer: () => D.m || D.id,
+  alle() { return SN_LAD.map(([id, n, g, f, s, u, h]) => ({ id, n, g, f, s, u, h })).concat(Object.entries(getP(S(), 'ag/pe') || {}).filter(([, x]) => x && x.n).map(([id, x]) => ({ id, n: x.n, u: x.u || '', g: 'x', f: '#5B6472', s: '#fff', eigen: 1 }))); },
+  von(id) { return this.alle().find(x => x.id === id) || { id, n: id, u: '', f: '#5B6472', s: '#fff' }; },
+  wahl() { const p = getP(S(), 'ag/p/' + this.wer()); return p && Array.isArray(p.l) ? p.l : null; },
+  /* schaut sich irgendjemand diesen Laden an? Nur dann wird sein Prospekt geholt */
+  will(id) { return Object.values(getP(S(), 'ag/p') || {}).some(p => p && Array.isArray(p.l) && p.l.includes(id)); },
+  link: u => { u = String(u || '').trim(); if (u && !/^https?:\/\//i.test(u)) u = 'https://' + u; return /^https?:\/\/[^\s"'<>.]+\.[^\s"'<>]+$/i.test(u) ? u : ''; },
+  url(id) { const x = this.von(id); return this.link(getP(S(), 'ag/pu/' + id)) || this.link(x.u) || (this.KIM[id] ? this.kim(id) : '') || 'https://www.google.com/search?q=' + encodeURIComponent('Prospekt ' + x.n + ' aktuell'); },
+
+  /* ---- Prospekte, die man direkt hier blättert ---- */
+  st(id) { return getP(S(), 'ag/f/' + id) || {}; },
+  hefte(id) { return Object.entries(this.st(id).h || {}).map(([k, h]) => ({ ...h, k, v: k.slice(0, 10), b: k.slice(11, 21) })).filter(h => (h.p || h.r) && h.b >= Dt.add(Dt.today(), -13)).sort((a, b) => a.v < b.v ? -1 : a.v > b.v ? 1 : a.b < b.b ? 1 : a.b > b.b ? -1 : a.k < b.k ? -1 : 1); },
+  /* der laufende, sonst der nächste, sonst der letzte */
+  jetzt(id) { const td = Dt.today(), L = this.hefte(id), J = L.filter(h => h.v <= td && h.b >= td); return (J.length > 1 && J[0].r ? J.slice().sort((a, b) => a.v < b.v ? 1 : a.v > b.v ? -1 : (b.z || 0) - (a.z || 0))[0] : J[0]) || L.find(h => h.v > td) || L[L.length - 1]; },
+  wort(h) { const td = Dt.today(), lang = Dt.diff(h.v, h.b) > 10, z = h.b < td; if (h.o || lang && h.v <= td) return z ? 'Vorbei' : 'Aktuell'; const n = Math.round(Dt.diff(Dt.weekStart(td), Dt.weekStart(h.v)) / 7); return z ? (n < -1 ? 'Vorletzte Woche' : 'Letzte Woche') : n < 1 ? 'Diese Woche' : n === 1 ? 'Nächste Woche' : 'In ' + n + ' Wochen'; },
+  spanne: h => h.o ? h.n : snDm(h.v) + ' bis ' + snDm(h.b),
+  /* gibt es nichts zu tun, kommt null zurück (sonst zeichnete sich die Seite endlos neu) */
+  hole(id, jetzt) {
+    if (this._h[id]) return this._h[id]; const x = this.st(id); if (!this.HEFT[id] || navigator.onLine === false || !jetzt && x.t && !(x.e === 'Ort fehlt' && this.ort().length > 1) && Date.now() - x.t < (x.e || !this.jetzt(id) ? 36e5 : 8 * 36e5)) return null;
+    return this._h[id] = (async () => {
+      const H = { ...(x.h || {}) }, td = Dt.today(); let err = '', z = x.m ? { m: x.m } : {}; try { z = await this['hol_' + this.HEFT[id]](id, H) || {}; } catch (e) { err = String(e.message || e).slice(0, 80); Log.add('Prospekt ' + this.von(id).n + ': ' + err); }
+      for (const [k, h] of Object.entries(H)) { const v = (x.h || {})[k]; if (k.slice(11, 21) < Dt.add(td, -13)) { if (h.p) Blobs.del(h.p); if (h.x) Blobs.del(h.x); delete H[k]; } else if (!v || v.a && !h.a) H[k] = { ...h, a: v ? v.a : Date.now() }; }      // a: seit wann bekannt (für den roten Punkt)
+      Store.set('ag/f/' + id, { t: Date.now(), ...(Object.keys(H).length ? { h: H } : {}), ...(err ? { e: err } : {}), ...z });
+    })().finally(() => { delete this._h[id]; });
+  },
+  /* S = Seiten [[Bild, groß], …]; die Liste liegt im Bildspeicher, damit der Prospekt auch nach seiner Woche noch da ist */
+  async leg(id, H, v, b, S, o, T) {
+    if (!/^20\d\d-\d\d-\d\d$/.test(v || '') || !/^20\d\d-\d\d-\d\d$/.test(b || '') || !S.length) return; const k = v + '_' + b, alt = H[k] && H[k].z === S.length ? H[k] : null, nr = id + k.replace(/\D/g, ''), text = !!T && T.some(Boolean); if (alt && (alt.x || !text)) return;
+    const p = 'ph' + nr, x = 'pt' + nr; await Blobs.put(p, 'Prospekt 1\n' + JSON.stringify(S)); if (text) await Blobs.put(x, 'Texte 1\n' + JSON.stringify(T)); H[k] = { ...(alt || {}), ...o, p, z: S.length, ...(text ? { x } : {}) };
+  },
+  bild: u => /^https:\/\/([a-z0-9-]+\.)*leaflets\.schwarz\/[^"'<>\s]+$/.test(u || '') ? u : '',
+  nimmS(id, H, f) { const [v, b] = Ang.zeit(f || {}), P = ((f || {}).pages || []).filter(p => this.bild(p.image)), S = P.map(p => [this.bild(p.image), this.bild(p.zoom) || this.bild(p.image), this.bild(p.thumbnail)]), u = this.link(f && f.flyerUrlAbsolute); return this.leg(id, H, v, b, S, { n: String(f && f.name || '').slice(0, 60), c: this.bild(((f || {}).pages || [{}])[0].thumbnail) || (S[0] || [])[0] || '', ...(u ? { u } : {}) }, P.map(p => this.rein(p.altText + ' ' + p.keyWords))); },
+  /* Lidl: der neueste und die, die er selbst nennt. Kaufland: Die Kennung besteht aus Markt und Kalenderwoche */
+  async hol_s(id, H) {
+    const td = Dt.today(), lies = async (i, r) => JSON.parse(await Ang.text(this.SFLY + r + '&flyer_identifier=' + encodeURIComponent(i))).flyer;
+    if (id === 'lidl') { const f = await lies(Ang.LFD, 0); if (!f) throw new Error('kein Prospekt gefunden'); await this.nimmS(id, H, f); for (const r of f.relatedFlyers || []) { const z = Ang.zeit(r); if (!/aktionsprospekt/i.test(r.name || '') || !z[0] || (y => y && (y.x || y.a))(H[z[0] + '_' + z[1]]) || z[0] > Dt.add(td, 21) || !/^[\w-]{5,120}$/.test(r.slug || '')) continue; await sleep(Ang.PAUSE / 3); await this.nimmS(id, H, await lies(r.slug, 0)); } return; }
+    const m = (String(getP(S(), 'ag/pu/' + id) || '').match(/KDZ1_(\d{4})_|\/ar\/(\d{4})/) || []).slice(1).find(Boolean) || '3000'; let ok = 0, err = null;
+    for (const d of [td, Dt.add(td, 7)]) try { await this.nimmS(id, H, await lies('DE_de_KDZ1_' + m + '_D' + pad(Dt.kw(d)) + '-P', m)); ok++; } catch (e) { err = err || e; }
+    if (!ok) throw err;
+  },
+  /* Aldi Süd: Die Übersicht nennt die Kennungen (kw53-26-op-mp). Beim ersten Mal wird der von letzter Woche unter derselben Endung gesucht */
+  async hol_p(id, H) {
+    const t = await Ang.text('https://www.aldi-sued.de/prospekte'), K = [...new Set([...t.matchAll(/prospekt\.aldi-sued\.de(?:\\?\/)+(kw\d\d-\d\d[a-z0-9-]{0,24})/g)].map(m => m[1]))].slice(0, 4), hat = k => Object.values(H).some(h => h.i === k && (h.x || h.a)); if (!K.length) throw new Error('keine Prospekte gefunden');
+    const hol = async k => {
+      const j = JSON.parse(await Ang.text(this.ALDI + '/' + k + '/spreads.json')), P = (Array.isArray(j) ? j : []).flatMap(s => s && s.pages || []), b = (i, ...g) => { const u = g.map(x => (i || {})['at' + x]).find(Boolean); return /^\/[\w/.-]+\.(jpe?g|png|webp)$/.test(u || '') ? this.ALDI + u : ''; }, Q = P.filter(p => b(p.images, 1200, 1000, 800)), S = Q.map(p => [b(p.images, 1200, 1000, 800), b(p.images, 2400, 2000, 1600, 1200), b(p.images, 400, 600, 200)]), [v, e] = this.woche(k, P[0] && P[0].text);
+      await this.leg(id, H, v, e, S, { n: 'Prospekt', c: P[0] ? b(P[0].images, 600, 800, 1000) : '', u: this.ALDI + '/' + k, i: k }, Q.map(p => this.rein(p.text)));
+    };
+    let err = null; for (const k of K) if (!hat(k)) { await sleep(Ang.PAUSE / 2); try { await hol(k); } catch (e) { err = e; } } if (!Object.keys(H).length && err) throw err;
+    if (!Object.keys(H).some(k => k.slice(11, 21) < Dt.today())) { const k = K.slice().sort((a, b) => this.woche(a)[0] < this.woche(b)[0] ? -1 : 1)[0], d = Dt.add(this.woche(k)[0], -7), alt = 'kw' + pad(Dt.kw(d)) + '-' + Dt.add(d, 3).slice(2, 4) + k.slice(7); if (!hat(alt)) try { await sleep(Ang.PAUSE / 2); await hol(alt); } catch (e) { } }
+  },
+  /* „kw53-26…“ und „Gültig von Mo. 28.12. – Sa. 2.1.“ → [2026-12-28, 2027-01-02] */
+  woche(k, text) {
+    const w = String(k).match(/^kw(\d\d)-(\d\d)/); if (!w) return ['', '']; const mo = Dt.add(Dt.weekStart('20' + w[2] + '-01-04'), (+w[1] - 1) * 7), m = String(text || '').match(/ltig von\D*(\d{1,2})\.(\d{1,2})\.\s*[–-]\D*(\d{1,2})\.(\d{1,2})\./);
+    if (!m) return [mo, Dt.add(mo, 5)]; const nah = (t, o) => [-1, 0, 1].map(j => (+mo.slice(0, 4) + j) + '-' + pad(+o) + '-' + pad(+t)).sort((a, b) => Math.abs(Dt.diff(mo, a)) - Math.abs(Dt.diff(mo, b)))[0]; return [nah(m[1], m[2]), nah(m[3], m[4])];
+  },
+  /* ---- Läden mit eigenem Prospekt je Markt: der ausgesuchte (ag/mk/<Laden>), sonst der nächste zum Ort der Familie (Einstellungen → Wetter) ---- */
+  _mk: {}, doc: t => new DOMParser().parseFromString(t, 'text/html'), wert: s => { try { return JSON.parse('"' + s + '"'); } catch (e) { return s; } },
+  maerkte(id) {
+    return this._mk[id] = this._mk[id] || (async () => {
+      if (id === 'hit') { const t = (await Ang.text('https://www.hit.de/maerkte')).replace(/&quot;/g, '"').replace(/\\\//g, '/'), M = new Map(); for (const m of t.matchAll(/"url":"https:\/\/www\.hit\.de\/maerkte\/([a-z0-9-]{2,60})","name":"([^"]+)","street":"([^"]*)","zip":"(\d{5})","city":"([^"]*)","location":\{"longitude":([\d.]+),"latitude":([\d.]+)\}/g)) M.set(m[1], { id: m[1], n: 'Hit ' + this.wert(m[2]), s: this.wert(m[3]), z: m[4], o: this.wert(m[5]), la: +m[7], lo: +m[6] }); return [...M.values()]; }
+      return (JSON.parse(await Ang.text('https://www.penny.de/.rest/market')) || []).filter(m => m && m.wwIdent && m.marketName).map(m => ({ id: String(m.wwIdent), n: String(m.marketName), s: String(m.streetWithHouseNumber || ''), z: String(m.zipCode || ''), o: String(m.city || ''), la: +m.latitude || 0, lo: +m.longitude || 0, u: [m.flippingBookURL, m.nextWeekFlippingBookURL] }));
+    })().then(L => { if (!L.length) throw new Error('keine Märkte gefunden'); return L; }).catch(e => { delete this._mk[id]; throw e; });
+  },
+  weit(m, c) { const r = Math.PI / 180, x = (m.lo - c.lon) * r * Math.cos((m.la + c.lat) / 2 * r), y = (m.la - c.lat) * r; return Math.sqrt(x * x + y * y) * 6371; },
+  async markt(id) {
+    const g = getP(S(), 'ag/mk/' + id); if (g && g.id) return { id: g.id, n: g.n, s: g.s || '' }; const c = setting('city', null), o = c ? c.lat + ',' + c.lon : '', da = this.st(id).m; if (!c) throw new Error('Ort fehlt'); if (da && da.o === o) return da;
+    const m = (await this.maerkte(id)).filter(y => y.la).sort((a, b) => this.weit(a, c) - this.weit(b, c))[0]; if (!m) throw new Error('kein Markt gefunden'); return { id: m.id, n: m.n, s: m.s, o };
+  },
+  /* „28.12.2026 – 2.1.2027“, „vom 02.01.2027 bis zum 30.01.2027“, sonst die Kalenderwoche */
+  zeitraum(t, titel) {
+    const m = String(t || '').match(/(\d{1,2})\.(\d{1,2})\.(20\d\d)\s*(?:[–—-]|bis(?:\s+zum)?)\s*(?:\p{L}+,?\s*)?(\d{1,2})\.(\d{1,2})\.(20\d\d)/u); if (m) return [m[3] + '-' + pad(+m[2]) + '-' + pad(+m[1]), m[6] + '-' + pad(+m[5]) + '-' + pad(+m[4])];
+    const k = String(titel || '').match(/KW\s?-?(\d{1,2})/i), td = Dt.today(); if (!k || +k[1] < 1 || +k[1] > 53) return null;
+    const mo = [-1, 0, 1].map(j => Dt.add(Dt.weekStart((+td.slice(0, 4) + j) + '-01-04'), (+k[1] - 1) * 7)).sort((a, b) => Math.abs(Dt.diff(a, td)) - Math.abs(Dt.diff(b, td)))[0]; return [mo, Dt.add(mo, 5)];
+  },
+  /* Die offizielle Blätter-Seite des Ladens, in der App gezeigt. Unter derselben Adresse liegt später ein anderer Prospekt: dann ersetzt der neue den alten */
+  rahm(H, z, o) { const k = z[0] + '_' + z[1]; for (const j of Object.keys(H)) if (H[j].u === o.u && j !== k) delete H[j]; H[k] = { r: 1, ...o }; },
+  titelbild(d, u) { const m = d.querySelector('meta[property="og:image"]'), a = m && m.getAttribute('content'); try { const z = a && new URL(a, u); return z && z.protocol === 'https:' ? z.href : ''; } catch (e) { return ''; } },
+  /* Hit nennt alle Seiten als Bilder */
+  async hol_h(id, H) {
+    const m = await this.markt(id), u = 'https://www.hit.de/maerkte/' + m.id + '/prospekte/wochenprospekt', x = (await Ang.text(u)).replace(/&quot;/g, '"').replace(/\\\//g, '/'), i = x.indexOf('"first_page"'), z = (i < 0 ? x : x.slice(i)).match(/"validFrom":"(20\d\d-\d\d-\d\d)[^"]*","validTo":"(20\d\d-\d\d-\d\d)/), B = {}; let wer = '';
+    for (const b of x.matchAll(/https:\/\/img\.hit\.de\/prospekt\/pdf\/([\w\/.-]+?)_(\d{3,4})px-(\d{1,3})\.webp/g)) { wer = wer || b[1]; if (b[1] === wer) (B[b[3]] = B[b[3]] || {})[b[2]] = b[0]; }
+    const L = Object.keys(B).map(Number).sort((a, b) => a - b).map(n => { const g = B[n], k = Object.keys(g).map(Number).sort((a, b) => a - b); return [g[k.find(y => y >= 800) || k[k.length - 1]], g[k[k.length - 1]]]; }); if (!z || !L.length) throw new Error('kein Prospekt gefunden');
+    await this.leg(id, H, z[1], z[2], L, { n: 'Wochenprospekt', c: L[0][0], u }); return { m };
+  },
+  /* Penny: Die Marktliste nennt die Blätter-Seite. Sie ist groß, darum nur, wenn etwas fehlt: der laufende Prospekt oder ab Freitag der für die nächste Woche */
+  async hol_b(id, H) {
+    const td = Dt.today(), K = Object.keys(H), da = this.st(id).m, m = await this.markt(id); if (da && da.id === m.id && K.some(k => k.slice(0, 10) <= td && k.slice(11, 21) >= td) && (Dt.dow(td) < 5 || K.some(k => k.slice(0, 10) > td))) return { m };
+    const q = (await this.maerkte(id)).find(y => y.id === m.id); if (!q) throw new Error('Markt nicht gefunden'); let err = null;
+    for (const u of new Set(q.u)) { if (!/^https:\/\/penny-publish\.blaetterkatalog\.de\/frontend\/getcatalog\.do\?catalogId=\d+$/.test(u || '') || Object.values(H).some(h => h.u === u)) continue; try { const d = this.doc(await Ang.text(u)), z = this.zeitraum(d.body && d.body.textContent, d.title); if (!z) throw new Error('kein Datum im Prospekt'); this.rahm(H, z, { n: 'Handzettel', u }); } catch (e) { err = e; } await sleep(Ang.PAUSE / 3); }
+    if (err && !Object.keys(H).length) throw err; return { m };
+  },
+  /* eigene Adresse („Adresse ändern“), wenn sie zur Blätter-Seite des Ladens gehört, sonst die bekannte */
+  fest(id, rx) { const e = this.link(getP(S(), 'ag/pu/' + id)); return rx.test(e) ? e : this.FEST[id]; },
+  /* Hagebau: Unter dieser Adresse liegt immer die neueste Beilage */
+  async hol_g(id, H) {
+    const u = this.fest(id, /^https:\/\/beilagen-online\.hagebau\.com\/markets\/\d{2,7}\/$/), d = this.doc(await Ang.text(u)), t = d.querySelector('meta[name=description]'), z = this.zeitraum(t && t.getAttribute('content')); if (!z) throw new Error('kein Datum in der Beilage'); this.rahm(H, z, { n: 'Beilage', c: this.titelbild(d, u), u });
+  },
+  /* Bauhaus sagt dem Prospekt kein Ende an: Er gilt als aktuell, solange es ihn gibt. Findet sich keiner, zeigt die App die Angebots-Seite, dort ist der neueste verlinkt */
+  async hol_u(id, H) {
+    const u = this.fest(id, /^https:\/\/prospekte\.bauhaus\.info\/([a-z0-9-]{2,60}\/){1,5}$/); let t = ''; try { t = await Ang.text(u); } catch (x) { if (!/ 404/.test(x.message)) throw x; }
+    const d = t && this.doc(t), z = d && this.zeitraum('', d.title); for (const k of Object.keys(H)) if (!z || H[k].u !== u) delete H[k]; if (z && Dt.diff(z[0], Dt.today()) < 56) this.rahm(H, [z[0], Dt.add(z[0], 62)], { o: 1, n: d.title.replace(/^.*?(KW\s?\d+).*$/i, 'Prospekt $1'), c: this.titelbild(d, u), u }); else for (const k of Object.keys(H)) delete H[k];
+  },
+  async seiten(h) { const t = await Blobs.get(h.p); if (!/^Prospekt 1\n/.test(t || '')) return []; try { return JSON.parse(t.slice(11)); } catch (e) { return []; } },
+  /* der Angebots-Melder liest den Lidl-Prospekt ohnehin: gleich mit merken, wenn ihn jemand ausgesucht hat */
+  async nebenbei(f) { if (!f || !this.will('lidl') || this._h.lidl) return; const x = this.st('lidl'), H = { ...(x.h || {}) }, vor = JSON.stringify(H); await this.nimmS('lidl', H, f); if (JSON.stringify(H) === vor) return; for (const k of Object.keys(H)) if (!(x.h || {})[k]) H[k] = { ...H[k], a: Date.now() }; Store.set('ag/f/lidl', { t: x.t || Date.now() - 9 * 36e5, h: H }); },
+  /* einmal am Tag am Wand-Tablet: damit der von letzter Woche auch da ist, wenn ihn vorher niemand geöffnet hat */
+  async lauf() { for (const id of Object.keys(this.HEFT)) if (this.will(id) && Date.now() - (this.st(id).t || 0) > 20 * 36e5) await this.hole(id, 1); },
+
+  /* ---- Anzeigen ---- */
+  /* kein Titelbild vom Laden: vier Angebote aus vier Abteilungen, die in dieser Woche gelten */
+  mini(id, h) {
+    if (id !== 'penny' || !h) return ''; if (!Ang._id && !this._mi && Object.keys(Ang.st('p') || {}).length) { this._mi = 1; Ang.bereit().then(() => Spar.mal()); } const L = Ang.L.filter(o => o.s === 'p' && o.g && o.p > 0 && (!o.b || o.b >= h.v) && (!o.v || o.v <= h.b)), K = [], da = new Set(); for (const o of L) if (!da.has(o.k || o.c)) { da.add(o.k || o.c); K.push(o); } for (const o of L) if (K.length < 4 && !K.includes(o)) K.push(o);
+    return K.length < 4 ? '' : '<span class="sn-mi">' + K.slice(0, 4).map(o => '<i><img src="' + esc(o.u || o.g) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><em>' + Ang.eur(o.p).replace(/\s*€/, '') + '</em></i>').join('') + '</span>';
+  },
+  _ohne: new Set(),
+  kachel(x) {
+    const art = this.HEFT[x.id], st = this.st(x.id), h = art && this.jetzt(x.id), leer = !h && st.k, eig = !!art && !leer, frei = eig && !h && this.RAHMEN[x.id], bi = h && h.c && !this._ohne.has(h.c), mi = !bi && this.mini(x.id, h), neu = eig && this.istNeu(x.id), i = '<span class="sn-f' + (bi || mi ? ' bild' : '') + '" style="--f:' + x.f + ';--s:' + x.s + '">' + (mi || '') + (bi ? '<img src="' + esc(h.c) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">' : '') + '<b>' + esc(x.n) + '</b></span>' + (neu ? '<i class="sn-pkt" aria-label="Neuer Prospekt"></i>' : '') + '<small>' + (eig ? (h ? this.wort(h) + '<br>' + esc(this.spanne(h)) : st.e === 'Ort fehlt' ? (this.MARKT[x.id] ? 'Markt wählen' : 'ansehen') : frei && st.t ? esc(x.h) : st.e ? (this.KIM[x.id] ? 'ansehen' : 'gerade nicht zu erreichen') : 'wird geholt …') : (leer ? 'gerade kein Prospekt' : esc(x.h || 'zum Laden')) + '\u00a0↗') + '</small>';
+    return eig ? '<button type="button" class="sn-k" data-act="snHeft" data-l="' + x.id + '">' + i + '</button>' : '<a class="sn-k" href="' + esc(this.url(x.id)) + '" target="_blank" rel="noopener noreferrer">' + i + '</a>';
+  },
+  seite() {
+    const w = this.wahl(); if (!w || !w.length) return '<div class="card sn-leer"><p><b>Welche Prospekte willst du sehen?</b></p><p>Jeder sucht sich seine eigenen Läden aus. Du kannst sie jederzeit ändern.</p><button type="button" class="btn pri" data-act="snWahl">Läden aussuchen</button></div>';
+    const L = w.map(id => this.von(id)).filter(x => x.n !== x.id || x.eigen), hol = L.filter(x => this.HEFT[x.id]), q = (UI.p.sq || '').trim(); for (const x of hol) { const h = !this._h[x.id] && this.hole(x.id); if (h) h.then(() => Spar.mal()); } this.anfang(w);
+    const such = '<div class="agsearch"><span>' + ic('search') + '</span><input class="inp" type="search" data-k="sq" placeholder="In allen Prospekten suchen" value="' + esc(UI.p.sq || '') + '" enterkeyhint="search" autocomplete="off" aria-label="In allen Prospekten suchen"></div>'; if (q.length > 1) return such + this.gesucht(q);
+    const ohne = L.some(x => !this.HEFT[x.id] || this.st(x.id).k), kim = hol.some(x => this.KIM[x.id]);
+    return such + '<div class="sn-g">' + L.map(x => this.kachel(x)).join('') + '<button type="button" class="sn-k plus" data-act="snWahl"><span class="sn-f"><b>＋</b></span><small>Läden aussuchen</small></button></div><p class="hint">Antippen öffnet den Prospekt hier in der App. Ein roter Punkt heißt: neu, noch nicht angeschaut.' + (kim ? ' Manche Läden sperren ihren Prospekt für andere Apps. Die zeigt die App über Kimbino, dort ist Werbung dazwischen.' : '') + (ohne ? ' Alles mit ↗ öffnet die Seite des Ladens.' : '') + '</p>';
+  },
+  /* Diese Angebots-Seiten lassen sich in der App zeigen */
+  RAHMEN: { bauhaus: 'https://www.bauhaus.info/ad/angebote' },
+  heft(id, k0) {
+    const x = this.von(id), sh = Sheet.open({ title: esc(x.n), wide: true, cls: 'sn-heft', html: '<div class="sn-wo" role="group"></div><div class="sn-s"></div><div class="sn-mk"></div>' }), wo = $('.sn-wo', sh.el), box = $('.sn-s', sh.el), mk = $('.sn-mk', sh.el), frei = this.RAHMEN[id], kim = this.KIM[id], vor = this.gesehen()[id]; let k = k0 || (this.jetzt(id) || {}).k, S = [], T = [], da = null, akt = null; this.sah(id);
+    const rahmen = u => { sh.el.querySelector('.sheet').classList.add('rah'); box.innerHTML = '<iframe class="sn-fr" title="Prospekt von ' + esc(x.n) + '" src="' + esc(u) + '" sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-forms" referrerpolicy="no-referrer" allow="fullscreen"></iframe>'; };
+    /* der Text der Seiten, die gerade zu sehen sind */
+    const seite = () => { if (!T.length) return ''; const r = sh.body.getBoundingClientRect(); return $$('.sn-p', box).filter(p => { const q = p.getBoundingClientRect(); return q.bottom > r.top + 60 && q.top < r.bottom - 60; }).map(p => (T[+p.dataset.n] || {}).t || '').join(' '); };
+    const mal = async () => {
+      const L = this.hefte(id), h = k === '*' ? null : L.find(y => y.k === k) || this.jetzt(id), alle = frei && (k === '*' || !h), m = this.MARKT[id] && this.st(id).m, u = alle ? frei : h ? h.f && !h.u ? h.f : h.u || this.url(id) : kim ? this.kim(id) : this.url(id), dop = {}; akt = h; for (const y of L) dop[y.v + y.b] = (dop[y.v + y.b] || 0) + 1;
+      wo.innerHTML = L.map(y => '<button type="button" class="chip" data-k="' + y.k + '" aria-pressed="' + !!(h && y.k === h.k) + '"><b>' + this.wort(y) + (vor && y.a > vor && y.b >= Dt.today() ? ' <i class="sn-neuch">neu</i>' : '') + '</b><small>' + esc(this.spanne(y) + (dop[y.v + y.b] > 1 ? y.r && y.z ? ' · ' + y.z + ' Seiten' : y.n && !y.o ? ' · ' + y.n : '' : '')) + '</small></button>').join('') + (frei && L.length ? '<button type="button" class="chip" data-k="*" aria-pressed="' + !!alle + '"><b>Alle Angebote</b><small>Seite von ' + esc(x.n) + '</small></button>' : ''); wo.hidden = !wo.innerHTML;
+      mk.innerHTML = '<div class="row c"><button type="button" class="btn pri" data-x="zl">🛒 Auf die Liste</button>' + (h && h.f && h.u ? '<a class="btn ghost" href="' + esc(h.f) + '" target="_blank" rel="noopener noreferrer">PDF ↗</a>' : '') + '<a class="btn ghost" href="' + esc(u) + '" target="_blank" rel="noopener noreferrer" aria-label="Im Browser öffnen">Browser ↗</a></div>' + (this.MARKT[id] ? '<button type="button" class="sn-qu" data-x="mk">📍 ' + (m ? esc(m.n) + ' · <u>ändern</u>' : '<u>Markt wählen</u>') + '</button>' : kim ? '<small class="sn-qu">Angezeigt über Kimbino, mit Werbung dazwischen</small>' : '');
+      const neu = alle ? '*' : h ? h.k : ''; if (da === neu && (neu || this._h[id])) return; da = neu; if (h) k = h.k;
+      if (alle) return rahmen(frei); if (h && h.r && h.u) return rahmen(h.u); if (!h && kim && !this._h[id]) return rahmen(this.kim(id)); sh.el.querySelector('.sheet').classList.remove('rah');
+      if (h && h.f) { box.innerHTML = '<div class="empty">Diesen Prospekt gibt es bei ' + esc(x.n) + ' als PDF.</div><div class="row c"><a class="btn pri" href="' + esc(h.f) + '" target="_blank" rel="noopener noreferrer">Prospekt öffnen ↗</a></div>'; return; }
+      if (!h) { box.innerHTML = '<div class="empty">' + (this._h[id] ? 'Der Prospekt wird geholt …' : this.st(id).e === 'Ort fehlt' ? 'Welcher Markt ist eurer?' : 'Der Prospekt ist gerade nicht zu erreichen.') + '</div>'; return; }
+      [S, T] = await Promise.all([this.seiten(h), this.texte(h)]); if (da !== h.k) return;
+      box.innerHTML = S.length ? '<div class="sn-bl">' + S.map((s, n) => '<button type="button" class="sn-p" data-n="' + n + '" aria-label="Seite ' + (n + 1) + ' groß"><img src="' + esc(s[0]) + '" alt="" loading="' + (n < 3 ? 'eager' : 'lazy') + '" decoding="async" referrerpolicy="no-referrer"><i>' + (n + 1) + '</i></button>').join('') + '</div>' : '<div class="empty">Die Seiten lassen sich gerade nicht laden.</div>'; sh.body.scrollTop = 0;
+    };
+    sh.el.addEventListener('click', e => { const b = e.target.closest('[data-k]'), p = e.target.closest('.sn-p'); if (e.target.closest('[data-x=mk]')) { sh.close(); return setTimeout(() => this.marktWahl(id), 60); } if (e.target.closest('[data-x=zl]')) return Lock.need('ls', () => this.zettel(id, { h: akt, t: seite() })); if (b) { k = b.dataset.k; mal(); } else if (p) { const r = p.getBoundingClientRect(); this.gross(S, +p.dataset.n, x.n, (e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height, { id, h: akt, T }); } });
+    box.addEventListener('error', e => { if (e.target.tagName === 'IMG') e.target.closest('.sn-p').classList.add('weg'); }, true); const h0 = this.hole(id); mal(); if (h0) h0.then(() => { da = da || null; mal(); }); return sh;
+  },
+  /* Markt aussuchen: nach Postleitzahl, Ort oder Straße; ohne Eingabe die nächsten zuerst. Gilt für die ganze Familie */
+  async marktWahl(id) {
+    const x = this.von(id), sh = Sheet.open({ title: '📍 ' + esc(x.n) + ': euer Markt', wide: true, cls: 'sn-markt', html: '<div class="agsearch"><span>' + ic('search') + '</span><input class="inp" type="search" placeholder="Postleitzahl oder Ort" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Markt suchen"></div><div class="sn-ml"><div class="empty">Die Märkte werden geholt …</div></div>' }), box = $('.sn-ml', sh.el), inp = $('input', sh.el); let L = [];
+    const c = setting('city', null), mal = () => { const q = norm(inp.value), T = q.split(' ').filter(Boolean), ist = (getP(S(), 'ag/mk/' + id) || this.st(id).m || {}).id, R = L.filter(m => T.every(t => /^\d+$/.test(t) ? m.z.startsWith(t) : norm(m.n + ' ' + m.o + ' ' + m.s).includes(t))).sort((a, b) => c ? this.weit(a, c) - this.weit(b, c) : a.z < b.z ? -1 : 1).slice(0, 15); box.innerHTML = R.length ? '<div class="card list">' + R.map(m => '<button type="button" class="mrow" data-m="' + esc(m.id) + '"><span class="mrow-t"><b>' + esc(m.n) + '</b><small>' + esc([m.s, m.z + ' ' + m.o].filter(Boolean).join(', ')) + (c && m.la ? ' · ' + (this.weit(m, c) < 10 ? this.weit(m, c).toFixed(1).replace('.', ',') : Math.round(this.weit(m, c))) + ' km' : '') + '</small></span>' + (m.id === ist ? '<b class="sn-w ok">✓</b>' : '') + '</button>').join('') + '</div>' : '<div class="empty">Kein Markt gefunden.</div>'; };
+    inp.addEventListener('input', mal); sh.el.addEventListener('click', e => { const b = e.target.closest('[data-m]'), m = b && L.find(y => y.id === b.dataset.m); if (!m) return; const alt = Object.values(this.st(id).h || {}); alt.forEach(h => { if (h.p) Blobs.del(h.p); }); Store.upd('', { ['ag/mk/' + id]: { id: m.id, n: m.n, s: m.s }, ['ag/f/' + id]: null }); Snd.ok(); sh.close(); setTimeout(() => this.heft(id), 60); });
+    try { L = await this.maerkte(id); mal(); } catch (e) { box.innerHTML = '<div class="empty">Die Märkte lassen sich gerade nicht holen.</div>'; } return sh;
+  },
+  /* eine Seite groß: gleich an der angetippten Stelle; noch einmal antippen = ganze Seite */
+  gross(S, n, name, x, y, w) {
+    const sh = Sheet.open({ title: '', wide: true, cls: 'agsheet agblatt sn-gr', html: '<div class="ag-bl"><img alt="" referrerpolicy="no-referrer"></div><div class="row sn-nav"><button type="button" class="btn ghost" data-x="-1" aria-label="Seite davor">' + ic('l') + '</button>' + (w ? '<button type="button" class="btn pri" data-y="zl">🛒 Auf die Liste</button>' : '<span></span>') + '<button type="button" class="btn ghost" data-x="1" aria-label="Nächste Seite">' + ic('r') + '</button></div>' }), b = $('.ag-bl', sh.el), im = $('img', b), hin = (a, c) => { const q = im.getBoundingClientRect(); b.scrollLeft = a * q.width - b.clientWidth / 2; b.scrollTop = c * q.height - b.clientHeight / 2; };
+    const zeig = (a, c) => { im.src = S[n][0]; const g = new Image(); g.referrerPolicy = 'no-referrer'; const z = n; g.onload = () => { if (z === n) im.src = S[n][1]; }; g.src = S[n][1]; $('h3', sh.el).textContent = name + ', Seite ' + (n + 1) + ' von ' + S.length; $$('.sn-nav [data-x]', sh.el).forEach(k => { k.disabled = !S[n + +k.dataset.x]; }); b.classList.toggle('gr', a != null); const los = () => a != null ? hin(a, c) : (b.scrollTop = 0); im.complete && im.naturalWidth ? los() : im.addEventListener('load', los, { once: true }); };
+    im.addEventListener('click', e => { const r = im.getBoundingClientRect(), a = (e.clientX - r.left) / r.width, c = (e.clientY - r.top) / r.height; b.classList.toggle('gr'); hin(a, c); });
+    sh.el.addEventListener('click', e => { if (e.target.closest('[data-y=zl]')) return Lock.need('ls', () => this.zettel(w.id, { h: w.h, t: ((w.T || [])[n] || {}).t })); const k = e.target.closest('.sn-nav [data-x]'); if (k && S[n + +k.dataset.x]) { n += +k.dataset.x; zeig(b.classList.contains('gr') ? .5 : null, 0); } }); zeig(x, y);
+  },
+  /* Läden aussuchen: jeder für sich. Die Reihenfolge ist die, in der man sie antippt */
+  waehlen() {
+    const L = () => this.wahl() || [], html = () => { const w = L(), A = this.alle(); return '<p class="hint">Tipp an, was du sehen willst. ' + (D.m && M.get(D.m) ? 'Das gilt nur für dich, ' + esc(M.get(D.m).n) + '.' : 'Das gilt nur für dieses Tablet.') + '</p>' + SN_GR.map(([g, t]) => { const X = A.filter(x => x.g === g); return X.length ? '<h5 class="rg-h">' + t + '</h5><div class="chips sn-ch">' + X.map(x => '<button type="button" class="chip" data-l="' + x.id + '" aria-pressed="' + w.includes(x.id) + '"><i style="background:' + x.f + '"></i>' + esc(x.n) + '</button>').join('') + '</div>' : ''; }).join('') +
+      '<div class="sn-mehr"><button type="button" class="btn ghost" data-x="eig">＋ Eigener Laden</button><button type="button" class="btn ghost" data-x="adr">🔗 Adresse ändern</button></div><p class="hint">„Adresse ändern“ ist praktisch, wenn ein Laden nach dem Markt fragt: Öffne dort die Seite deines Marktes, kopier die Adresse und setz sie hier ein.</p><div class="row end sticky"><button type="button" class="btn pri" data-x="ok">Fertig' + (w.length ? ' (' + w.length + ')' : '') + '</button></div>'; };
+    const sh = Sheet.open({ title: '📰 Läden aussuchen', wide: true, cls: 'sn-wahl', html: html(), onClose: () => Spar.mal() }), neu = () => { const y = sh.body.scrollTop; sh.set(html()); sh.body.scrollTop = y; };
+    sh.el.addEventListener('click', async e => {
+      const c = e.target.closest('[data-l]'), b = e.target.closest('[data-x]'); if (c) { const w = L(), id = c.dataset.l; Store.set('ag/p/' + this.wer(), { l: w.includes(id) ? w.filter(x => x !== id) : [...w, id] }); Snd.tone(520, 0, .06, 'sine', .08); return neu(); }
+      if (!b) return; if (b.dataset.x === 'ok') return sh.close(); if (b.dataset.x === 'eig') return this.eigen(null, neu); if (b.dataset.x === 'adr') { const w = L().map(id => this.von(id)); if (!w.length) return toast('Such zuerst einen Laden aus'); const id = await UI.choose('🔗 Adresse ändern: welcher Laden?', w.map(x => ({ t: esc(x.n), v: x.id }))); if (id) this.eigen(id, neu); }
+    });
+  },
+  /* eigener Laden (id leer) oder andere Adresse für einen bekannten */
+  eigen(id, fertig) {
+    const x = id && this.von(id), eig = !x || x.eigen, alt = id ? getP(S(), 'ag/pu/' + id) || '' : '', sh = Sheet.open({ title: x ? esc(x.n) : '＋ Eigener Laden', small: true, html: '<form class="frm">' + (eig ? '<label class="lbl">Name<input class="inp" name="n" maxlength="30" value="' + esc(x ? x.n : '') + '" placeholder="zum Beispiel Getränkemarkt"></label>' : '') + '<label class="lbl">Adresse der Prospekt-Seite<input class="inp" name="u" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" value="' + esc(eig ? (x ? x.u : '') : alt || x.u) + '" placeholder="https://"></label>' + (eig && !x ? '<p class="hint">Ohne Adresse sucht die App den Prospekt im Internet.</p>' : '') +
+      '<div class="row end">' + (x && (eig || alt) ? '<button type="button" class="btn ghost" data-x="weg">' + (eig ? 'Löschen' : 'Zurücksetzen') + '</button>' : '') + '<button class="btn pri">Speichern</button></div></form>' });
+    sh.el.addEventListener('click', e => { if (!e.target.closest('[data-x=weg]')) return; if (eig) { Store.del('ag/pe/' + id); const w = (this.wahl() || []).filter(y => y !== id); Store.set('ag/p/' + this.wer(), { l: w }); } else Store.del('ag/pu/' + id); sh.close(); fertig && fertig(); });
+    $('form', sh.el).addEventListener('submit', e => { e.preventDefault(); const v = F.read(sh.el), n = String(v.n || '').trim(), u = this.link(v.u); if (eig && !n) return toast('Wie heißt der Laden?', { bad: true }); if (String(v.u || '').trim() && !u) return toast('Die Adresse sieht nicht richtig aus', { bad: true }); if (eig) { const i = id || 'x' + uid(); Store.set('ag/pe/' + i, { n, ...(u ? { u } : {}) }); if (!id) Store.set('ag/p/' + this.wer(), { l: [...(this.wahl() || []), i] }); } else if (u && u !== x.u) { Store.set('ag/pu/' + id, u); if (this.HEFT[id]) this.hole(id, 1); } else Store.del('ag/pu/' + id); Spar.mal(); Snd.ok(); sh.close(); fertig && fertig(); });
+  }
+};
+Object.assign(Pro, {
+  KIM: { rewe: 'rewe', edeka: 'edeka', netto: 'netto-marken-discount', norma: 'norma', globus: 'globus', trinkgut: 'trinkgut', rossmann: 'rossmann', mueller: 'muller', obi: 'obi', hornbach: 'hornbach', toom: 'toom-baumarkt', hellweg: 'hellweg', sonderpreis: 'sonderpreis-baumarkt', dehner: 'dehner', ernstings: 'ernstings-family', kik: 'kik', takko: 'takko', nkd: 'nkd', ca: 'ca', deichmann: 'deichmann', decathlon: 'decathlon', babyone: 'babyone', action: 'action', tedi: 'tedi', woolworth: 'woolworth', philipps: 'thomas-philipps', jysk: 'jysk', kodi: 'kodi', tchibo: 'tchibo', mediamarkt: 'media-markt', ikea: 'ikea', roller: 'roller', poco: 'poco', xxxlutz: 'xxxlutz', hoeffner: 'hoffner', porta: 'porta', momax: 'momax', ostermann: 'ostermann', boss: 'sb-mobel-boss', fressnapf: 'fressnapf' },
+  /* „Bergisch Gladbach“ → bergisch-gladbach, „Köln“ → koln */
+  ort() { const c = setting('city', null); return norm(String(c && c.n || '').split(/[,(\/]/)[0]).replace(/[^a-z]+/g, '-').replace(/^-|-$/g, '').slice(0, 40); },
+  kim(id) { const o = this.ort(); return 'https://www.kimbino.de/' + (o.length > 1 ? 'stadt/' + o + '/' : '') + this.KIM[id] + '/'; },
+  /* nacheinander mit kleiner Pause, auch wenn jemand zwanzig Läden ausgesucht hat */
+  reihe(fn) { const p = (this._rq || Promise.resolve()).then(() => sleep(Ang.PAUSE / 9)).then(fn); this._rq = p.catch(() => { }); return p; },
+  /* alte, noch laufende Einträge, die der Laden nicht mehr nennt, fallen weg; abgelaufene bleiben die eine Woche */
+  tausch(H, N) { const td = Dt.today(); for (const k of Object.keys(H)) if (!N[k] && k.slice(11, 21) >= td) delete H[k]; Object.assign(H, N); },
+  async hol_m(id, H) {
+    if (this.ort().length < 2) throw new Error('Ort fehlt'); const s = this.KIM[id], d = this.doc(await this.reihe(() => Ang.text(this.kim(id)))), td = Dt.today(), L = [], N = {};
+    for (const a of d.querySelectorAll('a[data-brochure-id][href^="/' + s + '/"]')) {
+      const u = a.getAttribute('href'), nr = (u.match(/^\/[a-z0-9-]+\/[a-z0-9-]*?(\d{5,12})\/$/) || [])[1], [v, b] = [...a.querySelectorAll('time[datetime]')].map(x => x.getAttribute('datetime').slice(0, 10)), i = a.querySelector('img'), c = i && i.getAttribute('src') || '', h = a.querySelector('h3');
+      if (!nr || !/^20\d\d-\d\d-\d\d$/.test(v || '') || !/^20\d\d-\d\d-\d\d$/.test(b || '') || b < td || L.some(x => x.nr === nr)) continue;
+      L.push({ nr, v, b, u: 'https://www.kimbino.de' + u, z: +[...a.querySelectorAll('span')].map(x => x.textContent.trim()).find(t => /^\d{1,3}$/.test(t)) || 0, n: String(h && h.textContent || 'Prospekt').replace(/^Neuer /, '').trim().slice(0, 60), c: /^https:\/\/([a-z0-9-]+\.)*kimbicdn\.com\/[^"'<>\s]+$/.test(c) ? c : '' });
+    }
+    const kurz = L.filter(x => Dt.diff(x.v, x.b) <= 45);      // Jahreskataloge nur, wenn es sonst nichts gibt
+    for (const x of (kurz.length ? kurz : L).sort((a, b) => a.v < b.v ? 1 : a.v > b.v ? -1 : b.z - a.z).slice(0, 5)) N[x.v + '_' + x.b + '_' + x.nr] = { r: 1, n: x.n, u: x.u, ...(x.z ? { z: x.z } : {}), ...(x.c ? { c: x.c } : {}) };
+    this.tausch(H, N); return L.length ? {} : { k: 1 };
+  },
+  /* Segmüller: jedes Haus hat eine eigene Übersicht; es zählt das nächste */
+  HAUS: [['pulheim', 51, 6.8], ['friedberg', 50.33, 8.75], ['weiterstadt', 49.9, 8.6], ['mannheim', 49.49, 8.47], ['parsdorf', 48.15, 11.79], ['nuernberg', 49.45, 11.08], ['stuttgart', 48.78, 9.18]],
+  haus() { const c = setting('city', null), w = h => this.weit({ la: h[1], lo: h[2] }, c); return c ? this.HAUS.slice().sort((a, b) => w(a) - w(b))[0][0] : 'pulheim'; },
+  async hol_x(id, H) {
+    const d = this.doc(await Ang.text('https://www.segmueller.de/prospekte/' + this.haus() + '-prospekte')), td = Dt.today(), L = [], N = {};
+    for (const a of d.querySelectorAll('a[href^="https://prospekte.segmueller.de/"]')) {
+      const u = a.getAttribute('href'), nr = (u.match(/^https:\/\/prospekte\.segmueller\.de\/([a-z0-9-]{3,60})$/) || [])[1], m = a.textContent.match(/(\d\d)\.(\d\d)\.(\d\d)\s*[-–]\s*(\d\d)\.(\d\d)\.(\d\d)/), i = a.querySelector('img'), c = i && i.getAttribute('src') || ''; if (!nr || !m || L.some(x => x.nr === nr)) continue;
+      const v = '20' + m[3] + '-' + m[2] + '-' + m[1], b = '20' + m[6] + '-' + m[5] + '-' + m[4]; if (b >= td) L.push({ nr, v, b, u, c: /^https:\/\/a\.storyblok\.com\/[^"'<>\s]+$/.test(c) ? c : '' });
+    }
+    const kurz = L.filter(x => Dt.diff(x.v, x.b) <= 60); (kurz.length ? kurz : L).slice(0, 5).forEach((x, i) => { N[x.v + '_' + x.b + '_' + x.nr] = { r: 1, n: 'Prospekt ' + (i + 1), u: x.u, ...(x.c ? { c: x.c } : {}) }; }); if (!L.length) throw new Error('kein Prospekt gefunden'); this.tausch(H, N);
+  },
+  /* Centershop: die Seite mit allen Wochenangeboten; der ganze Prospekt dazu als PDF, auch schon der für die nächste Woche */
+  CS: 'https://www.centershop.de/wochenangebote/',
+  async hol_c(id, H) {
+    const d = this.doc(await Ang.text(this.CS)), a = d.querySelector('a[data-prospekt]'), i = [...d.querySelectorAll('a[href$=".pdf"] img')].map(x => x.getAttribute('src') || '').find(x => /^https:\/\/static\.centershop\.[a-z.]+\/[^"'<>\s]+$/.test(x)), td = Dt.today(), N = {}; let L = []; try { L = JSON.parse(a.getAttribute('data-prospekt')); } catch (e) { }
+    for (const x of Array.isArray(L) ? L : []) { const t = (y, h) => { const z = new Date(y); return isNaN(z) ? '' : Dt.ymd(new Date(z.getTime() + h * 36e5)); }, v = t(x.start, 2), b = t(x.end, -1); if (!v || !b || b < td || !/^https:\/\/static\.centershop\.[a-z.]+\/[^"'<>\s]+\.pdf$/.test(x.url || '')) continue; N[v + '_' + b] = { r: 1, n: 'Wochenangebote', f: x.url, ...(v <= td ? { u: this.CS } : {}), ...(i ? { c: i } : {}) }; }
+    if (!Object.keys(N).length) throw new Error('kein Prospekt gefunden'); for (const k of Object.keys(H)) if (k.slice(11, 21) < td && H[k].u) { const { u, ...r } = H[k]; H[k] = r; } this.tausch(H, N);
+  },
+
+  /* ---- Roter Punkt: ein Prospekt, den man noch nicht gesehen hat ---- */
+  gesehen() { return getP(S(), 'ag/ps/' + this.wer()) || {}; },
+  istNeu(id) { const t = this.gesehen()[id], td = Dt.today(); return !!t && this.hefte(id).some(h => h.a > t && h.b >= td); },
+  neue() { return (this.wahl() || []).filter(id => this.HEFT[id] && this.istNeu(id)); },
+  /* „bis hierhin gesehen“: Geht die Uhr eines anderen Geräts vor, zählt dessen Zeit */
+  stand(id) { return Math.max(Date.now(), ...this.hefte(id).map(h => h.a || 0)); },
+  /* beim ersten Mal gilt alles als gesehen: Der Punkt kommt erst, wenn wirklich etwas dazukommt */
+  anfang(w) { const g = this.gesehen(), u = {}; for (const id of w) if (!g[id] && this.HEFT[id] && this.hefte(id).length) u[id] = this.stand(id); if (Object.keys(u).length) setTimeout(() => Store.upd('ag/ps/' + this.wer(), u), 0); },
+  sah(id) { if (!this.gesehen()[id] || this.istNeu(id)) Store.set('ag/ps/' + this.wer() + '/' + id, this.stand(id)); },
+
+  /* ---- Suche in allen Prospekten ---- */
+  /* Der Text ist zum Teil zerrissen: „Sonnen- Blumenöl“ */
+  rein: t => htmlText(t).replace(/(\p{L}{2,})\s?-\s+(\p{Lu}[\p{L}-]+)/gu, (z, a, c) => a + c.toLowerCase() + ' ' + z).slice(0, 4000),
+  _tx: new Map(),
+  async texte(h) { if (!h || !h.x) return []; if (this._tx.has(h.x)) return this._tx.get(h.x); const t = await Blobs.get(h.x).catch(() => ''); let T = null; if (/^Texte 1\n/.test(t || '')) try { T = JSON.parse(t.slice(8)); } catch (e) { } if (!Array.isArray(T)) return []; T = T.map(x => ({ t: String(x || ''), n: norm(x) })); this._tx.set(h.x, T); return T; },
+  lesbar() { return Object.keys(this.HEFT).filter(id => this.hefte(id).some(h => h.x && h.b >= Dt.today())); },
+  _su: { q: '', R: [], T: [] },
+  async suchen(q, s) {
+    const W = norm(q).split(/[^a-z0-9]+/).filter(w => w.length > 1), td = Dt.today(), R = []; await Ang.bereit().catch(() => { });
+    if (W.length) for (const id of this.lesbar()) for (const h of this.hefte(id)) { if (!h.x || h.b < td) continue; (await this.texte(h)).forEach((x, n) => { if (W.every(w => x.n.includes(w))) R.push({ id, h, n, t: this.stelle(x.t, W), a: W.every(w => (' ' + x.n).replace(/[^a-z0-9]+/g, ' ').includes(' ' + w)) ? 0 : 1 }); }); }
+    R.sort((x, y) => x.a - y.a || (x.h.v > td) - (y.h.v > td) || x.id.localeCompare(y.id) || (x.h.v < y.h.v ? -1 : x.h.v > y.h.v ? 1 : x.n - y.n)); for (const r of R.slice(0, 40)) { const S = await this.seiten(r.h), s = S[r.n]; r.S = S; r.u = s ? s[2] || s[0] : ''; }
+    this._su = { q, s, R: R.filter(r => r.u), T: W.length ? Ang.treffer(q).filter(x => x.o.s !== 'l') : [] };
+  },
+  /* ein paar Wörter um die Fundstelle, damit man oft schon den Preis sieht */
+  stelle(t, W) { const L = t.split(/\s+/), i = Math.max(0, L.findIndex(w => norm(w).includes(W[0]))), a = Math.max(0, i - 3); return (a ? '… ' : '') + L.slice(a, i + 10).join(' ') + (L.length > i + 10 ? ' …' : ''); },
+  /* kommt währenddessen ein Prospekt oder ein Angebot dazu, wird noch einmal gesucht */
+  gesucht(q) {
+    const s = q + '|' + this.lesbar().map(id => this.hefte(id).map(h => h.x)).join() + '|' + Ang.ids(), da = this._su.q === q;
+    if (this._su.s !== s && this._sq !== s) { this._sq = s; this.suchen(q, s).then(() => { if (this._sq === s) { this._sq = ''; Spar.mal(); } }); } return (da ? '' : '<p class="hint">Suche …</p>') + (this._su.q ? this.funde() : '');
+  },
+  funde() {
+    const { q, R, T } = this._su, nr = UI.p.sm ? 40 : 8, L = joinDe(this.lesbar().map(id => esc(this.von(id).n)));
+    return '<div class="sn-su">' + (T.length ? '<h5 class="rg-h">🔥 Mit Preis</h5><div class="ag-l">' + T.slice(0, UI.p.sm ? 30 : 5).map((x, n) => Ang.zeile(x, n)).join('') + '</div>' : '') +
+      (R.length ? '<h5 class="rg-h">📰 In den Prospekten</h5><div class="sn-fu">' + R.slice(0, nr).map((r, n) => '<button type="button" class="sn-fz" data-f="' + n + '"><span class="sn-fb"><img src="' + esc(r.u) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></span><span class="sn-ft"><b>' + esc(this.von(r.id).n) + ', Seite ' + (r.n + 1) + '</b><small>' + this.wort(r.h) + ' · ' + esc(this.spanne(r.h)) + '</small><em>' + esc(r.t) + '</em></span></button>').join('') + '</div>' : '') +
+      (!T.length && !R.length ? '<div class="empty">„' + esc(q) + '“ steht gerade in keinem Prospekt, den die App lesen kann.</div>' : '') + (!UI.p.sm && (R.length > nr || T.length > 5) ? '<button type="button" class="btn ghost" data-act="snMehr">Alle Treffer zeigen</button>' : '') +
+      '<p class="hint">' + (L ? 'Durchsucht sind die Prospekte von ' + L + ' und alle Angebote von Penny und Aldi. ' : 'Durchsucht sind alle Angebote von Penny und Aldi. ') + 'Die anderen Läden geben ihren Text nicht heraus.</p></div>';
+  },
+
+  /* ---- Vom Prospekt auf die Einkaufsliste ---- */
+  /* bekannte Sachen im Text einer Seite, in der Reihenfolge, in der sie dort stehen */
+  dinge(t) {
+    const W = String(t || '').split(/\s+/).map(w => w.replace(/^[^\p{L}]+|[^\p{L}]+$/gu, '')).filter(w => w.length > 2), K = new Map(), schoen = w => w === w.toUpperCase() ? w[0] + w.slice(1).toLowerCase() : w, nimm = (w, voll) => { const g = Ang.sache(w); if (!g || !voll && g.n < 1000 && w.length < 7) return; const y = g.k + '|' + Ang.stamm(g.y); const a = K.get(y); if (!a || w.length > 3 && w.length < a.length && norm(a).endsWith(norm(w))) K.set(y, schoen(w)); };
+    let zu = -1; W.forEach((w, i) => { if (i === zu || !/^\p{Lu}/u.test(w) || /^ganze$/i.test(W[i - 1] || '')) return; const z = W[i + 1]; if (z && /^\p{Lu}/u.test(z)) { const g = Ang.sache(w + ' ' + z); if (g && g.n >= 2000) { zu = i + 1; return nimm(w + ' ' + z, 1); } } nimm(w); });      // „ganze Bohnen“ sind Kaffee
+    const L = [...K.values()]; return L.filter(a => !L.some(b => b !== a && b.length > 3 && norm(a).endsWith(norm(b)))).slice(0, 30);      // „Markenbutter“ und „Butter“: Butter reicht
+  },
+  /* o = { h: Prospekt, t: Text der Seite } */
+  zettel(id, o = {}) {
+    const x = this.von(id), L = Ls.shop(); if (!L.length) return toast('Es gibt noch keine Einkaufsliste', { bad: true }); let lid = L.some(l => l.id === LS.get('fp_snl', '')) ? LS.get('fp_snl', '') : (L.find(l => !l.sec) || L[0]).id;
+    const D0 = this.dinge(o.t), s = { penny: 'p', aldi: 'a' }[id], dazu = [], wann = o.h ? Ang.wann({ v: o.h.v, b: o.h.o ? '' : o.h.b }) : '', notiz = [x.n, wann].filter(Boolean).join(' · ');
+    const sh = Sheet.open({ title: '🛒 Auf die Einkaufsliste', small: true, cls: 'einzettel', html: (L.length > 1 ? '<div class="chips zl-l">' + L.map(l => '<button type="button" class="chip" data-l="' + l.id + '" aria-pressed="' + (l.id === lid) + '">' + (l.sec ? '🤫 ' : '') + esc(l.t) + '</button>').join('') + '</div>' : '') + '<form class="zl-f"><input class="inp" name="t" placeholder="Was möchtest du kaufen?" enterkeyhint="done" autocomplete="off" maxlength="80" aria-label="Was möchtest du kaufen?"><button class="btn pri" aria-label="Auf die Liste">＋</button></form><div class="zl-v"></div><p class="zl-d" aria-live="polite"></p><div class="row end"><button type="button" class="btn ghost" data-x="ok">Fertig</button></div>' }), inp = $('input[name=t]', sh.el), box = $('.zl-v', sh.el), fuss = $('.zl-d', sh.el); let R = [];
+    const da = t => { const l = Ls.get(lid); return l && Ang.offen(l).find(i => norm(i.t) === norm(t)); };
+    const mal = () => {
+      const q = inp.value.trim(), O = s && q.length > 1 ? Ang.treffer(q).filter(y => y.o.s === s).slice(0, 6) : [], V = q ? D0.filter(t => norm(t).includes(norm(q))) : D0; R = O;
+      box.innerHTML = (O.length ? '<div class="ag-l">' + O.map((y, n) => Ang.zeile(y, n)).join('') + '</div>' : '') + (V.length ? (q ? '' : '<p class="lbl">Auf dieser Seite</p>') + '<div class="chips">' + V.map(t => '<button type="button" class="chip" data-t="' + esc(t) + '" aria-pressed="' + !!da(t) + '">' + esc(t) + '</button>').join('') + '</div>' : '') + (s && !O.length && !V.length && q.length < 2 ? '<p class="hint">Tipp die ersten Buchstaben, dann stehen hier die passenden Angebote von ' + esc(x.n) + '.</p>' : '');
+      fuss.textContent = dazu.length ? '✓ ' + dazu.join(', ') : '';
+    };
+    const rein = (t, extra) => { const i = da(t); if (i) { Ls.weg(lid, i.id); const n = dazu.indexOf(i.t); if (n > -1) dazu.splice(n, 1); } else { if (extra) Ang.dazu(lid, extra); else { Ls.add(lid, t, { n: notiz }); Snd.ok(); } dazu.push(extra ? extra.t : t); } mal(); };
+    $('form', sh.el).addEventListener('submit', e => { e.preventDefault(); const t = inp.value.trim(); if (!t) return inp.focus(); inp.value = ''; if (da(t)) { toast('„' + esc(t) + '“ steht schon auf der Liste'); return mal(); } rein(t); inp.focus(); }); inp.addEventListener('input', mal);
+    sh.el.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.x === 'ok') return sh.close(); if (b.dataset.l) { lid = b.dataset.l; LS.set('fp_snl', lid); $$('.zl-l .chip', sh.el).forEach(c => c.setAttribute('aria-pressed', c === b)); return mal(); } if (b.dataset.t !== undefined) return rein(b.dataset.t); if (b.dataset.n !== undefined && R[+b.dataset.n]) { const y = R[+b.dataset.n].o; inp.value = ''; rein(y.t, y); } });
+    if (s) Ang.bereit().then(mal); mal(); if (!D0.length) setTimeout(() => inp.focus(), 80); return sh;
+  }
+});
+for (const k of Object.keys(Pro.KIM)) Pro.HEFT[k] = 'm';
+Pro.HEFT.segmueller = 'x'; Pro.HEFT.centershop = 'c';
+
+const out = document.getElementById('o'), g = document.getElementById('g'), sag = t => { out.textContent += t + '\n'; }, bild = (u, n) => new Promise(r => { if (!u) return r('kein Bild'); const i = new Image(); i.referrerPolicy = 'no-referrer'; const t = setTimeout(() => r('zu langsam'), 20000); i.onload = () => { clearTimeout(t); if (n) { const f = document.createElement('figure'), c = document.createElement('figcaption'); c.textContent = n; f.append(i, c); g.append(f); } r(i.naturalWidth + 'x' + i.naturalHeight); }; i.onerror = () => { clearTimeout(t); r('FEHLT'); }; i.src = u; });
+(async () => {
+  out.textContent = ''; const t0 = Date.now(), A = ['rewe','edeka','netto','toom','takko','hoeffner','tedi','centershop','segmueller','lidl','aldi'];
+  for (const id of A) { const H = {}, t1 = Date.now(); let e = '', z = {}; try { z = await Pro['hol_' + Pro.HEFT[id]](id, H) || {}; } catch (x) { e = String(x.message || x).slice(0, 90); }
+    const K = Object.keys(H).sort(); sag(id + ': ' + K.length + ' in ' + Math.round((Date.now() - t1) / 1000) + ' s' + (z.k ? ' · gerade keiner' : '') + (e ? ' · Fehler: ' + e : '')); let n = 0;
+    for (const k of K) { const h = H[k], T = h.x ? JSON.parse(MEM[h.x].slice(8)) : null; sag('  ' + k + ' · ' + h.n + (h.z ? ' · ' + h.z + ' S.' : '') + ' · Bild ' + await bild(h.c, n++ ? '' : id) + (T ? ' · Text ' + Math.round(MEM[h.x].length / 1000) + ' kB' : '') + (h.u ? '' : ' · nur PDF')); if (T && k.slice(0, 10) <= Dt.add(Dt.today(), 2) && T_[id]) T.slice(0, T_[id]).forEach((t, i) => sag('    S' + (i + 1) + ': ' + Pro.dinge(t).join(', '))); }
+  }
+  sag('fertig nach ' + Math.round((Date.now() - t0) / 1000) + ' s'); document.title = 'fertig';
+})();
+const T_ = {lidl:7,aldi:7};</script></html>
