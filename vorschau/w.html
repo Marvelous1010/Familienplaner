@@ -7,11 +7,13 @@ const L = 'https://familienplaner.unlegal.workers.dev/laden?u=', Q = {
   hag: 'https://beilagen-online.hagebau.com/markets/19391/', hagr: 'https://beilagen-online.hagebau.com/robots.txt', pen: 'https://www.penny.de/angebote', penr: 'https://www.penny.de/robots.txt', tak: 'https://www.takko.com/de-de/aktuelle-prospekt-highlights/', takr: 'https://www.takko.com/robots.txt' };
 const out = document.getElementById('o'), form = u => u.replace(/[0-9a-f]{8,}/gi, '*').replace(/\d+/g, '#');
 (async () => {
-  const k = location.hash.slice(1); if (!/^[a-z]{3,5}$/.test(k) || !Object.prototype.hasOwnProperty.call(Q, k)) return; out.textContent = 'lädt';
+  const m0 = /^#([a-z]{3,5})(?:-(\d{1,2}))?$/.exec(location.hash); if (!m0 || !Object.prototype.hasOwnProperty.call(Q, m0[1])) return; const k = m0[1], wn = m0[2] == null ? -1 : +m0[2]; out.textContent = 'lädt';
   let t = '', st = 0; try { const r = await fetch(L + encodeURIComponent(Q[k])); st = r.status; t = await r.text(); } catch (e) { out.textContent = 'Fehler ' + e.message; return; }
   if (/r$/.test(k)) { out.textContent = st + ' · ' + t.length + '\n' + t.slice(0, 2500); document.title = 'fertig'; return; }
   const x = t.replace(/\\u002F/gi, '/').replace(/\\\//g, '/').replace(/&amp;/g, '&'), M = new Map(), F = /(?:https?:)?\/\/[^"'`\s<>\\)|]{6,300}|"\/[^"\s<>\\]{4,200}\.(?:json|jpe?g|png|webp|pdf|js)[^"\s<>\\]{0,120}"/g;
   for (const m of x.matchAll(F)) { const u = m[0].replace(/^"|"$/g, ''), f = form(u.split('?')[0]).slice(0, 90); if (!M.has(f)) M.set(f, [0, u]); M.get(f)[0]++; }
+  const WORT = ['flipbook', '.pdf', '.jpg', '.webp', '.png', 'page', 'src=', 'href=', 'data-', 'validFrom', 'ltig', '.json', 'market', 'script', 'iPaper', 'Policy', 'handout', 'leaflet', 'rospekt', 'first_page', 'publications', 'api'];
+  if (wn >= 0) { const w = WORT[wn] || WORT[0], G = new Map(); let i = -1, n = 0; while ((i = x.indexOf(w, i + 1)) >= 0 && n++ < 4000) { const c = x.slice(Math.max(0, i - 90), i + 170).replace(/\s+/g, ' ').replace(/&quot;/g, '"'), f2 = form(c).replace(/[^a-z]/gi, '').slice(60, 110); if (!G.has(f2)) G.set(f2, [0, c]); G.get(f2)[0]++; } out.textContent = st + ' · „' + w + '“ ' + n + '×\n' + [...G.values()].slice(0, 16).map(v => v[0] + '× ' + v[1]).join('\n— '); document.title = 'fertig'; return; }
   const wort = ['wochenprospekt', 'spreads', 'pages', 'pageCount', 'pdf', 'validFrom', 'gueltig', 'ültig', 'epaper', 'ipaper', 'leaflet', 'handout', 'handzettel', 'flipbook', 'publitas', 'issuu', 'marketId', '__NEXT_DATA__', '__NUXT__'].map(w => w + ' ' + x.split(w).length + '×').join(' · ');
   const wichtig = /jpe?g|png|webp|pdf|json|prospekt|paper|beilage|handzettel|handout|leaflet|flyer|cdn|page|markt|market/i;
   out.textContent = st + ' · ' + t.length + ' Zeichen · ' + wort + '\n' + [...M.values()].filter(v => wichtig.test(v[1])).sort((a, b) => b[0] - a[0]).slice(0, 45).map(v => v[0] + '× ' + v[1].slice(0, 230)).join('\n'); document.title = 'fertig';
