@@ -1,0 +1,10 @@
+<!doctype html><meta charset=utf-8><meta name=robots content=noindex><title>läuft</title><pre id=o style="white-space:pre-wrap;font:12px monospace"></pre><script>
+const W = 'https://familienplaner.unlegal.workers.dev/laden?u=', o = document.getElementById('o'), out = t => { o.textContent += t + '\n'; };
+const kurz = h => h.replace(/<svg[\s\S]*?<\/svg>/g, '<svg/>').replace(/ class="[^"]*"/g, '').replace(/\s+/g, ' ').replace(/data:image[^"']+/g, 'DATA').slice(0, 1500);
+(async () => {
+  for (const [n, u, sel, k] of [['kimbino rewe', 'https://www.kimbino.de/stadt/overath/rewe/', 'a[href*="-prospekt-von-"]', 2], ['kimbino takko', 'https://www.kimbino.de/stadt/overath/takko/', 'a[href*="-prospekt-von-"]', 1], ['segmueller', 'https://www.segmueller.de/prospekte/pulheim-prospekte', 'a[href*="prospekte.segmueller.de"]', 2], ['centershop', 'https://www.centershop.de/wochenangebote/', 'a[href$=".pdf"]', 3]]) {
+    try { const r = await fetch(W + encodeURIComponent(u)), t = await r.text(), d = new DOMParser().parseFromString(t, 'text/html'), L = [...d.querySelectorAll(sel)]; out('== ' + n + ' ' + r.status + ' ' + t.length + ' · ' + L.length + ' Links · ' + d.title); L.slice(0, k).forEach(a => out(kurz(a.outerHTML))); out('LISTE ' + L.map(a => a.getAttribute('href')).filter((x, i, A) => A.indexOf(x) === i).slice(0, 14).join(' ')); if (n === 'centershop') { const p = d.querySelector('main') || d.body; out('KACHEL ' + kurz((d.querySelector('a[href^="/produkt/"]') || p).closest('div,li,article').parentElement.outerHTML)); } } catch (e) { out('== ' + n + ' FEHLER ' + e.message); }
+  }
+  out('fertig'); document.title = 'fertig';
+})();
+</script>
