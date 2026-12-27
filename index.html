@@ -367,7 +367,7 @@ a.btn{text-decoration:none}
 .cdt-n{position:absolute;left:8px;bottom:8px;z-index:5;display:flex;align-items:center;gap:7px;background:rgba(0,0,0,.55);color:#fff;border-radius:99px;padding:4px 11px 4px 9px;font-size:13px;pointer-events:none}
 .cdt-n i{width:8px;height:8px;border-radius:50%;background:#9AA0A6;flex:none}.cdt.live .cdt-n i{background:#FF3B30;box-shadow:0 0 0 3px rgba(255,59,48,.28)}
 .cd-bar{position:absolute;right:12px;top:12px;z-index:6;display:flex;gap:8px}.cd-btn{width:42px;height:42px;border-radius:13px;background:rgba(0,0,0,.6);color:#fff;border:0;display:grid;place-items:center;font-size:18px}
-#camdash:not(.full) [data-cd="close"],#camdash:not(.one) [data-cd="snd"],#camdash.full [data-cd="full"]{display:none}
+.cd-hd{font-size:15px;font-weight:850;letter-spacing:.3px}.cd-btn[hidden],#camdash:not(.full) [data-cd="close"],#camdash:not(.one) [data-cd="snd"],#camdash.full [data-cd="full"]{display:none}
 #camdash.full{position:fixed;inset:0;z-index:90;padding:calc(6px + var(--safe-t)) 6px 6px;background:#000}
 #camdash.full .cd-grid{height:100%;grid-template-columns:repeat(var(--cols),minmax(0,1fr));grid-auto-rows:minmax(0,1fr);justify-content:stretch}
 #camdash.full .cdt{aspect-ratio:auto;max-height:none;height:100%;border-radius:10px}
@@ -1341,7 +1341,8 @@ body.wide .subbar .calseg{flex:none}body.wide .subbar .calseg button{flex:none;p
 .cd-bell{position:absolute;top:calc(14px + var(--safe-t,0px));left:50%;z-index:6;transform:translate(-50%,-140%);display:flex;align-items:center;gap:10px;background:rgba(224,96,63,.95);color:#fff;border-radius:99px;padding:10px 22px 10px 14px;box-shadow:0 10px 30px rgba(0,0,0,.35);transition:transform .35s cubic-bezier(.3,1.4,.5,1);white-space:nowrap}
 .cd-bell.in{transform:translate(-50%,0)}.cd-bell span{font-size:30px}.cd-bell b{font-size:20px;font-weight:900}.cd-bell small{font-size:14px;opacity:.9}
 #camdash:not(.full) .cd-bell{display:none}
-.bell-md{margin-top:10px}.bell-mdo{margin:6px 0 0}
+.bell-md,.bell-ey{margin-top:10px}.bell-mdo,.bell-eyo{margin:6px 0 0}.bell-md summary{font-weight:700;color:var(--ink2);padding:10px 2px;cursor:pointer}.bell-ek{margin-bottom:6px}.bell-ek .chip{padding:4px 13px}.bell-ek .fest{background:var(--acc2);color:var(--acc);border-color:var(--acc);display:inline-flex;align-items:center}
+.bh-still{margin-top:14px}.bh-still h5{font-size:13px;color:var(--ink3);margin:0 0 6px;font-weight:700}.bh-still p{display:flex;flex-wrap:wrap;gap:6px}.bh-still .pill{background:var(--bg2);color:var(--ink2);font-weight:650}[data-theme=dark] .bh-still .pill{background:var(--segon)}
 
 /* „Zum Testen“: neue Rezepte von Claude stehen auf einer eigenen Liste, bis jemand 👍 drückt · „Rezepte dieser Woche“ unter dem Plan */
 .chip.tr{border-color:#B9A6F5;color:#5B3FC4;background:#F4F0FF}.chip.tr[aria-pressed=true]{background:#7C5CE6;border-color:#7C5CE6;color:#fff}
@@ -2394,7 +2395,7 @@ html.nozoom{touch-action:pan-x pan-y}
 </style>
 </head>
 <body>
-<!-- Familienplaner · Version 1.57.0 · Stand 27.12.2026 00:49 -->
+<!-- Familienplaner · Version 1.58.0 · Stand 27.12.2026 02:00 -->
 <div class="app"><nav id="rail"></nav><div id="main"><header id="top"></header><section id="view"></section><nav id="tabs"></nav></div></div>
 <button id="fab" aria-label="Neu" style="display:none"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
 <div id="sheets"></div><div id="toasts"></div>
@@ -2437,7 +2438,7 @@ html.nozoom{touch-action:pan-x pan-y}
 <script>
 'use strict';
 /* ===== Familienplaner · Kern ===== */
-const APP_V = '1.57.0', APP_STAND = '27.12.2026 00:49', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
+const APP_V = '1.58.0', APP_STAND = '27.12.2026 02:00', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -3772,7 +3773,7 @@ const UI = {
   onData(p) {
     if (p === '#status' || p === '#queue') { this.status(); return; }
     /* reine Lebenszeichen (Kamera-Abfrage, Zähler, „wer rechnet gerade“) ändern nichts am Bildschirm – außer auf der Kamera-Seite */
-    if (typeof p === 'string' && /^\/?(cam\/(bell|use|lv|at)|set\/kcb)(\/|$)/.test(p) && this.cur !== 'kameras') return;
+    if (typeof p === 'string' && /^\/?(cam\/(bell|use|lv|at|seh)|set\/kcb)(\/|$)/.test(p) && this.cur !== 'kameras') return;
     /* das Vermitteln eines Videoanrufs ändert an den Seiten nichts; und solange einer läuft, wird dahinter nichts neu gezeichnet (Ruf.end holt es nach) */
     if (typeof p === 'string' && /^\/?(vc|tim)(\/|$)/.test(p) || (typeof Ruf !== 'undefined' && Ruf.cur)) return;      // (Koch-Timer zeichnen sich selbst)
     if (typeof p === 'string' && /^\/?(fs|dev\/[^/]+\/z)(\/|$)/.test(p)) return;                       // Tablet steuern: Die Seite zeichnet sich selbst, sonst ändert sich nirgends etwas
@@ -7968,8 +7969,8 @@ const HELP = [
     kw: 'kamera video live überwachung appkey appsecret verifizierungscode stream', to: ['Kameras', 'go', 'kameras'],
     b: '<p>Links im Menü unter <b>Kameras</b>. Einmal AppKey und AppSecret von der EZVIZ-Entwicklerplattform eintragen (Anleitung steht dort), dann erscheinen alle Kameras mit Standbild. Antippen = Live-Bild, es endet von selbst nach ein paar Minuten (einstellbar).</p><p>Verschlüsselte Kameras brauchen ihren Verifizierungscode (6 Großbuchstaben auf dem Aufkleber). <b>Achtung:</b> EZVIZ gibt den Entwickler-Zugang nur 120 Tage kostenlos.</p>' },
   { g: 'haus', k: 'klingel', e: '🔔', t: 'Klingel → Kamera',
-    kw: 'haustür türklingel bewegung besuch live bild springt auf verlauf klingeln gegensprechen sprechen reden mikrofon paketbote video aufnahme speicherkarte sd karte abspielen aufzeichnung', to: ['Kameras', 'go', 'kameras'],
-    b: '<p>Kameras → <b>🔔 Klingel</b> → die Haustür-Kamera ankreuzen. Klingelt es oder kommt jemand ins Bild, zeigt das Tablet das Live-Bild im Vollbild (auch nachts und im Kids-Modus) und schließt es von selbst wieder. Das Tablet fragt dafür alle 10 Sekunden bei EZVIZ nach – meist dauert es 5 bis 20 Sekunden. Schneller geht es nur im Bezahl-Tarif von EZVIZ (dort schickt EZVIZ die Meldung selbst).</p><p><b>Aufs Handy:</b> Unter „Auch als Mitteilung aufs Handy von …“ die Personen antippen. Auf deren Handy müssen die Mitteilungen des Familienplaners eingeschaltet sein (Mehr → Einstellungen). Antippen der Mitteilung öffnet gleich die Kamera. Ein Besuch gibt eine Mitteilung: Solange an der Tür weiter Bewegung gemeldet wird, kommt keine zweite – ein Klingeln kommt immer.</p><p><b>🎤 Sprechen:</b> Im Bild der Haustür (am Tablet und am Handy) auf <b>Sprechen</b> tippen – ihr hört die Tür und die Tür hört euch. Beim ersten Mal fragt das Gerät nach dem Mikrofon. <b>Beenden</b> legt auf; schließt ihr das Bild oder die App, geht das Mikrofon auch aus. Im Kids-Modus geht es nur mit der Eltern-PIN. Klappt es nicht: Klingel-Einstellungen → <b>🎤 Sprechen prüfen</b> zeigt jeden Schritt.</p><p><b>Weggeklickt bleibt weg:</b> Schließt du das Tür-Bild am Tablet von Hand, springt es für denselben Besuch nicht noch einmal auf (bis dort zwei Minuten Ruhe war, höchstens zehn Minuten). Ein Klingeln zeigt es trotzdem sofort. Schließt sich das Bild von selbst, gilt das nicht.</p><p>Mit „Probe-Klingeln“ testen, mit „🔎 Prüfen“ sehen, was EZVIZ meldet. Stempelt EZVIZ die Meldungen versetzt (Kamera-Uhr mit Sommerzeit), rechnet der Familienplaner das von selbst zurück.</p><p><b>Wer war an der Tür?</b> Auf der Kameras-Seite zeigt der Knopf die Besuche von heute, gestern und vorgestern – mit dem Foto der Meldung, wenn EZVIZ eines mitliefert.</p><p><b>🎬 Video zum Besuch:</b> Einen Besuch antippen – die Aufnahme spielt gleich ab. Sie kommt direkt von der <b>Speicherkarte der Kamera</b>, ohne Cloud-Abo. In der Liste steht, zu welchen Besuchen es ein Video gibt und wie lang es ist. Auf die Leiste tippen springt an eine Stelle, dazu Pause, Ton und Vollbild. Im Live-Bild steht eine halbe Stunde lang „🎬 Video von …“ für den letzten Besuch. Dafür muss die Karte in der EZVIZ-App eingerichtet und die Kamera online sein.</p><p><b>⚡ Sofort-Erkennung (Versuch):</b> In den Klingel-Einstellungen einschaltbar. Das Tablet wertet dann das laufende Haustür-Bild im Band auf „Heute“ selbst aus und zeigt es bei Bewegung sofort groß, ohne auf EZVIZ zu warten. Es erkennt jede Bewegung (auch Autos, Schatten, Regen) – bei zu vielen Fehlalarmen die Empfindlichkeit auf „wenig“ stellen oder wieder ausschalten.</p>' },
+    kw: 'haustür türklingel bewegung besuch live bild springt auf verlauf klingeln gegensprechen sprechen reden mikrofon paketbote video aufnahme speicherkarte sd karte abspielen aufzeichnung mensch tier katze hund auto erkennt fehlalarm auge sofort', to: ['Kameras', 'go', 'kameras'],
+    b: '<p>Kameras → <b>🔔 Klingel</b> → die Haustür-Kamera ankreuzen. Klingelt es oder kommt jemand ins Bild, zeigt das Tablet das Live-Bild im Vollbild (auch nachts und im Kids-Modus) und schließt es von selbst wieder. Das Tablet fragt dafür alle 10 Sekunden bei EZVIZ nach – meist dauert es 5 bis 20 Sekunden. Schneller geht es nur im Bezahl-Tarif von EZVIZ (dort schickt EZVIZ die Meldung selbst).</p><p><b>Aufs Handy:</b> Unter „Auch als Mitteilung aufs Handy von …“ die Personen antippen. Auf deren Handy müssen die Mitteilungen des Familienplaners eingeschaltet sein (Mehr → Einstellungen). Antippen der Mitteilung öffnet gleich die Kamera. Ein Besuch gibt eine Mitteilung: Solange an der Tür weiter Bewegung gemeldet wird, kommt keine zweite – ein Klingeln kommt immer.</p><p><b>🎤 Sprechen:</b> Im Bild der Haustür (am Tablet und am Handy) auf <b>Sprechen</b> tippen – ihr hört die Tür und die Tür hört euch. Beim ersten Mal fragt das Gerät nach dem Mikrofon. <b>Beenden</b> legt auf; schließt ihr das Bild oder die App, geht das Mikrofon auch aus. Im Kids-Modus geht es nur mit der Eltern-PIN. Klappt es nicht: Klingel-Einstellungen → <b>🎤 Sprechen prüfen</b> zeigt jeden Schritt.</p><p><b>Weggeklickt bleibt weg:</b> Schließt du das Tür-Bild am Tablet von Hand, springt es für denselben Besuch nicht noch einmal auf (bis dort zwei Minuten Ruhe war, höchstens zehn Minuten). Ein Klingeln zeigt es trotzdem sofort. Schließt sich das Bild von selbst, gilt das nicht.</p><p>Mit „Probe-Klingeln“ testen, mit „🔎 Prüfen“ sehen, was EZVIZ meldet. Stempelt EZVIZ die Meldungen versetzt (Kamera-Uhr mit Sommerzeit), rechnet der Familienplaner das von selbst zurück.</p><p><b>Wer war an der Tür?</b> Auf der Kameras-Seite zeigt der Knopf die Besuche von heute, gestern und vorgestern – mit dem Foto der Meldung, wenn EZVIZ eines mitliefert.</p><p><b>🎬 Video zum Besuch:</b> Einen Besuch antippen – die Aufnahme spielt gleich ab. Sie kommt direkt von der <b>Speicherkarte der Kamera</b>, ohne Cloud-Abo. In der Liste steht, zu welchen Besuchen es ein Video gibt und wie lang es ist. Auf die Leiste tippen springt an eine Stelle, dazu Pause, Ton und Vollbild. Im Live-Bild steht eine halbe Stunde lang „🎬 Video von …“ für den letzten Besuch. Dafür muss die Karte in der EZVIZ-App eingerichtet und die Kamera online sein.</p><p><b>👁️ Das Tablet erkennt Menschen selbst:</b> Läuft am Wand-Tablet auf „Heute“ das Haustür-Bild mit, schaut es bei jeder Bewegung nach. Ist es ein <b>Mensch</b>, springt das Bild in etwa einer Sekunde auf und die Handys bekommen Bescheid, ohne auf EZVIZ zu warten. Oben rechts macht <b>HD</b> das Bild schärfer. Bei einem <b>Tier</b> oder <b>Auto</b> bleibt es still – in den Klingel-Einstellungen kannst du beides dazunehmen oder das Ganze ausschalten. Ist sich das Tablet nicht sicher (weit weg, dunkel, verwischt), zählt wie bisher die Meldung von EZVIZ. Steht ihr auf „Wir sind weg“, wird nichts verschwiegen: Dann meldet auch EZVIZ weiter jede Bewegung. Unter „Wer war an der Tür?“ steht, was es gesehen hat, auch die Tiere und Autos. Das alles rechnet das Tablet selbst: kein Bild geht dafür ins Internet, es kostet nichts, und es erkennt nicht, <i>wer</i> es ist – nur, dass es ein Mensch ist.</p>' },
   { g: 'haus', k: 'weg', e: '🚗', t: 'Wir sind weg – alle Kameras melden aufs Handy',
     kw: 'urlaub abwesend alarm bewegung kamera unterwegs verreist', to: ['Kameras', 'go', 'kameras'],
     b: '<p>Auf <b>Heute</b> (oben, 🚗) und auf der <b>Kameras</b>-Seite gibt es den Knopf <b>🚗 Wir sind weg</b>. Solange er an ist, meldet <b>jede</b> Kamera, wenn sich etwas bewegt – nicht nur die Haustür – und die Mitteilung geht auf die Handys aller Eltern (dort müssen Mitteilungen an sein: Mehr → Einstellungen → Mitteilungen). Antippen zeigt die Kamera.</p><p>Wieder zu Hause: <b>🏠 Wir sind wieder da</b> antippen (am Wand-Tablet mit der Eltern-PIN, falls eine gesetzt ist). Unter <b>📜 Meldungen</b> seht ihr, was in der Zwischenzeit los war. Damit das klappt, müssen die Kameras in der EZVIZ-App Bewegungen melden. Bei vielen Kameras dauert es etwas länger, bis eine Meldung kommt (je Kamera etwa 10 Sekunden mehr), weil EZVIZ die Abfragen begrenzt.</p>' },
@@ -8685,12 +8686,15 @@ const camId = (s, ch) => (String(s) + '_' + (ch || 1)).replace(/[^A-Za-z0-9_-]/g
    langsam mitlaufenden Hintergrund verglichen; oben (Uhrzeit) und unten (Name) bleibt ein Streifen außen vor. Weicht mehr als der Anteil
    MD.f des Bildes deutlich ab (Helligkeit um mehr als MD.t), zweimal hintereinander → „motion“. Ist fast alles anders (Licht geht an,
    Kamera schwenkt), wird neu eingemessen. Lässt sich das Bild nicht lesen (schwarz), wird ein Mitschnitt versucht – sonst „blind“. */
+/* Der EZVIZ-Player malt mit WebGL und löscht seine Bildfläche nach jedem Bild – wer später hineinschaut, sieht nichts. Wird das Bild mitgelesen (X.md), soll sie stehen bleiben;
+   dabei merken wir uns, welche Fläche das Bild trägt. Bleibt sie trotzdem leer, hilft der Mitschnitt (captureStream). */
+const CAM_GL = '(function(){var P=HTMLCanvasElement.prototype,f=P.getContext;P.getContext=function(t,o){var w=/webgl/.test(String(t));if(w)o=Object.assign({},o||{},{preserveDrawingBuffer:true});var g=f.call(this,t,o);if(w&&g)window.fpBild=this;return g}})();';
 const CAM_MD = 'var MD=X.md||null,mdC,mdG,mdBg,mdHit=0,mdBlind=0,mdVid=null,mdLast=0,mdSeen=0;' +
-  'function mdEl(){var v=document.getElementById("v");return mdVid||(v&&(v.querySelector("video")||v.querySelector("canvas")))}' +
+  'function mdEl(){var v=document.getElementById("v"),b=window.fpBild;return mdVid||(b&&b.isConnected&&b.width>63?b:v&&(v.querySelector("video")||v.querySelector("canvas")))}' +
   'function mdTick(){if(!MD||!shown||!P)return;var el=mdEl();if(!el)return;try{' +
   'if(!mdC){mdC=document.createElement("canvas");mdC.width=64;mdC.height=36;mdG=mdC.getContext("2d",{willReadFrequently:true})}' +
   /* Farbe zählt mit (grüne Jacke vor brauner Tür ist gleich hell, aber nicht gleich): je Feld der größte Unterschied aus Rot, Grün, Blau */
-  'mdG.drawImage(el,0,0,64,36);var d=mdG.getImageData(0,5,64,28).data,n=d.length/4,cur=new Float32Array(n*3),sum=0,ch=0,i,j,m,a;' +
+  'mdG.clearRect(0,0,64,36);mdG.drawImage(el,0,0,64,36);var d=mdG.getImageData(0,5,64,28).data,n=d.length/4,cur=new Float32Array(n*3),sum=0,ch=0,i,j,m,a;' +
   'for(i=0;i<n;i++){j=i*3;cur[j]=d[i*4];cur[j+1]=d[i*4+1];cur[j+2]=d[i*4+2];sum+=cur[j]+cur[j+1]+cur[j+2]}' +
   'if(sum<n*9){if(++mdBlind===5&&!mdVid&&el.captureStream){try{mdVid=document.createElement("video");mdVid.muted=true;mdVid.playsInline=true;mdVid.srcObject=el.captureStream(4);mdVid.play()}catch(e){mdVid=null}}if(mdBlind===30)send({md:"blind"});return}' +
   'mdBlind=0;if(!mdSeen){mdSeen=1;send({md:"ok"})}' +
@@ -8700,14 +8704,14 @@ const CAM_MD = 'var MD=X.md||null,mdC,mdG,mdBg,mdHit=0,mdBlind=0,mdVid=null,mdLa
   'var f=ch/n;if(f>.6){mdBg=cur;mdHit=0;return}' +
   'if(f>=MD.f){if(++mdHit>=2&&Date.now()-mdLast>3000){mdLast=Date.now();send({motion:Math.round(f*1000)/10})}}else mdHit=0' +
   '}catch(e){if(mdBlind<99){mdBlind=99;send({md:"blind"})}}}' +
-  'if(MD)setInterval(mdTick,400);';
+  'if(MD&&MD.f)setInterval(mdTick,400);';
 /* Der Abspieler ließ sich nicht laden oder ist kaputt angekommen: die im Gerät gemerkte Kopie wegwerfen (Offline-Speicher „kamera-1“) – der nächste Versuch holt ihn frisch.
    Nur wenn der Offline-Speicher die Seite gerade bedient: Sonst kam der Fehler vom Netz und eine gute Kopie bliebe besser liegen. */
 function camForget() { try { if (window.caches && navigator.serviceWorker && navigator.serviceWorker.controller) caches.delete('kamera-1').catch(() => { }); } catch (e) { } }
 function camDoc(o, x = {}) {
   const O = JSON.stringify(o).replace(/</g, '\\u003c'), C = JSON.stringify(EZ_CDN), X = JSON.stringify(x);
   return '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>html,body{margin:0;height:100%;background:#000;overflow:hidden}#v{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0}#v canvas,#v video{width:100%!important;height:100%!important}#snd{position:absolute;left:12px;bottom:12px;z-index:9;border:0;border-radius:12px;background:rgba(0,0,0,.6);color:#fff;font:600 14px -apple-system,Roboto,sans-serif;padding:9px 13px;display:none}</style></head><body><div id="v"></div><button id="snd" type="button">🔇 Ton an</button><script>' +
-    'var O=' + O + ',C=' + C + ',X=' + X + ',P=null,mute=true,talk=false,shown=false,osd=0,osdAt=0,osdOk=0,stalled=0;' +
+    (x.md ? CAM_GL : '') + 'var O=' + O + ',C=' + C + ',X=' + X + ',P=null,mute=true,talk=false,shown=false,osd=0,osdAt=0,osdOk=0,stalled=0;' +
     'function sndVis(){document.getElementById("snd").style.display=shown&&!X.tile&&!talk?"block":"none"}' +
     'function send(m){try{parent.postMessage({fpCam:m},"*")}catch(e){}}' +
     'function fit(){var k=Math.min(innerWidth/1280,innerHeight/720),v=document.getElementById("v");v.style.transform="translate("+((innerWidth-1280*k)/2)+"px,"+((innerHeight-720*k)/2)+"px) scale("+k+")"}' +
@@ -8726,7 +8730,7 @@ function camDoc(o, x = {}) {
     'var R=X.rec||null,rb=0,rp=null,rpAt=0,rOff=0;function rTs(s){return new Date(+s.slice(0,4),+s.slice(4,6)-1,+s.slice(6,8),+s.slice(8,10),+s.slice(10,12),+s.slice(12,14)).getTime()/1000}' +
     'if(R){rb=rTs(R.b);setInterval(function(){if(!P||!shown||rOff||typeof P.getOSDTime!=="function")return;try{P.getOSDTime().then(function(r){var t=+(r&&r.data)||0;if(!(t>0)||rOff)return;if(t!==rp){rp=t;rpAt=Date.now();send({t:t-rb})}else if(Date.now()-rpAt>6000){rpAt=Date.now();send({lag:1})}}).catch(function(){})}catch(e){}},400);' +
     'addEventListener("message",function(e){var d=e.data;if(d&&d.fpUi&&"pp" in d.fpUi&&P){rOff=d.fpUi.pp?0:1;rpAt=Date.now();try{var q=d.fpUi.pp?P.resume():P.pause();if(q&&q.catch)q.catch(function(){})}catch(x){}}})}' +
-    CAM_MD + 'load(0);<\/script></body></html>';
+    CAM_MD + (x.md && x.md.e ? '(' + camAuge + ')();' : '') + 'load(0);<\/script></body></html>';
 }
 
 const Cam = {
@@ -9350,7 +9354,7 @@ const CamDash = {
   ensure() {
     if (this.el) return this.el;
     const el = this.el = document.createElement('div'); el.id = 'camdash'; el.hidden = true;
-    el.innerHTML = '<div class="cd-grid"></div><div class="cd-bar"><button type="button" class="cd-btn" data-cd="snd" aria-label="Ton">🔇</button><button type="button" class="cd-btn" data-cd="full" aria-label="Alle groß">' + ic('max') + '</button><button type="button" class="cd-btn" data-cd="close" aria-label="Schließen">' + ic('x') + '</button></div>';
+    el.innerHTML = '<div class="cd-grid"></div><div class="cd-bar"><button type="button" class="cd-btn cd-hd" data-cd="hd" aria-label="Schärferes Bild" hidden>HD</button><button type="button" class="cd-btn" data-cd="snd" aria-label="Ton">🔇</button><button type="button" class="cd-btn" data-cd="full" aria-label="Alle groß">' + ic('max') + '</button><button type="button" class="cd-btn" data-cd="close" aria-label="Schließen">' + ic('x') + '</button></div>';
     $('#main').insertBefore(el, $('#tabs'));
     el.addEventListener('click', e => this.click(e));
     return el;
@@ -9377,12 +9381,12 @@ const CamDash = {
     el.hidden = false; document.body.classList.add('cdon'); document.body.classList.toggle('cdfull', this.full);
     el.classList.toggle('full', this.full); el.classList.toggle('one', this.full && !!this.sel);
     el.style.setProperty('--n', cams.length); el.style.setProperty('--cols', cams.length <= 1 ? 1 : cams.length <= 4 ? 2 : 3);
-    $('[data-cd="snd"]', el).textContent = this.mute ? '🔇' : '🔊';
+    $('[data-cd="snd"]', el).textContent = this.mute ? '🔇' : '🔊'; $('[data-cd="hd"]', el).hidden = !(this.full && this.sel && Cam.opt().hd);
     for (const id of Object.keys(this.T)) if (!ids.includes(id)) this.drop(id);
     /* Plätze (höchstens mx gleichzeitig): zuerst die Kameras, die als online gelten, in ihrer Reihenfolge. Nur was dann noch frei ist,
        dürfen offline gemeldete Kameras zum Probieren nutzen – ein Versuch nimmt nie einem laufenden Bild den Platz weg. */
     const isOff = c => { const t = this.T[c.id]; return c.on === 0 && !(t && ((t.cur && t.cur.ok) || (t.okAt && Date.now() - t.okAt < 10 * 60000))); };
-    const mx = this.max(), md = c => typeof Bell !== 'undefined' && !!Bell.mdFor(c.id);
+    const mx = this.max(), md = c => typeof Bell !== 'undefined' && Bell.mdKey(c.id);
     /* wer bekommt ein Live-Bild? in der Reihenfolge der Kameras – die Haustür mit Sofort-Erkennung zuerst (sie muss dauerhaft laufen) */
     const first = new Set(); { let k = 0; for (const c of [...cams.filter(md), ...cams.filter(c => !md(c))]) if (k < mx && !isOff(c) && !(c.enc && !c.code)) { first.add(c.id); k++; } }
     let free = mx - cams.filter(c => !isOff(c) && !(c.enc && !c.code)).length;
@@ -9399,7 +9403,7 @@ const CamDash = {
       if (t.wasOn === 0 && c.on === 1) { t.next = 0; t.fails = 0; t.err = 0; t.msg = ''; clearTimeout(t.rt); }
       t.wasOn = c.on;
       const can = live && !(c.enc && !c.code) && (off ? free > 0 && (tryOff || !!t.cur || t.busy) : first.has(c.id));
-      if (t.cur && !!t.mdOn !== md(c)) { this.kill(t, 'cur'); t.next = 0; }                           // Sofort-Erkennung um- oder ausgeschaltet: Bild neu aufbauen
+      if (t.cur && (t.mdOn || '') !== md(c)) { this.kill(t, 'cur'); t.next = 0; }                           // Sofort-Erkennung um- oder ausgeschaltet: Bild neu aufbauen
       if (can) { if (off) free--; if (!t.cur && !t.busy && Date.now() >= t.next) { if (off) t.offTry = Date.now() + 180000; this.start(t); } }
       else if (t.cur || t.nxt || t.old) ['cur', 'nxt', 'old'].forEach(k => this.kill(t, k));
       const on = !!(t.cur && t.cur.ok);
@@ -9436,7 +9440,7 @@ const CamDash = {
     }
     if (this.T[t.id] !== t || !this.want()) { t.busy = false; return; }
     const fr = document.createElement('iframe'); fr.className = 'cdt-f' + (swap ? ' nxt' : ''); fr.title = 'Live ' + c.n; fr.setAttribute('allow', 'autoplay; fullscreen');
-    const mdc = !swap && typeof Bell !== 'undefined' ? Bell.mdFor(t.id) : null; if (!swap) { t.mdOn = !!mdc; t.md = ''; t.el.classList.remove('md'); }
+    const mdc = !swap && typeof Bell !== 'undefined' ? Bell.mdFor(t.id) : null; if (!swap) { t.mdOn = Bell.mdKey(t.id); t.md = ''; t.el.classList.remove('md'); }
     fr.srcdoc = camDoc({ accessToken: tok.t, url, env: { domain: tok.dom } }, JSON.parse(JSON.stringify({ tile: 1, md: mdc || (swap && t.mdOn ? Bell.mdFor(t.id) : null) || undefined })));
     t.el.insertBefore(fr, $('.cdt-ov', t.el));
     const p = { fr, ok: false, t0: Date.now() }; t[swap ? 'nxt' : 'cur'] = p; t.busy = false;
@@ -9494,6 +9498,7 @@ const CamDash = {
         t.okAt = Date.now(); t.off7 = 0; t.fails = 0; t.msg = ''; t.err = 0; clearTimeout(t.rn); t.rn = setTimeout(() => this.renew(t), (6 + Math.random() * 2) * 3600e3);
         this.sound(); this.lvSoon(); this.sync();
       } else if (m.motion && k === 'cur') { t.mdAt = Date.now(); t.mdF = m.motion; if (typeof Bell !== 'undefined') Bell.motion(t.id, m.motion); }
+      else if (m.au && k === 'cur') { t.mdAt = Date.now(); Auge.blick(t.id, p.fr, m.au); }
       else if (m.md) { t.md = m.md; t.el.classList.toggle('md', m.md === 'ok'); }           // ⚡ am Namen: dieses Bild wird gerade ausgewertet
       else if (m.stall && k === 'cur') this.renew(t, true);
       else if (m.err) this.fail(t, p, String(m.err));
@@ -9507,6 +9512,7 @@ const CamDash = {
     if (b) {
       if (b.dataset.cd === 'full') { this.full = true; this.sel = ''; }
       else if (b.dataset.cd === 'snd') this.mute = !this.mute;
+      else if (b.dataset.cd === 'hd') return void this.hd(this.sel);
       else { this.full = false; this.sel = ''; this.mute = true; if (typeof Bell !== 'undefined') Bell.dashEnd(true); }
       this.sound(); this.sync(); return;
     }
@@ -9516,6 +9522,14 @@ const CamDash = {
     if (!this.full && this.mode() !== 'live') { Cam.play(c.id); return; }
     if (!this.full) { this.full = true; this.sel = c.id; } else this.sel = this.sel === c.id ? '' : c.id;
     this.sound(); this.sync();
+  },
+  /* „HD“ im großen Bild: dieselbe Kamera schärfer im Einzelbild (das Band mit dem kleineren Bild pausiert so lange). Steht gerade ein Tür-Hinweis da, bleibt er stehen und das Bild geht wie sonst von selbst zu */
+  hd(id) {
+    if (!id || !Cam.get(id)) return; const d = typeof Bell !== 'undefined' && Bell._dash && Bell._dash.id === id ? Bell._dash : null, b0 = d && $('.cd-bell', this.el), txt = b0 ? b0.innerHTML : '';
+    if (d) { clearTimeout(Bell._dashT); Bell._dash = null; if (b0) b0.remove(); }
+    Cam.play(id, d ? 'bell' : '').catch(e => Log.add('HD: ' + e.message)); const el = Cam.el; if (!el || !Cam.live || Cam.live.id !== id) return;
+    el.classList.add('max'); Cam.sndPos(); const mb = $('[data-act="camMax"] span', el); if (mb) mb.textContent = 'Klein';
+    if (txt) { let b = $('.cl-bell', el); if (!b) { b = document.createElement('div'); b.className = 'cl-bell'; el.appendChild(b); } b.innerHTML = txt; b.classList.add('in'); Bell.autoZu(id, b, Math.max(60000, d.until - Date.now())); }
   },
   open() { this.full = true; this.sel = ''; this.sync(); if (!this.want()) toast(Cam.cfg() ? 'Keine Kamera ausgewählt' : 'Zuerst EZVIZ verbinden', { bad: true }); },
   init() {
@@ -12433,7 +12447,7 @@ const Fw = {
   async prune() {
     try {
       if (typeof caches === 'undefined' || typeof FW_WELT === 'undefined') return 0;
-      const ok = new Set(); for (const e in FW_DATA) ok.add(FW_DATA[e].f); for (const w of FW_WELT) [w.t, w.nt, w.j, w.i].forEach(x => ok.add(x)); ok.add(ZN_DATEI);      // die Zeichner-Datei (4 MB) bleibt auch liegen
+      const ok = new Set(); for (const e in FW_DATA) ok.add(FW_DATA[e].f); for (const w of FW_WELT) [w.t, w.nt, w.j, w.i].forEach(x => ok.add(x)); ok.add(ZN_DATEI); ok.add(ZS_DATEI);      // die Dateien von Zeichner und Seher bleiben auch liegen
       if (ok.size < 20 || !(await caches.has('tierwelt-1'))) return 0;
       const c = await caches.open('tierwelt-1'); let n = 0; for (const r of await c.keys()) if (!ok.has(new URL(r.url).pathname.split('/').pop())) { await c.delete(r); n++; }
       return n;
@@ -17391,8 +17405,9 @@ const Bell = {
     const now = Date.now(), H = this._hint || (this._hint = {}), v = H[id], same = !this.isRing(r) && !!v && now - v.l < BELL_QUIET && now - v.p < BELL_QCAP;
     H[id] = { p: same ? v.p : now, l: now }; if (same) return;
     const m = Math.round(age / 60000), door = BELL_RX.test(c.n || '');
-    if ((typeof Ruf !== 'undefined' && Ruf.cur)) return void Ruf.door(r, this.isRing(r) ? 'Es hat geklingelt' : door ? 'Jemand ist an der Haustür' : 'Bewegung: ' + c.n);
-    toast((this.isRing(r) ? '🔔 Es hat geklingelt' : door ? '👀 Jemand an der Haustür' : '👀 Bewegung: ' + esc(c.n)) + ' · ' + (m < 1 ? 'gerade eben' : 'vor ' + m + ' Min.'), { act: 'Ansehen', fn: () => Cam.play(id), ms: 15000 });
+    const ag = r.k ? Auge.text(r.k, c) : null;
+    if ((typeof Ruf !== 'undefined' && Ruf.cur)) return void Ruf.door(r, this.isRing(r) ? 'Es hat geklingelt' : ag ? ag.push : door ? 'Jemand ist an der Haustür' : 'Bewegung: ' + c.n);
+    toast((this.isRing(r) ? '🔔 Es hat geklingelt' : ag ? ag.ic + ' ' + esc(ag.push) : door ? '👀 Jemand an der Haustür' : '👀 Bewegung: ' + esc(c.n)) + ' · ' + (m < 1 ? 'gerade eben' : 'vor ' + m + ' Min.'), { act: 'Ansehen', fn: () => Cam.play(id), ms: 15000 });
   },
   /* kurzer Stand für die Kamera-Seite (am Tablet live, am Handy das, was das Tablet zuletzt gemeldet hat) */
   chip() {
@@ -17431,7 +17446,7 @@ const Bell = {
       const fresh = cand.filter(a => !this.seen.has(a.id) && (c.all || this.isRing(a)) && (base ? near(a, 90000) : j.open ? near(a, 10 * 60000) : true));
       al.forEach(a => this.mark(a.id));
       /* Klingeln geht vor; was zu einem eben von Hand weggeklickten Besuch gehört, bleibt still (siehe Bell.quiet) */
-      const fr = fresh.sort((x, y) => y.at - x.at), hit = fr.find(a => this.isRing(a)) || fr.find(a => !this.quiet(this.camOf(a), a));
+      const fr = fresh.sort((x, y) => y.at - x.at), hit = fr.find(a => this.isRing(a)) || fr.find(a => !Auge.still(a, this.camOf(a)) && !this.quiet(this.camOf(a), a));
       if (hit) {
         this.ring({ ...hit, ago: Math.max(0, now - hit.at) }).catch(e => Log.add('Klingel: ' + e.message));
         try { Store.set('cam/ring', JSON.parse(JSON.stringify({ id: hit.id, s: hit.s, ch: hit.ch, ty: hit.ty, n: hit.n, at: hit.at, pic: hit.pic || undefined, src: 'tab', w: Date.now() }))); } catch (e) { }
@@ -17474,14 +17489,20 @@ const Bell = {
     b.innerHTML = '<span>' + (ring ? '🔔' : '👀') + '</span><b>' + (ring ? 'Es klingelt' : door ? 'Jemand an der Tür' : 'Bewegung') + (test ? ' (Probe)' : '') + '</b><small>' + esc(c.n) + ' · ' + Dt.hm(new Date(a.at || Date.now())) + '</small>';
     b.classList.remove('in'); void b.offsetWidth; b.classList.add('in');
     clearTimeout(this.to);
-    const t0 = Date.now(), ago = Math.round((a.ago != null ? a.ago : Date.now() - (a.at || Date.now())) / 60000);
+    const ago = Math.round((a.ago != null ? a.ago : Date.now() - (a.at || Date.now())) / 60000);
     if (ago >= 2) { const sm = $('small', b); if (sm) sm.textContent += ' · vor ' + ago + ' Min.'; }
     if (!live) this.pics(id, a, 'Für das Live-Bild fehlt der Code dieser Kamera.');
     else if (a.pic && !(Cam.live && Cam.live.ok)) this.pics(id, a, 'Foto der Meldung · Live-Bild verbindet …', 4000);   // sofort zu sehen, wer da war
     else setTimeout(() => { const L = Cam.live; if (L && L.id === id && !L.ok) this.pics(id, a, 'Live-Bild verbindet …'); }, 4000);
-    const close = this._close = () => { if (Talk.on() || Date.now() - Idle.last < 20000 && Idle.last > t0 + 1000) { this.to = setTimeout(close, 20000); return; } b.classList.remove('in'); this._pic = null; if (Cam.live && Cam.live.id === id) Cam.stop(true); };
-    this.to = setTimeout(close, sec * 1000);
+    this.autoZu(id, b, sec * 1000);
   }
+};
+
+/* Tür-Hinweis im Einzelbild: geht nach ms von selbst zu – nicht mitten im Gespräch und nicht, solange gerade jemand davor steht und tippt */
+Bell.autoZu = function (id, b, ms) {
+  clearTimeout(this.to); const t0 = Date.now();
+  const close = this._close = () => { if (Talk.on() || Date.now() - Idle.last < 20000 && Idle.last > t0 + 1000) { this.to = setTimeout(close, 20000); return; } b.classList.remove('in'); this._pic = null; if (Cam.live && Cam.live.id === id) Cam.stop(true); };
+  this.to = setTimeout(close, ms);
 };
 
 /* Fotos statt Live-Bild: sofort das Alarmfoto, dann alle 4 Sekunden ein neues Bild der Kamera – bis das Live-Bild läuft */
@@ -17561,7 +17582,12 @@ Bell.userClose = function () { const id = this.shown(); if (!id) return; this.di
    (auch Autos, Schatten, Regen) – darum einstellbare Empfindlichkeit. Meldet EZVIZ kurz darauf „Person“ oder „Klingel“, wird der
    Hinweis nur noch umgeschrieben und angesagt. ---- */
 const BELL_MD = [null, { t: 30, f: .06 }, { t: 24, f: .03 }, { t: 18, f: .015 }];
-Bell.mdFor = function (id) { const c = this.cfg(); return isWall() && c.on && c.md && c.c.includes(id) ? BELL_MD[clamp(+c.ms || 2, 1, 3)] : null; };
+/* e = das Auge (69b_auge.js) schaut mit; t und f = jede Bewegung zählt (nur wenn das jemand zusätzlich will – oder das Gerät kein Auge hat) */
+Bell.mdFor = function (id) {
+  const c = this.cfg(); if (!isWall() || !c.on || !c.c.includes(id)) return null; const jede = c.md ? BELL_MD[clamp(+c.ms || 2, 1, 3)] : null;
+  return Auge.an(c) ? { ...(jede && c.ey != null ? jede : {}), e: 1 } : jede;
+};
+Bell.mdKey = function (id) { const m = this.mdFor(id); return m ? JSON.stringify(m) : ''; };
 Bell.motion = function (id, f) {
   if (!this.mdFor(id)) return;
   this._md = { at: Date.now(), f, id };
@@ -17573,18 +17599,22 @@ Bell.motion = function (id, f) {
 Bell.dashRing = function (id, a) {
   const c = Cam.get(id), t = typeof CamDash !== 'undefined' && CamDash.T ? CamDash.T[id] : null;
   if (!c || !t || !t.cur || !t.cur.ok || !CamDash.want()) return false;
-  const ring = this.isRing(a), door = BELL_RX.test(c.n || ''), sec = +this.cfg().sec || 180, now = Date.now(), open = this._dash && this._dash.id === id;
+  const ag = a.k ? Auge.text(a.k, c) : null;
+  const ring = this.isRing(a), door = BELL_RX.test(c.n || ''), sec = +this.cfg().sec || 180, now = Date.now(), open = this._dash && this._dash.id === id, ago = a.local ? 0 : Math.round((a.ago != null ? a.ago : now - (a.at || now)) / 60000);
   if (!a.local) this.last = { ...a, seen: now };
   Idle.last = now; Wake.poke();
   if (!open) { CamDash.full = true; CamDash.sel = id; CamDash.sync(); this._dash = { id, t0: now, until: 0, cap: now + Math.max(3 * sec * 1000, 300000), local: !!a.local }; }
-  else if (a.local) { this.dashKeep(30000); return true; }
+  else if (a.local && !(ag && this._dash.local && !this._dash.k)) { if (ag) this._dash.k = this._dash.k || a.k; this.dashKeep(30000); return true; }      // steht schon da (Klingel oder Meldung von EZVIZ): Text und Ansage bleiben
+  else if (!ring && this._dash.k) { this._dash.local = false; this.dashKeep(sec * 1000); return true; }      // EZVIZ meldet nach, was das Auge schon gezeigt und angesagt hat
+  if (ag) this._dash.k = a.k;
   let b = $('.cd-bell', CamDash.el); if (!b) { b = document.createElement('div'); b.className = 'cd-bell'; CamDash.el.appendChild(b); }
-  b.innerHTML = '<span>' + (ring ? '🔔' : a.local ? '⚡' : '👀') + '</span><b>' + (ring ? 'Es klingelt' : a.local ? 'Bewegung an der Tür' : door ? 'Jemand an der Tür' : 'Bewegung') + '</b><small>' + esc(c.n) + ' · ' + Dt.hm(new Date(a.at || now)) + '</small>';
+  b.innerHTML = '<span>' + (ring ? '🔔' : ag ? ag.ic : a.local ? '⚡' : '👀') + '</span><b>' + (ring ? 'Es klingelt' : ag ? esc(ag.kurz) : a.local ? 'Bewegung an der Tür' : door ? 'Jemand an der Tür' : 'Bewegung') + '</b><small>' + esc(c.n) + ' · ' + Dt.hm(new Date(a.at || now)) + (ago >= 2 ? ' · vor ' + ago + ' Min.' : '') + '</small>';
   b.classList.remove('in'); void b.offsetWidth; b.classList.add('in');
   /* Gong beim ersten Aufspringen und beim Klingeln; die Ansage erst, wenn EZVIZ es bestätigt (Person/Klingel) */
   if (!open || ring) { Snd.chime(); if (ring) setTimeout(() => Talk.on() || Snd.chime(), 1600); }
   if (!a.local) { this._dash.local = false; this._dash.cap = now + Math.max(3 * sec * 1000, 300000); if (D.snd !== false && typeof Say !== 'undefined') setTimeout(() => Talk.on() || Say.say(ring ? 'Es hat an der Tür geklingelt.' : door ? 'Da ist jemand an der Haustür.' : 'Bewegung bei ' + c.n + '.'), ring ? 2600 : 900); }
-  this.dashKeep(a.local ? Math.min(sec, 60) * 1000 : sec * 1000);
+  if (ag && D.snd !== false && typeof Say !== 'undefined') setTimeout(() => Talk.on() || Say.say(ag.sag), 900);
+  this.dashKeep(a.local && a.k !== 'p' ? Math.min(sec, 60) * 1000 : sec * 1000);
   return true;
 };
 Bell.dashKeep = function (ms) { const d = this._dash; if (!d) return; d.until = Math.min(d.cap, Math.max(d.until, Date.now() + ms)); clearTimeout(this._dashT); this._dashT = setTimeout(() => this.dashEnd(), Math.max(400, d.until - Date.now())); };
@@ -17598,10 +17628,13 @@ Bell.dashEnd = function (byUser) {
 /* Stand für die Einstellungen: liest das Tablet das Haustür-Bild gerade? */
 Bell.mdState = function () {
   const c = this.cfg(), id = c.c[0], t = id && typeof CamDash !== 'undefined' && CamDash.T ? CamDash.T[id] : null;
-  if (!isWall()) return 'Die Sofort-Erkennung arbeitet am Wand-Tablet, solange dort „Heute“ offen ist.';
+  if (!isWall()) return 'Das macht das Wand-Tablet, solange dort „Heute“ offen ist.';
+  if (c.ey !== 0 && !Seher.geht()) return '⚠️ Der Browser dieses Geräts ist dafür zu alt. Es zählt die Meldung von EZVIZ.';
   if (!t || !t.cur || !t.cur.ok) return 'Das Haustür-Bild läuft gerade nicht im Band. Es läuft, sobald am Tablet „Heute“ offen ist (Kameras auf „Heute“: Live).';
-  if (t.md === 'blind') return '⚠️ Das Bild dieser Kamera lässt sich am Tablet nicht auswerten – die Sofort-Erkennung geht hier leider nicht. Die normale Meldung über EZVIZ läuft weiter.';
+  if (t.md === 'blind') return '⚠️ Das Bild dieser Kamera lässt sich am Tablet nicht auswerten. Das Erkennen geht hier leider nicht, die Meldung über EZVIZ läuft normal weiter.';
+  if (c.ey !== 0 && Date.now() < Auge.zu) return '⚠️ Das Erkennen hat gerade ein Problem und versucht es um ' + Dt.hm(new Date(Auge.zu)) + ' wieder. So lange zählt die Meldung von EZVIZ.';
   if (t.md !== 'ok') return 'Das Haustür-Bild läuft – die Auswertung startet gleich.';
+  const ag = Auge.T[id]; if (Auge.an(c)) return '✓ Läuft: Das Tablet schaut im Haustür-Bild mit.' + (Seher.ms ? ' Ein Blick dauert ' + (Seher.ms / 1000).toFixed(Seher.ms < 95 ? 2 : 1).replace('.', ',') + ' Sekunden.' : '') + (ag && ag.k ? ' Zuletzt um ' + Dt.hm(new Date(ag.kat)) + ': ' + AUGE_WORT[ag.k][4] + '.' : ag ? ' Bewegung war schon da, aber noch kein Mensch, Tier oder Auto.' : ' Noch keine Bewegung gesehen.');
   return '✓ Läuft: Das Tablet wertet das Haustür-Bild aus.' + (this._md && this._md.id === id ? ' Zuletzt Bewegung um ' + Dt.hm(new Date(this._md.at)) + ' (' + String(this._md.f).replace('.', ',') + ' % des Bildes).' : ' Noch keine Bewegung gesehen.');
 };
 /* Haustür-Verlauf: Wer war heute, gestern, vorgestern an der Tür? Mit dem Foto der Meldung (wenn EZVIZ eines mitliefert).
@@ -17620,18 +17653,30 @@ Bell.visits = function (al) { return this.histGroups(al).map(g => { let id = cam
 Bell.histHtml = function (vs, day) {
   if (!vs.length) return '<p class="hint bh-none">' + (day ? 'An dem Tag' : 'Heute') + ' hat die Kamera niemanden gemeldet.</p>';
   const many = new Set(vs.map(v => v.id)).size > 1, nr = vs.filter(v => v.ring).length;
+  const ag = v => { const k = Auge.zeit(v.id, v.at, v.last || v.at); return k ? Auge.text(k, Cam.get(v.id)) : null; };
   return '<p class="bh-sum"><b>' + plural(vs.length, 'Besuch', 'Besuche') + '</b>' + (nr ? ' · ' + nr + '× geklingelt' : '') + '</p><div class="bh-rows">' + vs.map((v, i) => { const c = Cam.get(v.id), door = !c || BELL_RX.test(c.n || '');
     return '<button type="button" class="bh-row" data-i="' + i + '" data-id="' + esc(v.id) + '" data-at="' + v.at + '"' + (v.pic ? ' data-pic="' + esc(v.pic) + '"' : '') + '>' + (v.pic ? '<img class="bh-img" loading="lazy" referrerpolicy="no-referrer" alt="" src="' + esc(v.pic) + '">' : '<span class="bh-img ph">' + ic('cam') + '</span>') +
-      '<span class="bh-t"><b>' + Dt.hm(new Date(v.at)) + ' Uhr</b><small>' + (v.ring ? '🔔 Es hat geklingelt' : door ? '👀 Jemand an der Tür' : '👀 Bewegung') + (many ? ' · ' + esc(c ? c.n : v.s) : '') + '</small></span><span class="bh-v no"></span></button>'; }).join('') + '</div>' +
+      '<span class="bh-t"><b>' + Dt.hm(new Date(v.at)) + ' Uhr</b><small>' + (v.ring ? '🔔 Es hat geklingelt' : ag(v) ? ag(v).ic + ' ' + esc(ag(v).kurz) : door ? '👀 Jemand an der Tür' : '👀 Bewegung') + (many ? ' · ' + esc(c ? c.n : v.s) : '') + '</small></span><span class="bh-v no"></span></button>'; }).join('') + '</div>' +
     '<p class="hint"><span class="bh-vn">Antippen zeigt das Video von der Speicherkarte der Kamera.</span>' + (vs.some(v => v.pic) ? '' : ' Fotos liefert EZVIZ zu diesen Meldungen nicht (z. B. weil bei der Kamera die Bildverschlüsselung an ist).') + '</p>';
+};
+/* Besuche, die das Tablet gesehen hat, EZVIZ aber nicht in der Liste führt, gehören dazu – mit der Uhr der Kamera, damit das Video von der Speicherkarte passt */
+Bell.histAuge = function (vs, d0) {
+  const ar = Auge.arten(), l = Object.values(getP(S(), 'cam/seh') || {}).filter(e => e && ar.includes(e.k) && e.at >= d0 && e.at < d0 + 864e5 && Cam.get(e.c) && !vs.some(v => v.id === e.c && e.at > v.at - 60000 && e.at < (v.last || v.at) + 60000));
+  for (const e of l) { const c = Cam.get(e.c), n = vs.find(v => v.id === e.c), o = n ? n.raw - n.at : (+getP(S(), 'cam/boff/' + c.s) || 0) * 60000; vs.push({ id: e.c, s: c.s, ch: c.ch || 1, at: e.at, last: e.at, raw: e.at + o, rlast: e.at + o, ring: false, pic: '' }); }
+  return vs.sort((a, b) => b.at - a.at);
+};
+/* was das Tablet gesehen hat, ohne dass es etwas gemeldet hat: Tiere und Autos des Tages */
+Bell.histStill = function (vs, day) {
+  const d0 = Dt.ms(Dt.add(Dt.today(), -day)), l = Object.values(getP(S(), 'cam/seh') || {}).filter(e => e && e.k !== 'p' && e.at >= d0 && e.at < d0 + 864e5 && !vs.some(v => v.id === e.c && e.at > v.at - 45000 && e.at < (v.last || v.at) + 45000)).sort((a, b) => b.at - a.at);
+  return l.length ? '<div class="bh-still"><h5>Nur vorbeigekommen, nicht gemeldet</h5><p>' + l.slice(0, 24).map(e => '<span class="pill">' + AUGE_WORT[e.k][0] + ' ' + Dt.hm(new Date(e.at)) + '</span>').join('') + (l.length > 24 ? '<span class="pill">+' + (l.length - 24) + '</span>' : '') + '</p></div>' : '';
 };
 Bell.hist = function (day = 0) {
   const sh = Sheet.open({ title: '📜 Wer war an der Tür?', wide: UI.wide, html: '<div class="frm bh">' + F.seg('day', [[0, 'Heute'], [1, 'Gestern'], [2, 'Vorgestern']], day) + '<div class="bh-list"></div></div>' });
   const box = $('.bh-list', sh.el); let run = 0, vs = [];
   const load = async d => {
     const my = ++run, d0 = Dt.ms(Dt.add(Dt.today(), -d)); vs = []; box.innerHTML = '<p class="hint">Meldungen werden geholt …</p>';
-    try { const j = await Cam.call('hist', { from: d0, to: Math.min(Date.now(), d0 + 864e5 - 1) }); if (my === run) { vs = this.visits(j.al || []); box.innerHTML = this.histHtml(vs, d); Rec.marks(box, vs).catch(() => { }); } }
-    catch (e) { if (my === run) box.innerHTML = '<p class="hint">⚠️ ' + esc(e.message) + '</p>'; }
+    try { const j = await Cam.call('hist', { from: d0, to: Math.min(Date.now(), d0 + 864e5 - 1) }); if (my === run) { vs = this.histAuge(this.visits(j.al || []), d0); box.innerHTML = this.histHtml(vs, d) + this.histStill(vs, d); Rec.marks(box, vs).catch(() => { }); } }
+    catch (e) { if (my === run) { vs = this.histAuge([], d0); box.innerHTML = (vs.length ? this.histHtml(vs, d) + this.histStill(vs, d) : '') + '<p class="hint">⚠️ ' + esc(e.message) + '</p>'; } }
   };
   sh.el.addEventListener('chips', () => load(+F.read(sh.el).day || 0));
   sh.el.addEventListener('error', e => { const im = e.target; if (im && im.classList && im.classList.contains('bh-img')) { const ph = document.createElement('span'); ph.className = 'bh-img ph'; ph.innerHTML = ic('cam'); const r = im.closest('.bh-row'); if (r) { delete r.dataset.pic; if (vs[+r.dataset.i]) vs[+r.dataset.i].pic = ''; } im.replaceWith(ph); } }, true);
@@ -17648,7 +17693,7 @@ ACT.bellMe = async a => {
   const c = Bell.cfg(true), on = !c.ph.includes(D.m);
   if (on && !Push.active()) { if (a) a.disabled = true; try { await Push.enable(); } catch (e) { toast(esc(e.message), { bad: true, ms: 5000 }); if (a) a.disabled = false; return; } }
   const ph = on ? [...c.ph, D.m] : c.ph.filter(x => x !== D.m);
-  Store.set('set/bell', JSON.parse(JSON.stringify({ on: c.on, c: c.c, all: c.all, sec: c.sec, ph, md: c.md || undefined, ms: c.md ? c.ms : undefined, v: 2 })));
+  Store.set('set/bell', JSON.parse(JSON.stringify({ on: c.on, c: c.c, all: c.all, sec: c.sec, ph, md: c.md || undefined, ms: c.md ? c.ms : undefined, ey: c.ey, ek: c.ek, v: 2 })));
   toast(on ? '👀 Kommt jemand an die Haustür, bekommst du eine Mitteilung – Antippen zeigt die Kamera' : 'Haustür-Meldungen auf dieses Handy sind aus'); UI.render();
 };
 /* Wer bekommt die Haustür-Meldung zusätzlich als Mitteilung aufs Handy? (Mitglieder mit eigenem Handy; gesendet von der Zwischenstation) */
@@ -17674,8 +17719,11 @@ ACT.bellSet = () => Lock.need('x', () => {
     '<label class="lbl">Wann?</label>' + F.seg('all', [['0', 'Nur beim Klingeln'], ['1', 'Auch wenn jemand ins Bild kommt']], c.all ? '1' : '0') +
     '<label class="lbl">Wie lange zeigen?</label>' + F.seg('sec', [[30, '30 Sek.'], [60, '1 Min.'], [120, '2 Min.'], [180, '3 Min.'], [300, '5 Min.']], c.sec) +
     Bell.phHtml(c) +
-    '<div class="bell-md">' + F.sw('md', !!c.md, '⚡ Sofort-Erkennung im Live-Bild (Versuch)', 'Das Tablet erkennt Bewegung selbst im laufenden Haustür-Bild und zeigt es sofort groß – noch bevor EZVIZ etwas meldet') +
-    '<div class="bell-mdo"><label class="lbl">Empfindlichkeit</label>' + F.seg('ms', [[1, 'wenig'], [2, 'mittel'], [3, 'viel']], clamp(+c.ms || 2, 1, 3)) + '<p class="hint">Erkennt jede Bewegung im Bild, auch Autos, Schatten oder Regen – nicht nur Menschen. Springt das Bild zu oft auf: „wenig“ wählen oder wieder ausschalten. <span class="bell-mds"></span></p></div></div>' +
+    '<div class="bell-ey">' + F.sw('ey', c.ey !== 0, '👁️ Das Tablet erkennt Menschen selbst', 'Es schaut im laufenden Haustür-Bild mit und zeigt es in etwa einer Sekunde groß, ohne auf EZVIZ zu warten') +
+    '<div class="bell-eyo"><label class="lbl">Wobei soll das Bild aufspringen?</label><div class="chips bell-ek"><span class="chip fest">👤 Mensch ✓</span>' + [['t', '🐾 Tier'], ['a', '🚗 Auto']].map(([v, t]) => '<button type="button" class="chip" data-v="' + v + '" aria-pressed="' + Auge.arten(c).includes(v) + '">' + t + '</button>').join('') + '</div>' +
+    '<p class="hint">Kommt nur ein Tier oder ein Auto vorbei, bleibt es still, auch am Handy. Ist sich das Tablet nicht sicher, zählt wie bisher die Meldung von EZVIZ. Alles bleibt im Tablet: Gemerkt werden nur Uhrzeit und Art.</p><p class="hint bell-mds"></p></div></div>' +
+    '<details class="bell-md"' + (c.md && c.ey != null ? ' open' : '') + '><summary>Bei jeder Bewegung aufspringen</summary>' + F.sw('md', !!c.md && (c.ey != null || !Seher.geht()), '⚡ Auch wenn nichts erkannt wird', 'Dann zählt jede Bewegung im Bild, auch Schatten, Regen oder Äste') +
+    '<div class="bell-mdo"><label class="lbl">Empfindlichkeit</label>' + F.seg('ms', [[1, 'wenig'], [2, 'mittel'], [3, 'viel']], clamp(+c.ms || 2, 1, 3)) + '<p class="hint">Springt das Bild zu oft auf: „wenig“ wählen oder wieder ausschalten.</p></div></details>' +
     '<p class="hint">Das Tablet fragt tagsüber alle 10 Sekunden bei EZVIZ nach (nachts jede Minute), solange der Familienplaner offen ist – öfter erlaubt EZVIZ im kostenlosen Zugang auf Dauer nicht. Ist das Tablet aus, prüft die Zwischenstation jede Minute und schickt ihm eine Mitteilung. Kommt weiter jemand ins Bild, bleibt das Bild länger offen. Wichtig: In der EZVIZ-App muss bei dieser Kamera die <b>Bewegungs- bzw. Personen-Erkennung mit Benachrichtigung</b> an sein.</p>' +
     '<div class="bell-st hint"></div>' +
     '<div class="row wrap"><button type="button" class="btn" data-x="diag">🔎 Prüfen: Kommen Meldungen an?</button><button type="button" class="btn ghost" data-x="log">Letzte Meldungen</button><button type="button" class="btn ghost" data-x="test">Probe-Klingeln</button><button type="button" class="btn ghost" data-x="talk">🎤 Sprechen prüfen</button></div>' +
@@ -17685,10 +17733,10 @@ ACT.bellSet = () => Lock.need('x', () => {
   const dgTxt = dg && dg.at ? (dg.err ? '⚠️ ' + (dg.dev || 'Tablet') + ' um ' + Dt.hm(new Date(dg.at)) + ': ' + dg.err
     : '✓ ' + (dg.dev || 'Tablet') + ' hat zuletzt um ' + Dt.hm(new Date(dg.at)) + ' nachgesehen' + (dg.last ? ' · letzte Meldung der gewählten Kamera: ' + Dt.hm(new Date(dg.last.at)) + ' (Art ' + dg.last.ty + ')' : ' · noch keine Meldung der gewählten Kamera') + (dg.hit ? ' · zuletzt angezeigt: ' + Dt.hm(new Date(dg.hit)) : '')) : '';
   st.textContent = isWall() ? (Bell.err ? 'Letzter Fehler: ' + Bell.err : Bell.okAt ? 'Läuft · zuletzt nachgesehen um ' + Dt.hm(new Date(Bell.okAt)) : dgTxt) : (dgTxt || 'Das Live-Bild erscheint am Wand-Tablet. Das Tablet hat sich hier noch nicht gemeldet – ist der Familienplaner dort offen?');
-  const read = () => { const v = F.read(f); return JSON.parse(JSON.stringify({ on: f.on.checked, c: $$('input[data-c]:checked', f).map(x => x.dataset.c), all: v.all === '1', sec: +v.sec || 180, ph: $$('.bell-ph .chip[aria-pressed="true"]', f).map(x => x.dataset.v), md: f.md && f.md.checked ? true : undefined, ms: f.md && f.md.checked ? clamp(+v.ms || 2, 1, 3) : undefined, v: 2 })); };
-  const mdSync = () => { const o = $('.bell-mdo', f); if (o) { o.hidden = !f.md.checked; $('.bell-mds', f).textContent = c.md ? Bell.mdState() : ''; } };
-  if (f.md) { f.md.addEventListener('change', mdSync); mdSync(); }
-  f.addEventListener('click', e => { const ch = e.target.closest('.bell-ph .chip'); if (ch) { ch.setAttribute('aria-pressed', ch.getAttribute('aria-pressed') === 'true' ? 'false' : 'true'); Bell.phNote(f); } });
+  const read = () => { const v = F.read(f); return JSON.parse(JSON.stringify({ on: f.on.checked, c: $$('input[data-c]:checked', f).map(x => x.dataset.c), all: v.all === '1', sec: +v.sec || 180, ph: $$('.bell-ph .chip[aria-pressed="true"]', f).map(x => x.dataset.v), md: f.md && f.md.checked ? true : undefined, ms: f.md && f.md.checked ? clamp(+v.ms || 2, 1, 3) : undefined, ey: f.ey.checked ? 1 : 0, ek: 'p' + $$('.bell-ek .chip[aria-pressed="true"]', f).map(x => x.dataset.v).join(''), v: 2 })); };
+  const mdSync = () => { $('.bell-mdo', f).hidden = !f.md.checked; $('.bell-eyo', f).hidden = !f.ey.checked; $('.bell-mds', f).textContent = c.on && c.ey !== 0 ? Bell.mdState() : ''; };
+  f.md.addEventListener('change', mdSync); f.ey.addEventListener('change', mdSync); mdSync();
+  f.addEventListener('click', e => { const ek = e.target.closest('.bell-ek button'); if (ek) { ek.setAttribute('aria-pressed', ek.getAttribute('aria-pressed') === 'true' ? 'false' : 'true'); return; } const ch = e.target.closest('.bell-ph .chip'); if (ch) { ch.setAttribute('aria-pressed', ch.getAttribute('aria-pressed') === 'true' ? 'false' : 'true'); Bell.phNote(f); } });
   Bell.phNote(f);
   f.addEventListener('click', async e => {
     const b = e.target.closest('[data-x]'); if (!b) return;
@@ -17717,6 +17765,159 @@ ACT.bellSet = () => Lock.need('x', () => {
     Bell.since = Math.min(Bell.since, Date.now());
   });
 });
+
+/* ===== Seher: Was ist auf dem Bild – ein Mensch, ein Tier oder ein Auto? Gerechnet wird auf dem Gerät, das Bild geht nirgendwohin =====
+   Dafür läuft ein kleines fertiges Netz (YOLOX-Nano von Megvii, Apache-2.0-Lizenz, siehe zn-LIZENZ-seher.txt). Seine Datei (1,1 MB) kommt einmal und bleibt im Gerät.
+   Ein Helfer (Worker) bleibt dafür bereit; ein Blick dauert je nach Gerät eine zehntel bis eine halbe Sekunde. */
+const ZS_DATEI = 'zn-seher.e29e7968.bin';
+/* Art: p = Mensch · a = Auto, Rad, Bus, Lkw · t = Tier */
+const ZS_ART = 'paaaaattttttt', ZS_NAME = ['Mensch', 'Fahrrad', 'Auto', 'Motorrad', 'Bus', 'Lkw', 'Vogel', 'Katze', 'Hund', 'Pferd', 'Schaf', 'Kuh', 'Bär'];
+const ZS_WORKER = `'use strict'; let e, m0; const ART = '${ZS_ART}';
+onmessage = async ev => { const m = ev.data; try {
+  if (m.mod) { e = (await WebAssembly.instantiate(m.mod, {})).exports; e.start(); const g = e.platz(m.gw.length); new Uint8Array(e.memory.buffer, g, m.gw.length).set(m.gw); e.lade(g); m0 = e.merk();
+    /* zum Aufwärmen dreimal ein graues Bild ansehen: Danach hat der Browser das Programm fertig übersetzt, und der erste echte Blick ist gleich schnell */
+    for (let i = 0; i < 3; i++) { e.zurueck(m0); const p = e.platz(692224); new Uint8Array(e.memory.buffer, p, 692224).fill(114); e.sieh(p, 416, 416); }
+    postMessage({ da: 1 }); return; }
+  const t0 = performance.now(), W = m.w, H = m.h, L = []; e.zurueck(m0); const p = e.platz(m.px.length); new Uint8Array(e.memory.buffer, p, m.px.length).set(m.px); e.sieh(p, W, H); const n = e.wert(-1, 0) / 3, F = new Float32Array(e.memory.buffer);
+  for (let i = 0; i < n; i++) { const st = e.wert(3 * i, 2), h = H / st, w = W / st, P = (h * w + 7) & ~7, R = e.feld(3 * i) >> 2, O = e.feld(3 * i + 1) >> 2, C = e.feld(3 * i + 2) >> 2, K = e.wert(3 * i + 2, 1);
+    for (let y = 0, q = 0; y < h; y++) for (let x = 0; x < w; x++, q++) { const o = F[O + q]; if (o < .1) continue; let b = 0, c = 0; for (let k = 0; k < K; k++) { const v = F[C + k * P + q]; if (v > b) { b = v; c = k; } } const s = o * b; if (s < .12) continue; const bw = Math.exp(F[R + 2 * P + q]) * st, bh = Math.exp(F[R + 3 * P + q]) * st; L.push({ k: ART[c], c, p: s, x: (F[R + q] + x) * st - bw / 2, y: (F[R + P + q] + y) * st - bh / 2, w: bw, h: bh }); } }
+  L.sort((a, b) => b.p - a.p); const out = []; for (const a of L) { if (out.length > 24) break; if (out.every(b => { if (b.k !== a.k) return true; const iw = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x), ih = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y), i = iw > 0 && ih > 0 ? iw * ih : 0; return i / (a.w * a.h + b.w * b.h - i) < .5; })) out.push(a); }
+  postMessage({ nr: m.nr, l: out, ms: performance.now() - t0 });
+} catch (x) { postMessage({ nr: m.nr, err: String(x && x.message || x) }); } };`;
+const Seher = {
+  _p: null, _w: null, _wp: null, nr: 0, auf: new Map(), ms: 0,
+  geht: () => Zeichner.geht(),
+  laden() {
+    return this._p || (this._p = (async () => {
+      const r = await fetch(ZS_DATEI); if (!r.ok) throw new Error('Seher lädt nicht (' + r.status + ')'); const b = await r.arrayBuffer(), u = new Uint8Array(b); if (b.byteLength < 9e5 || String.fromCharCode(...u.subarray(0, 4)) !== 'ZS01') throw new Error('Seher ist unvollständig');
+      const n = new DataView(b).getUint32(4, true); return { mod: await WebAssembly.compile(u.slice(8, 8 + n)), gw: u.slice(8 + ((n + 3) & ~3)) };
+    })().catch(e => { this._p = null; throw e; }));
+  },
+  /* den Helfer starten (einmal) */
+  bereit() {
+    return this._wp || (this._wp = (async () => {
+      const d = await this.laden(), u = URL.createObjectURL(new Blob([ZS_WORKER], { type: 'text/javascript' })), w = this._w = new Worker(u);
+      await new Promise((ok, nein) => { const t = setTimeout(() => nein(new Error('Seher startet nicht')), 20000); w.onerror = e => nein(new Error('Seher: ' + (e.message || 'Fehler'))); w.onmessage = e => { clearTimeout(t); e.data.da ? ok() : nein(new Error(e.data.err || 'Fehler')); }; w.postMessage(d); }).finally(() => URL.revokeObjectURL(u));
+      w.onmessage = e => { const a = this.auf.get(e.data.nr); if (!a) return; this.auf.delete(e.data.nr); clearTimeout(a.t); if (e.data.err) a.nein(new Error(e.data.err)); else { this.ms = this.ms ? this.ms * .7 + e.data.ms * .3 : e.data.ms; a.ok(e.data.l); } }; w.onerror = () => this.aus();
+    })().catch(e => { this.aus(); throw e; }));
+  },
+  /* px = Bildpunkte (RGBA) in w × h (Vielfache von 32, höchstens 416 × 416) → [{ k: 'p' | 't' | 'a', c, p, x, y, w, h }], das Sicherste zuerst */
+  async sieh(px, w, h) {
+    await this.bereit(); const nr = ++this.nr;
+    return new Promise((ok, nein) => { const t = setTimeout(() => { this.auf.delete(nr); this.aus(); nein(new Error('Seher antwortet nicht')); }, 15000); this.auf.set(nr, { ok, nein, t }); this._w.postMessage({ nr, px, w, h }, [px.buffer]); });
+  },
+  aus() { if (this._w) this._w.terminate(); this._w = null; this._wp = null; for (const a of this.auf.values()) { clearTimeout(a.t); a.nein(new Error('Seher ist aus')); } this.auf.clear(); }
+};
+
+/* ===== Auge an der Haustür: Das Wand-Tablet schaut sich an, was sich im laufenden Kamera-Bild bewegt – Mensch, Tier oder Auto? =====
+   Bewegt sich etwas, schneidet der Abspieler die Stelle aus (camAuge, unten) und der Seher (69a) sagt, was darauf ist. Das dauert unter einer Sekunde und bleibt im Tablet.
+   Mensch  → Das Bild springt sofort groß, mit Ansage, und die Handys der Eltern bekommen Bescheid – ohne auf EZVIZ zu warten.
+   Tier, Auto → bleibt still (einstellbar); meldet EZVIZ dazu gleich noch „Bewegung“, bleibt auch das still. Seid ihr als „weg“ eingetragen, wird nie etwas verschwiegen.
+   Nichts erkannt → wie bisher: Es zählt die Meldung von EZVIZ. Lieber einmal zu viel gezeigt als jemanden übersehen.
+   Gemerkt wird nur Uhrzeit und Art (cam/seh), kein Bild und nicht, wer es ist. */
+const AUGE_WORT = { p: ['👤', 'Jemand an der Tür', 'Da ist jemand an der Haustür.', 'Jemand an der Haustür', 'Mensch'], t: ['🐾', 'Tier an der Tür', 'Da ist ein Tier an der Haustür.', 'Tier an der Haustür', 'Tier'], a: ['🚗', 'Auto an der Tür', 'Da ist ein Auto vor der Haustür.', 'Auto vor der Haustür', 'Auto'] };
+const Auge = {
+  T: {}, fehl: 0, zu: 0,
+  /* an, wenn eine Haustür-Kamera gewählt ist – außer jemand hat es ausgeschaltet oder das Gerät kann es nicht */
+  an(c = Bell.cfg()) { return c.on && c.all !== false && c.ey !== 0 && Seher.geht() && Date.now() > this.zu; },
+  arten: (c = Bell.cfg()) => { const e = String(c.ek || 'p'); return e.includes('p') ? e : 'p' + e; },
+  text(k, c) { const w = AUGE_WORT[k] || AUGE_WORT.p, n = c && c.n || '', tuer = BELL_RX.test(n); return { ic: w[0], kurz: tuer ? w[1] : (k === 'p' ? 'Jemand' : w[4]) + ' bei „' + n + '“', sag: tuer ? w[2] : (k === 'p' ? 'Da ist jemand' : k === 't' ? 'Da ist ein Tier' : 'Da ist ein Auto') + ' bei ' + n + '.', push: tuer ? w[3] : (k === 'p' ? 'Jemand' : w[4]) + ': ' + n }; },
+  init() { if (!isWall()) return; const los = () => { if (Bell.ready() && this.an()) Seher.bereit().catch(e => Log.add('Auge: ' + e.message)); }; setTimeout(los, 20000); },
+
+  /* ein Ausschnitt vom Abspieler: ansehen und einordnen */
+  async blick(id, fr, a) {
+    const px = new Uint8Array(a.px); let L = null, bunt = 0, z = 0; for (let i = 0; i < px.length; i += 1588) { if (px[i] === 114 && px[i + 1] === 114) continue; bunt += Math.abs(px[i] - px[i + 1]) + Math.abs(px[i + 1] - px[i + 2]); z++; } a.nacht = z > 0 && bunt / z < 4;      // graues Bild = die Kamera filmt mit Infrarot
+    try { L = await Seher.sieh(px, a.w, a.h); this.fehl = 0; }
+    catch (e) { if (++this.fehl >= 3) { this.fehl = 0; this.zu = Date.now() + 10 * 60000; Log.add('Auge: ' + e.message + ' – für 10 Minuten aus'); CamDash.sync(); } }
+    const S = this.T[id] || (this.T[id] = { l: [], leer: 0 }), now = Date.now(); if (L) this.werte(id, S, this.ordne(L, a, now), now);
+    /* bei Dauerregen oder wehenden Ästen, in denen nie etwas zu sehen ist, seltener hinschauen */
+    const ruhe = S.leer > 24 ? 1600 : S.leer > 10 ? 700 : 0; try { fr.contentWindow.postMessage({ fpUi: { au: { s: Seher.ms > 650 ? 320 : 416, w: ruhe } } }, '*'); } catch (e) { }
+  },
+  /* Funde → { p, t, a: beste Wahrscheinlichkeit je Art, wo: Mitte und Größe, mx/my: Mitte der Bewegung }. Es zählt nur, was sich dort auch bewegt: das parkende Auto im Hintergrund nicht */
+  ordne(L, a, now) {
+    const m = new Uint8Array(a.m), B = { at: now, p: 0, t: 0, a: 0, n: !!a.nacht, wo: {} }; let alle = 0, mx = 0, my = 0; for (let i = 0; i < m.length; i++) if (m[i]) { alle++; mx += i & 63; my += i >> 6; } if (alle) { B.mx = mx / alle / 64; B.my = (my / alle + 5) / 36; }
+    for (const o of L) {
+      const x0 = a.sx + o.x * a.k, y0 = a.sy + o.y * a.kh, x1 = x0 + o.w * a.k, y1 = y0 + o.h * a.kh; let n = 0, f = 0;
+      for (let y = Math.max(0, Math.floor(y0 * 36) - 5); y < Math.min(28, Math.ceil(y1 * 36) - 5); y++) for (let x = Math.max(0, Math.floor(x0 * 64)); x < Math.min(64, Math.ceil(x1 * 64)); x++) { f++; n += m[y * 64 + x]; }
+      if (!f || !(n >= 3 && (n >= alle * .3 || n >= f * .15))) continue; if (o.p > B[o.k]) { B[o.k] = o.p; B.wo[o.k] = [(x0 + x1) / 2, (y0 + y1) / 2, y1 - y0, o.c]; }
+    }
+    return B;
+  },
+  werte(id, S, B, now) {
+    if (now - (S.l.length ? S.l[S.l.length - 1].at : 0) > 8000) S.l = []; S.l = S.l.filter(x => now - x.at < 6000); S.l.push(B); S.leer = B.p > .2 || B.t > .2 || B.a > .2 ? 0 : S.leer + 1; S.at = now;
+    const wandert = (l, k) => { const u = l[0].wo[k], v = l[l.length - 1].wo[k]; return Math.hypot(u[0] - v[0], u[1] - v[1]) + Math.abs(u[2] - v[2]); };
+    /* Mensch: ganz sicher auf einen Blick – sonst zwei Blicke kurz hintereinander, und er ist gelaufen: entweder er selbst oder vorher die Bewegung im Bild (ein Busch im Wind bleibt, wo er ist).
+       Tagsüber reicht auch, dass er vier Blicke lang nur dasteht – aber jede solche Stelle zählt nur einmal in zwölf Stunden, sonst wäre der Busch jedes Mal ein Mensch */
+    const M2 = S.l.filter(x => x.p >= .35 && now - x.at < 3500), weg = S.l.filter(x => x.mx != null), spanne = k => weg.length ? Math.max(...weg.map(x => x[k])) - Math.min(...weg.map(x => x[k])) : 0; let ja = B.p >= (B.n ? .82 : .7);
+    if (!ja && B.p >= .35 && M2.length >= 2) {
+      ja = wandert(M2, 'p') > .02 || Math.hypot(spanne('mx'), spanne('my')) > .1;
+      if (!ja && !B.n && M2.length >= 4) { const w = B.wo.p, F = S.fest = (S.fest || []).filter(f => now - f.at < 12 * 36e5); if (!F.some(f => Math.hypot(f.x - w[0], f.y - w[1]) < .06)) { F.push({ x: w[0], y: w[1], at: now }); if (F.length > 30) F.shift(); ja = true; } }
+    }
+    if (ja) { S.mensch = now; return this.da(id, S, 'p', now); }
+    if (S.l.some(x => x.p >= .25) || now - (S.mensch || 0) < 20000) return;
+    /* Tier oder Auto: zwei Blicke (nachts drei, und sicherer), und es läuft oder fährt wirklich selbst */
+    for (const k of ['t', 'a']) { const l = S.l.filter(x => x[k] >= (B.n ? .6 : .45)); if (l.length >= (B.n ? 3 : 2) && wandert(l, k) > .03) return this.da(id, S, k, now); }
+  },
+  /* hier ist etwas: neuer Besuch oder noch derselbe? */
+  da(id, S, k, now) {
+    const c = Bell.cfg(), cam = Cam.get(id), neu = !(S.k && now - S.kat < 60000 && (S.k === k || S.k === 'p')); if (!cam) return; if (neu) S.k0 = now; S.k = neu ? k : S.k; S.kat = now;
+    const nk = 'cam/bell/nur/' + id.replace(/[^\w-]/g, '_').slice(0, 60); if (k === 'p' && S.nur) { S.nur = 0; Store.set(nk, null); }
+    if (!this.arten(c).includes(k)) { if (neu) this.merk(id, k, now); if (!c.away && (!S.nur || now - S.nur > 5000)) { S.nur = now; Store.set(nk, { at: now, k }); } return; }
+    if (k !== 'p' && S.k === 'p') return;
+    const home = !c.away || Bell.cfg(true).c.includes(id); if (!home && !Weg.counts({ at: now }, false)) return;                   // „Wir sind weg“: die ersten 3 Minuten zählt nur die Haustür
+    if (Bell._dash && Bell._dash.id === id && Bell._dash.k) Bell.dashKeep(30000); else if (Bell._dash && Bell._dash.id === id) Bell.dashRing(id, { ty: 0, at: now, local: 1, k }); else if (!Bell.quiet(id, { local: 1, at: now }) && !Cam.live && (k === 'p' || !Sheet.stack.length) && (neu || now - (Bell._mdRing || 0) > 45000) && Bell.dashRing(id, { ty: 0, at: now, local: 1, k })) Bell._mdRing = now;
+    if (neu) { this.merk(id, k, now); this.sagWeiter(id, cam, k, now, c); }
+  },
+  /* den anderen Geräten Bescheid geben: offene Apps über cam/ring, Handys per Mitteilung. cam/bell/pv = „dieser Besuch ist schon gemeldet“ – kommt gleich noch EZVIZ dazu, gibt es keine zweite */
+  sagWeiter(id, cam, k, now, c) {
+    const o = Bell._off; if (o && o.id === id && now < o.until) return; const rid = 'L' + now.toString(36), key = id.replace(/[^\w-]/g, '_').slice(0, 60), pv = getP(S(), 'cam/bell/pv/' + key), alt = pv && now - (+pv.l || 0) < BELL_QUIET && now - (+pv.p || 0) < BELL_QCAP;
+    Bell.mark(rid); Store.set('cam/ring', { id: rid, s: cam.s, ch: cam.ch || 1, ty: 0, n: AUGE_WORT[k][4], at: now, w: now, src: 'auge', k });
+    Store.set('cam/bell/pv/' + key, { p: alt ? +pv.p : now, l: now }); if (alt) return;
+    const to = [...new Set([...(c.ph || []), ...(c.away ? M.parents().map(m => m.id) : [])])]; if (to.length) { const t = this.text(k, cam); Push.send(to, t.ic + ' ' + t.push, c.away ? 'Ihr seid als „weg“ eingetragen. Tippen – dann zeigt der Familienplaner die Kamera.' : 'Tippen – dann zeigt der Familienplaner die Kamera.', { tag: 'bell', url: './?bell=1' }); }
+  },
+  /* Uhrzeit und Art merken (für „Wer war an der Tür?“), höchstens 90 Einträge aus drei Tagen */
+  merk(id, k, now) {
+    const K = this.T[id]; if (k !== 'p' && K.log && K.log[k] && now - K.log[k] < 5 * 60000) return; (K.log = K.log || {})[k] = now;
+    const alt = Object.entries(getP(S(), 'cam/seh') || {}).sort((a, b) => (b[1].at || 0) - (a[1].at || 0)), u = { [now.toString(36)]: { at: now, k, c: id } }; alt.forEach(([key, v], i) => { if (i >= 89 || now - (v.at || 0) > 3 * 864e5) u[key] = null; }); Store.upd('cam/seh', u);
+  },
+  /* Meldung von EZVIZ: Hat das Tablet genau dort eben nur ein Tier oder ein Auto gesehen – und keinen Menschen? Sagt EZVIZ ausdrücklich „Person“, gilt das. */
+  still(a, id) {
+    const S = this.T[id]; if (!S || !S.nur || Bell.isRing(a) || !this.an() || Weg.on() || /person|mensch|human|gesicht|face|k(ö|oe)rper/i.test(a.n || '')) return false; const now = Date.now();
+    return now - S.nur < 45000 && now - (S.mensch || 0) > 60000 && Math.abs((+a.at || now) - S.nur) < 90000;
+  },
+  /* was das Tablet in der Zeit eines Besuchs gesehen hat */
+  zeit(id, von, bis) { const l = Object.values(getP(S(), 'cam/seh') || {}).filter(e => e && e.c === id && e.at > von - 45000 && e.at < bis + 45000).map(e => e.k); return l.includes('p') ? 'p' : l[0] || ''; }
+};
+
+/* läuft im Rahmen des Abspielers (wird als Text dort hineingeschrieben, daher ohne Zugriff auf den Rest der App): findet die Stelle, an der sich etwas bewegt, und schickt den Ausschnitt */
+function camAuge() {
+  var W = 64, H = 28, N = W * H, k, g, bg = null, gk, gg, blind = 0, vid = null, sah = 0, frei = 1, seit = 0, pause = 0, mass = 416, box = null, bis = 0, mk = null;
+  function quelle() { var v = document.getElementById('v'), b = window.fpBild; return vid || (b && b.isConnected && b.width > 63 ? b : v && (v.querySelector('video') || v.querySelector('canvas'))); }
+  function schick(el) {
+    var B = el.videoWidth || el.width, T = el.videoHeight || el.height, x0 = box[0] / 64 * B, y0 = (box[1] + 5) / 36 * T, x1 = (box[2] + 1) / 64 * B, y1 = (box[3] + 6) / 36 * T, s = Math.max(x1 - x0, y1 - y0) * 1.7, sx = 0, sy = 0, sw = B, sh = T, w = mass, h;
+    if (s > T * 1.2 && B > T) h = Math.ceil(mass * T / B / 32) * 32; else { s = Math.min(Math.min(B, T), Math.max(s, T * .45)); sw = sh = s; sx = Math.max(0, Math.min(B - s, (x0 + x1 - s) / 2)); sy = Math.max(0, Math.min(T - s, (y0 + y1 - s) / 2)); h = mass; }
+    if (!gk) { gk = document.createElement('canvas'); gg = gk.getContext('2d', { willReadFrequently: true }); } if (gk.width !== w || gk.height !== h) { gk.width = w; gk.height = h; }
+    var z = Math.min(w / sw, h / sh); gg.fillStyle = '#727272'; gg.fillRect(0, 0, w, h); gg.imageSmoothingQuality = 'high'; gg.drawImage(el, sx, sy, sw, sh, 0, 0, sw * z, sh * z); var px = gg.getImageData(0, 0, w, h).data, m = Uint8Array.from(mk), leer = 1; for (var i = 0; i < px.length; i += 3988) if (px[i] !== px[0]) { leer = 0; break; } if (leer) return;      // die Bildfläche war gerade leer: beim nächsten Mal wieder
+    frei = 0; seit = Date.now(); parent.postMessage({ fpCam: { au: { px: px.buffer, w: w, h: h, sx: sx / B, sy: sy / T, k: 1 / z / B, kh: 1 / z / T, m: m.buffer } } }, '*', [px.buffer, m.buffer]);
+  }
+  addEventListener('message', function (e) { var d = e.data && e.data.fpUi && e.data.fpUi.au; if (d) { frei = 1; pause = Date.now() + (+d.w || 0); mass = d.s === 320 ? 320 : 416; } });
+  setInterval(function () {
+    if (!shown || !P) return; var el = quelle(); if (!el) return;
+    try {
+      if (!k) { k = document.createElement('canvas'); k.width = 64; k.height = 36; g = k.getContext('2d', { willReadFrequently: true }); }
+      g.clearRect(0, 0, 64, 36); g.drawImage(el, 0, 0, 64, 36); var d = g.getImageData(0, 5, W, H).data, cur = new Float32Array(N * 3), sum = 0, roh = new Uint8Array(N), n = 0, i, j, m, a, x, y;
+      for (i = 0; i < N; i++) { j = i * 3; cur[j] = d[i * 4]; cur[j + 1] = d[i * 4 + 1]; cur[j + 2] = d[i * 4 + 2]; sum += cur[j] + cur[j + 1] + cur[j + 2]; }
+      if (sum < N * 9) { if (++blind === 7 && !vid && el.captureStream) { try { vid = document.createElement('video'); vid.muted = true; vid.playsInline = true; vid.srcObject = el.captureStream(4); vid.play(); } catch (e) { vid = null; } } if (blind === 40) send({ md: 'blind' }); return; }
+      blind = 0; if (!sah) { sah = 1; send({ md: 'ok' }); } if (!bg) { bg = cur; return; }
+      for (i = 0; i < N; i++) { j = i * 3; m = Math.abs(cur[j] - bg[j]); a = Math.abs(cur[j + 1] - bg[j + 1]); if (a > m) m = a; a = Math.abs(cur[j + 2] - bg[j + 2]); if (a > m) m = a; if (m > 15) { roh[i] = 1; n++; } }
+      if (n > N * .6) { bg = cur; box = null; return; } for (i = 0; i < N * 3; i++) bg[i] = bg[i] * .88 + cur[i] * .12;
+      /* einzelne Kästchen (Rauschen, Tropfen, Schnee) zählen nicht: nur solche mit mindestens zwei bewegten Nachbarn */
+      var z = 0, b = [99, 99, -1, -1], ma = new Uint8Array(N); if (n >= 4) for (y = 0; y < H; y++) for (x = 0; x < W; x++) { i = y * W + x; if (!roh[i]) continue; a = 0; for (var v = -1; v <= 1; v++) for (var u = -1; u <= 1; u++) if ((u || v) && x + u >= 0 && x + u < W && y + v >= 0 && y + v < H && roh[i + v * W + u]) a++; if (a < 2) continue; ma[i] = 1; z++; if (x < b[0]) b[0] = x; if (y < b[1]) b[1] = y; if (x > b[2]) b[2] = x; if (y > b[3]) b[3] = y; }
+      /* noch drei Sekunden an derselben Stelle nachschauen: Wer stehen bleibt, ist nicht mehr verwischt */
+      if (z >= 4) { box = b; mk = ma; bis = Date.now() + 3000; } if (box && Date.now() < bis && Date.now() >= pause && (frei || Date.now() - seit > 8000)) schick(el);
+    } catch (e) { if (blind < 99) { blind = 99; send({ md: 'blind' }); } }
+  }, 300);
+}
 
 /* ===== Tablet vom Handy steuern (für Eltern): „noch 5 Minuten“, Schluss, lauter und leiser, Kids-Modus an und aus =====
    fs/<Gerät> = { e: ab wann dort Pause ist, j: 1 = sofort (auch wenn die Uhren der Geräte nicht gleich gehen), d: wie lang der Countdown ist, b: wer, v: Lautstärke 0–1, va: seit wann, k: Kids-Modus 1/0, ka: seit wann, p: { <Handy>: Zahl } „bist du da?“ }
@@ -23030,7 +23231,7 @@ function start() {
   Act.init(); AppleIn.init(); Cam.init(); Acc.init(); CamDash.init(); Talk.init(); Rec.init(); Sym.init();
   const v = D.start || 'heute'; UI.go(V[v] ? v : 'heute');
   Store.connect(); Store.watch(); Alerts.init(); Idle.init(); Wake.sync();
-  Voll.init(); Kids.init(); Zoom.init(); Cmd.init(); Muell.init(); Bell.init(); Ruf.init(); Tim.init(); Fern.init(); Gf.init(); Mit.init(); Bk.init(); Wk.init();
+  Voll.init(); Kids.init(); Zoom.init(); Cmd.init(); Muell.init(); Bell.init(); Auge.init(); Ruf.init(); Tim.init(); Fern.init(); Gf.init(); Mit.init(); Bk.init(); Wk.init();
   Store.on(p => { if (p && p[0] !== '#') { Push.sync(); if (p === '/' || /^cal/.test(p)) Ext.refresh(); } });
   setTimeout(() => { Wx.refresh(); Ext.refresh(); devBeat(true); Push.sync(true); if (Push.worker() && D.pushOn) Push.reg(); }, 1500);
   /* Mitteilungs-Anmeldung prüfen: nach dem Start und am Tablet alle 6 Stunden (abgelaufene Anmeldungen erneuern sich selbst) */
