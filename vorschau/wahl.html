@@ -14,6 +14,7 @@ const lead = async (w, t) => { if (!t) return []; const j = await js('https://' 
 (async () => {
   let M = {}; try { M = JSON.parse(localStorage.getItem('wahl') || '{}'); } catch (e) { }
   if (J.g) { const z = J.z || 6, l = await js('wahl-liste' + (J.l || '') + '.json?' + Date.now()); J.i = l.slice((J.g - 1) * z, J.g * z); }      // Blatt g der festen Liste
+  if (J.pf) J.p = await js(J.pf + '?' + Date.now());      // gewählte aus einer Datei
   if (J.p) { const el = document.getElementById('names'); el.style.display = 'block'; el.textContent = Object.entries(J.p).map(([k, n]) => { const x = (M[k] || [])[n - 1]; return k + '|' + (x ? x.u + '|' + x.W + '|' + x.H + '|' + x.l + '|' + x.a : '?'); }).join('\n'); document.title = 'fertig'; return; }
   const n = J.n || 10, L = await Promise.all((J.i || []).map(async ([k, de, en, q]) => { const l = await Promise.all(q ? q.split('¦').map(x => such(x, 5)) : [lead('de', de), lead('en', en), such(en + ' white background', 5), such(en + ' Evan-Amos', 3), such(en, 5)]), s = new Set(), o = []; for (const x of l.flat()) if (!s.has(x.u)) { s.add(x.u); o.push(x); } M[k] = o.slice(0, n); return [k, M[k]]; }));
   try { localStorage.setItem('wahl', JSON.stringify(M)); } catch (e) { }
