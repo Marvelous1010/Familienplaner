@@ -1053,7 +1053,7 @@ body:not(.wide) .hweek{grid-template-columns:1fr;gap:10px}
 .hcard .tchk{grid-area:c;width:28px;height:28px}.hcard .tchk .ic{width:19px;height:19px}
 .hcard.done{background:color-mix(in srgb,var(--c) 14%,var(--card))}.hcard.done .tchk{background:var(--c);border-color:var(--c);color:#fff}.hcard.done>b{text-decoration:line-through;opacity:.6}
 .hcard.late{border-color:#F3C2B8}.hcard.fut .tchk{opacity:.45}.hcard:disabled{opacity:1;color:inherit}.hcard:disabled .tchk{visibility:hidden}
-.hcard:active{transform:scale(.98)}
+.hcard:active{transform:scale(.98)}.hcard.neu{animation:hhneu 1.5s ease 3}@keyframes hhneu{0%,100%{box-shadow:0 0 0 0 rgba(0,0,0,0)}45%{box-shadow:0 0 0 4px var(--acc)}}
 /* Tablet: sieben schmale Spalten – der Name steht oben über die ganze Breite */
 body.wide .hweek .hday{padding:9px 8px;border-radius:16px;min-height:150px}
 body.wide .hweek .hcard{grid-template-columns:20px minmax(0,1fr) 26px;grid-template-areas:"e n n" "w w c";column-gap:6px;row-gap:6px;padding:8px 7px}
@@ -2439,7 +2439,7 @@ html.nozoom{touch-action:pan-x pan-y}
 </style>
 </head>
 <body>
-<!-- Familienplaner · Version 1.62.0 · Stand 27.12.2026 12:29 -->
+<!-- Familienplaner · Version 1.62.1 · Stand 27.12.2026 12:41 -->
 <div class="app"><nav id="rail"></nav><div id="main"><header id="top"></header><section id="view"></section><nav id="tabs"></nav></div></div>
 <button id="fab" aria-label="Neu" style="display:none"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
 <div id="sheets"></div><div id="toasts"></div>
@@ -2482,7 +2482,7 @@ html.nozoom{touch-action:pan-x pan-y}
 <script>
 'use strict';
 /* ===== Familienplaner · Kern ===== */
-const APP_V = '1.62.0', APP_STAND = '27.12.2026 12:29', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
+const APP_V = '1.62.1', APP_STAND = '27.12.2026 12:41', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -3148,15 +3148,19 @@ const Tk = {
   own(mid, d) { return this.forMember(mid, d).filter(t => !this.shared(t, d)); },
   /* alles, was an dem Tag nicht einer Person allein gehört: gemeinsame Aufgaben und offene („wer Zeit hat“) – jede einmal */
   joint(d) { return this.all().filter(t => this.onDay(t, d) && (this.shared(t, d) || this.open(t, d))); },
-  /* was nach dem Tag td noch kommt, nach Datum: einmalige Aufgaben mit späterem Datum (nicht die mit „ab heute bis dahin“, die stehen schon in der Liste) – und Routinen, die „nur dieses Mal“ auf einen späteren Tag geschoben wurden. Liste aus { t, d } */
+  /* was nach dem Tag td noch kommt, nach Datum: einmalige Aufgaben mit späterem Datum (nicht die mit „ab heute bis dahin“, die stehen schon in der Liste) – und Routinen, die „nur dieses Mal“ auf einen späteren Tag geschoben wurden oder neu sind und noch nie dran waren. Liste aus { t, d } */
   later(td) {
     const l = [];
     for (const t of this.all()) {
       if (t.k !== 'r') { if (t.d && t.d > td && !t.bis && !this.allDone(t)) l.push({ t, d: t.d }); }
-      else if (t.mv) for (const k in t.mv) if (t.mv[k] > td && t.mv[k] !== k) l.push({ t, d: t.mv[k] });
+      else { if (t.mv) for (const k in t.mv) if (t.mv[k] > td && t.mv[k] !== k) l.push({ t, d: t.mv[k] }); const e = this.neu(t, td); if (e && !l.some(x => x.t === t && x.d === e)) l.push({ t, d: e }); }
     }
     return l.sort((a, b) => a.d < b.d ? -1 : a.d > b.d ? 1 : 0);
   },
+  /* der erste Tag ab „ab“, an dem die Routine dran ist */
+  erst(t, ab = Dt.today()) { for (let i = 0, d = ab; i < 71; i++, d = Dt.add(d, 1)) if (this.onDay(t, d)) return d; return ''; },
+  /* ganz neue Routine, die bis heute noch nie dran war (sonntags angelegt, aber erst mittwochs dran): der erste Tag, sonst leer. Nach einmal Reihum durch alle Tage war sie sicher schon dran */
+  neu(t, td) { if (t.k !== 'r' || !t.from) return ''; const n = Dt.diff(t.from, td); if (n >= 7 * Math.max(1, +t.iv || 1)) return ''; const e = this.erst(t, t.from); return e > td ? e : ''; },
   /* gehört die Aufgabe in den Haushaltsplan? (Schalter in der Aufgabe; ältere Aufgaben werden am Namen erkannt) */
   isHH(t) { return t.hh != null ? !!t.hh : t.k === 'r' && HH_RX.test(norm(t.t)); },
   /* Rhythmus in Worten: „täglich“, „Mo Do“, „Sa · alle 2 Wochen“ */
@@ -4887,6 +4891,7 @@ function tkManage() {
 /* ===== Haushaltsplan: die Woche auf einen Blick ===== */
 const hhWeek = () => Dt.weekStart(UI.p.wk || Dt.today());
 const hhDaily = t => t.k === 'r' && !(+t.iv > 1) && !(t.wd && t.wd.length && t.wd.length < 7);
+let hhNeu = null;      // gerade aus den Standard-Aufgaben gewählt: diese Karten leuchten kurz auf
 const hhOn = (t, d) => t.k === 'r' ? Tk.onDay(t, d) : t.d === d;
 /* eine Karte je Person – bei „offen“ und „einer für alle“ eine gemeinsame Karte */
 function hhCards(t, d, fix) {
@@ -4897,7 +4902,7 @@ function hhCard(t, d, mid, ms, fix) {
   const td = Dt.today(), done = Tk.isDone(t, d, mid), open = mid === '_all', any = open || ms.length > 1;
   const did = done && any ? Tk.whoDid(t, d).filter(x => M.get(x)) : [], show = did.length ? did : open ? [] : ms, m = M.get(show[0]);
   const lbl = !show.length ? 'offen' : show.length === 1 ? esc(M.name(show[0])) : 'einer reicht';
-  return '<div class="tcw hcw"><button class="hcard' + (done ? ' done' : '') + (!done && !fix && d < td ? ' late' : '') + (d > td ? ' fut' : '') + '" ' + (fix ? 'disabled' : 'data-act="tick"') + ' data-t="' + t.id + '" data-m="' + mid + '" data-d="' + d + '"' + (any ? ' data-any="1"' : '') + ' style="--c:' + (m ? m.c : '#8C919B') + '">' +
+  return '<div class="tcw hcw"><button class="hcard' + (done ? ' done' : '') + (!done && !fix && d < td ? ' late' : '') + (d > td ? ' fut' : '') + (hhNeu && hhNeu.has(t.id) ? ' neu' : '') + '" ' + (fix ? 'disabled' : 'data-act="tick"') + ' data-t="' + t.id + '" data-m="' + mid + '" data-d="' + d + '"' + (any ? ' data-any="1"' : '') + ' style="--c:' + (m ? m.c : '#8C919B') + '">' +
     '<span class="he">' + esc(t.ic || '✅') + '</span><b>' + esc(t.t) + '</b><span class="hw' + (show.length > 1 ? ' multi' : '') + '">' + (show.length ? avs(show, 22) : '<i class="hq">?</i>') + '<span><span class="hl">' + lbl + '</span>' + (Tk.rot(t).length > 1 ? ' 🔁' : '') + (+t.p ? ' <i>' + Pts.short(t.p) + '</i>' : '') + '</span></span><span class="tchk">' + ic('check') + '</span></button>' + tkMore(t, d, mid) + '</div>';
 }
 function hhPlan() {
@@ -4928,12 +4933,14 @@ function hhPlan() {
   return '<div class="hplan">' + sum +
     (daily.length ? '<div class="hdaily"><h5><b>Jeden Tag</b>' + (cur ? ' <small>Haken gilt für heute</small>' : '') + '</h5><div class="hdg">' + daily.flatMap(t => hhCards(t, cur ? td : w, !cur)).join('') + '</div></div>' : '') +
     '<div class="hweek">' + days.map(dayH).join('') + '</div>' +
-    (UI.wide ? '' : '<div class="row c hh-more"><button class="btn ghost" data-act="hhCat">🏠 Standard-Aufgaben</button></div>') + '</div>';
+    (UI.wide ? '' : '<div class="row c wrap hh-more">' + (cur ? '<button class="btn ghost" data-act="tkNav" data-n="1">Nächste Woche ' + ic('r') + '</button>' : '') + '<button class="btn ghost" data-act="hhCat">🏠 Standard-Aufgaben</button></div>') + '</div>';
 }
 /* ===== „⋮“ an einer Aufgabe: wer macht es (eine Person oder mehrere), auf einen anderen Tag schieben, bearbeiten, löschen ===== */
 /* einmalige Aufgaben: Tage zum Antippen (heute, morgen und die nächsten fünf) · „morgen“ oder „am Mo, 28. Dez“ */
 const tkTage = td => [[td, 'Heute'], [Dt.add(td, 1), 'Morgen']].concat(Array.from({ length: 5 }, (_, i) => { const x = Dt.add(td, i + 2); return [x, Dt.WDS[Dt.dow(x) - 1] + ' <small>' + +x.slice(8) + '.</small>']; }));
 const tkWann = d => Dt.diff(Dt.today(), d) === 1 ? 'morgen' : 'am ' + Dt.fmt(d, 'day');
+/* ab wann: „morgen“, „am Mittwoch“, „am 6. Januar“ */
+const tkAb = d => Dt.diff(Dt.today(), d) === 1 ? 'morgen' : 'am ' + tkTag(d);
 /* der Tag in einfachen Worten: „Donnerstag“ (in den nächsten sechs Tagen) oder „6. Januar“ */
 const tkTag = d => Dt.diff(Dt.today(), d) < 7 ? Dt.WD[Dt.dow(d) - 1] : +d.slice(8, 10) + '. ' + Dt.MON[+d.slice(5, 7) - 1];
 ACT.tkMenu = a => Lock.need('x', () => tkMenu(a.dataset.t, a.dataset.d, a.dataset.m));
@@ -5013,7 +5020,7 @@ ACT.hhNew = a => Lock.need('x', () => tkForm(null, { hh: 1, wd: [+a.dataset.wd],
 /* Standard-Aufgaben auswählen: ankreuzen, sagen wer es macht, fertig – ändern geht danach bei jeder Aufgabe */
 ACT.hhCat = () => Lock.need('x', () => {
   const have = new Set(Tk.all().map(t => norm(t.t))), kids = new Set(M.kids().map(k => k.id));
-  const html = '<p class="hint">Tippe an, was bei euch anfällt. Tage, Personen und Sterne kannst du danach bei jeder Aufgabe ändern.</p>' +
+  const html = '<p class="hint">Tippe an, was bei euch anfällt. Danach steht es unter <b>🏠 Woche</b> und an seinem Tag bei <b>✅ Aufgaben</b>. Tage, Personen und Sterne kannst du später bei jeder Aufgabe ändern.</p>' +
     Object.entries(HH).map(([g, l]) => '<h4>' + g + '</h4><div class="tplg">' + l.map(([e, n, wd, iv], i) => { const has = have.has(norm(n)); return '<label class="tpl' + (has ? ' has' : '') + '"><input type="checkbox" data-g="' + g + '" data-i="' + i + '"' + (has ? ' disabled' : '') + '><span>' + e + ' ' + n + '</span><small>' + (has ? '✓ im Plan' : hhWhen(wd, iv)) + '</small></label>'; }).join('') + '</div>').join('') +
     '<h4>Wer macht das?</h4>' + F.seg('wm', [['o', 'Offen – wer Zeit hat'], ['r', '🔁 Reihum'], ['f', 'Feste Person']], 'o') +
     '<div class="hh-ms" hidden>' + F.members(M.parents().map(m => m.id), { people: true }) + '</div><p class="hint" data-h="wm"></p>' +
@@ -5035,12 +5042,17 @@ ACT.hhCat = () => Lock.need('x', () => {
     if (v.wm === 'f' && !ms.length) { toast('Bitte wähle, wer es macht', { bad: true }); return; }
     for (const cb of $$('input[data-g]:checked', sh.el)) {
       const [e, t, wd, iv, p] = HH[cb.dataset.g][+cb.dataset.i], o = { t, ic: e, p: v.st ? (p || 2) : 0, k: 'r', tod: '', hh: 1, from: Dt.today(), o: 500 + n, m: v.wm === 'o' ? [] : ms };
-      if (wd.length) o.wd = wd; if (iv > 1) o.iv = iv;
+      if (wd.length) o.wd = wd; if (iv > 1) { o.iv = iv; while (wd.length && !wd.includes(Dt.dow(o.from))) o.from = Dt.add(o.from, 1); }      // alle 2 oder 4 Wochen: gezählt ab dem ersten Mal
       if (v.wm === 'r') { o.rot = ms; o.ro = n % ms.length; }                                         // versetzt starten: so hat jeder gleich viel
       else if (v.wm === 'f' && ms.length > 1) o.sh = true;
       u['tk/' + uid() + n] = o; n++;
     }
-    Store.upd('', u); sh.close(); Snd.ok(); toast(plural(n, 'Aufgabe', 'Aufgaben') + ' im Haushaltsplan ✓'); Act.log('tk', 'hat ' + plural(n, 'Aufgabe', 'Aufgaben') + ' in den Haushaltsplan genommen'); UI.p.mode = 'woche'; UI.render();
+    /* dahin springen, wo man sie sieht: Sind die Tage dieser Woche schon vorbei, in die nächste */
+    const L = Object.entries(u).map(([k, o]) => ({ id: k.slice(3), ...o })), td = Dt.today(), w0 = Dt.weekStart(td), w1 = Dt.add(w0, 7), erst = L.map(t => Tk.erst(t)).sort(), da = erst.filter(d => d < w1).length, wk = da * 3 >= n * 2 ? w0 : w1;
+    Store.upd('', u); sh.close(); Snd.ok(); Act.log('tk', 'hat ' + plural(n, 'Aufgabe', 'Aufgaben') + ' in den Haushaltsplan genommen');
+    toast(plural(n, 'Aufgabe', 'Aufgaben') + ' im Haushaltsplan ✓' + (erst[0] > td ? ' – los geht es ' + tkAb(erst[0]) : da < n ? ' – ' + (n - da === 1 ? 'eine' : n - da) + ' davon erst nächste Woche' : ''), { ms: erst[0] > td || da < n ? 5000 : 2800 });
+    hhNeu = new Set(L.map(t => t.id)); setTimeout(() => { hhNeu = null; }, 7000); if (UI.cur !== 'aufgaben') UI.go('aufgaben', { mode: 'woche', wk }); else { UI.p.mode = 'woche'; UI.p.wk = wk; UI.render(); }
+    requestAnimationFrame(() => { const c = $('#view .hweek .hcard.neu'); if (c) c.scrollIntoView({ block: 'center', behavior: 'smooth' }); });
   };
 });
 ACT.tkMode = a => { UI.p.mode = a.dataset.v; UI.render(); };
@@ -5079,7 +5091,8 @@ function tkForm(id, pre) {
   const td = Dt.today(), wk = Tk.week(td), rot0 = Tk.rot(src).length > 1 ? Tk.rot(src) : [], hh0 = t ? Tk.isHH(t) : !!src.hh;
   const mm0 = rot0.length ? 'rot' : src.sh || (!t && hh0) ? 'one' : 'each', iv0 = clamp(+src.iv || 1, 1, 4);
   const ph0 = iv0 > 1 && src.from ? (((Tk.week(src.from) - wk) % iv0) + iv0) % iv0 : 0;          // in wie vielen Wochen ist die Aufgabe das nächste Mal dran?
-  const rn0 = rot0.length ? Tk.rotAt(src, Dt.add(td, 7 * ph0)) : '';                              // wer ist beim nächsten Mal dran?
+  /* sind die Tage dieser Woche schon vorbei? Dann ist „das nächste Mal“ bei „alle 2 Wochen“ nicht mehr diese Woche */
+  const vorbei = T => T.length > 0 && Math.max(...T) < Dt.dow(td), rn0 = rot0.length ? Tk.rotAt(src, Dt.add(td, 7 * (ph0 || (iv0 > 1 && vorbei(src.wd || []) ? iv0 : 0)))) : '';       // wer ist beim nächsten Mal dran?
   const html = '<form class="frm">' + '<div class="row">' + F.emoji(src.ic || '✅', 'aufgabe') + '<input class="inp big" name="t" placeholder="' + (hh0 ? 'Aufgabe, z. B. Staubsaugen' : 'Aufgabe, z. B. Zähne putzen') + '" value="' + esc(src.t || '') + '" maxlength="80"></div>' +
     '<label class="lbl">Wer macht das?</label>' + F.members(rot0.length ? rot0 : (src.m || []), { people: true }) + '<p class="hint" data-h="who"></p>' +
     '<div class="mmrow"><label class="lbl">Wie teilt ihr euch die Aufgabe?</label>' + F.seg('mm', [['one', 'Gemeinsam – einer reicht'], ['each', 'Jeder für sich'], ['rot', '🔁 Reihum']], mm0) + '<p class="hint" data-h="mm"></p>' +
@@ -5097,14 +5110,14 @@ function tkForm(id, pre) {
     '<div class="row end sticky"><button type="button" class="btn ghost" data-x="0">Abbrechen</button><button class="btn pri">' + (t ? 'Speichern' : 'Anlegen') + '</button></div></form>';
   const sh = Sheet.open({ title: t ? 'Aufgabe bearbeiten' : hh0 ? 'Neue Haushalts-Aufgabe' : 'Neue Aufgabe', html, wide: UI.wide }), f = $('form', sh.el);
   const chip = (v, txt, on) => '<button type="button" class="chip" data-v="' + v + '" aria-pressed="' + !!on + '">' + txt + '</button>';
-  let rn = rn0, ph = ph0;
+  let rn = rn0, ph = ph0, phT = !!t;
   /* neue Aufgabe für mehrere: Solange niemand selbst wählt, schlägt die App vor – sind Eltern dabei, „Gemeinsam – einer reicht“ (eine Aufgabe für alle),
      nur Kinder: „Jeder für sich“ (Zähne putzen muss jedes selbst). Im Haushaltsplan ist „Gemeinsam“ ohnehin vorgewählt. */
   let mmT = !!t || mm0 !== 'each';
   const sync = () => {
     let v = F.read(f); const ms = (v.m || []).filter(x => x !== '_all'), rout = v.k !== 'o';
     if (!mmT && ms.length > 1) { const want = ms.some(x => (M.get(x) || {}).r === 'p') ? 'one' : 'each'; if (v.mm !== want) { for (const b of $$('[data-f="mm"] .chip', f)) b.setAttribute('aria-pressed', String(b.dataset.v === want)); v = F.read(f); } }
-    if (v.rn != null) rn = v.rn; if (v.ph != null) ph = +v.ph;
+    if (v.rn != null) rn = v.rn; if (v.ph != null) ph = +v.ph; const vb = vorbei((v.wd || []).map(Number)); if (!phT) ph = vb ? 1 : 0;
     $('.k-r', f).hidden = !rout; $('.k-o', f).hidden = rout;
     const hw = $('[data-h="who"]', f); hw.textContent = !ms.length ? 'Niemand ausgewählt = offen: Wer Zeit hat, macht es (steht bei „Gemeinsam“).' : ms.length === 1 ? 'Tipp: Tippe mehrere Personen an, um die Aufgabe zu teilen.' : ''; hw.hidden = ms.length > 1;
     $('.mmrow', f).hidden = ms.length < 2;
@@ -5120,9 +5133,9 @@ function tkForm(id, pre) {
     $('.bisrow', f).hidden = !bald; const ht = $('[data-h="tag"]', f); ht.hidden = !!dv && !bald;
     if (bald) { const mo = Dt.diff(td, dv) === 1, b = $$('[data-f="bis"] .chip', f); b[0].textContent = mo ? 'Nur morgen' : 'Nur am ' + tkTag(dv); b[1].textContent = mo ? 'Heute und morgen' : 'Jeden Tag bis ' + tkTag(dv); }
     ht.textContent = !dv ? 'Steht in der Liste, bis sie erledigt ist.' : v.bis === '1' ? 'Steht ab heute in der Liste, bis sie erledigt ist.' : 'Heute siehst du sie schon unter „Demnächst“.';
-    $('[data-f="ph"]', f).innerHTML = Array.from({ length: iv }, (_, i) => chip(i, i === 0 ? 'diese Woche' : i === 1 ? 'nächste Woche' : 'in ' + i + ' Wochen', i === ph)).join('');
+    $('[data-f="ph"]', f).innerHTML = Array.from({ length: iv }, (_, i) => vb ? i + 1 : i).map(i => chip(i % iv, i === 0 ? 'diese Woche' : i === 1 ? 'nächste Woche' : 'in ' + i + ' Wochen', i % iv === ph)).join('');
   };
-  f.addEventListener('chips', e => { const g = e.target && e.target.dataset ? e.target.dataset.f : ''; if (g === 'mm') mmT = true; if (g === 'dq') f.d.value = ($('.chip[aria-pressed="true"]', e.target) || { dataset: {} }).dataset.v || ''; sync(); }); sync();
+  f.addEventListener('chips', e => { const g = e.target && e.target.dataset ? e.target.dataset.f : ''; if (g === 'mm') mmT = true; if (g === 'ph') phT = true; if (g === 'dq') f.d.value = ($('.chip[aria-pressed="true"]', e.target) || { dataset: {} }).dataset.v || ''; sync(); }); sync();
   for (const n of ['input', 'change']) f.d.addEventListener(n, sync);
   /* neue Aufgabe: der Schalter „Haushaltsplan“ folgt dem Namen (Staubsaugen → an), bis man ihn selbst umlegt */
   let hhT = !!t; f.hh.addEventListener('change', () => { hhT = true; });
@@ -5143,7 +5156,7 @@ function tkForm(id, pre) {
       const iv = clamp(+v.iv || 1, 1, 4);
       if (iv > 1) { out.iv = iv; out.from = t && +t.iv === iv && ph === ph0 && t.from ? t.from : ph ? Dt.add(Dt.weekStart(td), 7 * ph) : td; }       // die gewählte Woche gibt den Takt vor
       else out.from = t && t.from && t.from <= td ? t.from : td;
-      if (mm === 'rot') { const n = ms.length, i = Math.max(0, ms.indexOf(rn)), k = Math.floor((wk + (iv > 1 ? ph : 0) - Tk.week(out.from)) / iv); out.rot = ms; out.ro = (((i - k) % n) + n) % n; }
+      if (mm === 'rot') { const n = ms.length, i = Math.max(0, ms.indexOf(rn)), k = Math.floor((wk + (iv > 1 ? ph || (vorbei(out.wd || []) ? iv : 0) : 0) - Tk.week(out.from)) / iv); out.rot = ms; out.ro = (((i - k) % n) + n) % n; }
     } else if (v.d) { out.d = v.d; if (v.bis === '1' && v.d > td) out.bis = 1; }
     if (v.rt) out.rt = v.rt;
     if (t && t.x && out.k === 'o') out.x = t.x;
@@ -5153,7 +5166,7 @@ function tkForm(id, pre) {
       if (sig(t) === sig(out)) { if (t.mv) out.mv = t.mv; if (t.sw) out.sw = t.sw; if (t.ss) out.ss = t.ss; }           // einmalige Ausnahmen gelten nur, solange Personen und Tage gleich bleiben
     }
     Store.set('tk/' + (id || uid()), JSON.parse(JSON.stringify(out))); sh.close(); Snd.ok();
-    toast((t ? 'Gespeichert' : 'Aufgabe angelegt ✓') + (out.k === 'o' && out.d > td ? out.bis ? ' – steht ab heute in der Liste, bis ' + Dt.fmt(out.d, 'day') : ' – kommt ' + tkWann(out.d) + ' dran, steht unter „Demnächst“' : ''));
+    toast((t ? 'Gespeichert' : 'Aufgabe angelegt ✓') + (out.k === 'o' && out.d > td ? out.bis ? ' – steht ab heute in der Liste, bis ' + Dt.fmt(out.d, 'day') : ' – kommt ' + tkWann(out.d) + ' dran, steht unter „Demnächst“' : !t && rout && !Tk.onDay(out, td) && Tk.erst(out) ? ' – los geht es ' + tkAb(Tk.erst(out)) : ''));
     if (!t) Act.log('tk', 'hat die Aufgabe „' + out.t + '“ angelegt' + ((out.m || []).length ? ' (für ' + joinDe(out.m.map(x => M.name(x)).filter(Boolean)) + ')' : ''));
   });
 }
@@ -9965,7 +9978,7 @@ const HELP = [
     b: '<p>Routinen wiederholen sich an den gewählten Tagen (z. B. Zähne putzen morgens und abends). Kinder haken am Tablet selbst ab und sammeln Sterne ⭐. Unter „Punkte“ tauschen sie Sterne gegen Belohnungen, die ihr festlegt.</p><p><b>Aufgabe mit Datum:</b> Bei „Einmalig“ den Tag antippen (heute, morgen, die nächsten Tage) oder ein Datum wählen. Liegt der Tag in der Zukunft, wählst du: <b>Nur morgen</b> – heute siehst du sie dann schon unter <b>📅 Demnächst</b>, an ihrem Tag rutscht sie nach oben. Oder <b>Heute und morgen</b> – dann steht sie jeden Tag bei den Aufgaben. Ist sie an ihrem Tag nicht erledigt, bleibt sie als „überfällig“ stehen. Einmalige Aufgaben lassen sich auch schon vorher abhaken.</p>' },
   { g: 'auf', k: 'haushalt', e: '🧹', t: 'Haushaltsplan, Aufgaben teilen und verschieben',
     kw: 'putzplan wochenplan reihum gemeinsam zuteilen wer macht was standard-aufgaben haushalt verschieben', to: ['Haushaltsplan', 'go', 'aufgaben', {mode: 'woche'}],
-    b: '<p>Aufgaben → <b>🏠 Woche</b> zeigt, wer in dieser Woche was im Haushalt macht. Mit <b>🏠 Standard-Aufgaben</b> kreuzt ihr an, was bei euch anfällt (Staubsaugen, Bad putzen, Müll …) – jede mit passendem Rhythmus, auch alle 2 oder 4 Wochen.</p><p><b>Wer macht das?</b> Eine Person antippen = nur diese Person. Mehrere antippen = teilen: <b>gemeinsam</b> (einer reicht), <b>jeder für sich</b> oder <b>reihum</b> (jedes Mal ist die nächste Person dran). Niemand angetippt = <b>offen</b>: Wer Zeit hat, macht es. Gemeinsame und offene Aufgaben stehen <b>einmal</b> unter <b>„Gemeinsam“</b> – nicht bei jeder Person noch einmal. „Jeder für sich“ steht dagegen bei jeder Person einzeln. Sterne sind bei jeder Aufgabe möglich; es bekommt sie, wer abhakt.</p><p><b>⋮ an jeder Aufgabe</b> (nur Eltern): antippen, wer es macht – eine Person oder mehrere –, auf einen anderen Tag schieben – „nur an diesem Tag“ oder „immer“ –, alles bearbeiten oder löschen. Jede Änderung lässt sich direkt rückgängig machen.</p>' },
+    b: '<p>Aufgaben → <b>🏠 Woche</b> zeigt, wer in dieser Woche was im Haushalt macht. Mit <b>🏠 Standard-Aufgaben</b> kreuzt ihr an, was bei euch anfällt (Staubsaugen, Bad putzen, Müll …) – jede mit passendem Rhythmus, auch alle 2 oder 4 Wochen. Bis sie zum ersten Mal dran sind, stehen sie bei <b>✅ Aufgaben</b> unter <b>„Demnächst“</b>.</p><p><b>Wer macht das?</b> Eine Person antippen = nur diese Person. Mehrere antippen = teilen: <b>gemeinsam</b> (einer reicht), <b>jeder für sich</b> oder <b>reihum</b> (jedes Mal ist die nächste Person dran). Niemand angetippt = <b>offen</b>: Wer Zeit hat, macht es. Gemeinsame und offene Aufgaben stehen <b>einmal</b> unter <b>„Gemeinsam“</b> – nicht bei jeder Person noch einmal. „Jeder für sich“ steht dagegen bei jeder Person einzeln. Sterne sind bei jeder Aufgabe möglich; es bekommt sie, wer abhakt.</p><p><b>⋮ an jeder Aufgabe</b> (nur Eltern): antippen, wer es macht – eine Person oder mehrere –, auf einen anderen Tag schieben – „nur an diesem Tag“ oder „immer“ –, alles bearbeiten oder löschen. Jede Änderung lässt sich direkt rückgängig machen.</p>' },
   { g: 'auf', k: 'listen', e: '🛒', t: 'Listen & Einkaufen',
     kw: 'einkaufsliste einkaufen supermarkt laden weg reihenfolge rewe aldi lidl edeka dm regal checkliste abhaken erledigt gekauft wieder kaufen teilen datum liste anlegen sortieren lernt', to: ['Listen', 'go', 'listen'],
     b: '<p><b>Aufgaben</b> → oben auf <b>🛒 Listen</b>. Die Karte <b>Neue Liste</b> legt eine an: <b>🛒 Einkauf</b>, <b>📝 Checkliste</b> oder <b>🎁 Geschenkliste (geheim)</b>.</p><ul><li><b>Eintragen:</b> ins Feld tippen – mehrere Sachen auf einmal mit Komma dazwischen. Oder im <b>🥫 Regal</b> die Bilder antippen. Auf „Heute“ geht es über „Schnell hinzufügen“ – oder per Sprache.</li><li><b>🏪 Die Einkaufsliste lernt euren Laden:</b> Hak beim Einkaufen am Handy ab, wie du durch den Laden läufst. Beim nächsten Mal steht die Liste in genau dieser Reihenfolge, bei allen. Neue Sachen stellt sie zu ihrem Regal. Geht ihr in verschiedene Läden, tipp über der Liste auf <b>🏪</b> und leg sie an – jeder hat seinen eigenen Weg. Eine vergessene Sache bringt nichts durcheinander.</li><li><b>Anders sortieren:</b> an der Liste auf <b>⋮</b> (am Tablet oben die Auswahl) – feste Regale, A–Z oder eigene Reihenfolge.</li><li><b>Abhaken:</b> Erledigtes rutscht unter „✓ Erledigt“ – dort holst du es zurück oder löschst alles Erledigte.</li><li><b>🧾 Alles Gekaufte:</b> was ihr schon einmal gekauft habt, das Häufigste zuerst – ankreuzen und mit einem Tipp wieder auf die Liste.</li><li><b>Eintrag antippen:</b> Datum geben (auf Wunsch im Kalender zeigen), privat machen oder in eine andere Liste verschieben.</li><li><b>🖼️ Bilder-Zettel für die Kinder:</b> die Liste als große Bilder zum Ausdrucken, Abhaken oder Ausschneiden.</li><li><b>⋮ an der Liste:</b> bearbeiten, als Text teilen oder löschen.</li></ul>' },
