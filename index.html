@@ -2506,7 +2506,7 @@ html.nozoom{touch-action:pan-x pan-y}
 </style>
 </head>
 <body>
-<!-- Familienplaner · Version 1.67.0 · Stand 27.12.2026 19:11 -->
+<!-- Familienplaner · Version 1.67.1 · Stand 27.12.2026 19:40 -->
 <div class="app"><nav id="rail"></nav><div id="main"><header id="top"></header><section id="view"></section><nav id="tabs"></nav></div></div>
 <button id="fab" aria-label="Neu" style="display:none"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
 <div id="sheets"></div><div id="toasts"></div>
@@ -2549,7 +2549,7 @@ html.nozoom{touch-action:pan-x pan-y}
 <script>
 'use strict';
 /* ===== Familienplaner · Kern ===== */
-const APP_V = '1.67.0', APP_STAND = '27.12.2026 19:11', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
+const APP_V = '1.67.1', APP_STAND = '27.12.2026 19:40', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -2793,6 +2793,13 @@ function applyOp(S, op) {
 }
 /* welche Pfade eine Änderung anfasst */
 const opPfade = op => op.m === 'upd' ? Object.keys(op.d || {}).map(k => (op.p ? op.p + '/' : '') + k) : [op.p || ''];
+const opStand = op => op.m === 'set' || op.m === 'upd' || op.m === 'del';      // ändert den Stand (kein Bild)
+/* Pfad und neuer Wert, einzeln */
+const opPaare = op => op.m === 'upd' ? Object.keys(op.d || {}).map(k => [(op.p ? op.p + '/' : '') + k, op.d[k]]) : [[op.p || '', op.m === 'del' ? null : op.d]];
+/* was von einer Änderung noch nicht aus der Datenbank zurückgekommen ist (siehe Store.echo) */
+const opRest = op => !op.e ? op : op.f || op.m !== 'upd' ? null : { m: 'upd', p: op.p, d: Object.fromEntries(Object.entries(op.d || {}).filter(([k]) => !op.e[(op.p ? op.p + '/' : '') + k])) };
+/* Vergleichen, wie die Datenbank es ablegt: null, {} und [] gibt es dort nicht, die Reihenfolge ist egal, eine Liste ist dasselbe wie nummerierte Einträge */
+const kern = v => { if (v == null) return ''; if (typeof v !== 'object') return JSON.stringify(v); const t = Object.keys(v).sort().map(k => [k, kern(v[k])]).filter(x => x[1]).map(x => JSON.stringify(x[0]) + ':' + x[1]).join(','); return t && '{' + t + '}'; };
 
 /* ===== Reste =====
    Wird etwas gelöscht, während ein anderes Gerät (vielleicht gerade ohne Netz) noch etwas daran ändert – abhaken, bewerten, sortieren –, bleibt davon ein Rest in den Familiendaten liegen: ein Haken ohne Aufgabe,
@@ -2832,29 +2839,33 @@ const Store = {
   key() { return D.fk; },
   base() { return DB_URL + '/k/' + D.fk; },
   init() {
-    if (this._for === D.fk) return; this._for = D.fk;
+    if (this._for === D.fk) return; this._for = D.fk; this.offen = [];
     this.S = LS.get('fp_s_' + D.fk, {}) || {}; Rest.R = {}; this.q = LS.get('fp_q_' + D.fk, []) || []; this.big = !!LS.get('fp_sbig_' + D.fk, 0);
     const had = !!Object.keys(this.S).length;
-    for (const op of this.q) if (op.m === 'set' || op.m === 'upd' || op.m === 'del') this.S = applyOp(this.S, op);
+    this.drauf();
     Rest.nach(this.S, '');
     /* liegt der Stand im großen Gerätespeicher, sind hier erst die wartenden Änderungen da – das ist noch kein Stand, mit dem die App starten darf */
     this.ready = had || (!this.big && !!Object.keys(this.S).length);
     /* ein großer Stand liegt im großen Gerätespeicher (siehe persist): Er kommt einen Augenblick später – außer das Netz war schneller */
-    if (!this.ready && this.big) { const fk = D.fk; IDB.get('st_' + fk).then(v => { if (!v || typeof v !== 'object' || this.ready || D.fk !== fk) return; this.S = v; for (const op of this.q) if (op.m === 'set' || op.m === 'upd' || op.m === 'del') this.S = applyOp(this.S, op); Rest.R = {}; Rest.nach(this.S, ''); this.ready = true; this.emit('/'); }); }
+    if (!this.ready && this.big) { const fk = D.fk; IDB.get('st_' + fk).then(v => { if (!v || typeof v !== 'object' || this.ready || D.fk !== fk) return; this.S = v; this.drauf(); Rest.R = {}; Rest.nach(this.S, ''); this.ready = true; this.emit('/'); }); }
     /* das Gerät bitten, die Daten der App nicht von selbst wegzuräumen (wenn der Platz knapp wird) */
     try { if (navigator.storage && navigator.storage.persist) navigator.storage.persisted().then(p => { if (!p) return navigator.storage.persist(); }).catch(() => { }); } catch (e) { }
   },
   /* Stand auf dem Gerät merken – für den Start ohne Netz. Der kleine Speicher fasst nur rund 2,5 Millionen Zeichen (Safari); wird der Stand über die Jahre
      größer (BIG) oder ist der kleine Speicher voll, liegt er stattdessen im großen Gerätespeicher. Schrumpft er wieder deutlich, zieht er zurück. */
   BIG: 1500000, big: false, size: 0,
-  persist: debounce(function () {
+  persist() { this.neu = true; this.gleich(); },
+  gleich: debounce(() => { if (Store.neu) Store.sichern(); }, 300),
+  /* auch sofort, wenn die App in den Hintergrund geht (watch): Danach kann das Handy sie jederzeit beenden */
+  sichern() {
+    if (!D.fk) return; this.neu = false;
     const k = 'fp_s_' + D.fk; let txt; try { txt = JSON.stringify(Store.S); } catch (e) { return; }
     Store.size = txt.length; let ok = false;
     if (txt.length <= (Store.big ? Store.BIG * .7 : Store.BIG)) { try { localStorage.setItem(k, txt); ok = true; } catch (e) { } }
     if (ok && Store.big) { Store.big = false; LS.del('fp_sbig_' + D.fk); IDB.del('st_' + D.fk); }
     if (!ok) { if (!Store.big) { Store.big = true; LS.del(k); LS.set('fp_sbig_' + D.fk, 1); Log.add('Der Stand liegt jetzt im großen Gerätespeicher (' + Math.round(txt.length / 1024) + ' KB)'); } Store.bigSave(); }
     LS.set('fp_q_' + D.fk, Store.q);
-  }, 300),
+  },
   bigSave: debounce(function () { IDB.put('st_' + D.fk, Store.S); }, 1200),
   on(fn) { this.subs.add(fn); return () => this.subs.delete(fn); },
   emit(p) { for (const f of this.subs) { try { f(p); } catch (e) { Log.add('Anzeige: ' + e.message); } } },
@@ -2871,13 +2882,42 @@ const Store = {
   del(p) { this.write('del', p, null); },
   get(p) { return getP(this.S, p); },
 
+  /* wartende Änderungen über den Stand legen */
+  wartet() { return this.q.filter(opStand).map(opRest).filter(Boolean); },
+  drauf(Q = this.wartet()) { for (const op of Q) this.S = applyOp(this.S, op); },
+
+  /* Das eigene Echo: Unterwegs ist immer nur die erste wartende Änderung (flush schickt eine nach der anderen). Meldet der Live-Strom sie zurück, hat die Datenbank sie. Alles, was danach kommt, ist neuer und
+     darf nicht mehr von ihr überdeckt werden, auch wenn die Antwort auf die Anfrage noch aussteht. Sonst zeigte dieses Gerät etwas anderes als alle übrigen, bis es sich wieder neu verbindet.
+     op.n = abgeschickt · op.e = zurückgemeldete Pfade · op.f = ganz zurückgemeldet · op.k = hat unterwegs etwas Fremdes überdeckt */
+  offen: [], seit: 0, geholt: -60000,
+  unterwegs() { const op = this.q.find(opStand); return op && op.n && !op.f ? this.offen.concat(op) : this.offen; },
+  echo(E) {
+    for (const op of this.unterwegs()) {
+      const P = opPaare(op); let n = 0;
+      for (const [p, v] of P) {
+        if (!(op.e && op.e[p])) { const y = E.find(([q]) => q === p || !q || p.startsWith(q + '/')); if (!y || kern(getP(y[1], y[0] ? p.slice(y[0].length + 1) : p)) !== kern(v)) continue; (op.e = op.e || {})[p] = 1; }
+        n++;
+      }
+      if (n === P.length) op.f = 1;
+    }
+    if (this.offen.length) this.offen = this.offen.filter(op => !op.f);
+  },
+  /* nach dem Einsetzen, vor dem Darüberlegen: Überdeckt die Änderung, die gerade unterwegs ist, etwas Fremdes? */
+  deckt(E) { const op = this.q.find(opStand); if (op && op.n && !op.f && !op.k && opPaare(op).some(([p, v]) => !(op.e && op.e[p]) && E.some(([q]) => q === p || !q || !p || p.startsWith(q + '/') || q.startsWith(p + '/')) && kern(getP(this.S, p)) !== kern(v))) op.k = 1; },
+  /* bestätigt, aber noch nicht zurückgemeldet, und unterwegs war etwas Fremdes an derselben Stelle: Kommt das Echo nicht mehr, einmal den ganzen Stand neu holen (höchstens einmal in der Minute) */
+  nachsehen(op) {
+    const t = Date.now(); this.offen.push(op);
+    setTimeout(() => { const i = this.offen.indexOf(op); if (i < 0) return; this.offen.splice(i, 1); if (this.seit <= t) this.neuHolen(); }, Math.max(5000, this.geholt + 60000 - t));
+  },
+  neuHolen() { const n = Date.now(); if (!this.es || n - this.geholt < 60000) return; this.geholt = n; this.connect(); },
+
   async flush() {
     if (this.flushing || !D.fk) return; this.flushing = true;
     try {
       let skip = 0;                                                                      // wie viele Bilder in Folge sich gerade nicht vom Gerät lesen ließen
       while (this.q.length) {
         if (!navigator.onLine) break;
-        const op = this.q[0]; let r;
+        const op = this.q[0]; let r; if (op.f) { this.q.shift(); this.persist(); this.emit('#queue'); continue; }      // steht schon in der Datenbank, nur die Antwort ging verloren
         try {
           /* Jede Übertragung hat eine Zeitgrenze – sonst blockiert eine einzige hängende Anfrage (die App war kurz im Hintergrund) alles, was danach kommt.
              Die Grenze ist großzügig und wächst mit der Größe: Eine langsame Verbindung, die vorankommt, wird nicht abgewürgt. */
@@ -2901,15 +2941,15 @@ const Store = {
           } else if (op.m === 'bdel') {
             r = await go(DB_URL + '/k/' + D.pk + '/b/' + op.p + '.json', { method: 'DELETE' }, lim());
           } else {
-            const method = op.m === 'set' ? 'PUT' : op.m === 'upd' ? 'PATCH' : 'DELETE', body = method === 'DELETE' ? undefined : JSON.stringify(op.d);
+            const method = op.m === 'set' ? 'PUT' : op.m === 'upd' ? 'PATCH' : 'DELETE', body = method === 'DELETE' ? undefined : JSON.stringify(op.d); op.n = 1;
             r = await go(this.base() + (op.p ? '/' + op.p : '') + '.json', { method, body }, lim(body));
           }
         } catch (e) { setTimeout(() => this.flush(), 5000); break; }
-        if (r.ok) { skip = 0; this.q.shift(); this.persist(); this.emit('#queue'); continue; }
+        if (r.ok) { skip = 0; this.q.shift(); if (op.k && !op.f) this.nachsehen(op); this.persist(); this.emit('#queue'); continue; }
         if (r.status >= 400 && r.status < 500) {
           Log.add('Speichern abgelehnt (' + r.status + ') ' + op.m + ' ' + op.p);
           if (op.m === 'blob') { Blobs.pend.delete(op.p); Blobs.lost(op.p, 'vom Server abgelehnt'); }
-          this.q.shift(); this.persist(); toast('Eine Änderung wurde vom Server abgelehnt', { bad: true }); continue;
+          this.q.shift(); this.persist(); toast('Eine Änderung wurde vom Server abgelehnt', { bad: true }); if (opStand(op)) this.neuHolen(); continue;      // hier steht sie noch da, in der Datenbank nicht: den echten Stand holen
         }
         setTimeout(() => this.flush(), 8000); break;
       }
@@ -2923,21 +2963,22 @@ const Store = {
     if (!navigator.onLine) { this.setStatus('offline'); return; }
     this.setStatus(this.ready ? 'verbinde' : 'lade');
     let es;
+    this.seit = Date.now();
     try { es = new EventSource(this.base() + '.json'); } catch (e) { this.setStatus('fehler', e.message); return; }
     this.es = es; this.lastMsg = Date.now();
     const handle = type => e => {
       this.lastMsg = Date.now();
       let msg; try { msg = JSON.parse(e.data); } catch (x) { return; }
       if (!msg) return;
-      const path = (msg.path || '/').replace(/^\/+/, ''), Q = this.q.filter(op => op.m === 'set' || op.m === 'upd' || op.m === 'del');
-      const P = (type === 'put' ? [path] : Object.keys(msg.data || {}).map(k => (path ? path + '/' : '') + k)).concat(...Q.map(opPfade)); for (const x of P) Rest.vor(this.S, x);
+      const path = (msg.path || '/').replace(/^\/+/, ''), E = type === 'put' ? [[path, msg.data]] : Object.keys(msg.data || {}).map(k => [(path ? path + '/' : '') + k, msg.data[k]]); this.echo(E); const Q = this.wartet();
+      const P = E.map(x => x[0]).concat(...Q.map(opPfade)); for (const x of P) Rest.vor(this.S, x);
       if (type === 'put') {
         if (!path) this.S = (msg.data && typeof msg.data === 'object') ? msg.data : {};
         else setP(this.S, path, msg.data);
       } else {
         for (const k of Object.keys(msg.data || {})) setP(this.S, (path ? path + '/' : '') + k, msg.data[k]);
       }
-      for (const op of Q) this.S = applyOp(this.S, op);
+      this.deckt(E); this.drauf(Q);
       for (const x of P) Rest.nach(this.S, x);
       if (!path && type === 'put') { this.ready = true; this.retry = 0; this.setStatus('live'); this.flush(); }
       this.persist(); this.emit(path || '/');
@@ -2972,7 +3013,9 @@ const Store = {
     this._beat = Date.now(); setInterval(() => this.beat(), 20000);
     addEventListener('online', () => { this.connect(); this.flush(); });
     addEventListener('offline', () => { this.setStatus('offline'); });
+    const weg = () => { if (this.neu) this.sichern(); }; addEventListener('pagehide', weg);
     document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') weg();
       if (document.visibilityState === 'visible' && D.fk) {
         if (!this.es || this.es.readyState === 2 || Date.now() - this.lastMsg > 40000) this.connect();
         this.flush();
