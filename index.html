@@ -2339,9 +2339,10 @@ body.wide .kok-tim .tmrs{flex-direction:row;flex-wrap:wrap;justify-content:cente
 .fs-huegel{position:absolute;left:-12%;right:-12%;bottom:0;height:40%;border-radius:50% 50% 0 0/36% 36% 0 0;background:linear-gradient(180deg,#3B7A63 0%,#275852 45%,#1D4149 100%)}
 .fs-tier{position:absolute;z-index:1;left:50%;bottom:31%;width:clamp(170px,48vmin,430px);transform:translateX(-50%)}.fs-tier .fw-art,.fs-tier .pa-svg{position:relative;display:block;width:100%;height:auto;animation:fsatm 4.4s ease-in-out infinite;transform-origin:50% 88%}.fs-tier .fw-art img{display:block;width:100%;height:auto}.fs-tier .fs-maske{position:absolute;height:auto;transform:translate(-50%,-50%);animation:fsatm 4.4s ease-in-out infinite;transform-origin:50% 300%}@keyframes fsatm{50%{scale:1 1.018}}
 .fs-z{position:absolute;right:-7%;top:-4%;font-size:clamp(30px,8.5vmin,76px);line-height:1;animation:fsz 3.4s ease-in-out infinite}@keyframes fsz{0%{transform:translate(-14px,16px) scale(.7);opacity:0}35%,65%{opacity:1}100%{transform:translate(12px,-20px) scale(1.1);opacity:0}}
+.fs-finger{position:absolute;z-index:2;left:50%;top:52%;font-size:clamp(46px,13vmin,120px);line-height:1;filter:drop-shadow(0 4px 10px rgba(0,0,0,.45));animation:fsfi 1.5s ease-in-out infinite;pointer-events:none}.fs-finger[hidden]{display:none}@keyframes fsfi{0%,100%{transform:translate(-20%,16%) scale(1)}50%{transform:translate(-20%,0) scale(.86)}}
 .fs-ruf{position:absolute;z-index:2;left:0;right:0;bottom:calc(3.5vh + var(--safe-b));display:flex;justify-content:center;padding:0 70px}.fs-ruf .kd-call{--h:clamp(64px,15vmin,104px);--nf:clamp(18px,4.4vmin,30px)}.fs-ruf .kd-f{max-width:300px}
 /* noch kein Fabelwesen: Der Mond schläft groß in der Mitte */
-.fs-nacht.leer .fs-mond{left:50%;right:auto;top:9%;width:min(46vmin,44vh);transform:translateX(-50%)}.fs-nacht.leer .fs-tier{bottom:auto;top:12%;height:0}.fs-nacht.leer .fs-z{right:-4%;top:0}
+.fs-nacht.leer .fs-mond{left:50%;right:auto;top:9%;width:min(46vmin,44vh);transform:translateX(-50%)}.fs-nacht.leer .fs-tier{bottom:auto;top:12%;height:0}.fs-nacht.leer .fs-z{right:-4%;top:0}.fs-nacht.leer .fs-finger{top:28vh}
 .fs-eltern{position:absolute;z-index:3;right:calc(12px + env(safe-area-inset-right));bottom:calc(12px + var(--safe-b));display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.16);color:#fff}.fs-eltern .ic{width:20px;height:20px}.fs-eltern.hold{background:rgba(255,255,255,.5);transform:scale(1.15);transition:all 1s}
 @media (max-width:600px) and (orientation:portrait){.fs-tier{bottom:36%;width:min(72vw,40vh)}.fs-huegel{height:46%}.fs-ruf{padding:0 14px;bottom:calc(76px + var(--safe-b))}.fs-ruf .kd-call{flex:1;--h:100px}}
 /* am Handy: je Tablet eine Karte */
@@ -2507,7 +2508,7 @@ html.nozoom{touch-action:pan-x pan-y}
 </style>
 </head>
 <body>
-<!-- Familienplaner · Version 1.68.0 · Stand 27.12.2026 21:17 -->
+<!-- Familienplaner · Version 1.68.1 · Stand 27.12.2026 21:28 -->
 <div class="app"><nav id="rail"></nav><div id="main"><header id="top"></header><section id="view"></section><nav id="tabs"></nav></div></div>
 <button id="fab" aria-label="Neu" style="display:none"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
 <div id="sheets"></div><div id="toasts"></div>
@@ -2550,7 +2551,7 @@ html.nozoom{touch-action:pan-x pan-y}
 <script>
 'use strict';
 /* ===== Familienplaner · Kern ===== */
-const APP_V = '1.68.0', APP_STAND = '27.12.2026 21:17', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
+const APP_V = '1.68.1', APP_STAND = '27.12.2026 21:28', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -10904,8 +10905,8 @@ const HELP = [
     kw: '112 giftnotruf arzt adresse wlan babysitter oma notruf', to: ['Notfall & Babysitter', 'go', 'notfall'],
     b: '<p>Mehr → <b>🆘 Notfall & Babysitter</b>: eine Karte für alle, die auf die Kinder aufpassen. Oben stehen 112 und 110 und eure Adresse (das fragt die Leitstelle zuerst), darunter Giftnotruf, ärztlicher Bereitschaftsdienst und Apotheken-Notdienst. Am Handy ruft ein Tipp auf die Nummer direkt an.</p><p>Mit <b>Bearbeiten</b> (nur Eltern) tragt ihr ein, wen man erreicht, was jedes Kind braucht (Schlafenszeit, Essen, Kuscheltier) und was sonst gut zu wissen ist. Wer möchte, hinterlegt das <b>Gäste-WLAN</b> – daraus wird ein Code zum Scannen.</p>' },
   { g: 'kids', k: 'kids', e: '🧒', t: 'Kids-Modus',
-    kw: 'kinder kinderansicht kindermodus vorlesen frag mich sperre schloss einschalten ausschalten tablet der kinder amazon fire silk vollbild adressleiste zoomen zoom vergrößern zwei finger', to: ['Kids-Modus', 'go', 'kids'],
-    b: '<p><b>Einschalten</b> geht von jeder Seite: am Tablet links unten das kleine Gesicht 🙂 neben dem Schloss (es bleibt auf jeder Seite im Bild), am Handy klein ganz rechts in der unteren Leiste „Kids“ (oder Mehr → Kids-Modus). <b>Ausschalten:</b> im Kids-Modus das kleine Schloss oben rechts – mit der Eltern-PIN. Dann sehen die Kinder ihre Aufgaben groß zum Abhaken, was als Nächstes kommt und was es zu essen gibt. <b>Vorlesen</b> liest den Tag vor, bei <b>Frag mich!</b> fragen sie per Stimme, zum Beispiel „Wann ist Fußball?“ oder „Wie oft muss ich noch schlafen bis Weihnachten?“. Die Antworten kommen aus eurem Familienplaner, ohne KI und ohne Kosten.</p><p><b>Ausschalten:</b> unten rechts auf „Eltern“ tippen – im Tierzimmer, im Spieltreff und bei den Lernspielen auf das kleine Schloss oben. Mit Eltern-PIN geht das nur mit der PIN. Damit die Kinder auch nicht aus der App herauskommen: App anheften (siehe „So bleibt die App immer vorne“).</p><p><b>Eigenes Tablet der Kinder</b> (zum Beispiel Amazon Fire im Silk-Browser): Im Kids-Modus verschwinden Adressleiste und Reiter beim ersten Tippen von selbst. Wischt ein Kind das Vollbild weg, ist es beim nächsten Tippen wieder da. Vergrößern mit zwei Fingern ist dort gesperrt. Ohne Vollbild: Mehr → Kids-Modus → <b>📱 Vollbild</b> ausschalten.</p>' },
+    kw: 'kinder kinderansicht kindermodus vorlesen frag mich sperre schloss einschalten ausschalten tablet der kinder amazon fire silk vollbild vollmodus adressleiste tableiste leiste reiter ausblenden weg zurück taste zoomen zoom vergrößern zwei finger', to: ['Kids-Modus', 'go', 'kids'],
+    b: '<p><b>Einschalten</b> geht von jeder Seite: am Tablet links unten das kleine Gesicht 🙂 neben dem Schloss (es bleibt auf jeder Seite im Bild), am Handy klein ganz rechts in der unteren Leiste „Kids“ (oder Mehr → Kids-Modus). <b>Ausschalten:</b> im Kids-Modus das kleine Schloss oben rechts – mit der Eltern-PIN. Dann sehen die Kinder ihre Aufgaben groß zum Abhaken, was als Nächstes kommt und was es zu essen gibt. <b>Vorlesen</b> liest den Tag vor, bei <b>Frag mich!</b> fragen sie per Stimme, zum Beispiel „Wann ist Fußball?“ oder „Wie oft muss ich noch schlafen bis Weihnachten?“. Die Antworten kommen aus eurem Familienplaner, ohne KI und ohne Kosten.</p><p><b>Ausschalten:</b> unten rechts auf „Eltern“ tippen – im Tierzimmer, im Spieltreff und bei den Lernspielen auf das kleine Schloss oben. Mit Eltern-PIN geht das nur mit der PIN. Damit die Kinder auch nicht aus der App herauskommen: App anheften (siehe „So bleibt die App immer vorne“).</p><p><b>Eigenes Tablet der Kinder</b> (zum Beispiel Amazon Fire im Silk-Browser): Im Kids-Modus und bei „Spielzeit um“ verschwinden Adressleiste und Reiter bei der ersten Berührung. Von allein lässt das kein Browser zu, darum sind sie nach dem Einschalten kurz wieder da, bis jemand aufs Bild tippt. Die Zurück-Taste des Tablets führt im Kids-Modus nicht hinaus. Vergrößern mit zwei Fingern ist dort gesperrt. Ohne Vollbild: Mehr → Kids-Modus → <b>📱 Vollbild</b> ausschalten.</p>' },
   { g: 'kids', k: 'tier', e: '🦄', t: 'Fabelwesen füttern, streicheln, spielen',
     kw: 'tierzimmer haustier einhorn drache phönix pegasus greif yeti seedrache zauberfuchs flügelkatze hase spieltreff ball bälle baden schwimmen trinken futter welt welten see strand zauberwald antippen bauernhof schneeland dschungel jahrmarkt wolkenschloss zuckerland dracheninsel mond rakete drache märchengarten schaukel wichtel ritterburg ritter burg schloss unterwasser krake weltraum roboter', to: ['Kids-Modus', 'go', 'kids'],
     b: '<p>Im Kids-Modus aufs Tier tippen – es hat ein eigenes Zimmer. Dort lebt es: atmet, hüpft, läuft herum, gähnt abends und schläft nachts.</p><ul><li><b>Unten steht immer nur eine Reihe</b>, damit viel von der Welt zu sehen ist. Die runden Bilder schalten um: 🍎 Essen und Trinken, ❤️ Kuscheln, Baden und Schlafen, ⚽ Spielen, 🎓 Lernen und Malen, 🎀 Welten, Fotos und Anziehen. Oben auf Apfel, Herz oder Ball tippen geht auch. Fehlt dem Tier etwas, pulsiert das passende Bild.</li><li><b>Füttern:</b> Essen aufs Tier ziehen oder antippen. Jeden Tag 2 Portionen, für jede erledigte Aufgabe eine mehr. Jedes Tier hat ein Lieblingsessen.</li><li><b>Streicheln:</b> mit dem Finger übers Tier – Herzchen und sein eigenes Geräusch. Dreimal schnell tippen kitzelt.</li><li><b>Ball:</b> werfen oder antippen – das Tier holt ihn. Der Korb 🧺 daneben zeigt sechs Bälle (Fußball, Tennisball, Wasserball, Basketball, Flummi, Wollknäuel); jeder springt und rollt anders.</li><li><b>Welten:</b> Der Knopf mit dem kleinen Bild öffnet die Auswahl mit 15 Welten – Märchengarten, Am See, Strand und Zauberwald sind sofort da; Bauernhof (Level 2), Ritterburg (3), Schneeland (4), Unterwasser (5), Dschungel (6), Jahrmarkt (7), Weltraum (8), Wolkenschloss (9), Zuckerland (10), Dracheninsel (11) und Mond (12) kommen mit den Leveln. Eltern können in den Einstellungen zum Kids-Modus mit „Alle Welten sofort frei“ auch gleich alle freigeben. In den Welten lässt sich vieles antippen: Frosch, Enten, Boot, Krabbe, Schatzkiste, Laternen, Pilze, die wie ein Xylofon klingen, die Kuh in der Scheune, Windmühle, Traktor, Schneemann, Pinguine, Papagei, Äffchen, Riesenrad, Karussell, Zirkuszelt, Regenbogen, Lebkuchenhaus, Vulkan, Drachenei, Rakete, Ufo, der Wichtel im Pilzhaus, Zugbrücke, Ritter, Krake, U-Boot, Sternenwal … Am See, am Strand, im Gartenteich, im Burggraben, im Teich auf dem Bauernhof, im Becken unter dem Wasserfall, in der heißen Quelle, im Limo-See und im Sternensee geht das Tier baden (Baden-Knopf oder aufs Wasser tippen); am Wasser, am Trog, am Eisloch und am Brunnen trinkt es. Hochkant stehen Dinge aus der Welt größer vorn auf dem Boden.</li><li><b>Baden, Bürsten, Tricks</b> – neue Tricks und Kleidung kommen mit den Leveln, ohne Sterne auszugeben.</li><li><b>Hunger, Liebe, Spaß</b> sinken tagsüber langsam. Das Tier wird nie krank – es vermisst die Kinder höchstens.</li><li><b>Spieltreff:</b> alle Tiere zusammen auf der Wiese.</li></ul>' },
@@ -12947,7 +12948,7 @@ const Kids = {
     });
   },
   enable() {
-    D.kids = 1; saveDev(); Lock.until = 0; UI.status(); this._first = true; this.show(); Snd.ok();
+    D.kids = 1; saveDev(); Lock.until = 0; UI.status(); this._first = true; this.show(); Snd.ok(); Voll.tipp(); Halt.setz();
   },
   async stop() {
     if (Lock.on()) { if (!(Date.now() < Lock.until) && !await Lock.ask()) return; }
@@ -13187,7 +13188,7 @@ V.kids = {
       Rufname.card() +
       '<div class="card set"><h4>🔊 Stimme</h4><label class="lbl">Sprechtempo<select class="inp" name="krate">' + RATES.map(([v, t]) => '<option value="' + v + '"' + (v === cur ? ' selected' : '') + '>' + t + '</option>').join('') + '</select></label><p class="hint">Gilt für alle Geräte – Tablet und Handys. Auch die Tiere sprechen so schnell.</p>' +
       '<label class="lbl">Stimme<select class="inp" id="kvoice">' + Kids.voiceOpts() + '</select></label>' +
-      (Voll.kann ? F.sw('voll', D.voll !== false, '📱 Vollbild', 'Im Kids-Modus verschwinden Adressleiste und Reiter, sobald das erste Mal getippt wird. Gilt für dieses Gerät') : '') +
+      (Voll.kann ? F.sw('voll', D.voll !== false, '📱 Vollbild', 'Im Kids-Modus verschwinden Adressleiste und Reiter bei der ersten Berührung. Gilt für dieses Gerät') : '') +
       F.sw('ksay', D.ksay !== false, 'Erinnerungen und Lob ansagen', 'Im Kids-Modus sagt das Gerät Erinnerungen an und lobt beim Abhaken') +
       F.sw('ktalk', D.kTalk !== false, 'Gesprächsmodus', 'Nach jeder Antwort hört das Gerät gleich wieder zu') +
       '<button class="btn ghost" data-act="kidsTest">🔊 Stimme testen</button><p class="hint">Nichts zu hören? Am iPhone den Stummmodus ausschalten und lauter stellen, am Tablet die Medien-Lautstärke hochdrehen.</p>' +
@@ -13202,7 +13203,7 @@ V.kids = {
     el.addEventListener('change', e => {
       const t = e.target;
       if (t.name === 'ksay') { D.ksay = t.checked; saveDev(); }
-      if (t.name === 'voll') { D.voll = t.checked; Voll.nein = 0; saveDev(); }
+      if (t.name === 'voll') { D.voll = t.checked; Voll.nein = Voll.ab = 0; saveDev(); }
       if (t.name === 'ktalk') { D.kTalk = t.checked; saveDev(); }
       if (t.name === 'krate') { const v = +t.value; D.kRate = v; saveDev(); Store.set('set/kRate', v); Say.say('So schnell spreche ich jetzt. Ist das gut so?'); }
       if (t.id === 'kvoice') { D.kVoice = t.value || null; saveDev(); Say.say('Hallo! So klinge ich jetzt.'); }
@@ -21054,7 +21055,7 @@ function camAuge() {
 
 /* ===== Tablet steuern (für Eltern) – alles rund um die Tablets an einem Ort: „nur jetzt noch 20 Minuten“, Schluss, Spielzeit am Tag, Spiele, lauter und leiser, Kids-Modus, Nachtruhe =====
    fs/<Gerät> = { e: ab wann dort Pause ist, j: 1 = sofort (auch wenn die Uhren der Geräte nicht gleich gehen), d: wie lang der Countdown ist, b: wer, v: Lautstärke 0–1, va: seit wann, k: Kids-Modus 1/0, ka: seit wann, g: { <Einstellung>: { v, a: seit wann } } (FERN_G), p: { <Handy>: Zahl } „bist du da?“ }
-   Das Gerät antwortet: dev/<Gerät>/z = { p, va, ka, e: was angekommen ist, k: Kids-Modus, v: Lautstärke, h: 1 = gerade im Hintergrund, g: seine Einstellungen, ga: { <Einstellung>: zuletzt übernommen } }.
+   Das Gerät antwortet: dev/<Gerät>/z = { p, va, ka, e: was angekommen ist, k: Kids-Modus, v: Lautstärke, h: 1 = gerade im Hintergrund, vf: Vollbild (Voll.stand), g: seine Einstellungen, ga: { <Einstellung>: zuletzt übernommen } }.
    Die Pause gilt, bis Eltern sie aufheben, spätestens bis fünf Uhr früh. Am Wand-Tablet gilt sie nur im Kids-Modus – der Kalender bleibt für alle da.
    Dasselbe Nacht-Bild kommt, wenn auf dem eigenen Gerät eines Kindes die Spielzeit für heute um ist (Zeit.zu in 67l_extras.js). */
 const FERN_V = [0, .15, .3, .5, .7, 1], FERN_M = [5, 10, 15, 20, 30, 40, 60, 90];
@@ -21063,7 +21064,7 @@ const FERN_JN = v => v === 0 || v === 1, FERN_UHR = v => /^([01]\d|2[0-3]):[0-5]
 const FERN_G = {
   kp: [() => D.keep !== false ? 1 : 0, v => { D.keep = !!v; }, FERN_JN], nr: [() => (D.night || {}).on ? 1 : 0, v => fernNacht({ on: !!v }), FERN_JN], ns: [() => (D.night || {}).black ? 1 : 0, v => fernNacht({ black: !!v }), FERN_JN],
   na: [() => (D.night || {}).a || '22:00', v => fernNacht({ a: v }), FERN_UHR], nb: [() => (D.night || {}).b || '06:00', v => fernNacht({ b: v }), FERN_UHR], hm: [() => D.home ?? 10, v => { D.home = v; }, v => [0, 2, 5, 10, 30].includes(v)],
-  sa: [() => D.ksay !== false ? 1 : 0, v => { D.ksay = !!v; }, FERN_JN], ta: [() => D.kTalk !== false ? 1 : 0, v => { D.kTalk = !!v; }, FERN_JN], vo: [() => D.voll !== false ? 1 : 0, v => { D.voll = !!v; if (typeof Voll !== 'undefined') Voll.nein = 0; }, FERN_JN]
+  sa: [() => D.ksay !== false ? 1 : 0, v => { D.ksay = !!v; }, FERN_JN], ta: [() => D.kTalk !== false ? 1 : 0, v => { D.kTalk = !!v; }, FERN_JN], vo: [() => D.voll !== false ? 1 : 0, v => { D.voll = !!v; Voll.nein = Voll.ab = 0; }, FERN_JN]
 };
 const Fern = {
   el: null, bar: null, le: undefined, sig: '', grund: '', ztag: '', pg: {}, pt: {}, seit: {}, vor: {},
@@ -21087,14 +21088,14 @@ const Fern = {
     if (rest && rest <= 60000 && this.s1 !== e && (+f.d || 0) > 90000) { this.s1 = e; this.gong(); this.sag('Noch eine Minute, dann ist Pause!'); }
     if (aus && (!this.el || this.grund !== gr)) { if (this.el) this.wach(false); this.grund = gr; this.ztag = Zeit.tag(); this.schlaf(f, z); }
     else if (!aus && this.el) this.wach(this.grund === 'p' ? !e : this.ztag === Zeit.tag());                          // am nächsten Morgen still, nach „mehr Zeit“ mit Ansage
-    if (rest && (!zr || rest <= zr)) this.balken(rest, +f.d || rest); else this.balken(zr, 3e5); this.melden(f);
+    if (rest && (!zr || rest <= zr)) this.balken(rest, +f.d || rest); else this.balken(zr, 3e5); this.finger(); this.melden(f);
   },
   wort(ms) { const s = Math.max(1, Math.round(ms / 1000)), n = Math.round(s / 60); return s < 50 ? s + ' Sekunden' : n <= 1 ? 'eine Minute' : n + ' Minuten'; },
   gong() { Snd.tone(660, 0, .5, 'sine', .2); Snd.tone(495, .28, .8, 'sine', .2); },
   sag(t) { if (D.snd !== false && Say.ok() && !(typeof Ruf !== 'undefined' && Ruf.cur)) setTimeout(() => Say.say(t), 700); },
   /* zurückmelden, was angekommen ist – nur Geräte, die schon einmal gesteuert oder angefragt wurden, und nur, wenn sich etwas geändert hat */
   melden(f) {
-    if (!f.p && !f.va && !f.ka && !f.e) return; const h = document.visibilityState === 'visible' ? 0 : 1, z = { p: f.p || null, va: f.va || 0, ka: f.ka || 0, e: +f.e || 0, k: Kids.on() ? 1 : 0, v: Math.round(Snd.vol() * 100) / 100, h, g: Object.fromEntries(Object.entries(FERN_G).map(([k, x]) => [k, x[0]()])), ga: (LS.get('fp_fs', {}) || {}).ga || null }, sig = stable(z);
+    if (!f.p && !f.va && !f.ka && !f.e) return; const h = document.visibilityState === 'visible' ? 0 : 1, z = { p: f.p || null, va: f.va || 0, ka: f.ka || 0, e: +f.e || 0, k: Kids.on() ? 1 : 0, v: Math.round(Snd.vol() * 100) / 100, h, vf: Voll.stand(), g: Object.fromEntries(Object.entries(FERN_G).map(([k, x]) => [k, x[0]()])), ga: (LS.get('fp_fs', {}) || {}).ga || null }, sig = stable(z);
     if (sig === this.sig) return; this.sig = sig; Store.set('dev/' + D.id + '/z', z);
   },
   /* schmaler Balken ganz oben: wird kürzer, je näher die Pause kommt – das verstehen auch Kinder, die noch nicht lesen */
@@ -21107,8 +21108,8 @@ const Fern = {
   schlaf(f, z) {
     try { Say.stop(); Ear.stop(); } catch (e) { } this.zu();
     const w = Kids.curWho() || ((M.get(D.m) || {}).r === 'k' ? D.m : (M.kids().find(k => Pet.get(k.id)) || {}).id), i0 = w ? Pet.info(w) : null, i = i0 && (i0.egg || i0.p) ? i0 : null, el = this.el = document.createElement('div'); el.className = 'fs-nacht' + (i ? '' : ' leer'); el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Pause');
-    el.innerHTML = '<i class="fs-st a"></i><i class="fs-st b"></i>' + FERN_MOND + '<div class="fs-tier">' + (i ? Pet.art(i, { hat: '', face: '' }) : '') + (i && !i.egg && i.p ? this.maske(i.p.e) : '') + '<b class="fs-z">💤</b></div><div class="fs-huegel"></div><div class="fs-ruf"></div><button type="button" class="fs-eltern" aria-label="Eltern: Pause beenden">' + ic('lock') + '</button>';
-    document.body.appendChild(el); requestAnimationFrame(() => el.classList.add('in')); this.rufe(); this.gong();
+    el.innerHTML = '<i class="fs-st a"></i><i class="fs-st b"></i>' + FERN_MOND + '<div class="fs-tier">' + (i ? Pet.art(i, { hat: '', face: '' }) : '') + (i && !i.egg && i.p ? this.maske(i.p.e) : '') + '<b class="fs-z">💤</b><b class="fs-finger" hidden>👆</b></div><div class="fs-huegel"></div><div class="fs-ruf"></div><button type="button" class="fs-eltern" aria-label="Eltern: Pause beenden">' + ic('lock') + '</button>';
+    document.body.appendChild(el); requestAnimationFrame(() => el.classList.add('in')); this.rufe(); this.finger(); this.gong();
     const wer = f.b && M.get(f.b) ? M.call(f.b) : ''; this.sag(z ? 'Für heute ist die Spielzeit um, ' + M.nm(M.get(z)) + '. Morgen spielen wir weiter!' : (wer ? wer + ' sagt: ' : '') + 'Jetzt ist Pause. Bis später!');
     /* Schloss: mit Eltern-PIN fragen, ohne PIN eine Sekunde gedrückt halten */
     const b = $('.fs-eltern', el), frei = () => { if (z) return this.mehr(z); Store.upd('fs/' + D.id, { e: null, d: null, j: null }); this.tick(); }; let t = 0; const los = () => { clearTimeout(t); t = 0; b.classList.remove('hold'); };
@@ -21123,9 +21124,11 @@ const Fern = {
     else { Zeit.geben(kid, v); toast('⏰ ' + (v < 0 ? 'Heute ohne Grenze' : v + ' Minuten Spielzeit dazu') + ' für ' + n); }
     if (fertig) fertig(); this.tick();
   },
+  /* Sind Reiter und Adressleiste des Browsers noch da, zeigt ein Finger: einmal antippen */
+  finger() { const x = this.el && $('.fs-finger', this.el), weg = Voll.stand() !== 0; if (x && x.hidden !== weg) x.hidden = weg; },
   rufe() { const r = this.el && $('.fs-ruf', this.el); if (!r) return; const h = Ruf.kidsFaces(true); if (r._h !== h) { r._h = h; r.innerHTML = h; UI.blobs(r); } },
   /* laut nur, wenn Eltern die Pause aufheben – um fünf Uhr früh verschwindet sie still */
-  wach(laut) { const el = this.el; this.el = null; el.classList.remove('in'); setTimeout(() => el.remove(), 350); if (laut && this.hier()) { Snd.chime(); this.sag('Es geht weiter!'); } if (typeof Wake !== 'undefined') Wake.sync(); },
+  wach(laut) { const el = this.el; this.el = null; el.classList.remove('in'); setTimeout(() => el.remove(), 350); if (!Kids.on()) Voll.raus(); if (laut && this.hier()) { Snd.chime(); this.sag('Es geht weiter!'); } if (typeof Wake !== 'undefined') Wake.sync(); },
   zu() {
     try { Sheet.closeAll(); if (typeof Koch !== 'undefined' && Koch.el) Koch.zu(true); $$('.zt-aus').forEach(x => x.remove()); if (Knips.el) Knips.zu(true); if (Mal.el) Mal.leave(true); if (Xt.el) Xt.close(true); if (Mix.el) Mix.close(true); if (Lern.el) Lern.close(true); if (PetPark.el) PetPark.close(true); if (PetRoom.isOpen()) PetRoom.close(true); } catch (e) { Log.add('Pause: ' + e.message); }
   },
@@ -21205,7 +21208,7 @@ ACT.fsGer = a => Fern.darf(() => {
   const html = () => w('kp') === undefined ? '<p>Öffne den Familienplaner einmal auf dem Tablet. Dann stehen hier seine Einstellungen.</p>'
     : (wand ? F.sw('nr', w('nr'), '🌙 Nachtruhe', 'Bildschirm nachts schwarz mit kleiner Uhr') + (w('nr') ? '<div class="row fs-uhr"><label class="lbl">von<input class="inp" type="time" name="na" value="' + esc(w('na')) + '"></label><label class="lbl">bis<input class="inp" type="time" name="nb" value="' + esc(w('nb')) + '"></label></div>' + F.sw('ns', w('ns'), 'Ganz schwarz (ohne Uhr)') : '') +
       F.sw('kp', w('kp'), '💡 Bildschirm anlassen', 'Damit Kalender, Wecker und Haustür immer laufen') + '<label class="lbl">Ohne Berührung zurück zur Startseite nach<select class="inp" name="hm">' + opt.map(([v, t]) => '<option value="' + v + '"' + (+w('hm') === v ? ' selected' : '') + '>' + t + '</option>').join('') + '</select></label><h5 class="mh">Im Kids-Modus</h5>' : '') +
-      F.sw('sa', w('sa'), '📣 Erinnerungen und Lob ansagen') + F.sw('ta', w('ta'), '🎤 Gesprächsmodus', 'Nach jeder Antwort hört das Tablet gleich wieder zu') + F.sw('vo', w('vo'), '📱 Vollbild', 'Adressleiste und Reiter verschwinden beim ersten Tippen');
+      F.sw('sa', w('sa'), '📣 Erinnerungen und Lob ansagen') + F.sw('ta', w('ta'), '🎤 Gesprächsmodus', 'Nach jeder Antwort hört das Tablet gleich wieder zu') + F.sw('vo', w('vo'), '📱 Vollbild', 'Adressleiste und Reiter verschwinden bei der ersten Berührung' + (w('vo') ? { 0: '. <b>Gerade noch zu sehen:</b> einmal aufs Bild tippen', 1: '. <b>Gerade weg</b>', 2: '. <b>Dieser Browser lässt es gerade nicht zu</b>' }[(getP(S(), 'dev/' + id + '/z') || {}).vf] || '' : ''));
   const sh = Sheet.open({ title: '⚙️ ' + esc(Fern.name(d)), small: true, cls: 'fs-ger', html: html() }); Fern.ping(id); let da = w('kp') !== undefined;
   const iv = setInterval(() => { if (!document.contains(sh.el)) return clearInterval(iv); if (!da && w('kp') !== undefined) { da = true; sh.set(html()); } }, 700);
   sh.el.addEventListener('change', e => { const t = e.target, k = t.name; if (!FERN_G[k]) return; const v = t.type === 'checkbox' ? (t.checked ? 1 : 0) : k === 'hm' ? +t.value : t.value; if (!FERN_G[k][2](v)) return; Fern.stelle(id, k, v); if (k === 'nr') sh.set(html()); });
@@ -21995,20 +21998,41 @@ ACT.recLast = () => { const L = Cam.live, v = L && Rec.lastVisit(L.id); if (!v) 
 
 /* ===== Kinder-Tablet im Browser (zum Beispiel Fire-Tablet) =====
    Dort lässt sich der Familienplaner nicht als App einrichten: Reiter, Adressleiste und Knöpfe des Browsers nehmen viel Platz weg, und mit zwei Fingern wird die Seite groß gezogen.
-   Voll: Im Kids-Modus geht es beim ersten Tippen von selbst ins Vollbild (ohne Tippen erlaubt das kein Browser). Wer aus Versehen herauswischt, ist beim nächsten Tippen wieder drin.
+   Voll: Im Kids-Modus und beim Nacht-Bild geht es bei der ersten Berührung von selbst ins Vollbild (ohne Berührung erlaubt das kein Browser). Wer aus Versehen herauswischt oder das Tablet aus- und einschaltet,
+   ist bei der nächsten Berührung wieder drin.
+   Halt: Die Zurück-Taste des Tablets verlässt den Familienplaner im Kids-Modus nicht.
    Zoom: Vergrößern mit zwei Fingern ist im Kids-Modus und auf dem Tablet eines Kindes gesperrt. */
+/* gilt im Kids-Modus und solange das Nacht-Bild da ist (Pause oder Spielzeit um) */
+const kinderHier = () => Kids.on() || !!Fern.el;
 const Voll = {
-  kann: false, selbst: false, nein: 0,
+  kann: false, selbst: false, nein: 0, ab: 0, t: 0,
   an() { return !!document.fullscreenElement; },
-  soll() { return this.kann && D.voll !== false && Kids.on() && this.nein < 3; },
+  soll() { return this.kann && D.voll !== false && kinderHier() && Date.now() >= this.ab; },
+  /* Der Browser lässt es nur kurz nach einer echten Berührung zu. Ein Klick, den die App selbst auslöst, zählt nicht */
+  aktiv() { const a = navigator.userActivation; return !a || a.isActive; },
+  tipp() { if (this.soll() && !this.an() && this.aktiv()) this.rein(); },
+  /* 1 = an · 0 = wartet auf eine Berührung · 2 = dieser Browser lässt es nicht zu · null = hier nicht nötig */
+  stand() { return !this.kann || D.voll === false || !kinderHier() ? null : this.an() ? 1 : Date.now() < this.ab ? 2 : 0; },
   init() {
     this.kann = /Android|\bSilk\//.test(navigator.userAgent) && !isStandalone() && !isCar() && typeof document.documentElement.requestFullscreen === 'function';
-    if (this.kann) document.addEventListener('click', () => { if (this.soll() && !this.an()) this.rein(); }, true);
-    document.addEventListener('fullscreenchange', () => { if (!this.an()) this.selbst = false; });
+    if (this.kann) {
+      document.addEventListener('click', () => this.tipp(), true);
+      /* Wischen, Malen und langes Drücken zählen auch, dabei kommt kein Klick */
+      document.addEventListener('pointerup', e => { if (e.pointerType === 'mouse') return; clearTimeout(this.t); this.t = setTimeout(() => this.tipp(), 400); }, true);
+    }
+    document.addEventListener('fullscreenchange', () => { if (!this.an()) this.selbst = false; Fern.finger(); });
   },
-  rein() { try { const p = document.documentElement.requestFullscreen({ navigationUI: 'hide' }); this.selbst = true; if (p && p.then) p.then(() => { this.nein = 0; }, e => { this.selbst = false; if (++this.nein === 3) Log.add('Vollbild geht hier nicht: ' + (e && e.message || e)); }); } catch (e) { this.nein = 3; } },
+  rein() {
+    const nicht = e => { this.selbst = false; if (++this.nein < 3) return; this.nein = 0; this.ab = Date.now() + 6e5; Log.add('Vollbild geht hier gerade nicht: ' + (e && e.message || e)); };
+    clearTimeout(this.t); try { const p = document.documentElement.requestFullscreen({ navigationUI: 'hide' }); this.selbst = true; if (p && p.then) p.then(() => { this.nein = 0; }, nicht); } catch (e) { nicht(e); }
+  },
   /* Kids-Modus aus: das Vollbild, das er selbst eingeschaltet hat, geht mit aus */
   raus() { if (this.an() && this.selbst) try { document.exitFullscreen().catch(() => { }); } catch (e) { } }
+};
+/* „Zurück“ (◁ oder vom Rand wischen) verließe sonst den Familienplaner. Ein eigener Eintrag im Verlauf fängt es ab; der Browser beachtet ihn nur, wenn vorher jemand getippt hat. Am iPhone gibt es die Taste nicht */
+const Halt = {
+  setz() { const s = history.state; if (!isIOS && kinderHier() && !(s && (s.fpKids || s.fpSheet))) try { history.pushState({ fpKids: 1 }, ''); } catch (e) { } },
+  init() { document.addEventListener('click', () => this.setz(), true); addEventListener('popstate', () => setTimeout(() => this.setz(), 0)); }
 };
 const Zoom = {
   da: false,
@@ -26407,7 +26431,7 @@ async function checkVersion() {
     const j = await r.json(); if (!j.v || j.v === APP_V) return; _newVer = true; _newVerAt = _newVerAt || Date.now();
     /* Wand-Tablet: neue Version laden, sobald es ruhig ist – spätestens nach 2 Stunden (außer gerade klingelt ein Alarm) */
     if (Ruf.cur || Talk.on() || Rec.cur) return; if (isWall()) { if (!Alerts.open && ((!Sheet.stack.length && Date.now() - Idle.last > 60000) || Date.now() - _newVerAt > 2 * 3600e3)) location.reload(); }
-    else toast('Neue Version ist da', { act: 'Aktualisieren', fn: () => location.reload(), ms: 8000 });
+    else if (!kinderHier()) toast('Neue Version ist da', { act: 'Aktualisieren', fn: () => location.reload(), ms: 8000 });      // im Kids-Modus still beim nächsten Einschalten
   } catch (e) { }
 }
 let _started = false, _day = Dt.today();
@@ -26418,7 +26442,7 @@ function start() {
   Act.init(); AppleIn.init(); Cam.init(); Acc.init(); CamDash.init(); Talk.init(); Rec.init(); Sym.init();
   const v = D.start || 'heute'; UI.go(V[v] ? v : 'heute');
   Store.connect(); Store.watch(); Alerts.init(); Idle.init(); Wake.sync();
-  Voll.init(); Kids.init(); Zoom.init(); Cmd.init(); Muell.init(); Bell.init(); Auge.init(); Ruf.init(); Tim.init(); Fern.init(); Gf.init(); Mit.init(); Bk.init(); Wk.init(); Ang.init();
+  Voll.init(); Halt.init(); Kids.init(); Zoom.init(); Cmd.init(); Muell.init(); Bell.init(); Auge.init(); Ruf.init(); Tim.init(); Fern.init(); Gf.init(); Mit.init(); Bk.init(); Wk.init(); Ang.init();
   Store.on(p => { if (p && p[0] !== '#') { Push.sync(); if (p === '/' || /^cal/.test(p)) Ext.refresh(); } });
   setTimeout(() => { Wx.refresh(); Ext.refresh(); devBeat(true); Push.sync(true); if (Push.worker() && D.pushOn) Push.reg(); }, 1500);
   /* Mitteilungs-Anmeldung prüfen: nach dem Start und am Tablet alle 6 Stunden (abgelaufene Anmeldungen erneuern sich selbst) */
@@ -26429,7 +26453,7 @@ function start() {
   setInterval(() => { if (isWall()) devBeat(true); Push.sync(); }, 5 * 60000);
   setInterval(checkVersion, 30 * 60000); setTimeout(checkVersion, 20000);
   setInterval(() => { applyTheme(); if (Dt.today() !== _day) { _day = Dt.today(); UI.render(); } }, 60000);
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { if (_newVer && !isWall() && !Pick.busy() && !phBusy && !Ruf.cur) location.reload(); devBeat(); Wx.refresh(); Ext.refresh(); checkVersion(); UI.render(); } });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { if (_newVer && !isWall() && !Pick.busy() && !phBusy && !Ruf.cur && (!Voll.an() || Date.now() - _newVerAt > 864e5)) location.reload();      /* Neuladen beendet das Vollbild: dann lieber beim nächsten Mal, spätestens nach einem Tag */ devBeat(); Wx.refresh(); Ext.refresh(); checkVersion(); UI.render(); } });
   $('#fab').onclick = () => fabMenu();
 }
 function fabMenu() {
