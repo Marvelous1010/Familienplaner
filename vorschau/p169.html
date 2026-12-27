@@ -725,7 +725,7 @@ const Pro = {
   },
   _ohne: new Set(),
   kachel(x) {
-    const art = this.HEFT[x.id], st = this.st(x.id), h = art && this.jetzt(x.id), leer = !h && st.k, eig = !!art && !leer, frei = eig && !h && this.RAHMEN[x.id], bi = h && h.c && !this._ohne.has(h.c), mi = !bi && this.mini(x.id, h), neu = eig && this.istNeu(x.id), i = '<span class="sn-f' + (bi || mi ? ' bild' : '') + '" style="--f:' + x.f + ';--s:' + x.s + '">' + (mi || '') + (bi ? '<img src="' + esc(h.c) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">' : '') + '<b>' + esc(x.n) + '</b></span>' + (neu ? '<i class="sn-pkt" aria-label="Neuer Prospekt"></i>' : '') + '<small>' + (eig ? (h ? this.wort(h) + '<br>' + esc(this.spanne(h)) : st.e === 'Ort fehlt' ? (this.MARKT[x.id] ? 'Markt wählen' : 'ansehen') : frei && st.t ? esc(x.h) : st.e ? (this.KIM[x.id] ? 'ansehen' : 'gerade nicht zu erreichen') : 'wird geholt …') : (leer ? 'gerade kein Prospekt' : esc(x.h || 'zum Laden')) + '\u00a0↗') + '</small>';
+    const art = this.HEFT[x.id], st = this.st(x.id), h = art && this.jetzt(x.id), leer = !h && st.k, eig = !!art && !leer, frei = eig && !h && this.RAHMEN[x.id], bi = h && h.c && !this._ohne.has(h.c), mi = !bi && this.mini(x.id, h), neu = eig && this.istNeu(x.id), i = '<span class="sn-f' + (bi || mi ? ' bild' : '') + '" style="--f:' + x.f + ';--s:' + x.s + '">' + (mi || '') + (bi ? '<img' + (h.q ? ' class="q"' : '') + ' src="' + esc(h.c) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">' : '') + '<b>' + esc(x.n) + '</b></span>' + (neu ? '<i class="sn-pkt" aria-label="Neuer Prospekt"></i>' : '') + '<small>' + (eig ? (h ? this.wort(h) + '<br>' + esc(this.spanne(h)) : st.e === 'Ort fehlt' ? (this.MARKT[x.id] ? 'Markt wählen' : 'ansehen') : frei && st.t ? esc(x.h) : st.e ? (this.KIM[x.id] ? 'ansehen' : 'gerade nicht zu erreichen') : 'wird geholt …') : (leer ? 'gerade kein Prospekt' : esc(x.h || 'zum Laden')) + '\u00a0↗') + '</small>';
     return eig ? '<button type="button" class="sn-k" data-act="snHeft" data-l="' + x.id + '">' + i + '</button>' : '<a class="sn-k" href="' + esc(this.url(x.id)) + '" target="_blank" rel="noopener noreferrer">' + i + '</a>';
   },
   seite() {
@@ -744,7 +744,7 @@ const Pro = {
     const seite = () => { if (!T.length) return ''; const r = sh.body.getBoundingClientRect(); return $$('.sn-p', box).filter(p => { const q = p.getBoundingClientRect(); return q.bottom > r.top + 60 && q.top < r.bottom - 60; }).map(p => (T[+p.dataset.n] || {}).t || '').join(' '); };
     const mal = async () => {
       const L = this.hefte(id), h = k === '*' ? null : L.find(y => y.k === k) || this.jetzt(id), alle = frei && (k === '*' || !h), m = this.MARKT[id] && this.st(id).m, u = alle ? frei : h ? h.f && !h.u ? h.f : h.u || this.url(id) : kim ? this.kim(id) : this.url(id), dop = {}; akt = h; for (const y of L) dop[y.v + y.b] = (dop[y.v + y.b] || 0) + 1;
-      wo.innerHTML = L.map(y => '<button type="button" class="chip" data-k="' + y.k + '" aria-pressed="' + !!(h && y.k === h.k) + '"><b>' + this.wort(y) + (vor && y.a > vor && y.b >= Dt.today() ? ' <i class="sn-neuch">neu</i>' : '') + '</b><small>' + esc(this.spanne(y) + (dop[y.v + y.b] > 1 ? y.r && y.z ? ' · ' + y.z + ' Seiten' : y.n && !y.o ? ' · ' + y.n : '' : '')) + '</small></button>').join('') + (frei && L.length ? '<button type="button" class="chip" data-k="*" aria-pressed="' + !!alle + '"><b>Alle Angebote</b><small>Seite von ' + esc(x.n) + '</small></button>' : ''); wo.hidden = !wo.innerHTML;
+      wo.innerHTML = L.map(y => '<button type="button" class="chip" data-k="' + y.k + '" aria-pressed="' + !!(h && y.k === h.k) + '"><b>' + this.wort(y) + (vor && y.a > vor && y.b >= Dt.today() ? ' <i class="sn-neuch">neu</i>' : '') + '</b><small>' + esc(this.spanne(y) + (dop[y.v + y.b] > 1 && !y.o ? (n => n ? ' · ' + n : '')(this.zusatz(id, y)) : '')) + '</small></button>').join('') + (frei && L.length ? '<button type="button" class="chip" data-k="*" aria-pressed="' + !!alle + '"><b>Alle Angebote</b><small>Seite von ' + esc(x.n) + '</small></button>' : ''); wo.hidden = !wo.innerHTML;
       mk.innerHTML = '<div class="row c"><button type="button" class="btn pri" data-x="zl">🛒 Auf die Liste</button>' + (h && h.f && h.u ? '<a class="btn ghost" href="' + esc(h.f) + '" target="_blank" rel="noopener noreferrer">PDF ↗</a>' : '') + '<a class="btn ghost" href="' + esc(u) + '" target="_blank" rel="noopener noreferrer" aria-label="Im Browser öffnen">Browser ↗</a></div>' + (this.MARKT[id] ? '<button type="button" class="sn-qu" data-x="mk">📍 ' + (m ? esc(m.n) + ' · <u>ändern</u>' : '<u>Markt wählen</u>') + '</button>' : kim ? '<small class="sn-qu">Angezeigt über Kimbino, mit Werbung dazwischen</small>' : '');
       const neu = alle ? '*' : h ? h.k : ''; if (da === neu && (neu || this._h[id])) return; da = neu; if (h) k = h.k;
       if (alle) return rahmen(frei); if (h && h.r && h.u) return rahmen(h.u); if (!h && kim && !this._h[id]) return rahmen(this.kim(id)); sh.el.querySelector('.sheet').classList.remove('rah');
@@ -804,10 +804,13 @@ Object.assign(Pro, {
       if (!nr || !/^20\d\d-\d\d-\d\d$/.test(v || '') || !/^20\d\d-\d\d-\d\d$/.test(b || '') || b < td || L.some(x => x.nr === nr)) continue;
       L.push({ nr, v, b, u: 'https://www.kimbino.de' + u, z: +[...a.querySelectorAll('span')].map(x => x.textContent.trim()).find(t => /^\d{1,3}$/.test(t)) || 0, n: String(h && h.textContent || 'Prospekt').replace(/^Neuer /, '').trim().slice(0, 60), c: /^https:\/\/([a-z0-9-]+\.)*kimbicdn\.com\/[^"'<>\s]+$/.test(c) ? c : '' });
     }
-    const kurz = L.filter(x => Dt.diff(x.v, x.b) <= 45);      // Jahreskataloge nur, wenn es sonst nichts gibt
-    for (const x of (kurz.length ? kurz : L).sort((a, b) => a.v < b.v ? 1 : a.v > b.v ? -1 : b.z - a.z).slice(0, 5)) N[x.v + '_' + x.b + '_' + x.nr] = { r: 1, n: x.n, u: x.u, ...(x.z ? { z: x.z } : {}), ...(x.c ? { c: x.c } : {}) };
+    /* Jahreskataloge und Zettel mit ein, zwei Seiten nur, wenn es sonst nichts gibt */
+    const nur = (M, f) => { const K = M.filter(f); return K.length ? K : M; };
+    for (const x of nur(nur(L, x => Dt.diff(x.v, x.b) <= 45), x => x.z > 3).sort((a, b) => a.v < b.v ? 1 : a.v > b.v ? -1 : b.z - a.z).slice(0, 5)) N[x.v + '_' + x.b + '_' + x.nr] = { r: 1, n: x.n, u: x.u, ...(x.z ? { z: x.z } : {}), ...(x.c ? { c: x.c } : {}) };
     this.tausch(H, N); return L.length ? {} : { k: 1 };
   },
+  /* zwei Prospekte aus derselben Woche: „Rewe Prospekt Bergisch Gladbach“ → „Bergisch Gladbach“, sonst die Seitenzahl */
+  zusatz(id, h) { const x = norm(this.von(id).n), n = String(h.n || ''), a = n.replace(/^.*?(Prospekt|Produktkatalog|Katalog)(?=$|[\s-])[\s-]*/i, ''), r = a !== n ? a.trim() : n.split(' ').filter(w => !x.includes(norm(w))).join(' '); return /^\d+$/.test(r) ? n : r && r.length < 40 ? r : h.z ? h.z + ' Seiten' : ''; },
   /* Segmüller: jedes Haus hat eine eigene Übersicht; es zählt das nächste */
   HAUS: [['pulheim', 51, 6.8], ['friedberg', 50.33, 8.75], ['weiterstadt', 49.9, 8.6], ['mannheim', 49.49, 8.47], ['parsdorf', 48.15, 11.79], ['nuernberg', 49.45, 11.08], ['stuttgart', 48.78, 9.18]],
   haus() { const c = setting('city', null), w = h => this.weit({ la: h[1], lo: h[2] }, c); return c ? this.HAUS.slice().sort((a, b) => w(a) - w(b))[0][0] : 'pulheim'; },
@@ -823,7 +826,7 @@ Object.assign(Pro, {
   CS: 'https://www.centershop.de/wochenangebote/',
   async hol_c(id, H) {
     const d = this.doc(await Ang.text(this.CS)), a = d.querySelector('a[data-prospekt]'), i = [...d.querySelectorAll('a[href$=".pdf"] img')].map(x => x.getAttribute('src') || '').find(x => /^https:\/\/static\.centershop\.[a-z.]+\/[^"'<>\s]+$/.test(x)), td = Dt.today(), N = {}; let L = []; try { L = JSON.parse(a.getAttribute('data-prospekt')); } catch (e) { }
-    for (const x of Array.isArray(L) ? L : []) { const t = (y, h) => { const z = new Date(y); return isNaN(z) ? '' : Dt.ymd(new Date(z.getTime() + h * 36e5)); }, v = t(x.start, 2), b = t(x.end, -1); if (!v || !b || b < td || !/^https:\/\/static\.centershop\.[a-z.]+\/[^"'<>\s]+\.pdf$/.test(x.url || '')) continue; N[v + '_' + b] = { r: 1, n: 'Wochenangebote', f: x.url, ...(v <= td ? { u: this.CS } : {}), ...(i ? { c: i } : {}) }; }
+    for (const x of Array.isArray(L) ? L : []) { const t = (y, h) => { const z = new Date(y); return isNaN(z) ? '' : Dt.ymd(new Date(z.getTime() + h * 36e5)); }, v = t(x.start, 2), b = t(x.end, -1); if (!v || !b || b < td || !/^https:\/\/static\.centershop\.[a-z.]+\/[^"'<>\s]+\.pdf$/.test(x.url || '')) continue; N[v + '_' + b] = { r: 1, n: 'Wochenangebote', f: x.url, ...(v <= td ? { u: this.CS } : {}), ...(i ? { c: i, q: 1 } : {}) }; }
     if (!Object.keys(N).length) throw new Error('kein Prospekt gefunden'); for (const k of Object.keys(H)) if (k.slice(11, 21) < td && H[k].u) { const { u, ...r } = H[k]; H[k] = r; } this.tausch(H, N);
   },
 
@@ -838,8 +841,8 @@ Object.assign(Pro, {
   sah(id) { if (!this.gesehen()[id] || this.istNeu(id)) Store.set('ag/ps/' + this.wer() + '/' + id, this.stand(id)); },
 
   /* ---- Suche in allen Prospekten ---- */
-  /* Der Text ist zum Teil zerrissen: „Sonnen- Blumenöl“ */
-  rein: t => htmlText(t).replace(/(\p{L}{2,})\s?-\s+(\p{Lu}[\p{L}-]+)/gu, (z, a, c) => a + c.toLowerCase() + ' ' + z).slice(0, 4000),
+  /* Der Text ist zum Teil zerrissen: „Sonnen- Blumenöl“, „Eis- bergsalat“ (aber „Obst- und Gemüse“ bleibt) */
+  rein: t => htmlText(t).replace(/(\p{L}{2,})\s?-\s+(?!(?:und|oder|bzw|sowie|u)(?!\p{L}))(\p{L}[\p{L}-]+)/gu, (z, a, c) => a + c.toLowerCase() + (/^\p{Lu}/u.test(c) ? ' ' + z : '')).slice(0, 4000),
   _tx: new Map(),
   async texte(h) { if (!h || !h.x) return []; if (this._tx.has(h.x)) return this._tx.get(h.x); const t = await Blobs.get(h.x).catch(() => ''); let T = null; if (/^Texte 1\n/.test(t || '')) try { T = JSON.parse(t.slice(8)); } catch (e) { } if (!Array.isArray(T)) return []; T = T.map(x => ({ t: String(x || ''), n: norm(x) })); this._tx.set(h.x, T); return T; },
   lesbar() { return Object.keys(this.HEFT).filter(id => this.hefte(id).some(h => h.x && h.b >= Dt.today())); },
@@ -866,10 +869,14 @@ Object.assign(Pro, {
   },
 
   /* ---- Vom Prospekt auf die Einkaufsliste ---- */
-  /* bekannte Sachen im Text einer Seite, in der Reihenfolge, in der sie dort stehen */
+  /* bekannte Sachen im Text einer Seite, in der Reihenfolge, in der sie dort stehen. Überschriften und Beiwerk („Pfand“, „mit Käse“, „vom Schwein“, „ganze Bohnen“) sind keine Ware */
   dinge(t) {
-    const W = String(t || '').split(/\s+/).map(w => w.replace(/^[^\p{L}]+|[^\p{L}]+$/gu, '')).filter(w => w.length > 2), K = new Map(), schoen = w => w === w.toUpperCase() ? w[0] + w.slice(1).toLowerCase() : w, nimm = (w, voll) => { const g = Ang.sache(w); if (!g || !voll && g.n < 1000 && w.length < 7) return; const y = g.k + '|' + Ang.stamm(g.y); const a = K.get(y); if (!a || w.length > 3 && w.length < a.length && norm(a).endsWith(norm(w))) K.set(y, schoen(w)); };
-    let zu = -1; W.forEach((w, i) => { if (i === zu || !/^\p{Lu}/u.test(w) || /^ganze$/i.test(W[i - 1] || '')) return; const z = W[i + 1]; if (z && /^\p{Lu}/u.test(z)) { const g = Ang.sache(w + ' ' + z); if (g && g.n >= 2000) { zu = i + 1; return nimm(w + ' ' + z, 1); } } nimm(w); });      // „ganze Bohnen“ sind Kaffee
+    const W = String(t || '').replace(/(\p{Ll})(\p{Lu})/gu, '$1 $2').split(/\s+/).map(w => w.replace(/^[^\p{L}]+|[^\p{L}]+$/gu, '')).filter(Boolean), K = new Map(), gross = w => /^\p{Lu}[\p{L}’'&-]{2,}$/u.test(w), schoen = w => w.split(' ').map(x => x === x.toUpperCase() ? x[0] + x.slice(1).toLowerCase() : x).join(' ');
+    const nimm = (w, voll) => { const g = Ang.sache(w); if (!g || !voll && g.n < 1000 && w.length < 7) return; const y = g.k + '|' + Ang.stamm(g.y), a = K.get(y); if (!a || w.length > 3 && w.length < a.length && norm(a).endsWith(norm(w))) K.set(y, schoen(w)); };
+    let zu = -1; W.forEach((w, i) => {
+      if (i === zu || !gross(w) || /^(im|in|aus|mit|ohne|für|zum|zur|nach|auf|von|vom|pro|je|ganze)$/i.test(W[i - 1] || '') || /^(ganze|pfand|obst|gem(ü|ue)se|pflanzen?|blumen|getränke|fleisch|wurst|fisch|backwaren|drogerie|haushalt)$/i.test(w)) return;
+      const z = W[i + 1]; if (z && gross(z)) { const g = Ang.sache(w + ' ' + z); if (g && g.n >= 2000) { zu = i + 1; return nimm(w + ' ' + z, 1); } } nimm(w);
+    });
     const L = [...K.values()]; return L.filter(a => !L.some(b => b !== a && b.length > 3 && norm(a).endsWith(norm(b)))).slice(0, 30);      // „Markenbutter“ und „Butter“: Butter reicht
   },
   /* o = { h: Prospekt, t: Text der Seite } */
@@ -894,11 +901,11 @@ Pro.HEFT.segmueller = 'x'; Pro.HEFT.centershop = 'c';
 
 const out = document.getElementById('o'), g = document.getElementById('g'), sag = t => { out.textContent += t + '\n'; }, bild = (u, n) => new Promise(r => { if (!u) return r('kein Bild'); const i = new Image(); i.referrerPolicy = 'no-referrer'; const t = setTimeout(() => r('zu langsam'), 20000); i.onload = () => { clearTimeout(t); if (n) { const f = document.createElement('figure'), c = document.createElement('figcaption'); c.textContent = n; f.append(i, c); g.append(f); } r(i.naturalWidth + 'x' + i.naturalHeight); }; i.onerror = () => { clearTimeout(t); r('FEHLT'); }; i.src = u; });
 (async () => {
-  out.textContent = ''; const t0 = Date.now(), A = ['rewe','edeka','netto','toom','takko','hoeffner','tedi','centershop','segmueller','lidl','aldi'];
+  out.textContent = ''; const t0 = Date.now(), A = ['netto','rewe','lidl','aldi','kaufland','norma','globus','mueller','rossmann','obi','ernstings','kik','action','woolworth','philipps','jysk','trinkgut'];
   for (const id of A) { const H = {}, t1 = Date.now(); let e = '', z = {}; try { z = await Pro['hol_' + Pro.HEFT[id]](id, H) || {}; } catch (x) { e = String(x.message || x).slice(0, 90); }
     const K = Object.keys(H).sort(); sag(id + ': ' + K.length + ' in ' + Math.round((Date.now() - t1) / 1000) + ' s' + (z.k ? ' · gerade keiner' : '') + (e ? ' · Fehler: ' + e : '')); let n = 0;
     for (const k of K) { const h = H[k], T = h.x ? JSON.parse(MEM[h.x].slice(8)) : null; sag('  ' + k + ' · ' + h.n + (h.z ? ' · ' + h.z + ' S.' : '') + ' · Bild ' + await bild(h.c, n++ ? '' : id) + (T ? ' · Text ' + Math.round(MEM[h.x].length / 1000) + ' kB' : '') + (h.u ? '' : ' · nur PDF')); if (T && k.slice(0, 10) <= Dt.add(Dt.today(), 2) && T_[id]) T.slice(0, T_[id]).forEach((t, i) => sag('    S' + (i + 1) + ': ' + Pro.dinge(t).join(', '))); }
   }
   sag('fertig nach ' + Math.round((Date.now() - t0) / 1000) + ' s'); document.title = 'fertig';
 })();
-const T_ = {lidl:7,aldi:7};</script></html>
+const T_ = {lidl:4,aldi:7,kaufland:5};</script></html>
