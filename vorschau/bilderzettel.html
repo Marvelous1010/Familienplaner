@@ -423,7 +423,7 @@ kokosnuss|Coconut_on_white_background.jpg|||kokosnuss kokosnüsse
 datteln|Świeży_daktyle_odmiany_MEDJOOL.jpg|rosinen||dattel datteln
 feigen|Ficus_carica_whole_fruits_and_fruit_cut_open.jpg|pflaume||feige feigen
 rhabarber|01-rhubarb_stalks.jpg|||rhabarber
-obst|A_basket_of_fruits.jpg|||obst früchte obstkorb beeren
+obst|A_basket_of_fruits.jpg|||=obst =früchte obstkorb =beeren
 tomate|Tomato_je.jpg|||tomate tomaten rispentomaten fleischtomaten strauchtomaten
 kirschtomate|Tomates_cerises_Luc_Viatour.jpg|tomate||kirschtomate kirschtomaten cherrytomaten cocktailtomaten minitomaten datteltomaten cherrytomate cocktailtomate
 gurke|Cucumber_picture.jpg|||gurke gurken salatgurke salatgurken minigurken snackgurken
@@ -791,7 +791,9 @@ const Ekb = {
     return this._t = { T, W, P };
   },
   /* „Bio-Bananen“ → { k: 'banane', n: Punkte } · das letzte Wort einer Zusammensetzung zählt mehr als das erste (Apfelsaft ist Saft) */
-  finde(text) {
+  _f: new Map(),
+  finde(text) { let f = this._f.get(text); if (f === undefined) { if (this._f.size > 600) this._f.clear(); this._f.set(text, f = this.such1(text)); } return f; },
+  such1(text) {
     const { W, P } = this.tab(), ws = norm(text).split(/[^a-z0-9-]+/).filter(Boolean), alles = ' ' + ws.join(' ') + ' '; let best = null; const nimm = (k, n) => { if (!best || n > best.n) best = { k, n }; };
     for (const [y, k] of P) if (alles.includes(' ' + y + ' ')) nimm(k, 2000 + y.length * 10);
     ws.forEach((w, i) => { if (EK_NETZ.has(w)) return; for (const [y, k, nur] of W) { const v = i ? 0 : 60; if (w === y) nimm(k, 1000 + y.length * 5 + v); else if (!nur && y.length > 3) { if (w.endsWith(y)) nimm(k, 600 + y.length * 10 + v / 2); else if (w.startsWith(y)) nimm(k, 300 + y.length * 5); } } });
@@ -804,8 +806,8 @@ const Ekb = {
   },
   /* gibt es eine Zeichnung, die genau diese Sache zeigt? */
   hatZ(i) { return !!(i.z && i.si && EKB[i.z.b] && i.z.b !== 'tasche'); },
-  /* womit gezeichnet wird, wenn es kein Foto gibt */
-  strich(t) { const i = this.info(t); return i.z && EKB[i.z.b] ? i.z.b : { obst: 'gemuese', brot: 'brot', kuehl: 'joghurt', fleisch: 'wurst', tk: 'tkgemuese', vorrat: 'dosentomaten', suess: 'kekse', getr: 'saft', drog: 'fluessigseife', baby: 'babyflasche' }[guessCat(t)] || 'tasche'; },
+  /* womit gezeichnet wird, wenn es kein Foto gibt – was die App nicht sicher kennt, wird eine Tasche mit Fragezeichen statt eines falschen Bildes */
+  strich(t) { const i = this.info(t); return i.si && i.z && EKB[i.z.b] ? i.z.b : 'tasche'; },
 
   /* ---- Zeichnungen ---- Teile einer Zeichnung: [Art, Farbe, Dicke, Pfad, [Größe, x, y]] */
   kreis(x, y, a, b, w = 0) { const t = w * Math.PI / 180, r = v => +v.toFixed(2), dx = r(a * Math.cos(t)), dy = r(a * Math.sin(t)), s = 'A' + a + ' ' + b + ' ' + w + ' 1 0 '; return 'M' + r(x - dx) + ' ' + r(y - dy) + s + r(x + dx) + ' ' + r(y + dy) + s + r(x - dx) + ' ' + r(y - dy) + 'Z'; },
@@ -876,10 +878,10 @@ const Ekb = {
       catch (e) { if (v > 1) return null; await new Promise(z => setTimeout(z, 1200 * (v + 1) + Math.random() * 600)); }
     }
   },
-  /* Unter welchen Titeln steht die Sache in der Wikipedia? [ganzer Name, auch in der Einzahl], [einzelne Wörter daraus] */
+  /* Unter welchen Titeln steht die Sache in der Wikipedia? [ganzer Name, auch in der Einzahl], [das eine Hauptwort darin: „frische Kräuterseitlinge“] */
   titel(t) {
     const w = String(t || '').trim().split(/[\s,;/()+&]+/).filter(x => /[a-zäöüß]{3}/i.test(x)), gr = x => x[0].toUpperCase() + x.slice(1), ein = x => [x, ...(/en$/.test(x) && x.length > 5 ? [x.slice(0, -1), x.slice(0, -2)] : /[ens]$/.test(x) && x.length > 4 ? [x.slice(0, -1)] : [])];
-    if (w.length < 2) return [w.length ? ein(gr(w[0])) : [], []]; return [[gr(w.join(' '))], [...new Set(w.filter(y => /^[A-ZÄÖÜ]/.test(y)).reverse().flatMap(ein))].slice(0, 5)];
+    if (w.length < 2) return [w.length ? ein(gr(w[0])) : [], []]; const h = w.filter(y => /^[A-ZÄÖÜ]/.test(y) && !/^(bio|tk|frische?r?s?|kleine?|gro(ß|ss)e?|mini|rote?r?|gr(ü|ue)ne?r?|wei(ß|ss)e?r?)$/i.test(y)); return [[gr(w.join(' '))], h.length === 1 ? ein(h[0]) : []];
   },
   /* Seltenes, für mehrere Sachen auf einmal → Map Name → { u, q, s }: das Titelbild aus der deutschen Wikipedia (ohne Artikel über Personen), bei Marken und Fertigem die Packung,
      sonst ein freies Foto, dessen Name mit dem gesuchten Wort beginnt – „Kamm“ soll kein Foto von Frau Kamm bringen */
@@ -892,7 +894,7 @@ const Ekb = {
       for (const t of l) {
         const [ganz, teil] = K.get(t), a = ganz.find(x => B.has(x)), b = teil.find(x => B.has(x)); if (a) { wahl.set(t, B.get(a)); continue; }
         const p = nurWiki ? null : await pack(t); if (p) { o.set(t, p); continue; } if (b) { wahl.set(t, B.get(b)); continue; } const st = stamm(t); if (!st.length) continue;
-        const q = (await this.api('de.wikipedia.org', { ...PI, generator: 'search', gsrsearch: t, gsrlimit: '4', gsrnamespace: '0' })).query || {}, x = Object.values(q.pages || {}).filter(y => bild(y) && st.some(w => norm(y.title).startsWith(w))).sort((c, d) => (c.index || 0) - (d.index || 0))[0]; if (x) wahl.set(t, x.pageimage);
+        const q = (await this.api('de.wikipedia.org', { ...PI, generator: 'search', gsrsearch: t, gsrlimit: '4', gsrnamespace: '0' })).query || {}, x = Object.values(q.pages || {}).filter(y => { const n = norm(y.title); return bild(y) && n.startsWith(st[0]) && st.every(w => n.includes(w)); }).sort((c, d) => (c.index || 0) - (d.index || 0))[0]; if (x) wahl.set(t, x.pageimage);
       }
       const D = wahl.size ? await this.dateien([...new Set(wahl.values())]) : new Map(); for (const [t, f] of wahl) if (D.has(f)) o.set(t, D.get(f));
     } catch (e) { Log.add('Einkaufsbilder: ' + (e.message || e)); return o; }
@@ -934,7 +936,7 @@ const Prn={_fam:'system-ui, -apple-system, Roboto, sans-serif',schrift(){return 
 /* ===== Bilder-Zettel: die Einkaufsliste zum Ausdrucken als große Bilder =====
    Jedes Kind bekommt ein halbes Blatt: sein Fabelwesen, große Bilder in der Reihenfolge des Weges durch den Laden, die Anzahl zum Zählen, ein Kästchen zum Abhaken.
    Zerbrechliches, Putzmittel, Alkohol und Schweres bleibt bei den Eltern, bis es jemand umstellt (bz/e/<Name>/w). Bilder: 55d_bildsuche.js, Druck und PDF: 89e_drucken.js */
-const BZ_WARUM = { g: 'zerbrechlich', p: 'nichts für Kinder', a: 'Alkohol, Tabak', s: 'schwer', u: 'vielleicht eine Überraschung' };
+const BZ_WARUM = { g: 'zerbrechlich', p: 'nichts für Kinder', a: 'nur für Erwachsene', s: 'schwer', u: 'vielleicht eine Überraschung' };
 const Bz = {
   da(l) { return !!l && l.k === 'shop' && !isCar() && !Kids.on() && M.kids().length > 0; },
   /* so viele Bilder schafft ein Kind */
@@ -978,13 +980,13 @@ const Bz = {
     box.addEventListener('click', async e => {
       const b = e.target.closest('button'); if (!b) return; const r = b.closest('.bz-r'), i = r && st.o[+r.dataset.n], x = b.dataset.x, w = b.dataset.w;
       if (b.dataset.art || b.dataset.foto) { if (b.dataset.art) st.art = b.dataset.art; else st.foto = b.dataset.foto === '1'; merk(); draw(); return hol(st.o); }
-      if (b.dataset.mit) { const id = b.dataset.mit, weg = !st.aus.includes(id); if (weg && kinder().length < 2) return toast('Ein Kind muss schon mit.'); st.aus = weg ? [...st.aus, id] : st.aus.filter(z => z !== id); merk(); st.o = this.teile(l, st.aus, st.dreh); draw(); return hol(st.o); }
+      if (b.dataset.mit) { const id = b.dataset.mit, weg = !st.aus.includes(id); if (weg && kinder().length < 2) return toast('Ein Kind muss schon mitkommen.'); st.aus = weg ? [...st.aus, id] : st.aus.filter(z => z !== id); merk(); st.o = this.teile(l, st.aus, st.dreh); draw(); return hol(st.o); }
       if (w !== undefined && i) { if (i.wer === w) return; const f = Ekb.info(i.t), k = w ? 1 : 0; if (!!i.wer !== !!w && f.w !== k) Store.upd('bz/e/' + f.h, { w: k === (f.g ? 0 : 1) ? null : k }); i.wer = w; $$('[data-w]', r).forEach(z => z.setAttribute('aria-pressed', z.dataset.w === w)); zaehl(); return hol([i]); }
       if (x === 'bild' && i) return this.anders(i.t, () => { st.F.delete(i.t); neu(i.t); hol([i]); });
       if (x === 'dreh') { st.o = this.teile(l, st.aus, ++st.dreh); draw(); return hol(st.o); }
       if (x === 'noch') { [...st.F].forEach(([t, u]) => { if (!u) st.F.delete(t); }); return hol(st.o); }
       if (x === 'quelle') return this.quellen();
-      if (x === 'los') { if (!st.o.some(y => y.wer)) return toast('Tipp bei einer Sache auf ein Kind – dann steht sie auf seinem Zettel.', { ms: 4500 }); b.disabled = true; try { await this.druck(st); } finally { b.disabled = false; } }
+      if (x === 'los') { if (!st.o.some(y => y.wer)) return toast('Tipp bei einer Sache auf ein Kind – dann steht sie auf seinem Zettel.', { ms: 4500 }); const h = b.innerHTML; b.disabled = true; b.innerHTML = '<i class="bz-dr"></i> Einen Moment …'; try { await this.druck(st); } finally { b.disabled = false; b.innerHTML = h; } }
     });
   },
 
@@ -1049,7 +1051,7 @@ const Bz = {
   schnitt(g, a, b, c, d) { g.save(); g.strokeStyle = '#a8a8a8'; g.lineWidth = 1.2; g.setLineDash([7, 6]); g.beginPath(); g.moveTo(a, b); g.lineTo(c, d); g.stroke(); g.restore(); },
   seiten(st) {
     const o = [], wo = [LWeg.laeden(st.l).length > 1 ? LWeg.name(st.l, LWeg.sid(st.l)) : st.l.t, Dt.fmt(Dt.today(), 'dm') + ' ' + Dt.today().slice(0, 4)].join(' · '), ks = M.kids().map(k => ({ kid: k, i: st.o.filter(i => i.wer === k.id) })).filter(b => b.i.length), rest = st.o.filter(i => !i.wer), foto = st.B.size > 0;
-    const fuss = (g, x) => { if (!foto) return; g.fillStyle = '#a8a8a8'; this.ft(g, 8, 400); g.fillText('Fotos: freie Bilder aus Wikimedia Commons, Openverse und Open Food Facts – Urheber und Lizenzen stehen in der App beim Bilder-Zettel.', x, PRN.H - 16); };
+    const fuss = (g, x) => { if (!foto) return; g.fillStyle = '#a8a8a8'; this.ft(g, 8, 400); g.fillText('Fotos: freie Bilder aus Wikimedia Commons, Openverse und Open Food Facts – Urheber und Lizenzen stehen in der App beim Bilder-Zettel.', x, PRN.H - 19); };
     if (st.art === 'k') {
       const L = ks.flatMap(b => b.i.map(i => [i, b.kid])).sort((a, b) => st.o.indexOf(a[0]) - st.o.indexOf(b[0])), je = L.length > 8 ? 12 : 8, sp = 4, ze = je / 4, M0 = 38, w = (PRN.W - 2 * M0) / sp, h = (PRN.H - 2 * M0) / ze;
       for (let p = 0; p < L.length; p += je) { const [cv, g] = this.blatt(); L.slice(p, p + je).forEach(([i, k], n) => this.feld(g, i, M0 + (n % sp) * w + 7, M0 + Math.floor(n / sp) * h + 7, w - 14, h - 14, k.c, st, false, ks.length > 1 ? st.W.get(k.id) : null)); for (let q = 0; q <= sp; q++) this.schnitt(g, M0 + q * w, M0 - 14, M0 + q * w, PRN.H - M0 + 14); for (let q = 0; q <= ze; q++) this.schnitt(g, M0 - 14, M0 + q * h, PRN.W - M0 + 14, M0 + q * h); fuss(g, M0 + 4); o.push(cv); }
@@ -1060,7 +1062,7 @@ const Bz = {
     return o;
   },
   async druck(st) {
-    const kd = st.o.filter(i => i.wer && st.mitF(i)), fehlt = () => kd.some(i => !st.F.has(i.t)); if (fehlt()) { toast('Die Fotos werden noch geholt …', { id: 'bzl', ms: 4000 }); for (let t = 0; t < 200 && fehlt() && !st.zu; t++) await new Promise(z => setTimeout(z, 150)); if (st.zu) return; }
+    const kd = st.o.filter(i => i.wer && st.mitF(i)), fehlt = () => kd.some(i => !st.F.has(i.t)); for (let t = 0; t < 200 && fehlt() && !st.zu; t++) await new Promise(z => setTimeout(z, 150)); if (st.zu) return;      // höchstens eine halbe Minute auf Fotos warten, sonst kommt die Zeichnung
     const lad = u => new Promise(z => { const im = new Image(); im.onload = () => z(im); im.onerror = () => z(null); im.src = u; }); st.B = new Map(); st.W = new Map(); await Promise.all([...new Set(kd.map(i => i.t))].map(async t => { const u = st.F.get(t), im = u && await lad(u); if (im) st.B.set(t, this.rand(im)); }));
     for (const k of M.kids()) { const i = Pet.info(k.id), d = i && !i.egg && i.p && FW_DATA[i.p.e], im = d && await lad(d.f); if (im) { const s = 400 / Math.max(d.W, d.H), c = Bv.lein(d.W * s, d.H * s); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); st.W.set(k.id, c); } }
     Prn.show([0], 0, { cvs: this.seiten(st), name: 'Bilder-Zettel' });

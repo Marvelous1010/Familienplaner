@@ -424,7 +424,7 @@ kokosnuss|Coconut_on_white_background.jpg|||kokosnuss kokosnüsse
 datteln|Świeży_daktyle_odmiany_MEDJOOL.jpg|rosinen||dattel datteln
 feigen|Ficus_carica_whole_fruits_and_fruit_cut_open.jpg|pflaume||feige feigen
 rhabarber|01-rhubarb_stalks.jpg|||rhabarber
-obst|A_basket_of_fruits.jpg|||obst früchte obstkorb beeren
+obst|A_basket_of_fruits.jpg|||=obst =früchte obstkorb =beeren
 tomate|Tomato_je.jpg|||tomate tomaten rispentomaten fleischtomaten strauchtomaten
 kirschtomate|Tomates_cerises_Luc_Viatour.jpg|tomate||kirschtomate kirschtomaten cherrytomaten cocktailtomaten minitomaten datteltomaten cherrytomate cocktailtomate
 gurke|Cucumber_picture.jpg|||gurke gurken salatgurke salatgurken minigurken snackgurken
@@ -792,7 +792,9 @@ const Ekb = {
     return this._t = { T, W, P };
   },
   /* „Bio-Bananen“ → { k: 'banane', n: Punkte } · das letzte Wort einer Zusammensetzung zählt mehr als das erste (Apfelsaft ist Saft) */
-  finde(text) {
+  _f: new Map(),
+  finde(text) { let f = this._f.get(text); if (f === undefined) { if (this._f.size > 600) this._f.clear(); this._f.set(text, f = this.such1(text)); } return f; },
+  such1(text) {
     const { W, P } = this.tab(), ws = norm(text).split(/[^a-z0-9-]+/).filter(Boolean), alles = ' ' + ws.join(' ') + ' '; let best = null; const nimm = (k, n) => { if (!best || n > best.n) best = { k, n }; };
     for (const [y, k] of P) if (alles.includes(' ' + y + ' ')) nimm(k, 2000 + y.length * 10);
     ws.forEach((w, i) => { if (EK_NETZ.has(w)) return; for (const [y, k, nur] of W) { const v = i ? 0 : 60; if (w === y) nimm(k, 1000 + y.length * 5 + v); else if (!nur && y.length > 3) { if (w.endsWith(y)) nimm(k, 600 + y.length * 10 + v / 2); else if (w.startsWith(y)) nimm(k, 300 + y.length * 5); } } });
@@ -805,8 +807,8 @@ const Ekb = {
   },
   /* gibt es eine Zeichnung, die genau diese Sache zeigt? */
   hatZ(i) { return !!(i.z && i.si && EKB[i.z.b] && i.z.b !== 'tasche'); },
-  /* womit gezeichnet wird, wenn es kein Foto gibt */
-  strich(t) { const i = this.info(t); return i.z && EKB[i.z.b] ? i.z.b : { obst: 'gemuese', brot: 'brot', kuehl: 'joghurt', fleisch: 'wurst', tk: 'tkgemuese', vorrat: 'dosentomaten', suess: 'kekse', getr: 'saft', drog: 'fluessigseife', baby: 'babyflasche' }[guessCat(t)] || 'tasche'; },
+  /* womit gezeichnet wird, wenn es kein Foto gibt – was die App nicht sicher kennt, wird eine Tasche mit Fragezeichen statt eines falschen Bildes */
+  strich(t) { const i = this.info(t); return i.si && i.z && EKB[i.z.b] ? i.z.b : 'tasche'; },
 
   /* ---- Zeichnungen ---- Teile einer Zeichnung: [Art, Farbe, Dicke, Pfad, [Größe, x, y]] */
   kreis(x, y, a, b, w = 0) { const t = w * Math.PI / 180, r = v => +v.toFixed(2), dx = r(a * Math.cos(t)), dy = r(a * Math.sin(t)), s = 'A' + a + ' ' + b + ' ' + w + ' 1 0 '; return 'M' + r(x - dx) + ' ' + r(y - dy) + s + r(x + dx) + ' ' + r(y + dy) + s + r(x - dx) + ' ' + r(y - dy) + 'Z'; },
@@ -877,10 +879,10 @@ const Ekb = {
       catch (e) { if (v > 1) return null; await new Promise(z => setTimeout(z, 1200 * (v + 1) + Math.random() * 600)); }
     }
   },
-  /* Unter welchen Titeln steht die Sache in der Wikipedia? [ganzer Name, auch in der Einzahl], [einzelne Wörter daraus] */
+  /* Unter welchen Titeln steht die Sache in der Wikipedia? [ganzer Name, auch in der Einzahl], [das eine Hauptwort darin: „frische Kräuterseitlinge“] */
   titel(t) {
     const w = String(t || '').trim().split(/[\s,;/()+&]+/).filter(x => /[a-zäöüß]{3}/i.test(x)), gr = x => x[0].toUpperCase() + x.slice(1), ein = x => [x, ...(/en$/.test(x) && x.length > 5 ? [x.slice(0, -1), x.slice(0, -2)] : /[ens]$/.test(x) && x.length > 4 ? [x.slice(0, -1)] : [])];
-    if (w.length < 2) return [w.length ? ein(gr(w[0])) : [], []]; return [[gr(w.join(' '))], [...new Set(w.filter(y => /^[A-ZÄÖÜ]/.test(y)).reverse().flatMap(ein))].slice(0, 5)];
+    if (w.length < 2) return [w.length ? ein(gr(w[0])) : [], []]; const h = w.filter(y => /^[A-ZÄÖÜ]/.test(y) && !/^(bio|tk|frische?r?s?|kleine?|gro(ß|ss)e?|mini|rote?r?|gr(ü|ue)ne?r?|wei(ß|ss)e?r?)$/i.test(y)); return [[gr(w.join(' '))], h.length === 1 ? ein(h[0]) : []];
   },
   /* Seltenes, für mehrere Sachen auf einmal → Map Name → { u, q, s }: das Titelbild aus der deutschen Wikipedia (ohne Artikel über Personen), bei Marken und Fertigem die Packung,
      sonst ein freies Foto, dessen Name mit dem gesuchten Wort beginnt – „Kamm“ soll kein Foto von Frau Kamm bringen */
@@ -893,7 +895,7 @@ const Ekb = {
       for (const t of l) {
         const [ganz, teil] = K.get(t), a = ganz.find(x => B.has(x)), b = teil.find(x => B.has(x)); if (a) { wahl.set(t, B.get(a)); continue; }
         const p = nurWiki ? null : await pack(t); if (p) { o.set(t, p); continue; } if (b) { wahl.set(t, B.get(b)); continue; } const st = stamm(t); if (!st.length) continue;
-        const q = (await this.api('de.wikipedia.org', { ...PI, generator: 'search', gsrsearch: t, gsrlimit: '4', gsrnamespace: '0' })).query || {}, x = Object.values(q.pages || {}).filter(y => bild(y) && st.some(w => norm(y.title).startsWith(w))).sort((c, d) => (c.index || 0) - (d.index || 0))[0]; if (x) wahl.set(t, x.pageimage);
+        const q = (await this.api('de.wikipedia.org', { ...PI, generator: 'search', gsrsearch: t, gsrlimit: '4', gsrnamespace: '0' })).query || {}, x = Object.values(q.pages || {}).filter(y => { const n = norm(y.title); return bild(y) && n.startsWith(st[0]) && st.every(w => n.includes(w)); }).sort((c, d) => (c.index || 0) - (d.index || 0))[0]; if (x) wahl.set(t, x.pageimage);
       }
       const D = wahl.size ? await this.dateien([...new Set(wahl.values())]) : new Map(); for (const [t, f] of wahl) if (D.has(f)) o.set(t, D.get(f));
     } catch (e) { Log.add('Einkaufsbilder: ' + (e.message || e)); return o; }
