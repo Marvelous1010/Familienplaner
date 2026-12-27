@@ -393,7 +393,7 @@ const EKB = {
 
 /* ===== Einkaufsbilder: welche Wörter zu welcher Sache gehören, und welches Foto dazu passt =====
    Je Zeile: Schlüssel | Foto (Dateiname bei Wikimedia Commons, freie Lizenz, von Hand ausgesucht) | Zeichnung in EKB, wenn sie anders heißt | Merkmal | Wörter
-   Merkmal (bleibt bei den Erwachsenen, bis jemand es umstellt): g Glas oder zerbrechlich · p Putzmittel und Ähnliches · a Alkohol · s schwer
+   Merkmal (bleibt bei den Erwachsenen, bis jemand es umstellt): g Glas oder zerbrechlich · p Putzmittel und Ähnliches · a Alkohol · s schwer · u könnte eine Überraschung sein
    Wörter: + steht für ein Leerzeichen, = davor heißt: nur das ganze Wort */
 const EKT = `
 apfel|Red_Apple.jpg|||apfel äpfel elstar braeburn boskoop jonagold gala
@@ -701,7 +701,7 @@ trinkpaeckchen|-|||trinkpäckchen capri-sonne capri+sonne capri-sun capri+sun ca
 quetschie|-|||quetschie quetschies quetschbeutel fruchtquetschies
 traubensaft|-|||traubensaft
 medizin|-||p|medizin medikament medikamente tabletten tablette ibuprofen paracetamol nurofen aspirin hustensaft hustenlöser nasenspray nasentropfen augentropfen salbe zäpfchen fieberzäpfchen fiebersaft fieberthermometer vitamintabletten magnesium bepanthen fenistil
-hygiene|-|tasche|p|tampons tampon binden damenbinden slipeinlagen kondome
+hygiene|-|tasche|p|tampons tampon binden damenbinden slipeinlagen kondome schwangerschaftstest gleitgel
 messer|-|tasche|p|messer küchenmesser cuttermesser
 zigaretten|-|tasche|a|zigaretten zigarette tabak kippen e-zigarette vape liquids
 feuerwerk|-|stern|p|feuerwerk böller raketen silvesterraketen wunderkerzen knallerbsen
@@ -740,13 +740,13 @@ heft|Notebooks-rainbow.jpg|tasche||=heft =hefte schulheft schulhefte collegebloc
 litschi|ARS_Litchi_chinensis.jpg|tasche||litschi litschis lychee
 muscheln|Blue_mussel_(Ifremer_00617-72906_-_28835).jpg|tasche||muscheln miesmuscheln
 hering|Pickled_herring_(Poznan).JPG|fisch||hering heringe matjes rollmops heringsfilet
-schokohase|Die_Kunst_der_Confiserie_von_Grund_auf_lernen_.jpg|tasche||schokohase schokohasen osterhase osterhasen
+schokohase|Die_Kunst_der_Confiserie_von_Grund_auf_lernen_.jpg|tasche|u|schokohase schokohasen osterhase osterhasen
 wasserfarben|Blick_in_einen_Malkasten_3.jpg|tasche||wasserfarben malkasten tuschkasten farbkasten
 weihnachtsbaum|Christbaum_geschmückt_mit_traditionellen_Strohsternen,_Österreich.jpg|tasche|s|weihnachtsbaum tannenbaum christbaum
 sosse|Gravy.JPG|tasche||=soße =soßen =sauce bratensoße bratensauce rahmsoße
 dressing|Ranch_dressing.jpg|tasche||dressing salatdressing salatsoße salatsauce
 kaffeesahne|2016-03-26-Kondensmilch_in_Kaffee-4694.jpg|tasche||kaffeesahne kaffeemilch kondensmilch dosenmilch
-nikolaus|Macro_Test_WMAT_Objektiv_2018_by-RaBoe_001_032.jpg|tasche||nikolaus schokonikolaus schokoweihnachtsmann weihnachtsmann weihnachtsmänner
+nikolaus|Macro_Test_WMAT_Objektiv_2018_by-RaBoe_001_032.jpg|tasche|u|nikolaus schokonikolaus schokoweihnachtsmann weihnachtsmann weihnachtsmänner
 wackelpudding|2019-10-10_22_15_43_Gelatin_from_a_single_opened_cup_of_Jell-O_strawberry_gelatin_snack_being_lifted_by_a_spoon_in_the_Franklin_Farm_section_of_Oak_Hill,_Fairfax_County,_Virginia.jpg|tasche||wackelpudding götterspeise wackelpeter
 fruehlingsrolle|Liat_Portal_for_Foodie_Disorder_-_Egg_rolls_with_sweet_chili_sauce.jpg|tasche||frühlingsrolle frühlingsrollen
 doener|Lamb_Gyros_Sydney.jpg|tasche||döner dönerfleisch
@@ -775,6 +775,7 @@ spaetzle|2015_0718_Käsespätzle_Sölden.jpg|tasche||spätzle käsespätzle
 kamm|Plastic_comb,_2015-06-07.jpg|tasche||=kamm
 fischfutter|TetraMin_-_food_for_aquarium_fish.jpg|tasche||fischfutter
 regenschirm|Red_Umbrella_1.jpg|tasche||regenschirm regenschirme
+geschenk|-|stern|u|geschenk geschenke geburtstagsgeschenk weihnachtsgeschenk mitbringsel gutschein überraschung
 `;
 
 /* ===== Einkaufsbilder: das passende Bild zu einer Sache auf der Einkaufsliste =====
@@ -836,8 +837,8 @@ const Ekb = {
     return '<svg class="ek-svg" viewBox="-2 -4 104 104" aria-hidden="true">' + this.teile(k).map(([a, c, w, d, [z, dx, dy]]) => { const s = a === 'l' ? ln(d, c || R, w || 2.2) : a === 's' ? ln(d, R, w + 4.6) + ln(d, c, w) : '<path d="' + d + '" fill="' + (a === 'w' ? '#fff" opacity=".42' : c) + '"' + (/[wnk]/.test(a) ? '' : ' stroke="' + R + '" stroke-width="2.6" stroke-linejoin="round"') + '/>'; return z === 1 && !dx && !dy ? s : '<g transform="translate(' + dx + ' ' + dy + ') scale(' + z + ')">' + s + '</g>'; }).join('') + '</svg>';
   },
 
-  /* ---- Foto auf ein weißes Quadrat ---- Ein heller, ruhiger Hintergrund wird weiß und der leere Rand fällt weg. Andere Fotos behalten ihren Hintergrund, mit runden Ecken. */
-  frei(im) {
+  /* ---- Foto auf ein weißes Quadrat ---- Ein heller, ruhiger Hintergrund wird weiß und der leere Rand fällt weg. Andere Fotos behalten ihren Hintergrund, mit runden Ecken; ganz = nichts abschneiden (Packungen, selbst gewählte Fotos). */
+  frei(im, ganz) {
     const M = this.M, W = im.naturalWidth || im.width, H = im.naturalHeight || im.height, k = Math.min(1, 640 / Math.max(W, H)), w = Math.max(1, Math.round(W * k)), h = Math.max(1, Math.round(H * k)), c = Bv.lein(w, h), g = c.getContext('2d', { willReadFrequently: true });
     g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); g.imageSmoothingQuality = 'high'; g.drawImage(im, 0, 0, w, h); const I = g.getImageData(0, 0, w, h), d = I.data, r = Math.max(2, Math.round(Math.min(w, h) * .015)), P = [];
     for (let y = 0; y < h; y += 2) for (let x = 0; x < w; x += 2) if (x < r || y < r || x >= w - r || y >= h - r) P.push((y * w + x) * 4);
@@ -849,7 +850,7 @@ const Ekb = {
       /* Weißes vor Hellgrau (ein Glas Milch) würde mit dem Hintergrund verschwinden: dann bleibt das Foto, wie es ist */
       if (hell > 246 || gut && n / ((x1 - x0) * (y1 - y0)) > .42) { rund = false; if (gut) { sx = x0; sy = y0; sw = x1 - x0; sh = y1 - y0; } for (let i = 0; i < d.length; i += 4) { d[i] = Math.min(255, d[i] * f[0]); d[i + 1] = Math.min(255, d[i + 1] * f[1]); d[i + 2] = Math.min(255, d[i + 2] * f[2]); } g.putImageData(I, 0, 0); }
     }
-    if (rund) { const mx = 1.18; if (sw > sh * mx) { sw = sh * mx; sx = (w - sw) / 2; } else if (sh > sw * mx) { sh = sw * mx; sy = (h - sh) * .45; } }
+    if (rund) { const mx = ganz ? 9 : 1.18; if (sw > sh * mx) { sw = sh * mx; sx = (w - sw) / 2; } else if (sh > sw * mx) { sh = sw * mx; sy = (h - sh) * .45; } }
     const v = M * (rund ? 1 : .94) / Math.max(sw, sh), bw = sw * v, bh = sh * v, bx = (M - bw) / 2, by = (M - bh) / 2; if (rund) { z.beginPath(); const q = M * .07; z.moveTo(bx + q, by); z.arcTo(bx + bw, by, bx + bw, by + bh, q); z.arcTo(bx + bw, by + bh, bx, by + bh, q); z.arcTo(bx, by + bh, bx, by, q); z.arcTo(bx, by, bx + bw, by, q); z.closePath(); z.clip(); }
     z.drawImage(c, sx, sy, sw, sh, bx, by, bw, bh); const u = o.toDataURL('image/jpeg', .86); c.width = c.height = o.width = o.height = 0; return u;
   },
@@ -870,9 +871,9 @@ const Ekb = {
     return o;
   },
   /* ein Bild laden – Wikimedia bremst, wenn zu viele auf einmal kommen: dann kurz warten und noch einmal */
-  async hol(u) {
+  async hol(u, ganz) {
     for (let v = 0; ; v++) {
-      try { const r = await imgFetch(u, 15000); if (r.status === 429 || r.status >= 500) throw new Error('Antwort ' + r.status); if (!r.ok) return null; const b = await r.blob(); if (b.size < 400 || (b.type && !/^image\//.test(b.type))) return null; return this.frei(await loadImg(b)); }
+      try { const r = await imgFetch(u, 15000); if (r.status === 429 || r.status >= 500) throw new Error('Antwort ' + r.status); if (!r.ok) return null; const b = await r.blob(); if (b.size < 400 || (b.type && !/^image\//.test(b.type))) return null; return this.frei(await loadImg(b), ganz); }
       catch (e) { if (v > 1) return null; await new Promise(z => setTimeout(z, 1200 * (v + 1) + Math.random() * 600)); }
     }
   },
@@ -889,9 +890,19 @@ const Ekb = {
       for (const t of l) if (!wahl.has(t)) { const st = norm(t).split(/[^a-z0-9]+/).filter(w => w.length > 2); if (!st.length) continue; const q = (await this.api('de.wikipedia.org', { ...PI, generator: 'search', gsrsearch: t, gsrlimit: '4', gsrnamespace: '0' })).query || {}, x = Object.values(q.pages || {}).filter(y => bild(y) && st.some(w => norm(y.title).startsWith(w.slice(0, Math.max(4, w.length - 2))))).sort((a, b) => (a.index || 0) - (b.index || 0))[0]; if (x) wahl.set(t, x.pageimage); }
       const D = await this.dateien([...new Set(wahl.values())]); for (const [t, f] of wahl) if (D.has(f)) o.set(t, D.get(f));
     } catch (e) { Log.add('Einkaufsbilder: ' + (e.message || e)); return o; }
-    /* nur, wenn der Bildname mit dem gesuchten Wort beginnt – „Kamm“ soll kein Foto von Frau Kamm bringen */
-    if (!nurWiki) for (const t of l) if (!o.has(t)) try { const st = norm(t).split(/[^a-z0-9]+/).filter(w => w.length > 3).map(w => w.slice(0, Math.max(4, w.length - 2))), x = (await imgSearch(t)).find(y => y.sc >= 4 && st.some(w => norm(y.t).startsWith(w))); if (x) o.set(t, { u: x.th || x.u, q: [x.by, x.lic].filter(Boolean).join(' · '), s: x.src || '' }); } catch (e) { }
+    /* Marken und Fertiges: die Packung, wenn alle Wörter passen. Sonst ein freies Foto, dessen Name mit dem gesuchten Wort beginnt – „Kamm“ soll kein Foto von Frau Kamm bringen */
+    if (!nurWiki) for (const t of l) if (!o.has(t)) {
+      const ws = norm(t).split(/[^a-z0-9]+/).filter(w => w.length > 2), st = ws.filter(w => w.length > 3).map(w => w.slice(0, Math.max(4, w.length - 2))); let x = null; if (!ws.length) continue;
+      try { x = (await this.packung(t)).find(y => { const n = norm(y.t); return ws.every(w => n.includes(w)); }); } catch (e) { }
+      if (!x) try { x = (await imgSearch(t)).find(y => y.sc >= 4 && st.some(w => norm(y.t).startsWith(w))); if (x) x = { u: x.th || x.u, q: [x.by, x.lic].filter(Boolean).join(' · '), s: x.src || '' }; } catch (e) { }
+      if (x) o.set(t, x);
+    }
     return o;
+  },
+  /* Packungen, wie sie im Laden stehen (Open Food Facts, freie Fotos deutscher Produkte) */
+  packung(q) {
+    return imgFetch('https://world.openfoodfacts.org/cgi/search.pl?' + new URLSearchParams({ action: 'process', search_simple: '1', search_terms: q, tagtype_0: 'countries', tag_contains_0: 'contains', tag_0: 'germany', sort_by: 'unique_scans_n', page_size: '18', json: '1', fields: 'code,product_name,brands,image_front_small_url,image_front_url' }), 12000)
+      .then(r => r.ok ? r.json() : {}).then(j => (j.products || []).filter(x => /^https:\/\//.test(x.image_front_url || '')).map(x => ({ u: x.image_front_url, th: x.image_front_small_url || x.image_front_url, q: 'Open Food Facts · CC BY-SA 3.0', s: 'https://de.openfoodfacts.org/produkt/' + encodeURIComponent(x.code || ''), t: (String(x.brands || '').split(',')[0] + ' ' + htmlText(x.product_name || '')).trim().slice(0, 90), g: 1 })));
   },
   /* hier soll gar kein Foto hin: selbst so gewählt, oder es gibt im Netz keins, das man erkennt */
   nurZ(i) { return !!(i.e.z || i.si && i.z && i.z.f === '-' && !i.e.b); },
@@ -907,7 +918,7 @@ const Ekb = {
     const fest = rest.filter(i => !i.e.b && i.si && i.z && i.z.f.length > 1), N = rest.filter(i => !fest.includes(i)), ks = [...new Set(fest.map(i => i.k))]; let D = new Map(); try { D = await this.dateien(ks.map(k => this.tab().T.get(k).f)); } catch (e) { Log.add('Einkaufsbilder: ' + (e.message || e)); }
     const leg = async (p, z, u) => { const b = 'e' + uid(); await Blobs.put(b, u); const alt = (getP(S(), p) || {}).b; Store.upd(p, { b, q: z.q || null, s: z.s || null }); if (alt && alt !== b) Blobs.del(alt); };
     const auf = [...ks.map(k => async () => { const z = D.get(this.tab().T.get(k).f), u = z && await this.hol(z.u); if (u) await leg('bz/p/' + k, z, u); fest.filter(i => i.k === k).forEach(i => da(i, u || null)); }),
-      ...(N.length ? [async () => { const E = await this.such(N.map(i => i.t)); for (const i of N) auf.push(async () => { const z = E.get(i.t), u = z && await this.hol(z.u); if (u) await leg('bz/e/' + i.h, z, u); da(i, u || null); }); }] : [])];
+      ...(N.length ? [async () => { const E = await this.such(N.map(i => i.t)); for (const i of N) auf.push(async () => { const z = E.get(i.t), u = z && await this.hol(z.u, z.g); if (u) await leg('bz/e/' + i.h, z, u); da(i, u || null); }); }] : [])];
     let an = 0; await Promise.all([0, 1, 2].map(async () => { while (auf.length || an) { if (!auf.length) { await new Promise(z => setTimeout(z, 60)); continue; } const f = auf.shift(); an++; try { await f(); } catch (e) { Log.add('Einkaufsbild: ' + (e.message || e)); } finally { an--; } } })); for (const i of L) if (!o.has(i.t)) da(i, null);
     return o;
   }
