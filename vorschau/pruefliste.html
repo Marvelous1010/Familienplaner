@@ -800,7 +800,7 @@ leberwurst|Pfälzer-Leberwurst.JPG||F|leberwurst teewurst mettwurst streichwurst
 frikadelle|2023_Kotlety_mielone.jpg||F|frikadelle frikadellen hackbällchen buletten köttbullar burgerpatties burger+patties patties burgerfleisch hamburger hamburger-pattys pattys burger-pattys|Frikadellen
 fisch|Trout.jpg||F|fisch forelle forellen fischfilet kabeljau dorade seelachs pangasius schlemmerfilet fischfilets rotbarsch scholle seehecht zander karpfen heilbutt steinbeißer viktoriabarsch tilapia backfisch seelachsfilet thunfischsteak
 lachs|Salmon2.jpg||F|lachs räucherlachs lachsfilet wildlachs|Lachs
-thunfisch|Tuna_can_(2).jpg|fischdose|V|thunfisch
+thunfisch|Tuna_can_(2).jpg|fischdose|V|thunfisch thunfischfilets thunfischfilet thunfischstücke
 garnelen|Nordseegarnelen_(Crangon_crangon).jpg||F|garnele garnelen shrimps krabben scampi|Garnelen
 pizza|Pizza-2.jpg||T|pizza pizzen tiefkühlpizza salamipizza steinofenpizza flammkuchenpizza pizzabaguette pizzabaguettes pizzasnack minipizza minipizzen *ristorante *wagner+pizza *big+pizza *piccolinis
 pommes|BK-French-Fries.jpg||T|pommes backofenpommes wedges kartoffelecken
@@ -917,7 +917,7 @@ bier|Beer_wuerzburger_hofbraue_v.jpg||aG|bier biere kölsch pils weizen radler w
 bierkasten|PilsnerUrquell-20101030-01.jpeg|wasserkasten|aG|kasten+bier bierkasten kiste+bier|Kasten Bier
 wein|Glass_of_Red_Wine_with_a_bottle_of_Red_Wine_-_Evan_Swigart.jpg||aG|wein weine rotwein weißwein =rosé glühwein
 sekt|Verre_Champagne.jpg||aG|sekt prosecco champagner crémant aperol lillet hugo aperol+spritz wein+schorle secco fruchtsecco frizzante schaumwein
-schnaps|Tito's_Vodka_bottle_1.75L_size.jpg|wein|aG|schnaps likör eierlikör whisky whiskey wodka vodka gin rum =korn tequila baileys jägermeister ouzo cognac weinbrand obstler
+schnaps|Tito's_Vodka_bottle_1.75L_size.jpg|wein|aG|schnaps likör eierlikör whisky whiskey wodka vodka gin rum =korn tequila baileys ouzo cognac weinbrand obstler *asbach *jim+beam *jack+daniel's *jack+daniels *johnnie+walker *bacardi *captain+morgan *smirnoff *absolut+vodka *gorbatschow *jägermeister *havana+club *berentzen
 klopapier|Toiletpapier_(Gobran111).jpg||D|klopapier toilettenpapier wc-papier klorollen
 kuechenrolle|Paper_towel.png||D|küchenrolle küchenrollen küchentücher küchenpapier zewa haushaltsrolle küchenkrepp haushaltstücher
 taschentuecher|Kleenex-small-box.jpg||D|taschentuch taschentücher tempo tempos kosmetiktücher papiertaschentücher|Taschentücher
@@ -1043,7 +1043,7 @@ rosmarin|Rosemary_cutting.jpg||O|rosmarin
 minze|Fresh_Mint_leaves.jpg||O|minze pfefferminze
 dill|Fresh_Dill_Leaves.JPG||O|dill
 koriander|Coriander_Leaves.jpg|petersilie|O|koriander
-reiswaffeln|Quaker-Popped-Rice-Snacks.jpg|reiswaffel|B|reiswaffel reiswaffeln maiswaffeln|Reiswaffeln
+reiswaffeln|Quaker-Popped-Rice-Snacks.jpg|reiswaffel|B|reiswaffel reiswaffeln maiswaffeln puffreis|Reiswaffeln
 spaetzle|2015_0718_Käsespätzle_Sölden.jpg||K|spätzle käsespätzle
 kamm|Plastic_comb,_2015-06-07.jpg||D|=kamm haarbürste haarbürsten|Haarbürste
 fischfutter|TetraMin_-_food_for_aquarium_fish.jpg||X|fischfutter
@@ -1195,7 +1195,7 @@ zuckerwatte|Pink_and_blue_cotton_candy_sold_on_a_shop.jpg|lolli|S|zuckerwatte
 /* hängt so etwas hinten dran, ist es immer noch dieselbe Sache: Blumenkohlröschen, Käsewürfel, Ananasscheiben */
 const EK_ABT = { O: 'obst', B: 'brot', K: 'kuehl', F: 'fleisch', T: 'tk', V: 'vorrat', S: 'suess', G: 'getr', D: 'drog', Y: 'baby', X: 'sonst' };
 /* Wörter, die nur so aufhören: Normalpreis ist kein Reis, Trinkgenuss keine Nuss, Schweine kein Wein */
-const EK_NEIN = { reis: /[pk]reis$/, nuss: /genuss$/, wein: /schwein$/, weine: /schweine$/ };
+const EK_NEIN = { reis: /([pk]|puff)reis$/, nuss: /genuss$/, wein: /schwein$/, weine: /schweine$/ };
 const EK_REST = /^(n|en|s)?(roschen|kopfe?|scheiben?|stucke?|stuckchen|wurfel|streifen|filets?|mix|mischung|packung|pack|netz|dosen?|becher|halften|spalten|ringe|sticks|glas)$/;
 const Ekb = {
   M: 480,
@@ -1574,12 +1574,14 @@ ACT.regOpen = a => Lock.need('ls', () => Reg.open(a.dataset.l));
    Prospektseite. dm hat Dauerpreise und keine Wochenangebote: Dafür gibt es nur den Weg zur Ausverkauf-Seite.
    ag/s = { b: Liste im Bildspeicher, t: geholt am, l: { p|a|l: { t, n, e } } } · ag/e = Einstellungen { to: [wer eine Mitteilung bekommt], aus: { p: 1 } } · ag/g/<Montag>/<Sache>_<Laden> = 1: schon gemeldet
    Ein Angebot: s Laden, t Name auf der Liste, n Name ohne Marke, m Marke, q Menge, c Abteilung, k Sache (EKT), y Wort dazu, x Suchtext, p Preis, a alter Preis, v ab, b bis, u/g Bild, w Seite, o Sorten, app nur mit App.
-   Lidl: z Nummer der Prospektseite, d worum es dort geht, K = [[Sache, Wort]] */
+   Lidl: z Nummer der Prospektseite, d worum es dort geht, K = [[Sache, Wort der Tabelle, Wort im Prospekt]] */
 /* Wann ist es dieselbe Sache? EK_SYN: alle Wörter der Zeile meinen dasselbe (Möhren = Karotten). EK_OBER: das erste Wort (und die hinter dem Doppelpunkt) steht für alles in der Zeile (Käse → Gouda), aber nicht umgekehrt.
    Bei allen anderen muss das Wort selbst passen (Mehl → Weizenmehl). EK_AUCH: Oberbegriffe über mehrere Zeilen */
-const EK_SYN = ' orange mandarine kirschtomate moehre bohnengruen brezel knaeckebrot wraps burgerbroetchen toast berliner scheibenkaese reibekaese mozzarella parmesan minikaese margarine eier haehnchenschenkel hackfleisch mett garnelen pommes nuggets spiralnudeln marmelade nussnougat muesli cornflakes kaffeekapseln kaffeepads ruebenkraut knoedel pueree kinderriegel milchschnitte ueberraschungsei schokolinsen schokokuss gummibaerchen kaugummi wasser wasserkasten cola limo eistee bierkasten klopapier kuechenrolle taschentuecher spuelmittel waschmittel weichspueler gluehbirne zahnpasta sonnencreme wattepads babybrei trinkpaeckchen kaki maronen wackelpudding pfannkuchen kaffeefilter grapefruit energy hollandaise dressing pilz lauch rotkohl feta malzbier kinderschokolade feuerwerk ';
+const EK_SYN = ' orange mandarine kirschtomate moehre bohnengruen brezel knaeckebrot wraps burgerbroetchen toast berliner scheibenkaese reibekaese mozzarella parmesan minikaese margarine eier haehnchenschenkel hackfleisch mett garnelen pommes nuggets spiralnudeln marmelade nussnougat muesli cornflakes kaffeekapseln kaffeepads ruebenkraut knoedel pueree kinderriegel milchschnitte ueberraschungsei schokolinsen schokokuss gummibaerchen kaugummi wasser wasserkasten cola limo eistee bierkasten klopapier kuechenrolle taschentuecher spuelmittel waschmittel weichspueler gluehbirne zahnpasta sonnencreme wattepads babybrei trinkpaeckchen kaki maronen wackelpudding pfannkuchen kaffeefilter grapefruit energy hollandaise dressing pilz lauch rotkohl feta malzbier kinderschokolade feuerwerk kaffeebohnen dosenmais thunfisch ';
 const EK_OBER = Object.fromEntries('apfel birne tomate kartoffel salat kohl kuerbis brot broetchen kuchen:torte kaese frischkaese camembert pudding haehnchen schnitzel wuerstchen bratwurst salami schinken speck wurst:aufschnitt,wurstaufschnitt fisch lachs pizza eis:speiseeis,eiscreme nudeln:pasta reis kaffee:kaffeepulver,filterkaffee,espresso tee:teebeutel bruehe suppe:eintopf nuesse schokolade:schoki pralinen kekse:cookies,platzchen,geback lebkuchen saft:fruchtsaft bier wein sekt schnaps windeln feuchttuecher hering joghurt sahne oel:speiseol'.split(' ').map(z => { const [k, w] = z.split(':'); return [k, (w || '').split(',').filter(Boolean)]; }));
 const EK_AUCH = Object.fromEntries('kaese:scheibenkaese,reibekaese nudeln:spiralnudeln,spaghetti,farfalle joghurt:fruchtjoghurt tomate:kirschtomate zwiebel:rotezwiebel saft:orangensaft,apfelsaft,traubensaft,fruchtsaft2 wasser:sprudel sprudel:wasser brot:vollkornbrot salat:eisbergsalat fisch:lachs wurst:salami,schinken haehnchen:haehnchenbrust,haehnchenschenkel seife:fluessigseife nuesse:erdnuesse kaffee:kaffeebohnen'.split(' ').map(z => { const [k, w] = z.split(':'); return [k, w.split(',')]; }));
+/* steht zwar in derselben Zeile, ist aber etwas anderes als das Wort, das für alles steht */
+const EK_NICHT = { sekt: /aperol|lillet|hugo|schorle/, kaese: /raclette$/ };
 /* andere Schreibweisen für dasselbe Wort */
 const EK_GLEICH = { mayo: 'mayonnaise', majo: 'mayonnaise', zaziki: 'tzatziki', sauce: 'sosse', yoghurt: 'joghurt', jogurt: 'joghurt', mozarella: 'mozzarella' };
 const Ang = {
@@ -1628,43 +1630,48 @@ const Ang = {
     const f = j && j.flyer, o = []; if (!f || !Array.isArray(f.pages)) return o; const v = String(f.offerStartDate || '').slice(0, 10), b = String(f.offerEndDate || '').slice(0, 10);
     for (const s of f.pages) {
       const d = htmlText(s.altText), kw = htmlText(s.keyWords); if (!s.image || !kw || /mode\b|bekleidung|kleidung|reise|matratze|bettwäsche|heimtextil|gerät|helfer|gadget|spielzeug|buch|mobilfunk|foto|karriere|bewerb|wellness|wohlbefinden|senior|ladesäule|kochgeschirr|möbel|schlaf|renovier|pfandspende|topper/i.test(d)) continue;
-      const wein = /wein|champagner|spirituos|whisk|prosecco|cognac/i.test(d) && !/lebensmittel|snack|käse/i.test(d), W = kw.replace(/(\p{L}{2,})\s?-\s+(\p{Lu}[\p{L}-]+)/gu, (z, a, c) => a + c.toLowerCase() + ' ' + z).split(/\s+/).filter(w => w.length > 2 && !/[\d%€*]/.test(w)), K = new Map(), nimm = (w, voll) => { const g = this.sache(w, wein ? ['getr'] : ['obst', 'brot', 'kuehl', 'fleisch', 'tk', 'vorrat', 'suess', 'getr', 'drog', 'baby']); if (!g || !voll && g.n < 1000 && w.length < 7 || /^(pfand|medizin|pappbecher)$/.test(g.k) || g.k === 'eis' && !/\beis\b|eiscreme|magnum/i.test(d) || /^(drog|baby)$/.test(Ekb.tab().T.get(g.k).c) && !/haushalt|drogerie|wasch|zahnpasta|shampoo|windel|pflege|reinig|vorrat|xxl/i.test(d)) return; if (!K.has(g.k)) K.set(g.k, w); };
+      const wein = /wein|champagner|spirituos|whisk|prosecco|cognac/i.test(d) && !/lebensmittel|snack|käse/i.test(d), W = kw.replace(/(\p{L}{2,})\s?-\s+(\p{Lu}[\p{L}-]+)/gu, (z, a, c) => a + c.toLowerCase() + ' ' + z).split(/\s+/).filter(w => w.length > 2 && !/[\d%€*]/.test(w)), K = new Map(), nimm = (w, voll) => { const g = this.sache(w, wein ? ['getr'] : ['obst', 'brot', 'kuehl', 'fleisch', 'tk', 'vorrat', 'suess', 'getr', 'drog', 'baby']); if (!g || !voll && g.n < 1000 && w.length < 7 || /^(pfand|medizin|pappbecher)$/.test(g.k) || g.k === 'eis' && !/\beis\b|eiscreme|magnum/i.test(d) || /^(drog|baby)$/.test(Ekb.tab().T.get(g.k).c) && !/haushalt|drogerie|wasch|zahnpasta|shampoo|windel|pflege|reinig|vorrat|xxl/i.test(d)) return; const y = g.k + '|' + this.stamm(g.y); if (!K.has(y)) K.set(y, [g.k, g.y, w.replace(/^-|-$/g, '')]); };
       for (const w of d.split(/[^\p{L}’'-]+/u)) if (/^\p{Lu}/u.test(w)) nimm(w); W.forEach((w, i) => { nimm(w); if (W[i + 1]) { const g = this.sache(w + ' ' + W[i + 1]); if (g && g.n >= 2000) nimm(w + ' ' + W[i + 1], 1); } });
-      if (K.size) o.push({ s: 'l', z: s.number, d, v, b, u: s.thumbnail || s.image, g: s.zoom || s.image, K: [...K], x: norm(d + ' ' + W.join(' ')) });
+      if (K.size) o.push({ s: 'l', z: s.number, d, v, b, u: s.thumbnail || s.image, g: s.zoom || s.image, K: [...K.values()], x: norm(d + ' ' + W.join(' ')) });
     } return o;
   },
 
   /* ---- Vergleichen ---- */
   stamm: w => { const x = norm(w).replace(/[^a-z0-9]/g, ''); return (EK_GLEICH[x] || x).replace(/(en|er|es|e|n|s)$/, ''); },
   /* zwei Wörter für dasselbe: gleich, Einzahl/Mehrzahl, oder das eine steckt vorn oder hinten im anderen (Milch, Weidemilch) */
-  wort(a, b) { const x = this.stamm(a), y = this.stamm(b); if (!x || !y) return false; if (x === y) return true; const [k, l] = x.length < y.length ? [x, y] : [y, x]; return k.length > 3 && l.endsWith(k); },
+  wort(a, b) { const x = this.stamm(a), y = this.stamm(b); if (!x || !y) return false; if (x === y) return true; const [k, l] = x.length < y.length ? [x, y] : [y, x]; return Math.min(norm(a).length, norm(b).length) > 3 && k.length > 2 && l.endsWith(k); },
   /* passt die Sache (k, Wort y) eines Angebots zu dem, was auf der Liste steht (E aus frage())? */
   gleich(E, k, y) {
     if (!E.k || !k) return false; if (EK_AUCH[E.k] && EK_AUCH[E.k].includes(k)) return this.haupt(E); if (E.k !== k) return false;
-    return EK_SYN.includes(' ' + k + ' ') || this.haupt(E) && !!EK_OBER[k] || this.wort(E.y, y);
+    return EK_SYN.includes(' ' + k + ' ') || this.haupt(E) && !!EK_OBER[k] && !(EK_NICHT[k] && EK_NICHT[k].test(y)) || this.wort(E.y, y);
   },
   haupt(E) { const w = E.y, z = this.erst(E.k); return this.stamm(w) === this.stamm(z) || (EK_OBER[E.k] || []).includes(norm(w)); },
   erst(k) { if (!this._er) { this._er = new Map(); for (const [y, x] of Ekb.tab().W) if (!this._er.has(x)) this._er.set(x, y); } return this._er.get(k) || ''; },
   /* ein Eintrag der Liste, fertig zum Vergleichen */
   frage(t) { const f = Ekb.finde(t), si = f && f.n >= 600; return { t, k: si ? f.k : '', y: si ? f.y : '', m: !!(si && f.m), W: norm(t).split(/[^a-z0-9]+/).filter(w => w.length > 3 && !/^(bio|frische?r?s?|grosse?r?|kleine?r?|rote?r?|weisse?r?|gruene?r?)$/.test(w)) }; },
   passt(E, o) {
-    if (o.s === 'l') return E.m ? (o.x.includes(E.y) ? [E.k, E.y] : null) : o.K.find(([k, w]) => this.gleich(E, k, this.sache(w) ? this.sache(w).y : w)) || (!E.k && E.W.length && E.W.every(w => o.x.split(/[^a-z0-9]+/).includes(w)) ? ['', E.t] : null);
-    if (E.m) return o.x.includes(E.y); if (E.k) return this.gleich(E, o.k, o.y) || E.y.length > 6 && o.x.replace(/[^a-z0-9]/g, '').includes(E.y.replace(/[^a-z0-9]/g, '')); return E.W.length > 0 && E.W.every(w => o.x.split(/[^a-z0-9]+/).some(z => this.wort(z, w)));
+    if (o.s === 'l') return E.m ? (o.x.includes(E.y) ? [E.k, E.y, E.t] : null) : o.K.find(([k, y]) => this.gleich(E, k, y)) || (!E.k && E.W.length && E.W.every(w => o.x.split(/[^a-z0-9]+/).includes(w)) ? ['', '', E.t] : null);
+    if (E.m) return o.x.includes(E.y); if (E.k) return this.gleich(E, o.k, o.y) || (!o.k || o.k === E.k) && E.y.length > 6 && o.x.replace(/[^a-z0-9]/g, '').includes(E.y.replace(/[^a-z0-9]/g, '')); return E.W.length > 0 && E.W.every(w => o.x.split(/[^a-z0-9]+/).some(z => this.wort(z, w)));
   }
 };
 
 (async () => {
-  const m = location.hash.slice(1).match(/^(penny|aldi|lidl|roh|probe)-(\d{1,4})-(\d{1,4})$/); if (!m) return; const [, art, ab, n] = [m[0], m[1], +m[2], +m[3]], aus = [], z = t => aus.push(t), P = 'https://www.penny.de/angebote', A = 'https://www.aldi-sued.de/angebote';
+  const m = location.hash.slice(1).match(/^(penny|aldi|lidl|roh|probe|bau)-(\d{1,4})-(\d{1,4})$/); if (!m) return; const [, art, ab, n] = [m[0], m[1], +m[2], +m[3]], aus = [], z = t => aus.push(t), P = 'https://www.penny.de/angebote', A = 'https://www.aldi-sued.de/angebote';
   const warte = ms => new Promise(r => setTimeout(r, ms)), aldi = async n => { const L = []; for (const B of ['/angebote/2026-12-28', '/produkte/wochenangebote/k/1588161426582123']) for (let p = 1; p <= n; p++) { try { const t = await Ang.text(Ang.ALDI + B + (p > 1 ? '?page=' + p : '')); const l = Ang.aldiLies(t, B.includes('angebote/2') ? B.slice(-10) : ''); if (!l.length) break; L.push(...l); } catch (e) { z(B + ' Seite ' + p + ': ' + e.message); } await warte(1500); } return Ang.sorten(L); };
   const LISTE = 'Milch,Butter,Eier,Käse,Gouda,Raclettekäse,Joghurt,Fruchtzwerge,Quark,Sahne,Frischkäse,Mozzarella,Feta,Brot,Brötchen,Toast,Bananen,Äpfel,Tomaten,Gurke,Paprika,Möhren,Kartoffeln,Zwiebeln,Salat,Avocado,Mango,Zitronen,Hackfleisch,Hähnchenbrust,Hähnchen,Steak,Schnitzel,Wurst,Schinken,Salami,Würstchen,Fisch,Lachs,Garnelen,Pizza,Pommes,Eis,Nudeln,Spaghetti,Reis,Mehl,Zucker,Öl,Olivenöl,Ketchup,Mayo,Nutella,Marmelade,Honig,Müsli,Haferflocken,Kaffee,Kaffeebohnen,Tee,Kakao,Wasser,Cola,Apfelsaft,Orangensaft,Bier,Wein,Sekt,Chips,Schokolade,Kinderschokolade,Gummibärchen,Kekse,Klopapier,Küchenrolle,Taschentücher,Spülmittel,Spültabs,Waschmittel,Weichspüler,Shampoo,Duschgel,Zahnpasta,Zahnbürste,Windeln,Feuchttücher,Müllbeutel,Erbsen,Mais,Thunfisch,Zaziki,Hafermilch,Pringles,Babybel,Red Bull,Milbona Irische Butter,Kerrygold Irische Butter,Cornflakes,Hundefutter,Blumen,Batterien,Rinderrouladen,Suppengrün,Baguette,Speck'.split(',');
   const zeile = o => [o.k || '–', o.c, o.t, o.q, o.p + (o.a ? ' statt ' + o.a : ''), o.v + (o.b ? '–' + o.b : ''), o.app ? 'App' : ''].filter(Boolean).join(' | ');
   if (art === 'penny') { const L = Ang.pennyLies(await Ang.text(P)); z(L.length + ' Angebote bei Penny'); L.slice(ab, ab + n).forEach(o => z(zeile(o))); }
   if (art === 'roh') { const d = Ang.doc(await Ang.text(P)), s = [...d.querySelectorAll('script[type="application/ld+json"]')].map(x => JSON.parse(x.textContent)); z(s.map(j => [].concat(j['@graph']).map(g => g['@type'] + ' ' + (g.name || '') + ' ' + (g.itemListElement || []).length + ' ' + String(g['@id']).split('#')[1]).join(', ')).join(' · ')); z(JSON.stringify([].concat(s[ab]['@graph'])[0].itemListElement.slice(0, n))); }
   if (art === 'aldi') { const L = await aldi(n); z(L.length + ' Angebote bei Aldi'); L.slice(0, 200).forEach(o => z(zeile(o) + (o.o ? ' | ' + o.o.length + ' Sorten: ' + o.o.slice(0, 3).join(' / ') : ''))); }
-  if (art === 'lidl') { const L = Ang.lidlLies(JSON.parse(await Ang.text(Ang.FLY + Ang.LFD))); z(L.length + ' Seiten bei Lidl'); L.slice(ab, ab + n).forEach(o => z(o.z + ': ' + o.K.map(x => x[0] + (norm(x[1]) === x[0] ? '' : '=' + x[1])).join(', '))); }
+  if (art === 'lidl') { const L = Ang.lidlLies(JSON.parse(await Ang.text(Ang.FLY + Ang.LFD))); z(L.length + ' Seiten bei Lidl'); L.slice(ab, ab + n).forEach(o => z(o.z + ': ' + o.K.map(x => x[0] + (norm(x[2]) === x[0] ? '' : '=' + x[2])).join(', '))); }
+  if (art === 'bau') {
+    const d = Ang.doc(await Ang.text(A)), hr = [...new Set([...d.querySelectorAll('a[href]')].map(a => a.getAttribute('href')))]; z('Tage: ' + hr.filter(h => /\/angebote\//.test(h)).join(' ')); z('Woche: ' + hr.filter(h => /wochenangebote/.test(h)).slice(0, 5).join(' '));
+    for (const u of ['/angebote', '/angebote/2026-12-28', '/angebote/2026-12-29', '/produkte/wochenangebote/k/1588161426582123']) { await warte(1500); try { const e = Ang.doc(await Ang.text(Ang.ALDI + u)), k = [...e.querySelectorAll('[data-test="product-tile"]')]; z(u + ': ' + k.length + ' Kacheln · Seiten ' + [...new Set([...e.querySelectorAll('a[href*="page="]')].map(a => a.getAttribute('href')))].join(' ') + ' · Titel ' + [...e.querySelectorAll('h1,h2')].map(x => x.textContent.trim()).slice(0, 8).join(' / ') + ' · Label ' + [...new Set(k.map(x => (x.querySelector('[data-test="product-tile__on-sale-label"]') || {}).textContent || '–'))].slice(0, 6).join(' / ') + ' · gültig ' + ((e.body.textContent.match(/.{0,60}(gültig|bis zum|solange).{0,80}/gi) || []).slice(0, 4).join(' ## '))); } catch (f) { z(u + ': ' + f.message); } }
+    const f = JSON.parse(await Ang.text(Ang.FLY + Ang.LFD)).flyer; z('Lidl: ' + Object.keys(f).join(',')); z([f.id, f.title, f.name, f.offerStartDate, f.offerEndDate, f.startDate, f.endDate, f.slug, f.flyerUrlAbsolute, f.flyerUrlRelative].join(' | ')); (f.relatedFlyers || []).forEach(r => z('→ ' + [r.title, r.name, r.slug, r.startDate, r.endDate, r.offerStartDate, r.offerEndDate, r.url, Object.keys(r).join(',')].join(' | ')));
+  }
   if (art === 'probe') {
     const L = [...Ang.pennyLies(await Ang.text(P)), ...await aldi(5), ...Ang.lidlLies(JSON.parse(await Ang.text(Ang.FLY + Ang.LFD)))]; z(L.length + ' insgesamt');
-    for (const t of LISTE) { const E = Ang.frage(t), T = []; for (const o of L) { const r = Ang.passt(E, o); if (r) T.push(o.s === 'l' ? 'l' + o.z + ' ' + r[1] : o.s + ' ' + o.t + ' ' + o.p); } z(t + ' [' + E.k + '/' + E.y + '] → ' + (T.length ? T.length + ': ' + T.slice(ab, ab + n).join('; ') : '–')); }
+    for (const t of LISTE) { const E = Ang.frage(t), T = []; for (const o of L) { const r = Ang.passt(E, o); if (r) T.push(o.s === 'l' ? 'l' + o.z + ' ' + r[2] : o.s + ' ' + o.t + ' ' + o.p); } z(t + ' [' + E.k + '/' + E.y + '] → ' + (T.length ? T.length + ': ' + T.slice(ab, ab + n).join('; ') : '–')); }
   }
   document.body.innerHTML = '<p>' + aus.map(esc).join('<br>') + '</p>'; document.title = 'fertig';
 })().catch(e => { document.body.textContent = 'Fehler: ' + e.message; });
