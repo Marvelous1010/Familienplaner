@@ -3769,8 +3769,9 @@ const Bz = {  zahl(q, k) {
    Drei Quellen: die üblichen Sachen (EKT, mit Foto oder Zeichnung), die Produkte von Lidl aus Open Food Facts (freie Daten: einmal geladen liegt die Liste bei den Familiendaten und hilft allen Geräten,
    auch wenn der Dienst einmal nicht mehr da ist) und die Eigenmarken von Penny (öffentliche Seiten über die Zwischenstation, nur auf dem Gerät zwischengespeichert).
    bz/r/l = { b: Liste im Bildspeicher, t: geladen am, n: wie viele }. Ein gewähltes Produkt legt sein Bild unter bz/e/<Name> ab – dann zeigt auch der Bilder-Zettel genau diese Packung. */
-/* Eigenmarken, wie sie sich schreiben; hinter = weitere Schreibweisen */
-const RG_MARKEN = 'Alesto|Allini|Alpengut|Alpenfest|Baresa|Batts|Belbake|Bellarom|Biotrend|Bon Gelati|Cien|Chef Select|Choco Nussa|Cimarosa|Combino|Crownfield=Crownfields|Crusti Croc|Culinea|Deluxe=Lidl Deluxe|Dulano|Duc de Coeur|Eridanous|El Tequito|Envia|Favorina|Fin Carré|Freeway|Freshona|Gelatelli|Golden Sun|Goldessa|Grafschafter|Grillmeister|Harvest Basket|Italiamo|J. D. Gross|Kania|Kong Strong|Landjunker|Linessa|Lord Nelson|Lupilu|Maribel|Master Crumble|McEnnedy|Metzgerfrisch|Milbona|Mister Choc|Naturis|Nautica|Nixe|Ocean Sea|Orlando|Perlenbacher|Pikok|Pilos|Primadonna|Saskia|Snack Day|Sol & Mar=Sol Mar|Solevita|Sondey|Tastino|Trattoria Alfredo|Vemondo=Vemundo|Vita D’or=Vita D or|Vitasia|Coca-Cola|Dr. Oetker|Red Bull|Milka|Ritter Sport|Haribo|Barilla|Müller|Ehrmann|Knorr|Maggi|Iglo|Ferrero|Kinder|Bahlsen|Leibniz|Lay’s=Lays|Pringles|Rügenwalder Mühle=Rugenwalder Muhle=Rügenwalder|Maître Jean Pierre|Côté Marché|Nestlé|Funny-Frisch|Président|Driscoll’s=Driscoll S|Coppenrath & Wiese=Coppenrath Wiese|Géramont|Weihenstephan|Landliebe|Kerrygold|Philadelphia|Bresso|Wagner|Dr. Oetker=Dr Oetker';
+/* Marken, wie sie sich schreiben; hinter = weitere Schreibweisen. RG_EIGEN = Eigenmarken der Läden: Da zählt der Name (Irische Butter), bei den anderen steht die Marke vorn (Pringles Original) */
+const RG_EIGEN = 'Alesto|Allini|Alpengut|Alpenfest|Baresa|Batts|Belbake|Bellarom|Biotrend|Bon Gelati|Cien|Chef Select|Choco Nussa|Cimarosa|Combino|Crownfield=Crownfields|Crusti Croc|Culinea|Deluxe=Lidl Deluxe|Dulano|Duc de Coeur|Eridanous|El Tequito|Envia|Favorina|Fin Carré|Freeway|Freshona|Gelatelli|Golden Sun|Goldessa|Grafschafter|Grillmeister|Harvest Basket|Italiamo|J. D. Gross|Kania|Kong Strong|Landjunker|Linessa|Lord Nelson|Lupilu|Maribel|Master Crumble|McEnnedy|Metzgerfrisch|Milbona|Mister Choc|Naturis|Nautica|Nixe|Ocean Sea|Orlando|Perlenbacher|Pikok|Pilos|Primadonna|Saskia|Snack Day|Sol & Mar=Sol Mar|Solevita|Sondey|Tastino|Trattoria Alfredo|Vemondo=Vemundo|Vita D’or=Vita D or|Vitasia|Milprima|Naturgut|Food For Future=Food for Future|Butcher’s=Butchers|Penny Ready|Penny|Optisana|Tronic|Livarno|W5|Coshida|Orlando Pet|Finesse|Duc De Coeur|British Heritage|Optidor';
+const RG_MARKEN = 'Coca-Cola|Dr. Oetker|Red Bull|Milka|Ritter Sport|Haribo|Barilla|Müller|Ehrmann|Knorr|Maggi|Iglo|Ferrero|Kinder|Bahlsen|Leibniz|Lay’s=Lays|Pringles|Rügenwalder Mühle=Rugenwalder Muhle=Rügenwalder|Maître Jean Pierre|Côté Marché|Nestlé|Funny-Frisch|Président|Driscoll’s=Driscoll S|Coppenrath & Wiese=Coppenrath Wiese|Géramont|Weihenstephan|Landliebe|Kerrygold|Philadelphia|Bresso|Wagner|Dr. Oetker=Dr Oetker';
 /* Abteilung aus den Gruppen von Open Food Facts („,en:snacks,en:chocolates,“): der erste Treffer zählt. Ohne Gruppe entscheidet der Name */
 const RG_KAT = [['baby', 'baby|infant'], ['tk', 'frozen|ice-cream|sorbet'], ['kuehl', 'coffee-(drinks|milks)|dairy-drinks|meat-a(lternatives|nalogues)|(vegetarian|vegan)-sausages|tofu,|fresh-pasta|stuffed-pasta|gnocchi|puff-pastry|(pizza-|pastry-)?dough'],
   ['vorrat', 'canned|pickle|syrups|coffees|(ground|instant)-coffee|coffee-(beans|capsules|pods)|teas,|tea-bags|herbal-tea|cocoa-and-chocolate-powders|instant-beverages|broths|soups|spices|salts|sugars|sweeteners|dried-(fruit|mushroom|legume|tomato)|olives'], ['getr', 'milk-substitutes|plant-based-(beverages|milk)|beverages,|waters|juices|beers|wines|alcoholic|energy-drinks'],
@@ -3789,7 +3790,10 @@ const Reg = {
     return z ? (m[1] && +m[1] > 1 ? +m[1] + ' × ' : '') + String(+z.toFixed(3)).replace('.', ',') + ' ' + e : '';
   },
   kurz: s => norm(s).replace(/[^a-z0-9]/g, ''),
-  mk() { if (!this._mk) { this._mk = new Map(); for (const z of RG_MARKEN.split('|')) { const [n, ...a] = z.split('='); for (const x of [n, ...a]) this._mk.set(this.kurz(x), n); } } return this._mk; },
+  mk() { if (!this._mk) { this._mk = new Map(); this._me = new Set(); for (const [L, eig] of [[RG_EIGEN, 1], [RG_MARKEN, 0]]) for (const z of L.split('|')) { const [n, ...a] = z.split('='); if (eig) this._me.add(n); for (const x of [n, ...a]) this._mk.set(this.kurz(x), n); } } return this._mk; },
+  /* was auf der Kachel groß steht, und was klein darunter */
+  zeile1(x) { this.mk(); return x.m && !this._me.has(x.m) ? x.t : x.n; },
+  zeile2(x) { return [x.q, this.zeile1(x) === x.n ? x.m : ''].filter(Boolean).join(' · '); },
   /* „fin-carre“ → „Fin Carré“, „NATURGUT“ → „Naturgut“ */
   schoen(s) { const t = String(s || '').replace(/^[a-z]{2}:/, '').trim(), b = this.mk().get(this.kurz(t)); if (b) return b; if (/[a-zäöüß]/.test(t) && /[A-ZÄÖÜ]/.test(t)) return t; return t.replace(/-/g, ' ').toLowerCase().replace(/(^|[\s.&’'])([a-zäöü])/g, (x, a, c) => a + c.toUpperCase()); },
   /* Marke und reiner Name: { m, n, t = beides zusammen, wie es auf der Liste steht } */
@@ -3891,7 +3895,7 @@ const Reg = {
     const stand = () => { l = Ls.get(lid); auf = new Map(); aufK = new Map(); if (l) for (const i of Ls.items(l)) if (!i.x && Priv.ok(i.vis)) { const n = norm(i.t); if (!auf.has(n)) auf.set(n, i); const k = wk.get(n); if (k && !aufK.has(k)) aufK.set(k, i); } };
     const drauf = x => { const i = x.s === 'e' ? aufK.get(x.k) : auf.get(norm(x.t)); return i && !(x.q && i.n && /^\d/.test(i.n) && !i.n.startsWith(x.q)) ? i : null; };
 
-    const kachel = (x, n) => { const i = drauf(x); return '<div class="rg-k' + (i ? ' on' : '') + '" data-n="' + n + '"><button type="button" class="rg-t" data-x="nimm" aria-pressed="' + !!i + '"><span class="rg-b">' + this.bild(x) + '</span><b' + (/[^\s-]{14}/.test(x.n) ? ' class="lg"' : '') + '>' + esc(x.n) + '</b>' + (x.m || x.q ? '<small>' + esc([x.q, x.m].filter(Boolean).join(' · ')) + '</small>' : '') + '</button>' + (this.LAD[x.s] && !st.s ? '<i class="rg-sh ' + x.s + '">' + this.LAD[x.s] + '</i>' : '') + '<span class="rg-m"><button type="button" data-x="minus" aria-label="einer weniger">−</button><b>' + (i ? Bz.zahl(i.q) : 1) + '</b><button type="button" data-x="plus" aria-label="einer mehr">+</button></span></div>'; };
+    const kachel = (x, n) => { const i = drauf(x); return '<div class="rg-k' + (i ? ' on' : '') + '" data-n="' + n + '"><button type="button" class="rg-t" data-x="nimm" aria-pressed="' + !!i + '"><span class="rg-b">' + this.bild(x) + '</span><b' + (/[^\s-]{14}/.test(this.zeile1(x)) ? ' class="lg"' : '') + '>' + esc(this.zeile1(x)) + '</b>' + (this.zeile2(x) ? '<small>' + esc(this.zeile2(x)) + '</small>' : '') + '</button>' + (this.LAD[x.s] && !st.s ? '<i class="rg-sh ' + x.s + '">' + this.LAD[x.s] + '</i>' : '') + '<span class="rg-m"><button type="button" data-x="minus" aria-label="einer weniger">−</button><b>' + (i ? Bz.zahl(i.q) : 1) + '</b><button type="button" data-x="plus" aria-label="einer mehr">+</button></span></div>'; };
     /* Treffer zur Suche: der Name zählt mehr als seine Nebenwörter (Semmel → Brötchen), ganze Wörter mehr als Wortteile, das Übliche steht vor den Produkten */
     const suche = q => {
       const W = q.split(/[^a-z0-9]+/).filter(Boolean), da = new Set(), o = []; if (!W.length) return [];
@@ -3950,7 +3954,7 @@ const Reg = {
 };
 ACT.regOpen = a => Lock.need('ls', () => Reg.open(a.dataset.l));
 
-document.body.classList.toggle('wide', innerWidth > 900);
+document.body.classList.toggle('wide', innerWidth > 900); Reg.PORT = 24;
 (async () => {
   const h = location.hash.slice(1), a = h.match(/^liste-([lp])-(\d{1,4})-(\d{1,4})(?:-([a-z]{2,6}))?$/), b = h.match(/^wahl-([lp]?)-([a-z]{2,6})(-dunkel)?$/);
   if (a) {
