@@ -2459,7 +2459,7 @@ html.nozoom{touch-action:pan-x pan-y}
 </style>
 </head>
 <body>
-<!-- Familienplaner · Version 1.63.2 · Stand 27.12.2026 14:41 -->
+<!-- Familienplaner · Version 1.63.3 · Stand 27.12.2026 15:32 -->
 <div class="app"><nav id="rail"></nav><div id="main"><header id="top"></header><section id="view"></section><nav id="tabs"></nav></div></div>
 <button id="fab" aria-label="Neu" style="display:none"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
 <div id="sheets"></div><div id="toasts"></div>
@@ -2502,7 +2502,7 @@ html.nozoom{touch-action:pan-x pan-y}
 <script>
 'use strict';
 /* ===== Familienplaner · Kern ===== */
-const APP_V = '1.63.2', APP_STAND = '27.12.2026 14:41', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
+const APP_V = '1.63.3', APP_STAND = '27.12.2026 15:32', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -3190,9 +3190,96 @@ const Cal = {
 const TOD = [['m', 'Morgens', '🌅'], ['n', 'Mittags', '☀️'], ['a', 'Abends', '🌙'], ['', 'Jederzeit', '⏱️']];
 /* woran man eine Haushalts-Aufgabe erkennt (für Aufgaben, die es schon vor dem Haushaltsplan gab) */
 const HH_RX = /\b(spulmaschine|geschirr|tisch (ab)?decken|tisch abraumen|mull\w*|altglas|altpapier|staub\w*|saugen|\w*wischen|(bad|toilette|wc|klo|fenster|kuche|treppe|wohnung) putzen|wasche|bugeln|betten beziehen|\w*einkauf\w*|rasen\w*|giessen|fegen|kehren|kochen|haustier\w*|katzenklo|auto waschen)\b/;
+/* Welches Bild passt zu einer Aufgabe? Viele kommen ohne eigenes (z. B. vom iPhone) und hätten alle denselben grünen Haken. In der Monats-Ansicht und für Kinder, die noch nicht lesen, hilft aber nur ein Bild, das zur Sache passt.
+   Je Zeile: Bild|Wörter ohne Umlaute („mull“ = Müll); ^ = am Wortanfang, $ = am Wortende, sonst irgendwo im Wort. Die erste Zeile, die passt, gilt. Ein selbst ausgesuchtes Bild bleibt */
+const TK_BILD = `🪥|zahne,zahnpasta,zahnputz
+🦷|zahnarzt,zahnspange,kieferorth,^zahn
+📟|zahler,gasstand,gas stand,stromstand,wasserstand,^ablesen
+🧯|rauchmelder,feuerloscher
+🛞|^reifen,sommerreifen,winterreifen,raderwechsel
+⛽|^tanken,tankstelle,volltanken
+🔌|wallbox,ladekabel,auto laden,auto aufladen,tesla laden
+🚲|fahrrad,laufrad,^roller$
+🚗|^auto$,^autos$,^autow,^tuv,werkstatt,olwechsel,waschanlage,^kfz,scheibenwischer,kindersitz,fiesta,tesla,passat,^bmw$,^audi$,skoda,^opel,^ford$,^vw$,mercedes,^dacia,toyota,renault
+🧻|klopapier,toilettenpapier
+📦|altpapier,^papier,karton,pappe,paket,packchen,retoure,zuruckschick,^dhl$,^hermes$,^dpd$
+♻️|pfand,leergut,wertstoff,recycling,altglas,glascontainer
+🗑️|mull(?!er),^tonne,papiertonne,abfall,gelber sack,gelbe sack
+🪟|fenster
+😴|ins bett,^schlafen,mittagsschlaf,schlafanzug
+🛏️|^bett$,^betten,bettwasche,bettlaken
+🧼|hande wasch
+🚿|^bad$,badezimmer,dusche,^baden$,badewanne,haare wasch
+🚽|toilette,^wc$,^klo$,gaste-wc
+👔|bugel
+🧺|wasche,trockner,waschmasch
+🍽️|spulmaschine,geschirr,abwasch,tisch deck,tisch abraum,^spulen,besteck
+🧊|kuhlschrank,gefrier,tiefkuhl,abtauen,kuhltruhe
+🔥|heizung,heizol,^therme,^kamin,^ofen$,backofen,^gas$,gasflasche,schornstein,brennholz
+❄️|schnee,^streuen,winterdienst,enteisen,streusalz
+🌱|^rasen,^mahen,^hecke,unkraut,^garten,^laub$,^laub ,^beet,^saen$,dung,kompost
+🪴|blumen,pflanz,giessen
+🐕|^hund$,^hunde(?!rt),gassi
+🐈|katze,^kater$
+🐇|^hase(?!l),kaninchen,meerschwein,hamster
+🐠|aquarium,^fische$
+🐾|haustier,tierarzt,futtern,tierfutter
+💊|medikament,tablette,apotheke,rezept abhol,rezept hol,vitamin,hustensaft
+💉|^impf
+👓|brille,optiker,augenarzt,kontaktlinse
+🩺|arzt,doktor,krankenhaus,vorsorge,physio,therapie,krankmeld,blutabnahme,^u[0-9][0-9]?$
+💇|friseur,frisor,haare schneid,haarschnitt
+🧾|steuer,^beleg,quittung,kassenbon,abrechn
+🪪|ausweis,reisepass,^pass$,fuhrerschein,passfoto
+💶|uberweis,bezahl,rechnung,beitrag,taschengeld,^geld,^bank$,sparkasse,^konto,^miete$,mahnung,erstatt,spende,kindergeld,elterngeld
+📄|versicherung,vertrag,^kundig,antrag,formular,unterschr,bescheinigung,einreich,unterlagen,dokument,anmeld,abmeld,ummeld
+✉️|^brief,^e-mail,^email,^mail,antworten,einladung,^post$,^porto,postkarte,karten? schreib
+🖨️|druck
+📞|anruf,telefon,ruckruf,zuruckruf
+📷|^fotos?$,fotobuch
+🎒|ranzen,rucksack,turnbeutel,schulsachen,kitatasche,brotdose,tasche pack,sachen pack
+🧳|koffer,urlaub,^reise,hotel,^fluge?$,ferienwohnung,^packen
+🎵|instrument,klavier,gitarre,^flote,^musik,^geige,schlagzeug,^chor$
+📚|hausaufgabe,^hausi,^lernen,^lesen,vorlesen,^uben$,^mathe,vokabel,^schule$,schulbuch,^bucher,^buch$,bibliothek
+🏊|schwimm
+⚽|fussball
+🤸|^sport,^turnen,joggen,fitness,^training,yoga,gymnastik
+🎁|geschenk,wichtel
+🎂|geburtstag,^torte,^kuchen
+🍪|^backen,platzchen,muffin,^kekse
+🎄|weihnacht,tannenbaum,christbaum,^advent,nikolaus,lichterkette
+🐣|^oster
+🎃|halloween,kurbis
+🎭|karneval,kostum,fasching
+🎉|^party,feier(?!abend),silvester,raclette
+👟|^schuh,hausschuh,gummistiefel,turnschuh
+👕|anzieh,kleidung,^kleider$,klamotten,^jacke,pullover,^hosen?$
+🔧|reparier,reparatur,montier,^bohren,schraub,aufhang,aufbau,zusammenbau,^regal,^schrank,handwerker,befestig,austausch,auswechsel,abdicht,klempner,elektriker,installier,einbau,^kleben,^mobel
+🎨|^streichen,^malen$,tapezier,lackier,^farbe$
+💡|^lampe,gluhbirne,^licht$
+🔋|batterie,^akku
+🔑|schlussel
+📶|^wlan,^internet,^router
+💻|^computer,laptop,^pc$,^update,^backup
+📋|essensplan,wochenplan
+🍳|^kochen,mittagessen,abendessen,abendbrot,fruhstuck
+🧸|aufraum,kinderzimmer,spielzeug,spielsachen,kuscheltier,^kita$,kindergarten
+🧹|saugen,^fegen,^kehren,dachboden,ausmist
+🧽|putz,^wisch,reinig,sauber,schrubb,entkalk
+🛒|einkauf,kaufen$,besorg,bestell,^rewe$,^lidl$,^aldi$,^penny$,^dm$,^edeka$
+📅|termin,vereinbar,^buchen,^reservier
+🚚|umzug,transporter
+🕯️|friedhof,^grab$
+👋|besuch,^oma$,^opa$,grosseltern,schwiegereltern,^tante,^onkel,^treffen`.split('\n').map(z => { const [e, w] = z.split('|'); return [e, new RegExp(w.split(',').map(x => (x[0] === '^' ? '(?:^|[^a-z0-9])' + x.slice(1) : x).replace(/\$$/, '(?![a-z0-9])')).join('|'))]; });
+const tkBild = (() => {
+  const da = new Map(), such = n => { const m = n.replace(/([aou])e/g, '$1'), z = TK_BILD.find(x => x[1].test(n) || m !== n && x[1].test(m)); return z ? z[0] : ''; };      // „Muell“ und „Waesche“ gehen auch
+  return t => { const n = norm(t); let b = da.get(n); if (b === undefined) { if (da.size > 900) da.clear(); b = such(n); da.set(n, b); } return b; };
+})();
+/* so steht eine Aufgabe überall da: mit passendem Bild, solange niemand selbst eins ausgesucht hat */
+const tkMit = (id, v) => ({ id, ...v, ic: v.ic && v.ic !== '✅' ? v.ic : tkBild(v.t) || '✅' });
 const Tk = {
-  all() { return Object.entries(S().tk || {}).map(([id, v]) => ({ id, ...v })).sort((a, b) => (a.o ?? 0) - (b.o ?? 0) || String(a.t).localeCompare(b.t)); },
-  get(id) { const v = S().tk && S().tk[id]; return v ? { id, ...v } : null; },
+  all() { return Object.entries(S().tk || {}).map(([id, v]) => tkMit(id, v)).sort((a, b) => (a.o ?? 0) - (b.o ?? 0) || String(a.t).localeCompare(b.t)); },
+  get(id) { const v = S().tk && S().tk[id]; return v ? tkMit(id, v) : null; },
   /* fortlaufende Wochen-Nummer (Wochen ab Montag) – für „alle 2 Wochen“ und „reihum“ */
   week(d) { return Math.floor(Dt.diff('1970-01-05', d) / 7); },
   /* die Personen, die sich reihum abwechseln (leer = kein Wechsel) */
@@ -5186,11 +5273,10 @@ function tkForm(id, pre) {
   f.addEventListener('chips', e => { const g = e.target && e.target.dataset ? e.target.dataset.f : ''; if (g === 'mm') mmT = true; if (g === 'ph') phT = true; if (g === 'dq') f.d.value = ($('.chip[aria-pressed="true"]', e.target) || { dataset: {} }).dataset.v || ''; sync(); }); sync();
   for (const n of ['input', 'change']) f.d.addEventListener(n, sync);
   /* neue Aufgabe: der Schalter „Haushaltsplan“ folgt dem Namen (Staubsaugen → an), bis man ihn selbst umlegt */
-  let hhT = !!t; f.hh.addEventListener('change', () => { hhT = true; });
+  let hhT = !!t, auto = '✅'; f.hh.addEventListener('change', () => { hhT = true; });
   f.t.addEventListener('input', () => {
     if (!hhT) f.hh.checked = hh0 || HH_RX.test(norm(f.t.value));
-    const c = !t && f.ic.value === '✅' && Object.values(HH).flat().find(x => norm(x[1]) === norm(f.t.value));          // bekanntes Bild gleich mitnehmen (Staubsaugen → 🧹)
-    if (c) { f.ic.value = c[0]; const b = $('.emo-btn span', f); if (b) b.textContent = c[0]; }
+    if (!t && f.ic.value === auto) { const c = Object.values(HH).flat().find(x => norm(x[1]) === norm(f.t.value)); f.ic.value = auto = c ? c[0] : tkBild(f.t.value) || '✅'; const b = $('.emo-btn span', f); if (b) b.textContent = auto; }          // das Bild folgt dem Namen, bis man selbst eins aussucht
   });
   f.addEventListener('click', e => { const b = e.target.closest('[data-st]'); if (b) f.p.value = clamp((+f.p.value || 0) + +b.dataset.st, 0, 500); });
   $('[data-x="0"]', f).onclick = () => sh.close();
@@ -5261,7 +5347,7 @@ const Woche = {
   },
   zaehler(z) { const t = z.t + ' ablesen'; return { k: 'hf', r: 3, m: Url.parents().map(m => m.id), offen: true, e: z.ic || '📟', t, c: '#E8A23A', html: this.karte({ k: 'hf', e: z.ic || '📟', t, s: 'Zählerstand', act: 'hzAdd', mehr: 'hzOpen', d: { id: z.id } }) }; },
   erinnerung(r) { const m = r.m || []; return { id: r.id, k: 'rm', r: 4, m, offen: !r.dn, e: '🔔', t: r.t, c: '#7B6CD9', z: r.at.slice(11), html: this.karte({ k: 'rm', e: '🔔', t: r.t, s: (r.at.slice(0, 10) < Dt.today() ? Dt.fmt(r.at.slice(0, 10), 'day') + ', ' : '') + r.at.slice(11) + ' Uhr', m, done: !!r.dn, act: 'rmTog', d: { id: r.id } }) }; },
-  liste(l, i) { return { k: 'ls', r: 7, m: [], offen: true, late: liLate(i), e: l.ic || '🛒', t: i.t, c: '#8C919B', z: i.tm || '', html: this.karte({ k: 'ls', e: l.ic || '🛒', t: i.t, s: (i.tm ? i.tm + ' Uhr · ' : '') + l.t, late: liLate(i), act: 'liTog', mehr: 'woListe', d: { l: l.id, i: i.id } }) }; },
+  liste(l, i) { const e = l.k !== 'shop' && tkBild(i.t) || l.ic || '🛒'; return { k: 'ls', r: 7, m: [], offen: true, late: liLate(i), e, t: i.t, c: '#8C919B', z: i.tm || '', html: this.karte({ k: 'ls', e, t: i.t, s: (i.tm ? i.tm + ' Uhr · ' : '') + l.t, late: liLate(i), act: 'liTog', mehr: 'woListe', d: { l: l.id, i: i.id } }) }; },
   muell(f) { const s = Muell.sty(f); return { k: 'mu', r: 0, m: [], e: s.ic, t: s.n, c: s.c, html: '<div class="hmu" style="--c:' + s.c + '">' + s.ic + ' ' + esc(s.n) + '</div>' }; },
 
   /* geteiltes Gerät: Läuft die Eltern-PIN ab, verschwinden Haus & Fristen von selbst wieder */
@@ -10226,7 +10312,7 @@ const HELP = [
     b: '<p>Mehr → <b>Müllkalender</b> → Ort, Straße und Hausnummer wählen. Die Abfuhrtermine kommen vom Bergischen Abfallwirtschaftsverband (AbfallNavi) und stehen im Kalender. Am Vorabend erinnert das Tablet und schickt eine Mitteilung aufs Handy. Frag auch „Welcher Müll kommt morgen?“.</p>' },
   { g: 'auf', k: 'aufgaben', e: '✅', t: 'Aufgaben, Routinen & Punkte',
     kw: 'todo abhaken sterne belohnung routine täglich aufgabe anlegen demnächst morgen später datum verschwunden weg überfällig woche monat übersicht alles auf einen blick wochenansicht monatsansicht', to: ['Aufgaben', 'go', 'aufgaben'],
-    b: '<p>Unter <b>Aufgaben</b> steht alles, was zu tun ist, in vier Reitern:</p><ul><li><b>Heute:</b> was jetzt dran ist, je Person.</li><li><b>Woche:</b> die sieben Tage ab heute, Tag für Tag, zum Abhaken. Aufgaben, Haushalt, Haus &amp; Fristen (orange), Müll und Erinnerungen stehen zusammen an ihrem Tag. Was täglich dran ist, steht einmal oben unter <b>Jeden Tag</b>, was keinen festen Tag hat unter <b>Ohne Datum</b>.</li><li><b>Monat:</b> fünf Wochen auf einem Blatt, darunter alles, was noch später kommt. Ein Tipp auf einen Tag zeigt ihn zum Abhaken.</li><li><b>Listen:</b> Einkauf und andere Listen (am Tablet stehen sie auf „Heute“ rechts daneben).</li></ul><p><b>Erledigtes</b> verschwindet in Woche und Monat von selbst; der Knopf <b>✓ Erledigte</b> zeigt es wieder. Mit den anderen Knöpfen blendest du Arten aus und wieder ein, bei <b>👪 Alle</b> wählst du eine Person. Termine stehen im Kalender. Ganz unten bei <b>Eintragen und verwalten</b> geht es zu Standard-Aufgaben, Haus &amp; Fristen, Erinnerungen, Müllkalender und zu allen Aufgaben.</p><p>Routinen wiederholen sich an den gewählten Tagen (z. B. Zähne putzen morgens und abends). Kinder haken am Tablet selbst ab und sammeln Sterne ⭐. Unter „Punkte“ tauschen sie Sterne gegen Belohnungen, die ihr festlegt.</p><p><b>Aufgabe mit Datum:</b> Bei „Einmalig“ den Tag antippen (heute, morgen, die nächsten Tage) oder ein Datum wählen. Liegt der Tag in der Zukunft, wählst du: <b>Nur morgen</b> – heute siehst du sie dann schon unter <b>📅 Demnächst</b>, an ihrem Tag rutscht sie nach oben. Oder <b>Heute und morgen</b> – dann steht sie jeden Tag bei den Aufgaben. Ist sie an ihrem Tag nicht erledigt, bleibt sie als „überfällig“ stehen. Einmalige Aufgaben lassen sich auch schon vorher abhaken.</p>' },
+    b: '<p>Unter <b>Aufgaben</b> steht alles, was zu tun ist, in vier Reitern:</p><ul><li><b>Heute:</b> was jetzt dran ist, je Person.</li><li><b>Woche:</b> die sieben Tage ab heute, Tag für Tag, zum Abhaken. Aufgaben, Haushalt, Haus &amp; Fristen (orange), Müll und Erinnerungen stehen zusammen an ihrem Tag. Was täglich dran ist, steht einmal oben unter <b>Jeden Tag</b>, was keinen festen Tag hat unter <b>Ohne Datum</b>.</li><li><b>Monat:</b> fünf Wochen auf einem Blatt, darunter alles, was noch später kommt. Ein Tipp auf einen Tag zeigt ihn zum Abhaken.</li><li><b>Listen:</b> Einkauf und andere Listen (am Tablet stehen sie auf „Heute“ rechts daneben).</li></ul><p><b>Erledigtes</b> verschwindet in Woche und Monat von selbst; der Knopf <b>✓ Erledigte</b> zeigt es wieder. Mit den anderen Knöpfen blendest du Arten aus und wieder ein, bei <b>👪 Alle</b> wählst du eine Person. Termine stehen im Kalender. Ganz unten bei <b>Eintragen und verwalten</b> geht es zu Standard-Aufgaben, Haus &amp; Fristen, Erinnerungen, Müllkalender und zu allen Aufgaben.</p><p>Routinen wiederholen sich an den gewählten Tagen (z. B. Zähne putzen morgens und abends). Kinder haken am Tablet selbst ab und sammeln Sterne ⭐. Unter „Punkte“ tauschen sie Sterne gegen Belohnungen, die ihr festlegt.</p><p><b>Bild:</b> Die App sucht zu jeder Aufgabe ein Bild aus, das zum Namen passt (Trockner 🧺, TÜV 🚗). Beim Bearbeiten tippst du es an und nimmst ein anderes.</p><p><b>Aufgabe mit Datum:</b> Bei „Einmalig“ den Tag antippen (heute, morgen, die nächsten Tage) oder ein Datum wählen. Liegt der Tag in der Zukunft, wählst du: <b>Nur morgen</b> – heute siehst du sie dann schon unter <b>📅 Demnächst</b>, an ihrem Tag rutscht sie nach oben. Oder <b>Heute und morgen</b> – dann steht sie jeden Tag bei den Aufgaben. Ist sie an ihrem Tag nicht erledigt, bleibt sie als „überfällig“ stehen. Einmalige Aufgaben lassen sich auch schon vorher abhaken.</p>' },
   { g: 'auf', k: 'haushalt', e: '🧹', t: 'Haushaltsplan, Aufgaben teilen und verschieben',
     kw: 'putzplan wochenplan reihum gemeinsam zuteilen wer macht was standard-aufgaben haushalt verschieben', to: ['Haushaltsplan', 'go', 'aufgaben', {mode: 'woche'}],
     b: '<p>Aufgaben → <b>Woche</b> zeigt, wer in den nächsten sieben Tagen was im Haushalt macht. Ganz unten mit <b>🧹 Standard-Aufgaben</b> kreuzt ihr an, was bei euch anfällt (Staubsaugen, Bad putzen, Müll …) – jede mit passendem Rhythmus, auch alle 2 oder 4 Wochen. Bis sie zum ersten Mal dran sind, stehen sie auf <b>Heute</b> unter <b>„Demnächst“</b>.</p><p><b>Wer macht das?</b> Eine Person antippen = nur diese Person. Mehrere antippen = teilen: <b>gemeinsam</b> (einer reicht), <b>jeder für sich</b> oder <b>reihum</b> (jedes Mal ist die nächste Person dran). Niemand angetippt = <b>offen</b>: Wer Zeit hat, macht es. Gemeinsame und offene Aufgaben stehen <b>einmal</b> unter <b>„Gemeinsam“</b> – nicht bei jeder Person noch einmal. „Jeder für sich“ steht dagegen bei jeder Person einzeln. Sterne sind bei jeder Aufgabe möglich; es bekommt sie, wer abhakt.</p><p><b>⋮ an jeder Aufgabe</b> (nur Eltern): antippen, wer es macht – eine Person oder mehrere –, auf einen anderen Tag schieben – „nur an diesem Tag“ oder „immer“ –, alles bearbeiten oder löschen. Jede Änderung lässt sich direkt rückgängig machen.</p>' },
