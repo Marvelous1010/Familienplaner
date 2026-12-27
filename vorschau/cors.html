@@ -1,0 +1,12 @@
+<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><title>Probe</title><style>body{font:13px ui-monospace,monospace;margin:8px}pre{white-space:pre-wrap;margin:0}</style></head><body><pre id="p" aria-hidden="true"></pre><b id="s"></b><script>
+/* Probe: welche öffentlichen Seiten darf die App direkt lesen? Hash: Adressen, getrennt durch | */
+const el = document.getElementById('p'), p = t => { el.textContent += t + '\n'; };
+(async () => {
+  for (const u of decodeURIComponent(location.hash.slice(1)).split('|')) {
+    const t0 = performance.now();
+    try { const r = await fetch(u, { credentials: 'omit', referrerPolicy: 'no-referrer' }), t = await r.text(); p('JA  ' + r.status + ' ' + r.type + ' ' + Math.round(t.length / 1000) + ' KB ' + Math.round(performance.now() - t0) + ' ms · ' + u + '\n      ' + (r.headers.get('content-type') || '') + ' · ' + t.replace(/\s+/g, ' ').slice(0, 260)); }
+    catch (e) { p('NEIN ' + Math.round(performance.now() - t0) + ' ms · ' + u + ' · ' + e.message); }
+  }
+  document.getElementById('s').textContent = 'fertig';
+})();
+</script></body></html>
