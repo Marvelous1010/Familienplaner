@@ -1049,7 +1049,7 @@ body:not(.wide) .hweek{grid-template-columns:1fr;gap:10px}
 .hcard .tchk{grid-area:c;width:28px;height:28px}.hcard .tchk .ic{width:19px;height:19px}
 .hcard.done{background:color-mix(in srgb,var(--c) 14%,var(--card))}.hcard.done .tchk{background:var(--c);border-color:var(--c);color:#fff}.hcard.done>b{text-decoration:line-through;opacity:.6}
 .hcard.late{border-color:#F3C2B8}.hcard.fut .tchk{opacity:.45}.hcard:disabled{opacity:1;color:inherit}.hcard:disabled .tchk{visibility:hidden}
-.hcard:active{transform:scale(.98)}.hcard.neu{animation:hhneu 1.5s ease 3}@keyframes hhneu{0%,100%{box-shadow:0 0 0 0 rgba(0,0,0,0)}45%{box-shadow:0 0 0 4px var(--acc)}}
+.hcard:active{transform:scale(.98)}.hcard.neu,.wm-l.neu{animation:hhneu 1.5s ease 3}@keyframes hhneu{0%,100%{box-shadow:0 0 0 0 rgba(0,0,0,0)}45%{box-shadow:0 0 0 4px var(--acc)}}
 /* Tablet: sieben schmale Spalten – der Name steht oben über die ganze Breite */
 body.wide .hweek .hday{padding:9px 8px;border-radius:16px;min-height:150px}
 body.wide .hweek .hcard{grid-template-columns:20px minmax(0,1fr) 26px;grid-template-areas:"e n n" "w w c";column-gap:6px;row-gap:6px;padding:8px 7px}
@@ -2459,7 +2459,7 @@ html.nozoom{touch-action:pan-x pan-y}
 </style>
 </head>
 <body>
-<!-- Familienplaner · Version 1.63.0 · Stand 27.12.2026 13:24 -->
+<!-- Familienplaner · Version 1.63.1 · Stand 27.12.2026 13:52 -->
 <div class="app"><nav id="rail"></nav><div id="main"><header id="top"></header><section id="view"></section><nav id="tabs"></nav></div></div>
 <button id="fab" aria-label="Neu" style="display:none"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
 <div id="sheets"></div><div id="toasts"></div>
@@ -2502,7 +2502,7 @@ html.nozoom{touch-action:pan-x pan-y}
 <script>
 'use strict';
 /* ===== Familienplaner · Kern ===== */
-const APP_V = '1.63.0', APP_STAND = '27.12.2026 13:24', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
+const APP_V = '1.63.1', APP_STAND = '27.12.2026 13:52', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -2744,6 +2744,41 @@ function applyOp(S, op) {
   else if (op.m === 'del') { if (!op.p) return {}; setP(S, op.p, null); }
   return S;
 }
+/* welche Pfade eine Änderung anfasst */
+const opPfade = op => op.m === 'upd' ? Object.keys(op.d || {}).map(k => (op.p ? op.p + '/' : '') + k) : [op.p || ''];
+
+/* ===== Reste =====
+   Wird etwas gelöscht, während ein anderes Gerät (vielleicht gerade ohne Netz) noch etwas daran ändert – abhaken, bewerten, sortieren –, bleibt davon ein Rest in den Familiendaten liegen: ein Haken ohne Aufgabe,
+   ein „erledigt“ ohne Erinnerung. So ein Rest darf nie eine Seite lahmlegen. Er kommt darum gar nicht erst in den Stand, mit dem die App arbeitet, sondern wartet in Rest.R. Kommt der fehlende Teil doch noch,
+   fügt sich beides wieder zusammen. In den Familiendaten selbst wird nichts gelöscht.
+   REST: was jeder richtige Eintrag eines Bereichs hat; REST_I: Bereiche, deren Einträge selbst wieder Einträge haben (unter „i“, jeder mit Namen) */
+const restT = r => r.t != null, REST = {
+  tk: restT, ls: restT, rc: restT, rw: restT, hf: restT, hz: restT, ev: r => typeof r.s === 'string', rm: r => r.t != null && typeof r.at === 'string', al: r => r.h != null, mem: r => r.n != null, nt: r => r.at != null,
+  pl: r => r.q != null && r.o != null, pk: r => r.at != null || r.s != null || r.t != null, ph: r => r.f != null, cal: r => r.u != null, dev: r => r.nm != null || r.seen != null, pet: r => r.e != null
+}, REST_I = { ls: 1, pk: 1 };
+const Rest = {
+  R: {},
+  weg(vorn) { for (const k in this.R) if (k.startsWith(vorn)) delete this.R[k]; },
+  hol(S, k) { if (this.R[k] === undefined) return; if (getP(S, k) == null) setP(S, k, this.R[k]); delete this.R[k]; },
+  /* vor einer Änderung an p: Was ganz ersetzt wird, braucht seinen Rest nicht mehr; ändert sich nur ein Teil, kommt der Rest dafür zurück */
+  vor(S, p) {
+    const k = p.split('/').filter(Boolean), c = k[0], r = c + '/' + k[1]; if (!k.length) { this.R = {}; return; } if (!REST[c]) return;
+    if (k.length < 3) { this.weg(k.length < 2 ? c + '/' : r + '/'); if (k.length === 2) delete this.R[r]; return; }
+    this.hol(S, r); if (!REST_I[c] || k[2] !== 'i') return;
+    const i = r + '/i/'; if (k.length === 3) this.weg(i); else if (k.length === 4) delete this.R[i + k[3]]; else this.hol(S, i + k[3]);
+  },
+  /* danach: Ist alles, was angefasst wurde, ein ganzer Eintrag? */
+  nach(S, p) {
+    const k = p.split('/').filter(Boolean); if (!k.length) { for (const c in REST) this.nach(S, c); return; }
+    const c = k[0], B = S[c]; if (!REST[c] || !B || typeof B !== 'object') return;
+    for (const id of k.length < 2 ? Object.keys(B) : [k[1]]) {
+      const r = B[id], key = c + '/' + id; if (r == null) continue;
+      if (typeof r !== 'object' || !REST[c](r)) { this.R[key] = r; setP(S, key, null); continue; }
+      if (!REST_I[c] || !r.i || typeof r.i !== 'object') continue;
+      for (const n of k.length > 3 && k[2] === 'i' ? [k[3]] : Object.keys(r.i)) { const x = r.i[n]; if (x != null && (typeof x !== 'object' || x.t == null)) { this.R[key + '/i/' + n] = x; setP(S, key + '/i/' + n, null); } }
+    }
+  }
+};
 
 const Store = {
   S: {}, q: [], status: 'aus', es: null, lastMsg: 0, retry: 0, ready: false, subs: new Set(), flushing: false, err: '',
@@ -2751,13 +2786,14 @@ const Store = {
   base() { return DB_URL + '/k/' + D.fk; },
   init() {
     if (this._for === D.fk) return; this._for = D.fk;
-    this.S = LS.get('fp_s_' + D.fk, {}) || {}; this.q = LS.get('fp_q_' + D.fk, []) || []; this.big = !!LS.get('fp_sbig_' + D.fk, 0);
+    this.S = LS.get('fp_s_' + D.fk, {}) || {}; Rest.R = {}; this.q = LS.get('fp_q_' + D.fk, []) || []; this.big = !!LS.get('fp_sbig_' + D.fk, 0);
     const had = !!Object.keys(this.S).length;
     for (const op of this.q) if (op.m === 'set' || op.m === 'upd' || op.m === 'del') this.S = applyOp(this.S, op);
+    Rest.nach(this.S, '');
     /* liegt der Stand im großen Gerätespeicher, sind hier erst die wartenden Änderungen da – das ist noch kein Stand, mit dem die App starten darf */
     this.ready = had || (!this.big && !!Object.keys(this.S).length);
     /* ein großer Stand liegt im großen Gerätespeicher (siehe persist): Er kommt einen Augenblick später – außer das Netz war schneller */
-    if (!this.ready && this.big) { const fk = D.fk; IDB.get('st_' + fk).then(v => { if (!v || typeof v !== 'object' || this.ready || D.fk !== fk) return; this.S = v; for (const op of this.q) if (op.m === 'set' || op.m === 'upd' || op.m === 'del') this.S = applyOp(this.S, op); this.ready = true; this.emit('/'); }); }
+    if (!this.ready && this.big) { const fk = D.fk; IDB.get('st_' + fk).then(v => { if (!v || typeof v !== 'object' || this.ready || D.fk !== fk) return; this.S = v; for (const op of this.q) if (op.m === 'set' || op.m === 'upd' || op.m === 'del') this.S = applyOp(this.S, op); Rest.R = {}; Rest.nach(this.S, ''); this.ready = true; this.emit('/'); }); }
     /* das Gerät bitten, die Daten der App nicht von selbst wegzuräumen (wenn der Platz knapp wird) */
     try { if (navigator.storage && navigator.storage.persist) navigator.storage.persisted().then(p => { if (!p) return navigator.storage.persist(); }).catch(() => { }); } catch (e) { }
   },
@@ -2780,7 +2816,8 @@ const Store = {
   /* Schreiben: sofort lokal, dann in die Warteschlange */
   write(m, p, d) {
     const op = { m, p: p || '', d: d === undefined ? null : d, t: Date.now() };
-    this.S = applyOp(this.S, op); this.q.push(op); this.persist(); this.emit(p || '/'); this.flush();
+    const P = opPfade(op); for (const x of P) Rest.vor(this.S, x); this.S = applyOp(this.S, op); for (const x of P) Rest.nach(this.S, x);
+    this.q.push(op); this.persist(); this.emit(p || '/'); this.flush();
   },
   set(p, d) { this.write(d == null ? 'del' : 'set', p, d); },
   upd(p, d) { this.write('upd', p, d); },
@@ -2845,14 +2882,16 @@ const Store = {
       this.lastMsg = Date.now();
       let msg; try { msg = JSON.parse(e.data); } catch (x) { return; }
       if (!msg) return;
-      const path = (msg.path || '/').replace(/^\/+/, '');
+      const path = (msg.path || '/').replace(/^\/+/, ''), Q = this.q.filter(op => op.m === 'set' || op.m === 'upd' || op.m === 'del');
+      const P = (type === 'put' ? [path] : Object.keys(msg.data || {}).map(k => (path ? path + '/' : '') + k)).concat(...Q.map(opPfade)); for (const x of P) Rest.vor(this.S, x);
       if (type === 'put') {
         if (!path) this.S = (msg.data && typeof msg.data === 'object') ? msg.data : {};
         else setP(this.S, path, msg.data);
       } else {
         for (const k of Object.keys(msg.data || {})) setP(this.S, (path ? path + '/' : '') + k, msg.data[k]);
       }
-      for (const op of this.q) if (op.m === 'set' || op.m === 'upd' || op.m === 'del') this.S = applyOp(this.S, op);
+      for (const op of Q) this.S = applyOp(this.S, op);
+      for (const x of P) Rest.nach(this.S, x);
       if (!path && type === 'put') { this.ready = true; this.retry = 0; this.setStatus('live'); this.flush(); }
       this.persist(); this.emit(path || '/');
     };
@@ -4139,17 +4178,17 @@ V.heute = {
   render() {
     UI.items = {};
     const d = Dt.today(), tm = Dt.add(d, 1), h = hol(d);
-    const todayItems = Cal.day(d, { all: true }), tomItems = Cal.day(tm, { all: true });        // „Heute“ zeigt immer alles – der Filter (Personen, Arten) gilt nur im Kalender
     const fe = Fer.at(d), feT = Fer.at(tm), au = Auto.on(), max = au ? 6 : 0;                          // im Auto steht der Feiertag schon oben im Band, und eine Karte darf nie höher als das Fenster werden
-    const agToday = '<div class="card grow"><h4>' + ic('cal') + ' Heute <small>' + Dt.fmt(d, 'day') + '</small>' + (au ? '' : h ? '<span class="holtag ' + h.t + '">' + esc(h.n) + '</span>' : fe ? '<span class="holtag fe">🏖️ ' + fe.t + '</span>' : '') + '</h4>' + agList(todayItems, d, 'Heute ist nichts eingetragen', max) + '</div>';
-    const agTom = '<div class="card"><h4>Morgen <small>' + Dt.fmt(tm, 'day') + '</small>' + (hol(tm) ? '<span class="holtag ' + hol(tm).t + '">' + esc(hol(tm).n) + '</span>' : feT && !fe ? '<span class="holtag fe">🏖️ ' + feT.t + ' beginnen</span>' : '') + '</h4>' + agList(tomItems, tm, 'Morgen ist noch frei', max && 4) + '</div>';
+    /* „Heute“ zeigt immer alles – der Filter (Personen, Arten) gilt nur im Kalender */
+    const agToday = () => '<div class="card grow"><h4>' + ic('cal') + ' Heute <small>' + Dt.fmt(d, 'day') + '</small>' + (au ? '' : h ? '<span class="holtag ' + h.t + '">' + esc(h.n) + '</span>' : fe ? '<span class="holtag fe">🏖️ ' + fe.t + '</span>' : '') + '</h4>' + agList(Cal.day(d, { all: true }), d, 'Heute ist nichts eingetragen', max) + '</div>';
+    const agTom = () => '<div class="card"><h4>Morgen <small>' + Dt.fmt(tm, 'day') + '</small>' + (hol(tm) ? '<span class="holtag ' + hol(tm).t + '">' + esc(hol(tm).n) + '</span>' : feT && !fe ? '<span class="holtag fe">🏖️ ' + feT.t + ' beginnen</span>' : '') + '</h4>' + agList(Cal.day(tm, { all: true }), tm, 'Morgen ist noch frei', max && 4) + '</div>';
     const uhr = () => '<div class="card clockcard"><div id="bigclock" class="big">' + Dt.hm(new Date()) + '</div><div class="bdate">' + Dt.fmt(d, 'dayLong') + '</div>' + (h ? '<div class="holtag ' + h.t + '">' + esc(h.n) + '</div>' : '') + '</div>';
     /* welche Karten, in welcher Reihenfolge: richtet jeder für sich ein (Heim) */
-    const K = { uhr, qk: () => Heim.knoepfe(), wx: () => wxCard(!UI.wide), mit: () => Mit.cards(), heute: () => agToday, morgen: () => agTom, bh: bhCard, hf: hfCard, sg: sgCard, rm: () => rmCard(UI.wide && !au), tk: taskSummary, ml: mealCard, sh: shopCard, nw: () => newsCard(3), cd: cdCard, tt: ttCard, al: nextAlarmCard, cam: camCard };
-    const karte = k => Heim.aus(k) ? '' : K[k](), stift = '<button class="lnk heimlnk" data-act="heimSet">' + ic('edit') + ' Startseite einrichten</button>', leer = '<div class="empty">Hier ist gerade alles ausgeblendet.</div>';
+    const K = { uhr, qk: () => Heim.knoepfe(), wx: () => wxCard(!UI.wide), mit: () => Mit.cards(), heute: agToday, morgen: agTom, bh: bhCard, hf: hfCard, sg: sgCard, rm: () => rmCard(UI.wide && !au), tk: taskSummary, ml: mealCard, sh: shopCard, nw: () => newsCard(3), cd: cdCard, tt: ttCard, al: nextAlarmCard, cam: camCard };
+    const karte = k => Heim.aus(k) ? '' : Heim.sicher(k, K[k]), kopf = f => Heim.sicher('', f), stift = '<button class="lnk heimlnk" data-act="heimSet">' + ic('edit') + ' Startseite einrichten</button>', leer = '<div class="empty">Hier ist gerade alles ausgeblendet.</div>';
     if (au) return Auto.html(karte);
-    if (UI.wide) { const c = Heim.cols().map(l => l.map(karte).join('')); c[0] = Weg.banner() + c[0]; const v = c.filter(Boolean); return '<div class="heute" data-n="' + v.length + '">' + v.map((x, i) => '<div class="hcol">' + x + (i === v.length - 1 ? stift : '') + '</div>').join('') + '</div>' + (v.length ? '' : leer + stift); }
-    return '<div class="pstack">' + Weg.banner() + accCard() + Rufname.ask() + (Heim.list().map(karte).join('') || leer) + stift + '</div>';
+    if (UI.wide) { const c = Heim.cols().map(l => l.map(karte).join('')); c[0] = kopf(() => Weg.banner()) + c[0]; const v = c.filter(Boolean); return '<div class="heute" data-n="' + v.length + '">' + v.map((x, i) => '<div class="hcol">' + x + (i === v.length - 1 ? stift : '') + '</div>').join('') + '</div>' + (v.length ? '' : leer + stift); }
+    return '<div class="pstack">' + kopf(() => Weg.banner()) + kopf(accCard) + kopf(() => Rufname.ask()) + (Heim.list().map(karte).join('') || leer) + stift + '</div>';
   },
   after(vw) { if (Auto.on()) return Auto.leg(vw); const g = $('.qkcard .qk', vw); if (g) Heim.sortier(g, true, l => Heim.qSet(l)); }
 };
@@ -4173,6 +4212,13 @@ const Heim = {
   set(u) { const w = this.wer(); if (w) Store.upd('hs/' + w, u); else { D.hs = JSON.parse(JSON.stringify({ ...(D.hs || {}), ...u }, (k, v) => v === null ? undefined : v)); saveDev(); UI.refresh(); } },
   reset() { const w = this.wer(); if (w) Store.del('hs/' + w); else { delete D.hs; saveDev(); UI.refresh(); } },
   aus(k) { return String(this.cfg().x || '').split(',').includes(k); },
+  /* Geht bei einer Karte etwas schief, fehlt nur sie – alle anderen stehen trotzdem da. Im Fehlerprotokoll steht es einmal, nicht bei jedem Zeichnen */
+  sicher(k, fn) {
+    try { return fn() || ''; } catch (e) {
+      const z = (k || 'Kopf') + ': ' + ((e && e.message) || e), da = this._err || (this._err = new Set()); if (!da.has(z)) { da.add(z); Log.add('Startseite, Karte ' + z + ' ' + String((e && e.stack) || '').split('\n')[1]); }
+      return HEIM[k] ? '<div class="card"><p class="hint">' + HEIM[k][1] + ' <b>' + esc(HEIM[k][0]) + '</b> lässt sich gerade nicht anzeigen. Der Rest der Seite geht weiter.</p></div>' : '';
+    }
+  },
   /* fehlt etwas in der gespeicherten Liste, kommt es hinter den Nachbarn, hinter dem es sonst auch steht */
   rein(out, std) { std.forEach((k, i) => { if (out.includes(k)) return; let j = i - 1; while (j >= 0 && !out.includes(std[j])) j--; out.splice(j < 0 ? 0 : out.indexOf(std[j]) + 1, 0, k); }); return out; },
   /* drei Spalten zum Einrichten gibt es nur am Tablet – im Auto verteilen sich die Karten von selbst (eine Liste, wie am Handy) */
@@ -4913,14 +4959,18 @@ let hhNeu = null;      // gerade eingetragen: diese Karten leuchten kurz auf
 /* Nichts davon darf versteckt sein: Art einblenden, „Jeden Tag“ oder „Ohne Datum“ aufklappen */
 function tkZeig(L) {
   if (Array.isArray(D.wf)) D.wf = D.wf.filter(x => !L.some(t => x === (Tk.isHH(t) ? 'hh' : 'tk')));
-  if (L.some(hhDaily)) D.wj = 1; if (L.some(t => t.k !== 'r' && !t.d)) D.wu = 1; saveDev();
-  hhNeu = new Set(L.map(t => t.id)); clearTimeout(tkZeig.t); tkZeig.t = setTimeout(() => { hhNeu = null; }, 7000);
+  if (L.some(hhDaily)) D.wj = 1; if (L.some(t => t.k !== 'r' && !t.d)) D.wu = 1; saveDev(); tkLeucht(L.map(t => t.id));
 }
+function tkLeucht(ids) { hhNeu = new Set(ids); clearTimeout(tkLeucht.t); tkLeucht.t = setTimeout(() => { hhNeu = null; }, 7000); }
 const tkHin = () => requestAnimationFrame(() => { const c = $('#view .hcard.neu'); if (c) c.scrollIntoView({ block: 'center', behavior: 'smooth' }); });
 /* welcher Reiter ist gerade offen: 'woche', 'monat' oder ''? */
 const tkHier = () => UI.cur === 'aufgaben' && /^(woche|monat)$/.test(UI.p.mode || '') ? UI.p.mode : '';
 /* wo eine Aufgabe mit späterem Datum jetzt steht. In Woche und Monat sieht man es an ihrem Tag – genannt wird es nur, wenn der Tag nicht mehr auf dem Blatt ist */
 const tkDa = d => { const h = tkHier(); return !h ? ' – steht jetzt unter „Demnächst“' : h === 'woche' && d > Dt.add(Woche.von(), 6) ? ' – zu sehen unter „Monat“' : ''; };
+/* Frist oder Erinnerung aus Woche oder Monat heraus eingetragen: hinspringen, aufleuchten lassen und sagen, wo sie steht */
+function tkSteht(id, d) {
+  const h = tkHier(); if (!h) return ''; tkLeucht([id]); if (h === 'monat') UI.p.sd = d; UI.render(); tkHin(); return d <= Dt.today() ? ' – steht bei heute' : ' – steht am ' + Dt.fmt(d, 'day') + tkDa(d);
+}
 /* eine Karte je Person – bei „offen“ und „einer für alle“ eine gemeinsame Karte */
 function hhCards(t, d, fix) {
   const ms = Tk.members(t, d);
@@ -5164,7 +5214,7 @@ function tkForm(id, pre) {
       if (sig(t) === sig(out)) { if (t.mv) out.mv = t.mv; if (t.sw) out.sw = t.sw; if (t.ss) out.ss = t.ss; }           // einmalige Ausnahmen gelten nur, solange Personen und Tage gleich bleiben
     }
     const wo = tkHier(), nid = id || uid(); if (wo && !t) { tkZeig([{ id: nid, ...out }]); if (UI.p.wm && !(out.m || []).includes(UI.p.wm)) UI.p.wm = ''; }
-    Store.set('tk/' + nid, JSON.parse(JSON.stringify(out))); sh.close(); Snd.ok(); if (wo && !t) { UI.render(); tkHin(); }
+    Store.set('tk/' + nid, JSON.parse(JSON.stringify(out))); sh.close(); Snd.ok(); if (wo && !t) { if (out.d) UI.p.sd = out.d; UI.render(); tkHin(); }
     toast((t ? 'Gespeichert' : 'Aufgabe angelegt ✓') + (wo && out.k === 'o' && (!out.d || out.d > td) ? !out.d ? wo === 'woche' ? ' – steht oben unter „Ohne Datum“' : ' – ohne Datum steht sie unter „Heute“' : (out.bis ? ' – bis ' : ' – steht am ') + Dt.fmt(out.d, 'day') + tkDa(out.d) : out.k === 'o' && out.d > td ? out.bis ? ' – steht ab heute in der Liste, bis ' + Dt.fmt(out.d, 'day') : ' – kommt ' + tkWann(out.d) + ' dran, steht unter „Demnächst“' : !t && rout && !Tk.onDay(out, td) && Tk.erst(out) ? ' – los geht es ' + tkAb(Tk.erst(out)) : ''));
     if (!t) Act.log('tk', 'hat die Aufgabe „' + out.t + '“ angelegt' + ((out.m || []).length ? ' (für ' + joinDe(out.m.map(x => M.name(x)).filter(Boolean)) + ')' : ''));
   });
@@ -5197,19 +5247,19 @@ const Woche = {
   /* ---- Einträge ---- { k Art, r Reihenfolge am Tag, m Personen, offen: noch zu tun, late: überfällig, e Bild, t Name, c Farbe, z Uhrzeit (für den Monat), html = Karte } */
   karte(o) {
     const ms = (o.m || []).filter(id => M.get(id)), dat = Object.entries(o.d || {}).map(([k, v]) => ' data-' + k + '="' + esc(v) + '"').join('');
-    return '<div class="tcw hcw"><button type="button" class="hcard wk-' + o.k + (o.late ? ' late' : '') + (o.done ? ' done' : '') + '" data-act="' + o.act + '"' + dat + ' style="--c:' + (ms.length === 1 ? M.c(ms[0]) : '#8C919B') + '"><span class="he">' + esc(o.e) + '</span><b>' + esc(o.t) + '</b><span class="hw' + (ms.length > 1 ? ' multi' : '') + '">' + (ms.length ? avs(ms, 22) : '') + '<span class="wk-s">' + esc(o.s).replace(/^überfällig( .*)/, 'überfällig<s>$1</s>') + '</span></span>' + (o.info ? '' : '<span class="tchk">' + ic('check') + '</span>') + '</button>' +
+    return '<div class="tcw hcw"><button type="button" class="hcard wk-' + o.k + (hhNeu && o.d && hhNeu.has(o.d.id) ? ' neu' : '') + (o.late ? ' late' : '') + (o.done ? ' done' : '') + '" data-act="' + o.act + '"' + dat + ' style="--c:' + (ms.length === 1 ? M.c(ms[0]) : '#8C919B') + '"><span class="he">' + esc(o.e) + '</span><b>' + esc(o.t) + '</b><span class="hw' + (ms.length > 1 ? ' multi' : '') + '">' + (ms.length ? avs(ms, 22) : '') + '<span class="wk-s">' + esc(o.s).replace(/^überfällig( .*)/, 'überfällig<s>$1</s>') + '</span></span>' + (o.info ? '' : '<span class="tchk">' + ic('check') + '</span>') + '</button>' +
       (o.mehr ? '<button type="button" class="tmore" data-act="' + o.mehr + '"' + dat + ' aria-label="' + esc(o.t) + ': ansehen oder ändern">⋮</button>' : '<span class="tmore"></span>') + '</div>';
   },
   aufgabe(t, d) {
     const ms = Tk.members(t, d), k = Tk.isHH(t) ? 'hh' : 'tk', ein = ms[0] === '_all' || Tk.ge(t, d);
-    return (ein ? [[ms[0], ms]] : ms.map(m => [m, [m]])).map(([mid, l]) => { const zu = Tk.isDone(t, d, mid); return { k, r: k === 'tk' ? 5 : 6, m: l, offen: !zu, late: !zu && t.k === 'o' && !!t.d && t.d < Dt.today(), e: t.ic || '✅', t: t.t, c: l.length === 1 && M.get(l[0]) ? M.c(l[0]) : '#8C919B', html: hhCard(t, d, mid, l) }; });
+    return (ein ? [[ms[0], ms]] : ms.map(m => [m, [m]])).map(([mid, l]) => { const zu = Tk.isDone(t, d, mid); return { id: t.id, k, r: k === 'tk' ? 5 : 6, m: l, offen: !zu, late: !zu && t.k === 'o' && !!t.d && t.d < Dt.today(), e: t.ic || '✅', t: t.t, c: l.length === 1 && M.get(l[0]) ? M.c(l[0]) : '#8C919B', html: hhCard(t, d, mid, l) }; });
   },
   frist1(e) {
     const late = Hf.days(e) < 0 && e.k !== 'g', wer = e.m && M.get(e.m) ? [e.m] : [];
-    return { k: 'hf', r: late ? 2 : 3, m: wer.length ? wer : Url.parents().map(m => m.id), offen: e.k !== 'g', late, e: e.ic || '🏠', t: e.t, c: '#E8A23A', html: this.karte({ k: 'hf', e: e.ic || '🏠', t: e.t, s: late ? Hf.late(e) : e.k === 'g' ? 'Garantie läuft ab' : e.k === 'f' ? 'Stichtag' : +e.iv ? Hf.ivText(e.iv) : 'Haus', m: wer, late, info: e.k === 'g', act: e.k === 'g' ? 'hfEdit' : 'hfDone', mehr: 'hfEdit', d: { id: e.id } }) };
+    return { id: e.id, k: 'hf', r: late ? 2 : 3, m: wer.length ? wer : Url.parents().map(m => m.id), offen: e.k !== 'g', late, e: e.ic || '🏠', t: e.t, c: '#E8A23A', html: this.karte({ k: 'hf', e: e.ic || '🏠', t: e.t, s: late ? Hf.late(e) : e.k === 'g' ? 'Garantie läuft ab' : e.k === 'f' ? 'Stichtag' : +e.iv ? Hf.ivText(e.iv) : 'Haus', m: wer, late, info: e.k === 'g', act: e.k === 'g' ? 'hfEdit' : 'hfDone', mehr: 'hfEdit', d: { id: e.id } }) };
   },
   zaehler(z) { const t = z.t + ' ablesen'; return { k: 'hf', r: 3, m: Url.parents().map(m => m.id), offen: true, e: z.ic || '📟', t, c: '#E8A23A', html: this.karte({ k: 'hf', e: z.ic || '📟', t, s: 'Zählerstand', act: 'hzAdd', mehr: 'hzOpen', d: { id: z.id } }) }; },
-  erinnerung(r) { const m = r.m || []; return { k: 'rm', r: 4, m, offen: !r.dn, e: '🔔', t: r.t, c: '#7B6CD9', z: r.at.slice(11), html: this.karte({ k: 'rm', e: '🔔', t: r.t, s: (r.at.slice(0, 10) < Dt.today() ? Dt.fmt(r.at.slice(0, 10), 'day') + ', ' : '') + r.at.slice(11) + ' Uhr', m, done: !!r.dn, act: 'rmTog', d: { id: r.id } }) }; },
+  erinnerung(r) { const m = r.m || []; return { id: r.id, k: 'rm', r: 4, m, offen: !r.dn, e: '🔔', t: r.t, c: '#7B6CD9', z: r.at.slice(11), html: this.karte({ k: 'rm', e: '🔔', t: r.t, s: (r.at.slice(0, 10) < Dt.today() ? Dt.fmt(r.at.slice(0, 10), 'day') + ', ' : '') + r.at.slice(11) + ' Uhr', m, done: !!r.dn, act: 'rmTog', d: { id: r.id } }) }; },
   liste(l, i) { return { k: 'ls', r: 7, m: [], offen: true, late: liLate(i), e: l.ic || '🛒', t: i.t, c: '#8C919B', z: i.tm || '', html: this.karte({ k: 'ls', e: l.ic || '🛒', t: i.t, s: (i.tm ? i.tm + ' Uhr · ' : '') + l.t, late: liLate(i), act: 'liTog', mehr: 'woListe', d: { l: l.id, i: i.id } }) }; },
   muell(f) { const s = Muell.sty(f); return { k: 'mu', r: 0, m: [], e: s.ic, t: s.n, c: s.c, html: '<div class="hmu" style="--c:' + s.c + '">' + s.ic + ' ' + esc(s.n) + '</div>' }; },
 
@@ -5262,7 +5312,7 @@ const Woche = {
   /* Knöpfe zum Ein- und Ausblenden, mit der Zahl der Einträge; davor die Personen */
   filter(T) {
     const A = this.aus(), fr = this.frist(), n = k => T.reduce((s, t) => s + t.l.filter(x => x.k === k).length, 0), wm = UI.p.wm || '', m = wm && wm !== '_all' && M.get(wm);
-    return '<div class="wo-f"><button type="button" class="wo-w' + (wm ? ' on' : '') + '" data-act="woWer">' + (m ? av(m, 24) + '<span>' + esc(m.n) + '</span>' : wm ? '<i class="hq">?</i><span>Wer Zeit hat</span>' : '<i>👪</i><span>Alle</span>') + '<em>▾</em></button>' +
+    return '<div class="wo-f" data-keep="wof"><button type="button" class="wo-w' + (wm ? ' on' : '') + '" data-act="woWer">' + (m ? av(m, 24) + '<span>' + esc(m.n) + '</span>' : wm ? '<i class="hq">?</i><span>Wer Zeit hat</span>' : '<i>👪</i><span>Alle</span>') + '<em>▾</em></button>' +
       WO_K.map(([k, e, t]) => { const z = n(k); if (k === 'hf' && fr === 'zu') return Hf.all().length || Hz.all().length ? '<button type="button" class="wo-k off" data-act="woPin">' + e + ' <span>' + esc(t) + '</span> 🔒</button>' : ''; return z ? '<button type="button" class="wo-k' + (A.has(k) ? ' off' : '') + '" data-act="woArt" data-k="' + k + '" aria-pressed="' + !A.has(k) + '">' + e + ' <span>' + esc(t) + '</span> <b>' + z + '</b></button>' : ''; }).join('') + '</div>';
   },
   /* aufklappbare Zeilen über der Woche */
@@ -5333,7 +5383,7 @@ const Woche = {
   zgross({ d, l }, z) {
     const h = hol(d), mu = l.filter(x => x.k === 'mu'), S = l.filter(x => x.k !== 'mu'), eng = S.length > z, hh = eng ? S.filter(x => x.k === 'hh') : [], E = eng && hh.length > 1 ? S.filter(x => x.k !== 'hh') : S, H = eng && hh.length > 1 ? hh : [], cap = z - (H.length ? 1 : 0), n = E.length > cap ? cap - 1 : cap;
     return '<button type="button" class="wm-c' + this.mcls(d, l) + '" data-act="woTagF" data-d="' + d + '" aria-label="' + this.sagt(d, l) + '"><span class="wm-n"><b>' + this.num(d) + '</b>' + (h ? '<small>' + esc(h.n) + '</small>' : '') + (mu.length ? '<u>' + mu.map(x => x.e).join('') + '</u>' : '') + '</span>' +
-      E.slice(0, n).map(x => '<span class="wm-l l-' + x.k + (x.offen ? '' : ' ok') + (x.late ? ' late' : '') + '" style="--c:' + x.c + '">' + esc(x.e) + ' ' + (x.z ? '<time>' + x.z + '</time> ' : '') + esc(x.t) + '</span>').join('') + (H.length ? '<span class="wm-l l-bi">' + H.slice(0, 7).map(x => '<i' + (x.offen ? '' : ' class="ok"') + '>' + esc(x.e) + '</i>').join('') + (H.length > 7 ? '+' + (H.length - 7) : '') + '</span>' : '') + (E.length > n ? '<em>+' + (E.length - n) + ' weitere</em>' : '') + '</button>';
+      E.slice(0, n).map(x => '<span class="wm-l l-' + x.k + (hhNeu && hhNeu.has(x.id) ? ' neu' : '') + (x.offen ? '' : ' ok') + (x.late ? ' late' : '') + '" style="--c:' + x.c + '">' + esc(x.e) + ' ' + (x.z ? '<time>' + x.z + '</time> ' : '') + esc(x.t) + '</span>').join('') + (H.length ? '<span class="wm-l l-bi">' + H.slice(0, 7).map(x => '<i' + (x.offen ? '' : ' class="ok"') + '>' + esc(x.e) + '</i>').join('') + (H.length > 7 ? '+' + (H.length - 7) : '') + '</span>' : '') + (E.length > n ? '<em>+' + (E.length - n) + ' weitere</em>' : '') + '</button>';
   },
   /* Tablet: ein Tag im Fenster, zum Abhaken */
   fenster(d) {
@@ -9893,7 +9943,7 @@ ACT.rmNew = a => {
   const n = new Date(Date.now() + 3600e3), tag = a && a.dataset && a.dataset.d || Dt.ymd(n);
   const sh = Sheet.open({ title: 'Neue Erinnerung', small: true, html: '<form class="frm"><input class="inp big" name="t" placeholder="Woran erinnern?" maxlength="100"><div class="row"><input class="inp" type="date" name="d" value="' + tag + '"><input class="inp" type="time" name="h" value="' + (tag === Dt.ymd(n) ? pad(n.getHours()) : '09') + ':00"></div><label class="lbl">Für wen?</label>' + F.members(D.m && !isWall() ? [D.m] : []) + '<p class="hint">Ton am Tablet; Mitteilung auf die Handys (mit Zwischenstation).</p><div class="row end"><button class="btn pri">Erinnern</button></div></form>' });
   const f = $('form', sh.el); setTimeout(() => f.t.focus(), 60);
-  f.addEventListener('submit', e => { e.preventDefault(); const v = F.read(f); if (!v.t.trim()) return; Store.set('rm/' + uid(), { t: v.t.trim(), at: v.d + 'T' + v.h, m: (v.m || []).filter(x => x !== '_all'), by: D.m || '' }); sh.close(); toast('Erinnerung gespeichert ✓'); Act.log('rm', 'hat die Erinnerung „' + v.t.trim() + '“ für ' + rmWhen(v.d + 'T' + v.h).replace(' · fällig', '') + ' angelegt'); });
+  f.addEventListener('submit', e => { e.preventDefault(); const v = F.read(f); if (!v.t.trim()) return; const id = uid(); Store.set('rm/' + id, { t: v.t.trim(), at: v.d + 'T' + v.h, m: (v.m || []).filter(x => x !== '_all'), by: D.m || '' }); sh.close(); toast('Erinnerung gespeichert ✓' + tkSteht(id, v.d)); Act.log('rm', 'hat die Erinnerung „' + v.t.trim() + '“ für ' + rmWhen(v.d + 'T' + v.h).replace(' · fällig', '') + ' angelegt'); });
 };
 ACT.rmTog = a => { const r = (S().rm || {})[a.dataset.id]; if (r) Store.set('rm/' + a.dataset.id + '/dn', r.dn ? null : Date.now()); };
 ACT.rmDel = a => Store.del('rm/' + a.dataset.id);
@@ -11356,8 +11406,9 @@ ACT.camSet = () => Lock.need('x', () => {
 const Acc = {
   t: {}, busy: {}, last: {},
   all() { return S().acc || {}; },
-  g(m) { return getP(S(), 'acc/' + m + '/g') || null; },
-  i(m) { return getP(S(), 'acc/' + m + '/i') || null; },
+  /* nur, was wirklich verbunden ist: Schaltet jemand noch, während die Verbindung gerade getrennt wird, bleibt sonst eine leere Hülle stehen */
+  g(m) { const x = getP(S(), 'acc/' + m + '/g'); return x && (x.e || x.r) ? x : null; },
+  i(m) { const x = getP(S(), 'acc/' + m + '/i'); return x && (x.e || x.p) ? x : null; },
   gReady() { const g = getP(S(), 'set/google'); return !!(g && g.id); },
   async call(a, extra = {}) {
     const w = Push.worker(); if (!w) throw new Error('Zuerst die Zwischenstation einrichten (Mehr → Einstellungen)');
@@ -24325,7 +24376,7 @@ function hfForm(e, pre) {
     const ids = []; for (const p of pics) { if (p.id) ids.push(p.id); else { const id = 'hf' + uid(); await Blobs.put(id, p.u); ids.push(id); } }
     o.ph = ids.length ? ids : null; for (const id of gone) Blobs.del(id);
     for (const key of Object.keys(o)) if (o[key] == null) delete o[key];
-    Store.set('hf/' + (e ? e.id : uid()), o); Snd.ok(); sh.close(); toast(e ? 'Gespeichert' : 'Eingetragen ✓' + (o.rem >= 0 ? ' – die App erinnert ' + Hf.remText(o.rem) : ''));
+    const id = e ? e.id : uid(); Store.set('hf/' + id, o); Snd.ok(); sh.close(); toast(e ? 'Gespeichert' : 'Eingetragen ✓' + tkSteht(id, o.d) + (o.rem >= 0 ? ' – die App erinnert ' + Hf.remText(o.rem) : ''));
   });
   if (!e && !src.t) setTimeout(() => { if (!isShared()) f.t.focus(); }, 250);
 }
