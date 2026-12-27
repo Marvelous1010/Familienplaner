@@ -622,7 +622,11 @@ const Pro = {
   st(id) { return getP(S(), 'ag/f/' + id) || {}; },
   hefte(id) { return Object.entries(this.st(id).h || {}).map(([k, h]) => ({ ...h, k, v: k.slice(0, 10), b: k.slice(11, 21) })).filter(h => (h.p || h.r) && h.b >= Dt.add(Dt.today(), -13)).sort((a, b) => a.v < b.v ? -1 : a.v > b.v ? 1 : a.b < b.b ? 1 : a.b > b.b ? -1 : a.k < b.k ? -1 : 1); },
   /* der laufende, sonst der nächste, sonst der letzte */
-  jetzt(id) { const td = Dt.today(), L = this.hefte(id), J = L.filter(h => h.v <= td && h.b >= td); return (J.length > 1 && J[0].r ? J.slice().sort((a, b) => a.v < b.v ? 1 : a.v > b.v ? -1 : (b.z || 0) - (a.z || 0))[0] : J[0]) || L.find(h => h.v > td) || L[L.length - 1]; },
+  /* welcher zuerst aufgeht: der von dieser Woche (Wochenprospekt vor Magazin); beginnt der nächste heute oder in zwei Tagen und es läuft nur ein Magazin, dann der */
+  jetzt(id) {
+    const td = Dt.today(), L = this.hefte(id), J = L.filter(h => h.v <= td && h.b >= td), kurz = h => Dt.diff(h.v, h.b) <= this.KURZ, best = M => M.sort((a, b) => a.v < b.v ? 1 : a.v > b.v ? -1 : (b.z || 0) - (a.z || 0))[0]; if (!J.length || !J[0].r || J[0].o) return J[0] || L.find(h => h.v > td) || L[L.length - 1];
+    return best(J.filter(kurz)) || L.filter(h => h.v > td && h.v <= Dt.add(td, 2) && kurz(h)).sort((a, b) => (b.z || 0) - (a.z || 0))[0] || best(J);
+  },
   wort(h) { const td = Dt.today(), lang = Dt.diff(h.v, h.b) > 10, z = h.b < td; if (h.o || lang && h.v <= td) return z ? 'Vorbei' : 'Aktuell'; const n = Math.round(Dt.diff(Dt.weekStart(td), Dt.weekStart(h.v)) / 7); return z ? (n < -1 ? 'Vorletzte Woche' : 'Letzte Woche') : n < 1 ? 'Diese Woche' : n === 1 ? 'Nächste Woche' : 'In ' + n + ' Wochen'; },
   spanne: h => h.o ? h.n : snDm(h.v) + ' bis ' + snDm(h.b),
   /* gibt es nichts zu tun, kommt null zurück (sonst zeichnete sich die Seite endlos neu) */
@@ -744,7 +748,7 @@ const Pro = {
     const seite = () => { if (!T.length) return ''; const r = sh.body.getBoundingClientRect(); return $$('.sn-p', box).filter(p => { const q = p.getBoundingClientRect(); return q.bottom > r.top + 60 && q.top < r.bottom - 60; }).map(p => (T[+p.dataset.n] || {}).t || '').join(' '); };
     const mal = async () => {
       const L = this.hefte(id), h = k === '*' ? null : L.find(y => y.k === k) || this.jetzt(id), alle = frei && (k === '*' || !h), m = this.MARKT[id] && this.st(id).m, u = alle ? frei : h ? h.f && !h.u ? h.f : h.u || this.url(id) : kim ? this.kim(id) : this.url(id), dop = {}; akt = h; for (const y of L) dop[y.v + y.b] = (dop[y.v + y.b] || 0) + 1;
-      wo.innerHTML = L.map(y => '<button type="button" class="chip" data-k="' + y.k + '" aria-pressed="' + !!(h && y.k === h.k) + '"><b>' + this.wort(y) + (vor && y.a > vor && y.b >= Dt.today() ? ' <i class="sn-neuch">neu</i>' : '') + '</b><small>' + esc(this.spanne(y) + (dop[y.v + y.b] > 1 && !y.o ? (n => n ? ' · ' + n : '')(this.zusatz(id, y)) : '')) + '</small></button>').join('') + (frei && L.length ? '<button type="button" class="chip" data-k="*" aria-pressed="' + !!alle + '"><b>Alle Angebote</b><small>Seite von ' + esc(x.n) + '</small></button>' : ''); wo.hidden = !wo.innerHTML;
+      wo.innerHTML = L.map(y => '<button type="button" class="chip" data-k="' + y.k + '" aria-pressed="' + !!(h && y.k === h.k) + '"><b>' + this.wort(y) + (vor && y.a > vor && y.b >= Dt.today() ? ' <i class="sn-neuch">neu</i>' : '') + '</b><small>' + esc(this.spanne(y) + (kim || dop[y.v + y.b] > 1 && !y.o ? (n => n ? ' · ' + n : '')(this.zusatz(id, y, dop[y.v + y.b] > 1)) : '')) + '</small></button>').join('') + (frei && L.length ? '<button type="button" class="chip" data-k="*" aria-pressed="' + !!alle + '"><b>Alle Angebote</b><small>Seite von ' + esc(x.n) + '</small></button>' : ''); wo.hidden = !wo.innerHTML;
       mk.innerHTML = '<div class="row c"><button type="button" class="btn pri" data-x="zl">🛒 Auf die Liste</button>' + (h && h.f && h.u ? '<a class="btn ghost" href="' + esc(h.f) + '" target="_blank" rel="noopener noreferrer">PDF ↗</a>' : '') + '<a class="btn ghost" href="' + esc(u) + '" target="_blank" rel="noopener noreferrer" aria-label="Im Browser öffnen">Browser ↗</a></div>' + (this.MARKT[id] ? '<button type="button" class="sn-qu" data-x="mk">📍 ' + (m ? esc(m.n) + ' · <u>ändern</u>' : '<u>Markt wählen</u>') + '</button>' : kim ? '<small class="sn-qu">Angezeigt über Kimbino, mit Werbung dazwischen</small>' : '');
       const neu = alle ? '*' : h ? h.k : ''; if (da === neu && (neu || this._h[id])) return; da = neu; if (h) k = h.k;
       if (alle) return rahmen(frei); if (h && h.r && h.u) return rahmen(h.u); if (!h && kim && !this._h[id]) return rahmen(this.kim(id)); sh.el.querySelector('.sheet').classList.remove('rah');
@@ -804,13 +808,17 @@ Object.assign(Pro, {
       if (!nr || !/^20\d\d-\d\d-\d\d$/.test(v || '') || !/^20\d\d-\d\d-\d\d$/.test(b || '') || b < td || L.some(x => x.nr === nr)) continue;
       L.push({ nr, v, b, u: 'https://www.kimbino.de' + u, z: +[...a.querySelectorAll('span')].map(x => x.textContent.trim()).find(t => /^\d{1,3}$/.test(t)) || 0, n: String(h && h.textContent || 'Prospekt').replace(/^Neuer /, '').trim().slice(0, 60), c: /^https:\/\/([a-z0-9-]+\.)*kimbicdn\.com\/[^"'<>\s]+$/.test(c) ? c : '' });
     }
-    /* Jahreskataloge und Zettel mit ein, zwei Seiten nur, wenn es sonst nichts gibt */
-    const nur = (M, f) => { const K = M.filter(f); return K.length ? K : M; };
-    for (const x of nur(nur(L, x => Dt.diff(x.v, x.b) <= 45), x => x.z > 3).sort((a, b) => a.v < b.v ? 1 : a.v > b.v ? -1 : b.z - a.z).slice(0, 5)) N[x.v + '_' + x.b + '_' + x.nr] = { r: 1, n: x.n, u: x.u, ...(x.z ? { z: x.z } : {}), ...(x.c ? { c: x.c } : {}) };
+    /* Jahreskataloge und Zettel mit ein, zwei Seiten nur, wenn es sonst nichts gibt; je drei, die laufen, und drei, die kommen; Wochenprospekte vor Magazinen */
+    const nur = (M, f) => { const K = M.filter(f); return K.length ? K : M; }, M = nur(nur(L, x => Dt.diff(x.v, x.b) <= 45), x => x.z > 3), lang = x => Dt.diff(x.v, x.b) > this.KURZ, ord = r => (a, b) => lang(a) - lang(b) || (a.v < b.v ? r : a.v > b.v ? -r : b.z - a.z);
+    for (const x of [...M.filter(x => x.v <= td).sort(ord(1)).slice(0, 3), ...M.filter(x => x.v > td).sort(ord(-1)).slice(0, 3)]) N[x.v + '_' + x.b + '_' + x.nr] = { r: 1, n: x.n, u: x.u, ...(x.z ? { z: x.z } : {}), ...(x.c ? { c: x.c } : {}) };
     this.tausch(H, N); return L.length ? {} : { k: 1 };
   },
-  /* zwei Prospekte aus derselben Woche: „Rewe Prospekt Bergisch Gladbach“ → „Bergisch Gladbach“, sonst die Seitenzahl */
-  zusatz(id, h) { const x = norm(this.von(id).n), n = String(h.n || ''), a = n.replace(/^.*?(Prospekt|Produktkatalog|Katalog)(?=$|[\s-])[\s-]*/i, ''), r = a !== n ? a.trim() : n.split(' ').filter(w => !x.includes(norm(w))).join(' '); return /^\d+$/.test(r) ? n : r && r.length < 40 ? r : h.z ? h.z + ' Seiten' : ''; },
+  /* Wie heißt er? „Rewe Prospekt Bergisch Gladbach“ → Bergisch Gladbach, „Rossmann Centaur“ → Centaur. Heißen zwei aus derselben Woche gleich, hilft die Seitenzahl (dop) */
+  KURZ: 16,
+  zusatz(id, h, dop) {
+    const x = norm(this.von(id).n) + ' ' + (this.KIM[id] || ''), n = String(h.n || ''), a = n.replace(/^(.*?[\s-])?(Prospekt|Produktkatalog|Katalog)(?=$|[\s-])[\s-]*/i, ''), r = a.split(' ').filter(w => !x.includes(norm(w).replace(/[’']/g, ''))).join(' ').replace(/^[\s–-]+/, '');
+    return /^\d+$/.test(a) ? n : r && r.length < 42 ? r : dop && h.z ? h.z + ' Seiten' : '';
+  },
   /* Segmüller: jedes Haus hat eine eigene Übersicht; es zählt das nächste */
   HAUS: [['pulheim', 51, 6.8], ['friedberg', 50.33, 8.75], ['weiterstadt', 49.9, 8.6], ['mannheim', 49.49, 8.47], ['parsdorf', 48.15, 11.79], ['nuernberg', 49.45, 11.08], ['stuttgart', 48.78, 9.18]],
   haus() { const c = setting('city', null), w = h => this.weit({ la: h[1], lo: h[2] }, c); return c ? this.HAUS.slice().sort((a, b) => w(a) - w(b))[0][0] : 'pulheim'; },
@@ -874,7 +882,7 @@ Object.assign(Pro, {
     const W = String(t || '').replace(/(\p{Ll})(\p{Lu})/gu, '$1 $2').split(/\s+/).map(w => w.replace(/^[^\p{L}]+|[^\p{L}]+$/gu, '')).filter(Boolean), K = new Map(), gross = w => /^\p{Lu}[\p{L}’'&-]{2,}$/u.test(w), schoen = w => w.split(' ').map(x => x === x.toUpperCase() ? x[0] + x.slice(1).toLowerCase() : x).join(' ');
     const nimm = (w, voll) => { const g = Ang.sache(w); if (!g || !voll && g.n < 1000 && w.length < 7) return; const y = g.k + '|' + Ang.stamm(g.y), a = K.get(y); if (!a || w.length > 3 && w.length < a.length && norm(a).endsWith(norm(w))) K.set(y, schoen(w)); };
     let zu = -1; W.forEach((w, i) => {
-      if (i === zu || !gross(w) || /^(im|in|aus|mit|ohne|für|zum|zur|nach|auf|von|vom|pro|je|ganze)$/i.test(W[i - 1] || '') || /^(ganze|pfand|obst|gem(ü|ue)se|pflanzen?|blumen|getränke|fleisch|wurst|fisch|backwaren|drogerie|haushalt)$/i.test(w)) return;
+      if (i === zu || !gross(w) || /^(im|in|aus|mit|ohne|für|zum|zur|nach|auf|von|vom|pro|je|ganze)$/i.test(W[i - 1] || '') || /^(ganze|pfand|obst|gem(ü|ue)se|pflanzen?|blumen|fleisch|wurst|fisch|backwaren|drogerie|haushalt|rezepte?|getränke?)$/i.test(w)) return;
       const z = W[i + 1]; if (z && gross(z)) { const g = Ang.sache(w + ' ' + z); if (g && g.n >= 2000) { zu = i + 1; return nimm(w + ' ' + z, 1); } } nimm(w);
     });
     const L = [...K.values()]; return L.filter(a => !L.some(b => b !== a && b.length > 3 && norm(a).endsWith(norm(b)))).slice(0, 30);      // „Markenbutter“ und „Butter“: Butter reicht
@@ -899,13 +907,16 @@ Object.assign(Pro, {
 for (const k of Object.keys(Pro.KIM)) Pro.HEFT[k] = 'm';
 Pro.HEFT.segmueller = 'x'; Pro.HEFT.centershop = 'c';
 
-const out = document.getElementById('o'), g = document.getElementById('g'), sag = t => { out.textContent += t + '\n'; }, bild = (u, n) => new Promise(r => { if (!u) return r('kein Bild'); const i = new Image(); i.referrerPolicy = 'no-referrer'; const t = setTimeout(() => r('zu langsam'), 20000); i.onload = () => { clearTimeout(t); if (n) { const f = document.createElement('figure'), c = document.createElement('figcaption'); c.textContent = n; f.append(i, c); g.append(f); } r(i.naturalWidth + 'x' + i.naturalHeight); }; i.onerror = () => { clearTimeout(t); r('FEHLT'); }; i.src = u; });
+const ALL = {}, KNAPP = true; Pro.st = id => ({ h: ALL[id] || {} }); const out = document.getElementById('o'), g = document.getElementById('g'), sag = t => { out.textContent += t + '\n'; }, bild = (u, n) => new Promise(r => { if (!u) return r('kein Bild'); const i = new Image(); i.referrerPolicy = 'no-referrer'; const t = setTimeout(() => r('zu langsam'), 20000); i.onload = () => { clearTimeout(t); if (n) { const f = document.createElement('figure'), c = document.createElement('figcaption'); c.textContent = n; f.append(i, c); g.append(f); } r(i.naturalWidth + 'x' + i.naturalHeight); }; i.onerror = () => { clearTimeout(t); r('FEHLT'); }; i.src = u; });
 (async () => {
-  out.textContent = ''; const t0 = Date.now(), A = ['netto','rewe','lidl','aldi','kaufland','norma','globus','mueller','rossmann','obi','ernstings','kik','action','woolworth','philipps','jysk','trinkgut'];
+  out.textContent = ''; const t0 = Date.now(), A = ['netto','rewe','edeka','norma','globus','mueller','rossmann','obi','toom','ernstings','jysk','hoeffner','porta','momax','ostermann','tchibo','dehner','ikea','xxxlutz','roller','poco','mediamarkt','fressnapf','ca','decathlon','babyone','sonderpreis','boss'];
   for (const id of A) { const H = {}, t1 = Date.now(); let e = '', z = {}; try { z = await Pro['hol_' + Pro.HEFT[id]](id, H) || {}; } catch (x) { e = String(x.message || x).slice(0, 90); }
+    ALL[id] = H; const J = Pro.jetzt(id); if (J) sag('=> ' + id + ': ' + Pro.wort(J) + ' ' + Pro.spanne(J) + ' · ' + J.n + ' · ' + (J.z || '') + (e ? ' · Fehler ' + e : '')); else sag('=> ' + id + ': keiner ' + e); if (KNAPP) { for (const h of Pro.hefte(id)) sag('     ' + Pro.wort(h) + ' ' + Pro.spanne(h) + ' · ' + Pro.zusatz(id, h, 1) + (h.c ? '' : ' (ohne Bild)')); continue; }
     const K = Object.keys(H).sort(); sag(id + ': ' + K.length + ' in ' + Math.round((Date.now() - t1) / 1000) + ' s' + (z.k ? ' · gerade keiner' : '') + (e ? ' · Fehler: ' + e : '')); let n = 0;
     for (const k of K) { const h = H[k], T = h.x ? JSON.parse(MEM[h.x].slice(8)) : null; sag('  ' + k + ' · ' + h.n + (h.z ? ' · ' + h.z + ' S.' : '') + ' · Bild ' + await bild(h.c, n++ ? '' : id) + (T ? ' · Text ' + Math.round(MEM[h.x].length / 1000) + ' kB' : '') + (h.u ? '' : ' · nur PDF')); if (T && k.slice(0, 10) <= Dt.add(Dt.today(), 2) && T_[id]) T.slice(0, T_[id]).forEach((t, i) => sag('    S' + (i + 1) + ': ' + Pro.dinge(t).join(', '))); }
   }
+  try { const t = await Ang.text(Pro.kim('ernstings')), d = Pro.doc(t), i = d.querySelector('a[data-brochure-id][href^="/ernstings-family/"] img'); sag('Ernstings Bild: ' + (i ? i.outerHTML.slice(0, 420) : 'kein img')); } catch (e) { sag('x ' + e); }
+  try { const f = JSON.parse(await Ang.text(Ang.FLY + Ang.LFD)).flyer; for (const n of [0, 2, 3]) { const t = Pro.rein(f.pages[n].altText + ' ' + f.pages[n].keyWords), W = t.split(' '); W.forEach((w, i) => { if (/^(Eis|Topf|Rose)$/.test(w.replace(/[^A-Za-z]/g, ''))) sag('   S' + (n + 1) + ' … ' + W.slice(Math.max(0, i - 3), i + 4).join(' ')); }); } } catch (e) { sag('y ' + e); }
   sag('fertig nach ' + Math.round((Date.now() - t0) / 1000) + ' s'); document.title = 'fertig';
 })();
-const T_ = {lidl:4,aldi:7,kaufland:5};</script></html>
+const T_ = {};</script></html>
