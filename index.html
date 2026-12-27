@@ -135,7 +135,7 @@ body.wide .grid2{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .fchip{display:inline-flex;align-items:center;gap:6px;padding:3px 12px 3px 3px;border-radius:99px;background:var(--card);border:1.5px solid var(--c);font-weight:650;font-size:13.5px;flex:none}.fchip.off{opacity:.4;border-color:var(--line);filter:grayscale(1)}
 .fchip.fset{padding:3px 12px 3px 9px;min-height:32px;--c:var(--line);color:var(--ink2);cursor:pointer}.fchip.fset .ic{width:17px;height:17px}.fchip.fset.act{--c:var(--acc);color:var(--acc);background:var(--acc2)}
 .calfs .chips{margin-top:8px}.calfs-w{margin-bottom:2px}.calfs-w .chip{flex:1}.calfs-k .chip{padding:4px 13px}
-.calt{min-width:0}
+.calt{min-width:0}@media (max-width:1129px){#top .zwei{display:flex;flex-direction:column;font-size:17.5px;line-height:1.2}#top .zwei small{margin:0;font-size:13px}}
 .month{flex:1;display:flex;flex-direction:column;background:var(--card);border-radius:var(--r);box-shadow:var(--sh);overflow:hidden;min-height:0}
 .mhead{display:grid;grid-template-columns:repeat(7,1fr);font-size:12.5px;font-weight:700;color:var(--ink3);text-transform:uppercase;letter-spacing:.04em;border-bottom:1px solid var(--line);flex:none}.mhead span{padding:8px 8px 6px}.mhead .we{color:var(--acc)}
 .mweeks{flex:1;display:grid;grid-template-rows:repeat(var(--rows),1fr);min-height:0}
@@ -211,7 +211,7 @@ body:not(.wide) .tcol{min-width:0;max-width:none;border-radius:20px}
 /* Essen */
 .mplan{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);overflow:hidden;max-width:1100px;margin:0 auto}
 .mp-h,.mp-r{display:grid;grid-template-columns:84px repeat(var(--slots),1fr);border-bottom:1px solid var(--line)}.mp-h span{padding:10px;font-weight:700;font-size:13px;color:var(--ink3)}
-.mp-r:last-child{border:0}.mp-r.today{background:var(--acc2)}.mp-r.past{opacity:.55}
+.mp-r:last-child{border:0}.mp-r.mo{box-shadow:0 -2px 0 0 var(--line)}.mp-r.today{background:var(--acc2)}.mp-r.past{opacity:.55}
 .mp-d{display:flex;flex-direction:column;justify-content:center;padding:8px 12px}.mp-d small{color:var(--ink3)}
 .mp-c{display:flex;align-items:center;gap:8px;padding:10px;border-left:1px solid var(--line);text-align:left;min-height:62px;min-width:0}.mp-c i{font-style:normal;font-size:26px}.mp-c span{font-weight:600;font-size:14.5px;overflow:hidden;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}.mp-c .plus{color:var(--ink3);font-size:22px;margin:auto}
 .rcgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}.rccard{background:var(--card);border-radius:18px;box-shadow:var(--sh);overflow:hidden;text-align:left;display:flex;flex-direction:column}
@@ -522,6 +522,15 @@ ol.steps{margin:0 0 10px;padding-left:20px;line-height:1.45}ol.steps li{margin:4
 .pl-d{width:46px;flex:none;display:flex;flex-direction:column;font-weight:900;font-size:15px;color:var(--ink2)}.pl-d small{font-size:11px;font-weight:700;color:var(--ink3)}
 .pl-t{flex:1;min-width:0;text-align:left}.pl-t b{font-size:15.5px;font-weight:800}.pl-t small{color:var(--ink3);font-size:12.5px;font-weight:600}
 .pl-note{margin-top:4px}
+/* Woche planen: ab wann und wie lange – gleich große Felder mit Datum; die Tage stehen in Reihen zu sieben */
+.plansheet .lbl small{font-weight:500;color:var(--ink3)}.plansheet .ew-g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}.ew-g .chip{flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:50px;padding:6px 3px;border-radius:15px;text-align:center;line-height:1.25}.ew-g .chip b{font-size:15px;font-weight:750;white-space:nowrap}.ew-g .chip small{font-size:12.5px;font-weight:600;opacity:.8;white-space:nowrap}@media (max-width:379px){.plansheet .ew-g{gap:5px}.ew-g .chip{padding:6px 1px}.ew-g .chip b{font-size:13px}.ew-g .chip small{font-size:11.5px}}.plansheet .ew-d[hidden]{display:none}.plansheet [data-f=g] .chip,.plansheet [data-f=sl] .chip{padding:4px 13px}
+.plansheet .plan-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}.plan-days .ew-l{grid-column:1/-1;margin:5px 2px 0;font-size:13.5px;font-weight:750;color:var(--ink2)}.plan-days .ew-l:first-child{margin-top:0}.plansheet .plan-days .chip{min-width:0;flex-direction:column;justify-content:center;gap:0;padding:5px 0;border-radius:13px;line-height:1.2}.ew-h b{color:var(--ink)}
+.plansheet .row.sticky,.planres .row.sticky{bottom:calc(-18px - var(--safe-b));margin:4px -18px 0;padding:20px 18px calc(12px + var(--safe-b));background:linear-gradient(transparent,var(--card) 22%)}body.wide .plansheet .row.sticky,body.wide .planres .row.sticky{border-radius:0 0 24px 24px}.ew-k{display:flex;align-items:baseline;gap:8px;margin:12px 2px 1px;font-size:16.5px;font-weight:800}.ew-k:first-child{margin-top:0}.ew-k small{font-size:13.5px;font-weight:600;color:var(--ink3)}.ew-err{margin:6px 0 0;padding:10px 12px;border-radius:14px;background:color-mix(in srgb,#E8A23A 18%,var(--card));font-size:14px;line-height:1.4}
+.mp-nx{display:flex;align-items:center;gap:12px;width:100%;max-width:1100px;margin:10px auto 0;padding:12px 16px;border-radius:18px;background:var(--card);box-shadow:var(--sh);text-align:left}.mp-nx span{flex:1;min-width:0}.mp-nx b{display:flex;align-items:center;gap:3px;font-size:15.5px;font-weight:750}.mp-nx small{font-size:13px;color:var(--ink3)}.mp-nx .ic{width:20px;height:20px;color:var(--acc)}[data-theme=dark] .mp-nx{border:1px solid var(--line);box-shadow:none}
+/* Handy: Knöpfe in eine Zeile, schmale Datumsspalte, vergangene Tage flacher; bei drei Mahlzeiten steht das Bild über dem Namen, der so die ganze Breite hat */
+body:not(.wide) .mp-ai{gap:6px}body:not(.wide) .mp-ai .btn{flex:1 0 auto;justify-content:center;min-height:42px;padding:0 9px;font-size:14px;gap:4px}@media (max-width:379px){body:not(.wide) .mp-ai .btn{padding:0 6px;font-size:12.8px}}.planres .pl-t b{white-space:normal;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:anywhere}
+body:not(.wide) .mp-h,body:not(.wide) .mp-r{grid-template-columns:47px repeat(var(--slots),minmax(0,1fr))}body:not(.wide) .mp-h span{padding:10px 6px;white-space:nowrap}body:not(.wide) .mp-r.past .mp-c{min-height:46px}
+body:not(.wide) .s3 .mp-c.set{flex-direction:column;align-items:flex-start;justify-content:center;gap:1px;padding:6px 5px 7px 7px}body:not(.wide) .s3 .mp-c.set i{font-size:18px;line-height:1.2}body:not(.wide) .mp-c span{hyphens:auto;-webkit-hyphens:auto;overflow-wrap:break-word;line-height:1.25}body:not(.wide) .s3 .mp-h span{font-size:12px}
 .ib.spin{animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
 .fr-card{padding:12px 14px;margin-bottom:10px}.fr-h{display:flex;gap:10px;align-items:center}.fr-h b{display:block;font-size:16px}.fr-h small{color:var(--ink3);font-size:12.5px}
 .fr-miss{margin:8px 0;font-size:13.5px;color:var(--ink2)}.fr-miss.ok{color:var(--ok);font-weight:700}
@@ -2459,7 +2468,7 @@ html.nozoom{touch-action:pan-x pan-y}
 </style>
 </head>
 <body>
-<!-- Familienplaner · Version 1.63.3 · Stand 27.12.2026 15:32 -->
+<!-- Familienplaner · Version 1.64.0 · Stand 27.12.2026 16:58 -->
 <div class="app"><nav id="rail"></nav><div id="main"><header id="top"></header><section id="view"></section><nav id="tabs"></nav></div></div>
 <button id="fab" aria-label="Neu" style="display:none"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
 <div id="sheets"></div><div id="toasts"></div>
@@ -2502,7 +2511,7 @@ html.nozoom{touch-action:pan-x pan-y}
 <script>
 'use strict';
 /* ===== Familienplaner · Kern ===== */
-const APP_V = '1.63.3', APP_STAND = '27.12.2026 15:32', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
+const APP_V = '1.64.0', APP_STAND = '27.12.2026 16:58', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -5723,14 +5732,17 @@ ACT.ptWeek = () => Lock.need('x', () => {
 });
 
 /* ===== Ansicht: Essensplan & Rezepte ===== */
-const esWeek = () => UI.p.w || Dt.weekStart(Dt.today());
+/* Der Plan zeigt immer sieben Tage am Stück: von selbst ab heute, sonst ab dem Tag, zu dem geblättert oder für den geplant wurde (UI.p.w) */
+const esAb = () => UI.p.w || Dt.today();
+const esTag = d => Dt.WDS[Dt.dow(d) - 1];
 const esSeg = () => '<div class="segbar"><button class="' + (UI.p.tab !== 'rez' && UI.p.tab !== 'kal' ? 'on' : '') + '" data-act="esTab" data-v="">Wochenplan</button><button class="' + (UI.p.tab === 'rez' ? 'on' : '') + '" data-act="esTab" data-v="rez">Rezepte</button><button class="' + (UI.p.tab === 'kal' ? 'on' : '') + '" data-act="esTab" data-v="kal">Kalorien</button></div>';
 V.essen = {
   fab: true,
   title() {
     if (UI.p.tab === 'rez') return '<h2>Rezepte</h2>';
     if (UI.p.tab === 'kal') return '<h2>Kalorien-Tagebuch</h2>';
-    const a = esWeek(); return '<button class="ib" data-act="esNav" data-n="-1">' + ic('l') + '</button><h2 class="calt">KW ' + Dt.kw(a) + ' <small>' + Dt.fmt(a, 'dm') + ' – ' + Dt.fmt(Dt.add(a, 6), 'dm') + '</small></h2><button class="ib" data-act="esNav" data-n="1">' + ic('r') + '</button>';
+    const a = esAb(), e = Dt.add(a, 6), k = Dt.kw(a), k2 = Dt.kw(e);
+    return '<button class="ib" data-act="esNav" data-n="-1" aria-label="Sieben Tage zurück">' + ic('l') + '</button><h2 class="calt zwei">Ab ' + PlanW.ab(a, 1) + ' <small>' + PlanW.span(a) + (UI.wide ? ' · KW ' + k + (k2 === k ? '' : '/' + k2) : '') + '</small></h2><button class="ib" data-act="esNav" data-n="1" aria-label="Sieben Tage weiter">' + ic('r') + '</button>';
   },
   tools() {
     return (UI.wide ? esSeg() : '') +
@@ -5755,27 +5767,30 @@ V.essen = {
       const ban = tests.length && rk === 'all' && !q ? '<button type="button" class="tr-ban" data-act="rcKindF" data-v="tr"><span class="te sm">🧪</span><span class="mrow-t"><b>' + plural(tests.length, 'neues Rezept', 'neue Rezepte') + ' zum Testen</b><small>Neu von Claude – noch nicht bei deinen Rezepten</small></span><span class="tr-go">›</span></button>' : '';
       return head + ban + (l.length ? '<div class="rcgrid">' + l.map(card).join('') + '</div>' : '<div class="empty">' + (q ? 'Nichts gefunden.' : 'Noch keine Rezepte. Speichere eure Lieblingsgerichte mit Zutaten – dann landen sie mit einem Tipp auf der Einkaufsliste.') + '</div>');
     }
-    const a = esWeek(), sl = Meal.slots(), td = Dt.today();
+    const a = esAb(), sl = Meal.slots(), td = Dt.today(), W7 = Array.from({ length: 7 }, (_, i) => Dt.add(a, i));
     let h = '<div class="mp-ai"><button class="btn pri" data-act="esPlan">✨ Woche planen</button><button class="btn ghost" data-act="esFridge">📷 ' + (UI.wide ? 'Kühlschrank: Was koche ich?' : 'Was koche ich?') + '</button><button class="btn ghost" data-act="tasteList">👎' + (Taste.count() ? ' ' + Taste.count() : '') + (UI.wide ? ' Mag ich nicht' : '') + '</button>' +
       (AI.on() ? '' : '<small>mit Claude · <button class="lnk" data-act="go" data-v="claude">verbinden</button></small>') + '</div>';
-    h += '<div class="mplan" style="--slots:' + sl.length + '"><div class="mp-h"><span></span>' + sl.map(([k, t, e]) => '<span>' + e + ' ' + t + '</span>').join('') + '</div>';
-    for (let i = 0; i < 7; i++) {
-      const d = Dt.add(a, i);
-      h += '<div class="mp-r' + (d === td ? ' today' : '') + (d < td ? ' past' : '') + '"><span class="mp-d"><b>' + Dt.WDS[i] + '</b><small>' + Dt.fmt(d, 'dm') + '</small></span>' + sl.map(([k]) => { const v = Meal.get(d, k); return '<button class="mp-c' + (v ? ' set' : '') + '" data-act="mlPick" data-d="' + d + '" data-s="' + k + '">' + (v ? '<i>' + Meal.icon(v) + '</i><span>' + esc(Meal.label(v)) + '</span>' + (v.r && Rc.trial(Rc.get(v.r)) ? '<em class="mp-tr" title="zum Testen">🧪</em>' : '') : '<span class="plus">+</span>') + (Meal.dessert(d, k) ? '<small class="mp-n">' + Meal.icon(Meal.dessert(d, k)) + ' ' + esc(Meal.label(Meal.dessert(d, k))) + '</small>' : '') + '</button>'; }).join('') + '</div>' +
-        (Meal.bake(d).length ? '<button class="mp-bk" data-act="bkPick" data-d="' + d + '"><span>🧁 ' + Dt.WDS[i] + ':</span> ' + Meal.bake(d).map(b => esc(Meal.label(b))).join(' · ') + '</button>' : '');
+    h += '<div class="mplan' + (sl.length > 2 ? ' s3' : '') + '" style="--slots:' + sl.length + '"><div class="mp-h"><span></span>' + sl.map(([k, t, e]) => '<span>' + e + ' ' + t + '</span>').join('') + '</div>';
+    for (const d of W7) {
+      h += '<div class="mp-r' + (d === td ? ' today' : '') + (d < td ? ' past' : '') + (d > a && Dt.dow(d) === 1 ? ' mo' : '') + '"><span class="mp-d"><b>' + esTag(d) + '</b><small>' + (d === td ? 'heute' : Dt.fmt(d, UI.wide ? 'dm' : 'short')) + '</small></span>' + sl.map(([k]) => { const v = Meal.get(d, k); return '<button class="mp-c' + (v ? ' set' : '') + '" data-act="mlPick" data-d="' + d + '" data-s="' + k + '">' + (v ? '<i>' + Meal.icon(v) + '</i><span>' + esc(Meal.label(v)) + '</span>' + (v.r && Rc.trial(Rc.get(v.r)) ? '<em class="mp-tr" title="zum Testen">🧪</em>' : '') : '<span class="plus">+</span>') + (Meal.dessert(d, k) ? '<small class="mp-n">' + Meal.icon(Meal.dessert(d, k)) + ' ' + esc(Meal.label(Meal.dessert(d, k))) + '</small>' : '') + '</button>'; }).join('') + '</div>' +
+        (Meal.bake(d).length ? '<button class="mp-bk" data-act="bkPick" data-d="' + d + '"><span>🧁 ' + esTag(d) + ':</span> ' + Meal.bake(d).map(b => esc(Meal.label(b))).join(' · ') + '</button>' : '');
     }
-    /* Rezepte dieser Woche: voller Name und wann – Antippen öffnet das Rezept (im Plan selbst ist der Name oft abgeschnitten) */
-    const wk = new Map(), put = (v, i, w) => { const r = v && v.r && Rc.get(v.r); if (!r) return; const e = wk.get(r.id) || { r, w: [] }; e.w.push(Dt.WDS[i] + (w ? ' ' + w : '')); wk.set(r.id, e); };
-    for (let i = 0; i < 7; i++) { const d = Dt.add(a, i); for (const [k, t] of sl) { put(Meal.get(d, k), i, sl.length > 1 ? t : ''); put(Meal.dessert(d, k), i, 'Nachtisch'); } for (const b of Meal.bake(d)) put(b, i, 'Backen'); }
-    const wkl = wk.size ? '<h4 class="wk-h">📖 Rezepte dieser Woche <small>antippen zum Ansehen</small></h4><div class="card list wk-list">' + [...wk.values()].map(({ r, w }) => { const kc = Kcal.get(r); return '<button type="button" class="mrow wk-r" data-act="rcOpen" data-r="' + r.id + '"><span class="te sm">' + esc(r.ic || '🍽️') + '</span><div class="mrow-t"><b>' + esc(r.t) + (Rc.trial(r) ? ' <span class="new tr">🧪 zum Testen</span>' : '') + '</b><small>' + esc([w.join(', '), r.min ? r.min + ' Min.' : '', kc ? Kcal.fmt(kc.v) + ' kcal' + Kcal.unit(kc) : ''].filter(Boolean).join(' · ')) + '</small></div><span class="tr-go">›</span></button>'; }).join('') + '</div>' : '';
-    return h + '</div>' + wkl + '<div class="mp-more"><button class="btn ghost" data-act="bkPick">🧁 Backen planen</button><span class="hint">Nachtisch: einfach auf eine Mahlzeit tippen → „🍮 Nachtisch“.</span></div><p class="hint c">Tipp: „Was fehlt?“ sammelt die Zutaten für Essen, Nachtisch und Backen der ganzen Woche.</p>';
+    /* Rezepte in diesen sieben Tagen: voller Name und wann – Antippen öffnet das Rezept (im Plan selbst ist der Name oft abgeschnitten) */
+    const wk = new Map(), put = (v, d, w) => { const r = v && v.r && Rc.get(v.r); if (!r) return; const e = wk.get(r.id) || { r, w: [] }; e.w.push(esTag(d) + (w ? ' ' + w : '')); wk.set(r.id, e); };
+    for (const d of W7) { for (const [k, t] of sl) { put(Meal.get(d, k), d, sl.length > 1 ? t : ''); put(Meal.dessert(d, k), d, 'Nachtisch'); } for (const b of Meal.bake(d)) put(b, d, 'Backen'); }
+    const wkl = wk.size ? '<h4 class="wk-h">📖 Rezepte in diesem Plan <small>antippen zum Ansehen</small></h4><div class="card list wk-list">' + [...wk.values()].map(({ r, w }) => { const kc = Kcal.get(r); return '<button type="button" class="mrow wk-r" data-act="rcOpen" data-r="' + r.id + '"><span class="te sm">' + esc(r.ic || '🍽️') + '</span><div class="mrow-t"><b>' + esc(r.t) + (Rc.trial(r) ? ' <span class="new tr">🧪 zum Testen</span>' : '') + '</b><small>' + esc([w.join(', '), r.min ? r.min + ' Min.' : '', kc ? Kcal.fmt(kc.v) + ' kcal' + Kcal.unit(kc) : ''].filter(Boolean).join(' · ')) + '</small></div><span class="tr-go">›</span></button>'; }).join('') + '</div>' : '';
+    /* gleich weiter: von heute zu den nächsten sieben Tagen, von überall sonst zurück zu heute */
+    const zw = a === td ? Dt.add(a, 7) : td, zn = PlanW.zahl(zw);
+    const nx = '<button type="button" class="mp-nx" data-act="esGeh" data-w="' + zw + '">' + (a === td ? '' : ic('l')) + '<span><b>' + (a === td ? 'Die nächsten 7 Tage' + ic('r') : 'Zurück zu heute') + '</b><small>' + PlanW.span(zw) + ' · ' + (zn ? plural(zn, 'Gericht', 'Gerichte') + ' geplant' : 'noch nichts geplant') + '</small></span></button>';
+    return h + '</div>' + nx + wkl + '<div class="mp-more"><button class="btn ghost" data-act="bkPick">🧁 Backen planen</button><span class="hint">Nachtisch: einfach auf eine Mahlzeit tippen → „🍮 Nachtisch“.</span></div><p class="hint c">Tipp: Der Einkaufswagen oben sammelt die Zutaten für alles, was hier geplant ist – Essen, Nachtisch und Backen.</p>';
   }
 };
 document.addEventListener('input', e => { if (e.target.dataset && e.target.dataset.k === 'rq') { UI.p.rq = e.target.value; debouncedCal(); } });
 ACT.esTab = a => { UI.p.tab = a.dataset.v; UI.render(); };
 /* neue Kalorien von Claude → Rezeptkarten gleich auffrischen */
 document.addEventListener('fp-kcal', () => { if (UI.cur === 'essen' && UI.p.tab === 'rez') UI.refresh(); });
-ACT.esNav = a => { UI.p.w = Dt.add(esWeek(), 7 * +a.dataset.n); UI.render(); };
+ACT.esGeh = a => { UI.p.w = a.dataset.w === Dt.today() ? '' : a.dataset.w; UI.render(); const v = $('#view'); if (v) v.scrollTop = 0; };
+ACT.esNav = a => { const w = Dt.add(esAb(), 7 * +a.dataset.n); UI.p.w = w === Dt.today() ? '' : w; UI.render(); };
 ACT.mlPick = a => Lock.need('ls', () => {
   /* eine Mahlzeit planen – oben umschalten auf „🍮 Nachtisch“ dazu */
   const d = a.dataset.d, sk = a.dataset.s, slot = SLOTS.find(x => x[0] === sk), nach = a.dataset.n === '1', cur = nach ? Meal.dessert(d, sk) : Meal.get(d, sk), path = (nach ? 'mn/' : 'ml/') + d + '/' + sk;
@@ -5840,7 +5855,7 @@ function qFmt(units) {
 function shopNeed(entries) {
   const map = new Map();
   for (const e of entries) {
-    const r = Rc.get(e.r); if (!r) continue; const f = r.por && e.p ? e.p / r.por : 1;
+    const r = Rc.get(e.r); if (!r) continue; const f = r.por && e.p ? e.p / r.por : e.x || 1;
     for (const line of Rc.ings(r)) {
       const x = qParse(line), k = qKey(x.t); if (!k) continue;
       const it = map.get(k) || { k, t: x.t, units: new Map(), rs: new Set(), plain: false };
@@ -5850,9 +5865,10 @@ function shopNeed(entries) {
   }
   return [...map.values()].map(it => ({ ...it, q: qFmt(it.units), c: guessCat(it.t) }));
 }
-/* Einkaufen: welche Rezepte (Woche oder Auswahl), Portionen, was fehlt */
+/* Einkaufen: welche Rezepte (Plan oder Auswahl), Portionen, was fehlt. Steht ein Gericht mehrmals auf dem Plan, wird auch mehrmals dafür eingekauft */
 function shopSheet(entries) {
-  entries = entries.map(e => { const r = Rc.get(e.r); return r ? { ...e, p: e.p || r.por || 4 } : null; }).filter(Boolean);
+  const mal = e => Math.max(1, (e.d || []).length);
+  entries = entries.map(e => { const r = Rc.get(e.r); return r ? { ...e, p: e.p || (r.por || 4) * mal(e), x: r.por || e.p ? 1 : mal(e) } : null; }).filter(Boolean);
   if (!entries.length) { toast('Keine Rezepte mit Zutaten ausgewählt'); return; }
   const shops = Ls.shop(); if (!shops.length) { toast('Lege zuerst eine Einkaufsliste an'); return; }
   let lid = shops[0].id, picked = new Set(), hints = {}, asked = false;
@@ -5905,7 +5921,7 @@ function shopSheet(entries) {
   };
   const count = () => { const n = [...picked].length; ok.disabled = !n; ok.textContent = n ? plural(n, 'Sache', 'Sachen') + ' auf die Einkaufsliste' : 'Auf die Einkaufsliste'; };
   s.el.addEventListener('click', async e => {
-    const pm = e.target.closest('[data-pm]'); if (pm) { const en = entries[+pm.dataset.e]; en.p = clamp(en.p + +pm.dataset.pm, 1, 40); draw(); return; }
+    const pm = e.target.closest('[data-pm]'); if (pm) { const en = entries[+pm.dataset.e]; en.p = clamp(en.p + +pm.dataset.pm, 1, 99); draw(); return; }
     const al = e.target.closest('[data-all]'); if (al) { picked = new Set(al.dataset.all === '1' ? rows().filter(it => !(it.there && it.full)).map(it => it.k) : []); draw(); return; }
     const b = e.target.closest('[data-x]'); if (!b) return;
     if (b.dataset.x === '0') return s.close();
@@ -5929,18 +5945,25 @@ function shopSheet(entries) {
   });
   draw();
 }
-/* Einkaufen für die Woche: alle eingeplanten Rezepte ab heute */
+/* was an diesen Tagen gekocht und gebacken wird: Rezept → Tage */
+function shopTage(l) {
+  const m = new Map(), take = (v, d) => { if (v && v.r && Rc.get(v.r)) { const e = m.get(v.r) || { r: v.r, d: [] }; e.d.push(d); m.set(v.r, e); } };
+  for (const d of l) { for (const [k] of SLOTS) { take(Meal.get(d, k), d); take(Meal.dessert(d, k), d); } for (const b of Meal.bake(d)) take(b, d); }
+  return m;
+}
+/* 🛒 „Was fehlt?“ gilt ab dem Tag, mit dem der Plan auf dem Bildschirm anfängt (nie für Vergangenes). Steht nach diesen sieben Tagen noch mehr auf dem Plan, fragt der Wagen, bis wann eingekauft wird */
 ACT.esShop = () => {
-  const a = esWeek(), from = a < Dt.today() ? Dt.today() : a, m = new Map();
-  const take = (v, d) => { if (v && v.r && Rc.get(v.r)) { const e = m.get(v.r) || { r: v.r, d: [] }; e.d.push(d); m.set(v.r, e); } };
-  for (let d = from; d <= Dt.add(a, 6); d = Dt.add(d, 1)) { for (const [k] of SLOTS) { take(Meal.get(d, k), d); take(Meal.dessert(d, k), d); } for (const b of Meal.bake(d)) take(b, d); }
-  if (!m.size) { toast('Für diese Woche sind noch keine Rezepte eingeplant'); return; }
-  shopSheet([...m.values()]);
+  const td = Dt.today(), von = esAb() < td ? td : esAb(), l = PlanW.tage(von, 63), voll = l.filter(d => shopTage([d]).size), O = [];
+  if (!voll.length) { toast((von === td ? 'Es' : 'Ab ' + PlanW.ab(von)) + ' sind noch keine Rezepte eingeplant'); return; }
+  for (let i = 6; i < 63; i += 7) { const bis = voll.filter(d => d <= l[i]).pop(); if (bis && !O.some(x => x.v === bis)) O.push({ v: bis, n: shopTage(l.filter(d => d <= bis)).size }); }
+  const los = bis => shopSheet([...shopTage(l.filter(d => d <= bis)).values()]);
+  if (O.length === 1) return los(O[0].v);
+  UI.choose('🛒 Bis wann einkaufen?', O.map(x => ({ t: 'Bis ' + Dt.fmt(x.v, 'day') + ' <small>' + plural(x.n, 'Rezept', 'Rezepte') + '</small>', v: x.v }))).then(v => { if (v) los(v); });
 };
 /* Einkaufen für frei gewählte Rezepte (die eingeplanten sind schon angehakt) */
 ACT.rcShopPick = () => {
   const rs = Rc.all().filter(r => Rc.ings(r).length); if (!rs.length) { toast('Noch keine Rezepte mit Zutaten'); return; }
-  const a = esWeek(), plan = new Set(); for (let d = Dt.today(); d <= Dt.add(Dt.today(), 7); d = Dt.add(d, 1)) for (const [k] of SLOTS) { const v = Meal.get(d, k); if (v && v.r) plan.add(v.r); } void a;
+  const plan = new Set(); for (let d = Dt.today(); d <= Dt.add(Dt.today(), 7); d = Dt.add(d, 1)) for (const [k] of SLOTS) { const v = Meal.get(d, k); if (v && v.r) plan.add(v.r); }
   const s = Sheet.open({ title: '🛒 Für welche Rezepte einkaufen?', html: '<div class="card list">' + rs.map(r => '<label class="mrow"><input type="checkbox" data-r="' + r.id + '"' + (plan.has(r.id) ? ' checked' : '') + '><span class="te sm">' + esc(r.ic || '🍽️') + '</span><div class="mrow-t"><b>' + esc(r.t) + '</b>' + (plan.has(r.id) || Rc.trial(r) ? '<small>' + [plan.has(r.id) ? 'eingeplant' : '', Rc.trial(r) ? '🧪 zum Testen' : ''].filter(Boolean).join(' · ') + '</small>' : '') + '</div></label>').join('') + '</div>' +
     '<div class="row end sticky"><button class="btn ghost" data-x="0">Abbrechen</button><button class="btn pri" data-x="1">Weiter</button></div>' });
   s.el.addEventListener('click', e => {
@@ -6065,10 +6088,10 @@ ACT.rcKindF = a => { UI.p.rk = a.dataset.v; UI.refresh(); };
 ACT.kcNow = a => { a.disabled = true; a.textContent = 'läuft …'; Kcal.batch(true); };
 /* 🧁 Backen planen: Tag wählen, Rezept aus „Backen“ oder frei eintippen */
 ACT.bkPick = a => Lock.need('ls', () => {
-  const wk = esWeek(), td = Dt.today(); let d = (a && a.dataset && a.dataset.d) || (td >= wk && td <= Dt.add(wk, 6) ? td : wk);
+  const wk = esAb(), td = Dt.today(); let d = (a && a.dataset && a.dataset.d) || (td >= wk && td <= Dt.add(wk, 6) ? td : wk);
   const days = Array.from({ length: 7 }, (_, i) => Dt.add(wk, i));
   const rs = () => Rc.all().filter(r => rcKind(r) === 'b');
-  const sh = Sheet.open({ title: '🧁 Backen planen', cls: 'bksheet', html: '<label class="lbl">Wann?</label><div class="chips bk-days">' + days.map((x, i) => '<button type="button" class="chip" data-day="' + x + '" aria-pressed="' + (x === d) + '">' + Dt.WDS[i] + ' ' + Dt.fmt(x, 'dm') + '</button>').join('') + '</div>' +
+  const sh = Sheet.open({ title: '🧁 Backen planen', cls: 'bksheet', html: '<label class="lbl">Wann?</label><div class="chips bk-days">' + days.map(x => '<button type="button" class="chip" data-day="' + x + '" aria-pressed="' + (x === d) + '">' + esTag(x) + ' ' + Dt.fmt(x, 'dm') + '</button>').join('') + '</div>' +
     '<div class="bk-cur"></div><label class="lbl">Was backen wir?</label><div class="row"><input class="inp" id="bkx" placeholder="z. B. Zimtsterne, Apfelkuchen"><button class="btn pri" id="bkok">OK</button></div>' +
     '<div class="list bk-list">' + (rs().map(r => '<button class="mrow pick" data-r="' + r.id + '"><span class="te sm">' + esc(r.ic || '🧁') + '</span><div class="mrow-t"><b>' + esc(r.t) + '</b>' + (r.min ? '<small>' + r.min + ' Min.</small>' : '') + '</div></button>').join('') || '<p class="hint">Noch keine Back-Rezepte. Unter Rezepte → 🧁 Backen anlegen – per Kochbuch-Foto, Link oder Online-Suche.</p>') + '</div>' });
   const cur = () => { const l = Meal.bake(d); $('.bk-cur', sh.el).innerHTML = l.length ? '<label class="lbl">Schon geplant</label><div class="list">' + l.map(b => '<div class="mrow"><span class="te sm">' + esc(Meal.icon(b) === '🍽️' ? '🧁' : Meal.icon(b)) + '</span><div class="mrow-t"><b>' + esc(Meal.label(b)) + '</b></div><button class="ib" data-del="' + b.id + '" aria-label="Entfernen">' + ic('x') + '</button></div>').join('') + '</div>' : ''; };
@@ -9907,7 +9930,7 @@ setInterval(() => Night.on && Night.draw(), 30000);
    deshalb regelmäßig und bei jeder Berührung nachfassen */
 const Wake = {
   lock: null, err: '', since: 0, asking: false,
-  want() { return document.visibilityState === 'visible' && ((typeof Ruf !== 'undefined' && Ruf.cur) || (typeof Talk !== 'undefined' && Talk.on()) || (typeof Rec !== 'undefined' && Rec.cur) || (typeof Koch !== 'undefined' && Koch.el) || (typeof LPlan !== 'undefined' && LPlan.auf > 0) ? true : isWall() && D.keep !== false && !(Night.on && (D.night || {}).off)); },      // während eines Videoanrufs, beim Sprechen mit der Tür, beim Video zum Besuch und beim Kochen auch am Handy
+  want() { return document.visibilityState === 'visible' && ((typeof Ruf !== 'undefined' && Ruf.cur) || (typeof Talk !== 'undefined' && Talk.on()) || (typeof Rec !== 'undefined' && Rec.cur) || (typeof Koch !== 'undefined' && Koch.el) || (typeof LPlan !== 'undefined' && LPlan.auf > 0) || (typeof PlanW !== 'undefined' && PlanW.los) ? true : isWall() && D.keep !== false && !(Night.on && (D.night || {}).off)); },      // während eines Videoanrufs, beim Sprechen mit der Tür, beim Video zum Besuch und beim Kochen auch am Handy
   async sync() {
     const want = this.want();
     if (want && !this.lock && !this.asking) {
@@ -10338,8 +10361,8 @@ const HELP = [
     kw: 'geld euro cent auszahlen guthaben festes taschengeld woche monat sterne umstellen sparen', to: ['Punkte & Belohnungen', 'go', 'punkte'],
     b: '<p>Mehr → <b>Punkte & Belohnungen</b>: oben steht der Umschalter <b>⭐ Sterne | 💶 Taschengeld</b>. Beim Umstellen legst du fest, was ein Stern wert ist (5 ct bis 1 €) – danach steht überall Geld: beim Guthaben, bei den Belohnungen, im Verlauf, bei den Aufgaben („+20 ct“) und in der Kinder-Ansicht. Gezählt wird weiter in Sternen, deshalb geht beim Umschalten nichts verloren und du kannst jederzeit zurück.</p><p><b>Auszahlen ›</b> an der Karte eines Kindes: Der Betrag geht vom Guthaben ab und steht im Verlauf. Mit <b>± Geld</b> gibst du etwas dazu oder ziehst etwas ab. Lernspiele geben im Taschengeld-Modus kein Geld; das Tierzimmer zeigt weiter Sterne.</p><p><b>Festes Taschengeld:</b> Unter dem Umschalter steht die Zeile <b>🗓️ Festes Taschengeld</b>. Dort stellst du ein, welches Kind wie viel bekommt – jede Woche an einem Wochentag deiner Wahl oder jeden Monat am 1. Die App schreibt das Geld dann von selbst gut (es steht im Verlauf mit „automatisch“). War die App ein paar Tage aus, holt sie die verpassten Wochen nach. Mit <b>Ausschalten</b> machst du Pause. Das Tier wächst vom festen Taschengeld nicht – nur von erledigten Aufgaben.</p>' },
   { g: 'essen', k: 'woche', e: '✨', t: 'Woche planen & Was koche ich?',
-    kw: 'essensplan wochenplan kühlschrank vorschläge fleisch vegetarisch mag ich nicht zum testen kochen ideen', to: ['Essen', 'go', 'essen'],
-    b: '<p>Essen → Wochenplan → <b>✨ Woche planen</b>: Wünsche wählen (gesund, kalorienarm, vegetarisch, schnell …) und bei <b>„Wie oft pro Woche?“</b> einstellen, wie oft es Fleisch, Fisch und Vegetarisches geben soll (z. B. 5× Fleisch, 1× Fisch, 1× vegetarisch – was schon geplant ist, zählt mit). Claude füllt die freien Mahlzeiten mit euren Rezepten und neuen Ideen. Einzelne Gerichte mit 🔄 tauschen oder weglassen, dann übernehmen und „Was fehlt?“ auf die Einkaufsliste. <b>📷 Was koche ich?</b>: Foto vom Kühlschrank – Claude schlägt passende Gerichte vor.</p><p><b>👎 Was ihr nicht mögt</b> merkt sich der Familienplaner – genau mit der Form: „Tomaten nicht ganz und nicht in Stücken“ heißt, Tomatenmark und Tomatensoße bleiben okay. Gelernt wird beim Weglassen oder Tauschen im Plan („Warum? 👎 Mag ich nicht“), am Rezept mit 👎 oder per Sprache: „Ich mag keine ganzen Tomaten, aber Tomatenmark geht“. Rezepte damit bekommen ein 👎 und gehen nicht mehr in den Plan.</p>' },
+    kw: 'essensplan wochenplan ab morgen ab montag mittendrin nächste woche mehrere wochen vorausplanen kühlschrank vorschläge fleisch vegetarisch mag ich nicht zum testen kochen ideen', to: ['Essen', 'go', 'essen'],
+    b: '<p>Essen → Wochenplan → <b>✨ Woche planen</b>: Oben antippen, <b>ab wann</b> (heute, morgen oder jeder andere Tag) und <b>wie lange</b> (eine bis vier Wochen). Tage, an denen ihr nicht zu Hause esst, tippst du weg. Dann Wünsche wählen (gesund, kalorienarm, vegetarisch, schnell …) und bei <b>„Wie oft pro Woche?“</b> einstellen, wie oft es Fleisch, Fisch und Vegetarisches geben soll (z. B. 5× Fleisch, 1× Fisch, 1× vegetarisch – was schon geplant ist, zählt mit). Claude füllt die freien Mahlzeiten mit euren Rezepten und neuen Ideen. Einzelne Gerichte mit 🔄 tauschen oder weglassen, dann übernehmen und „Was fehlt?“ auf die Einkaufsliste. <b>📷 Was koche ich?</b>: Foto vom Kühlschrank – Claude schlägt passende Gerichte vor.</p><p><b>👎 Was ihr nicht mögt</b> merkt sich der Familienplaner – genau mit der Form: „Tomaten nicht ganz und nicht in Stücken“ heißt, Tomatenmark und Tomatensoße bleiben okay. Gelernt wird beim Weglassen oder Tauschen im Plan („Warum? 👎 Mag ich nicht“), am Rezept mit 👎 oder per Sprache: „Ich mag keine ganzen Tomaten, aber Tomatenmark geht“. Rezepte damit bekommen ein 👎 und gehen nicht mehr in den Plan.</p>' },
   { g: 'essen', k: 'kochen', e: '👩‍🍳', t: 'Jetzt kochen – Schritt für Schritt mit Timern',
     kw: 'kochmodus timer eieruhr kurzzeitwecker küchenwecker kochen küche schritte vorlesen zutaten portionen klingeln', to: ['Rezepte', 'go', 'essen'],
     b: '<p>Rezept öffnen → <b>👩‍🍳 Jetzt kochen</b>. Auf der Startseite steht derselbe Knopf neben dem Essen von heute.</p><ol><li><b>Zutaten bereitlegen:</b> Portionen mit − und + einstellen, die Mengen rechnen sich um. Was daliegt, hakst du ab. Fehlt etwas, kommt es mit einem Tipp auf die Einkaufsliste.</li><li><b>Schritt für Schritt:</b> Weiter und Zurück tippen oder wischen. Unter dem Text stehen die Mengen, die gerade drankommen, und die Ofentemperatur. 🔊 liest vor. Am Tablet bleiben die Zutaten links stehen, am Handy öffnet sie der Korb 🧺.</li><li><b>Timer:</b> auf die Zeit im Text tippen, und er läuft. Es gehen mehrere gleichzeitig.</li></ol><p><b>Timer einstellen:</b> −1 und +1 machen ihn kürzer oder länger, ⏸ hält ihn an. Auf den Namen oder die Zeit tippen öffnet alles andere: Minuten, Sekunden, Name. Eigene Timer stellst du mit ⏱️ – auch ohne Rezept unter Mehr → <b>Wecker</b> → ⏱️ Timer oder per Sprache: „Timer 10 Minuten für die Nudeln“.</p><p><b>Wo klingelt er?</b> Auf dem Gerät, an dem du ihn gestellt hast, und am Wand-Tablet. Stellst du ihn am Wand-Tablet, kannst du „Auch aufs Handy“ antippen. Ist dein Handy gesperrt, kommt eine Mitteilung – steht kein Wand-Tablet bereit, bis zu eine Minute später. Solange der Koch-Modus offen ist, bleibt der Bildschirm an.</p><p><b>Zwischendurch zumachen?</b> Kein Problem: Die Timer laufen weiter, unten links steht, wie lange noch. Dort oder im Rezept mit <b>Weiter kochen</b> geht es am selben Schritt weiter.</p>' },
@@ -10348,7 +10371,7 @@ const HELP = [
     b: '<p><b>Online:</b> Bei „Online suchen“ oder „Link einfügen“ siehst du zuerst eine <b>Vorschau</b>. Nach „Übernehmen“ stehen im Rezept die Fotos und der Text der Seite: anderes Foto antippen, Text markieren → kopieren → bei Zutaten oder Zubereitung auf <b>📋 Einfügen</b>. „🌐 Original“ öffnet die Seite.</p><p><b>Kochbuch:</b> „📷 Kochbuch-Fotos“ – jede Seite nacheinander fotografieren (bis 6), dann „Rezept lesen“. Eine Seite mit Bild vom Gericht kann gleich das Rezeptfoto sein.</p><p><b>Portionen:</b> Änderst du die Zahl, fragt die App, ob alle Mengen umgerechnet werden sollen.</p><p><b>Teilen:</b> im Rezept auf 📤 – mit Foto oder als Text, z. B. per WhatsApp.</p><p><b>🌐 Online-Bild:</b> beim Foto auf „Online-Bild“ – die App sucht freie, schöne Fotos passend zum Namen, du tippst eins an.</p><p><b>🔥 Kalorien:</b> rechnet die App selbst aus den Zutaten (pro Portion). Kennt sie eine Zutat nicht, rechnet Claude nach. Antippen zeigt, was wie viel bringt – dort kannst du den Wert auch selbst eintragen.</p><p><b>Arten:</b> 🍽️ Essen, 🍮 Nachtisch, 🧁 Backen, 🍹 Getränke, 🥣 Soßen. Was du bei „Art“ wählst, bleibt so – auch ein Rezept aus „Backen“ kannst du als Mittagessen einplanen.</p>' },
   { g: 'essen', k: 'wasfehlt', e: '🛒', t: 'Vom Rezept auf die Einkaufsliste',
     kw: 'einkaufen zutaten was fehlt supermarkt laden wo gibts wo gibt es einkaufsliste rezept mengen portionen', to: ['Essen', 'go', 'essen'],
-    b: '<p><b>Im Rezept:</b> „Was fehlt mir? → Einkaufsliste“ zeigt alle Zutaten – antippen, was fehlt, und ab damit auf die Einkaufsliste. Die Mengen passen sich an die Portionen an.</p><p><b>Für die ganze Woche:</b> im Wochenplan „Was fehlt? → Einkaufsliste“ – das sammelt die Zutaten für Essen, Nachtisch und Backen der Woche. Unter Rezepte wählst du mit dem Einkaufswagen oben einzelne Rezepte aus.</p><p><b>🏪 Wo gibt’s das?</b> Die KI sagt bei besonderen Zutaten, wo ihr sie bekommt. Der Hinweis steht unter der Zutat und kommt mit auf die Einkaufsliste.</p>' },
+    b: '<p><b>Im Rezept:</b> „Was fehlt mir? → Einkaufsliste“ zeigt alle Zutaten – antippen, was fehlt, und ab damit auf die Einkaufsliste. Die Mengen passen sich an die Portionen an.</p><p><b>Für die ganze Woche:</b> im Wochenplan „Was fehlt? → Einkaufsliste“ (am Handy der Einkaufswagen oben) – das sammelt die Zutaten für Essen, Nachtisch und Backen. Ist schon länger im Voraus geplant, fragt die App, bis wann ihr einkaufen wollt. Steht ein Gericht zweimal auf dem Plan, rechnet sie die Zutaten zweimal. Unter Rezepte wählst du mit dem Einkaufswagen oben einzelne Rezepte aus.</p><p><b>🏪 Wo gibt’s das?</b> Die KI sagt bei besonderen Zutaten, wo ihr sie bekommt. Der Hinweis steht unter der Zutat und kommt mit auf die Einkaufsliste.</p>' },
   { g: 'essen', k: 'backen', e: '🧁', t: 'Backen & Nachtisch',
     kw: 'kuchen kekse dessert getränke soßen dips brot plätzchen', to: ['Rezepte', 'go', 'essen', {tab: 'rez'}],
     b: '<p>Rezepte haben eine Art: 🍽️ Essen, 🍮 Nachtisch, 🧁 Backen (Kuchen, Kekse, Brot), 🍹 Getränke oder 🥣 Soßen / Dips – unter Essen → Rezepte oben filtern. Neue Rezepte bekommen die Art automatisch, wenn der Name es verrät („Zimtsterne“, „Vanillepudding“).</p><p><b>Nachtisch:</b> im Wochenplan auf eine Mahlzeit tippen → oben „🍮 Nachtisch“. <b>Backen:</b> unter dem Wochenplan „🧁 Backen planen“, Tag wählen, Rezept antippen. „Was fehlt?“ sammelt die Zutaten für alles zusammen.</p>' },
@@ -13284,7 +13307,7 @@ const MealAI = {
       pool = pool.filter(i => !got.includes(i)); return got;
     };
     for (const k of ['fi', 've', 'fl']) if (need[k]) for (const i of take(k, need[k])) main[i].k = k;
-    return { need, have };
+    return { need, have, soll: Object.fromEntries(Object.keys(need).map(k => [k, need[k] + have[k]])) };      // soll: was in dieser Woche davon überhaupt geht (angebrochene Woche, abgewählte Tage)
   },
   fam() {
     const td = Dt.today(), ages = M.kids().filter(k => k.b && +k.b.slice(0, 4) > 1900).map(k => { let a = +td.slice(0, 4) - +k.b.slice(0, 4); if (td.slice(5) < k.b.slice(5)) a--; return a; });
@@ -13311,44 +13334,106 @@ const MealAI = {
 };
 const chipsHtml = (name, opts, sel) => '<div class="chips" data-f="' + name + '" data-multi="1">' + opts.map(([v, t]) => '<button type="button" class="chip" data-v="' + v + '" aria-pressed="' + sel.includes(v) + '">' + t + '</button>').join('') + '</div>';
 
-/* --- Woche planen --- */
+/* --- Woche planen: ab jedem Tag, für eine bis vier Wochen ---
+   „Woche“ heißt hier: sieben Tage ab dem gewählten Tag – am Sonntag also ab morgen, unter der Woche auch mittendrin. Dieselben Wünsche gelten für jede Woche.
+   Gefragt wird Claude so selten wie möglich (bis zu 14 Mahlzeiten auf einmal); jede Anfrage weiß, welche Rezepte kurz davor oder danach schon dran sind – so kommt nicht dauernd dasselbe */
+const PlanW = {
+  tage(a, n = 7) { const t = Dt.today(); return Array.from({ length: n }, (_, i) => Dt.add(a, i)).filter(d => d >= t); },
+  span: (a, n = 7) => Dt.fmt(a, 'dm') + ' – ' + Dt.fmt(Dt.add(a, n - 1), 'dm'),
+  ab(d, kurz) { const n = Dt.diff(Dt.today(), d); return n === 0 ? 'heute' : n === 1 ? 'morgen' : kurz ? Dt.WDS[Dt.dow(d) - 1] : Dt.fmt(d, 'day'); },
+  zahl(a) { let n = 0; for (const d of this.tage(a)) for (const [k] of SLOTS) if (Meal.get(d, k)) n++; return n; },
+  /* vorgewählt: der erste Tag, an dem noch etwas frei ist. Gesucht wird ab dem Tag auf dem Bildschirm, sonst ab heute – ab morgen, wenn Sonntag ist oder das Essen von heute schon vorbei */
+  vor(sl) {
+    const t = Dt.today(), h = Dt.now().slice(11), um = { f: '10:00', l: '14:00', d: '20:00' }, w = UI.cur === 'essen' && UI.p.w > t ? UI.p.w : '';
+    const a = w || (Dt.dow(t) === 7 || sl.some(s => h >= um[s]) ? Dt.add(t, 1) : t);
+    for (let i = 0; i < 90; i++) { const d = Dt.add(a, i); if (!sl.every(s => Meal.get(d, s))) return d; }
+    return a;
+  },
+  /* Mahlzeiten aller gewählten Wochen auf möglichst wenige Anfragen verteilen; eine Woche bleibt immer zusammen */
+  stapel(L) { const C = []; for (const w of L) { if (!w.days.length) continue; const c = C[C.length - 1]; if (c && c.length + w.days.length <= 14) c.push(...w.days); else C.push(w.days.slice()); } return C; },
+  /* welche Rezepte in der Woche davor, danach und dazwischen schon dran sind oder eben vorgeschlagen wurden – das zeitlich Nächste zuerst. Vom eigenen Rezeptbuch bleibt immer genug übrig.
+     Frei eingetippte Sachen („bei Oma“) gehen nicht mit: An Claude gehen nur Rezeptnamen */
+  nicht(c, P, titel, rs, neu) {
+    const von = c[0].d, bis = c[c.length - 1].d, M1 = new Map(), weit = d => d < von ? Dt.diff(d, von) : d > bis ? Dt.diff(bis, d) : 0;
+    const zu = (t, d) => { const k = norm(t), n = weit(d); if (k && !(M1.has(k) && M1.get(k)[1] <= n)) M1.set(k, [t, n]); };
+    for (let d = Dt.add(von, -7); d <= Dt.add(bis, 7); d = Dt.add(d, 1)) for (const s of ['l', 'd']) { const v = Meal.get(d, s), r = v && v.r && Rc.get(v.r); if (r) zu(r.t, d); }
+    for (const x of P) if (weit(x.d) <= 14) zu(titel(x), x.d);
+    const eigen = new Set(rs.map(r => norm(r.t))); let frei = Math.max(0, rs.length - Math.ceil(c.length / (neu ? 2 : 1)));
+    return [...M1.values()].sort((a, b) => a[1] - b[1]).map(x => x[0]).filter(t => !eigen.has(norm(t)) || frei-- > 0).slice(0, 30);
+  }
+};
 ACT.esPlan = () => Lock.need('ls', () => {
-  if (!AI.on()) { { toast('Dafür zuerst Claude verbinden'); UI.go('claude'); return; } }
-  const p = MealAI.pref(), a = esWeek(), from = a < Dt.today() ? Dt.today() : a;
-  if (from > Dt.add(a, 6)) { toast('Diese Woche ist schon vorbei'); return; }
-  const pdays = []; for (let d = from; d <= Dt.add(a, 6); d = Dt.add(d, 1)) pdays.push(d);          // die Tage, die noch geplant werden können – einzeln abwählbar (eingeladen, unterwegs)
-  const s = Sheet.open({ title: '✨ Woche planen', cls: 'plansheet', html: '<form class="frm">' +
+  if (!AI.on()) { toast('Dafür zuerst Claude verbinden'); UI.go('claude'); return; }
+  const p = MealAI.pref(), td = Dt.today(), nah = Array.from({ length: 7 }, (_, i) => Dt.add(td, i)), weg = new Set(); let ab = PlanW.vor(p.sl), nw = 1, zu = false, selbst = false;      // ab = erster Tag, nw = wie viele Wochen, weg = abgewählte Tage (eingeladen, unterwegs), selbst = der erste Tag ist von Hand gewählt
+  const W = () => Array.from({ length: nw }, (_, i) => Dt.add(ab, 7 * i)), wt = d => Dt.WDS[Dt.dow(d) - 1], ku = d => Dt.fmt(d, 'short');
+  const feld = (v, b, k, on) => '<button type="button" class="chip" data-v="' + v + '" aria-pressed="' + on + '"><b>' + b + '</b><small>' + k + '</small></button>';
+  const s = Sheet.open({ title: '✨ Woche planen', cls: 'plansheet', onClose: () => { zu = true; }, html: '<form class="frm">' +
+    '<label class="lbl">Ab wann?</label><div class="chips ew-g" data-f="ab" data-multi="0">' + nah.map((d, i) => feld(d, ['Heute', 'Morgen'][i] || wt(d), (i < 2 ? wt(d) + ' ' : '') + ku(d), d === ab)).join('') + feld('x', '', '', !nah.includes(ab)) + '</div>' +
+    '<label class="lbl ew-d" hidden>Ab welchem Tag?<input class="inp" type="date" name="abd" min="' + td + '" max="' + Dt.add(td, 365) + '"></label>' +
+    '<label class="lbl">Wie lange?</label><div class="chips ew-g ew-n" data-f="nw" data-multi="0">' + [1, 2, 3, 4].map(n => feld(n, plural(n, 'Woche', 'Wochen'), '', n === nw)).join('') + '</div>' +
+    '<label class="lbl">An welchen Tagen?</label><div class="chips days plan-days" data-f="pd" data-multi="1"></div><p class="hint">Eingeladen oder unterwegs? Den Tag abwählen – dann bleibt er frei.</p>' +
+    '<label class="lbl">Welche Mahlzeiten?</label>' + chipsHtml('sl', SLOTS.map(([k]) => [k, SLOT_N[k]]), p.sl) +
     '<label class="lbl">Wie soll es sein?</label>' + chipsHtml('g', GOALS, p.g) +
     '<label class="lbl">Wie oft pro Woche?</label><div class="mixg">' + MIX.map(([k, e, n]) => '<label class="mixs">' + e + ' ' + n + '<select class="inp" name="mx_' + k + '">' + [['', 'egal'], ['0', 'gar nicht']].concat([1, 2, 3, 4, 5, 6, 7].map(i => [String(i), i + '×'])).map(([v, t]) => '<option value="' + v + '"' + (String(p.mix[k] ?? '') === v ? ' selected' : '') + '>' + t + '</option>').join('') + '</select></label>').join('') + '</div><p class="hint" data-h="mix"></p>' +
     '<label class="lbl">Was gar nicht?<input class="inp" name="no" maxlength="200" value="' + esc(p.no) + '" placeholder="z. B. keine Pilze, keine Nüsse"></label>' + tasteSum() +
-    '<label class="lbl">Welche Mahlzeiten?</label>' + chipsHtml('sl', SLOTS.map(([k]) => [k, SLOT_N[k]]), p.sl) +
-    '<label class="lbl">An welchen Tagen?</label><div class="chips days plan-days" data-f="pd" data-multi="1">' + pdays.map(d => '<button type="button" class="chip" data-v="' + d + '" aria-pressed="true">' + Dt.WDS[Dt.dow(d) - 1] + ' <small>' + (+d.slice(8)) + '.</small></button>').join('') + '</div><p class="hint">Eingeladen oder unterwegs? Den Tag abwählen – dann bleibt er frei.</p>' +
     F.sw('neu', p.neu, 'Auch neue Ideen', 'Claude darf neue Gerichte mit Rezept vorschlagen') + F.sw('keep', p.keep, 'Schon Geplantes behalten', 'Nur freie Mahlzeiten werden gefüllt') +
-    '<p class="hint">Plant KW ' + Dt.kw(a) + ' ab ' + (from === Dt.today() ? 'heute' : Dt.fmt(from, 'day')) + '. An Claude gehen nur eure Wünsche, was ihr nicht mögt (ohne Namen), Rezeptnamen mit Zutaten, die Anzahl der Personen und das Alter der Kinder.</p>' +
-    '<div class="row end"><button type="button" class="btn ghost" data-x="0">Abbrechen</button><button class="btn pri">✨ Plan machen</button></div></form>' });
-  const f = $('form', s.el), btn = $('button.pri', f);
+    '<p class="hint ew-h"><b data-h="plan"></b> An Claude gehen nur eure Wünsche, was ihr nicht mögt (ohne Namen), Rezeptnamen mit Zutaten, die Anzahl der Personen und das Alter der Kinder.</p>' +
+    '<div class="row end sticky"><button type="button" class="btn ghost" data-x="0">Abbrechen</button><button class="btn pri">✨ Plan machen</button></div></form>' });
+  const f = $('form', s.el), btn = $('button.pri', f), pdBox = $('[data-f="pd"]', f), xt = $('.ew-g [data-v="x"]', f), abd = f.abd;
   $('[data-x="0"]', f).onclick = () => s.close();
   f.addEventListener('click', e => { if (e.target.closest('[data-x="taste"]')) ACT.tasteList(); });
-  const mixSync = () => {
-    const g = F.read(f).g || [], off = g.includes('vegi') || g.includes('vegan');
-    for (const el of $$('.mixg select', f)) el.disabled = off;
-    $('[data-h="mix"]', f).textContent = off ? (g.includes('vegan') ? 'Vegan' : 'Vegetarisch') + ' ist gewählt – das gilt dann für alle Gerichte.' : 'Gilt für Mittag- und Abendessen der ganzen Woche. Was schon geplant ist, zählt mit.';
+  /* alles, was vom ersten Tag und der Dauer abhängt: das Feld „anderer Tag“, „bis …“ und die Tage – sieben je Reihe, bei mehreren Wochen steht das Datum davor */
+  const tage = () => {
+    const fern = !nah.includes(ab); xt.innerHTML = '<b>' + (fern ? wt(ab) : 'Später') + '</b><small>' + (fern ? ku(ab) : '📅 Datum') + '</small>'; abd.value = ab;
+    $$('.ew-n .chip', f).forEach((c, i) => { $('small', c).textContent = 'bis ' + wt(Dt.add(ab, 6)) + ' ' + ku(Dt.add(ab, 7 * i + 6)); });
+    pdBox.innerHTML = W().map(a => (nw > 1 ? '<span class="ew-l">' + PlanW.span(a) + '</span>' : '') + PlanW.tage(a).map(d => '<button type="button" class="chip" data-v="' + d + '" aria-pressed="' + !weg.has(d) + '">' + wt(d) + ' <small>' + (+d.slice(8)) + '.</small></button>').join('')).join('');
   };
-  f.addEventListener('chips', mixSync); mixSync();
+  /* was jetzt zu planen wäre: [{ a: Woche, days: [Mahlzeiten] }] */
+  const vorhaben = v => { const sl = v.sl && v.sl.length ? v.sl : ['d'], keep = f.keep.checked; return W().map(a => ({ a, days: PlanW.tage(a).filter(d => !weg.has(d)).flatMap(d => SLOTS.filter(([k]) => sl.includes(k) && !(keep && Meal.get(d, k))).map(([k]) => ({ d, s: k, busy: MealAI.busy(d) }))) })); };
+  const sync = () => {
+    const v = F.read(f), g = v.g || [], off = g.includes('vegi') || g.includes('vegan'), mehr = nw > 1, L = vorhaben(v), n = L.reduce((x, w) => x + w.days.length, 0), an = PlanW.stapel(L).length;
+    for (const el of $$('.mixg select', f)) el.disabled = off;
+    $('[data-h="mix"]', f).textContent = off ? (g.includes('vegan') ? 'Vegan' : 'Vegetarisch') + ' ist gewählt – das gilt dann für alle Gerichte.' : 'Gilt für Mittag- und Abendessen ' + (mehr ? 'jeder Woche' : 'der ganzen Woche') + '. Was schon geplant ist, zählt mit.';
+    $('[data-h="plan"]', f).textContent = plural(nw, 'Woche', 'Wochen') + ' ab ' + PlanW.ab(ab) + ' (' + PlanW.span(ab, 7 * nw) + '): ' + (n ? plural(n, 'Mahlzeit wird', 'Mahlzeiten werden') + ' geplant.' : 'hier ist schon alles geplant.') + (an > 1 ? ' Das sind ' + an + ' Anfragen an Claude.' : '');
+  };
+  const setAb = d => { ab = d < td ? td : d; for (const c of $$('[data-f="ab"] .chip', f)) c.setAttribute('aria-pressed', String(c === xt ? !nah.includes(ab) : c.dataset.v === ab)); tage(); sync(); };
+  f.addEventListener('chips', e => {
+    const k = e.target && e.target.dataset ? e.target.dataset.f : '', v = F.read(f);
+    if (k === 'ab') {
+      const x = v.ab === 'x'; selbst = true;
+      $('.ew-d', f).hidden = !x;
+      if (x) { try { abd.showPicker(); } catch (er) { abd.focus(); } } else setAb(v.ab);                                   // geht der Kalender nicht von selbst auf, steht das Datumsfeld da
+      return;
+    }
+    if (k === 'nw') { nw = +v.nw || 1; tage(); }
+    if (k === 'sl' && !selbst && (v.sl || []).length) return setAb(PlanW.vor(v.sl));                                        // andere Mahlzeiten, anderer erster freier Tag
+    if (k === 'pd') for (const c of $$('.chip', pdBox)) weg[c.getAttribute('aria-pressed') === 'true' ? 'delete' : 'add'](c.dataset.v);
+    sync();
+  });
+  abd.addEventListener('change', () => { if (/^\d{4}-\d\d-\d\d$/.test(abd.value)) { setAb(abd.value); } });                 // das Feld bleibt stehen: am iPhone ist der Kalender dabei noch offen
+  f.keep.addEventListener('change', sync); tage(); sync();
   f.addEventListener('submit', async e => {
     e.preventDefault(); const v = F.read(f);
     const pref = { g: v.g || [], no: String(v.no || '').trim(), sl: (v.sl && v.sl.length ? v.sl : ['d']), neu: f.neu.checked, keep: f.keep.checked, mix: {} };
     for (const [k] of MIX) if (v['mx_' + k] !== '' && v['mx_' + k] != null) pref.mix[k] = clamp(+v['mx_' + k] || 0, 0, 7);
-    const pd = new Set(v.pd || []); if (!pd.size) { toast('Bitte mindestens einen Tag antippen', { bad: true }); return; }
+    if (!(v.pd || []).length) { toast('Bitte mindestens einen Tag antippen', { bad: true }); return; }
     Store.set('set/mealpref', JSON.parse(JSON.stringify(pref)));
-    const days = [];
-    for (const d of pdays) for (const [k] of SLOTS) if (pd.has(d) && pref.sl.includes(k) && !(pref.keep && Meal.get(d, k))) days.push({ d, s: k, busy: MealAI.busy(d) });
-    if (!days.length) { toast(pd.size < pdays.length ? 'An den gewählten Tagen ist schon alles geplant' : 'In dieser Woche ist schon alles geplant'); return; }
-    const veg = pref.g.includes('vegi') || pref.g.includes('vegan'), mx = !veg && Object.keys(pref.mix).length ? MealAI.mixPlan(days, pref.mix, a, pref.sl) : null;
-    btn.disabled = true; btn.textContent = '✨ Claude plant …';
-    const c = MealAI.ctx();
-    try { const j = await AI.call({ a: 'plan', pref, fam: MealAI.fam(), rc: c.rc, dis: c.dis, days }, 90000); s.close(); planResult(j, { a, rs: c.rs, pref, days, rc: c.rc, dis: c.dis, mx }); }
-    catch (x) { toast(esc(x.message), { ms: 6000, bad: true }); btn.disabled = false; btn.textContent = '✨ Plan machen'; }
+    const L = vorhaben(v).filter(w => w.days.length), veg = pref.g.includes('vegi') || pref.g.includes('vegan');
+    if (!L.length) { toast('An den gewählten Tagen ist schon alles geplant'); return; }
+    for (const w of L) w.mx = !veg && Object.keys(pref.mix).length ? MealAI.mixPlan(w.days, pref.mix, w.a, pref.sl) : null;
+    const C = PlanW.stapel(L), c = MealAI.ctx(), P = [], N = [], wo = { ab, nw }; let err = '';
+    const titel = x => x.r !== null && c.rs[x.r] ? c.rs[x.r].t : (x.n || {}).t || '';
+    btn.disabled = true; $('[data-h="plan"]', f).textContent = 'Das dauert einen Moment – lass die App bitte so lange offen.'; PlanW.los = 1; if (typeof Wake !== 'undefined') Wake.sync();                                      // der Bildschirm bleibt an, solange geplant wird – sonst bricht das Handy die Anfrage ab
+    try {
+      for (let i = 0; i < C.length && !zu; i++) {
+        btn.textContent = '✨ Claude plant …' + (C.length > 1 ? ' ' + (i + 1) + ' von ' + C.length : '');
+        try { const not = PlanW.nicht(C[i], P, titel, c.rs, pref.neu), j = await AI.call({ a: 'plan', pref, fam: MealAI.fam(), rc: c.rc, dis: c.dis, days: C[i], ...(not.length ? { not } : {}) }, 90000 + 6000 * Math.max(0, C[i].length - 7)); P.push(...j.p); if (j.note) N.push(j.note); }
+        catch (x) { err = x.message || 'Claude ist gerade nicht erreichbar'; break; }
+      }
+    } finally { PlanW.los = 0; if (typeof Wake !== 'undefined') Wake.sync(); }
+    if (zu) return;                                                                                                       // zwischendurch zugemacht: nichts mehr zeigen
+    if (!P.length) { toast(esc(err), { ms: 6000, bad: true }); btn.disabled = false; btn.textContent = '✨ Plan machen'; sync(); return; }
+    s.close(); planResult({ p: P, note: N.join(' '), err }, { ws: L, ...wo, rs: c.rs, pref, days: L.flatMap(w => w.days), rc: c.rc, dis: c.dis });
   });
 });
 function planResult(res, ctx) {
@@ -13361,18 +13446,24 @@ function planResult(res, ctx) {
   const KE = Object.fromEntries(MIX.map(([k, e]) => [k, e])), KT = Object.fromEntries(MIX.map(([k, , , t]) => [k, t]));
   /* stimmt die Art nicht (Fisch gewünscht, aber kein Fisch drin), steht das dabei – mit 🔄 gibt es ein anderes Gericht */
   const off = x => { const w = want[x.d + x.s], k = w && MealAI.kindOf(dishOf(x)); return w && k && k !== w ? 'sollte ' + KT[w] + ' sein' : ''; };
-  const mixLine = () => {
-    if (!ctx.mx) return '';
-    const n = { ...ctx.mx.have }; for (const x of rows) if (x.on) { const k = MealAI.kindOf(dishOf(x)); if (k) n[k] = (n[k] || 0) + 1; }
-    return '<p class="pl-mix">' + MIX.filter(([k]) => ctx.pref.mix[k] != null).map(([k, e, t]) => '<span class="' + (n[k] === +ctx.pref.mix[k] ? 'ok' : '') + '">' + e + ' ' + (n[k] || 0) + '× ' + t + (n[k] === +ctx.pref.mix[k] ? ' ✓' : ' <small>(Wunsch: ' + ctx.pref.mix[k] + '×)</small>') + '</span>').join('') + '</p>';
+  const mixLine = (w, l) => {
+    if (!w.mx) return '';
+    const n = { ...w.mx.have }; for (const [x] of l) if (x.on) { const k = MealAI.kindOf(dishOf(x)); if (k) n[k] = (n[k] || 0) + 1; }
+    const passt = k => { const x = n[k] || 0, a = w.mx.soll[k], b = +ctx.pref.mix[k]; return x >= Math.min(a, b) && x <= Math.max(a, b); };       // bei abgewählten Tagen ist anteilig genauso recht wie der volle Wunsch
+    return '<p class="pl-mix">' + MIX.filter(([k]) => ctx.pref.mix[k] != null && (n[k] || w.mx.soll[k] || !+ctx.pref.mix[k])).map(([k, e, t]) => '<span class="' + (passt(k) ? 'ok' : '') + '">' + e + ' ' + (n[k] || 0) + '× ' + t + (passt(k) ? ' ✓' : ' <small>(Wunsch: ' + ctx.pref.mix[k] + '×)</small>') + '</span>').join('') + '</p>';
   };
-  const s = Sheet.open({ title: '✨ Euer Plan · KW ' + Dt.kw(ctx.a), cls: 'planres', html: '<div class="pl-body"></div><div class="row end sticky"><button class="btn ghost" data-x="0">Verwerfen</button><button class="btn pri" data-x="1">Übernehmen</button></div>' });
+  const mehr = ctx.ws.length > 1, fehlt = ctx.ws.filter(w => !rows.some(x => x.d >= w.a && x.d <= Dt.add(w.a, 6)));           // Wochen, für die Claude nichts geliefert hat
+  const s = Sheet.open({ title: '✨ Euer Plan ' + (mehr ? '· ' + ctx.ws.length + ' Wochen' : 'ab ' + PlanW.ab(ctx.ws[0].a)), cls: 'planres', html: '<div class="pl-body"></div><div class="row end sticky"><button class="btn ghost" data-x="0">Verwerfen</button><button class="btn pri" data-x="1">Übernehmen</button></div>' });
   const body = $('.pl-body', s.el), ok = $('[data-x="1"]', s.el);
   const draw = () => {
-    body.innerHTML = mixLine() + rows.map((x, i) => '<div class="pl-row' + (x.on ? '' : ' off') + (x.busy ? ' busy' : '') + '"><span class="pl-d">' + Dt.WDS[Dt.dow(x.d) - 1] + '<small>' + SLOT_N[x.s] + '</small></span><span class="te sm">' + esc(icon(x)) + '</span>' +
+    body.innerHTML = ctx.ws.map(w => {
+      const l = rows.map((x, i) => [x, i]).filter(([x]) => x.d >= w.a && x.d <= Dt.add(w.a, 6)); if (!l.length) return '';
+      return '<h4 class="ew-k">' + (ctx.nw > 1 ? (Dt.diff(ctx.ab, w.a) / 7 + 1) + '. Woche ' : '') + '<small>' + PlanW.span(w.a) + '</small></h4>' + mixLine(w, l) + l.map(([x, i]) => '<div class="pl-row' + (x.on ? '' : ' off') + (x.busy ? ' busy' : '') + '"><span class="pl-d">' + Dt.WDS[Dt.dow(x.d) - 1] + '<small>' + SLOT_N[x.s] + '</small></span><span class="te sm">' + esc(icon(x)) + '</span>' +
       '<button type="button" class="mrow-t pl-t" data-v="' + i + '"><b>' + esc(title(x)) + (x.n ? ' <span class="new">NEU</span>' : '') + '</b><small>' + esc([mins(x) ? mins(x) + ' Min' : '', x.kcal ? 'ca. ' + x.kcal + ' kcal' : '', x.w].filter(Boolean).join(' · ')) + '</small>' + (warn(x) ? '<small class="pl-warn">👎 ' + esc(warn(x)) + '</small>' : '') + (off(x) ? '<small class="pl-warn">' + KE[want[x.d + x.s]] + ' ' + off(x) + '</small>' : '') + '</button>' +
       '<button type="button" class="ib" data-sw="' + i + '" aria-label="Anderes Gericht">🔄</button><button type="button" class="ib" data-rm="' + i + '" aria-label="' + (x.on ? 'Weglassen' : 'Doch nehmen') + '">' + (x.on ? '✕' : '↩') + '</button></div>' +
-      (x.ask ? '<div class="pl-why"><span>Warum nicht „' + esc(x.ask.t) + '“?</span><button type="button" class="btn ghost sm" data-nope="' + i + '">👎 Mag ich nicht</button><button type="button" class="btn ghost sm" data-once="' + i + '">Nur diesmal</button></div>' : '')).join('') +
+      (x.ask ? '<div class="pl-why"><span>Warum nicht „' + esc(x.ask.t) + '“?</span><button type="button" class="btn ghost sm" data-nope="' + i + '">👎 Mag ich nicht</button><button type="button" class="btn ghost sm" data-once="' + i + '">Nur diesmal</button></div>' : '')).join('');
+    }).join('') +
+      (res.err && fehlt.length ? '<p class="ew-err">Für die ' + (fehlt.length > 1 ? 'Wochen' : 'Woche') + ' <b>' + esc(joinDe(fehlt.map(w => PlanW.span(w.a)))) + '</b> hat es gerade nicht geklappt: ' + esc(res.err) + ' Was hier steht, kannst du trotzdem schon übernehmen.</p>' : '') +
       (res.note ? '<p class="hint pl-note">✨ ' + esc(res.note) + '</p>' : '') + (rows.some(x => x.on && x.n) ? '<p class="hint pl-tr">🧪 Neue Ideen kommen erst auf die Liste <b>„Zum Testen“</b> (unter Rezepte) – zu deinen Rezepten erst, wenn sie schmecken.</p>' : '');
     const n = rows.filter(x => x.on).length; ok.disabled = !n; ok.textContent = n ? plural(n, 'Gericht', 'Gerichte') + ' übernehmen' : 'Übernehmen';
   };
@@ -13395,8 +13486,9 @@ function planResult(res, ctx) {
     Lock.need('ls', () => {
       let n = 0, neu = 0;
       for (const x of rows) { if (!x.on) continue; const id = x.rid || (neu++, MealAI.saveNew(x.n)); Store.set('ml/' + x.d + '/' + x.s, { r: id }); n++; }
-      Act.log('ml', 'hat mit Claude ' + plural(n, 'Gericht', 'Gerichte') + ' für die Woche eingeplant');
-      s.close(); Snd.ok();
+      Act.log('ml', 'hat mit Claude ' + plural(n, 'Gericht', 'Gerichte') + ' ' + (mehr ? 'für ' + ctx.ws.length + ' Wochen' : 'für die Woche') + ' eingeplant');
+      /* gleich dahin, wo es jetzt steht */
+      const an = rows.filter(x => x.on).map(x => x.d).sort()[0], wa = ctx.ws.map(w => w.a).filter(a => a <= an).pop(); s.close(); Snd.ok(); UI.go('essen', { tab: '', w: wa === Dt.today() ? '' : wa });
       toast('✓ ' + plural(n, 'Gericht', 'Gerichte') + ' eingeplant' + (neu ? ' · ' + plural(neu, 'neues Rezept', 'neue Rezepte') + ' zum Testen vorgemerkt' : ''), { ms: 8000, act: 'Was fehlt?', fn: () => ACT.esShop() });
     });
   });
