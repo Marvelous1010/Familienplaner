@@ -702,12 +702,12 @@ eier|6-Pack-Chicken-Eggs.jpg||gK|ei eier bio-eier freilandeier wachteleier eierp
 pudding|Jacky_Maitosuklaa.jpg||K|pudding schokopudding vanillepudding milchreis grießpudding grütze rote+grütze mousse+au+chocolat grießbrei =dessert =nachtisch *paula *monte *dany+sahne
 hummus|Hummus_with_Olive_Oil.jpg|flach|K|hummus aufstrich brotaufstrich kräuteraufstrich
 tofu|Japanese_SilkyTofu_(Kinugoshi_Tofu).JPG|feta|K|tofu räuchertofu
-haehnchen|Max's_Roasted_Chicken_-_Evan_Swigart.jpg||F|hähnchen hühnchen huhn brathähnchen suppenhuhn grillhähnchen
+haehnchen|Max's_Roasted_Chicken_-_Evan_Swigart.jpg||F|hähnchen hühnchen huhn brathähnchen suppenhuhn grillhähnchen =gans maispoularde perlhuhn
 haehnchenbrust|Raw_chicken_slices.jpg||F|hähnchenbrust hähnchenfilet hähnchenbrustfilet putenbrust putenschnitzel hähnchenschnitzel pute putenfilet geflügel
 haehnchenschenkel|Uncooked_chicken_legs.jpg|haehnchen|F|hähnchenschenkel hähnchenkeulen hähnchenflügel chicken+wings
 hackfleisch|Hackfleisch-1.jpg||F|hackfleisch hack gehacktes rinderhack rinderhackfleisch mett+hack gemischtes+hack
 mett|Mettbroetchen.jpg|hackfleisch|F|mett thüringer+mett zwiebelmett
-steak|Raw_beef_steak,_2011.jpg||F|steak steaks rindersteak rumpsteak nackensteak nackensteaks hüftsteak kotelett koteletts rindfleisch fleisch grillfleisch braten rinderbraten schweinebraten filet schweinefilet schwein schweinefleisch schweinelende hähnchen+fleisch gyros
+steak|Raw_beef_steak,_2011.jpg||F|steak steaks rindersteak rumpsteak nackensteak nackensteaks hüftsteak kotelett koteletts rindfleisch fleisch grillfleisch braten rinderbraten schweinebraten filet schweinefilet schwein schweinefleisch schweinelende hähnchen+fleisch gyros leber rinderleber =lamm =wild =reh =hirsch wildschwein rehrücken kaninchen
 gulasch|Goulash_hungarian.jpg|steak|F|gulasch gulaschfleisch geschnetzeltes
 schnitzel|Breitenlesau_Krug_Bräu_Schnitzel.JPG||F|schnitzel schweineschnitzel cordon+bleu
 wuerstchen|Wiener_Wuerstchen_(fcm).jpg||F|würstchen wiener wienerle bockwurst bockwürstchen hotdogwürstchen hot+dog+würstchen geflügelwürstchen
@@ -988,13 +988,13 @@ obazda||frischkaese|vK|obatzda obazda
 mascarpone||frischkaese|vK|mascarpone ricotta
 suelze||wurst|vF|sülze corned+beef aspik frühstücksfleisch dosenfleisch
 cevapcici||bratwurst|vF|cevapcici
-fleisch2||steak|F|kasseler rippchen spareribs spare+ribs leber =lamm lammfilet lammkeule lammkotelett lammfleisch =wild reh hirsch wildschwein roastbeef tafelspitz eisbein schweinshaxe rouladen rinderrouladen beinscheibe suppenfleisch pulled+pork sauerbraten
-ente||haehnchen|F|=ente entenbrust entenkeulen =gans gänsekeulen gänsebrust weihnachtsgans kaninchen
+fleisch2||steak|F|kasseler rippchen spareribs spare+ribs lammfilet lammkeule lammkotelett lammfleisch roastbeef tafelspitz eisbein schweinshaxe rouladen rinderrouladen beinscheibe suppenfleisch pulled+pork sauerbraten
+ente||haehnchen|F|=ente entenbrust entenkeulen gänsekeulen gänsebrust weihnachtsgans
 veggie|||vK|tempeh seitan veggie+burger veggieburger falafel gemüsebratlinge gemüsebratling bratlinge sojahack sojagranulat gemüsefrikadellen
 makrele||fisch|vF|makrele makrelen makrelenfilet
 sardinen||fischdose|vV|sardine sardinen ölsardinen sardellen sardellenfilets anchovis sprotten kaviar
 surimi||garnelen|vF|surimi
-tintenfisch|||F|tintenfisch tintenfischringe calamari calamares kalmare oktopus pulpo
+tintenfisch|||vF|tintenfisch tintenfischringe calamari calamares kalmare oktopus pulpo
 fertiggericht||fertig|vV|fertiggericht fertiggerichte fertigessen mikrowellenessen paella nasi+goreng bami+goreng nasigoreng bamigoreng gemüsepfanne gyrospfanne pfannengericht auflauf
 schupfnudeln|||vK|schupfnudeln
 farfalle||nudeln|vV|farfalle makkaroni maccheroni bandnudeln tagliatelle linguine orecchiette glasnudeln reisnudeln muschelnudeln vollkornnudeln buchstabennudeln fadennudeln hörnchennudeln cannelloni
@@ -1276,6 +1276,6 @@ const Ekb = {
 (async () => { const h = decodeURIComponent(location.hash.slice(1) || '1'), g = document.getElementById('g'), n = 78; let T;
   const Z = EKT.trim().split('\n').map(x => x.split('|')), wort = w => w.replace(/^[=*]/, '').replace(/\+/g, ' ');
   if (h.startsWith('q=')) T = h.slice(2).split(','); else if (h.startsWith('e=')) { T = Z.filter(z => z[1] === '').flatMap(z => z[4].split(' ').map(wort)); for (const z of Z) if (z[1]) T.push(...z[4].split(' ').filter(w => w[0] === '*').map(wort)); T = T.slice((+h.slice(2) - 1) * n, +h.slice(2) * n); } else T = Z.slice((+h - 1) * n, +h * n).map(z => wort(z[4].split(' ')[0]));
-  const t0 = Date.now(), M = await Ekb.fotos(T); T.forEach((t, i) => { const u = M.get(t), d = document.createElement('div'), c = document.createElement('canvas'), x = c.getContext('2d'); d.className = u ? '' : 'f'; if (u) { const m = new Image(); m.src = u; d.appendChild(m); } else d.innerHTML = Ekb.svg(Ekb.strich(t)).replace('<svg ', '<svg width="70" height="104" '); c.width = 196; c.height = 60; x.font = '20px system-ui'; const e = ((ST.bz || {}).e || {})[Ls.hkey(t)] || {}; x.fillText(t.slice(0, 21), 2, 20); x.fillStyle = '#777'; x.font = '16px system-ui'; x.fillText((/openfood/.test(e.s || '') ? 'Packung ' : /commons/.test(e.s || '') ? 'Wiki ' : e.b ? 'frei ' : '') + t.slice(21), 2, 44); d.appendChild(c); g.appendChild(d); });
+  const t0 = Date.now(), M = await Ekb.fotos(T); T.forEach((t, i) => { const u = M.get(t), d = document.createElement('div'), c = document.createElement('canvas'), x = c.getContext('2d'); d.className = u ? '' : 'f'; const m = document.createElement('div'); m.style.cssText = 'height:104px;padding:0;background:center/contain no-repeat url(' + (u || 'data:image/svg+xml,' + encodeURIComponent(Ekb.svg(Ekb.strich(t)).replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" ')).replace(/[()']/g, escape)) + ')'; d.appendChild(m); c.width = 196; c.height = 60; x.font = '20px system-ui'; const e = ((ST.bz || {}).e || {})[Ls.hkey(t)] || {}; x.fillText(t.slice(0, 21), 2, 20); x.fillStyle = '#777'; x.font = '16px system-ui'; x.fillText((/openfood/.test(e.s || '') ? 'Packung ' : /commons/.test(e.s || '') ? 'Wiki ' : e.b ? 'frei ' : '') + t.slice(21), 2, 44); d.appendChild(c); g.appendChild(d); });
   document.getElementById('s').textContent = 'fertig in ' + Math.round((Date.now() - t0) / 1000) + ' s, ohne Foto: ' + T.filter(t => !M.get(t)).join(', ') + ' ' + Log.l.slice(0, 3).join(' / '); })();
 </script></body></html>
