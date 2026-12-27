@@ -227,6 +227,9 @@ body:not(.wide) .tcol{min-width:0;max-width:none;border-radius:20px}
 .lh .lh-so{margin:10px 0 4px}.lh .lh-so .chip{flex:1}.lh-body{max-height:min(58vh,560px);overflow-y:auto;margin:0 -4px;padding:0 4px}.lh-row{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line);min-height:50px}.lh-row label{flex:1;display:flex;align-items:center;gap:12px;min-width:0;padding:8px 2px;cursor:pointer}.lh-row label span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:650}.lh-row label small{color:var(--ink3);font-weight:600;white-space:nowrap}.lh-row input[type=checkbox]{width:24px;height:24px;flex:none;accent-color:var(--acc)}.lh-row.on label{opacity:.5}.lh-row .inp.sm{width:auto;max-width:42%}.lh-row .ib.sm{flex:none;color:var(--ink3)}
 .lh .lgrp h5{display:flex;align-items:center;gap:8px}.lh .lgrp h5 .lnk{margin-left:auto;font-size:12.5px}.lh-more{margin-top:14px}.lh-more summary{font-weight:750;color:var(--ink2);padding:8px 2px;cursor:pointer}.lh-foot{position:sticky;bottom:0;padding-top:12px}
 .lgrp h5{font-size:13px;color:var(--ink3);margin:14px 4px 4px;font-weight:700}
+.lweg{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:var(--bg2);border-radius:14px;padding:9px 10px 9px 12px;margin:2px 0 4px;min-height:52px}[data-theme=dark] .lweg{background:var(--segon)}.lweg>.ic{width:18px;height:18px;color:var(--ink3);flex:none}.lw-i{font-size:22px;line-height:1;flex:none}.lw-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.lw-t b{font-size:15px;font-weight:700}.lw-t small{font-size:12.5px;color:var(--ink2);line-height:1.3}
+.lw-p{display:flex;flex-wrap:wrap;align-items:center;gap:2px 4px;font-size:15px;line-height:1.35}.lw-t small.lw-p{font-size:15px}.lw-p i{font-style:normal}.lw-p u{text-decoration:none;color:var(--ink3);font-weight:700}
+.lw-l{display:flex;flex-direction:column;gap:8px;margin:12px 0}.lw-r{display:flex;align-items:center;gap:4px;border:2px solid var(--line);border-radius:16px;padding:4px 4px 4px 0}.lw-r.on{border-color:var(--acc)}.lw-w{flex:1;min-width:0;text-align:left;display:flex;flex-direction:column;gap:3px;padding:9px 6px 9px 14px;min-height:52px}.lw-w b{font-size:16px}.lw-w small{color:var(--ink3);font-size:13px}
 .li{display:flex;align-items:center;gap:10px;padding:4px 2px;border-bottom:1px solid var(--line);min-height:52px;background:var(--card)}.li:last-child{border-bottom:0}
 .lchk{width:32px;height:32px;border-radius:50%;border:2.5px solid var(--line);display:flex;align-items:center;justify-content:center;color:transparent;flex:none}.lchk .ic{width:20px;height:20px}
 .ltx{flex:1;text-align:left;display:flex;flex-direction:column;min-width:0;padding:6px 0}.ltx b{font-weight:600;font-size:16.5px}.ltx small{color:var(--ink3);font-size:13px}.ltx em{font-style:normal;color:var(--ink3);font-size:12.5px}.ltx .ldue{color:var(--acc);font-size:13.5px;font-weight:650;margin-top:1px}.ltx .ldue.late{color:var(--bad)}.li.x .ldue{color:var(--ink3);font-weight:400}
@@ -2391,7 +2394,7 @@ html.nozoom{touch-action:pan-x pan-y}
 </style>
 </head>
 <body>
-<!-- Familienplaner · Version 1.56.0 · Stand 26.12.2026 22:09 -->
+<!-- Familienplaner · Version 1.57.0 · Stand 27.12.2026 00:49 -->
 <div class="app"><nav id="rail"></nav><div id="main"><header id="top"></header><section id="view"></section><nav id="tabs"></nav></div></div>
 <button id="fab" aria-label="Neu" style="display:none"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
 <div id="sheets"></div><div id="toasts"></div>
@@ -2434,7 +2437,7 @@ html.nozoom{touch-action:pan-x pan-y}
 <script>
 'use strict';
 /* ===== Familienplaner · Kern ===== */
-const APP_V = '1.56.0', APP_STAND = '26.12.2026 22:09', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
+const APP_V = '1.57.0', APP_STAND = '27.12.2026 00:49', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -6960,26 +6963,26 @@ function itemRow(l, i, sortMan) {
 }
 /* Sortierung „nach Datum“: früheste zuerst, ohne Datum ans Ende (dort in eigener Reihenfolge) */
 const liByDue = (a, b) => ((a.due || '9999') + (a.tm || '99:99')).localeCompare((b.due || '9999') + (b.tm || '99:99')) || (a.o ?? 0) - (b.o ?? 0);
-const LSORT = [['abc', 'A–Z'], ['due', 'nach Datum'], ['man', 'eigene Reihenfolge']];
+const LSORT = [['abc', 'A–Z'], ['due', 'nach Datum'], ['man', 'eigene Reihenfolge']], LSHOP = [['cat', 'nach eurem Weg (lernt mit)'], ['reg', 'nach Regal (fest)']];
+const lsSorts = l => (l.k === 'shop' ? LSHOP : []).concat(LSORT);
 function listPage(l) {
   const items = Ls.items(l).filter(i => Priv.ok(i.vis)), open = items.filter(i => !i.x), done = items.filter(i => i.x).sort((a, b) => (b.xt || 0) - (a.xt || 0));
   const so = l.so || (l.k === 'shop' ? 'cat' : 'man');
   let body = '';
-  if (so === 'cat' && l.k === 'shop') {
-    /* „Sonstiges“ wird beim Anzeigen neu geraten – die Wortliste kennt inzwischen mehr (z. B. Maggi, Streusel) */
-    const catOf = i => i.c && i.c !== 'sonst' ? i.c : guessCat(i.t);
-    for (const [c, n, e] of CATS) { const g = open.filter(i => catOf(i) === c).sort((a, b) => a.t.localeCompare(b.t)); if (g.length) body += '<div class="lgrp"><h5>' + e + ' ' + n + '</h5>' + g.map(i => itemRow(l, i)).join('') + '</div>'; }
+  if ((so === 'cat' || so === 'reg') && l.k === 'shop') {
+    /* cat = nach eurem Weg durch den Laden (55b_laden.js), reg = immer in der festen Reihenfolge der Regale */
+    body = LWeg.gruppen(l, open, so === 'reg' ? '' : null).map(g => { const [, n, e] = CATS.find(x => x[0] === g.c) || CATS[CATS.length - 1]; return '<div class="lgrp"><h5>' + e + ' ' + n + '</h5>' + g.i.map(i => itemRow(l, i)).join('') + '</div>'; }).join('');
   } else if (so === 'abc') body = open.sort((a, b) => a.t.localeCompare(b.t)).map(i => itemRow(l, i)).join('');
   else if (so === 'due') body = open.sort(liByDue).map(i => itemRow(l, i)).join('');
   else body = open.sort((a, b) => (a.o ?? 0) - (b.o ?? 0)).map(i => itemRow(l, i, true)).join('');
   const fr = Ls.frequent(l, UI.wide ? 14 : 10);
   return '<div class="lpage" style="--c:' + (l.k === 'gift' ? '#D45AAE' : 'var(--acc)') + '">' +
     '<div class="lhead">' + (!UI.wide ? '<button class="ib" data-act="lsBack">' + ic('l') + '</button>' : '') + '<span class="le">' + esc(l.ic || '📝') + '</span><h3>' + esc(l.t) + '</h3>' + (l.sec ? '<span class="pill">' + ic('lock', 'xs') + ' geheim</span>' : '') +
-    (UI.wide ? '<select class="inp sm" data-act-change="lsSort" data-l="' + l.id + '">' + (l.k === 'shop' ? '<option value="cat"' + (so === 'cat' ? ' selected' : '') + '>Nach Regal</option>' : '') + LSORT.map(([v, t]) => '<option value="' + v + '"' + (so === v ? ' selected' : '') + '>' + t[0].toUpperCase() + t.slice(1) + '</option>').join('') + '</select>' : '') +
+    (UI.wide ? '<select class="inp sm" data-act-change="lsSort" data-l="' + l.id + '">' + lsSorts(l).map(([v, t]) => '<option value="' + v + '"' + (so === v ? ' selected' : '') + '>' + t[0].toUpperCase() + t.slice(1) + '</option>').join('') + '</select>' : '') +
     '<button class="ib" data-act="lsMenu" data-l="' + l.id + '">' + ic('more') + '</button></div>' +
     '<div class="ladd"><input class="inp" data-k="ladd" data-l="' + l.id + '" placeholder="' + (l.k === 'shop' ? 'Was fehlt? z. B. 2 l Milch' : l.k === 'gift' ? 'Geschenkidee …' : 'Neuer Punkt …') + '" enterkeyhint="done" autocomplete="off"><button class="ib pri" data-act="liAdd" data-l="' + l.id + '">' + ic('plus') + '</button></div>' +
     (fr.length || (l.k === 'shop' && Object.keys(l.h || {}).length) ? '<div class="lsug">' + (l.k === 'shop' ? '<button class="pill all" data-act="liHist" data-l="' + l.id + '">🧾 Alles Gekaufte</button>' : '') + fr.map(h => '<button class="pill" data-act="liSug" data-l="' + l.id + '" data-t="' + esc(h.t) + '">+ ' + esc(h.t) + '</button>').join('') + '</div>' : '') +
-    '<div class="litems" data-l="' + l.id + '">' + (body || '<div class="empty sm">' + (done.length ? 'Alles erledigt 🎉' : 'Noch leer') + '</div>') + '</div>' +
+    (l.k === 'shop' && so === 'cat' ? ladenZeile(l) : '') + '<div class="litems" data-l="' + l.id + '">' + (body || '<div class="empty sm">' + (done.length ? 'Alles erledigt 🎉' : 'Noch leer') + '</div>') + '</div>' +
     (done.length ? '<details class="ldone"' + (UI.p.dopen === l.id ? ' open' : '') + '><summary>✓ Erledigt (' + done.length + ')</summary>' + done.map(i => itemRow(l, i)).join('') + '<button class="btn ghost sm" data-act="liClear" data-l="' + l.id + '">' + ic('trash') + ' Erledigte löschen</button></details>' : '') + '</div>';
 }
 V.listen = {
@@ -7060,6 +7063,7 @@ ACT.liHist = a => Lock.need('ls', () => {
 });
 ACT.liTog = a => Lock.need('ls', () => {
   const p = 'ls/' + a.dataset.l + '/i/' + a.dataset.i, it = Store.get(p), l = Ls.get(a.dataset.l), gx = l && l.ext ? { pg: 1 } : {}; if (!it) return;
+  LWeg.tick(l, it.t, !it.x);
   if (it.x) {
     /* wieder offen: der Kalender-Termin kommt zurück */
     const back = it.ev && it.evb && !getP(S(), 'ev/' + it.ev) ? it.evb : null;
@@ -7130,13 +7134,15 @@ function liEvSync(it, upd) {
 }
 ACT.liClear = a => Lock.need('ls', async () => { const l = Ls.get(a.dataset.l), u = {}, evs = []; for (const i of Ls.items(l).filter(i => i.x)) { u['i/' + i.id] = null; if (l.ext && i.gid) u['dx/' + i.gid] = 1; if (i.ev && getP(S(), 'ev/' + i.ev)) evs.push(i.ev); } if (!Object.keys(u).length) return; if (await UI.confirm('Alle erledigten Einträge löschen?' + (l.ext ? ' (Auch in Google Aufgaben.)' : ''), { ok: 'Löschen', danger: true })) { Store.upd('ls/' + l.id, u); for (const id of evs) Store.set('ev/' + id, null); gxSoon(l); } });
 ACT.lsNew = () => Lock.need('x', () => lsForm());
+/* offene Einträge in der angezeigten Reihenfolge (fürs Teilen als Text) */
+const lsReihe = (l, so) => { const o = Ls.items(l).filter(i => !i.x && Priv.ok(i.vis)); return l.k === 'shop' && (so === 'cat' || so === 'reg') ? LWeg.gruppen(l, o, so === 'reg' ? '' : null).flatMap(g => g.i) : o.sort(so === 'due' ? liByDue : so === 'abc' ? (a, b) => a.t.localeCompare(b.t) : (a, b) => (a.o ?? 0) - (b.o ?? 0)); };
 ACT.lsMenu = a => {
   const l = Ls.get(a.dataset.l);
-  const so = l.so || (l.k === 'shop' ? 'cat' : 'man'), sorts = (l.k === 'shop' ? [['cat', 'nach Regal']] : []).concat(LSORT);
+  const so = l.so || (l.k === 'shop' ? 'cat' : 'man'), sorts = lsSorts(l);
   UI.choose(esc(l.t), (UI.wide ? [] : sorts.map(([v, t]) => ({ t: (so === v ? '✓ ' : '') + 'Sortieren: ' + t, v: 'so:' + v }))).concat([{ t: ic('edit') + ' Bearbeiten / teilen', v: 'edit' }, { t: ic('share') + ' Als Text teilen', v: 'share' }]).concat(l.ext ? [{ t: ic('g') + ' Kommt aus Google Aufgaben (Konten verbinden)', v: 'acc' }] : [{ t: ic('trash') + ' Liste löschen', v: 'del', danger: true }])).then(c => {
     if (c && c.startsWith('so:')) Store.set('ls/' + l.id + '/so', c.slice(3));
     if (c === 'edit') Lock.need('x', () => lsForm(l.id));
-    if (c === 'share') { const txt = l.t + ':\n' + Ls.items(l).filter(i => !i.x && Priv.ok(i.vis)).sort(so === 'due' ? liByDue : (a, b) => (a.o ?? 0) - (b.o ?? 0)).map(i => '• ' + i.t + (liDue(i) ? ' – ' + liDue(i) : '') + (i.q ? ' (' + i.q + ')' : '')).join('\n'); if (navigator.share) navigator.share({ title: l.t, text: txt }).catch(() => { }); else navigator.clipboard.writeText(txt).then(() => toast('Kopiert')); }
+    if (c === 'share') { const txt = l.t + ':\n' + lsReihe(l, so).map(i => '• ' + i.t + (liDue(i) ? ' – ' + liDue(i) : '') + (i.q ? ' (' + i.q + ')' : '')).join('\n'); if (navigator.share) navigator.share({ title: l.t, text: txt }).catch(() => { }); else navigator.clipboard.writeText(txt).then(() => toast('Kopiert')); }
     if (c === 'acc') UI.go('konten', { km: l.ext.m });
     if (c === 'del') Lock.need('x', async () => { if (await UI.confirm('Liste „' + esc(l.t) + '“ mit allen Einträgen löschen?', { ok: 'Löschen', danger: true })) { const old = S().ls[l.id]; Store.del('ls/' + l.id); UI.p.l = null; toast('Gelöscht', { act: 'Rückgängig', fn: () => Store.set('ls/' + l.id, old) }); } });
   });
@@ -7176,6 +7182,121 @@ function dragSort(box) {
   };
   box.addEventListener('pointerup', end); box.addEventListener('pointercancel', end);
 }
+
+/* ===== Die Einkaufsliste lernt den Laden =====
+   Wer beim Einkaufen am Handy abhakt, geht dabei durch den Laden. Aus dieser Reihenfolge merkt sich die Liste den Weg (je Laden) und steht beim nächsten Mal genau so da.
+   Gespeichert unter ls/<Liste>/w/<Laden>: n = Name, z = gelernte Einkäufe, at = zuletzt, r = der Weg: alle Sachen der Reihe nach, davor je eine Ziffer (0–3), wie sicher ihr Platz ist: "3bananen|2brot|1milch".
+   Kommt eine Sache mit sicherem Platz ausnahmsweise später dran (vergessen, noch mal zurückgelaufen), bleibt sie stehen; erst beim zweiten Mal zieht sie um.
+   Solange ein Einkauf läuft, bleibt die Reihenfolge auf diesem Handy ruhig – es springt nichts, während man tippt. */
+const LWeg = {
+  PAUSE: 20 * 60000,        // so lange nichts abgehakt: Der Einkauf ist vorbei
+  ZUGLEICH: 4000,           // dichter hintereinander abgehakt zählt als gleichzeitig (sagt nichts über den Weg)
+  MIND: 4, DAUER: 60000,    // erst ab vier Sachen und einer Minute ist es ein Einkauf
+  key: t => Ls.hkey(t).replace(/\|/g, ' '),
+  lies: r => String(r || '').split('|').filter(x => x.length > 1).map(x => [x.slice(1), +x[0] || 0]),
+  schreib: w => w.slice(0, 500).map(([k, n]) => Math.max(0, Math.min(3, n)) + k).join('|'),
+  kat(l) { const h = l.h || {}; return k => Ls.hcat(h[k] || { t: k }); },
+
+  /* ---- Läden dieser Liste ---- */
+  laeden(l) { return Object.entries(l.w || {}).filter(([, w]) => w).map(([id, w]) => ({ id, ...w })).sort((a, b) => a.id.localeCompare(b.id)); },
+  /* welcher gilt auf diesem Gerät: der hier gewählte, sonst der zuletzt benutzte */
+  sid(l) { const w = l.w || {}, mein = D.laden && D.laden[l.id]; if (mein && w[mein]) return mein; const s = this.laeden(l).sort((a, b) => (b.at || 0) - (a.at || 0))[0]; return s ? s.id : 'a'; },
+  name(l, s) { return (getP(l, 'w/' + s) || {}).n || 'Unser Laden'; },
+
+  /* ---- Lernen ---- weg = [[Sache, sicher]], gang = [[Sache, Zeit]] in der Reihenfolge des Abhakens → neuer Weg */
+  lern(weg, gang, kat) {
+    const pos = new Map(weg.map(([k], i) => [k, i])), S = []; let g = [];
+    const zu = () => { const alt = g.filter(x => pos.has(x[0])).sort((a, b) => pos.get(a[0]) - pos.get(b[0])); for (const x of g) S.push(pos.has(x[0]) ? alt.shift()[0] : x[0]); g = []; };
+    for (const x of gang) { if (g.length && x[1] - g[g.length - 1][1] > this.ZUGLEICH) zu(); g.push(x); } zu();
+    /* Nachzügler: Ganz am Schluss noch mal zu einem Regal zurück, das längst vorbei war? Das ist Vergessenes, nicht der Weg. Bekanntes bleibt stehen, Neues kommt zu seinem Regal – passiert es immer wieder, gilt es doch */
+    const N = weg.map(x => x.slice()), unsicher = new Set(); for (let z = 0; z < 2; z++) { const i = S.length - 1, k = S[i], c = i < 4 ? 'sonst' : kat(k), e = pos.has(k) ? N[pos.get(k)] : null; if (c === 'sonst' || e && !e[1]) break; let j = i - 1; while (j >= 0 && kat(S[j]) !== c) j--; if (j < 0 || i - j < 4) break; S.pop(); if (e) e[1]--; else { S.splice(j + 1, 0, k); unsicher.add(k); } }
+    /* was schon in der richtigen Reihenfolge steht, bleibt: die schwerste aufsteigende Kette */
+    const nr = k => N.findIndex(x => x[0] === k), B = S.filter(k => pos.has(k)), be = B.map(k => N[pos.get(k)][1] + 1), vor = B.map(() => -1);
+    for (let i = 0; i < B.length; i++) { let m = 0; for (let j = 0; j < i; j++) if (pos.get(B[j]) < pos.get(B[i]) && be[j] > m) { m = be[j]; vor[i] = j; } be[i] += m; }
+    const fest = new Set(); if (B.length) for (let i = be.indexOf(Math.max(...be)); i >= 0; i = vor[i]) fest.add(B[i]);
+    const zieht = new Set(); for (const k of B) { const e = N[nr(k)]; if (fest.has(k)) e[1] = Math.min(3, e[1] + 1); else if (e[1] >= 2) e[1] = 0; else zieht.add(k); }
+    const W = N.filter(x => !zieht.has(x[0])), wo = k => W.findIndex(x => x[0] === k), setz = k => zieht.has(k) || !pos.has(k); let da = null;
+    S.forEach((k, i) => {
+      if (!setz(k)) { if (fest.has(k)) da = k; return; }
+      /* zwischen den Nachbarn dieses Einkaufs – und dort am liebsten bei seinem Regal */
+      const nk = S.slice(i + 1).find(x => fest.has(x)), a = da == null ? -1 : wo(da), b = nk == null ? W.length : wo(nk), c = kat(k); let p = -1;
+      for (let j = Math.max(0, a); j <= Math.min(W.length - 1, b); j++) if (kat(W[j][0]) === c) p = j === b && nk != null ? j : j + 1;
+      if (p < 0) { if (da != null) { p = a + 1; while (p < b && kat(W[p][0]) === kat(da)) p++; } else p = nk != null ? b : W.length; }
+      W.splice(p, 0, [k, unsicher.has(k) ? 0 : 1]); da = k;
+    });
+    return W;
+  },
+
+  /* ---- Anzeigen ---- offene Sachen in der Reihenfolge des Weges, als Gruppen [{ c, i: [Einträge] }] */
+  gruppen(l, open, r) {
+    const kat = this.kat(l), W = this.lies(r == null ? this.r(l) : r), pos = new Map(W.map(([k], i) => [k, i])), by = {}; W.forEach(([k], i) => { const c = kat(k); (by[c] = by[c] || []).push(i); });
+    const ci = c => { const i = CATS.findIndex(x => x[0] === c); return i < 0 ? CATS.length : i; };
+    /* noch nie hier abgehakt: mitten zu seinem Regal; kennt der Weg das Regal nicht, hinter das übliche davor */
+    const neu = c => {
+      if (by[c]) return by[c][by[c].length >> 1] + .5;
+      if (c !== 'sonst') { for (let j = ci(c) - 1; j >= 0; j--) if (by[CATS[j][0]]) return Math.max(...by[CATS[j][0]]) + .6 + ci(c) / 1e3; for (let j = ci(c) + 1; j < CATS.length - 1; j++) if (by[CATS[j][0]]) return Math.min(...by[CATS[j][0]]) - .6 + ci(c) / 1e3; }
+      return 1e4 + ci(c) * 1e3;
+    };
+    const R = open.map(i => { const c = i.c && i.c !== 'sonst' ? i.c : guessCat(i.t), k = this.key(i.t); return { i, c, p: pos.has(k) ? pos.get(k) : neu(c) }; }).sort((a, b) => a.p - b.p || a.i.t.localeCompare(b.i.t)), nah = Math.max(4, W.length * .1), out = [];
+    while (R.length) {
+      const a = R.shift(); let u = out[out.length - 1]; if (!u || u.c !== a.c) out.push(u = { c: a.c, i: [] }); u.i.push(a.i); let p = a.p;
+      for (let k = 0; k < R.length;) if (R[k].c === a.c && R[k].p - p <= nah) { const z = R.splice(k, 1)[0]; u.i.push(z.i); p = z.p; } else k++;      // dasselbe Regal kommt gleich noch einmal: zusammenlassen
+    }
+    return out;
+  },
+  /* die Regale des gelernten Weges als kleine Bilder: 🥕 › 🥖 › 🧀 */
+  bild(l, s) { const kat = this.kat(l), by = {}; this.lies(getP(l, 'w/' + s + '/r')).forEach(([k], i) => { const c = kat(k); if (c !== 'sonst') (by[c] = by[c] || []).push(i); }); return Object.entries(by).map(([c, a]) => [a[a.length >> 1], (CATS.find(x => x[0] === c) || [])[2]]).sort((a, b) => a[0] - b[0]).map(x => x[1]).filter(Boolean); },
+
+  /* ---- Ein Einkauf auf diesem Handy ---- */
+  lauf() { const T = this._T || (this._T = LS.get('fp_lauf', null)); return T && Date.now() - T.at < this.PAUSE ? T : null; },
+  /* der Weg, nach dem hier sortiert wird: während eines Einkaufs der vom Anfang, sonst der gelernte */
+  r(l) { const s = this.sid(l), T = this.lauf(); return T && T.l === l.id && T.s === s ? T.v : getP(l, 'w/' + s + '/r') || ''; },
+  kann: () => !isWall() && !isCar() && !(typeof Kids !== 'undefined' && Kids.on()),      // am Tablet zu Hause wird aufgeräumt, nicht eingekauft
+  tick(l, t, an) {
+    if (!l || l.k !== 'shop' || !this.kann()) return; const now = Date.now(), s = this.sid(l), k = this.key(t); let T = this.lauf();
+    if (!T || T.l !== l.id || T.s !== s) { if (!an) return; const r = getP(l, 'w/' + s + '/r') || ''; T = { l: l.id, s, k: [], v: r, b: r, w: null, z: (+getP(l, 'w/' + s + '/z') || 0) + 1 }; }
+    T.k = T.k.filter(x => x[0] !== k); if (an) T.k.push([k, now]); T.at = now; this._T = T; LS.set('fp_lauf', T); clearTimeout(this._t); this._t = setTimeout(() => this.merk(), 2500);
+  },
+  merk() {
+    clearTimeout(this._t); this._t = 0; const T = this._T, l = T && Ls.get(T.l); if (!l || T.k.length < this.MIND || T.k[T.k.length - 1][1] - T.k[0][1] < this.DAUER) return;
+    const cur = getP(l, 'w/' + T.s + '/r') || ''; if (T.w != null && cur !== T.w || T.w == null && cur !== T.b) T.b = cur;      // jemand anderes kauft gerade mit ein: auf seinem Stand weitermachen
+    const r = this.schreib(this.lern(this.lies(T.b), T.k, this.kat(l))); if (r === T.w) return; T.w = r; LS.set('fp_lauf', T);
+    Store.upd('ls/' + l.id + '/w/' + T.s, { r, z: T.z, at: Date.now() });
+    if (!T.ok && !Ls.open(l)) { T.ok = 1; LS.set('fp_lauf', T); toast('🏪 Weg gemerkt. Beim nächsten Mal steht die Liste so.'); }
+  },
+  init() { document.addEventListener('visibilitychange', () => { if (document.visibilityState !== 'visible' && this._t) this.merk(); }); }
+};
+LWeg.init();
+
+/* Zeile über der Liste: welcher Laden, und welchen Weg die Liste schon kennt */
+function ladenZeile(l) {
+  const s = LWeg.sid(l), b = LWeg.bild(l, s), n = LWeg.laeden(l).length;
+  return '<button type="button" class="lweg" data-act="lwOpen" data-l="' + l.id + '"><span class="lw-i">🏪</span>' + (b.length ? '<span class="lw-t"><b>' + esc(LWeg.name(l, s)) + '</b><small class="lw-p">' + b.map(x => '<i>' + x + '</i>').join('<u>›</u>') + '</small></span>'
+    : '<span class="lw-t"><b>' + (n > 1 || (getP(l, 'w/' + s) || {}).n ? esc(LWeg.name(l, s)) : 'Die Liste lernt euren Laden') + '</b><small>' + (LWeg.kann() ? 'Beim Einkaufen abhaken, wie du läufst. Nächstes Mal steht sie so.' : 'Hakt beim Einkaufen am Handy ab, wie ihr lauft. Nächstes Mal steht sie so.') + '</small></span>') + ic('r') + '</button>';
+}
+ACT.lwOpen = a => {
+  const lid = a.dataset.l; if (!Ls.get(lid)) return;
+  const sh = Sheet.open({ title: '🏪 In welchem Laden?', small: true, html: '<div class="lws"></div>' }), box = $('.lws', sh.el);
+  const wahl = s => { D.laden = { ...(D.laden || {}), [lid]: s }; saveDev(); UI.refresh(); };
+  const draw = () => {
+    const l = Ls.get(lid); if (!l) return sh.close(); const s = LWeg.sid(l), L = LWeg.laeden(l); if (!L.length) L.push({ id: 'a' });
+    box.innerHTML = '<p class="hint">Hak beim Einkaufen am Handy ab, wie du durch den Laden läufst. Beim nächsten Mal steht die Liste in genau dieser Reihenfolge, auf allen Geräten.</p><div class="lw-l">' + L.map(x => { const b = LWeg.bild(l, x.id); return '<div class="lw-r' + (x.id === s ? ' on' : '') + '"><button type="button" class="lw-w" data-s="' + esc(x.id) + '" aria-pressed="' + (x.id === s) + '"><b>' + esc(x.n || 'Unser Laden') + '</b><small>' + (b.length ? plural(x.z || 1, 'Einkauf', 'Einkäufe') + ' gelernt' : 'noch nichts gelernt') + '</small>' + (b.length ? '<span class="lw-p">' + b.map(y => '<i>' + y + '</i>').join('<u>›</u>') + '</span>' : '') + '</button><button type="button" class="ib" data-m="' + esc(x.id) + '" aria-label="Ändern">' + ic('more') + '</button></div>'; }).join('') + '</div><button type="button" class="btn ghost wide" data-x="neu">' + ic('plus') + ' Anderer Laden</button>';
+  };
+  draw(); const off = Store.on(p => { if (box.isConnected && (p === '/' || String(p || '').startsWith('ls/' + lid + '/w'))) draw(); }); sh.onClose = () => { if (typeof off === 'function') off(); };
+  box.addEventListener('click', e => {
+    const w = e.target.closest('[data-s]'), m = e.target.closest('[data-m]'), n = e.target.closest('[data-x="neu"]');
+    if (w) { wahl(w.dataset.s); sh.close(); toast('🏪 ' + esc(LWeg.name(Ls.get(lid), w.dataset.s))); }
+    if (n) Lock.need('ls', async () => { const l = Ls.get(lid), t = await UI.prompt('Wie heißt der Laden?', '', { ph: 'z. B. Rewe', ok: 'Anlegen', max: 30 }); if (!t) return; const id = uid(), u = { ['w/' + id]: { n: t, at: Date.now() } }; if (!LWeg.laeden(l).length) u['w/a'] = { n: 'Unser Laden', at: 1 }; Store.upd('ls/' + lid, u); wahl(id); draw(); });
+    if (m) { const id = m.dataset.m, l = Ls.get(lid), x = getP(l, 'w/' + id) || {};
+      Lock.need('ls', async () => {
+        const c = await UI.choose(esc(x.n || 'Unser Laden'), [{ t: ic('edit') + ' Umbenennen', v: 'n' }].concat(x.r ? [{ t: '🔄 Weg neu lernen', v: 'r' }] : []).concat(LWeg.laeden(l).length > 1 ? [{ t: ic('trash') + ' Laden löschen', v: 'd', danger: true }] : []));
+        if (c === 'n') { const t = await UI.prompt('Wie heißt der Laden?', x.n || '', { ph: 'z. B. Rewe', ok: 'Speichern', max: 30 }); if (t) Store.upd('ls/' + lid + '/w/' + id, { n: t, ...(x.at ? {} : { at: Date.now() }) }); }
+        if (c === 'r') { const alt = { r: x.r, z: x.z || null }; LWeg._T = null; LS.del('fp_lauf'); Store.upd('ls/' + lid + '/w/' + id, { r: null, z: null }); toast('Der Weg wird neu gelernt', { act: 'Rückgängig', fn: () => Store.upd('ls/' + lid + '/w/' + id, alt) }); }
+        if (c === 'd') { LWeg._T = null; LS.del('fp_lauf'); Store.del('ls/' + lid + '/w/' + id); toast('Laden gelöscht', { act: 'Rückgängig', fn: () => Store.set('ls/' + lid + '/w/' + id, x) }); }
+        draw(); UI.refresh();
+      }); }
+  });
+};
 
 /* ===== Ansicht: Fotos + Bilderrahmen, Bildschirmschoner, Nachtruhe, Bildschirm anlassen ===== */
 const Ph = { all() { return Object.entries(S().ph || {}).map(([id, v]) => ({ id, ...v })).sort((a, b) => b.at - a.at); } };
@@ -7745,8 +7866,8 @@ const HELP = [
     kw: 'putzplan wochenplan reihum gemeinsam zuteilen wer macht was standard-aufgaben haushalt verschieben', to: ['Haushaltsplan', 'go', 'aufgaben', {mode: 'woche'}],
     b: '<p>Aufgaben → <b>🏠 Woche</b> zeigt, wer in dieser Woche was im Haushalt macht. Mit <b>🏠 Standard-Aufgaben</b> kreuzt ihr an, was bei euch anfällt (Staubsaugen, Bad putzen, Müll …) – jede mit passendem Rhythmus, auch alle 2 oder 4 Wochen.</p><p><b>Wer macht das?</b> Eine Person antippen = nur diese Person. Mehrere antippen = teilen: <b>gemeinsam</b> (einer reicht), <b>jeder für sich</b> oder <b>reihum</b> (jedes Mal ist die nächste Person dran). Niemand angetippt = <b>offen</b>: Wer Zeit hat, macht es. Gemeinsame und offene Aufgaben stehen <b>einmal</b> unter <b>„Gemeinsam“</b> – nicht bei jeder Person noch einmal. „Jeder für sich“ steht dagegen bei jeder Person einzeln. Sterne sind bei jeder Aufgabe möglich; es bekommt sie, wer abhakt.</p><p><b>⋮ an jeder Aufgabe</b> (nur Eltern): an jemand anderen geben, auf einen anderen Tag schieben – „nur an diesem Tag“ oder „immer“ –, alles bearbeiten oder löschen. Jede Änderung lässt sich direkt rückgängig machen.</p>' },
   { g: 'auf', k: 'listen', e: '🛒', t: 'Listen & Einkaufen',
-    kw: 'einkaufsliste einkaufen supermarkt regal checkliste abhaken erledigt gekauft wieder kaufen teilen datum liste anlegen sortieren', to: ['Listen', 'go', 'listen'],
-    b: '<p><b>Aufgaben</b> → oben auf <b>🛒 Listen</b>. Die Karte <b>Neue Liste</b> legt eine an: <b>🛒 Einkauf</b>, <b>📝 Checkliste</b> oder <b>🎁 Geschenkliste (geheim)</b>.</p><ul><li><b>Eintragen:</b> ins Feld tippen – mehrere Sachen auf einmal mit Komma dazwischen. Auf „Heute“ geht es über „Schnell hinzufügen“ – oder per Sprache.</li><li><b>Einkaufsliste:</b> ordnet sich nach Regal; umstellen kannst du auf eigene Reihenfolge.</li><li><b>Abhaken:</b> Erledigtes rutscht unter „✓ Erledigt“ – dort holst du es zurück oder löschst alles Erledigte.</li><li><b>🧾 Alles Gekaufte:</b> was ihr schon einmal gekauft habt, das Häufigste zuerst – ankreuzen und mit einem Tipp wieder auf die Liste.</li><li><b>Eintrag antippen:</b> Datum geben (auf Wunsch im Kalender zeigen), privat machen oder in eine andere Liste verschieben.</li><li><b>⋮ an der Liste:</b> bearbeiten, als Text teilen oder löschen.</li></ul>' },
+    kw: 'einkaufsliste einkaufen supermarkt laden weg reihenfolge rewe aldi lidl edeka dm regal checkliste abhaken erledigt gekauft wieder kaufen teilen datum liste anlegen sortieren lernt', to: ['Listen', 'go', 'listen'],
+    b: '<p><b>Aufgaben</b> → oben auf <b>🛒 Listen</b>. Die Karte <b>Neue Liste</b> legt eine an: <b>🛒 Einkauf</b>, <b>📝 Checkliste</b> oder <b>🎁 Geschenkliste (geheim)</b>.</p><ul><li><b>Eintragen:</b> ins Feld tippen – mehrere Sachen auf einmal mit Komma dazwischen. Auf „Heute“ geht es über „Schnell hinzufügen“ – oder per Sprache.</li><li><b>🏪 Die Einkaufsliste lernt euren Laden:</b> Hak beim Einkaufen am Handy ab, wie du durch den Laden läufst. Beim nächsten Mal steht die Liste in genau dieser Reihenfolge, bei allen. Neue Sachen stellt sie zu ihrem Regal. Geht ihr in verschiedene Läden, tipp auf die Zeile <b>🏪</b> über der Liste und leg sie an – jeder hat seinen eigenen Weg. Eine vergessene Sache bringt nichts durcheinander.</li><li><b>Anders sortieren:</b> an der Liste auf <b>⋮</b> (am Tablet oben die Auswahl) – feste Regale, A–Z oder eigene Reihenfolge.</li><li><b>Abhaken:</b> Erledigtes rutscht unter „✓ Erledigt“ – dort holst du es zurück oder löschst alles Erledigte.</li><li><b>🧾 Alles Gekaufte:</b> was ihr schon einmal gekauft habt, das Häufigste zuerst – ankreuzen und mit einem Tipp wieder auf die Liste.</li><li><b>Eintrag antippen:</b> Datum geben (auf Wunsch im Kalender zeigen), privat machen oder in eine andere Liste verschieben.</li><li><b>⋮ an der Liste:</b> bearbeiten, als Text teilen oder löschen.</li></ul>' },
   { g: 'auf', k: 'geschenk', e: '🎁', t: 'Geheime Geschenklisten',
     kw: 'geheim weihnachten geburtstag überraschung versteckt geschenk wunschliste', to: ['Listen', 'go', 'listen'],
     b: '<p>Liste anlegen → Art „Geschenkliste“ → auswählen, wer sie sehen darf. Sie erscheint nur auf diesen Handys, am Tablet bleibt sie versteckt (außer ihr erlaubt sie mit Eltern-PIN).</p>' },
