@@ -1,11 +1,18 @@
-<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><title>Packungen</title><style>body{font:13px system-ui;margin:8px;background:#ddd}img{height:260px;background:#fff;margin:4px;vertical-align:top}pre{white-space:pre-wrap;background:#fff;padding:6px}</style></head><body><div id="o"></div><pre id="p"></pre><script>
-/* Probe: von welchen offenen Quellen darf die App Produktbilder laden? */
-const p = t => { document.getElementById('p').textContent += t + '\n'; };
+<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><title>Packungen</title><style>body{font:12px system-ui;margin:8px;background:#ddd}#o{display:flex;flex-wrap:wrap;gap:6px}#o figure{margin:0;width:118px;background:#fff;text-align:center;font-size:10.5px;height:166px;overflow:hidden}#o img{height:120px;max-width:118px;object-fit:contain}pre{white-space:pre-wrap;background:#fff;padding:6px;font-size:11px}</style></head><body><div id="o"></div><pre id="p"></pre><script>
+/* Probe: Aufbau der Sortiment-Seiten und Suche in der offenen Lebensmittel-Datenbank. Hash: p=Adresse (Penny-Seite) · o=Suche */
+const p = t => { document.getElementById('p').textContent += t + '\n'; }, pic = (u, t) => { const f = document.createElement('figure'); f.innerHTML = '<img loading="lazy" src="' + u + '"><br>'; f.append(t); document.getElementById('o').appendChild(f); };
 (async () => {
-  const B = ['https://cdn.penny.de/dam/jcr:f6c5b6d3-422b-42f2-a3e4-145f52a69849/9989074_47860055.png?impolicy=penny&imwidth=600', 'https://images.openfoodfacts.org/images/products/000/002/026/7605/front_en.596.400.jpg', 'https://images.openfoodfacts.org/images/products/301/908/123/8643/front_fr.115.400.jpg'];
-  for (const u of B) { const i = new Image(); i.src = u; document.getElementById('o').appendChild(i); await fetch(u, { credentials: 'omit' }).then(async r => p('direkt lesen: ' + r.status + ' ' + r.type + ' ' + (await r.blob()).size + ' · ' + u.slice(0, 60)), e => p('direkt lesen geht nicht: ' + e.message + ' · ' + u.slice(0, 60))); }
-  for (const u of ['https://www.penny.de/sortiment/milprima', 'https://search.openfoodfacts.org/search?q=stores_tags%3A%22lidl%22%20countries_tags%3A%22en%3Agermany%22&page_size=3&page=1&fields=code,product_name,brands,image_front_url,stores_tags', 'https://search.openfoodfacts.org/search?q=milch%20lidl&page_size=3&langs=de'])
-    await fetch(u, { credentials: 'omit' }).then(async r => p(r.status + ' ' + r.type + ' · ' + u.slice(0, 90) + '\n   ' + (await r.text()).slice(0, 900)), e => p('geht nicht: ' + e.message + ' · ' + u.slice(0, 90)));
-  document.title = 'fertig';
+  const h = decodeURIComponent(location.hash.slice(1)), k = h[0], v = h.slice(2);
+  try {
+    if (k === 'p') {
+      const r = await fetch('https://www.penny.de' + v, { credentials: 'omit' }), t = await r.text(), d = new DOMParser().parseFromString(t, 'text/html'); p(r.status + ' ' + r.url + ' ' + t.length + ' Zeichen, ' + d.title);
+      const l = [...new Set([...d.querySelectorAll('a[href]')].map(a => a.getAttribute('href')).filter(a => /sortiment|eigenmarken/.test(a)))]; const br = [...new Set(l.map(a => a.replace(/^https:\/\/www\.penny\.de/, '').split('?')[0]).filter(a => a.split('/').filter(Boolean).length <= 3))]; p('Marken-Links ' + br.length + ': ' + br.join('  ')); p('Links gesamt ' + l.length);
+      const im = [...d.querySelectorAll('img')]; p('Bilder ' + im.length + ' · Beispiel: ' + (im.find(i => /jcr/.test(i.outerHTML) && /tile|product|offer/i.test(i.closest('li,article,div').className + i.className)) || im[5] || {}).outerHTML);
+      const a = [...d.querySelectorAll('a[href*="-kat/"]')].slice(0, 2); for (const x of a) p('Kachel: ' + (x.closest('li') || x.parentNode).outerHTML.replace(/\s+/g, ' ').slice(0, 1500));
+    } else {
+      const u = 'https://search.openfoodfacts.org/search?' + v, r = await fetch(u, { credentials: 'omit' }), j = await r.json(); p(r.status + ' Treffer ' + j.count + ' Seiten ' + j.page_count + ' ' + JSON.stringify(j.errors || '')); const H = j.hits || []; if (H[0]) p('Felder: ' + Object.keys(H[0]).join(' ')); if (H[0]) p(JSON.stringify(H[0]).slice(0, 1500));
+      for (const x of H) pic(x.image_front_small_url || x.image_front_url || '', (x.brands || []).join(',').replace(/xx:/g, '') + ' ' + (x.product_name && (x.product_name.de || x.product_name.main || JSON.stringify(x.product_name)) || ''));
+    }
+  } catch (e) { p('Fehler ' + e.message); } document.title = 'fertig';
 })();
 </script></body></html>
