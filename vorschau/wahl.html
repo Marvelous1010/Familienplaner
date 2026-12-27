@@ -13,6 +13,7 @@ const such = async (q, n) => { const j = await js(A + II + '&generator=search&gs
 const lead = async (w, t) => { if (!t) return []; const j = await js('https://' + w + '.wikipedia.org/w/api.php?format=json&origin=*&action=query&redirects=1&prop=pageimages&piprop=name&titles=' + encodeURIComponent(t)), p = Object.values((j.query || {}).pages || {})[0]; if (!p || !p.pageimage) return []; const k = await js(A + II + '&titles=' + encodeURIComponent('File:' + p.pageimage)); return Object.values((k.query || {}).pages || {}).map(zu).filter(Boolean); };
 (async () => {
   let M = {}; try { M = JSON.parse(localStorage.getItem('wahl') || '{}'); } catch (e) { }
+  if (J.g) { const l = await js('wahl-liste.json?' + Date.now()); J.i = l.slice((J.g - 1) * 6, J.g * 6); }      // Blatt g der festen Liste
   if (J.p) { const el = document.getElementById('names'); el.style.display = 'block'; el.textContent = Object.entries(J.p).map(([k, n]) => { const x = (M[k] || [])[n - 1]; return k + '|' + (x ? x.u + '|' + x.W + '|' + x.H + '|' + x.l + '|' + x.a : '?'); }).join('\n'); document.title = 'fertig'; return; }
   const n = J.n || 10, L = await Promise.all((J.i || []).map(async ([k, de, en, q]) => { const l = await Promise.all(q ? [such(q, n + 4)] : [lead('de', de), lead('en', en), such(en + ' white background', 5), such(en + ' Evan-Amos', 3), such(en, 5)]), s = new Set(), o = []; for (const x of l.flat()) if (!s.has(x.u)) { s.add(x.u); o.push(x); } M[k] = o.slice(0, n); return [k, M[k]]; }));
   try { localStorage.setItem('wahl', JSON.stringify(M)); } catch (e) { }
