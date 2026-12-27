@@ -1,26 +1,6 @@
-<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>Prüfseite: Prospekt-Schnittstellen</title><style>body{font:14px/1.45 system-ui;margin:16px;white-space:pre-wrap;word-break:break-word}</style></head><body>Prüfe öffentliche Prospekt-Schnittstellen …
+<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>Prüfseite: Prospekt-Bilder</title><style>body{font:14px/1.45 system-ui;margin:16px}img{width:180px;display:block;margin:8px 0}</style></head><body><p>Lässt sich ein Prospektbild in einer anderen Seite zeigen?</p>
+<img id="a" alt="" referrerpolicy="no-referrer" src="https://prospekt.aldi-sued.de/73714/3610722/pages/799cac67-8ab2-49ef-a5e0-f3889c2ef860-at800.jpg"><p id="t">lädt …</p>
 <script>
-/* feste Liste, keine Werte aus der Adresse; zeigt nur Text */
-const L = [
-  ['Kaufland D53', 'https://endpoints.leaflets.schwarz/v4/flyer?flyer_identifier=DE_de_KDZ1_3000_D53-P&region_id=3000', 's'],
-  ['Kaufland D52', 'https://endpoints.leaflets.schwarz/v4/flyer?flyer_identifier=DE_de_KDZ1_3000_D52-P&region_id=3000', 's'],
-  ['Kaufland D01', 'https://endpoints.leaflets.schwarz/v4/flyer?flyer_identifier=DE_de_KDZ1_3000_D01-P&region_id=3000', 's'],
-  ['Lidl neu', 'https://endpoints.leaflets.schwarz/v4/flyer?region_id=0&flyer_identifier=latest-leaflet-f5771509-f19a-11e9-b196-005056ab0fb6', 's'],
-  ['Aldi KW53 spreads', 'https://prospekt.aldi-sued.de/kw53-26-op-mp/spreads.json', 'p'],
-  ['Aldi KW52 spreads', 'https://prospekt.aldi-sued.de/kw52-26-op-mp/spreads.json', 'p'],
-  ['Aldi KW01 spreads', 'https://prospekt.aldi-sued.de/kw01-27-op/spreads.json', 'p'],
-  ['Aldi KW53 data', 'https://prospekt.aldi-sued.de/kw53-26-op-mp/data.json', 'p']
-];
-const zeig = t => document.body.append(t + '\n');
-(async () => {
-  /* öffentliche Angebots-Seiten über die Zwischenstation: welche Prospekt-Adressen stehen darin? */
-  const W = 'https://familienplaner.unlegal.workers.dev/laden?u=';
-  for (const [n, u, re] of [['Aldi Prospekte', 'https://www.aldi-sued.de/prospekte', /https?:[^"'\s<>\\]*prospekt[^"'\s<>\\]*/gi], ['Penny Angebote', 'https://www.penny.de/angebote', /[^"'\s<>\\]*(?:handzettel|handout|flipbook|\.pdf|blaetter|leaflet|publitas|prospekt)[^"'\s<>\\]*/gi]]) {
-    try { const r = await fetch(W + encodeURIComponent(u)), t = await r.text(); zeig('■ ' + n + ': ' + r.status + ' · ' + t.length + ' Zeichen'); zeig('  ' + [...new Set(t.match(re) || [])].map(x => x.slice(0, 220)).slice(0, 45).join('\n  ')); } catch (e) { zeig('■ ' + n + ': geht nicht (' + e.message + ')'); }
-  }
-  /* Kaufland: gibt es andere Kennungen? Felder des Prospekts und der verwandten Prospekte */
-  try { const j = await (await fetch(L[0][1])).json(), f = j.flyer, p = f.pages[0]; zeig('■ Kaufland Felder: ' + Object.keys(f).join(', ')); zeig('  Seite: ' + Object.keys(p).join(', ')); zeig('  Bilder: ' + [p.thumbnail, p.image, p.zoom].join('\n          ')); zeig('  Adresse: ' + [f.id, f.slug, f.flyerUrlAbsolute, f.regionId, f.region].join(' | ')); zeig('  verwandt: ' + JSON.stringify(f.relatedFlyers || []).slice(0, 900)); } catch (e) { zeig('Kaufland: ' + e.message); }
-  try { const j = await (await fetch(L[3][1])).json(), f = j.flyer, p = f.pages[0]; zeig('■ Lidl Felder: ' + Object.keys(f).join(', ')); zeig('  Bilder: ' + [p.thumbnail, p.image, p.zoom].join('\n          ')); zeig('  verwandt: ' + JSON.stringify((f.relatedFlyers || [])[0] || {}).slice(0, 700)); } catch (e) { zeig('Lidl: ' + e.message); }
-  zeig('fertig');
-})();
+const a = document.getElementById('a'), t = document.getElementById('t'), z = () => { t.textContent = a.naturalWidth ? 'ohne Herkunft: geladen, ' + a.naturalWidth + ' x ' + a.naturalHeight : 'geht nicht'; };
+a.onload = z; a.onerror = z; if (a.complete) z();
 </script></body></html>
