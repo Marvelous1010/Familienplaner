@@ -2,10 +2,10 @@
 /* Probe: welche öffentlichen Seiten darf die App direkt lesen? Hash: Adressen, getrennt durch | */
 const el = document.getElementById('p'), p = t => { el.textContent += t + '\n'; };
 (async () => {
-  for (const u of decodeURIComponent(location.hash.slice(1)).split('|')) {
+  for (let u of decodeURIComponent(location.hash.slice(1)).split('|')) { const rf = u.startsWith('r:'); if (rf) u = u.slice(2);
     const t0 = performance.now();
-    try { const r = await fetch(u, { credentials: 'omit', referrerPolicy: 'no-referrer' }), t = await r.text(); p('JA  ' + r.status + ' ' + r.type + ' ' + Math.round(t.length / 1000) + ' KB ' + Math.round(performance.now() - t0) + ' ms · ' + u + '\n      ' + (r.headers.get('content-type') || '') + ' · ' + t.replace(/\s+/g, ' ').slice(0, 260)); }
-    catch (e) { p('NEIN ' + Math.round(performance.now() - t0) + ' ms · ' + u + ' · ' + e.message); }
+    try { const r = await fetch(u, rf ? { credentials: 'omit' } : { credentials: 'omit', referrerPolicy: 'no-referrer' }), t = await r.text(); p((rf ? 'mit Herkunft ' : '') + 'JA  ' + r.status + ' ' + r.type + ' ' + Math.round(t.length / 1000) + ' KB ' + Math.round(performance.now() - t0) + ' ms · ' + u + '\n      ' + (r.headers.get('content-type') || '') + ' · ' + t.replace(/\s+/g, ' ').slice(0, 260)); }
+    catch (e) { p((rf ? 'mit Herkunft ' : '') + 'NEIN ' + Math.round(performance.now() - t0) + ' ms · ' + u + ' · ' + e.message); }
   }
   document.getElementById('s').textContent = 'fertig';
 })();
