@@ -1,0 +1,26 @@
+<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>Prüfseite: Prospekt-Schnittstellen</title><style>body{font:14px/1.45 system-ui;margin:16px;white-space:pre-wrap;word-break:break-word}</style></head><body>Prüfe öffentliche Prospekt-Schnittstellen …
+<script>
+/* feste Liste, keine Werte aus der Adresse; zeigt nur Text */
+const L = [
+  ['Kaufland D53', 'https://endpoints.leaflets.schwarz/v4/flyer?flyer_identifier=DE_de_KDZ1_3000_D53-P&region_id=3000', 's'],
+  ['Kaufland D52', 'https://endpoints.leaflets.schwarz/v4/flyer?flyer_identifier=DE_de_KDZ1_3000_D52-P&region_id=3000', 's'],
+  ['Kaufland D01', 'https://endpoints.leaflets.schwarz/v4/flyer?flyer_identifier=DE_de_KDZ1_3000_D01-P&region_id=3000', 's'],
+  ['Lidl neu', 'https://endpoints.leaflets.schwarz/v4/flyer?region_id=0&flyer_identifier=latest-leaflet-f5771509-f19a-11e9-b196-005056ab0fb6', 's'],
+  ['Aldi KW53 spreads', 'https://prospekt.aldi-sued.de/kw53-26-op-mp/spreads.json', 'p'],
+  ['Aldi KW52 spreads', 'https://prospekt.aldi-sued.de/kw52-26-op-mp/spreads.json', 'p'],
+  ['Aldi KW01 spreads', 'https://prospekt.aldi-sued.de/kw01-27-op/spreads.json', 'p'],
+  ['Aldi KW53 data', 'https://prospekt.aldi-sued.de/kw53-26-op-mp/data.json', 'p']
+];
+const zeig = t => document.body.append(t + '\n');
+(async () => {
+  for (const [n, u, a] of L) {
+    try {
+      const r = await fetch(u), t = await r.text(); let j = null; try { j = JSON.parse(t); } catch (e) { }
+      zeig('■ ' + n + ': ' + r.status + ' · ' + t.length + ' Zeichen' + (j ? '' : ' · kein JSON: ' + t.slice(0, 120)));
+      if (j && a === 's') { const f = j.flyer || {}; zeig('  ' + [f.name, f.title, f.startDate, f.endDate, f.offerStartDate, f.offerEndDate, (f.pages || []).length + ' Seiten'].join(' | ')); zeig('  Seite 1: ' + JSON.stringify((f.pages || [])[0] || {}).slice(0, 500)); zeig('  dazu: ' + (f.relatedFlyers || []).map(x => [x.name, x.title, x.slug || x.identifier || x.id].join(' ; ')).join('\n        ').slice(0, 1600)); }
+      if (j && a === 'p') zeig('  ' + JSON.stringify(j).slice(0, 900));
+    } catch (e) { zeig('■ ' + n + ': geht nicht (' + e.message + ')'); }
+  }
+  zeig('fertig');
+})();
+</script></body></html>
