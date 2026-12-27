@@ -1206,10 +1206,11 @@ const Ekb = {
   /* „Bio-Bananen“ → { k: 'banane', n: Punkte, m: Marke? } · das letzte Wort einer Zusammensetzung zählt mehr als das erste (Apfelsaft ist Saft) */
   _f: new Map(),
   finde(text) { let f = this._f.get(text); if (f === undefined) { if (this._f.size > 600) this._f.clear(); this._f.set(text, f = this.such1(text)); } return f; },
-  such1(text) {
-    const { W, P } = this.tab(), ws = norm(text).replace(/(^|[^a-z])bio-(?=[a-z])/g, '$1').split(/[^a-z0-9-]+/).filter(Boolean), alles = ' ' + ws.join(' ') + ' '; let best = null; const nimm = (k, n, m) => { if (m) n += 200; if (!best || n > best.n) best = { k, n, m: !!m }; };
-    for (const [y, k, , m] of P) if (alles.includes(' ' + y + ' ')) nimm(k, 2000 + y.length * 10, m);
-    ws.forEach((w, i) => { for (const [y, k, nur, m] of W) { const v = i ? 0 : 60; if (w === y) nimm(k, 1000 + y.length * 5 + v, m); else if (!nur && y.length > 3) { if (w.endsWith(y)) nimm(k, 600 + y.length * 10 + v / 2); else if (w.startsWith(y)) nimm(k, (EK_REST.test(w.slice(y.length)) ? 600 : 300) + y.length * 5); } } });
+  /* nur = Filter für die Abteilung. y = das Wort der Tabelle, das gepasst hat */
+  such1(text, nur) {
+    const { W, P, T } = this.tab(), ws = norm(text).replace(/(^|[^a-z])bio-(?=[a-z])/g, '$1').split(/[^a-z0-9-]+/).filter(Boolean), alles = ' ' + ws.join(' ') + ' '; let best = null; const nimm = (k, n, m, y) => { if (m) n += 200; if ((!best || n > best.n) && (!nur || nur(T.get(k).c))) best = { k, n, m: !!m, y }; };
+    for (const [y, k, , m] of P) if (alles.includes(' ' + y + ' ')) nimm(k, 2000 + y.length * 10, m, y);
+    ws.forEach((w, i) => { for (const [y, k, ganz, m] of W) { const v = i ? 0 : 60; if (w === y) nimm(k, 1000 + y.length * 5 + v, m, y); else if (!ganz && y.length > 3) { if (w.endsWith(y)) nimm(k, 600 + y.length * 10 + v / 2, 0, y); else if (w.startsWith(y)) nimm(k, (EK_REST.test(w.slice(y.length)) ? 600 : 300) + y.length * 5, 0, y); } } });
     return best;
   },
   /* alles zu einer Sache: k Schlüssel ('' = unbekannt), si sicher erkannt, m ein Markenname (Foto von genau dieser Packung), e eigenes Bild, w für die Kinder (1/0) */
@@ -1399,7 +1400,7 @@ const Reg = {
   zeile1(x) { this.mk(); return x.m && !this._me.has(x.m) ? x.t : x.n; },
   zeile2(x) { return [x.q, this.zeile1(x) === x.n ? x.m : ''].filter(Boolean).join(' · '); },
   /* „fin-carre“ → „Fin Carré“, „NATURGUT“ → „Naturgut“ */
-  schoen(s) { const t = String(s || '').replace(/^[a-z]{2}:/, '').trim(), b = this.mk().get(this.kurz(t)); if (b) return b; if (/[a-zäöüß]/.test(t) && /[A-ZÄÖÜ]/.test(t)) return t; return t.replace(/-/g, ' ').toLowerCase().replace(/(^|[\s.&’'])([a-zäöü])/g, (x, a, c) => a + c.toUpperCase()); },
+  schoen(s) { const t = String(s || '').replace(/^[a-z]{2}:/, '').trim(), b = this.mk().get(this.kurz(t)); if (b) return b; if (/[a-zà-ÿß]/.test(t) && /[A-ZÀ-Þ]/.test(t)) return t; return t.replace(/-/g, ' ').toLowerCase().replace(/(^|[\s.&’'(])([a-zà-ÿ])/g, (x, a, c) => a + c.toUpperCase()).replace(/([’'])S\b/g, '$1s').replace(/\s(Oder|Und|Vom|Von|Mit|Aus|De|Di|La|Le)(?=\s)/g, x => x.toLowerCase()); },
   /* Marke und reiner Name: { m, n, t = beides zusammen, wie es auf der Liste steht } */
   name(roh, marken) {
     let n = htmlText(roh).replace(/[|<>{}\[\]\n]/g, ' ').replace(/\b\d{6,}\b/g, ' ').replace(/(^|\s)[-–(]?\s*lidl\)?(?=\s|$)/gi, ' ').replace(/\s*[-–,(]?\s*(\d+\s*x\s*)?\d+([.,]\d+)?\s*(g|gr|gramm?|kg|ml|cl|l|liter)\b\.?\s*\)?\s*$/i, '').replace(/\s+/g, ' ').trim(), m = '';
@@ -1407,8 +1408,8 @@ const Reg = {
     /* eine bekannte Marke mitten im Namen („Sweet Chilli Sauce - Vitasia“) gewinnt, sonst die erste bekannte aus den Angaben, sonst die erste */
     for (let i = 0; i < W.length && !m; i++) for (const z of [3, 2, 1]) { const x = W.slice(i, i + z); if (x.length === z && K.has(this.kurz(x.join(''))) && this.kurz(x.join('')).length > 3) { m = K.get(this.kurz(x.join(''))); const r = W.slice(0, i).concat(W.slice(i + z)).join(' ').trim(); if (r.length > 2) n = r; break; } }
     if (!m) m = M.find(x => K.has(this.kurz(x))) || M[0] || ''; if (/company|corporation|gmbh|cerealia|foods? (ag|oy|ltd)/i.test(m)) m = M.find(x => !/company|corporation|gmbh|cerealia/i.test(x)) || '';
-    if (m && norm(n).startsWith(norm(m) + ' ')) n = n.slice(m.length); n = n.replace(/^[\s–,.-]+|[\s–,-]+$/g, '').replace(/\s[-–]\s*[-–]\s/g, ' – ').split(' ').map(w => /^[A-ZÄÖÜ]{4,}$/.test(w) ? w[0] + w.slice(1).toLowerCase() : w).join(' '); if (!n && m) { n = m; m = ''; } if (!n) return null;
-    n = n[0].toUpperCase() + n.slice(1); while (n.length > 58 && n.includes(' ')) n = n.slice(0, n.lastIndexOf(' ')); n = n.slice(0, 58).replace(/[\s,–-]+$/, ''); if (this.kurz(n) === this.kurz(m)) m = '';
+    if (m && norm(n).startsWith(norm(m) + ' ')) n = n.slice(m.length); n = n.replace(/^[\s–,.-]+|[\s–,-]+$/g, '').replace(/\s[-–]\s*[-–]\s/g, ' – ').split(' ').map(w => /^[A-ZÀ-Þ]{4,}$/.test(w) && !/^X+L$/.test(w) ? w[0] + w.slice(1).toLowerCase() : w).join(' '); if (!n && m) { n = m; m = ''; } if (!n) return null;
+    n = n[0].toUpperCase() + n.slice(1); while (n.length > 58 && n.includes(' ')) n = n.slice(0, n.lastIndexOf(' ')); n = n.slice(0, 58).replace(/[\s,–-]+$/, ''); if (this.kurz(n) === this.kurz(m)) { n = m; m = ''; }
     return { m: m.slice(0, 24), n, t: (m && !this.kurz(n).includes(this.kurz(m)) ? m.slice(0, 24) + ' ' : '') + n };
   },
   /* in welches Regal? Erst die Gruppe, dann die Tabelle der Einkaufsbilder und der Wortschatz der Liste. Fertiggerichte von Chef Select (Lidl) und das vegane Sortiment von Penny stehen gekühlt */
@@ -1567,50 +1568,98 @@ ACT.regOpen = a => Lock.need('ls', () => Reg.open(a.dataset.l));
    und die Eltern bekommen – wenn sie wollen – eine Mitteilung.
    Penny und Aldi: öffentliche Angebots-Seiten über die Zwischenstation, mit Bild, Preis und Gültigkeit. Lidl: der öffentliche Prospekt; Lebensmittel stehen dort nur als Bild, deshalb zeigt die App die passende
    Prospektseite. dm hat Dauerpreise und keine Wochenangebote: Dafür gibt es nur den Weg zur Ausverkauf-Seite.
-   ag/s = { b: Liste im Bildspeicher, t: geholt am, l: { p|a|l: { t, n, e } } } · ag/e = Einstellungen { to: [wer eine Mitteilung bekommt], aus: { p: 1 } } · ag/g/<Woche>/<Sache>_<Laden> = 1: schon gemeldet */
+   ag/s = { b: Liste im Bildspeicher, t: geholt am, l: { p|a|l: { t, n, e } } } · ag/e = Einstellungen { to: [wer eine Mitteilung bekommt], aus: { p: 1 } } · ag/g/<Montag>/<Sache>_<Laden> = 1: schon gemeldet
+   Ein Angebot: s Laden, t Name auf der Liste, n Name ohne Marke, m Marke, q Menge, c Abteilung, k Sache (EKT), y Wort dazu, x Suchtext, p Preis, a alter Preis, v ab, b bis, u/g Bild, w Seite, o Sorten, app nur mit App.
+   Lidl: z Nummer der Prospektseite, d worum es dort geht, K = [[Sache, Wort]] */
+/* Wann ist es dieselbe Sache? EK_SYN: alle Wörter der Zeile meinen dasselbe (Möhren = Karotten). EK_OBER: das erste Wort (und die hinter dem Doppelpunkt) steht für alles in der Zeile (Käse → Gouda), aber nicht umgekehrt.
+   Bei allen anderen muss das Wort selbst passen (Mehl → Weizenmehl). EK_AUCH: Oberbegriffe über mehrere Zeilen */
+const EK_SYN = ' orange mandarine kirschtomate moehre bohnengruen brezel knaeckebrot wraps burgerbroetchen toast berliner scheibenkaese reibekaese mozzarella parmesan minikaese margarine eier haehnchenschenkel hackfleisch mett garnelen pommes nuggets spiralnudeln marmelade nussnougat muesli cornflakes kaffeekapseln kaffeepads ruebenkraut knoedel pueree kinderriegel milchschnitte ueberraschungsei schokolinsen schokokuss gummibaerchen kaugummi wasser wasserkasten cola limo eistee bierkasten klopapier kuechenrolle taschentuecher spuelmittel waschmittel weichspueler gluehbirne zahnpasta sonnencreme wattepads babybrei trinkpaeckchen kaki maronen wackelpudding pfannkuchen kaffeefilter grapefruit energy hollandaise dressing pilz lauch rotkohl feta malzbier kinderschokolade feuerwerk ';
+const EK_OBER = Object.fromEntries('apfel birne tomate kartoffel salat kohl kuerbis brot broetchen kuchen:torte kaese frischkaese camembert pudding haehnchen schnitzel wuerstchen bratwurst salami schinken speck wurst:aufschnitt,wurstaufschnitt fisch lachs pizza eis:speiseeis,eiscreme nudeln:pasta reis kaffee:kaffeepulver,filterkaffee tee:teebeutel bruehe suppe:eintopf nuesse schokolade:schoki pralinen kekse:cookies,platzchen,geback lebkuchen saft:fruchtsaft bier wein sekt schnaps windeln feuchttuecher hering joghurt sahne oel:speiseol'.split(' ').map(z => { const [k, w] = z.split(':'); return [k, (w || '').split(',').filter(Boolean)]; }));
+const EK_AUCH = Object.fromEntries('kaese:scheibenkaese,reibekaese nudeln:spiralnudeln,spaghetti,farfalle joghurt:fruchtjoghurt tomate:kirschtomate zwiebel:rotezwiebel saft:orangensaft,apfelsaft,traubensaft,fruchtsaft2 wasser:sprudel sprudel:wasser brot:vollkornbrot salat:eisbergsalat fisch:lachs wurst:salami,schinken haehnchen:haehnchenbrust,haehnchenschenkel seife:fluessigseife nuesse:erdnuesse'.split(' ').map(z => { const [k, w] = z.split(':'); return [k, w.split(',')]; }));
 const Ang = {
-  LAD: { p: 'Penny', a: 'Aldi Süd', l: 'Lidl' }, DM: 'https://www.dm.de/ausverkauf', FLY: 'https://endpoints.leaflets.schwarz/v4/flyer?region_id=0&flyer_identifier=', LFD: 'latest-leaflet-f5771509-f19a-11e9-b196-005056ab0fb6',
+  LAD: { p: 'Penny', a: 'Aldi', l: 'Lidl' }, DM: 'https://www.dm.de/ausverkauf', FLY: 'https://endpoints.leaflets.schwarz/v4/flyer?region_id=0&flyer_identifier=', LFD: 'latest-leaflet-f5771509-f19a-11e9-b196-005056ab0fb6',
+  ALDI: 'https://www.aldi-sued.de', PAUSE: 3000,
 
   /* ---- Holen ---- */
-  async text(u) { const r = await imgFetch(/^https:\/\/www\./.test(u) ? Push.worker() + '/laden?u=' + encodeURIComponent(u) : u, 30000); const t = await r.text(); if (!r.ok) { let e = ''; try { e = JSON.parse(t).err; } catch (f) { } throw new Error(e || 'Antwort ' + r.status); } return t; },
+  async text(u) { const r = await imgFetch(/^https:\/\/www\./.test(u) ? Push.worker() + '/laden?u=' + encodeURIComponent(u) : u, 30000), t = await r.text(); if (!r.ok) { let e = ''; try { e = JSON.parse(t).err; } catch (f) { } throw new Error(e || 'Antwort ' + r.status); } return t; },
   doc: t => new DOMParser().parseFromString(t, 'text/html'),
-  zahl: s => { const m = String(s || '').match(/\d+(?:[.,]\d+)?/); return m ? +m[0].replace(',', '.') : 0; },
   tag: s => { const m = String(s || '').match(/(\d{1,2})\.(\d{1,2})\.(20\d\d)/); return m ? m[3] + '-' + m[2].padStart(2, '0') + '-' + m[1].padStart(2, '0') : ''; },
-  /* ein Angebot in einheitlicher Form; ohne Namen oder Preis zählt es nicht */
-  form(s, x, o) { if (!x) return null; const f = Ekb.finde(x.n); return { s, t: x.t, n: x.n, m: x.m, k: f && f.n >= 600 ? f.k : '', x: norm(x.m + ' ' + x.n), ...o }; },
-  ABT: { 'obst & gemuse': 'obst', kuhlregal: 'kuehl', tiefkuhl: 'tk', getranke: 'getr', drogerie: 'drog', 'baby & kind': 'baby', 'fleisch & wurst': 'fleisch', 'brot & backwaren': 'brot' },
+  /* „1.000-g-Packung“ → 1 kg */
+  menge: s => Reg.menge(String(s || '').replace(/(\d)\.(\d{3})(?!\d)/g, '$1$2').replace(/^\s*(je|ca\.?)\s+/i, '')),
+  /* „CAMPRELLA Hausschuhe“ → Marke und Name */
+  marke(w) { const m = String(w || '').replace(/\s+/g, ' ').trim().match(/^((?:[A-ZÀ-ÖØ-Þ0-9&’'.!+-]{2,}\s+)+)(\S.*)$/); return m && /[A-ZÀ-ÖØ-Þ]{2}/.test(m[1]) ? Reg.name(m[2], [m[1].trim()]) : Reg.name(w, []); },
+  /* Welche Sache ist das? nur = Abteilungen, die an dieser Stelle überhaupt vorkommen können (bei Getränken ist „Orange“ kein Obst) */
+  sache(t, nur) { const f = Ekb.such1(t, nur && (c => nur.includes(c || 'sonst'))); return f && f.n >= 600 ? f : null; },
+  form(s, x, nur, o) { if (!x) return null; const f = this.sache(x.t, nur) || this.sache(x.n, nur); return { s, t: x.t, n: x.n, m: x.m, k: f ? f.k : '', y: f ? f.y : '', x: norm(x.t), c: (f && Ekb.tab().T.get(f.k).c) || (nur && nur.length < 3 ? nur[0] : ''), ...o }; },
+  /* aus der Überschrift des Ladens: was kann hier stehen? */
+  nur(n) {
+    n = norm(n); return /getrank|wein|bier|spirituos/.test(n) ? ['getr'] : /obst|gemuse/.test(n) ? ['obst', 'vorrat'] : /fleisch|wurst|fisch/.test(n) ? ['fleisch', 'kuehl', 'tk'] : /drogerie|haushalt/.test(n) && !/wohnen/.test(n) ? ['drog', 'baby', 'sonst'] : /suss|snack/.test(n) ? ['suess', 'brot', 'vorrat', 'kuehl'] : /kuhl|milprima/.test(n) ? ['kuehl', 'fleisch', 'tk', 'brot', 'getr', 'vorrat'] :
+      /wohnen|freizeit|sport|kochen|pflanz|blum|feuerwerk|party|mode|garten|technik|spiel|deko/.test(n) ? ['sonst', 'drog'] : null;
+  },
   /* Penny: strukturierte Daten auf der Angebots-Seite */
   pennyLies(t) {
     const o = [], da = new Set(); for (const s of this.doc(t).querySelectorAll('script[type="application/ld+json"]')) {
       let j; try { j = JSON.parse(s.textContent); } catch (e) { continue; } for (const g of [].concat(j['@graph'] || j)) for (const e of g && g['@type'] === 'OfferCatalog' && Array.isArray(g.itemListElement) ? g.itemListElement : []) {
-        const x = e && e.item || e, a = x && [].concat(x.offers || [])[0]; if (!x || !x.name || !a || !(+a.price > 0)) continue; const w = htmlText(x.name), m = w.match(/^((?:[A-ZÄÖÜ0-9&’'.!-]{2,}\s+)+)(.+)$/), b = String([].concat(x.image || [])[0] || ''), gr = z => b.replace(/([?&]imwidth=)\d+/, '$1' + z);
-        const f = this.form('p', Reg.name(m ? m[2] : w, m ? [m[1].trim()] : []), { q: Reg.menge(htmlText(x.description).replace(/^\s*je\s+/i, '')), p: +a.price, a: 0, v: String(a.validFrom || '').slice(0, 10), b: String(a.validThrough || a.priceValidUntil || '').slice(0, 10), u: /^https:\/\/cdn\.penny\.de\//.test(b) ? gr(200) : '', g: /^https:\/\/cdn\.penny\.de\//.test(b) ? gr(400) : '', w: /^https:\/\/www\.penny\.de\//.test(x.url || '') ? x.url : 'https://www.penny.de/angebote', app: /app/i.test(a.description || '') ? 1 : 0 });
-        if (!f) continue; f.c = Ekb.abt(f.n) || this.ABT[norm(g.name)] || guessCat(f.n); const id = f.t + f.p + f.v; if (!da.has(id)) { da.add(id); o.push(f); }
+        const x = e && e.item || e, a = x && [].concat(x.offers || [])[0]; if (!x || !x.name || !a || !(+a.price > 0)) continue; const b = String([].concat(x.image || [])[0] || ''), ok = /^https:\/\/cdn\.penny\.de\//.test(b), gr = z => ok ? b.replace(/([?&]imwidth=)\d+/, '$1' + z) : '';
+        const f = this.form('p', this.marke(htmlText(x.name)), this.nur(g.name), { q: this.menge(htmlText(x.description)), p: +a.price, v: String(a.validFrom || '').slice(0, 10), b: String(a.validThrough || a.priceValidUntil || '').slice(0, 10), u: gr(200), g: gr(400), w: /^https:\/\/www\.penny\.de\//.test(x.url || '') ? x.url : 'https://www.penny.de/angebote' });
+        if (!f) continue; if (/app/i.test(a.description || '')) f.app = 1; if (!f.c) f.c = guessCat(f.n); const id = f.t + f.p + f.v; if (!da.has(id)) { da.add(id); o.push(f); }
       }
     } return o;
   },
-  /* Aldi Süd: die Kacheln der Angebots-Seiten. „Spare 48 %2,99 € 5,79 €+ 0,25 € Pfand“ → 2,99 statt 5,79 */
-  aldiLies(t) {
+  /* Aldi Süd: die Kacheln der Angebots-Seiten. „Spare 48 %2,99 € 5,79 €+ 0,25 € Pfand“ → 2,99 statt 5,79. „Schokolade 125 g, Vollmilch“ und „Schokolade 125 g, Orange-Mandel“ sind ein Angebot mit zwei Sorten */
+  aldiLies(t, tag) {
     const d = typeof t === 'string' ? this.doc(t) : t, o = []; for (const k of d.querySelectorAll('[data-test="product-tile"],.product-tile')) {
-      const s = n => { const e = k.querySelector('[data-test="product-tile__' + n + '"]'); return e ? e.textContent.replace(/\s+/g, ' ').trim() : ''; }, pr = (s('price').split(/\+|Pfand/)[0].match(/\d{1,4},\d{2}(?=\s*€)/g) || []).map(z => +z.replace(',', '.')), a = k.querySelector('a[href]'), im = k.querySelector('img[src]'), b = im ? im.getAttribute('src') : ''; if (!pr.length) continue;
-      const gr = z => b.replace(/scaleWidth\/\d+/, 'scaleWidth/' + z), ok = /^https:\/\/[a-z.]+\.aldi\.cx\//.test(b), f = this.form('a', Reg.name(s('name'), [s('brandname').replace(/,$/, '')]), { q: Reg.menge(s('unit-of-measurement')) || Reg.menge((s('name').match(/\d+([.,]\d+)?\s*(kg|g|ml|l)\b/) || [])[0]), p: pr[0], a: pr[1] > pr[0] ? pr[1] : 0, v: this.tag(s('on-sale-label')), b: '', u: ok ? gr(232) : '', g: ok ? gr(464) : '', w: a && /^\//.test(a.getAttribute('href')) ? 'https://www.aldi-sued.de' + a.getAttribute('href') : 'https://www.aldi-sued.de/angebote' });
-      if (f) { f.c = Ekb.abt(f.n) || guessCat(f.n); o.push(f); }
+      const s = n => { const e = k.querySelector('[data-test="product-tile__' + n + '"]'); return e ? e.textContent.replace(/\s+/g, ' ').trim() : ''; }, pr = (s('price').split(/\+|Pfand/)[0].match(/\d{1,4},\d{2}(?=\s*€)/g) || []).map(z => +z.replace(',', '.')), a = k.querySelector('a[href]'), im = k.querySelector('img[src]'), b = im ? im.getAttribute('src') : '', roh = s('name'), ma = s('brandname').replace(/[·,]/g, ' ').trim(); if (!pr.length || !roh) continue;
+      const i = roh.search(/,\s/), so = i > 0 ? roh.slice(i + 1).trim() : '', ba = (i > 0 ? roh.slice(0, i) : roh).replace(/\s*\bca\.?\s*$/i, ''), ok = /^https:\/\/[a-z.]+\.aldi\.cx\//.test(b), gr = z => ok ? b.replace(/scaleWidth\/\d+/, 'scaleWidth/' + z) : '';
+      let f = this.form('a', Reg.name(ba, [ma]), null, {}); if (!f) continue; if (!f.k && so) { const g = this.form('a', Reg.name(so, [ma]), null, {}); if (g && g.k) f = { ...f, ...g, n: Reg.name(ba + ' ' + so, []).n, t: Reg.name(ba + ' ' + so, [ma]).t, x: norm(ma + ' ' + ba + ' ' + so) }; }
+      Object.assign(f, { q: this.menge(s('unit-of-measurement')) || this.menge((ba.match(/\d+([.,]\d+)?\s*(kg|g|ml|l)\b/) || [])[0]), p: pr[0], v: this.tag(s('on-sale-label')) || tag || '', u: gr(232), g: gr(464), w: a && /^\//.test(a.getAttribute('href')) ? this.ALDI + a.getAttribute('href') : this.ALDI + '/angebote' }); if (pr[1] > pr[0]) f.a = pr[1]; if (!f.c) f.c = guessCat(f.n); if (so) f.o = [so]; o.push(f);
+    } return this.sorten(o);
+  },
+  /* gleiche Sache, gleicher Preis, andere Sorte → ein Angebot */
+  sorten(L) { const M = new Map(); for (const f of L) { const id = [f.s, f.t, f.p, f.v, f.q].join('|'), a = M.get(id); if (a) { for (const x of f.o || []) if (!(a.o = a.o || []).includes(x)) a.o.push(x); } else M.set(id, f); } return [...M.values()]; },
+  /* Lidl: eine Seite des Prospekts. Die Stichwörter sind zum Teil zerrissen („Sonnen- Blumenöl“, „Kg- Eis“ = Kilopreis) */
+  lidlLies(j) {
+    const f = j && j.flyer, o = []; if (!f || !Array.isArray(f.pages)) return o; const v = String(f.offerStartDate || '').slice(0, 10), b = String(f.offerEndDate || '').slice(0, 10);
+    for (const s of f.pages) {
+      const d = htmlText(s.altText), kw = htmlText(s.keyWords); if (!s.image || !kw || /mode\b|bekleidung|kleidung|reise|matratze|bettwäsche|heimtextil|gerät|helfer|gadget|spielzeug|buch|mobilfunk|foto|karriere|bewerb|wellness|wohlbefinden|senior|ladesäule|kochgeschirr|möbel|schlaf|renovier|pfandspende|topper/i.test(d)) continue;
+      const wein = /wein|champagner|spirituos|whisk|prosecco|cognac/i.test(d) && !/lebensmittel|snack|käse/i.test(d), W = kw.replace(/(\p{L}{2,})\s?-\s+(\p{Lu}\p{Ll}+)/gu, (z, a, c) => a + c.toLowerCase() + ' ' + z).split(/\s+/).filter(w => w.length > 2 && !/[\d%€*]/.test(w)), K = new Map(), nimm = (w, voll) => { const g = this.sache(w, wein ? ['getr'] : ['obst', 'brot', 'kuehl', 'fleisch', 'tk', 'vorrat', 'suess', 'getr', 'drog', 'baby']); if (!g || !voll && g.n < 1000 && w.length < 7 || /^(pfand|medizin|pappbecher)$/.test(g.k) || g.k === 'eis' && !/\beis\b|eiscreme|magnum/i.test(d)) return; if (!K.has(g.k)) K.set(g.k, w); };
+      for (const w of d.split(/[^\p{L}’'-]+/u)) if (/^\p{Lu}/u.test(w)) nimm(w); W.forEach((w, i) => { nimm(w); if (W[i + 1]) { const g = this.sache(w + ' ' + W[i + 1]); if (g && g.n >= 2000) nimm(w + ' ' + W[i + 1], 1); } });
+      if (K.size) o.push({ s: 'l', z: s.number, d, v, b, u: s.thumbnail || s.image, g: s.zoom || s.image, K: [...K], x: norm(d + ' ' + W.join(' ')) });
     } return o;
+  },
+
+  /* ---- Vergleichen ---- */
+  stamm: w => norm(w).replace(/[^a-z0-9]/g, '').replace(/(en|er|es|e|n|s)$/, ''),
+  /* zwei Wörter für dasselbe: gleich, Einzahl/Mehrzahl, oder das eine steckt vorn oder hinten im anderen (Milch, Weidemilch) */
+  wort(a, b) { const x = this.stamm(a), y = this.stamm(b); if (!x || !y) return false; if (x === y) return true; const [k, l] = x.length < y.length ? [x, y] : [y, x]; return k.length > 3 && l.endsWith(k); },
+  /* passt die Sache (k, Wort y) eines Angebots zu dem, was auf der Liste steht (E aus frage())? */
+  gleich(E, k, y) {
+    if (!E.k || !k) return false; if (EK_AUCH[E.k] && EK_AUCH[E.k].includes(k)) return this.haupt(E); if (E.k !== k) return false;
+    return EK_SYN.includes(' ' + k + ' ') || this.haupt(E) && !!EK_OBER[k] || this.wort(E.y, y);
+  },
+  haupt(E) { const w = E.y, z = this.erst(E.k); return this.stamm(w) === this.stamm(z) || (EK_OBER[E.k] || []).includes(norm(w)); },
+  erst(k) { if (!this._er) { this._er = new Map(); for (const [y, x] of Ekb.tab().W) if (!this._er.has(x)) this._er.set(x, y); } return this._er.get(k) || ''; },
+  /* ein Eintrag der Liste, fertig zum Vergleichen */
+  frage(t) { const f = Ekb.finde(t), si = f && f.n >= 600; return { t, k: si ? f.k : '', y: si ? f.y : '', m: !!(si && f.m), W: norm(t).split(/[^a-z0-9]+/).filter(w => w.length > 3 && !/^(bio|frische?r?s?|grosse?r?|kleine?r?|rote?r?|weisse?r?|gruene?r?)$/.test(w)) }; },
+  passt(E, o) {
+    if (o.s === 'l') return E.m ? (o.x.includes(E.y) ? [E.k, E.y] : null) : o.K.find(([k, w]) => this.gleich(E, k, this.sache(w) ? this.sache(w).y : w)) || (!E.k && E.W.length && E.W.every(w => o.x.split(/[^a-z0-9]+/).includes(w)) ? ['', E.t] : null);
+    if (E.m) return o.x.includes(E.y); if (E.k) return this.gleich(E, o.k, o.y); return E.W.length > 0 && E.W.every(w => o.x.split(/[^a-z0-9]+/).some(z => this.wort(z, w)));
   }
 };
 
 (async () => {
-  const m = location.hash.slice(1).match(/^(penny|aldi|tage|lidl|roh)-(\d{1,4})-(\d{1,4})$/); if (!m) return; const [, art, ab, n] = [m[0], m[1], +m[2], +m[3]], aus = [], z = t => aus.push(t), P = 'https://www.penny.de/angebote', A = 'https://www.aldi-sued.de/angebote';
+  const m = location.hash.slice(1).match(/^(penny|aldi|lidl|roh|probe)-(\d{1,4})-(\d{1,4})$/); if (!m) return; const [, art, ab, n] = [m[0], m[1], +m[2], +m[3]], aus = [], z = t => aus.push(t), P = 'https://www.penny.de/angebote', A = 'https://www.aldi-sued.de/angebote';
+  const warte = ms => new Promise(r => setTimeout(r, ms)), aldi = async n => { const L = []; for (const B of ['/angebote/2026-12-28', '/produkte/wochenangebote/k/1588161426582123']) for (let p = 1; p <= n; p++) { try { const t = await Ang.text(Ang.ALDI + B + (p > 1 ? '?page=' + p : '')); const l = Ang.aldiLies(t, B.includes('angebote/2') ? B.slice(-10) : ''); if (!l.length) break; L.push(...l); } catch (e) { z(B + ' Seite ' + p + ': ' + e.message); } await warte(1500); } return Ang.sorten(L); };
+  const LISTE = 'Milch,Butter,Eier,Käse,Gouda,Raclettekäse,Joghurt,Fruchtzwerge,Quark,Sahne,Frischkäse,Mozzarella,Feta,Brot,Brötchen,Toast,Bananen,Äpfel,Tomaten,Gurke,Paprika,Möhren,Kartoffeln,Zwiebeln,Salat,Avocado,Mango,Zitronen,Hackfleisch,Hähnchenbrust,Hähnchen,Steak,Schnitzel,Wurst,Schinken,Salami,Würstchen,Fisch,Lachs,Garnelen,Pizza,Pommes,Eis,Nudeln,Spaghetti,Reis,Mehl,Zucker,Öl,Olivenöl,Ketchup,Mayo,Nutella,Marmelade,Honig,Müsli,Haferflocken,Kaffee,Kaffeebohnen,Tee,Kakao,Wasser,Cola,Apfelsaft,Orangensaft,Bier,Wein,Sekt,Chips,Schokolade,Kinderschokolade,Gummibärchen,Kekse,Klopapier,Küchenrolle,Taschentücher,Spülmittel,Spültabs,Waschmittel,Weichspüler,Shampoo,Duschgel,Zahnpasta,Zahnbürste,Windeln,Feuchttücher,Müllbeutel,Erbsen,Mais,Thunfisch,Zaziki,Hafermilch,Pringles,Babybel,Red Bull,Milbona Irische Butter,Kerrygold Irische Butter,Cornflakes,Hundefutter,Blumen,Batterien,Rinderrouladen,Suppengrün,Baguette,Speck'.split(',');
   const zeile = o => [o.k || '–', o.c, o.t, o.q, o.p + (o.a ? ' statt ' + o.a : ''), o.v + (o.b ? '–' + o.b : ''), o.app ? 'App' : ''].filter(Boolean).join(' | ');
   if (art === 'penny') { const L = Ang.pennyLies(await Ang.text(P)); z(L.length + ' Angebote bei Penny'); L.slice(ab, ab + n).forEach(o => z(zeile(o))); }
   if (art === 'roh') { const d = Ang.doc(await Ang.text(P)), s = [...d.querySelectorAll('script[type="application/ld+json"]')].map(x => JSON.parse(x.textContent)); z(s.map(j => [].concat(j['@graph']).map(g => g['@type'] + ' ' + (g.name || '') + ' ' + (g.itemListElement || []).length + ' ' + String(g['@id']).split('#')[1]).join(', ')).join(' · ')); z(JSON.stringify([].concat(s[ab]['@graph'])[0].itemListElement.slice(0, n))); }
-  if (art === 'aldi') {
-    const B = ['https://www.aldi-sued.de/produkte/wochenangebote/k/1588161426582123', 'https://www.aldi-sued.de/angebote/2026-12-28'][ab]; for (let p = 1; p <= n; p++) try {
-      const t = await Ang.text(B + (p > 1 ? '?page=' + p : '')), e = Ang.doc(t), L = Ang.aldiLies(e); z('Seite ' + p + ': ' + L.length + ' · ' + [...new Set(e.body.textContent.match(/\d+\s*(von\s*\d+\s*)?(Produkte|Artikel|Ergebnisse|Treffer)/g) || [])].slice(0, 4).join(', ') + ' · Seiten ' + [...new Set([...e.querySelectorAll('a[href*="page="]')].map(x => x.getAttribute('href').split('page=')[1]))].join(',')); L.slice(0, 30).forEach(o => z(zeile(o)));
-    } catch (e) { z('Seite ' + p + ': ' + e.message); }
+  if (art === 'aldi') { const L = await aldi(n); z(L.length + ' Angebote bei Aldi'); L.slice(0, 200).forEach(o => z(zeile(o) + (o.o ? ' | ' + o.o.length + ' Sorten: ' + o.o.slice(0, 3).join(' / ') : ''))); }
+  if (art === 'lidl') { const L = Ang.lidlLies(JSON.parse(await Ang.text(Ang.FLY + Ang.LFD))); z(L.length + ' Seiten bei Lidl'); L.slice(ab, ab + n).forEach(o => z(o.z + ': ' + o.K.map(x => x[0] + (norm(x[1]) === x[0] ? '' : '=' + x[1])).join(', '))); }
+  if (art === 'probe') {
+    const L = [...Ang.pennyLies(await Ang.text(P)), ...await aldi(5), ...Ang.lidlLies(JSON.parse(await Ang.text(Ang.FLY + Ang.LFD)))]; z(L.length + ' insgesamt');
+    for (const t of LISTE) { const E = Ang.frage(t), T = []; for (const o of L) { const r = Ang.passt(E, o); if (r) T.push(o.s === 'l' ? 'l' + o.z + ' ' + r[1] : o.s + ' ' + o.t + ' ' + o.p); } z(t + ' [' + E.k + '/' + E.y + '] → ' + (T.length ? T.length + ': ' + T.slice(ab, ab + n).join('; ') : '–')); }
   }
-  if (art === 'tage') { const d = Ang.doc(await Ang.text(A)), T = [...new Set([...d.querySelectorAll('a[href^="/angebote/"]')].map(x => x.getAttribute('href')))]; z('Tage: ' + T.join(' ')); z('Angebote-Seite: ' + Ang.aldiLies(d).length); for (const t of T.slice(ab, ab + n)) { const L = Ang.aldiLies(await Ang.text('https://www.aldi-sued.de' + t)); z(t + ': ' + L.length); L.forEach(o => z(zeile(o))); } }
-  if (art === 'lidl') { const j = JSON.parse(await Ang.text(Ang.FLY + Ang.LFD)), f = j.flyer; z(f.title + ' ' + f.offerStartDate + ' ' + f.offerEndDate + ' · ' + f.relatedFlyers.map(r => r.slug + ' ' + r.startDate.slice(0, 10) + '–' + r.endDate.slice(0, 10)).join(' · ')); f.pages.slice(ab - 1, ab - 1 + n).forEach(s => z(s.number + ' ' + s.altText + ' // ' + s.keyWords)); }
   document.body.innerHTML = '<p>' + aus.map(esc).join('<br>') + '</p>'; document.title = 'fertig';
 })().catch(e => { document.body.textContent = 'Fehler: ' + e.message; });
 </script></body></html>
