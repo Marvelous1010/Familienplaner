@@ -1,4 +1,4 @@
-<!doctype html><html lang="de"><meta charset="utf-8"><meta name="robots" content="noindex"><title>läuft</title><pre id="o" style="white-space:pre-wrap;font:12px monospace">läuft …</pre><script>'use strict';
+<!doctype html><html lang="de"><meta charset="utf-8"><meta name="robots" content="noindex"><title>läuft</title><style>#g{display:flex;flex-wrap:wrap;gap:8px}figure{margin:0;font:12px sans-serif}#g img{height:200px;display:block}pre{white-space:pre-wrap;font:12px monospace}</style><div id="g" aria-hidden="true"></div><pre id="o">läuft …</pre><script>'use strict';
 const pad = n => String(n).padStart(2, '0'), sleep = ms => new Promise(r => setTimeout(r, ms)), getP = () => null, S = () => ({}), D = { id: 'x' }, Log = { add() { } }, HA = location.hash.match(/^#([a-z-]{2,40}),([0-9]{2}[.][0-9]{1,3}),([0-9]{1,2}[.][0-9]{1,3})$/) || ['', 'koeln', '50.94', '6.96'], setting = k => k === 'city' ? { n: HA[1], lat: +HA[2], lon: +HA[3] } : null, ACT = {}, isShared = () => false;
 const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ß/g, 'ss').trim();
 const htmlText = h => { try { return (new DOMParser().parseFromString(String(h || ''), 'text/html').body.textContent || '').replace(/\s+/g, ' ').trim(); } catch (e) { return ''; } };
@@ -922,6 +922,7 @@ Pro.HEFT.segmueller = 'x'; Pro.HEFT.centershop = 'c';
 /* ===== Prospekte, Teil 3: direkt vom Laden, ohne Werbung =====
    Rewe, Netto und Woolworth nutzen dieselbe Blätter-Anwendung wie Aldi (Publitas): Unter <Adresse>/spreads.json stehen alle Seiten mit Bild und Text. Die blättert man hier in der App.
    Edeka, Jysk und Poco zeigen ihre eigene Blätter-Seite im Fenster.
+   Bilder stehen dort in zwei Formen: /1/2/pages/…-at1200.jpg und /resize/…/fit-in/999x1441/filters:quality(90)/…-downscaled.jpg.
    Klappt es beim Laden nicht, springt die Sammelseite Kimbino ein (Pro.hole). ag/f/<Laden>/w = welcher Weg zuletzt versucht wurde, y = Reihenfolge auf der Seite des Ladens.
    Rewe und Edeka unterscheiden sich je Markt, Netto je Gegend (ag/mk/<Laden>, sonst der nächste zum Ort der Familie). */
 Object.assign(Pro, {
@@ -930,7 +931,7 @@ Object.assign(Pro, {
   /* In den Texten stehen Reste der Blätter-Anwendung: „<<page-section>>…<</>>“, {"type": "image", "source": "https://… */
   klar: t => String(t || '').replace(/<<[^<>]*>>/g, ' ').replace(/https?:\/[^\s"]*/g, ' ').replace(/"?\b(type|source|appearance|altText|altTextValue|fillMode|link|url)"\s*:\s*"?/g, ' ').replace(/(^|[\s"{,])(image|embed|no)"\s*,?/g, ' ').replace(/[{}[\]"]+(\s*,)?/g, ' '),
   async publi(u) {
-    const j = JSON.parse(await Ang.text(u + '/spreads.json')), h = new URL(u).origin, P = (Array.isArray(j) ? j : []).flatMap(s => s && s.pages || []), b = (i, ...g) => { const a = g.map(x => (i || {})['at' + x]).find(Boolean) || ''; return /^\/[\w/.-]+\.(jpe?g|png|webp)$/.test(a) ? h + a : ''; }, Q = P.filter(p => b(p.images, 1200, 1000, 800)); if (!Q.length) throw new Error('keine Seiten gefunden');
+    const j = JSON.parse(await Ang.text(u + '/spreads.json')), h = new URL(u).origin, P = (Array.isArray(j) ? j : []).flatMap(s => s && s.pages || []), b = (i, ...g) => { const a = g.map(x => (i || {})['at' + x]).find(Boolean) || ''; return /^\/[\w/.:()=,%-]+\.(jpe?g|png|webp)$/i.test(a) ? h + a : ''; }, Q = P.filter(p => b(p.images, 1200, 1000, 800)); if (!Q.length) throw new Error('keine Seiten gefunden');
     return { S: Q.map(p => [b(p.images, 1200, 1000, 800), b(p.images, 2400, 2000, 1600, 1200), b(p.images, 400, 600, 200)]), T: Q.map(p => this.rein(this.klar(p.text))), t: P.slice(0, 2).map(p => String(p.text || '')), c: b(P[0].images, 600, 800, 1000) };
   },
   /* Netto: „Montag 28.12.26 – Samstag 02.01.27“, „Montag 21.12. – Donnerstag 24.12.26“. Rewe (ab): „Gültig ab 28.12.2026“. Steht dort eine andere Woche, ist es der falsche: Unter derselben Nummer lag vor einem Jahr ein anderer */
@@ -958,7 +959,7 @@ Object.assign(Pro, {
     const td = Dt.today(), b = Dt.add(td, 62); let err = null, ok = 0; if (!L.length) throw new Error('kein Prospekt gefunden'); for (const k of Object.keys(H)) if (!this.ausKim(H[k]) && !L.some(x => x.i === H[k].i)) this.weg(H, k);
     for (const [n, x] of L.entries()) {
       const k = Object.keys(H).find(q => H[q].i === x.i); if (k) { const h = { ...H[k], y: n + 1 }; delete H[k]; H[k.slice(11, 21) < Dt.add(td, 14) ? k.slice(0, 11) + b + k.slice(21) : k] = h; ok++; continue; }
-      try { await neu(x, b, 1 + Math.max(0, ...Object.keys(H).map(q => q.length < 26 && +q.slice(22) || 0)), n + 1); ok++; } catch (e) { err = e; } await sleep(Ang.PAUSE / 3);
+      try { await neu(x, b, 1 + Math.max(0, ...Object.keys(H).map(q => q.length < 26 && +q.slice(22) || 0)), n + 1); ok++; } catch (e) { err = e; Log.add('Prospekt ' + x.i + ': ' + String(e.message || e).slice(0, 80)); } await sleep(Ang.PAUSE / 3);
     }
     if (!ok) throw err;
   },
@@ -1022,7 +1023,13 @@ Object.assign(Pro, {
 Object.assign(Pro.HEFT, { rewe: 'r', netto: 'n', edeka: 'e', woolworth: 'w', jysk: 'j', poco: 'o' });
 Object.assign(Pro.MARKT, { rewe: 'Rewe', edeka: 'Edeka', netto: 'Netto' });
 
-
-const out = document.getElementById('o'), sag = t => { out.textContent += t + '\n'; };
-(async () => { out.textContent = ''; for (const k of ['weihnachtskatalog_2026', '2026-key-items']) { const u = 'https://wochenprospekte.woolworth.de/' + k; try { const t = await Ang.text(u + '/spreads.json'); sag(k + ' ' + t.length + ' ' + t.slice(0, 700)); const j = JSON.parse(t), P = j.flatMap(s => s && s.pages || []); sag('Seiten ' + P.length + ' · Bilder: ' + JSON.stringify(P[0].images).slice(0, 500)); } catch (e) { sag('FEHLER ' + e.message); } try { const r = await Pro.publi(u); sag('publi ' + r.S.length + ' ' + r.c); } catch (e) { sag('publi FEHLER ' + (e.stack || e.message).slice(0, 400)); } } sag('fertig'); document.title = 'fertig'; })();
-</script></html>
+const out = document.getElementById('o'), g = document.getElementById('g'), sag = t => { out.textContent += t + '\n'; }, bild = (u, n) => new Promise(r => { if (!u) return r('kein Bild'); const i = new Image(); i.referrerPolicy = 'no-referrer'; const t = setTimeout(() => r('zu langsam'), 20000); i.onload = () => { clearTimeout(t); if (n) { const f = document.createElement('figure'), c = document.createElement('figcaption'); c.textContent = n; f.append(i, c); g.append(f); } r(i.naturalWidth + 'x' + i.naturalHeight); }; i.onerror = () => { clearTimeout(t); r('FEHLT'); }; i.src = u; });
+(async () => {
+  out.textContent = ''; const t0 = Date.now(), A = ['woolworth', 'jysk'];
+  for (const id of A) { const H = {}, t1 = Date.now(); let e = '', z = {}; try { z = await Pro['hol_' + Pro.HEFT[id]](id, H) || {}; } catch (x) { e = String(x.message || x).slice(0, 90); }
+    const K = Object.keys(H).sort(); sag(id + ': ' + K.length + ' in ' + Math.round((Date.now() - t1) / 1000) + ' s' + (z.k ? ' · gerade keiner' : '') + (z.m ? ' · ' + z.m.n + ' ' + z.m.s : '') + (e ? ' · Fehler: ' + e : '')); let n = 0;
+    for (const k of K) { const h = H[k], T = h.x ? JSON.parse(MEM[h.x].slice(8)) : null; sag('  ' + k + ' · ' + h.n + (h.z ? ' · ' + h.z + ' S.' : '') + ' · Bild ' + await bild(h.c, n++ ? '' : id) + (T ? ' · Text ' + Math.round(MEM[h.x].length / 1000) + ' kB' : '') + (h.u ? '' : ' · nur PDF')); if (T && k.slice(0, 10) <= Dt.add(Dt.today(), 2) && T_[id]) T.slice(0, T_[id]).forEach((t, i) => sag('    S' + (i + 1) + ': ' + Pro.dinge(t).join(', '))); }
+  }
+  sag('fertig nach ' + Math.round((Date.now() - t0) / 1000) + ' s'); document.title = 'fertig';
+})();
+const T_ = {woolworth:4};</script></html>
