@@ -1572,7 +1572,9 @@ ACT.regOpen = a => Lock.need('ls', () => Reg.open(a.dataset.l));
    und die Eltern bekommen – wenn sie wollen – eine Mitteilung.
    Penny und Aldi: öffentliche Angebots-Seiten über die Zwischenstation, mit Bild, Preis und Gültigkeit. Lidl: der öffentliche Prospekt; Lebensmittel stehen dort nur als Bild, deshalb zeigt die App die passende
    Prospektseite. dm hat Dauerpreise und keine Wochenangebote: Dafür gibt es nur den Weg zur Ausverkauf-Seite.
-   ag/s = { b: Liste im Bildspeicher, t: geholt am, l: { p|a|l: { t, n, e } } } · ag/e = Einstellungen { to: [wer eine Mitteilung bekommt], aus: { p: 1 } } · ag/g/<Montag>/<Sache>_<Laden> = 1: schon gemeldet
+   ag/s/<Laden> = { b: Liste im Bildspeicher, t: geholt am, n: wie viele, r: so viele Seiten fehlen noch, e: warum es nicht ging, f: wann, z: wie oft heute (JJJJ-MM-TT|n) } · ag/w = { d, t }: welches Gerät gerade holt
+   ag/e = Einstellungen { to: [wer eine Mitteilung bekommt], aus: { p: 1 } } · ag/g = { d: Tag der letzten Mitteilung|Gerät, w: { <Montag>: { <Sache>_<Laden>: 1 } } }: was schon gemeldet ist
+   Die Liste im Bildspeicher: { Q: { <Quelle>: { t, v, b, r: [fehlende Seiten], L: [Angebote] } } }. Jedes Gerät hebt je Laden nur die neueste auf (ag_p, ag_a, ag_l).
    Ein Angebot: s Laden, t Name auf der Liste, n Name ohne Marke, m Marke, q Menge, c Abteilung, k Sache (EKT), y Wort dazu, x Suchtext, p Preis, a alter Preis, v ab, b bis, u/g Bild, w Seite, o Sorten, app nur mit App.
    Lidl: z Nummer der Prospektseite, d worum es dort geht, K = [[Sache, Wort der Tabelle, Wort im Prospekt]] */
 /* Wann ist es dieselbe Sache? EK_SYN: alle Wörter der Zeile meinen dasselbe (Möhren = Karotten). EK_OBER: das erste Wort (und die hinter dem Doppelpunkt) steht für alles in der Zeile (Käse → Gouda), aber nicht umgekehrt.
@@ -1585,20 +1587,20 @@ const EK_NICHT = { sekt: /aperol|lillet|hugo|schorle/, kaese: /raclette$/ };
 /* andere Schreibweisen für dasselbe Wort */
 const EK_GLEICH = { mayo: 'mayonnaise', majo: 'mayonnaise', zaziki: 'tzatziki', sauce: 'sosse', yoghurt: 'joghurt', jogurt: 'joghurt', mozarella: 'mozzarella' };
 const Ang = {
-  LAD: { p: 'Penny', a: 'Aldi', l: 'Lidl' }, DM: 'https://www.dm.de/ausverkauf', FLY: 'https://endpoints.leaflets.schwarz/v4/flyer?region_id=0&flyer_identifier=', LFD: 'latest-leaflet-f5771509-f19a-11e9-b196-005056ab0fb6',
+  LAD: { p: 'Penny', a: 'Aldi', l: 'Lidl' }, VOR: 5, DM: 'https://www.dm.de/ausverkauf', FLY: 'https://endpoints.leaflets.schwarz/v4/flyer?region_id=0&flyer_identifier=', LFD: 'latest-leaflet-f5771509-f19a-11e9-b196-005056ab0fb6',
   ALDI: 'https://www.aldi-sued.de', PAUSE: 3000,
 
   /* ---- Holen ---- */
   async text(u) { const r = await imgFetch(/^https:\/\/www\./.test(u) ? Push.worker() + '/laden?u=' + encodeURIComponent(u) : u, 30000), t = await r.text(); if (!r.ok) { let e = ''; try { e = JSON.parse(t).err; } catch (f) { } throw new Error(e || 'Antwort ' + r.status); } return t; },
   doc: t => new DOMParser().parseFromString(t, 'text/html'),
-  tag: s => { const m = String(s || '').match(/(\d{1,2})\.(\d{1,2})\.(20\d\d)/); return m ? m[3] + '-' + m[2].padStart(2, '0') + '-' + m[1].padStart(2, '0') : ''; },
+  dat: s => { const m = String(s || '').match(/(\d{1,2})\.(\d{1,2})\.(20\d\d)/); return m ? m[3] + '-' + m[2].padStart(2, '0') + '-' + m[1].padStart(2, '0') : ''; },
   /* „1.000-g-Packung“ → 1 kg */
-  menge: s => Reg.menge(String(s || '').replace(/(\d)\.(\d{3})(?!\d)/g, '$1$2').replace(/^\s*(je|ca\.?)\s+/i, '')),
+  menge: s => Reg.menge(String(s || '').replace(/(\d)\.(\d{3})(?!\d)/g, '$1$2').replace(/^\s*(je|ca\.?)\s+/i, '')).replace(/^0,(\d{1,3}) kg$/, (z, a) => +(a + '00').slice(0, 3) + ' g'),
   /* „CAMPRELLA Hausschuhe“ → Marke und Name */
   marke(w) { const m = String(w || '').replace(/\s+/g, ' ').trim().match(/^((?:[A-ZÀ-ÖØ-Þ0-9&’'.!+-]{2,}\s+)+)(\S.*)$/); return m && /[A-ZÀ-ÖØ-Þ]{2}/.test(m[1]) ? Reg.name(m[2], [m[1].trim()]) : Reg.name(w, []); },
   /* Welche Sache ist das? nur = Abteilungen, die an dieser Stelle überhaupt vorkommen können (bei Getränken ist „Orange“ kein Obst) */
   sache(t, nur) { const f = Ekb.such1(t, nur && (c => nur.includes(c || 'sonst'))); return f && f.n >= 600 ? f : null; },
-  form(s, x, nur, o) { if (!x) return null; const f = this.sache(x.t, nur) || this.sache(x.n, nur); return { s, t: x.t, n: x.n, m: x.m, k: f ? f.k : '', y: f ? f.y : '', x: norm(x.t), c: (f && Ekb.tab().T.get(f.k).c) || (nur && nur.length < 3 ? nur[0] : ''), ...o }; },
+  form(s, x, nur, o) { if (!x) return null; let f = this.sache(x.t, nur) || this.sache(x.n, nur); if (!f && nur && nur[0] === 'getr') { f = this.sache(x.t); if (f && !/^(kaffee|tee$|kakao)/.test(f.k)) f = null; } return { s, t: x.t, n: x.n, m: x.m, k: f ? f.k : '', y: f ? f.y : '', x: norm(x.t), c: (f && Ekb.tab().T.get(f.k).c) || (nur && nur.length < 3 ? nur[0] : ''), ...o }; },
   /* aus der Überschrift des Ladens: was kann hier stehen? */
   nur(n) {
     n = norm(n); return /getrank|wein|bier|spirituos/.test(n) ? ['getr'] : /obst|gemuse/.test(n) ? ['obst', 'vorrat'] : /fleisch|wurst|fisch/.test(n) ? ['fleisch', 'kuehl', 'tk'] : /drogerie|haushalt/.test(n) && !/wohnen/.test(n) ? ['drog', 'baby', 'sonst'] : /suss|snack/.test(n) ? ['suess', 'brot', 'vorrat', 'kuehl'] : /kuhl|milprima/.test(n) ? ['kuehl', 'fleisch', 'tk', 'brot', 'getr', 'vorrat'] :
@@ -1615,31 +1617,31 @@ const Ang = {
     } return o;
   },
   /* Aldi Süd: die Kacheln der Angebots-Seiten. „Spare 48 %2,99 € 5,79 €+ 0,25 € Pfand“ → 2,99 statt 5,79. „Schokolade 125 g, Vollmilch“ und „Schokolade 125 g, Orange-Mandel“ sind ein Angebot mit zwei Sorten */
-  aldiLies(t, tag) {
+  aldiLies(t, tag, bis) {
     const d = typeof t === 'string' ? this.doc(t) : t, o = []; for (const k of d.querySelectorAll('[data-test="product-tile"],.product-tile')) {
       const s = n => { const e = k.querySelector('[data-test="product-tile__' + n + '"]'); return e ? e.textContent.replace(/\s+/g, ' ').trim() : ''; }, pr = (s('price').split(/\+|Pfand/)[0].match(/\d{1,4},\d{2}(?=\s*€)/g) || []).map(z => +z.replace(',', '.')), a = k.querySelector('a[href]'), im = k.querySelector('img[src]'), b = im ? im.getAttribute('src') : '', roh = s('name'), ma = s('brandname').replace(/[·,]/g, ' ').trim(); if (!pr.length || !roh) continue;
-      const i = roh.search(/,\s/), so = i > 0 ? roh.slice(i + 1).trim() : '', ba = (i > 0 ? roh.slice(0, i) : roh).replace(/\s*\bca\.?\s*$/i, ''), ok = /^https:\/\/[a-z.]+\.aldi\.cx\//.test(b), gr = z => ok ? b.replace(/scaleWidth\/\d+/, 'scaleWidth/' + z) : '';
-      let f = this.form('a', Reg.name(ba, [ma]), null, {}); if (!f) continue; if (!f.k && so && /sortiment|schale|auswahl|salat|mix|beilage|gemüse|obst/i.test(ba)) { const g = this.form('a', Reg.name(so, [ma]), null, {}); if (g && g.k) f = { ...f, ...g, n: Reg.name(ba + ' ' + so, []).n, t: Reg.name(ba + ' ' + so, [ma]).t, x: norm(ma + ' ' + ba + ' ' + so) }; }
-      Object.assign(f, { q: this.menge(s('unit-of-measurement')) || this.menge((ba.match(/\d+([.,]\d+)?\s*(kg|g|ml|l)\b/) || [])[0]), p: pr[0], v: this.tag(s('on-sale-label')) || tag || '', u: gr(232), g: gr(464), w: a && /^\//.test(a.getAttribute('href')) ? this.ALDI + a.getAttribute('href') : this.ALDI + '/angebote' }); if (pr[1] > pr[0]) f.a = pr[1]; if (!f.c) f.c = guessCat(f.n); if (so) f.o = [so]; o.push(f);
+      const i = roh.search(/,\s/), so = i > 0 ? roh.slice(i + 1).trim() : '', ba = (i > 0 ? roh.slice(0, i) : roh).replace(/\s*\bca\.?\s*$/i, ''), bo = ba.replace(/\s*(\d+\s*x\s*)?\d+([.,]\d+)?\s*(kg|g|ml|cl|l)\s*$/i, ''), ok = /^https:\/\/[a-z.]+\.aldi\.cx\//.test(b), gr = z => ok ? b.replace(/scaleWidth\/\d+/, 'scaleWidth/' + z) : '';
+      let f = this.form('a', Reg.name(ba, [ma]), null, {}); if (!f) continue; if (!f.k && so && /sortiment|schale|auswahl|salat|mix|beilage|gemüse|obst/i.test(ba)) { const g = this.form('a', Reg.name(so, [ma]), null, {}); if (g && g.k) f = { ...f, ...g, n: Reg.name(bo + ' ' + so, []).n, t: Reg.name(bo + ' ' + so, [ma]).t, x: norm(ma + ' ' + ba + ' ' + so) }; }
+      Object.assign(f, { q: this.menge(s('unit-of-measurement')) || this.menge((ba.match(/\d+([.,]\d+)?\s*(kg|g|ml|l)\b/) || [])[0]), p: pr[0], v: this.dat(s('on-sale-label')) || tag || '', b: bis || '', u: gr(232), g: gr(464), w: a && /^\//.test(a.getAttribute('href')) ? this.ALDI + a.getAttribute('href') : this.ALDI + '/angebote' }); if (pr[1] > pr[0]) f.a = pr[1]; if (!f.c) f.c = guessCat(f.n); if (so) f.o = [so]; o.push(f);
     } return this.sorten(o);
   },
   /* gleiche Sache, gleicher Preis, andere Sorte → ein Angebot */
   sorten(L) { const M = new Map(); for (const f of L) { const id = [f.s, f.t, f.p, f.v].join('|'), a = M.get(id); if (a) { if (a.q !== f.q) a.q = ''; for (const x of f.o || []) if (!(a.o = a.o || []).includes(x)) a.o.push(x); } else M.set(id, f); } return [...M.values()]; },
   /* Lidl: eine Seite des Prospekts. Die Stichwörter sind zum Teil zerrissen („Sonnen- Blumenöl“, „Kg- Eis“ = Kilopreis) */
-  lidlLies(j) {
-    const f = j && j.flyer, o = []; if (!f || !Array.isArray(f.pages)) return o; const v = String(f.offerStartDate || '').slice(0, 10), b = String(f.offerEndDate || '').slice(0, 10);
+  lidlLies(j, v, b) {
+    const f = j && j.flyer, o = []; if (!f || !Array.isArray(f.pages)) return o; if (!v) [v, b] = this.zeit(f); const lk = /^https:\/\/www\.lidl\.de\/[^"<>\s]+$/.test(f.flyerUrlAbsolute || '') ? f.flyerUrlAbsolute : 'https://www.lidl.de/';
     for (const s of f.pages) {
       const d = htmlText(s.altText), kw = htmlText(s.keyWords); if (!s.image || !kw || /mode\b|bekleidung|kleidung|reise|matratze|bettwäsche|heimtextil|gerät|helfer|gadget|spielzeug|buch|mobilfunk|foto|karriere|bewerb|wellness|wohlbefinden|senior|ladesäule|kochgeschirr|möbel|schlaf|renovier|pfandspende|topper/i.test(d)) continue;
       const wein = /wein|champagner|spirituos|whisk|prosecco|cognac/i.test(d) && !/lebensmittel|snack|käse/i.test(d), W = kw.replace(/(\p{L}{2,})\s?-\s+(\p{Lu}[\p{L}-]+)/gu, (z, a, c) => a + c.toLowerCase() + ' ' + z).split(/\s+/).filter(w => w.length > 2 && !/[\d%€*]/.test(w)), K = new Map(), nimm = (w, voll) => { const g = this.sache(w, wein ? ['getr'] : ['obst', 'brot', 'kuehl', 'fleisch', 'tk', 'vorrat', 'suess', 'getr', 'drog', 'baby']); if (!g || !voll && g.n < 1000 && w.length < 7 || /^(pfand|medizin|pappbecher)$/.test(g.k) || g.k === 'eis' && !/\beis\b|eiscreme|magnum/i.test(d) || /^(drog|baby)$/.test(Ekb.tab().T.get(g.k).c) && !/haushalt|drogerie|wasch|zahnpasta|shampoo|windel|pflege|reinig|vorrat|xxl/i.test(d)) return; const y = g.k + '|' + this.stamm(g.y); if (!K.has(y)) K.set(y, [g.k, g.y, w.replace(/^-|-$/g, '')]); };
       for (const w of d.split(/[^\p{L}’'-]+/u)) if (/^\p{Lu}/u.test(w)) nimm(w); W.forEach((w, i) => { nimm(w); if (W[i + 1]) { const g = this.sache(w + ' ' + W[i + 1]); if (g && g.n >= 2000) nimm(w + ' ' + W[i + 1], 1); } });
-      if (K.size) o.push({ s: 'l', z: s.number, d, v, b, u: s.thumbnail || s.image, g: s.zoom || s.image, K: [...K.values()], x: norm(d + ' ' + W.join(' ')) });
+      if (K.size) o.push({ s: 'l', z: +s.number || 0, d: d.slice(0, 300), v, b, w: lk, u: s.thumbnail || s.image, g: s.zoom || s.image, K: [...K.values()], x: norm(d + ' ' + W.join(' ')) });
     } return o;
   },
 
   /* ---- Vergleichen ---- */
   stamm: w => { const x = norm(w).replace(/[^a-z0-9]/g, ''); return (EK_GLEICH[x] || x).replace(/(en|er|es|e|n|s)$/, ''); },
-  /* zwei Wörter für dasselbe: gleich, Einzahl/Mehrzahl, oder das eine steckt vorn oder hinten im anderen (Milch, Weidemilch) */
-  wort(a, b) { const x = this.stamm(a), y = this.stamm(b); if (!x || !y) return false; if (x === y) return true; const [k, l] = x.length < y.length ? [x, y] : [y, x]; return Math.min(norm(a).length, norm(b).length) > 3 && k.length > 2 && l.endsWith(k); },
+  /* l steht auf der Liste, a im Angebot: gleich, Einzahl/Mehrzahl, oder das Angebot ist genauer (Milch → Weidemilch). Umgekehrt nicht: Wer Raclettekäse will, dem hilft „Käse“ nicht */
+  wort(l, a) { const x = this.stamm(l), y = this.stamm(a); return !!x && !!y && (x === y || norm(l).length > 3 && x.length > 2 && y.endsWith(x)); },
   /* passt die Sache (k, Wort y) eines Angebots zu dem, was auf der Liste steht (E aus frage())? */
   gleich(E, k, y) {
     if (!E.k || !k) return false; if (EK_AUCH[E.k] && EK_AUCH[E.k].includes(k)) return this.haupt(E); if (E.k !== k) return false;
@@ -1651,12 +1653,201 @@ const Ang = {
   frage(t) { const f = Ekb.finde(t), si = f && f.n >= 600; return { t, k: si ? f.k : '', y: si ? f.y : '', m: !!(si && f.m), W: norm(t).split(/[^a-z0-9]+/).filter(w => w.length > 3 && !/^(bio|frische?r?s?|grosse?r?|kleine?r?|rote?r?|weisse?r?|gruene?r?)$/.test(w)) }; },
   passt(E, o) {
     if (o.s === 'l') return E.m ? (o.x.includes(E.y) ? [E.k, E.y, E.t] : null) : o.K.find(([k, y]) => this.gleich(E, k, y)) || (!E.k && E.W.length && E.W.every(w => o.x.split(/[^a-z0-9]+/).includes(w)) ? ['', '', E.t] : null);
-    if (E.m) return o.x.includes(E.y); if (E.k) return this.gleich(E, o.k, o.y) || (!o.k || o.k === E.k) && E.y.length > 6 && o.x.replace(/[^a-z0-9]/g, '').includes(E.y.replace(/[^a-z0-9]/g, '')); return E.W.length > 0 && E.W.every(w => o.x.split(/[^a-z0-9]+/).some(z => this.wort(z, w)));
+    if (E.m) return o.x.includes(E.y); if (E.k) return this.gleich(E, o.k, o.y) || o.k === E.k && o.x.split(/[^a-z0-9]+/).some(z => this.wort(E.y, z)) || (!o.k || o.k === E.k) && E.y.length > 6 && o.x.replace(/[^a-z0-9]/g, '').includes(E.y.replace(/[^a-z0-9]/g, '')); return E.W.length > 0 && E.W.every(w => o.x.split(/[^a-z0-9]+/).some(z => this.wort(w, z)));
+  },
+
+  /* ---- Welcher Laden ist dran? ---- */
+  cfg() { return getP(S(), 'ag/e') || {}; },
+  an(s) { return !(this.cfg().aus || {})[s]; },
+  st(s) { return getP(S(), 'ag/s/' + s) || {}; },
+  da(l) { return Reg.da(l) && !!Push.worker(); },
+  /* Kinder-Geräte und das Auto holen nichts; ohne Einkaufsliste braucht es niemand */
+  darf() { return !!D.fk && Store.ready && Store.status === 'live' && navigator.onLine !== false && !!Push.worker() && !isCar() && !(D.m && (M.get(D.m) || {}).r === 'k') && !(typeof Ruf !== 'undefined' && Ruf.cur) && Ls.all().some(l => l.k === 'shop' && !l.sec); },
+  /* Einmal am Tag ab fünf Uhr holt das Wand-Tablet; andere Geräte springen erst ein, wenn das länger als einen Tag ausbleibt. Ging etwas schief oder fehlen noch Seiten: frühestens nach einer Stunde weiter, höchstens viermal am Tag */
+  dran(s) {
+    const x = this.st(s), n = Date.now(), td = Dt.today(), [zt, zn] = String(x.z || '').split('|'); if (!this.an(s) || n - (x.f || 0) < 36e5 || zt === td && +zn >= 4) return false; if (!x.t) return true; if (x.r) return true;
+    return Dt.ymd(new Date(x.t)) !== td && (isWall() ? new Date().getHours() >= 5 : n - x.t > 26 * 36e5);
+  },
+  lauf() {
+    if (this._lf) return this._lf; const A = Object.keys(this.LAD).filter(s => this.dran(s)); if (!A.length || !this.darf()) return Promise.resolve(0);
+    return this._lf = (async () => {
+      const w = getP(S(), 'ag/w'); if (w && w.d !== D.id && Date.now() - w.t < 4 * 6e4) return 0; Store.set('ag/w', { d: D.id, t: Date.now() }); await sleep(this.PAUSE / 3); if ((getP(S(), 'ag/w') || {}).d !== D.id) return 0;
+      for (const s of A) { this.jetzt = s; await this.holen(s); Store.set('ag/w', { d: D.id, t: Date.now() }); } Store.set('ag/w', null); return A.length;
+    })().catch(e => { Log.add('Angebote: ' + (e.message || e)); return 0; }).finally(() => { this._lf = null; this.jetzt = ''; });
+  },
+  async holen(s) {
+    const x = this.st(s), alt = await this.lade(s, x.b), Q = alt && alt.Q || {}, vor = JSON.stringify(Q), td = Dt.today(), [zt, zn] = String(x.z || '').split('|'); let err = '';
+    try { await this['hol_' + s](Q, td); } catch (e) { err = String(e.message || e).slice(0, 80); Log.add('Angebote ' + this.LAD[s] + ': ' + err); }
+    for (const k of Object.keys(Q)) { Q[k].L = (Q[k].L || []).filter(o => !o.b || o.b >= td); if (Q[k].b && Q[k].b < td && k !== 'w') delete Q[k]; }
+    const n = Object.values(Q).reduce((a, q) => a + q.L.length, 0), r = Object.values(Q).reduce((a, q) => a + (q.r || []).length, 0), neu = JSON.stringify(Q) !== vor, y = { b: x.b || null, t: neu || !err ? Date.now() : x.t || null, n, r: r || null, e: err || null, f: err || r ? Date.now() : null, z: err || r ? td + '|' + (zt === td ? +zn + 1 : 1) : null };
+    if (neu) { y.b = 'a' + uid(); const t = 'Angebote 1\n' + JSON.stringify({ Q }, (k, v) => v === '' || k === 'x' && s !== 'l' ? undefined : v); await Blobs.put(y.b, t); LS.set('fp_ag', { ...LS.get('fp_ag', {}), [s]: y.b }); }
+    Store.set('ag/s/' + s, Object.fromEntries(Object.entries(y).filter(z => z[1] != null))); if (neu && x.b) Blobs.del(x.b);
+  },
+  async hol_p(Q) { const L = this.pennyLies(await this.text('https://www.penny.de/angebote')); if (L.length < 5) throw new Error('keine Angebote gefunden'); Q.a = { t: Date.now(), L }; },
+  /* der laufende Prospekt und die, die in den nächsten Tagen anfangen (jeder nur einmal) */
+  async hol_l(Q, td) {
+    const hol = async (id, z) => { const j = JSON.parse(await this.text(this.FLY + encodeURIComponent(id))), [v, b] = z || this.zeit(j.flyer || {}), L = this.lidlLies(j, v, b); if (v) Q[v + '_' + b] = { t: Date.now(), v, b, L }; return j; }, j = await hol(this.LFD);
+    if (!j.flyer) throw new Error('kein Prospekt gefunden'); for (const f of j.flyer.relatedFlyers || []) { const z = this.zeit(f); if (!/aktionsprospekt/i.test(f.name || '') || !z[0] || z[0] > Dt.add(td, this.VOR) || z[1] < td || Q[z[0] + '_' + z[1]] || !/^[\w-]{5,120}$/.test(f.slug || '')) continue; await sleep(this.PAUSE); await hol(f.slug, z); }
+  },
+  /* „28.12.2026 – 02.01.2027“ */
+  zeit(f) { const d = (String(f.title || '').match(/\d{1,2}\.\d{1,2}\.20\d\d/g) || []).map(this.dat), a = z => String(z || '').slice(0, 10); return d.length > 1 ? [d[0], d[1]] : [a(f.startDate || f.offerStartDate), a(f.endDate || f.offerEndDate)]; },
+  /* Aldi: die Übersicht nennt die Tage („ab Montag, 28. Dezember“). Jeder Tag und die Preissenkungen der Woche haben mehrere Seiten; sie kommen langsam nacheinander. Sagt Aldi „gerade nicht“, ist für heute erst einmal Schluss, und die fehlenden Seiten folgen später */
+  async hol_a(Q, td) {
+    let erst = true; const seite = async u => { if (!erst) await sleep(this.PAUSE); erst = false; return this.doc(await this.text(this.ALDI + u)); }, d = await seite('/angebote'), hr = [...d.querySelectorAll('a[href]')].map(a => a.getAttribute('href').replace(/^https:\/\/www\.aldi-sued\.de/, ''));
+    const T = [...new Set(hr.map(h => (h.match(/^\/angebote\/(20\d\d-\d\d-\d\d)(?:[?#]|$)/) || [])[1]).filter(Boolean))].filter(t => t <= Dt.add(td, this.VOR) && this.sams(t) >= td).sort(), W = hr.find(h => /^\/produkte\/wochenangebote\/k\/\d{6,20}$/.test(h)) || '/produkte/wochenangebote/k/1588161426582123';
+    for (const [k, u] of [['w', W], ...T.map(t => [t, '/angebote/' + t])]) {
+      let q = Q[k]; if (q && (q.b || '') >= td && !(q.r || []).length) continue;
+      if (!q || (q.b || '') < td) {
+        const e = await seite(u), [v, b] = k === 'w' ? this.woche(e, td) : [k, this.sams(k)], n = Math.min(8, Math.max(1, ...[...e.querySelectorAll('a[href*="page="]')].map(a => +(a.getAttribute('href').match(/[?&]page=(\d{1,2})\b/) || [])[1] || 1))), aus = b < td;
+        q = Q[k] = { t: Date.now(), v, b, r: aus ? [] : Array.from({ length: n - 1 }, (_, i) => i + 2), L: aus ? [] : this.aldiLies(e, v, b) };
+      }
+      while (q.r.length) { const L = this.aldiLies(await seite(u + '?page=' + q.r[0]), q.v, q.b); q.r.shift(); q.L = this.sorten([...q.L, ...L]); }
+    }
+  },
+  sams: t => Dt.add(Dt.weekStart(t), 5),
+  /* „Angebote der aktuellen Woche. Mo., 21.12. – Do., 24.12.“ */
+  woche(d, td) {
+    for (const h of d.querySelectorAll('h1,h2,h3')) { const m = h.textContent.match(/(\d{1,2})\.(\d{1,2})\.\s*[–-]\D*(\d{1,2})\.(\d{1,2})\./); if (m) { const j = (t, mo) => { const y = +td.slice(0, 4), k = [y - 1, y, y + 1].map(x => x + '-' + pad(+mo) + '-' + pad(+t)); return k.sort((a, b) => Math.abs(Dt.diff(td, a)) - Math.abs(Dt.diff(td, b)))[0]; }; return [j(m[1], m[2]), j(m[3], m[4])]; } }
+    return [Dt.weekStart(td), this.sams(td)];
+  },
+
+  /* ---- Die Liste auf diesem Gerät ---- */
+  L: [], _id: '', _tr: new Map(),
+  async lade(s, b) {
+    if (!b) return null; const lies = t => { if (!/^Angebote 1\n/.test(t || '')) return null; try { return JSON.parse(t.slice(11)); } catch (e) { return null; } }, my = LS.get('fp_ag', {}); if (my[s] && my[s] !== b) { IDB.del(my[s]); delete my[s]; LS.set('fp_ag', my); }
+    if (Blobs.mem.has(b)) return lies(Blobs.mem.get(b)); if (my[s] === b) { const t = lies(await IDB.get(b)); if (t) return t; }
+    const c = await IDB.get('ag_' + s).then(t => { try { return JSON.parse(t); } catch (e) { return null; } }); if (c && c.b === b) return lies(c.t);
+    if (navigator.onLine === false || !D.pk) return null; try { const r = await fetch(DB_URL + '/k/' + D.pk + '/b/' + b + '.json'), t = r.ok ? await r.json() : null; if (t) IDB.put('ag_' + s, JSON.stringify({ b, t })); return lies(t); } catch (e) { return null; }
+  },
+  gilt(o, td) { return (!o.b || o.b >= td) && (!o.v || o.v <= Dt.add(td, this.VOR)); },
+  ids() { return Object.keys(this.LAD).map(s => this.an(s) ? this.st(s).b || '' : '-').join() + Dt.today(); },
+  /* alles, was gilt oder bald gilt; gleiche Angebote aus zwei Quellen (Tag und Woche) zusammengelegt */
+  bereit() {
+    const i = this.ids(); if (i === this._id) return Promise.resolve(this.L); if (this._bl) return this._bl; const td = Dt.today();
+    return this._bl = (async () => {
+      const M0 = new Map(); let fehlt = false; for (const s of Object.keys(this.LAD)) { const b = this.an(s) && this.st(s).b; if (!b) continue; const j = await this.lade(s, b); if (!j) { fehlt = true; continue; }
+        for (const [k, q] of Object.entries(j.Q || {})) for (const o of q.L || []) { if (!this.gilt(o, td)) continue; if (s !== 'l') o.x = norm([o.t, ...(o.o || [])].join(' ')); const h = s === 'l' ? 'l' + k + o.z : [s, o.t, o.p, o.q].join('|'), a = M0.get(h); if (!a) M0.set(h, o); else { if (o.a && !a.a) a.a = o.a; if (o.v < a.v) a.v = o.v; if (o.b > a.b) a.b = o.b; } } }
+      this.L = [...M0.values()]; this._id = i; this._tr = new Map(); if (fehlt) setTimeout(() => { if (this._id === i) this._id = ''; }, 30000); return this.L;
+    })().finally(() => { this._bl = null; });
+  },
+  /* alle Angebote zu einer Sache: was schon gilt zuerst, dann nach Preis, die Prospektseiten (ohne Preis) dahinter; der Laden, für den die Liste gerade eingestellt ist, steht vorn */
+  treffer(t, l) {
+    const h = norm(t); let r = this._tr.get(h); if (!r) { const E = this.frage(t); r = []; for (const o of this.L) { const z = this.passt(E, o); if (z) r.push({ o, z: Array.isArray(z) ? z : null }); } this._tr.set(h, r); }
+    if (r.length < 2) return r; const n = l ? norm(ladenName(l)) : '', td = Dt.today(), w = ({ o }) => (n.includes(norm(this.LAD[o.s])) ? 0 : 1e6) + (o.v > td ? 1e4 : 0) + (o.p || 5e3) + (o.z || 0) / 100; return r.slice().sort((a, b) => w(a) - w(b));
+  },
+  offen: l => Ls.items(l).filter(i => !i.x && Priv.ok(i.vis)),
+  /* beim Zeichnen der Liste: liegt etwas Neues bereit, wird es geladen und die Seite noch einmal gezeichnet; fehlt es schon länger, holt dieses Gerät es */
+  schau() { if (this.ids() !== this._id) this.bereit().then(() => { if (UI.cur === 'listen') UI.refresh(); }); if (!isWall() && Date.now() - (this._sch || 0) > 6e5) { this._sch = Date.now(); setTimeout(() => this.lauf(), 1500); } },
+
+  /* ---- Anzeigen ---- */
+  eur: p => p.toFixed(2).replace('.', ',') + ' €',
+  wann(o) {
+    const t = Dt.today(), tg = d => { const n = Dt.diff(t, d); return n === 1 ? 'morgen' : n < 7 ? Dt.WDS[Dt.dow(d) - 1] : Dt.fmt(d, 'dm'); };
+    return o.v > t ? (o.v === o.b ? 'nur ' + (tg(o.v) === 'morgen' ? '' : 'am ') : 'ab ') + tg(o.v) : !o.b ? '' : o.b === t ? 'nur noch heute' : 'bis ' + tg(o.b);
+  },
+  /* „21. bis 26. Dezember“, „28. Dezember bis 2. Januar“ */
+  spanne: (a, b) => +a.slice(8) + '. ' + (a.slice(0, 7) === b.slice(0, 7) ? '' : Dt.MON[+a.slice(5, 7) - 1] + ' ') + 'bis ' + +b.slice(8) + '. ' + Dt.MON[+b.slice(5, 7) - 1],
+  bild: o => o.u ? '<img src="' + esc(o.u) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">' : Ekb.svg(Ekb.strich(o.t || 'Tasche')),
+  schild: s => '<i class="ag-sh ' + s + '">' + Ang.LAD[s] + '</i>',
+  /* das kleine Schild neben einer Sache auf der Einkaufsliste */
+  tag(l, i) {
+    if (i.x || !this.da(l)) return ''; const T = this.treffer(i.t, l), o = T.length && T[0].o; if (!o) return '';
+    return '<button type="button" class="ag-t" data-act="agEins" data-l="' + l.id + '" data-i="' + i.id + '" aria-label="' + esc(i.t) + ' ist im Angebot"><b>🔥 ' + (o.p ? this.eur(o.p) : this.LAD[o.s]) + '</b><small>' + (o.p ? this.LAD[o.s] : 'Prospekt') + (T.length > 1 ? ' +' + (T.length - 1) : '') + '</small></button>';
+  },
+  zahl(l) { return this.offen(l).filter(i => this.treffer(i.t).length).length; },
+  /* eine Zeile: Bild, Name, Laden, Preis. z = [Sache, Wort der Tabelle, Wort im Prospekt] */
+  zeile({ o, z }, n) {
+    const l = o.s === 'l'; return '<button type="button" class="ag-z" data-n="' + n + '"><span class="ag-b' + (l ? ' l' : '') + '">' + this.bild(o) + '</span><span class="ag-n"><b>' + (l ? 'Im Prospekt auf Seite ' + o.z : esc(o.t)) + '</b><small>' + this.schild(o.s) + esc([l ? (z ? z[2] : '') : o.q, this.wann(o), o.app ? 'nur mit App' : ''].filter(Boolean).join(' · ')) + '</small></span><span class="ag-p">' + (o.p ? '<b>' + this.eur(o.p) + '</b>' + (o.a ? '<s>' + this.eur(o.a) + '</s>' : '') : ic('r')) + '</span></button>';
+  },
+  /* wohin ein Tipp führt: beim Prospekt die Seite, sonst das Angebot in groß */
+  zeig(T, lid, iid) { if (T.o.s === 'l') this.blatt(T.o); else this.gross(T.o, lid, iid); },
+  gross(o, lid, iid) {
+    const l = Ls.get(lid), i = iid && l && getP(l, 'i/' + iid), auf = l && this.offen(l).find(x => norm(x.t) === norm(o.t)), pz = o.a ? Math.round((1 - o.p / o.a) * 100) : 0;
+    const sh = Sheet.open({ title: esc(o.t), small: true, cls: 'agsheet', html: '<div class="ag-g"><span class="ag-b">' + (o.g ? '<img src="' + esc(o.g) + '" alt="" referrerpolicy="no-referrer">' : this.bild(o)) + '</span><p class="ag-gp"><b>' + this.eur(o.p) + '</b>' + (o.a ? '<s>' + this.eur(o.a) + '</s>' + (pz > 4 ? '<em>−' + pz + ' %</em>' : '') : '') + '</p><p>' + this.schild(o.s) + ' ' + esc([o.q, this.wann(o)].filter(Boolean).join(' · ')) + '</p>' + (o.app ? '<p class="hint">Diesen Preis gibt es nur mit der App von ' + this.LAD[o.s] + '.</p>' : '') + (o.o ? '<p class="hint">' + (o.o.length > 1 ? o.o.length + ' Sorten: ' : '') + esc(o.o.join(', ')).slice(0, 400) + '</p>' : '') + '</div><div class="row end wrap"><a class="btn ghost" href="' + esc(o.w) + '" target="_blank" rel="noopener noreferrer">Bei ' + this.LAD[o.s] + ' ansehen</a>' +
+      (auf ? '<span class="pill">✓ steht auf der Liste</span>' : l ? '<button type="button" class="btn pri" data-x="' + (i ? 'genau' : 'dazu') + '">' + (i ? 'Genau das kaufen' : 'Auf die Liste') + '</button>' : '') + '</div>' });
+    sh.el.addEventListener('click', e => { const b = e.target.closest('[data-x]'); if (!b) return; if (b.dataset.x === 'dazu') this.dazu(lid, o); else if (b.dataset.x === 'genau') { Store.upd('ls/' + lid + '/i/' + iid, { t: o.t, n: this.notiz(o), ...(l.ext ? { pg: 1 } : {}) }); gxSoon(l); Reg.merk({ ...o, y: this.LAD[o.s] }); Snd.ok(); } else return; sh.close(); toast('„' + esc(o.t) + '“ steht auf der Liste'); });
+  },
+  notiz(o) { return [this.LAD[o.s] + ' ' + this.eur(o.p), this.wann(o), o.q].filter(Boolean).join(' · '); },
+  dazu(lid, o) { Ls.neu(lid, o.t, '', { ...(o.c && o.c !== 'sonst' ? { c: o.c } : {}), n: this.notiz(o) }); Reg.merk({ ...o, y: this.LAD[o.s] }); Snd.ok(); },
+  /* eine Seite aus dem Lidl-Prospekt; antippen = größer, genau an dieser Stelle */
+  blatt(o) {
+    const sh = Sheet.open({ title: 'Lidl-Prospekt, Seite ' + o.z, wide: true, cls: 'agsheet agblatt', html: '<p class="hint">' + this.schild('l') + ' ' + esc(this.wann(o)) + ' · Antippen macht größer</p><div class="ag-bl"><img src="' + esc(o.g || o.u) + '" alt="' + esc(o.d) + '" referrerpolicy="no-referrer"></div><div class="row end"><a class="btn ghost" href="' + esc(o.w) + '" target="_blank" rel="noopener noreferrer">Ganzer Prospekt bei Lidl</a></div>' }), b = $('.ag-bl', sh.el), im = $('img', b);
+    im.addEventListener('click', e => { const r = im.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height; b.classList.toggle('gr'); const q = im.getBoundingClientRect(); b.scrollLeft = x * q.width - b.clientWidth / 2; b.scrollTop = y * q.height - b.clientHeight / 2; });
+    im.addEventListener('error', () => { b.innerHTML = '<div class="empty">Die Seite lässt sich gerade nicht laden.</div>'; });
+  },
+  /* nur die Angebote zu einem Eintrag */
+  eins(lid, iid) {
+    const l = Ls.get(lid), i = l && getP(l, 'i/' + iid); if (!i) return; const T = this.treffer(i.t, l); if (!T.length) return; if (T.length === 1) return this.zeig(T[0], lid, iid);
+    const sh = Sheet.open({ title: '🔥 ' + esc(i.t), small: true, cls: 'agsheet', html: '<div class="ag-l">' + T.slice(0, 30).map((x, n) => this.zeile(x, n)).join('') + '</div>' }); sh.el.addEventListener('click', e => { const b = e.target.closest('.ag-z'); if (b) { const x = T[+b.dataset.n]; if (x.o.s !== 'l') sh.close(); this.zeig(x, lid, iid); } });
+  },
+  /* „heute, 5:12 Uhr“ */
+  stand(s) { const x = this.st(s); return !x.t ? (x.e ? 'gerade nicht zu erreichen' : 'kommt noch') : Dt.fmt(Dt.ymd(new Date(x.t)), 'rel').toLowerCase().replace(/^(mo|di|mi|do|fr|sa|so),/, m => m[0].toUpperCase() + m.slice(1)) + ', ' + Dt.hm(new Date(x.t)) + ' Uhr' + (x.r ? ' (ein Teil fehlt noch)' : ''); },
+  open(lid) {
+    const l0 = Ls.get(lid); if (!this.da(l0)) return; const st = { s: '', c: '', R: [] }, LA = Object.entries(this.LAD).filter(([s]) => this.an(s));
+    const sh = Sheet.open({ title: '🔥 Angebote', cls: 'rgsheet agsheet', wide: true, html: '<div class="rg-kopf"><div class="rg-a ag-la" role="group">' + [['', '⭐ Für euch'], ...LA, ['dm', 'dm']].map(([k, n]) => '<button type="button" class="chip" data-s="' + k + '" aria-pressed="' + (k === '') + '">' + n + '</button>').join('') + '</div></div><div class="ag-in"></div><div class="row end sticky rg-fuss"><button type="button" class="btn ghost" data-x="stell">' + ic('gear') + ' Einstellen</button><button type="button" class="btn pri" data-x="fertig">Fertig</button></div>' });
+    const el = sh.el, box = $('.ag-in', el); let zu = false;
+    const laed = () => { const j = this.jetzt; return j ? '<p class="hint rg-st"><i class="bz-dr"></i> ' + this.LAD[j] + ' wird gerade nachgesehen …</p>' : ''; };
+    const zl = (T, mx) => { const o = T.slice(0, mx).map(x => { st.R.push(x); return this.zeile(x, st.R.length - 1); }).join(''); return '<div class="ag-l">' + o + (T.length > mx ? '<button type="button" class="lnk ag-m" data-x="mehr">noch ' + (T.length - mx) + ' zeigen</button>' : '') + '</div>'; };
+    /* für euch: was auf der Liste steht, und was ihr sonst öfter kauft */
+    const euch = l => {
+      const G = this.offen(l).map(i => ({ i, T: this.treffer(i.t, l) })).filter(x => x.T.length), oft = Ls.bought(l).filter(h => !h.on && !h.x && h.n > 1).sort((a, b) => b.n - a.n).slice(0, 60).map(h => ({ h, T: this.treffer(h.t, l) })).filter(x => x.T.length).slice(0, 12), gr = (t, T, i) => { const a = st.R.length, z = zl(T, 3); for (let n = a; n < st.R.length; n++) st.R[n] = { ...st.R[n], i }; return '<section class="ag-e" data-t="' + esc(t) + '" data-i="' + (i || '') + '"><h6>' + esc(t) + '</h6>' + z + '</section>'; };
+      if (!this.L.length) return '<div class="empty">' + (this.jetzt || !LA.some(([s]) => this.st(s).t) ? 'Die Angebote werden geholt. Beim ersten Mal dauert das etwa eine Minute.' : 'Gerade liegen keine Angebote vor.') + '</div>';
+      return '<h5 class="rg-h">Steht auf eurer Liste</h5>' + (G.length ? '<div class="ag-r">' + G.map(x => gr(x.i.t, x.T, x.i.id)).join('') + '</div>' : '<p class="hint">' + (this.offen(l).length ? 'Davon ist gerade nichts im Angebot.' : 'Eure Liste ist gerade leer.') + '</p>') + (oft.length ? '<h5 class="rg-h">Kauft ihr öfter</h5><div class="ag-r">' + oft.map(x => gr(x.h.t, x.T)).join('') + '</div>' : '');
+    };
+    /* ein Laden: alles, geordnet nach Abteilung */
+    const laden = (s, l) => {
+      const L = this.L.filter(o => o.s === s); if (!L.length) return '<div class="empty">' + (this.st(s).e ? this.LAD[s] + ' ist gerade nicht zu erreichen. Die App versucht es später von selbst noch einmal.' : 'Von ' + this.LAD[s] + ' liegt gerade nichts vor.') + '</div>';
+      if (s === 'l') return '<p class="hint">Bei Lidl stehen die Preise nur im Prospekt. Tipp eine Seite an, dann siehst du sie groß.</p>' + [...new Set(L.map(o => o.v + o.b))].sort().map(z => '<h5 class="rg-h">Prospekt vom ' + this.spanne(z.slice(0, 10), z.slice(10)) + '</h5><div class="ag-bg">' + L.filter(o => o.v + o.b === z).map(o => { st.R.push({ o }); return '<button type="button" class="ag-bs" data-n="' + (st.R.length - 1) + '"><span>' + this.bild(o) + '</span><b>Seite ' + o.z + '</b><small>' + esc([...new Set(o.K.map(k => k[2]))].slice(0, 3).join(', ')) + '</small></button>'; }).join('') + '</div>').join('');
+      const auf = new Set(this.offen(l).map(i => norm(i.t))), C = CATS.filter(([c]) => L.some(o => o.c === c)); if (!C.some(x => x[0] === st.c)) st.c = '';
+      return '<div class="rg-a ag-ab" role="group"><button type="button" class="chip" data-c="" aria-pressed="' + !st.c + '">Alles</button>' + C.map(([c, , e]) => '<button type="button" class="chip" data-c="' + c + '" aria-pressed="' + (c === st.c) + '">' + e + ' ' + RG_KURZ[c] + '</button>').join('') + '</div>' + C.filter(x => !st.c || x[0] === st.c).map(([c, , e]) => { const X = L.filter(o => o.c === c); return '<h5 class="rg-h">' + e + ' ' + RG_KURZ[c] + '</h5><div class="rg-g">' + X.map(o => { st.R.push({ o }); return '<div class="rg-k ag-k' + (auf.has(norm(o.t)) ? ' on' : '') + '" data-n="' + (st.R.length - 1) + '"><button type="button" class="rg-t" data-x="tipp" aria-pressed="' + auf.has(norm(o.t)) + '"><span class="rg-b">' + this.bild(o) + '</span><b>' + esc(Reg.zeile1(o)) + '</b><small>' + esc([o.q, this.wann(o)].filter(Boolean).join(' · ')) + '</small></button><i class="ag-pr">' + (o.a ? '<s>' + this.eur(o.a) + '</s>' : '') + this.eur(o.p) + '</i><i class="ag-ok">' + ic('check') + '</i></div>'; }).join('') + '</div>'; }).join('');
+    };
+    const dm = () => '<div class="ag-dm"><p>dm macht keine Wochenangebote, die Preise bleiben dort immer für mehrere Monate gleich. Was gerade günstiger verkauft wird, steht auf der Seite von dm unter „Ausverkauf“.</p><a class="btn pri" href="' + this.DM + '" target="_blank" rel="noopener noreferrer">Ausverkauf bei dm ansehen</a></div>';
+    const zeig = oben => {
+      if (zu) return; const l = Ls.get(lid); if (!l) return sh.close(); st.R = []; const h = st.s === 'dm' ? dm() : laed() + (st.s ? laden(st.s, l) : euch(l)); box.innerHTML = h + (st.s === 'dm' ? '' : '<p class="hint ag-st">Nachgesehen: ' + LA.filter(([s]) => !st.s || s === st.s).map(([s, n]) => n + ' ' + this.stand(s)).join(' · ') + '</p>');
+      $$('[data-s]', el).forEach(b => b.setAttribute('aria-pressed', b.dataset.s === st.s)); if (oben) sh.body.scrollTop = 0;
+    };
+    const neu = () => this.bereit().then(() => zeig());
+    zeig(true); neu(); const wart = setInterval(() => { if (st._j !== this.jetzt) { st._j = this.jetzt; neu(); } }, 700); this.lauf().then(neu);
+    let warte = 0; const off = Store.on(p => { p = String(p || ''); if (p !== '/' && !p.startsWith('ls/' + lid) && !/^ag\/(s|e)/.test(p)) return; clearTimeout(warte); warte = setTimeout(neu, 60); }); sh.onClose = () => { zu = true; clearInterval(wart); clearTimeout(warte); if (typeof off === 'function') off(); };
+    box.addEventListener('error', e => { const im = e.target; if (im.tagName !== 'IMG') return; const k = im.closest('[data-n]'), x = k && st.R[+k.dataset.n]; if (x) im.outerHTML = x.o.s === 'l' ? '<span class="ag-ob">📄</span>' : Ekb.svg(Ekb.strich(x.o.n)); }, true);
+    el.addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b) return; const y = b.dataset.x, k = b.closest('[data-n]'), T = k && st.R[+k.dataset.n]; if (b.dataset.s !== undefined) { st.s = b.dataset.s; st.c = ''; zeig(true); return b.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' }); }
+      if (b.dataset.c !== undefined) { st.c = b.dataset.c; zeig(true); const z = $('.ag-ab [aria-pressed=true]', el); return z && z.scrollIntoView({ block: 'nearest', inline: 'center' }); } if (y === 'fertig') return sh.close(); if (y === 'stell') return Lock.need('x', () => this.stell());
+      if (y === 'mehr') { const s = b.closest('.ag-e'), l = Ls.get(lid), T = this.treffer(s.dataset.t, l); $('.ag-l', s).innerHTML = T.map(x => { st.R.push({ ...x, i: s.dataset.i || undefined }); return this.zeile(x, st.R.length - 1); }).join(''); return; }
+      if (!T) return; if (y === 'tipp') { const l = Ls.get(lid), i = this.offen(l).find(x => norm(x.t) === norm(T.o.t)); if (i) { Ls.weg(lid, i.id); Reg.weg(T.o); } else this.dazu(lid, T.o); k.classList.toggle('on', !i); b.setAttribute('aria-pressed', !i); return; } this.zeig(T, lid, T.i);
+    });
+  },
+  stell() {
+    const P = M.parents().length ? M.parents() : M.people(), to = this.wer(), sh = Sheet.open({ title: '🔥 Angebote einstellen', small: true, html: '<form class="frm"><label class="lbl">Diese Läden anschauen</label>' + F.sw('p', this.an('p'), 'Penny', 'mit Bild und Preis') + F.sw('a', this.an('a'), 'Aldi Süd', 'mit Bild, Preis und altem Preis') + F.sw('l', this.an('l'), 'Lidl', 'zeigt die passende Seite im Prospekt') +
+      '<label class="lbl">Mitteilung, wenn etwas von eurer Liste im Angebot ist</label><div class="chips mem" data-f="to" data-multi="1">' + P.map(m => '<button type="button" class="chip" data-v="' + m.id + '" aria-pressed="' + to.includes(m.id) + '" style="' + mcol(m) + '">' + av(m, 24) + '<span>' + esc(m.n) + '</span></button>').join('') + '</div><p class="hint">Höchstens eine am Tag, zwischen 8 und 20 Uhr. Private Einträge kommen darin nicht vor.</p><div class="row end"><button class="btn pri">Speichern</button></div></form>' });
+    $('form', sh.el).addEventListener('submit', e => { e.preventDefault(); const v = F.read(e.target), aus = {}; for (const s of Object.keys(this.LAD)) if (!v[s]) aus[s] = 1; Store.set('ag/e', { to: v.to.length ? v.to : ['-'], ...(Object.keys(aus).length ? { aus } : {}) }); sh.close(); toast('Gespeichert'); });
+  },
+
+  /* ---- Mitteilung ---- */
+  /* wer eine bekommt: ausgewählt, sonst die Eltern ('-' = niemand) */
+  wer() { const t = this.cfg().to; return Array.isArray(t) ? t.filter(x => M.get(x)) : M.parents().map(m => m.id); },
+  /* höchstens einmal am Tag, tagsüber: was auf der Einkaufsliste steht (nichts Privates), ab heute oder morgen im Angebot ist und diese Woche noch nicht gemeldet wurde */
+  async melde() {
+    const h = new Date().getHours(), td = Dt.today(), g = getP(S(), 'ag/g') || {}, to = this.wer(); if (h < 8 || h >= 20 || String(g.d || '').startsWith(td) || !to.length || this._lf || !this.darf()) return; await this.bereit(); if (!this.L.length) return;
+    const O = [], u = {}; for (const l of Ls.all()) if (l.k === 'shop' && !l.sec) for (const i of Ls.items(l)) {
+      if (i.x || Priv.on(i.vis)) continue; const T = this.treffer(i.t, l).filter(({ o }) => { const w = Dt.weekStart(o.v && o.v > td ? o.v : td); return (!o.v || o.v <= Dt.add(td, 1)) && !((g.w || {})[w] || {})[Ls.hkey(i.t) + '_' + o.s]; }); if (!T.length) continue;
+      for (const { o } of T) u['w/' + Dt.weekStart(o.v && o.v > td ? o.v : td) + '/' + Ls.hkey(i.t) + '_' + o.s] = 1; const o = T[0].o; O.push(i.t + (o.p ? ' ' + this.eur(o.p) : '') + ' bei ' + this.LAD[o.s] + (this.wann(o) ? ' ' + this.wann(o) : ''));
+    }
+    if (!O.length) return; const ich = td + '|' + D.id; Store.set('ag/g/d', ich); await sleep(this.PAUSE / 2); if ((getP(S(), 'ag/g') || {}).d !== ich) return; for (const w of Object.keys(g.w || {})) if (w < Dt.add(td, -13)) u['w/' + w] = null; Store.upd('ag/g', u);
+    return Push.send(to, '🔥 ' + (O.length === 1 ? 'Etwas von eurer Liste ist im Angebot' : O.length + ' Sachen von eurer Liste sind im Angebot'), O.slice(0, 5).join('\n') + (O.length > 5 ? '\nund ' + (O.length - 5) + ' weitere' : ''), { tag: 'ag', url: './?ag=1' });
+  },
+  /* aus der Mitteilung: die Liste mit den meisten Treffern */
+  auf() { if (isCar() || Kids.on()) return; this.bereit().then(() => { const L = Ls.shop().sort((a, b) => this.zahl(b) - this.zahl(a)); if (!L.length) return; UI.go('listen', { l: L[0].id }); setTimeout(() => ACT.agOpen({ dataset: { l: L[0].id } }), 250); }); },
+  init() {
+    const los = async () => { try { if (!this.darf() || !isWall() || Kids.on() && Date.now() - (this.st('p').t || 0) < 30 * 36e5) return; await this.lauf(); await this.melde(); } catch (e) { Log.add('Angebote: ' + (e.message || e)); } }; setTimeout(los, 9e4); setInterval(los, 6e5);
+    if (/[?&]ag=/.test(location.search)) { try { history.replaceState(null, '', location.pathname); } catch (e) { } setTimeout(() => this.auf(), 1800); }
   }
 };
+ACT.agOpen = a => Lock.need('ls', () => Ang.open(a.dataset.l));
+ACT.agEins = a => Lock.need('ls', () => Ang.eins(a.dataset.l, a.dataset.i));
 
 (async () => {
-  const m = location.hash.slice(1).match(/^(penny|aldi|lidl|roh|probe|bau)-(\d{1,4})-(\d{1,4})$/); if (!m) return; const [, art, ab, n] = [m[0], m[1], +m[2], +m[3]], aus = [], z = t => aus.push(t), P = 'https://www.penny.de/angebote', A = 'https://www.aldi-sued.de/angebote';
+  const m = location.hash.slice(1).match(/^(penny|aldi|lidl|roh|probe|bau|einzeln)-(\d{1,4})-(\d{1,4})$/); if (!m) return; const [, art, ab, n] = [m[0], m[1], +m[2], +m[3]], aus = [], z = t => aus.push(t), P = 'https://www.penny.de/angebote', A = 'https://www.aldi-sued.de/angebote';
   const warte = ms => new Promise(r => setTimeout(r, ms)), aldi = async n => { const L = []; for (const B of ['/angebote/2026-12-28', '/produkte/wochenangebote/k/1588161426582123']) for (let p = 1; p <= n; p++) { try { const t = await Ang.text(Ang.ALDI + B + (p > 1 ? '?page=' + p : '')); const l = Ang.aldiLies(t, B.includes('angebote/2') ? B.slice(-10) : ''); if (!l.length) break; L.push(...l); } catch (e) { z(B + ' Seite ' + p + ': ' + e.message); } await warte(1500); } return Ang.sorten(L); };
   const LISTE = 'Milch,Butter,Eier,Käse,Gouda,Raclettekäse,Joghurt,Fruchtzwerge,Quark,Sahne,Frischkäse,Mozzarella,Feta,Brot,Brötchen,Toast,Bananen,Äpfel,Tomaten,Gurke,Paprika,Möhren,Kartoffeln,Zwiebeln,Salat,Avocado,Mango,Zitronen,Hackfleisch,Hähnchenbrust,Hähnchen,Steak,Schnitzel,Wurst,Schinken,Salami,Würstchen,Fisch,Lachs,Garnelen,Pizza,Pommes,Eis,Nudeln,Spaghetti,Reis,Mehl,Zucker,Öl,Olivenöl,Ketchup,Mayo,Nutella,Marmelade,Honig,Müsli,Haferflocken,Kaffee,Kaffeebohnen,Tee,Kakao,Wasser,Cola,Apfelsaft,Orangensaft,Bier,Wein,Sekt,Chips,Schokolade,Kinderschokolade,Gummibärchen,Kekse,Klopapier,Küchenrolle,Taschentücher,Spülmittel,Spültabs,Waschmittel,Weichspüler,Shampoo,Duschgel,Zahnpasta,Zahnbürste,Windeln,Feuchttücher,Müllbeutel,Erbsen,Mais,Thunfisch,Zaziki,Hafermilch,Pringles,Babybel,Red Bull,Milbona Irische Butter,Kerrygold Irische Butter,Cornflakes,Hundefutter,Blumen,Batterien,Rinderrouladen,Suppengrün,Baguette,Speck'.split(',');
   const zeile = o => [o.k || '–', o.c, o.t, o.q, o.p + (o.a ? ' statt ' + o.a : ''), o.v + (o.b ? '–' + o.b : ''), o.app ? 'App' : ''].filter(Boolean).join(' | ');
@@ -1664,6 +1855,7 @@ const Ang = {
   if (art === 'roh') { const d = Ang.doc(await Ang.text(P)), s = [...d.querySelectorAll('script[type="application/ld+json"]')].map(x => JSON.parse(x.textContent)); z(s.map(j => [].concat(j['@graph']).map(g => g['@type'] + ' ' + (g.name || '') + ' ' + (g.itemListElement || []).length + ' ' + String(g['@id']).split('#')[1]).join(', ')).join(' · ')); z(JSON.stringify([].concat(s[ab]['@graph'])[0].itemListElement.slice(0, n))); }
   if (art === 'aldi') { const L = await aldi(n); z(L.length + ' Angebote bei Aldi'); L.slice(0, 200).forEach(o => z(zeile(o) + (o.o ? ' | ' + o.o.length + ' Sorten: ' + o.o.slice(0, 3).join(' / ') : ''))); }
   if (art === 'lidl') { const L = Ang.lidlLies(JSON.parse(await Ang.text(Ang.FLY + Ang.LFD))); z(L.length + ' Seiten bei Lidl'); L.slice(ab, ab + n).forEach(o => z(o.z + ': ' + o.K.map(x => x[0] + (norm(x[2]) === x[0] ? '' : '=' + x[2])).join(', '))); }
+  if (art === 'einzeln') for (const u of ['/produkte/wochenangebote/k/1588161426582123?page=3', '/angebote/2026-12-28?page=3', '/angebote/2026-12-28?page=4', '/produkte/wochenangebote/k/1588161426582123?page=4', '/angebote/2026-12-28?page=5']) { const t0 = Date.now(); try { const t = await Ang.text(Ang.ALDI + u), l = Ang.aldiLies(t, '2026-12-28', '2027-01-02'); z(u + ': ' + l.length + ' Angebote, ' + Math.round(t.length / 1024) + ' KB, ' + (Date.now() - t0) + ' ms'); } catch (f) { z(u + ': ' + f.message + ', ' + (Date.now() - t0) + ' ms'); } await warte(4000); }
   if (art === 'bau') {
     const d = Ang.doc(await Ang.text(A)), hr = [...new Set([...d.querySelectorAll('a[href]')].map(a => a.getAttribute('href')))]; z('Tage: ' + hr.filter(h => /\/angebote\//.test(h)).join(' ')); z('Woche: ' + hr.filter(h => /wochenangebote/.test(h)).slice(0, 5).join(' '));
     for (const u of ['/angebote', '/angebote/2026-12-28', '/angebote/2026-12-29', '/produkte/wochenangebote/k/1588161426582123']) { await warte(1500); try { const e = Ang.doc(await Ang.text(Ang.ALDI + u)), k = [...e.querySelectorAll('[data-test="product-tile"]')]; z(u + ': ' + k.length + ' Kacheln · Seiten ' + [...new Set([...e.querySelectorAll('a[href*="page="]')].map(a => a.getAttribute('href')))].join(' ') + ' · Titel ' + [...e.querySelectorAll('h1,h2')].map(x => x.textContent.trim()).slice(0, 8).join(' / ') + ' · Label ' + [...new Set(k.map(x => (x.querySelector('[data-test="product-tile__on-sale-label"]') || {}).textContent || '–'))].slice(0, 6).join(' / ') + ' · gültig ' + ((e.body.textContent.match(/.{0,60}(gültig|bis zum|solange).{0,80}/gi) || []).slice(0, 4).join(' ## '))); } catch (f) { z(u + ': ' + f.message); } }
