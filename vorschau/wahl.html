@@ -1,0 +1,27 @@
+<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Wahl</title>
+<style>body{margin:0;background:#111;overflow:hidden}canvas{display:block}#names{position:fixed;inset:0;overflow:auto;background:#000;color:#fff;font:13px ui-monospace,monospace;padding:8px 10px;line-height:1.5;white-space:pre-wrap;display:none}</style></head><body>
+<canvas id="c"></canvas><div id="names"></div>
+<script>
+/* Fotos auswählen: je Zeile eine Sache, je Spalte ein Vorschlag (freie Fotos von Wikimedia Commons).
+   Hash: {"i":[["schluessel","Deutscher Artikel","english words","eigene Suche"], …],"n":10} · {"p":{"schluessel":3, …}} zeigt Name, Größe, Lizenz und Urheber der gewählten */
+const J = JSON.parse(decodeURIComponent(location.hash.slice(1) || '{}')), A = 'https://commons.wikimedia.org/w/api.php?format=json&origin=*&action=query';
+addEventListener('hashchange', () => location.reload());
+const II = '&prop=imageinfo&iiprop=url|size|mime|extmetadata&iiextmetadatafilter=LicenseShortName|Artist&iiurlwidth=330';
+const js = async u => { try { return await (await fetch(u)).json(); } catch (e) { return {}; } };
+const zu = p => { const ii = (p.imageinfo || [])[0]; if (!ii || !/jpeg|png|webp/.test(ii.mime)) return null; const m = ii.extmetadata || {}; return { t: p.title.slice(5), th: ii.thumburl, u: (ii.url || '').replace('https://upload.wikimedia.org/wikipedia/commons/', ''), W: ii.width, H: ii.height, l: (m.LicenseShortName || {}).value || '', a: ((m.Artist || {}).value || '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim().slice(0, 60) }; };
+const such = async (q, n) => { const j = await js(A + II + '&generator=search&gsrnamespace=6&gsrlimit=' + n + '&gsrsearch=' + encodeURIComponent(q + ' filetype:bitmap')); return Object.values((j.query || {}).pages || {}).sort((a, b) => a.index - b.index).map(zu).filter(Boolean); };
+const lead = async (w, t) => { if (!t) return []; const j = await js('https://' + w + '.wikipedia.org/w/api.php?format=json&origin=*&action=query&redirects=1&prop=pageimages&piprop=name&titles=' + encodeURIComponent(t)), p = Object.values((j.query || {}).pages || {})[0]; if (!p || !p.pageimage) return []; const k = await js(A + II + '&titles=' + encodeURIComponent('File:' + p.pageimage)); return Object.values((k.query || {}).pages || {}).map(zu).filter(Boolean); };
+(async () => {
+  let M = {}; try { M = JSON.parse(localStorage.getItem('wahl') || '{}'); } catch (e) { }
+  if (J.g) { const z = J.z || 6, l = await js('wahl-liste' + (J.l || '') + '.json?' + Date.now()); J.i = l.slice((J.g - 1) * z, J.g * z); }      // Blatt g der festen Liste
+  if (J.pf) J.p = await js(J.pf + '?' + Date.now());      // gewählte aus einer Datei
+  if (J.p) { const el = document.getElementById('names'); el.style.display = 'block'; el.textContent = Object.entries(J.p).map(([k, n]) => { const z = String(n).split(':'), x = (M[z.length > 1 ? z[0] : k] || [])[+z[z.length - 1] - 1]; return k + '|' + (x ? x.u + '|' + x.W + '|' + x.H + '|' + x.l + '|' + x.a : '?'); }).join('\n'); document.title = 'fertig'; return; }
+  const n = J.n || 10, L = await Promise.all((J.i || []).map(async ([k, de, en, q]) => { const l = await Promise.all(q ? q.split('¦').map(x => such(x, 5)) : [lead('de', de), lead('en', en), such(en + ' white background', 5), such(en + ' Evan-Amos', 3), such(en, 5)]), s = new Set(), o = []; for (const x of l.flat()) if (!s.has(x.u)) { s.add(x.u); o.push(x); } M[k] = o.slice(0, n); return [k, M[k]]; }));
+  try { localStorage.setItem('wahl', JSON.stringify(M)); } catch (e) { }
+  const cv = document.getElementById('c'), W = innerWidth, H = innerHeight; cv.width = W; cv.height = H; const g = cv.getContext('2d'), rh = H / L.length, cw = W / n; g.fillStyle = '#111'; g.fillRect(0, 0, W, H);
+  const Q = L.flatMap(([k, l], r) => l.map((x, i) => [x, i, r])), eins = async ([x, i, r]) => { for (let v = 0; v < 3; v++) { const ok = await new Promise(res => { const im = new Image(), X = i * cw, Y = r * rh; im.crossOrigin = 'anonymous'; im.onload = () => { const f = Math.min((cw - 4) / im.width, (rh - 20) / im.height); g.drawImage(im, X + (cw - im.width * f) / 2, Y + 2, im.width * f, im.height * f); res(true); }; im.onerror = () => res(false); setTimeout(() => res(false), 9000); im.src = x.th + (v ? '?' + v : ''); }); if (ok) return; await new Promise(z => setTimeout(z, 1500 * (v + 1))); } g.fillStyle = '#522'; g.fillRect(i * cw + 2, r * rh + 2, cw - 4, rh - 22); };
+  await Promise.all(Array.from({ length: 6 }, async () => { while (Q.length) await eins(Q.shift()); }));      // höchstens sechs auf einmal – sonst bremst Wikimedia
+  L.forEach(([k, l], r) => { l.forEach((x, i) => { const X = i * cw, Y = r * rh + rh - 17; g.fillStyle = '#000'; g.fillRect(X, Y, cw - 2, 16); g.fillStyle = '#ff0'; g.font = 'bold 13px system-ui'; g.fillText((i ? '' : k + ' ') + (i + 1), X + 4, Y + 12); const t = g.measureText((i ? '' : k + ' ') + (i + 1)).width; g.fillStyle = /BY-NC|GFDL(?!.*CC)|Fair/i.test(x.l) ? '#f66' : '#bbb'; g.font = '10px system-ui'; g.fillText(x.l.replace('Public domain', 'PD') + ' ' + x.W, X + t + 9, Y + 12, cw - t - 14); }); if (!l.length) { g.fillStyle = '#f66'; g.font = '14px system-ui'; g.fillText(k + ': nichts', 6, r * rh + 30); } g.fillStyle = '#ff0'; g.fillRect(0, r * rh, W, 1); });
+  document.title = 'fertig';
+})();
+</script></body></html>
