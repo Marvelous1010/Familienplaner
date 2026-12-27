@@ -1572,7 +1572,7 @@ const Ang = {
   LAD: { p: 'Penny', a: 'Aldi Süd', l: 'Lidl' }, DM: 'https://www.dm.de/ausverkauf', FLY: 'https://endpoints.leaflets.schwarz/v4/flyer?region_id=0&flyer_identifier=', LFD: 'latest-leaflet-f5771509-f19a-11e9-b196-005056ab0fb6',
 
   /* ---- Holen ---- */
-  async text(u) { const r = await imgFetch(/^https:\/\/www\./.test(u) ? Push.worker() + '/laden?u=' + encodeURIComponent(u) : u, 30000); if (!r.ok) throw new Error('Antwort ' + r.status); return r.text(); },
+  async text(u) { const r = await imgFetch(/^https:\/\/www\./.test(u) ? Push.worker() + '/laden?u=' + encodeURIComponent(u) : u, 30000); const t = await r.text(); if (!r.ok) { let e = ''; try { e = JSON.parse(t).err; } catch (f) { } throw new Error(e || 'Antwort ' + r.status); } return t; },
   doc: t => new DOMParser().parseFromString(t, 'text/html'),
   zahl: s => { const m = String(s || '').match(/\d+(?:[.,]\d+)?/); return m ? +m[0].replace(',', '.') : 0; },
   tag: s => { const m = String(s || '').match(/(\d{1,2})\.(\d{1,2})\.(20\d\d)/); return m ? m[3] + '-' + m[2].padStart(2, '0') + '-' + m[1].padStart(2, '0') : ''; },
@@ -1604,7 +1604,11 @@ const Ang = {
   const zeile = o => [o.k || '–', o.c, o.t, o.q, o.p + (o.a ? ' statt ' + o.a : ''), o.v + (o.b ? '–' + o.b : ''), o.app ? 'App' : ''].filter(Boolean).join(' | ');
   if (art === 'penny') { const L = Ang.pennyLies(await Ang.text(P)); z(L.length + ' Angebote bei Penny'); L.slice(ab, ab + n).forEach(o => z(zeile(o))); }
   if (art === 'roh') { const d = Ang.doc(await Ang.text(P)), s = [...d.querySelectorAll('script[type="application/ld+json"]')].map(x => JSON.parse(x.textContent)); z(s.map(j => [].concat(j['@graph']).map(g => g['@type'] + ' ' + (g.name || '') + ' ' + (g.itemListElement || []).length + ' ' + String(g['@id']).split('#')[1]).join(', ')).join(' · ')); z(JSON.stringify([].concat(s[ab]['@graph'])[0].itemListElement.slice(0, n))); }
-  if (art === 'aldi') { const d = Ang.doc(await Ang.text(A)), a = d.querySelector('a[href*="/produkte/wochenangebote/k/"]'), u = 'https://www.aldi-sued.de' + a.getAttribute('href'); z(u); for (let p = 1; p <= n; p++) { const e = Ang.doc(await Ang.text(u + (p > 1 ? '?page=' + p : ''))), L = Ang.aldiLies(e); z('Seite ' + p + ': ' + L.length + ' · ' + (e.body.textContent.match(/\d+ (Produkte|Artikel|Ergebnisse)/) || [''])[0] + ' · weiter ' + [...new Set([...e.querySelectorAll('a[href*="page="]')].map(x => x.getAttribute('href').split('page=')[1]))].join(',')); if (p > ab) L.forEach(o => z(zeile(o))); } }
+  if (art === 'aldi') {
+    const B = ['https://www.aldi-sued.de/produkte/wochenangebote/k/1588161426582123', 'https://www.aldi-sued.de/angebote/2026-12-28'][ab]; for (let p = 1; p <= n; p++) try {
+      const t = await Ang.text(B + (p > 1 ? '?page=' + p : '')), e = Ang.doc(t), L = Ang.aldiLies(e); z('Seite ' + p + ': ' + L.length + ' · ' + [...new Set(e.body.textContent.match(/\d+\s*(von\s*\d+\s*)?(Produkte|Artikel|Ergebnisse|Treffer)/g) || [])].slice(0, 4).join(', ') + ' · Seiten ' + [...new Set([...e.querySelectorAll('a[href*="page="]')].map(x => x.getAttribute('href').split('page=')[1]))].join(',')); L.slice(0, 30).forEach(o => z(zeile(o)));
+    } catch (e) { z('Seite ' + p + ': ' + e.message); }
+  }
   if (art === 'tage') { const d = Ang.doc(await Ang.text(A)), T = [...new Set([...d.querySelectorAll('a[href^="/angebote/"]')].map(x => x.getAttribute('href')))]; z('Tage: ' + T.join(' ')); z('Angebote-Seite: ' + Ang.aldiLies(d).length); for (const t of T.slice(ab, ab + n)) { const L = Ang.aldiLies(await Ang.text('https://www.aldi-sued.de' + t)); z(t + ': ' + L.length); L.forEach(o => z(zeile(o))); } }
   if (art === 'lidl') { const j = JSON.parse(await Ang.text(Ang.FLY + Ang.LFD)), f = j.flyer; z(f.title + ' ' + f.offerStartDate + ' ' + f.offerEndDate + ' · ' + f.relatedFlyers.map(r => r.slug + ' ' + r.startDate.slice(0, 10) + '–' + r.endDate.slice(0, 10)).join(' · ')); f.pages.slice(ab - 1, ab - 1 + n).forEach(s => z(s.number + ' ' + s.altText + ' // ' + s.keyWords)); }
   document.body.innerHTML = '<p>' + aus.map(esc).join('<br>') + '</p>'; document.title = 'fertig';
