@@ -1,0 +1,23 @@
+<!doctype html><html lang="de"><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Probe Packungsfotos</title>
+<style>body{font:12px/1.35 system-ui;margin:8px}pre{white-space:pre-wrap;margin:0}#b{display:grid;grid-template-columns:repeat(8,1fr);gap:4px}#b img{width:100%;height:110px;object-fit:contain;border:1px solid #ddd}</style><div id="b"></div><pre id="o"></pre>
+<script>
+const W = 'https://familienplaner.unlegal.workers.dev/laden?u=', o = document.getElementById('o'), log = t => { o.textContent += t + '\n'; }, warte = ms => new Promise(z => setTimeout(z, ms));
+(async () => {
+  const da = new Map(), offen = ['/h/fleisch-gefluegel/h10095752'], fertig = new Set(), namen = new Map(); let erst = 1;
+  const FOOD = /fleisch|wurst|kaese|milch|molkerei|butter|eier|brot|back|obst|gemuese|suess|snack|tiefkuehl|eis|fisch|vorrat|konserven|nudel|pasta|reis|sauce|gewuerz|oel|fertig|kaffee|tee|alkoholfrei|wasser|saft|fruehstueck|muesli|vegan|feinkost|grund|baby-kinder|tiernahrung|drogerie|haushaltsreinigung|waschen|papier|koerperpflege|essen|kuehl/;
+  for (let n = 0; n < 24 && offen.length; n++) {
+    const p = offen.shift(); if (fertig.has(p)) continue; fertig.add(p);
+    try {
+      const r = await fetch(W + encodeURIComponent('https://www.lidl.de' + p)); if (!r.ok) { log(p + ' → ' + r.status); continue; } const h = await r.text(), d = new DOMParser().parseFromString(h, 'text/html'), G = [...d.querySelectorAll('[data-grid-data]')]; let neu = 0, food = 0;
+      for (const g of G) { let j; try { j = JSON.parse(g.getAttribute('data-grid-data')); } catch (e) { continue; } if (erst) { erst = 0; log('Felder: ' + Object.keys(j).join(' ')); log('Bild: ' + JSON.stringify({ image: j.image, imageList: j.imageList, imageV1: j.image_V1, cut: j.cutoutimageV2, kw: j.keyfacts && JSON.stringify(j.keyfacts).slice(0, 300), wo: j.wonCategoryPrimary || j.wonCategoryBreadcrumbs }).slice(0, 900)); } if (/food/i.test(j.category)) food++; if (!da.has(j.canonicalPath)) { da.set(j.canonicalPath, j); neu++; } }
+      const c = (h.match(/Produkte angezeigt[^0-9]{0,40}(\d+)\s*\/\s*(\d+)/) || h.replace(/<[^>]+>/g, ' ').match(/(\d+)\s*\/\s*(\d+)\s*Produkte?/) || []).slice(1).join('/'); log(p + ' · Kacheln ' + G.length + ' · Food ' + food + ' · neu ' + neu + ' · ' + c);
+      for (const a of d.querySelectorAll('a[href*="/h/"]')) { const m = a.getAttribute('href').match(/\/h\/([a-z-]+)\/h(\d+)$/); if (!m) continue; const q = '/h/' + m[1] + '/h' + m[2]; if (!namen.has(q)) namen.set(q, a.textContent.trim().slice(0, 30)); if (FOOD.test(m[1]) && !fertig.has(q) && !offen.includes(q)) offen.push(q); }
+    } catch (e) { log(p + ' Fehler ' + e.message); }
+    await warte(250);
+  }
+  const F = [...da.values()].filter(j => /food/i.test(j.category)); log('\nzusammen ' + da.size + ' Produkte, davon Lebensmittel ' + F.length + ' · noch offen ' + offen.length + ' · Abteilungen gesehen ' + namen.size); log('Arten: ' + JSON.stringify([...da.values()].reduce((s, j) => { s[j.category] = (s[j.category] || 0) + 1; return s; }, {})).slice(0, 700));
+  log(F.map(j => j.fullTitle).join(' | ').slice(0, 5000)); log('offen: ' + offen.join(' ').slice(0, 900));
+  for (const j of F.slice(0, 24)) { const u = typeof j.image === 'string' ? j.image : j.imageList && j.imageList[0]; if (!u) continue; const i = new Image(); i.referrerPolicy = 'no-referrer'; i.src = u; document.getElementById('b').append(i); }
+  log('fertig');
+})();
+</script></html>
