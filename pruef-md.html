@@ -116,6 +116,8 @@ const MD_GRP = [
 ];
 /* Zutaten, an denen man eine Sorte erkennt: fehlt eine davon auf einer Seite, schmeckt es anders */
 const MD_KERN = ['peanut', 'hazelnut', 'almond', 'coconut', 'cashew-nuts', 'walnut', 'pistachio-nuts', 'raisin', 'strawberry', 'raspberry', 'cherry', 'orange', 'lemon', 'peach', 'mango', 'apple', 'mint', 'coffee', 'honey', 'oat', 'rice', 'wheat', 'corn', 'potato', 'paprika', 'garlic', 'onion', 'cheese', 'pork', 'beef', 'chicken', 'salmon', 'tuna', 'spinach', 'tomato', 'mushroom', 'caffeine', 'cocoa', 'yogurt'];
+/* Sorten-Wort → Zutat, wie Open Food Facts sie nennt */
+const MD_WORT = { nuss: 'hazelnut', haselnuss: 'hazelnut', mandel: 'almond', erdnuss: 'peanut', traube: 'raisin', rosin: 'raisin', karamell: 'caramel', erdbeer: 'strawberry', himbeer: 'raspberry', kirsch: 'cherry', zitron: 'lemon', orang: 'orange', pfirsich: 'peach', apfel: 'apple', kokos: 'coconut', minz: 'mint', vanill: 'vanilla', joghurt: 'yogurt', jogurt: 'yogurt', krauter: 'herbs', knoblauch: 'garlic', zwiebel: 'onion', zimt: 'cinnamon', kaffee: 'coffee', cappuccino: 'coffee', macchiato: 'coffee', pistazi: 'pistachio-nuts', weiss: 'white', dunkel: 'dark', zartbitter: 'dark', honig: 'honey', schinken: 'ham', spinat: 'spinach', thunfisch: 'tuna', blaubeer: 'blueberry', banane: 'banana', senf: 'mustard', saure: 'sauer' };
 /* ===== Marken-Detektiv =====
    Eingeben kann man eine Marke („Twix“), ein Produkt, die Ziffern unter dem Strichcode oder die Nummer im Oval, mit KI auch ein Foto davon (an Claude geht nur das Foto). Die App zeigt:
    1. günstige Zwillinge: die Eigenmarken der Läden, deren Nährwerte und Zutaten dem Original am nächsten kommen. Ob sie gleich schmecken, kann die App nicht wissen, und das sagt sie dazu.
@@ -184,9 +186,10 @@ const Dtk = {
     if (!a.n || !b.n || a.c === b.c) return null; const E = [[.03, 8], [.05, .7], [.08, .6], [.04, 1.5], [.06, 1.5], [.08, .4], [.2, .08]], G = [1, 1.4, .8, 1, 1.4, 1, .5]; let s = 0, g = 0;
     a.n.forEach((x, i) => { const y = b.n[i]; if (x == null || y == null) return; const d = Math.abs(x - y) / Math.max(E[i][1], x * E[i][0]); s += G[i] * Math.max(0, Math.min(1, 1 - (d - 1) / 5)); g += G[i]; });
     const N = s / g, A = new Set(a.z), B = new Set(b.z); let Z = null, gem = 0, m = 0; if (A.size > 4 && B.size > 4) { for (const y of A) if (B.has(y)) gem++; Z = gem / (A.size + B.size - gem); }
-    /* eine andere Sorte oder eine Mischung kostet etwas: nach den Zutaten, sonst nach dem Namen */
-    const w = t => new Set((norm(t).match(MD_SORTE) || []).map(y => y === 'karamell' ? 'caramel' : y === 'weiss' ? 'white' : y)), wa = w(a.t), wb = w(b.t), hat = (S0, y) => S0.has(y) || [...S0].some(q => q.startsWith(y + '-')); if (Z != null) for (const y of MD_KERN) if (hat(A, y) !== hat(B, y)) m += .05;
-    for (const y of wb) if (!wa.has(y)) m += Z != null ? .03 : .07; for (const y of wa) if (!wb.has(y)) m += Z != null ? .03 : .07; if (/\bmix|sorten|mischung|auswahl/i.test(b.t) && !/\bmix|sorten|mischung/i.test(a.t)) m += .08; if (/[àâçèêîôûœ]|\b(aux|et|pour|with|and|con|de)\b/i.test(b.t)) m += .03;
+    /* eine andere Sorte oder eine Mischung kostet etwas: nach den Zutaten, die man herausschmeckt, sonst nach dem Namen */
+    const w = t => new Set((norm(t).match(MD_SORTE) || []).map(y => MD_WORT[y] || y)), hat = (S0, y) => S0.has(y) || [...S0].some(q => q.startsWith(y + '-')); if (Z != null) { for (const y of MD_KERN) if (hat(A, y) !== hat(B, y)) m += /nut|almond|walnut|pistach|berry|cherry|mint|coffee|salmon|tuna|spinach|chicken|pork|beef/.test(y) ? .09 : .04; }
+    else { const wa = w(a.t), wb = w(b.t); for (const y of wb) if (!wa.has(y) && !hat(A, y)) m += .07; for (const y of wa) if (!wb.has(y)) m += .07; }
+    if (/\bmix|sorten|mischung|auswahl|selection/i.test(b.t) && !/\bmix|sorten|mischung/i.test(a.t)) m += .08; if (/[àâçèêîôûœ]|\b(aux|et|pour|with|and|con|de)\b/i.test(b.t)) m += .03;
     /* K: wie viele Gruppen haben sie gemeinsam? Bei Getränken sagen die Nährwerte wenig, da zählt das mehr */
     const G1 = new Set(b.k), nass = a.k.includes('beverages') && a.n[0] < 90, K = a.k.length ? a.k.filter(y => G1.has(y)).length / Math.max(a.k.length, Math.min(b.k.length, a.k.length + 3)) : .5, z1 = Z == null ? .4 : Math.min(1, Z * 1.3);
     return { g: Math.max(0, Math.min(1, (nass ? N * .3 + z1 * .3 + K * .4 : N * .52 + z1 * .3 + K * .18) - Math.min(m, .3))), n: N, z: Z, k: K };
@@ -210,13 +213,17 @@ const Dtk = {
   stufe: y => y.g >= .8 ? ['g', '≈ fast gleich'] : y.g >= .67 ? ['y', 'sehr ähnlich'] : ['n', 'ähnlich'],
 
   /* ---- Suchen ---- */
+  /* steht die Marke auf der Packung, oder eine andere derselben Firma? */
+  eigenerName(x, F0, mk) { const alle = this.schl(x.m + ' ' + x.t).split('_'); return !mk.length || mk.every(y => alle.includes(y)) || alle.join('').includes(mk.join('')) || (f => !!f && f.f === F0.f)(this.firma(x.m)); },
   /* welcher Treffer ist gemeint? Der Name zählt am meisten, dann die Marke, dann wie oft er gesucht wird; ohne Nährwerte lässt sich nichts vergleichen */
   beste(L, q) {
     const F0 = this.firma(q), mk = F0 ? this.schl(F0.m).split('_') : [], T = this.schl(q).split('_').filter(Boolean), rest = F0 && T.slice(0, mk.length).join('_') === mk.join('_') ? T.slice(mk.length) : T, nur = !rest.length;
+    /* wovon hat die Marke am meisten? KitKat ist ein Riegel, auch wenn es Müsli gibt */
+    const G1 = new Map(); let G0 = 0; for (const x of L) if (!F0 || this.eigenerName(x, F0, mk)) { const g = 1 + Math.log10(1 + x.u); G0 += g; for (const k of x.k.slice(-4)) G1.set(k, (G1.get(k) || 0) + g); }
     const rang = x => {
-      const alle = this.schl(x.m + ' ' + x.t).split('_').filter(Boolean), t = this.schl(x.t).split('_').filter(y => y && !mk.includes(y)), hat = y => t.some(z => z === y || y.length > 4 && (z.startsWith(y) || y.startsWith(z) && z.length > 4)), r = rest.filter(hat).length, mehr = t.filter(y => !rest.includes(y) && !/^\d/.test(y) && !/^(original|classic|klassik|klassisch|natur|pur|der|die|das|mit|und|g|ml|l|kg|stuck|x|xxl|vorteilspack)$/.test(y)).length;
-      const eigen = !mk.length || mk.every(y => alle.includes(y)) || (f => !!f && f.f === F0.f)(this.firma(x.m)); if (!eigen) return -9;
-      return (nur ? 3 : r / rest.length * 5) + (mk.length && mk.every(y => alle.includes(y)) ? 1 : 0) - Math.min(nur ? 2 : 1.4, mehr * (nur ? .6 : .3)) + (/original|classic|klassik|natur|alpenmilch|\bpur\b/.test(norm(x.t)) ? .6 : 0) - (/protein|light|zero|vegan|eis\b|ice|glace|mini|white|drink|mix|gluten|bio\b|vollkorn|whole/.test(norm(x.t + ' ' + x.k.slice(-2).join(' '))) && !/protein|light|zero|vegan|eis|ice|mini|white|drink|mix|gluten|bio|vollkorn/.test(norm(q)) ? 1.3 : 0) + (x.n ? 2 : 0) + (x.k.length > 3 ? .7 : x.k.length ? 0 : -2) + (x.z.length > 4 ? .8 : 0) + Math.min(2.4, Math.log10(1 + x.u) * .9) - (x.e ? .5 : 0);
+      const alle = this.schl(x.m + ' ' + x.t).split('_').filter(Boolean), t = this.schl(x.t).split('_').filter(y => y && !mk.includes(y)), hat = y => t.some(z => z === y || y.length > 4 && (z.startsWith(y) || y.startsWith(z) && z.length > 4)), eng = t.join('').includes(rest.join('')), r = eng ? rest.length : rest.filter(hat).length, mehr = eng ? Math.max(0, Math.round((t.join('').length - rest.join('').length) / 7)) : t.filter(y => !rest.includes(y) && !/^\d/.test(y) && !/^(original|classic|klassik|klassisch|natur|pur|der|die|das|mit|und|g|ml|l|kg|stuck|x|xxl|vorteilspack)$/.test(y)).length;
+      if (F0 && !this.eigenerName(x, F0, mk)) return -9; const gr = G0 && x.k.length ? Math.max(...x.k.slice(-4).map(k => G1.get(k) || 0)) / G0 : 0;
+      return (nur ? 3 : r / rest.length * 5) + (mk.length && mk.every(y => alle.includes(y)) ? 1 : 0) - Math.min(nur ? 2 : 1.4, mehr * (nur ? .6 : .3)) + (/original|classic|klassik|natur|alpenmilch|\bpur\b/.test(norm(x.t)) ? .6 : 0) - (/protein|light|zero|vegan|eis\b|ice|glace|mini|white|drink|mix|gluten|bio\b|vollkorn|whole/.test(norm(x.t + ' ' + x.k.slice(-2).join(' '))) && !/protein|light|zero|vegan|eis|ice|mini|white|drink|mix|gluten|bio|vollkorn/.test(norm(q)) ? 1.3 : 0) + (x.n ? 2 : 0) + (x.k.length > 3 ? .7 : x.k.length ? 0 : -2) + (x.z.length > 4 ? .8 : 0) + Math.min(2.4, Math.log10(1 + x.u) * .9) + gr * (nur ? 3 : 1.6) - (x.e ? .5 : 0);
     };
     return L.map(x => [rang(x), x]).sort((a, b) => b[0] - a[0]);
   },
@@ -289,7 +296,7 @@ const Dtk = {
   liste(n) { const x = this.st.W && this.st.W.L[n], l = Ls.shop()[0]; if (!x || !l) return toast('Dafür braucht es eine Einkaufsliste', { bad: true }); const t = [x.m, x.t].filter(Boolean).join(' ').slice(0, 80); Ls.neu(l.id, t, '', x.l ? { n: 'bei ' + Pro.von(x.l).n.replace(/ Süd$/, '') } : {}); Snd.ok(); toast('🛒 ' + esc(t) + ' steht auf der Liste'); }
 };
 (async () => {
-  const Q = ['Twix', 'Snickers', 'Müller Milchreis', 'Original Wagner Salami', 'Iglo Fischstäbchen', 'Capri-Sun', 'Toffifee', 'Barilla Spaghetti', 'Almette', 'hohes C Orange', 'funny-frisch', 'KitKat', 'Actimel', 'Landliebe Joghurt', 'Kerrygold', 'Bounty', 'Haribo Goldbären', 'Seitenbacher'];
+  const Q = ['Müller Milchreis', 'Capri-Sun', 'KitKat', 'hohes C Orange', 'funny-frisch', 'Snickers', 'Haribo', 'Bounty', 'Actimel', 'Jacobs Krönung', 'Maggi Tomatensuppe', 'Knorr', 'Oreo', 'M&M’s', 'Exquisa', 'Corny', 'Philadelphia', 'Dr. Oetker Ristorante Salami'];
   for (const q of Q) {
     try {
       await Dtk.such(q); const st = Dtk.st, p = st.D && st.D.p; P('## ' + q + ' | ' + (st.F ? st.F.f[0] : '-') + ' | ' + (p ? p.m + ' ' + p.t + ' ' + p.q + ' ' + JSON.stringify(p.n) + ' k:' + p.k.slice(-2).join('>') + ' | auch: ' + (st.D.S || []).slice(1, 5).map(x => x.t).join(' ; ') : 'AUSWAHL ' + (st.P || []).slice(0, 5).map(x => x.m + ' ' + x.t).join(' ; ')) + (st.err ? ' FEHLER ' + st.err : ''));
