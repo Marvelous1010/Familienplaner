@@ -2570,10 +2570,17 @@ body:not(.wide) .wf{flex-direction:column;gap:1px;min-width:56px;padding:4px 8px
 .ek-wahl{display:flex;gap:7px;overflow-x:auto;margin:0 -2px 10px;padding:2px;scrollbar-width:none}.ek-wahl::-webkit-scrollbar{display:none}.ek-wahl .chip{flex:none}.ek-um{display:flex;align-items:center;gap:12px;width:100%;margin:2px 0 0;padding:11px 14px;border-radius:18px;background:var(--acc2);color:var(--ink);text-align:left}.ek-um i{font-style:normal;font-size:26px;line-height:1}.ek-um span{flex:1;display:flex;flex-direction:column}.ek-um small{color:var(--ink2)}.ek-um .ic{color:var(--acc)}
 @media (max-width:1640px){.kwx{display:none}}@media (min-width:900px){.ek-ganz .litems.zwei{columns:2;column-gap:34px}.ek-ganz .li{break-inside:avoid}.ek-ganz .lgrp h5{break-after:avoid}.ek-ganz .lgrp:first-child h5{margin-top:0}}
 body.wide .subbar .esseg{flex:none}body.wide .subbar .esseg button{flex:none;padding:7px 15px;font-size:14px}
+/* Steuer */
+.vt-tab{display:flex;margin:0 0 14px}.vt-tab button{flex:1;padding:9px 6px;font-size:15px}.vt-tab u{display:inline-block;min-width:18px;height:18px;padding:0 5px;box-sizing:border-box;border-radius:9px;background:var(--acc);color:var(--accon);font-size:11.5px;font-weight:800;line-height:18px;text-align:center;text-decoration:none;vertical-align:1px}body.wide .vt-tab{max-width:460px}
+.be-j{display:flex;align-items:center;justify-content:center;gap:6px;margin:0 0 10px;font-size:17px}.be-j b{min-width:150px;text-align:center;font-weight:800}.be-j .ib:disabled{opacity:.25}.be-post{display:flex;align-items:center;gap:11px;margin-top:12px;padding:13px 14px}.be-post .btn{flex:none}
+.be-kz{display:block;width:100%;margin:12px 0 0;padding:14px;text-align:left}.be-kz.leer{display:flex;align-items:center;gap:11px}.be-kk{display:flex;align-items:center;gap:11px}.be-kn{flex:none;display:flex;flex-direction:column;align-items:flex-end}.be-kn b{font-size:21px;font-weight:850;letter-spacing:-.02em;line-height:1.1}.be-kn small{color:var(--ink2);font-size:12.5px}.be-kb{display:block;height:11px;margin:11px 0 8px;border-radius:6px;background:var(--bg2);overflow:hidden}.be-kb i{display:block;height:100%;border-radius:6px;background:var(--ok)}.be-kt{display:block;color:var(--ink2);font-size:13px;line-height:1.4}
+.be-info{margin:-3px 4px 9px;color:var(--ink2);font-size:13.5px;line-height:1.4}.be-info b{color:var(--ink)}.vt-g em.be-da{color:color-mix(in srgb,var(--ok) 72%,var(--ink));font-weight:650}.be-w{margin:0 2px 12px;line-height:1.5}.be-ur .vt-gross{margin-bottom:10px;padding:15px 14px}.be-fach .chip{min-height:38px}.be-fo{display:flex;flex-direction:column;gap:8px;margin:4px 0 10px}.be-fo .fi-pics:empty{display:none}
+.be-ol{margin:0;padding:0 0 0 24px}.be-ol>li{margin:0 0 18px;padding-left:4px}.be-ol>li::marker{font-weight:850;color:var(--acc)}.be-ol>li>b{font-size:16.5px}.be-ol p{margin:4px 0 10px;color:var(--ink2);line-height:1.45}.be-ol .row{gap:8px}.be-ol .row .inp{flex:1;min-width:0}.be-ol .aus{opacity:.55}.be-ol p.be-ok{color:color-mix(in srgb,var(--ok) 72%,var(--ink));font-weight:650}
+.be-fd{margin:0 0 6px;border-bottom:1px solid var(--line)}.be-fd summary{padding:10px 2px;cursor:pointer;font-weight:650;color:var(--ink2);font-size:14.5px}.be-fd .chips{padding:0 0 12px}.be-kn2{gap:8px}.be-kn2 .btn{flex:1 1 auto;justify-content:center}.be-kn2 [data-s="2"]{flex:1 0 100%;order:9}.be-ol a.btn{white-space:normal;text-align:center;line-height:1.25}.be-ol li{min-width:0}
 </style>
 </head>
 <body>
-<!-- Familienplaner · Version 1.73.1 · Stand 28.12.2026 09:26 -->
+<!-- Familienplaner · Version 1.74.0 · Stand 28.12.2026 10:00 -->
 <div class="app"><nav id="rail"></nav><div id="main"><header id="top"></header><section id="view"></section><nav id="tabs"></nav></div></div>
 <button id="fab" aria-label="Neu" style="display:none"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
 <div id="sheets"></div><div id="toasts"></div>
@@ -2616,7 +2623,7 @@ body.wide .subbar .esseg{flex:none}body.wide .subbar .esseg button{flex:none;pad
 <script>
 'use strict';
 /* ===== Familienplaner · Kern ===== */
-const APP_V = '1.73.1', APP_STAND = '28.12.2026 09:26', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
+const APP_V = '1.74.0', APP_STAND = '28.12.2026 10:00', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -2874,7 +2881,7 @@ const kern = v => { if (v == null) return ''; if (typeof v !== 'object') return 
    fügt sich beides wieder zusammen. In den Familiendaten selbst wird nichts gelöscht.
    REST: was jeder richtige Eintrag eines Bereichs hat; REST_I: Bereiche, deren Einträge selbst wieder Einträge haben (unter „i“, jeder mit Namen) */
 const restT = r => r.t != null, REST = {
-  tk: restT, ls: restT, rc: restT, rw: restT, hf: restT, hz: restT, vt: restT, ev: r => typeof r.s === 'string', rm: r => r.t != null && typeof r.at === 'string', al: r => r.h != null, mem: r => r.n != null, nt: r => r.at != null,
+  tk: restT, ls: restT, rc: restT, rw: restT, hf: restT, hz: restT, vt: restT, be: restT, ev: r => typeof r.s === 'string', rm: r => r.t != null && typeof r.at === 'string', al: r => r.h != null, mem: r => r.n != null, nt: r => r.at != null,
   pl: r => r.q != null && r.o != null, pk: r => r.at != null || r.s != null || r.t != null, ph: r => r.f != null, cal: r => r.u != null, dev: r => r.nm != null || r.seen != null, pet: r => r.e != null
 }, REST_I = { ls: 1, pk: 1 };
 const Rest = {
@@ -4188,7 +4195,7 @@ const UI = {
   },
   prompt(title, val = '', o = {}) {
     return new Promise(res => {
-      const s = Sheet.open({ title, small: true, html: '<input class="inp" id="pr" value="' + esc(val) + '" placeholder="' + esc(o.ph || '') + '" maxlength="' + (o.max || 80) + '"><div class="row end"><button class="btn ghost" data-x="0">Abbrechen</button><button class="btn pri" data-x="1">' + (o.ok || 'OK') + '</button></div>', onClose: () => res(null) });
+      const s = Sheet.open({ title, small: true, html: (o.msg ? '<p class="hint">' + o.msg + '</p>' : '') + '<input class="inp" id="pr"' + (o.num ? ' inputmode="decimal"' : '') + ' value="' + esc(val) + '" placeholder="' + esc(o.ph || '') + '" maxlength="' + (o.max || 80) + '"><div class="row end"><button class="btn ghost" data-x="0">Abbrechen</button><button class="btn pri" data-x="1">' + (o.ok || 'OK') + '</button></div>', onClose: () => res(null) });
       const inp = $('#pr', s.el); setTimeout(() => inp.focus(), 60);
       const done = ok => { s.onClose = null; s.close(); res(ok ? inp.value.trim() : null); };
       inp.addEventListener('keydown', e => { if (e.key === 'Enter') done(true); });
@@ -4478,7 +4485,7 @@ const Heim = {
     const c = std.map((_, i) => String(t[i] || '').split(',').filter(k => alle.includes(k) && !da.has(k) && da.add(k))); std.forEach((x, i) => { const fehlt = x.filter(k => !da.has(k)); if (fehlt.length) this.rein(c[i], x.filter(k => c[i].includes(k) || fehlt.includes(k))); }); return c;
   },
   /* alles, was als eigener Knopf auf die Startseite darf */
-  kn() { return [['kalender', 'Kalender', '📅'], ['aufgaben', 'Aufgaben', '✅'], ['einkauf', 'Einkaufsliste', '🛒'], ['listen', 'Listen', '📝'], ['essen', 'Essen & Rezepte', '🍽️'], ['timer', 'Timer', '⏱️', 'timOpen']].concat(MORE_FAM.map(([k, t, e, , a]) => [k, t, e, a])).filter(x => moreOk(x[0])); },
+  kn() { return [['kalender', 'Kalender', '📅'], ['aufgaben', 'Aufgaben', '✅'], ['einkauf', 'Einkaufsliste', '🛒'], ['listen', 'Listen', '📝'], ['essen', 'Essen & Rezepte', '🍽️'], ['timer', 'Timer', '⏱️', 'timOpen'], ['beleg', 'Beleg-Blitz', '🧾', 'beBlitz']].concat(MORE_FAM.map(([k, t, e, , a]) => [k, t, e, a])).filter(x => moreOk(x[0])); },
   q() { const a = this.kn(); return String(this.cfg().q || '').split(',').map(k => a.find(x => x[0] === k)).filter(Boolean); },
   knoepfe() { const l = this.q(); return l.length ? '<div class="card qkcard"><div class="qk">' + l.map(([k, t, e, a]) => '<button type="button" class="qk-b" data-b="' + k + '" data-act="' + (a || 'go') + '" data-v="' + k + '"><span>' + e + '</span><small>' + esc(t) + '</small></button>').join('') + '</div></div>' : ''; },
   /* neue Reihenfolge merken; was dieses Gerät nicht anzeigt, bleibt hinten erhalten */
@@ -11374,7 +11381,7 @@ setInterval(() => Wake.sync(), 30000);
 
 /* ===== Mehr: Stundenplan, Wecker, Erinnerungen, Familie, Kalender verbinden, Handys verbinden, Einstellungen (die Anleitung liegt in 57h_hilfe.js) ===== */
 /* Mehr: nur noch die Sachen für die Familie – alles zum Einrichten liegt unter Einstellungen */
-const MORE_FAM = [['punkte', 'Punkte & Belohnungen', '⭐', 1], ['fotos', 'Fotos & Bilderrahmen', '🖼️', 1], ['kameras', 'Kameras', '📷', 1], ['pinnwand', 'Pinnwand', '📝'], ['abstimmen', 'Abstimmungen', '🗳️'], ['kids', 'Kids-Modus', '🧒'], ['steuern', 'Tablet steuern', '🎛️', 0, 'fsOpen'], ['basteln', 'Malen & Basteln', '🖍️'], ['muell', 'Müllkalender', '🗑️'], ['haus', 'Haus & Fristen', '🏠', 0, 'hfOpen'], ['vertrag', 'Verträge', '📄', 0, 'vtOpen'],
+const MORE_FAM = [['punkte', 'Punkte & Belohnungen', '⭐', 1], ['fotos', 'Fotos & Bilderrahmen', '🖼️', 1], ['kameras', 'Kameras', '📷', 1], ['pinnwand', 'Pinnwand', '📝'], ['abstimmen', 'Abstimmungen', '🗳️'], ['kids', 'Kids-Modus', '🧒'], ['steuern', 'Tablet steuern', '🎛️', 0, 'fsOpen'], ['basteln', 'Malen & Basteln', '🖍️'], ['muell', 'Müllkalender', '🗑️'], ['haus', 'Haus & Fristen', '🏠', 0, 'hfOpen'], ['vertrag', 'Verträge & Steuer', '📄', 0, 'vtOpen'],
   ['stundenplan', 'Stundenplan', '🗓️'], ['ruf', 'Anrufen', '📞'], ['bringen', 'Bringen & Holen', '🚸'], ['drucken', 'Ausdrucken', '🖨️', 0, 'prnOpen'], ['krank', 'Krank-Protokoll', '🌡️', 0, 'krOpen'], ['bericht', 'Eltern-Bericht', '📊', 0, 'ebOpen'], ['sparen', 'Sparen & Prospekte', '🏷️'], ['party', 'Party-Rechner', '🎉'], ['shelly', 'Licht & Rollläden', '💡'], ['chat', 'KI-Assistent', '🤖', 0, 'clOpen'], ['wecker', 'Wecker', '⏰'], ['erinnerungen', 'Erinnerungen', '🔔'], ['notfall', 'Notfall & Babysitter', '🆘'], ['neu', 'Was ist neu', '✨']];
 const SET_HUB = [['Familie', [['familie', '👨‍👩‍👧‍👦', 'Familie & Profile', 'Namen, Farben, Geburtstage'], ['kids', '🧒', 'Kids-Modus & Eltern-PIN', 'Große Ansicht für die Kinder'], ['steuern', '🎛️', 'Tablet steuern', 'Spielzeit, Pause, Spiele, Ton'], ['symbol', '🖼️', 'App-Symbol', 'Motiv oder eigenes Foto']]],
   ['Verbinden', [['handy', '📱', 'Handys verbinden', 'iPhone per QR-Code'], ['konten', '🔗', 'Konten verbinden', 'Google, iCloud, E-Mail'], ['kalverb', '📅', 'Kalender verbinden', 'Abos und Feiertage'],
@@ -11398,7 +11405,7 @@ V.mehr = {
   soft(vw) { const i = $('[data-k="mq"]', vw), b = $('#mbody', vw); if (!i || !b || document.activeElement !== i) return false; if (i.value !== (UI.p.mq || '')) i.value = UI.p.mq || ''; b.innerHTML = mehrBody(); return true; }
 };
 /* was es auf diesem Gerät nicht gibt: im Auto kein Kids-Modus, keine Kamera zum Basteln und keine Anrufe, keine Verträge, auf dem Gerät eines Kindes keine Fernbedienung für Tablets und keine Verträge */
-const moreOk = k => !(isCar() && /^(kids|ruf|steuern|timer|basteln|sparen|vertrag)$/.test(k)) && !(/^(steuern|vertrag)$/.test(k) && !isShared() && (M.get(D.m) || {}).r === 'k');
+const moreOk = k => !(isCar() && /^(kids|ruf|steuern|timer|basteln|sparen|vertrag|beleg)$/.test(k)) && !(/^(steuern|vertrag|beleg)$/.test(k) && !isShared() && (M.get(D.m) || {}).r === 'k');
 /* Inhalt unter dem Suchfeld: ohne Suchwort die Kacheln, mit Suchwort die Treffer (Funktionen + Anleitung) */
 function mehrBody() {
   const q = (UI.p.mq || '').trim(); if (q) return Find.html(q);
@@ -11879,7 +11886,10 @@ const HELP = [
     b: '<p>Aufgaben → <b>Woche</b> oder <b>Monat</b> → ganz unten <b>🏠 Haus &amp; Fristen</b> (nur für die Eltern, am Tablet hinter der Eltern-PIN). Was ansteht, siehst du in Woche und Monat in Orange an seinem Tag. Oben steht, was <b>bald fällig</b> ist – rot heißt: in den nächsten zwei Wochen oder überfällig.</p><ul><li><b>Haus – regelmäßig:</b> Heizung, Schornsteinfeger, Rauchmelder, Wasserfilter … Auf <b>✓ Erledigt</b> tippen: Das Datum wird festgehalten und der Eintrag rückt weiter (jedes Jahr, alle 6 Monate …). Das nächste Datum lässt sich dabei ändern.</li><li><b>Frist / Vertrag:</b> ein Stichtag – TÜV, Versicherung, Handyvertrag, Ausweis. Bei „Vertrag kündbar“ rechnet <b>🧮 Stichtag ausrechnen</b> aus Vertragsende und Kündigungsfrist den letzten Tag aus. Maßgeblich bleibt, was im Vertrag steht. Verträge mit Preis und Laufzeit sind unter <b>Mehr → Verträge</b> besser aufgehoben, ihre Kündigungstage stehen dann auch hier.</li><li><b>Garantie:</b> Kaufdatum und Dauer eintragen, Kassenbon fotografieren – die App zeigt, wie lange die Garantie noch läuft, und erinnert vor dem Ende.</li><li><b>Zählerstände:</b> Strom, Wasser, Gas. Einmal im Monat erinnert die App ans Ablesen; die Balken zeigen den Verbrauch. Mit Claude genügt ein <b>Foto vom Zähler</b> – die Zahl wird vorgeschlagen, du bestätigst sie. Das Foto wird nicht gespeichert.</li></ul><p><b>Erinnert</b> wird morgens um 9 Uhr auf den Handys der Eltern (so viele Tage vorher, wie beim Eintrag gewählt, und am Tag selbst) – an die Person, die sich kümmert, sonst an beide. Am Wand-Tablet klingelt dafür nichts; ob „Bald fällig“ dort auf „Heute“ steht, bestimmt der Schalter unten auf der Seite.</p><p class="hint">Bitte keine Passwörter, Ausweis-, Karten- oder Kontonummern eintragen oder fotografieren – fürs Erinnern reicht das Datum. Gelöschtes liegt 30 Tage im Papierkorb.</p>' },
   { g: 'haus', k: 'vertrag', e: '📄', t: 'Verträge – scannen, Preise prüfen, kündigen',
     kw: 'vertrag verträge versicherung police strom gas internet handy abo kündigen kündigung kündigungsfrist laufzeit preiserhöhung teurer rechnung scannen einscannen doppelt versichert vergleichen wechseln spickzettel mappe todesfall notfall ordner', to: ['Verträge', 'vtOpen', 'vertrag'],
-    b: '<p>Mehr → <b>📄 Verträge</b> (nur für die Eltern, am Tablet hinter der Eltern-PIN, nicht im Auto). Oben steht, was ihr im Monat und im Jahr zahlt und was <b>jetzt wichtig</b> ist. Der Punkt vor jeder Zeile ist die Ampel: rot = in den nächsten zwei Wochen, gelb = in den nächsten zehn Wochen, grün = Zeit genug.</p><ul><li><b>📷 Scannen:</b> Vertrag, Rechnung oder Brief fotografieren oder als PDF nehmen. Die App merkt selbst, was es ist, und füllt alles aus. Du vergleichst kurz und speicherst. Kontonummern kannst du vorher schwärzen: einfach auf das Foto tippen. Ohne KI trägst du es von Hand ein.</li><li><b>Wird es teurer?</b> Die neue Rechnung oder den Brief scannen: Die App vergleicht mit dem alten Preis und nennt den letzten Tag zum Kündigen.</li><li><b>✉️ Kündigen:</b> Das Schreiben ist fertig. Du verschickst es per Mail, auf der Kündigungsseite des Anbieters oder als Brief. <b>Von selbst schickt die App nie etwas ab.</b> Danach auf „Ja, abgeschickt“ tippen: Fehlt nach zwei Wochen die Bestätigung, meldet sie sich.</li><li><b>💬 Fragen:</b> „Zahlt die Hausrat ein geklautes Fahrrad?“ Die KI liest im gescannten Vertrag nach und zeigt die Stelle.</li><li><b>☂️ Doppelt versichert?</b> vergleicht eure Versicherungen: was doppelt ist und was fehlt.</li><li><b>🔎 Vergleichen:</b> ein Spickzettel mit allem, was ein Vergleichsportal wissen will. Den Verbrauch rechnet die App aus euren Zählerständen.</li><li><b>📁 Falls-was-ist-Mappe:</b> wen man zuerst anruft, wo was liegt und welche Verträge laufen. Lässt sich ausdrucken.</li></ul><p><b>Erinnert</b> wird morgens um 9 Uhr auf den Handys der Eltern: vier Wochen und eine Woche vor dem letzten Kündigungstag und am Tag selbst. Die Tage stehen auch in Aufgaben → Woche und Monat. Entschieden, dass er weiterläuft? Dann auf <b>Läuft weiter</b> tippen, und es ist Ruhe bis zum nächsten Mal.</p><p class="hint">Die Scans liegen verschlüsselt bei euren Familiendaten, lesen können sie nur eure Geräte. Gerechnet wird mit dem, was eingetragen ist. Maßgeblich ist immer der Vertrag, und eine Rechtsberatung ist das nicht.</p>' },
+    b: '<p>Mehr → <b>📄 Verträge &amp; Steuer</b> (nur für die Eltern, am Tablet hinter der Eltern-PIN, nicht im Auto). Oben steht, was ihr im Monat und im Jahr zahlt und was <b>jetzt wichtig</b> ist. Der Punkt vor jeder Zeile ist die Ampel: rot = in den nächsten zwei Wochen, gelb = in den nächsten zehn Wochen, grün = Zeit genug.</p><ul><li><b>📷 Scannen:</b> Vertrag, Rechnung oder Brief fotografieren oder als PDF nehmen. Die App merkt selbst, was es ist, und füllt alles aus. Du vergleichst kurz und speicherst. Kontonummern kannst du vorher schwärzen: einfach auf das Foto tippen. Ohne KI trägst du es von Hand ein.</li><li><b>Wird es teurer?</b> Die neue Rechnung oder den Brief scannen: Die App vergleicht mit dem alten Preis und nennt den letzten Tag zum Kündigen.</li><li><b>✉️ Kündigen:</b> Das Schreiben ist fertig. Du verschickst es per Mail, auf der Kündigungsseite des Anbieters oder als Brief. <b>Von selbst schickt die App nie etwas ab.</b> Danach auf „Ja, abgeschickt“ tippen: Fehlt nach zwei Wochen die Bestätigung, meldet sie sich.</li><li><b>💬 Fragen:</b> „Zahlt die Hausrat ein geklautes Fahrrad?“ Die KI liest im gescannten Vertrag nach und zeigt die Stelle.</li><li><b>☂️ Doppelt versichert?</b> vergleicht eure Versicherungen: was doppelt ist und was fehlt.</li><li><b>🔎 Vergleichen:</b> ein Spickzettel mit allem, was ein Vergleichsportal wissen will. Den Verbrauch rechnet die App aus euren Zählerständen.</li><li><b>📁 Falls-was-ist-Mappe:</b> wen man zuerst anruft, wo was liegt und welche Verträge laufen. Lässt sich ausdrucken.</li></ul><p><b>Erinnert</b> wird morgens um 9 Uhr auf den Handys der Eltern: vier Wochen und eine Woche vor dem letzten Kündigungstag und am Tag selbst. Die Tage stehen auch in Aufgaben → Woche und Monat. Entschieden, dass er weiterläuft? Dann auf <b>Läuft weiter</b> tippen, und es ist Ruhe bis zum nächsten Mal.</p><p class="hint">Die Scans liegen verschlüsselt bei euren Familiendaten, lesen können sie nur eure Geräte. Gerechnet wird mit dem, was eingetragen ist. Maßgeblich ist immer der Vertrag, und eine Rechtsberatung ist das nicht.</p>' },
+  { g: 'haus', k: 'steuer', e: '🧾', t: 'Steuer – Belege sammeln, ab zu Buhl, Kita-Zähler',
+    kw: 'steuer steuererklärung beleg belege quittung bon rechnung absetzen absetzbar handwerker haushaltshilfe kita kinderbetreuung werbungskosten spende buhl wiso steuer-box finanzamt elster sammeln fotografieren', to: ['Steuer', 'beSeite', ''],
+    b: '<p>Mehr → <b>📄 Verträge &amp; Steuer</b> → oben <b>🧾 Steuer</b> (nur für die Eltern, am Tablet hinter der Eltern-PIN).</p><ul><li><b>⚡ Beleg-Blitz:</b> Bon, Rechnung oder Bescheinigung fotografieren. Die App sagt, ob es bei der Steuer zählt, und legt den Beleg ins richtige Fach. Bei Handwerkern zählt nur der Arbeitslohn, und nur wenn ihr überwiesen habt. Ohne KI geht es von Hand.</li><li><b>📮 Ab zu Buhl:</b> schickt den Beleg als PDF an die Steuer-Box von WISO Steuer. Einmal einrichten: die Mail-Adresse der Steuer-Box einfügen (in der WISO-Steuer-App in den Einstellungen unter „Steuer-Box Einstellungen“) und Gmail das Senden erlauben. Danach reicht ein Tipp. Ohne Gmail öffnet sich das Teilen-Menü, und du wählst dort die WISO-App.</li><li><b>🧸 Kita-Zähler:</b> rechnet aus dem Kita-Vertrag und den Belegen zusammen, was ihr im Jahr für jedes Kind bezahlt habt und was davon zählt. Steckt Essensgeld im Beitrag, tippst du den Beitrag an und trägst die Summe ohne Essen ein. <b>Für WISO kopieren</b> gibt dir den Text zum Übertragen.</li><li><b>Schnell zur Hand:</b> Startseite einrichten → Eigene Knöpfe → <b>🧾 Beleg-Blitz</b>.</li></ul><p class="hint">Es geht nie etwas von selbst raus. Die Fotos liegen verschlüsselt, lesen können sie nur eure Geräte. Die App ist kein Steuerberater: Was wirklich zählt, sagen WISO und das Finanzamt.</p>' },
   { g: 'haus', k: 'shelly', e: '💡', t: 'Licht & Rollläden – Shelly schalten',
     kw: 'lampe rolladen rollo jalousie markise smart home szene licht an aus', to: ['Licht & Rollläden', 'go', 'shelly'],
     b: '<p>Mehr → <b>💡 Licht & Rollläden</b>. Einmal verbinden: In der Shelly-App unter Einstellungen → Benutzereinstellungen → <b>Autorisierungs-Cloud-Schlüssel</b> stehen die Server-Adresse und der Schlüssel – beides im Familienplaner eintragen. Der Schlüssel wird versiegelt gespeichert. Danach <b>Geräte suchen</b>: ankreuzen, was dazukommen soll, und rechts antippen, was es ist: Licht oder etwas anderes (zum Beispiel eine Steckdose), Rollladen oder <b>Markise</b>.</p><p><b>Licht:</b> antippen schaltet um. <b>Rollladen:</b> ▲ hoch, ■ Stopp, ▼ runter – ein Tipp auf den Namen oder auf ⋯ öffnet die Höhe (Regler oder ¼, halb, ¾). <b>Umbenennen:</b> in diesem Fenster oben auf den Stift ✏️ – bei Lichtern genauso über ⋯. Dort stellt ihr auch um, ob etwas eine <b>Markise</b> ist (dann heißt es „raus“ und „rein“, und „Alle Rollläden“ lässt sie in Ruhe) oder ob es verkehrt herum fährt. Eine bestimmte Höhe geht nur, wenn der Rollladen in der Shelly-App eingemessen ist. Oben stehen Knöpfe für alle auf einmal.</p><p>Unter ⚙️ stellt ihr ein, ob beim Knopf <b>„Wir sind weg“</b> alle Lichter ausgehen und die Rollläden herunterfahren, und ob am Wand-Tablet ohne Eltern-PIN geschaltet werden darf. Geschaltet wird über Shellys Internet-Dienst – ohne Internet geht es nur an den Schaltern selbst. Nach einem neuen Shelly-Passwort braucht es einen neuen Schlüssel.</p>' },
@@ -12019,7 +12029,7 @@ const FIND_KW = {
   heute: 'startseite übersicht tag wetter', kalender: 'termine termin monat woche tag eintragen', aufgaben: 'todo routinen abhaken sterne aufgabe', essen: 'essensplan wochenplan kochen mahlzeit mittagessen abendessen',
   punkte: 'sterne belohnungen taschengeld geld auszahlen guthaben', fotos: 'bilder bilderrahmen diashow hochladen galerie foto', kameras: 'kamera ezviz live video klingel haustür überwachung', pinnwand: 'zettel nachricht notiz malen',
   basteln: 'ausmalbild ausmalbilder aus foto malvorlage strichzeichnung zeichnung lebendig machen gemaltes tier abfotografieren kamera drucken malen', steuern: 'fernbedienung fernsteuern pause schluss noch minuten leiser lauter lautstärke tablet kinder von weitem beenden', abstimmen: 'abstimmung umfrage wahl voting', kids: 'kinder kindermodus tier haustier lernspiele spiele eltern-pin pin sperre malen ausmalen puzzle labyrinth tic tac toe zahnputz-uhr zähne putzen geschichte spielzeit', muell: 'abfall tonne abfuhr müll abfuhrkalender', sparen: 'prospekt prospekte angebote werbung billiger günstig preise wunschpreis lidl penny aldi rewe edeka kaufland netto', haus: 'fristen tüv heizung vertrag kündigen garantie beleg zähler zählerstand strom wasser gas wartung',
-  vertrag: 'verträge versicherung versicherungen police strom gas internet handy abo kündigen kündigung frist laufzeit preiserhöhung rechnung scannen vergleichen doppelt spickzettel mappe todesfall',
+  vertrag: 'steuer beleg belege buhl wiso verträge versicherung versicherungen police strom gas internet handy abo kündigen kündigung frist laufzeit preiserhöhung rechnung scannen vergleichen doppelt spickzettel mappe todesfall',
   bericht: 'eltern bericht wochenbericht lernen lernstand fortschritt üben geübt stufen spiele auswertung statistik kinder', stundenplan: 'schule fächer stunden', bringen: 'abholen kita schule fahren', drucken: 'drucker pdf papier wochenplan drucken', krank: 'fieber medizin temperatur krankheit', party: 'gäste mengen feier grillen geburtstag',
   shelly: 'licht lampe rollladen rolladen rollo jalousie markise smart home', chat: 'ki claude künstliche intelligenz fragen chat assistent', wecker: 'alarm klingeln aufstehen', erinnerungen: 'erinnern erinnerung', notfall: 'babysitter 112 giftnotruf notruf arzt',
   neu: 'neuigkeiten verlauf wer hat was eingetragen', einstellungen: 'einstellung optionen dunkel dark mode aussehen design farben farbe optik lautstärke wetter ort feiertage pin kindersicherung sicherung backup fehlerprotokoll mitteilungen push abmelden zwischenstation familiencode',
@@ -12036,6 +12046,7 @@ const FIND_X = [
   ['Kalorien-Tagebuch', '🔥', 'kalorien kcal abnehmen essen fotografieren', 'go', 'essen', { tab: 'kal' }],
   ['Rückrufe', '⚠️', 'rückruf rückrufaktion produktrückruf warnung lebensmittelwarnung salmonellen gekauft', 'go', 'sparen', { t: 'rr' }],
   ['Marken-Detektiv', '🕵️', 'eigenmarke hersteller werk oval nummer gleiche marke günstiger no name', 'go', 'sparen', { t: 'md' }],
+  ['Steuer & Belege', '🧾', 'steuer beleg belege quittung bon absetzen buhl wiso handwerker kita kinderbetreuung finanzamt', 'beSeite', ''],
   ['Papierkorb', '🗑️', 'gelöscht wiederherstellen zurückholen löschen', 'go', 'papierkorb'],
   ['Timer', '⏱️', 'timer eieruhr kurzzeitwecker küchenwecker stoppuhr kochen minuten', 'timOpen', ''],
   ['Startseite einrichten', '🏠', 'startseite heute karten ausblenden verschieben reihenfolge sortieren eigene knöpfe icons symbole schnellzugriff aufräumen übersichtlich', 'heimSet', ''],
@@ -12983,7 +12994,9 @@ const Acc = {
   gReady() { const g = getP(S(), 'set/google'); return !!(g && g.id); },
   async call(a, extra = {}) {
     const w = Push.worker(); if (!w) throw new Error('Zuerst die Zwischenstation einrichten (Mehr → Einstellungen)');
-    let r; try { r = await fetch(w + '/acc', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ f: D.fk, a, ...extra }) }); }
+    /* ein Beleg ist groß: Er geht unverpackt hinter der ersten Zeile mit, dann hat die Zwischenstation kaum Arbeit damit */
+    const { d, ...kopf } = extra, roh = a === 'beleg';
+    let r; try { r = await fetch(w + '/acc' + (roh ? '?roh=1' : ''), { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ f: D.fk, a, ...(roh ? kopf : extra) }) + (roh ? '\n' + d : '') }); }
     catch (e) { throw new Error(navigator.onLine ? 'Zwischenstation nicht erreichbar' : 'Kein Internet'); }
     let j = null; try { j = await r.json(); } catch (e) { }
     if (!j) throw new Error(r.status === 404 ? 'Die Zwischenstation ist noch nicht auf Version 1.2 – bitte den neuen Code einsetzen' : 'Die Zwischenstation antwortet nicht richtig (' + r.status + ')');
@@ -13139,6 +13152,7 @@ V.konten = {
       if (sc.cal && !g.push && Acc.iOn(mid)) h += '<p class="hint acc-tip">Am iPhone noch doppelt? In der Kalender-App unten auf <b>Kalender</b> tippen und die Liste nach unten ziehen – dann lädt das iPhone den Google-Kalender neu.</p>';
       h += sc.tasks ? accSw('g', 'tk', g.tk !== 0, 'Google Aufgaben als Listen', g.tk !== 0 ? plural(nl, 'Liste', 'Listen') + ' · abhaken geht in beide Richtungen' : '') : '<div class="accline off">' + ic('list') + '<span>Aufgaben nicht erlaubt</span></div>';
       h += sc.mail ? accSw('g', 'ml', g.ml !== 0, 'Termine aus E-Mails vorschlagen', 'nur Vorschläge – nur du siehst sie, eingetragen wird erst mit einem Tipp') : '<div class="accline off">' + ic('mail') + '<span>E-Mails nicht erlaubt</span></div>';
+      if (sc.send) h += '<div class="accline">' + ic('mail') + '<span>Belege an eure Steuer-Box schicken</span></div>';
       if (!sc.cal || !sc.tasks || !sc.mail) h += '<p class="hint">Etwas fehlt? <a class="lnk" href="' + esc(Acc.startUrl(mid)) + '" target="_blank" data-ext="1">Nochmal verbinden</a> und alle Häkchen setzen.</p>';
       const le = ['tasks|' + mid, 'mail|' + mid, 'push|'].map(k => Acc.last[k]).filter(x => x && x.err).map(x => x.err)[0];
       if (le && g.err !== 'exp') h += '<div class="note bad">' + esc(le) + '</div>';
@@ -15358,7 +15372,7 @@ V.claude = {
         F.sw('vcai', !!setting('vcai', false), 'Sprachbefehle mit Claude verstehen', 'Für „Trag Freitag 15 Uhr Zahnarzt mit Mia ein“. Dafür gehen der Satz, die Vornamen der Familie und die Namen der Listen an Claude.') +
         F.sw('vcsay', D.vcSay !== false, 'Antworten vorlesen', 'Nur auf diesem Gerät') +
         F.sw('gnai', setting('gnai', true) !== false, 'Neue Gute-Nacht-Geschichten', 'Im Tierzimmer unter 🌟 → 🌙 → ✨ denkt sich das Tier mit Claude eine neue Geschichte aus. Dafür gehen das Thema, das ungefähre Alter und Name und Art des Tiers an Claude – nicht der Name des Kindes. Höchstens 6 am Tag; die acht eingebauten Geschichten gehen immer.') +
-        (Url.canEdit() && !isCar() ? F.sw('vtki', Scan.darf(), 'Verträge und Briefe lesen lassen', (isShared() ? 'Für dieses Gerät. ' : 'Gilt nur für dich. ') + 'Die Fotos gehen erst an Claude, wenn du bei „Verträge“ auf Auslesen tippst.') : '') + '</form></div>' : '') +
+        (Url.canEdit() && !isCar() ? F.sw('vtki', Scan.darf(), 'Verträge, Briefe und Belege lesen lassen', (isShared() ? 'Für dieses Gerät. ' : 'Gilt nur für dich. ') + 'Die Fotos gehen erst an Claude, wenn du bei „Verträge & Steuer“ auf Auslesen tippst.') : '') + '</form></div>' : '') +
       '<div class="card set"><h4>Was geht an Claude?</h4><ul class="aiwhat">' +
       '<li><b>Frag mich!</b> (Kids-Modus): die Frage und das ungefähre Alter des Kindes.</li>' +
       '<li><b>Rezepte</b>: das Kochbuch-Foto, der eingefügte Text oder das Suchwort; bei „Wo gibt’s das?“ die Zutaten und eure Läden.</li>' +
@@ -15367,6 +15381,7 @@ V.claude = {
       '<li><b>Gute-Nacht-Geschichte</b> (Tierzimmer, nur wenn oben eingeschaltet): das gewählte Thema, das ungefähre Alter des Kindes, Name und Art des Tiers – nicht der Name des Kindes.</li>' +
       '<li><b>Zählerstand vom Foto</b> (Haus &amp; Fristen): das Foto vom Zähler und seine Art, zum Beispiel „Strom, kWh“. Eure Einträge und Fotos aus „Haus &amp; Fristen“ gehen nie an Claude.</li>' +
       '<li><b>Verträge</b> (nur Eltern, und nur wer einmal zugestimmt hat): die Fotos oder das PDF, die jemand auswählt und auslesen lässt, mit allem, was darauf steht. „Frag den Vertrag“: die Frage, die Stichworte und der Scan dazu. „Doppelt versichert?“: nur Stichworte und das Alter der Kinder. „Adresse suchen“: nur der Name des Anbieters.</li>' +
+      '<li><b>Belege für die Steuer</b> (nur Eltern, gleiche Zustimmung): die Fotos oder das PDF, die jemand auslesen lässt. „Ab zu Buhl“ läuft ohne KI.</li>' +
       '<li><b>KI-Assistent unter „Mehr“</b>: was du dort schreibst und anhängst (Fotos, PDF, Textdateien, bei Word und Excel der Text daraus) und der bisherige Chat. Nur mit dem Schalter „📅 Unser Plan“ zusätzlich: eure Termine der nächsten 14 Tage, die offenen Aufgaben von heute, die Einkaufsliste und der Essensplan – mit Vornamen.</li></ul>' +
       '<p class="hint">Termine und Aufgaben gehen nur an Claude, wenn jemand im Chat „Unser Plan“ einschaltet – sonst nie. Private Termine und eure Google- oder iCloud-Daten gehen nie an Claude.</p></div>' +
       (Ear.ok() ? '<div class="card set"><h4>🎙️ Sprachbefehle</h4><p>Am Tablet links auf <b>Sprechen</b> tippen, am Handy auf „Heute“ oben auf das Mikrofon.</p><button class="btn ghost" data-act="voice">' + ic('mic') + ' Jetzt ausprobieren</button></div>' : '') + '</div>';
@@ -23449,7 +23464,7 @@ const Bk = {
 
 /* Bereiche, die man einzeln zurückholen kann */
 const BK_PARTS = [['cal', 'Termine, Erinnerungen, Wecker, Stundenplan', ['ev', 'rm', 'al', 'tt']], ['tk', 'Aufgaben, Sterne & Belohnungen', ['tk', 'dn', 'lg', 'rw', 'ln', 'lnc']], ['ls', 'Listen', ['ls', 'pk']],
-  ['rc', 'Rezepte, Essensplan & Kalorien', ['rc', 'ml', 'mn', 'mb', 'kt']], ['haus', 'Haus & Fristen, Verträge', ['hf', 'hz', 'vt']], ['fam', 'Familie, Notfall-Karte & Einstellungen', ['mem', 'set', 'meta', 'cal', 'nf']]];
+  ['rc', 'Rezepte, Essensplan & Kalorien', ['rc', 'ml', 'mn', 'mb', 'kt']], ['haus', 'Haus & Fristen, Verträge, Belege', ['hf', 'hz', 'vt', 'be']], ['fam', 'Familie, Notfall-Karte & Einstellungen', ['mem', 'set', 'meta', 'cal', 'nf']]];
 /* bleibt beim Zurückholen von „Alles“, wie es jetzt ist: Geräte, Mitteilungs-Anmeldungen, Kameras, Neuigkeiten, Papierkorb –
    das Malbuch der Kinder, die Ausmalbilder aus Fotos, die gemalten Freunde und die Fotos für den Bilder-Zettel (die Bilder selbst sind nicht in der Sicherung; so passt das Verzeichnis immer zu den Bildern) samt der Spielzeit von heute
    und der Aufzeichnung für den Eltern-Bericht */
@@ -23487,8 +23502,8 @@ function bkRestore(key, label) {
 /* ===== Papierkorb: Gelöschtes bleibt 30 Tage und lässt sich zurückholen ===== */
 const Trash = {
   DAYS: 30,
-  RX: /^(ev|tk|rc|rm|rw|al|mem|ls|pk|hf|hz|vt)\/[^/]+$/,                      // Zettel und Abstimmungen sind von sich aus kurzlebig – die kommen nicht hinein
-  LBL: { ev: ['Termin', '📅'], tk: ['Aufgabe', '✅'], rc: ['Rezept', '🍽️'], rm: ['Erinnerung', '🔔'], rw: ['Belohnung', '🎁'], al: ['Wecker', '⏰'], nt: ['Zettel', '📝'], mem: ['Person', '🙂'], pl: ['Abstimmung', '🗳️'], ls: ['Liste', '🛒'], pk: ['Packliste', '🧳'], hf: ['Haus & Fristen', '🏠'], hz: ['Zähler', '📟'], vt: ['Vertrag', '📄'] },
+  RX: /^(ev|tk|rc|rm|rw|al|mem|ls|pk|hf|hz|vt|be)\/[^/]+$/,                      // Zettel und Abstimmungen sind von sich aus kurzlebig – die kommen nicht hinein
+  LBL: { ev: ['Termin', '📅'], tk: ['Aufgabe', '✅'], rc: ['Rezept', '🍽️'], rm: ['Erinnerung', '🔔'], rw: ['Belohnung', '🎁'], al: ['Wecker', '⏰'], nt: ['Zettel', '📝'], mem: ['Person', '🙂'], pl: ['Abstimmung', '🗳️'], ls: ['Liste', '🛒'], pk: ['Packliste', '🧳'], hf: ['Haus & Fristen', '🏠'], hz: ['Zähler', '📟'], vt: ['Vertrag', '📄'], be: ['Beleg', '🧾'] },
   name(k, v) { return String(v.t || v.n || v.q || (k === 'al' ? (v.h || '') + ' Uhr' : '') || '').replace(/\s+/g, ' ').trim().slice(0, 80); },
   /* vor dem Löschen eine Kopie ablegen */
   keep(path) {
@@ -23505,7 +23520,7 @@ const Trash = {
     const u = {};
     for (const id of ids) { const x = (S().tr || {})[id]; if (!x) continue; u['tr/' + id] = null; if (x.k === 'rc' && x.v && x.v.img && getP(S(), x.p) == null) Blobs.del(x.v.img);
       if (x.k === 'hf' && x.v && x.v.ph && getP(S(), x.p) == null) for (const b of Object.values(x.v.ph)) if (b) Blobs.del(b);
-      if (x.k === 'vt' && x.v && getP(S(), x.p) == null) for (const b of Object.values(x.v.ph || {}).concat(x.v.pf || [])) if (b) Blobs.del(b); }
+      if ((x.k === 'vt' || x.k === 'be') && x.v && getP(S(), x.p) == null) for (const b of Object.values(x.v.ph || {}).concat(x.v.pf || [])) if (b) Blobs.del(b); }
     if (Object.keys(u).length) Store.upd('', u);
   },
   prune() {
@@ -26791,7 +26806,7 @@ if (typeof Weg !== 'undefined') { const b0 = Weg.banner; Weg.banner = function (
              ab: Beginn, bis: Ende der vereinbarten Laufzeit, fn + fu: Kündigungsfrist (Zahl und t Tage | w Wochen | m Monate), vl: danach – 'm' monatlich kündbar | 'x' endet von selbst | Zahl = verlängert sich um so viele Monate,
              tf: letzter Kündigungstag, wenn nur der bekannt ist, nr: Vertrags- oder Kundennummer, m: wessen Vertrag, kid: für welches Kind, ko: { m: Mail, u: Kündigungsseite, tel, adr },
              e: [[Angabe, Wert]], l: [was dabei ist], x: [was nicht dabei ist], ph: [Bild-IDs], pf: PDF-ID (beides verschlüsselt, siehe Tres), pn: Name der Datei, n: Notiz, rem: so viele Tage vorher erinnern (-1 = nie),
-             bl: für diesen Kündigungstag ist entschieden „läuft weiter“, h: { <Tag>: Betrag im Monat } (Preise seit dem Eintragen),
+             kj: { <Jahr>: bezahlte Summe } (nur Kita, siehe 89q3_steuer.js), bl: für diesen Kündigungstag ist entschieden „läuft weiter“, h: { <Tag>: Betrag im Monat } (Preise seit dem Eintragen),
              pw: neuer Preis { d: gilt ab, p, z, ct, gp, zu: Schreiben vom, sk: letzter Tag zum Kündigen, am: eingetragen am }, kd: Kündigung { at, zum, w: Weg, so: Sonderkündigung, ok: bestätigt am, nh: nachgehakt am }, weg: beendet am, at, by }
    set/vt { ki: { <Person>: 1 } = diese Person lässt ihre Scans von der KI lesen, ab: { <Person>: { n, a } } = Absender, fw: Falls-was-ist-Mappe (89q2) }
    Gerechnet wird nur mit dem, was eingetragen ist. Im Zweifel lieber ein Tag zu früh als zu spät. */
@@ -26937,19 +26952,21 @@ const Vt = {
   beispiel(L) { const h = k => L.some(v => v.k === k); return h('hausrat') ? 'Fahrrad geklaut, wer zahlt?' : h('haft') ? 'Fremde Vase kaputt, wer zahlt?' : h('kfz') ? 'Wildunfall, wer zahlt?' : h('strom') || h('gas') ? 'Wie lange gilt der Preis noch?' : h('handy') ? 'Was kostet das Handy im Ausland?' : 'Frag eure Verträge'; }
 };
 V.vertrag = {
-  title() { return backBtn() + '<h2>Verträge</h2>'; },
-  tools() { return Vt.may() ? '<button class="btn pri" data-act="vtScan">📷 Scannen</button>' : ''; },
+  /* zwei Reiter: Verträge und Steuer (89q3_steuer.js) */
+  title() { return backBtn() + '<h2>' + (UI.p.t === 'st' ? 'Steuer' : 'Verträge') + '</h2>'; },
+  tools() { return !Vt.may() ? '' : UI.p.t === 'st' ? '<button class="btn pri" data-act="beBlitz">⚡ Beleg-Blitz</button>' : '<button class="btn pri" data-act="vtScan">📷 Scannen</button>'; },
   render() {
     if (!Url.canEdit() || isCar()) return '<div class="empty">Die Verträge sind nur für die Eltern.</div>';
     if (!Vt.may()) return '<div class="empty big"><div class="hh-ill">🔒</div><p>Die Verträge sind für die Eltern.</p><button class="btn pri" data-act="vtOpen">Eltern-PIN eingeben</button></div>';
-    return '<div class="vt-page">' + Vt.liste() + '</div>';
+    const st = UI.p.t === 'st', n = Be.offen(Be.von(Be.jahr())).length, w = Vt.all().filter(v => Vt.aktiv(v) && Vt.stand(v).w).length, r = (k, t, z) => '<button type="button" class="' + (st === (k === 'st') ? 'on' : '') + '" data-act="vtTab" data-v="' + k + '">' + t + (z ? ' <u>' + z + '</u>' : '') + '</button>';
+    return '<div class="vt-page"><div class="segbar vt-tab">' + r('', '📄 Verträge', w) + r('st', '🧾 Steuer', n) + '</div>' + (st ? Be.seite() : Vt.liste()) + '</div>';
   },
   /* läuft die Eltern-PIN am Tablet ab, verschwindet die Seite von selbst */
   after() { clearInterval(Vt._t); Vt._t = setInterval(() => { if (UI.cur !== 'vertrag') { clearInterval(Vt._t); return; } if (!Vt.may() && !Sheet.stack.length) UI.render(); }, 15000); },
   /* wer gerade eine Frage tippt, dem wird das Feld nicht unter den Fingern neu gezeichnet */
   soft(vw) { const i = $('[data-form=vtq] input', vw); return !!i && document.activeElement === i; }
 };
-ACT.vtOpen = () => Url.gate(() => UI.go('vertrag'));
+ACT.vtOpen = () => Url.gate(() => UI.go('vertrag', { t: '' }));
 ACT.vtAuf = a => Url.gate(() => Vt.auf(a.dataset.id));
 ACT.vtNeu = () => Url.gate(() => Vt.form(null, {}));
 ACT.vtAlt = () => Url.gate(() => Vt.nehmen());
@@ -27093,22 +27110,22 @@ const Scan = {
       s.el.addEventListener('click', e => { const b = e.target.closest('[data-x]'); if (!b) return; const ja = b.dataset.x === '1'; if (ja) Store.set('set/vt/ki/' + (D.m || 'wand'), Date.now()); s.onClose = null; s.close(); res(ja); });
     });
   },
-  /* o: { v: zu diesem Vertrag, x: 'vertrag' | 'rechnung' } */
+  /* o: { v: zu diesem Vertrag, x: 'vertrag' | 'rechnung' | 'beleg' (für die Steuer) } */
   async auf(o = {}) {
-    const hand = () => setTimeout(() => { const v = o.v && Vt.get(o.v); Vt.form(v || null, {}); }, 60);
+    const bel = o.x === 'beleg', hand = () => setTimeout(() => { if (bel) return Be.form(null, null, null); const v = o.v && Vt.get(o.v); Vt.form(v || null, {}); }, 60);
     if (!AI.on()) {
       const s0 = Sheet.open({ title: '📷 Scannen', small: true, cls: 'fridgeintro', html: '<div class="fi-top"><span class="fi-e">📄✨</span><b>Vom Papier in die App</b><p>Dafür muss die KI verbunden sein. Ohne KI trägst du den Vertrag von Hand ein, alles andere geht genauso.</p></div><button type="button" class="btn pri wide" data-x="hand">Von Hand eintragen</button><button type="button" class="btn ghost wide" data-x="ai">✨ KI verbinden</button>' });
       s0.el.addEventListener('click', e => { const b = e.target.closest('[data-x]'); if (!b) return; s0.close(); if (b.dataset.x === 'ai') UI.go('claude'); else hand(); }); return;
     }
     if (!this.darf() && !await this.frage()) return hand();
     let img = [], pdf = null, name = '', lauf = 0; const v = o.v && Vt.get(o.v);
-    const s = Sheet.open({ title: v ? '📷 ' + esc(v.t) : '📷 Scannen', cls: 'fridgeintro vtscan', onClose: () => { lauf++; Scan._pick = null; }, html: '<div class="fi-top"><span class="fi-e">📄✨</span><b>' + (o.x === 'rechnung' ? 'Neue Rechnung oder Brief' : 'Vertrag, Rechnung oder Brief') + '</b><p>' + (o.x === 'rechnung' ? 'Ist der Preis gestiegen? Die App vergleicht und sagt, bis wann ihr raus könnt.' : 'Einfach draufhalten. Die App merkt selbst, was es ist, und trägt es nach deinem Okay ein.') + '</p></div>' +
+    const s = Sheet.open({ title: bel ? '⚡ Beleg-Blitz' : v ? '📷 ' + esc(v.t) : '📷 Scannen', cls: 'fridgeintro vtscan', onClose: () => { lauf++; Scan._pick = null; }, html: '<div class="fi-top"><span class="fi-e">' + (bel ? '🧾⚡' : '📄✨') + '</span><b>' + (bel ? 'Bon, Rechnung oder Bescheinigung' : o.x === 'rechnung' ? 'Neue Rechnung oder Brief' : 'Vertrag, Rechnung oder Brief') + '</b><p>' + (bel ? 'Zählt das bei der Steuer? Die App sagt es dir und legt den Beleg ins richtige Fach.' : o.x === 'rechnung' ? 'Ist der Preis gestiegen? Die App vergleicht und sagt, bis wann ihr raus könnt.' : 'Einfach draufhalten. Die App merkt selbst, was es ist, und trägt es nach deinem Okay ein.') + '</p></div>' +
       '<div class="fi-btns"><label class="btn ghost" for="' + Pick.input('vt-cam', { accept: 'image/*', capture: 'environment' }, fs => Scan._pick && Scan._pick(fs)) + '">📷 Foto machen</label><label class="btn ghost" for="' + Pick.input('vt-img', { accept: 'image/*', multiple: true }, fs => Scan._pick && Scan._pick(fs)) + '">🖼️ Aus Fotos</label><label class="btn ghost" for="' + Pick.input('vt-pdf', { accept: 'application/pdf,.pdf,image/*' }, fs => Scan._pick && Scan._pick(fs)) + '">📄 PDF</label></div>' +
       '<div class="fi-pics"></div><p class="hint c" data-h="t"></p><div class="row end sticky"><button type="button" class="btn pri wide" data-x="go" disabled>✨ Auslesen</button></div>' });
     const g = $('.fi-pics', s.el), go = $('[data-x="go"]', s.el), t = $('[data-h="t"]', s.el);
     const draw = () => {
       g.innerHTML = pdf ? '<div class="fi-pic vt-pdf"><span>📄</span><b>' + esc(name) + '</b><button type="button" class="ib fi-del" data-del="0" aria-label="PDF entfernen">' + ic('x') + '</button></div>' : img.map((u, i) => '<div class="fi-pic"><img src="' + u + '" alt="Seite ' + (i + 1) + '" data-sw="' + i + '"><button type="button" class="ib fi-del" data-del="' + i + '" aria-label="Seite entfernen">' + ic('x') + '</button></div>').join('');
-      go.disabled = !img.length && !pdf; go.innerHTML = '✨ Auslesen' + (img.length > 1 ? ' (' + img.length + ' Seiten)' : ''); t.innerHTML = img.length ? 'Kontonummer drauf? Seite antippen und schwärzen. ' + (img.length < this.MAX ? 'Weitere Seiten einfach dazu fotografieren.' : '') : pdf ? '' : 'Für die Fristen reichen die Seiten mit Preis, Laufzeit und Kündigung. Soll die App später Fragen beantworten, nimm den ganzen Vertrag, am besten als PDF.';
+      go.disabled = !img.length && !pdf; go.innerHTML = '✨ Auslesen' + (img.length > 1 ? ' (' + img.length + ' Seiten)' : ''); t.innerHTML = img.length ? 'Kontonummer drauf? Seite antippen und schwärzen. ' + (img.length < this.MAX ? 'Weitere Seiten einfach dazu fotografieren.' : '') : pdf ? '' : bel ? 'Steht der Lohn extra auf der Rechnung, nimm die Seite mit dazu.' : 'Für die Fristen reichen die Seiten mit Preis, Laufzeit und Kündigung. Soll die App später Fragen beantworten, nimm den ganzen Vertrag, am besten als PDF.';
     };
     this._pick = async fs => {
       for (const f of fs) {
@@ -27124,7 +27141,7 @@ const Scan = {
       const d = e.target.closest('[data-del]'), sw = e.target.closest('[data-sw]'); if (d) { if (pdf) pdf = null; else img.splice(+d.dataset.del, 1); return draw(); }
       if (sw && !go.classList.contains('an')) { const i = +sw.dataset.sw; return this.schwarz(img[i], u => { img[i] = u; draw(); }); }
       if (!e.target.closest('[data-x="go"]') || go.disabled) return;
-      const nr = ++lauf; go.disabled = true; go.classList.add('an'); const T = ['✨ Die KI liest …', '✨ Sucht Preis und Fristen …', '✨ Gleich fertig …']; let k = 0; go.textContent = T[0]; const uhr = setInterval(() => { k = Math.min(k + 1, 2); go.textContent = T[k]; }, 7000);
+      const nr = ++lauf; go.disabled = true; go.classList.add('an'); const T = ['✨ Die KI liest …', bel ? '✨ Sucht das passende Fach …' : '✨ Sucht Preis und Fristen …', '✨ Gleich fertig …']; let k = 0; go.textContent = T[0]; const uhr = setInterval(() => { k = Math.min(k + 1, 2); go.textContent = T[k]; }, 7000);
       try { const j = await AI.call({ a: 'papier', td: Dt.today(), x: o.x || '', ...(pdf ? { pdf } : { img }) }, 180000); if (nr !== lauf) return; s.close(); setTimeout(() => this.fund(j.p, pdf ? { pdf, n: name } : { img }, o), 60); }
       catch (x) { if (nr !== lauf) return; toast(esc(x.message), { ms: 8000, bad: true }); draw(); } finally { clearInterval(uhr); go.classList.remove('an'); }
     });
@@ -27154,7 +27171,7 @@ const Scan = {
     return JSON.parse(JSON.stringify({ t: p.t || undefined, a: p.a || undefined, k: p.k, p: p.p ?? undefined, z: p.z ?? undefined, ct: p.ct ?? undefined, gp: p.gp ?? undefined, kwh: p.kwh ?? undefined, ab: p.ab || undefined, bis: p.bis || undefined, fn: p.fn ?? undefined, fu: p.fn != null ? p.fu : undefined, vl: p.vl ?? undefined, nr: p.nr || undefined, ko: Object.keys(ko).length ? ko : undefined, e: (p.e || []).length ? p.e : undefined, l: (p.l || []).length ? p.l : undefined, x: (p.x || []).length ? p.x : undefined, d: p.d || undefined, hinweis: p.us || undefined }));
   },
   async fund(p, seiten, o = {}) {
-    if (!p) return; const w = o.v && Vt.get(o.v), T = w ? [{ v: w, n: 99 }] : this.passt(p), eins = T.length === 1 || T.length > 1 && T[0].n > T[1].n ? T[0].v : null, neu = () => Vt.form(null, this.form(p), seiten);
+    if (!p) return; if (o.x === 'beleg') return Be.form(null, p.b || Be.aus(p), seiten); const w = o.v && Vt.get(o.v), T = w ? [{ v: w, n: 99 }] : this.passt(p), eins = T.length === 1 || T.length > 1 && T[0].n > T[1].n ? T[0].v : null, neu = () => Vt.form(null, this.form(p), seiten);
     const waehl = async (titel, msg) => { const L = T.length ? T.map(x => x.v) : Vt.all().filter(v => Vt.aktiv(v)); if (!L.length) return null; const r = await UI.choose(titel, L.slice(0, 8).map(v => ({ t: esc(Vt.ic(v) + ' ' + v.t + (v.a ? ' · ' + v.a : '')), v: v.id })).concat({ t: '＋ Neuer Vertrag', v: '+' }), { msg }); return r === '+' ? '+' : r ? Vt.get(r) : ''; };
     if (p.art === 'best') {
       const v = eins && (w || eins.kd) ? eins : await waehl('Welcher Vertrag ist gekündigt?', p.kz ? esc(p.kz) : ''); if (!v || v === '+') { if (v === '+') neu(); return; }
@@ -27164,7 +27181,7 @@ const Scan = {
       let v = eins; if (!v && Vt.all().length) v = await waehl('Zu welchem Vertrag gehört das?', p.kz ? esc(p.kz) : ''); if (v === '') return;
       if (v && v !== '+') { setTimeout(() => this.preis(v, p, seiten), 60); return; } if (p.art === 'rechnung' || p.art === 'preis') toast('Den Vertrag gibt es noch nicht, ich lege ihn an.'); setTimeout(neu, 60); return;
     }
-    if (p.art === 'beleg' && !w) { if (typeof Be !== 'undefined') { Be.form(null, p.b, seiten); return; } if (!await UI.confirm('Das sieht nach einem einzelnen Beleg aus, nicht nach einem Vertrag.' + (p.kz ? '<br><small>' + esc(p.kz) + '</small>' : ''), { ok: 'Trotzdem als Vertrag', no: 'Verwerfen' })) return; setTimeout(neu, 60); return; }
+    if (p.art === 'beleg' && !w) { const k = await UI.choose('Das ist ein einzelner Beleg', [{ t: '🧾 Für die Steuer aufheben', v: 'b', pri: 1 }, { t: '📄 Trotzdem als Vertrag', v: 'v' }], { msg: p.kz ? esc(p.kz) : '' }); if (k === 'b') setTimeout(() => Be.form(null, p.b || Be.aus(p), seiten), 60); if (k === 'v') setTimeout(neu, 60); return; }
     if (p.art === 'sonst' && !w) { if (!await UI.confirm('Ein Vertrag war das wohl nicht.' + (p.kz ? '<br><small>' + esc(p.kz) + '</small>' : ''), { ok: 'Trotzdem eintragen', no: 'Verwerfen' })) return; setTimeout(neu, 60); return; }
     if (eins) {
       const wahl = w ? 'alt' : await UI.choose('Den kenne ich schon', [{ t: 'Zu „' + esc(eins.t) + '“ dazu', v: 'alt', pri: 1 }, { t: '＋ Neuer Vertrag', v: 'neu' }], { msg: esc(eins.t + (eins.a ? ' bei ' + eins.a : '')) + ' steht schon in der App.' }); if (!wahl) return;
@@ -27387,6 +27404,247 @@ ACT.vtMt = () => Url.gate(() => {
   const s = Sheet.open({ title: '✍️ Das solltest du wissen', html: '<form class="frm"><textarea class="inp" name="x" rows="9" maxlength="4000" placeholder="Schreib einfach, was dem anderen helfen würde.">' + esc(VtM.d().tx || '') + '</textarea><p class="hint">Keine Passwörter oder PINs. Schreib lieber, wo sie liegen.</p><div class="row end sticky"><button type="button" class="btn ghost" data-x="0">Abbrechen</button><button class="btn pri">Speichern</button></div></form>' }), f = $('form', s.el);
   $('[data-x="0"]', f).onclick = () => s.close(); f.addEventListener('submit', e => { e.preventDefault(); Store.upd('', { 'set/vt/fw/tx': f.x.value.trim() || null, 'set/vt/fw/at': Date.now() }); Snd.ok(); s.close(); }); setTimeout(() => { if (!isShared()) f.x.focus(); }, 250);
 });
+
+/* ===== Steuer (zweiter Reiter neben „Verträge“): Beleg-Blitz, Ab zu Buhl, Kita-Zähler =====
+   Nur für die Eltern (am Tablet hinter der Eltern-PIN), nie im Auto. Die App rechnet keine Steuer aus: Sie sammelt, sortiert und schickt weiter. Was zählt, entscheiden WISO und das Finanzamt.
+   Daten:
+   be/<id> { y: Steuerjahr, f: Fach (BE_F), t: worum es geht, h: von wem, d: Datum, b: Betrag, l: darin Arbeitslohn (nur Handwerker und Haushalt), ub: 1 überwiesen oder mit Karte | 0 bar,
+             ok: ja | nein | vielleicht (sagt die KI), w: warum, kid: für welches Kind, nw: 1 = steckt schon im Kita-Beitrag, m: wer, n: Notiz,
+             ph: [Bild-IDs] | pf: PDF-ID, pn: Name der Datei (verschlüsselt, siehe Tres), bu: an Buhl am, bw: g über Gmail | s geteilt, at, by }
+   vt/<Kita-Vertrag>/kj/<Jahr>: was in dem Jahr wirklich bezahlt wurde (sonst rechnet die App Monat für Monat)
+   set/vt/box { a: Mail-Adresse der Steuer-Box } */
+const BE_F = [
+  ['hand', '🔨', 'Handwerker', 'Es zählt nur der Arbeitslohn, nicht das Material. Bar bezahlt zählt nicht.'],
+  ['haus', '🧹', 'Haushaltshilfe & Garten', 'Putzhilfe, Garten, Winterdienst oder Pflege bei euch zu Hause. Bar bezahlt zählt nicht.'],
+  ['kita', '🧸', 'Kinderbetreuung', 'Kita, Tagesmutter oder Hort. Essen, Unterricht und Sport zählen nicht, bar bezahlt auch nicht.'],
+  ['arb', '💼', 'Arbeit', 'Was du für die Arbeit brauchst und selbst bezahlst.'],
+  ['ges', '🩺', 'Gesundheit', 'Zählt erst, wenn im Jahr viel zusammenkommt. Sammeln lohnt sich trotzdem.'],
+  ['vers', '☂️', 'Versicherungen', 'Zum Beispiel Haftpflicht, Unfall oder Krankenversicherung.'],
+  ['spen', '❤️', 'Spenden', 'Heb die Bescheinigung oder den Kontoauszug auf.'],
+  ['schul', '🎒', 'Schulgeld', 'Schulgeld für eine Privatschule. Essen zählt nicht mit.'],
+  ['sonst', '📎', 'Sonstiges', 'Die App weiß nicht, wohin das gehört.'],
+  ['nein', '🚫', 'Zählt nicht', 'Wird nur aufgehoben und nicht mitgeschickt.']
+];
+const BE_K = Object.fromEntries(BE_F.map(([k, e, t, w]) => [k, { k, e, t, w }]));
+/* Regeln je Steuerjahr, nachgesehen am 28.12.2026 (§ 10 Abs. 1 Nr. 5 und § 35a EStG): kita = Anteil und Höchstbetrag je Kind, hand und haus = Anteil vom Lohn und Höchstbetrag im Jahr.
+   Bis BE_BIS sind sie sicher; danach rechnet die App mit den letzten bekannten und sagt das dazu */
+const BE_R = { 2012: { kita: [2 / 3, 4000], hand: [.2, 1200], haus: [.2, 4000] }, 2025: { kita: [.8, 4800], hand: [.2, 1200], haus: [.2, 4000] } }, BE_BIS = 2026;
+const Be = {
+  mit: (id, v) => ({ id, ...v, f: BE_K[v.f] ? v.f : 'sonst' }),
+  all() { return Object.entries(S().be || {}).filter(([, v]) => v && v.t).map(([id, v]) => this.mit(id, v)); },
+  get(id) { const v = (S().be || {})[id]; return v && v.t ? this.mit(id, v) : null; },
+  von(y) { return this.all().filter(b => +b.y === y).sort((a, b) => String(b.d || '').localeCompare(String(a.d || '')) || (b.at || 0) - (a.at || 0)); },
+  regel(y) { const k = Object.keys(BE_R).map(Number).filter(x => x <= y).sort((a, b) => b - a)[0] || 2012; return BE_R[k]; },
+  jetzt() { return +Dt.today().slice(0, 4); },
+  jahre() { const s = new Set(this.all().map(b => +b.y).filter(y => y > 2000 && y < 2100)); s.add(this.jetzt()); return [...s].sort((a, b) => a - b); },
+  /* das gezeigte Jahr: das gewählte, sonst dieses – oder das letzte mit Belegen, solange in diesem noch keiner liegt */
+  jahr() { const J = this.jahre(), y = +UI.p.y; if (y && J.includes(y)) return y; const j = this.jetzt(); if (this.von(j).length) return j; const l = J.filter(x => x < j && this.von(x).length); return l.length ? l[l.length - 1] : j; },
+  scans(b) { return Vt.list(b.ph).concat(b.pf || []); },
+  /* geht noch an Buhl: mit Foto, zählt vielleicht und war noch nicht dort */
+  offen(l) { return l.filter(b => !b.bu && b.f !== 'nein' && b.ok !== 'nein' && this.scans(b).length); },
+  proz: q => Math.abs(q - 2 / 3) < .001 ? 'Zwei Drittel' : Math.round(q * 100) + ' %',
+  /* was ein Handwerker- oder Haushaltsbeleg höchstens bringt; ohne Lohn oder bar bezahlt: nichts */
+  bringt(b) { const r = this.regel(+b.y || this.jetzt())[b.f]; return r && b.f !== 'kita' && +b.l > 0 && b.ub !== 0 ? Math.min(b.l * r[0], r[1]) : 0; },
+  satz(b) {
+    const f = BE_K[b.f] || BE_K.sonst, r = this.regel(+b.y || this.jetzt())[b.f], n = this.bringt(b);
+    if (r && b.ub === 0) return 'Bar bezahlt zählt hier leider nicht. Nächstes Mal überweisen.';
+    if (n) return this.proz(r[0]) + ' vom Lohn zieht das Finanzamt direkt von der Steuer ab: bis zu ' + eur(n) + '.';
+    if (b.f === 'hand' || b.f === 'haus') return 'Es zählt nur der Arbeitslohn. Steht er auf der Rechnung? Dann trag ihn ein.';
+    if (b.f === 'kita') return b.nw ? 'Steckt schon im Kita-Beitrag und wird nicht doppelt gezählt.' : this.proz(r[0]) + ' davon zählen, höchstens ' + eur(r[1], 1) + ' im Jahr je Kind.';
+    return f.w;
+  },
+  urteil(b) { return b.f === 'nein' || b.ok === 'nein' ? ['n', '🚫', 'Zählt wohl nicht'] : b.ok === 'vielleicht' || b.f === 'sonst' ? ['y', '🤔', 'Könnte zählen'] : b.ok === 'ja' ? ['g', '✅', 'Das zählt'] : ['g', BE_K[b.f].e, BE_K[b.f].t]; },
+
+  /* ---------- Kita-Zähler: was im Jahr für ein Kind bezahlt wurde und was davon zählt ---------- */
+  kitas() { return Vt.all().filter(v => v.k === 'kita'); },
+  kind(v) { const K = M.kids(); return v.kid && M.get(v.kid) ? v.kid : K.length === 1 ? K[0].id : ''; },
+  /* der Tag, ab dem es nicht mehr zählt (14. Geburtstag) */
+  bis14(kid) { const m = M.get(kid); return m && /^\d{4}-\d{2}-\d{2}$/.test(m.b || '') && +m.b.slice(0, 4) > 1950 ? (+m.b.slice(0, 4) + 14) + m.b.slice(4) : '9999'; },
+  /* ein Kita-Vertrag Monat für Monat, mit dem Preis, der damals galt. Vor dem ersten bekannten Preis gilt der erste */
+  monate(v, y, zu = '9999') {
+    const td = Dt.today(), H = Object.entries(v.h || {}).filter(([d, p]) => Hf.ok(d) && +p >= 0).sort((a, b) => a[0] < b[0] ? -1 : 1), jetzt = Vt.pm(v), L = [], aus = v.kd && v.kd.ok && Hf.ok(v.kd.zum) ? v.kd.zum : v.vl === 'x' && Hf.ok(v.bis) ? v.bis : Hf.ok(v.weg) ? v.weg : '9999';
+    for (let m = 1; m <= 12; m++) {
+      const a = y + '-' + pad(m) + '-01', e = Dt.add(m === 12 ? (y + 1) + '-01-01' : y + '-' + pad(m + 1) + '-01', -1); if (Hf.ok(v.ab) && v.ab > e || aus < a || zu <= a) continue;
+      const h = H.filter(x => x[0] <= e), p = h.length ? +h[h.length - 1][1] : H.length ? +H[0][1] : jetzt; if (p == null) continue; L.push({ m, p, da: a <= td });
+    }
+    return L;
+  },
+  kita(kid, y) {
+    const zu = this.bis14(kid), R = this.regel(y).kita, V = this.kitas().filter(v => this.kind(v) === kid).map(v => { const M1 = this.monate(v, y, zu), D1 = M1.filter(x => x.da), s = l => Math.round(l.reduce((n, x) => n + x.p, 0) * 100) / 100, kj = v.kj && v.kj[y] != null ? +v.kj[y] : null; return { v, M: M1, D: D1, s: kj ?? s(D1), ganz: kj ?? s(M1), kj }; }).filter(x => x.M.length || x.kj != null);
+    const B = this.von(y).filter(b => b.f === 'kita' && b.ok !== 'nein' && (b.kid || (M.kids().length === 1 ? M.kids()[0].id : '')) === kid), zahl = B.filter(b => !b.nw && b.ub !== 0 && (b.d || '') < zu).reduce((n, b) => n + (+b.b || 0), 0);
+    const s = V.reduce((n, x) => n + x.s, 0) + zahl, ganz = V.reduce((n, x) => n + x.ganz, 0) + zahl, z = n => Math.min(n * R[0], R[1]);
+    return { V, B, s, ganz, z: z(s), zg: z(ganz), R, zu, alt: +zu.slice(0, 4) < y || zu <= y + '-01-01' };
+  },
+  /* Karte je Kind auf der Seite */
+  kitaKarte(y) {
+    const K = M.kids().map(m => [m, this.kita(m.id, y)]).filter(([m, k]) => (k.V.length || k.B.length) && !k.alt), ohne = this.kitas().filter(v => Vt.aktiv(v) && (!this.kind(v) || Vt.pm(v) == null));
+    if (!K.length && !ohne.length) return M.kids().some(m => +this.bis14(m.id).slice(0, 4) >= y) ? '<button type="button" class="card be-kz leer" data-act="beKitaNeu"><span class="vt-e">🧸</span><span class="vt-t"><b>Kita-Zähler</b><small>Trag den Kita-Beitrag ein, dann zählt die App mit: ' + this.proz(this.regel(y).kita[0]) + ' davon, bis ' + eur(this.regel(y).kita[1], 1) + ' je Kind.</small></span>' + ic('r') + '</button>' : '';
+    return K.map(([m, k]) => '<button type="button" class="card be-kz" data-act="beKita" data-m="' + m.id + '"><span class="be-kk">' + av(m, 34) + '<span class="vt-t"><b>Kita-Zähler ' + esc(m.n) + '</b><small>' + eur(k.s) + ' bezahlt' + (k.ganz - k.s > .5 ? ' bis heute' : '') + '</small></span><span class="be-kn"><b>' + eur(k.z, 1) + '</b><small>zählen</small></span></span><span class="be-kb"><i style="width:' + clamp(k.z / k.R[1] * 100, 2, 100).toFixed(1) + '%"></i></span><small class="be-kt">' + (k.z >= k.R[1] - .5 ? 'Höchstbetrag erreicht, mehr geht in ' + y + ' nicht.' : this.proz(k.R[0]) + ' davon zählen, höchstens ' + eur(k.R[1], 1) + ' im Jahr.' + (k.zg - k.z > .5 ? ' Bis Dezember werden es ' + eur(k.zg, 1) + '.' : '')) + '</small></button>').join('') +
+      ohne.map(v => '<button type="button" class="card be-kz leer" data-act="vtAuf" data-id="' + v.id + '"><span class="vt-e">🧸</span><span class="vt-t"><b>' + esc(v.t) + '</b><small>' + (this.kind(v) ? 'Hier fehlt noch der Preis.' : 'Für welches Kind ist das?') + ' Trag es beim Vertrag ein, dann zählt es mit.</small></span>' + ic('r') + '</button>').join('');
+  },
+
+  /* ---------- Die Seite ---------- */
+  zeile(b) {
+    const u = this.urteil(b), n = this.scans(b).length; return '<button type="button" class="vt-z" data-act="beAuf" data-id="' + b.id + '"><span class="vt-t"><b>' + esc(b.t) + '</b><small>' + [b.h ? esc(b.h) : '', Hf.ok(b.d) ? Dt.fmt(b.d, 'dm') : '', b.ub === 0 ? 'bar bezahlt' : '', b.kid && M.get(b.kid) ? esc(M.name(b.kid)) : '', b.nw ? 'nur Nachweis' : ''].filter(Boolean).join(' · ') + '</small></span><span class="vt-g"><b>' + (b.b == null ? '–' : eur(b.b)) + '</b><em' + (b.bu ? ' class="be-da">✓ bei Buhl' : '>' + (b.f === 'nein' || b.ok === 'nein' ? '' : !n ? 'ohne Foto' : u[0] === 'y' ? '🤔 vielleicht' : '📮 noch offen')) + '</em></span></button>';
+  },
+  seite() {
+    const J = this.jahre(), y = this.jahr(), A = this.von(y), i = J.indexOf(y), gut = A.filter(b => b.f !== 'nein' && b.ok !== 'nein'), aus = A.filter(b => !gut.includes(b)), O = this.offen(A), box = this.box(), kita = this.kitaKarte(y);
+    const jahr = J.length > 1 ? '<div class="be-j"><button type="button" class="ib" data-act="beJahr" data-y="' + (J[i - 1] || '') + '"' + (i ? '' : ' disabled') + ' aria-label="Jahr zurück">' + ic('l') + '</button><b>Steuerjahr ' + y + '</b><button type="button" class="ib" data-act="beJahr" data-y="' + (J[i + 1] || '') + '"' + (i < J.length - 1 ? '' : ' disabled') + ' aria-label="Jahr weiter">' + ic('r') + '</button></div>' : '<div class="be-j"><b>Steuerjahr ' + y + '</b></div>';
+    const fuss = '<p class="hint hf-foot">Die App ist kein Steuerberater, sie sortiert nur vor. Was wirklich zählt, sagen euch WISO und das Finanzamt.' + (y > BE_BIS ? ' Gerechnet ist mit den Regeln von ' + BE_BIS + ', für ' + y + ' können sie sich geändert haben.' : '') + '</p>';
+    if (!A.length && !this.all().length) return jahr + '<div class="vt-start"><div class="vt-hero"><span>🧾⚡</span><b>Beleg-Blitz: Foto machen, fertig</b><p>Handwerker, Kita, Arbeit, Arzt: Die App sagt dir sofort, ob es bei der Steuer zählt und in welches Fach es gehört. Mit einem Tipp geht der Beleg dann an Buhl.</p><button type="button" class="btn pri" data-act="beBlitz">📷 Ersten Beleg fotografieren</button><button type="button" class="lnk" data-act="beNeu">Lieber von Hand eintragen</button><button type="button" class="lnk" data-act="beBox">📮 ' + (box.a ? 'Buhl-Adresse ansehen' : 'Buhl schon mal einrichten') + '</button></div></div>' + kita + fuss;
+    const s = gut.reduce((n, b) => n + (+b.b || 0), 0), kopf = '<div class="card vt-sum"><div><small>' + (gut.length === 1 ? 'Beleg' : 'Belege') + '</small><b>' + gut.length + '</b></div><div><small>zusammen</small><b>' + eur(s, 1) + '</b></div><div><small>bei Buhl</small><b>' + gut.filter(b => b.bu).length + '</b></div></div>';
+    const post = O.length ? '<div class="card be-post"><span class="vt-e">📮</span><span class="vt-t"><b>' + (O.length === 1 ? 'Ein Beleg wartet' : O.length + ' Belege warten') + '</b><small>' + (box.a ? 'noch nicht bei Buhl' : 'Einmal einrichten, dann reicht ein Tipp') + '</small></span><button type="button" class="btn pri" data-act="beLos">Ab zu Buhl</button></div>' : gut.some(b => b.bu) ? '<p class="vt-ok">✓ Alle Belege mit Foto sind bei Buhl.</p>' : '';
+    const grp = BE_F.filter(x => x[0] !== 'nein').map(([k, e, t]) => { const l = gut.filter(b => b.f === k); if (!l.length) return ''; const r = this.regel(y)[k], lohn = k === 'hand' || k === 'haus' ? l.filter(b => b.ub !== 0).reduce((n, b) => n + (+b.l || 0), 0) : 0; return '<h5 class="mh">' + e + ' ' + esc(t) + ' <small>' + eur(l.reduce((n, b) => n + (+b.b || 0), 0), 1) + '</small></h5>' + (lohn ? '<p class="be-info">Darin ' + eur(lohn) + ' Lohn, ' + this.proz(r[0]) + ' davon sind bis zu <b>' + eur(Math.min(lohn * r[0], r[1])) + '</b> weniger Steuer.' + (lohn * r[0] >= r[1] ? ' Mehr geht im Jahr nicht.' : '') + '</p>' : '') + '<div class="card vt-l">' + l.map(b => this.zeile(b)).join('') + '</div>'; }).join('');
+    const zu = aus.length ? '<details class="hf-done vt-aus"' + (UI.p.vta ? ' open' : '') + '><summary>Zählt nicht (' + aus.length + ')</summary><div class="card vt-l">' + aus.map(b => this.zeile(b)).join('') + '</div></details>' : '';
+    const mehr = '<div class="vt-m"><button type="button" class="btn ghost" data-act="beNeu">' + ic('plus') + ' Von Hand</button><button type="button" class="btn ghost" data-act="beBox">📮 ' + (box.a ? 'Buhl-Adresse' : 'Buhl einrichten') + '</button></div>', leer = A.length ? '' : '<p class="hint c">Für ' + y + ' liegt noch kein Beleg hier.</p>';
+    const oben = jahr + (A.length ? kopf : '') + post + kita + mehr; return UI.wide ? '<div class="vt-two"><div>' + oben + '</div><div>' + leer + grp + zu + fuss + '</div></div>' : oben + leer + grp + zu + fuss;
+  }
+};
+
+/* ---------- Beleg-Blitz ---------- */
+/* Was die KI für einen Vertrag hält, wenn es ein Beleg sein soll (zum Beispiel der Kita-Bescheid): daraus einen Beleg machen */
+Be.aus = p => ({ t: p.t || '', h: p.a || '', d: p.vom || p.d || p.ab || null, b: p.p ?? null, f: p.k === 'kita' ? 'kita' : (VT_K[p.k] || {}).g === 'Versicherungen' ? 'vers' : p.k === 'miete' || p.k === 'wart' ? 'haus' : 'sonst', ok: 'vielleicht', w: p.kz || '' });
+/* vor = Angaben vom Scan, seiten = die Fotos dazu */
+Be.form = function (b, vor, seiten) {
+  const td = Dt.today(), x = { ...(b || {}), ...(vor || {}) }, neu = !b, kids = M.kids(), num = n => n == null || n === '' ? '' : (+n).toLocaleString('de-DE', { useGrouping: false, maximumFractionDigits: 2 }), KV = this.kitas(), ki = !!(vor && vor.f); let img = [];
+  x.f = BE_K[x.f] ? x.f : neu && !ki ? 'hand' : 'sonst'; if (x.ok === 'nein' && ki) x.f = 'nein'; if (!Hf.ok(x.d) || x.d > Dt.add(td, 400)) x.d = td; x.y = +x.y || +x.d.slice(0, 4); if (x.f === 'kita' && !x.kid && kids.length === 1) x.kid = kids[0].id;
+  if (x.f === 'kita' && !x.kid && KV.length === 1) x.kid = this.kind(KV[0]) || undefined; const J = [...new Set([x.y, ...Array.from({ length: 8 }, (_, i) => this.jetzt() - i)])].sort((a, c) => c - a);
+  const wort = t => norm(t).split(/[^a-z0-9]+/).filter(w => w.length > 3), drin = KV.find(v => x.h && wort(v.a + ' ' + v.t).some(w => wort(x.h).includes(w))); if (neu && x.nw == null && drin && x.f === 'kita') x.nw = 1;
+  const html = '<form class="frm vt-f be-f"><div class="be-ur" data-h="u"></div>' +
+    '<details class="be-fd"' + (ki ? '' : ' open') + '><summary>' + (ki ? 'Anderes Fach' : 'Fach') + '</summary><div class="chips be-fach" data-f="f" data-multi="0">' + BE_F.map(([k, e, t]) => '<button type="button" class="chip" data-v="' + k + '" aria-pressed="' + (x.f === k) + '">' + e + ' ' + esc(t) + '</button>').join('') + '</div></details>' +
+    '<label class="lbl">Worum geht es?<input class="inp" name="t" maxlength="60" autocomplete="off" placeholder="z. B. Heizung repariert" value="' + esc(x.t || '') + '"></label><div class="vt-2"><label class="lbl">Von wem?<input class="inp" name="h" maxlength="60" autocomplete="off" value="' + esc(x.h || '') + '"></label><label class="lbl">Bezahlt am<input class="inp" type="date" name="d" value="' + x.d + '"></label></div>' +
+    '<div class="vt-2"><label class="lbl">Betrag in €<input class="inp" name="b" inputmode="decimal" autocomplete="off" placeholder="0,00" value="' + num(x.b) + '"></label><label class="lbl" data-b="l">Davon Arbeitslohn<input class="inp" name="l" inputmode="decimal" autocomplete="off" placeholder="0,00" value="' + num(x.l) + '"></label><label class="lbl" data-b="y">Steuerjahr<select class="inp" name="y">' + J.map(j => '<option' + (j === x.y ? ' selected' : '') + '>' + j + '</option>').join('') + '</select></label></div>' +
+    '<div data-b="ub"><label class="lbl">Wie bezahlt?</label>' + F.seg('ub', [['1', 'Überweisung, Karte'], ['0', 'Bar'], ['x', 'Weiß nicht']], x.ub === 1 ? '1' : x.ub === 0 ? '0' : 'x') + '</div>' +
+    (kids.length ? '<div data-b="kid"><label class="lbl">Für welches Kind?</label><div class="chips mem" data-f="kid" data-multi="0">' + kids.map(m => '<button type="button" class="chip" data-v="' + m.id + '" aria-pressed="' + (x.kid === m.id) + '" style="' + mcol(m) + '">' + av(m, 24) + '<span>' + esc(m.n) + '</span></button>').join('') + '</div></div>' : '') +
+    (KV.length ? '<div data-b="nw">' + F.sw('nw', !!x.nw, 'Steckt schon im Kita-Beitrag', 'Dann ist er nur der Nachweis und wird nicht doppelt gezählt.') + '</div>' : '') +
+    (seiten ? '<p class="hint">📎 ' + (seiten.pdf ? 'Das PDF' : plural(seiten.img.length, 'Seite', 'Seiten')) + ' wird verschlüsselt aufgehoben.</p>' : '<div class="be-fo"><div class="fi-pics" data-h="p"></div><label class="btn ghost" for="' + Pick.input('be-img', { accept: 'image/*', multiple: true }, fs => Be._pick && Be._pick(fs)) + '">📷 ' + (this.scans(x).length ? 'Neues Foto statt des alten' : 'Foto dazu') + '</label></div>') +
+    '<label class="lbl">Notiz<textarea class="inp" name="n" rows="2" maxlength="400">' + esc(x.n || '') + '</textarea></label>' +
+    '<div class="row end sticky wrap be-kn2">' + (neu ? '' : '<button type="button" class="btn danger" data-x="del">Löschen</button>') + '<button type="button" class="btn ghost" data-x="0">' + (neu && seiten ? 'Verwerfen' : 'Abbrechen') + '</button><button class="btn ' + (seiten ? 'ghost' : 'pri') + '" data-s="1">Speichern</button>' + (neu ? '<button class="btn pri" data-s="2" data-b="ab">📮 Ab zu Buhl</button>' : '') + '</div></form>';
+  const s = Sheet.open({ title: neu ? (seiten ? '⚡ Beleg-Blitz' : '🧾 Neuer Beleg') : esc(b.t) + ' bearbeiten', cls: 'vtform be-sheet', wide: UI.wide, html, onClose: () => { Be._pick = null; } }), f = $('form', s.el);
+  const lies = () => { const w = F.read(f), k = BE_K[w.f] ? w.f : 'sonst'; return { w, f: k, y: +w.y, l: k === 'hand' || k === 'haus' ? Vt.zahl(w.l) : null, ub: w.ub === '1' ? 1 : w.ub === '0' ? 0 : null, nw: k === 'kita' && w.nw ? 1 : null, kid: (k === 'kita' || k === 'schul') && w.kid && M.get(w.kid) ? w.kid : null, b: Vt.zahl(w.b), ok: k === 'nein' ? 'nein' : k === x.f && x.ok && x.ok !== 'nein' ? x.ok : null }; };
+  const sync = () => {
+    const o = lies(), u = this.urteil(o), lohn = o.f === 'hand' || o.f === 'haus', warum = ki && o.f === x.f && x.w ? esc(x.w) : ''; for (const [k, da] of [['l', lohn], ['y', !lohn], ['ub', /^(hand|haus|kita)$/.test(o.f)], ['kid', o.f === 'kita' || o.f === 'schul'], ['nw', o.f === 'kita']]) { const e = $('[data-b="' + k + '"]', f); if (e) e.hidden = !da; }
+    const ab = $('[data-b="ab"]', f), pb = $('[data-s="1"]', f), nurS = !ab || o.f === 'nein' || !(seiten || img.length); if (ab) ab.hidden = nurS; pb.classList.toggle('pri', nurS); pb.classList.toggle('ghost', !nurS);
+    $('[data-h="u"]', f).innerHTML = '<div class="vt-gross ' + (u[0] === 'g' ? 'g' : 'n') + '"><b>' + u[1] + ' ' + u[2] + '</b>' + (u[2] !== BE_K[o.f].t && o.f !== 'nein' ? '<span>' + BE_K[o.f].e + ' ' + esc(BE_K[o.f].t) + '</span>' : '') + '</div><p class="be-w">' + [warum, warum && !/^(hand|haus|kita)$/.test(o.f) ? '' : esc(this.satz(o))].filter(Boolean).join('<br>') + '</p>';
+  };
+  const malen = () => { const g = $('[data-h="p"]', f); if (g) g.innerHTML = img.map((u, i) => '<div class="fi-pic"><img src="' + u + '" alt="Seite ' + (i + 1) + '" data-sw="' + i + '"><button type="button" class="ib fi-del" data-del="' + i + '" aria-label="Foto entfernen">' + ic('x') + '</button></div>').join(''); sync(); };
+  this._pick = async fs => { for (const z of fs) { if (img.length >= 6) { toast('Höchstens 6 Fotos'); break; } try { const im = await loadImg(z); img.push(shrink(im, 1650, .74).url); } catch (e) { toast('Das ließ sich nicht lesen', { bad: true }); } } malen(); };
+  let tag = false; f.d.addEventListener('change', () => { if (Hf.ok(f.d.value) && !tag) f.y.value = [...f.y.options].some(z => z.value === f.d.value.slice(0, 4)) ? f.d.value.slice(0, 4) : f.y.value; }); f.y.addEventListener('change', () => { tag = true; });
+  f.addEventListener('change', sync); f.addEventListener('input', sync); f.addEventListener('chips', sync); sync();
+  let tast = ''; f.addEventListener('click', ev => { const k = ev.target.closest('[data-s]'); if (k) tast = k.dataset.s; }, true);
+  f.addEventListener('click', async ev => {
+    const d = ev.target.closest('[data-del]'), sw = ev.target.closest('[data-sw]'); if (d) { img.splice(+d.dataset.del, 1); return malen(); } if (sw) return Scan.schwarz(img[+sw.dataset.sw], u => { img[+sw.dataset.sw] = u; malen(); });
+    const k = ev.target.closest('[data-x]'); if (!k) return; if (k.dataset.x === '0') return s.close();
+    if (k.dataset.x === 'del' && await UI.confirm('„' + esc(b.t) + '“ löschen?' + (this.scans(b).length ? ' Das Foto dazu wird mit gelöscht.' : ''), { ok: 'Löschen', danger: true })) { Store.del('be/' + b.id); Sheet.closeAll(); toast('Gelöscht, liegt 30 Tage im Papierkorb (Einstellungen)'); }
+  });
+  f.addEventListener('submit', async ev => {
+    ev.preventDefault(); const o = lies(), { w } = o, id = b ? b.id : uid(), los = tast === '2', alt = b ? S().be[b.id] || {} : {}; if (o.b == null && o.f !== 'nein') { toast('Der Betrag fehlt noch', { bad: true }); f.b.focus(); return; }
+    if (o.l != null && o.b != null && o.l > o.b + .005) { toast('Der Lohn kann nicht höher sein als der Betrag', { bad: true }); f.l.focus(); return; }
+    const z = { ...alt, y: o.y || +x.d.slice(0, 4), f: o.f, t: w.t.trim() || BE_K[o.f].t, h: w.h.trim() || null, d: Hf.ok(w.d) ? w.d : null, b: o.b, l: o.l, ub: /^(hand|haus|kita)$/.test(o.f) ? o.ub : x.ub ?? null, kid: o.kid, nw: o.nw, ok: o.ok, w: ki && o.f === x.f ? x.w || null : o.f === alt.f ? alt.w || null : null, n: w.n.trim() || null, m: alt.m || D.m || null, at: alt.at || Date.now(), by: alt.by || D.m || '' };
+    const B = $$('button[data-s]', f); B.forEach(k => k.disabled = true); const neueB = seiten ? seiten.img || [] : img;
+    try { if (seiten && seiten.pdf) { z.pf = 'vp' + uid(); z.pn = String(seiten.n || 'Beleg.pdf').slice(0, 60); await Tres.put(z.pf, seiten.pdf); } else if (neueB.length) { z.ph = []; for (const u of neueB) { const i = 'vp' + uid(); await Tres.put(i, u); z.ph.push(i); } z.pf = z.pn = null; z.bu = z.bw = null; for (const i of this.scans(alt)) Blobs.del(i); } }
+    catch (e) { Log.add('Beleg-Foto: ' + ((e && e.message) || e)); toast('Das Foto ließ sich nicht ablegen, der Beleg selbst schon', { bad: true }); z.ph = alt.ph || null; z.pf = alt.pf || null; }
+    for (const k of Object.keys(z)) if (z[k] == null) delete z[k]; Store.set('be/' + id, JSON.parse(JSON.stringify(z))); Snd.ok(); s.close(); if (UI.cur === 'vertrag') { UI.p.t = 'st'; UI.p.y = z.y; UI.render(); }
+    if (los) return setTimeout(() => this.los([id]), 80); toast((neu ? 'Beleg liegt im Fach ' : 'Gespeichert, Fach ') + BE_K[z.f].e + ' ' + esc(BE_K[z.f].t) + ' ✓', { ms: 5000, ...(UI.cur === 'vertrag' ? {} : { act: 'Ansehen', fn: () => Url.gate(() => UI.go('vertrag', { t: 'st', y: z.y })) }) });
+  });
+};
+Be.auf = function (id) {
+  if (!this.get(id)) return; const html = () => {
+    const b = this.get(id); if (!b) return '<p class="hint">Diesen Beleg gibt es nicht mehr.</p>'; const u = this.urteil(b), n = this.scans(b).length, fakt = (t, w) => w ? '<div><small>' + t + '</small><b>' + w + '</b></div>' : '';
+    return '<div class="vt-kopf"><span class="vt-e">' + BE_K[b.f].e + '</span><div><b>' + (b.b == null ? 'ohne Betrag' : eur(b.b)) + '</b><small>' + esc([b.h, Hf.ok(b.d) ? Hf.dtx(b.d) : ''].filter(Boolean).join(' · ')) + '</small></div></div><div class="vt-box ' + (u[0] === 'g' ? 'n' : u[0] === 'y' ? 'y' : '') + '"><b>' + u[1] + ' ' + u[2] + '</b><p>' + [b.w ? esc(b.w) : '', b.w && !/^(hand|haus|kita)$/.test(b.f) ? '' : esc(this.satz(b))].filter(Boolean).join('<br>') + '</p></div>' +
+      '<div class="vt-fakt">' + fakt('Fach', esc(BE_K[b.f].t)) + fakt('Steuerjahr', b.y) + fakt('Davon Lohn', b.l != null ? eur(b.l) : '') + fakt('Bezahlt', b.ub === 1 ? 'überwiesen oder mit Karte' : b.ub === 0 ? 'bar' : '') + fakt('Für', b.kid && M.get(b.kid) ? esc(M.name(b.kid)) : '') + fakt('Bei Buhl', b.bu ? 'seit ' + Hf.dtx(Dt.ymd(new Date(b.bu))) : '') + '</div>' + (b.n ? '<p class="vt-n">' + esc(b.n) + '</p>' : '') +
+      '<div class="vt-knopf">' + (n && b.f !== 'nein' ? '<button type="button" class="btn ' + (b.bu ? 'ghost' : 'pri') + ' wide" data-x="los">📮 ' + (b.bu ? 'Noch einmal zu Buhl' : 'Ab zu Buhl') + '</button>' : n ? '' : '<p class="hint c">Ohne Foto lässt er sich nicht verschicken. Über „Ändern“ kannst du eins dazunehmen.</p>') + (n ? '<button type="button" class="btn ghost wide" data-x="bild">🔍 Beleg ansehen</button>' : '') + '<button type="button" class="btn ghost wide" data-x="edit">✏️ Ändern</button></div>';
+  };
+  const b0 = this.get(id), s = Sheet.open({ title: esc(b0.t), cls: 'vtsheet', html: html(), onData: p => { if (p === '/' || String(p || '').startsWith('be')) s.set(html()); } });
+  s.el.addEventListener('click', e => { const k = e.target.closest('[data-x]'), b = this.get(id); if (!k || !b) return; if (k.dataset.x === 'bild') Vt.zeigen(b); if (k.dataset.x === 'edit') { s.close(); setTimeout(() => this.form(this.get(id)), 60); } if (k.dataset.x === 'los') { s.close(); setTimeout(() => this.los([id]), 60); } });
+};
+Be.kitaAuf = function (kid) {
+  const m = M.get(kid); if (!m) return; const y = this.jahr(), html = () => {
+    const k = this.kita(kid, y), z = (e, t, u, w, x) => '<button type="button" class="vt-z" ' + x + '><span class="vt-e">' + e + '</span><span class="vt-t"><b>' + t + '</b><small>' + u + '</small></span><span class="vt-g"><b>' + w + '</b></span></button>';
+    const mon = x => { const P = [...new Set(x.D.map(q => q.p))]; return P.length === 1 ? plural(x.D.length, 'Monat', 'Monate') + ' × ' + eur(P[0]) : plural(x.D.length, 'Monat', 'Monate'); };
+    return '<div class="vt-gross g"><b>' + eur(k.z) + ' zählen</b><span>' + eur(k.s) + ' bezahlt, ' + this.proz(k.R[0]) + ' davon, höchstens ' + eur(k.R[1], 1) + '</span></div>' + (k.zu.startsWith(String(y)) ? '<p class="be-w">Ab dem 14. Geburtstag (' + Hf.dtx(k.zu) + ') zählt es nicht mehr.</p>' : '') +
+      '<div class="card vt-l">' + k.V.map(x => z('🧸', esc(x.v.t), x.kj != null ? 'von Hand eingetragen, antippen zum Ändern' : mon(x) + ', antippen zum Ändern', eur(x.s), 'data-kj="' + x.v.id + '"')).join('') + k.B.map(b => z('🧾', esc(b.t), [b.h ? esc(b.h) : '', Hf.ok(b.d) ? Dt.fmt(b.d, 'dm') : '', b.nw ? 'nur Nachweis' : b.ub === 0 ? 'bar, zählt nicht' : ''].filter(Boolean).join(' · '), b.nw || b.ub === 0 ? '–' : eur(b.b || 0), 'data-be="' + b.id + '"')).join('') + '</div>' +
+      '<p class="hint">Essensgeld zählt nicht. Steckt es im Beitrag, tipp ihn an und trag die Summe ohne Essen ein. Wichtig sind eine Rechnung oder ein Bescheid und dass ihr überwiesen habt.</p><div class="vt-knopf"><button type="button" class="btn pri wide" data-x="copy">⧉ Für WISO kopieren</button><button type="button" class="btn ghost wide" data-x="scan">📷 Beleg dazu</button></div>';
+  };
+  const s = Sheet.open({ title: '🧸 Kita-Zähler ' + esc(m.n) + ' ' + y, cls: 'vtsheet', html: html(), onData: p => { if (p === '/' || /^(be|vt)/.test(String(p || ''))) s.set(html()); } });
+  s.el.addEventListener('click', async e => {
+    const c = e.target.closest('[data-kj]'), be = e.target.closest('[data-be]'), x = e.target.closest('[data-x]'); if (be) { s.close(); return setTimeout(() => this.auf(be.dataset.be), 60); }
+    if (c) { const v = Vt.get(c.dataset.kj), q = v && this.kita(kid, y).V.find(q => q.v.id === v.id); if (!q) return; const w = await UI.prompt(esc(v.t) + ': ' + y + ' bezahlt', (q.s).toLocaleString('de-DE', { useGrouping: false, maximumFractionDigits: 2 }), { ph: 'Summe in €', num: 1, ok: 'Übernehmen', msg: 'Die Summe für das ganze Jahr, ohne Essensgeld. Leer lassen: Die App rechnet wieder selbst.' }); if (w == null) return; const n = Vt.zahl(w); Store.set('vt/' + v.id + '/kj/' + y, n); return; }
+    if (!x) return; if (x.dataset.x === 'scan') { s.close(); return setTimeout(() => ACT.beBlitz(), 60); }
+    const k = this.kita(kid, y), L = k.V.map(q => q.v.t + (q.v.a ? ' (' + q.v.a + ')' : '') + ': ' + eur(q.s)).concat(k.B.filter(b => !b.nw && b.ub !== 0).map(b => b.t + (b.h ? ' (' + b.h + ')' : '') + ': ' + eur(b.b || 0))); vtKopie('Kinderbetreuung ' + y + ', ' + m.n + ': ' + eur(k.s) + '\n' + L.join('\n'));
+  });
+};
+
+/* ---------- Ab zu Buhl ----------
+   Die Steuer-Box von WISO hat eine eigene Mail-Adresse. Weg 1: über das Gmail-Konto eines Elternteils, das dem Senden einmal zugestimmt hat – ein Tipp genügt, und geschickt wird nur an diese eine Adresse (das prüft die Zwischenstation).
+   Weg 2: das Teilen-Menü des Handys – dort die WISO-App oder Mail wählen. Es geht nie etwas von selbst raus. */
+/* ein PDF aus Fotos, je Seite eins (nur JPEG, wie shrink sie macht) */
+Be.pdf = async function (urls, titel) {
+  const T = [], off = [], te = new TextEncoder(); let pos = 0; const add = x => { const u = typeof x === 'string' ? te.encode(x) : x; T.push(u); pos += u.length; }, obj = (n, kopf, d) => { off[n] = pos; add(n + ' 0 obj\n' + kopf); if (d) { add('\nstream\n'); add(d); add('\nendstream'); } add('\nendobj\n'); };
+  const I = []; for (const u of urls) { const im = new Image(); im.src = u; await im.decode(); let q = u; if (!/^data:image\/jpeg/i.test(u)) q = shrink(im, 1650, .8).url; I.push({ d: Tres.u8(q.slice(q.indexOf(',') + 1)), w: im.naturalWidth, h: im.naturalHeight }); } if (!I.length) throw new Error('kein Foto');
+  add('%PDF-1.4\n'); add(new Uint8Array([37, 226, 227, 207, 211, 10])); const hex = [...String(titel || 'Beleg')].map(c => c.length > 1 ? '' : c.charCodeAt(0).toString(16).padStart(4, '0')).join(''), N = I.length, info = 3 + N * 3;
+  obj(1, '<< /Type /Catalog /Pages 2 0 R >>'); obj(2, '<< /Type /Pages /Count ' + N + ' /Kids [' + I.map((_, i) => (3 + i * 3) + ' 0 R').join(' ') + '] >>');
+  I.forEach((p, i) => { const n = 3 + i * 3, quer = p.w > p.h, W = quer ? 842 : 595, H = Math.round(W * p.h / p.w), c = te.encode('q ' + W + ' 0 0 ' + H + ' 0 0 cm /B Do Q'); obj(n, '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + W + ' ' + H + '] /Resources << /XObject << /B ' + (n + 2) + ' 0 R >> >> /Contents ' + (n + 1) + ' 0 R >>'); obj(n + 1, '<< /Length ' + c.length + ' >>', c); obj(n + 2, '<< /Type /XObject /Subtype /Image /Width ' + p.w + ' /Height ' + p.h + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + p.d.length + ' >>', p.d); });
+  obj(info, '<< /Title <FEFF' + hex + '> /Producer (Familienplaner) >>'); const x = pos; add('xref\n0 ' + (info + 1) + '\n0000000000 65535 f \n' + Array.from({ length: info }, (_, i) => String(off[i + 1]).padStart(10, '0') + ' 00000 n \n').join('') + 'trailer\n<< /Size ' + (info + 1) + ' /Root 1 0 R /Info ' + info + ' 0 R >>\nstartxref\n' + x + '\n%%EOF\n');
+  const o = new Uint8Array(pos); let p = 0; for (const u of T) { o.set(u, p); p += u.length; } return o;
+};
+/* Dateiname ohne Umlaute und Sonderzeichen: 2026-12-10 Heizung repariert Muster GmbH.pdf */
+Be.datei = b => ((Hf.ok(b.d) ? b.d + ' ' : '') + b.t + ' ' + (b.h || '')).replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/Ä/g, 'Ae').replace(/Ö/g, 'Oe').replace(/Ü/g, 'Ue').replace(/ß/g, 'ss').normalize('NFD').replace(/[^A-Za-z0-9 ._-]/g, '').replace(/\s+/g, ' ').trim().slice(0, 80) + '.pdf';
+Be.alsPdf = async function (b) {
+  if (b.pf) { const u = await Tres.get(b.pf); if (!u) throw new Error('Der Scan lässt sich gerade nicht laden'); return Tres.u8(u.slice(u.indexOf(',') + 1)); }
+  const U = (await Promise.all(Vt.list(b.ph).map(i => Tres.get(i)))).filter(Boolean); if (!U.length || U.length < Vt.list(b.ph).length) throw new Error('Das Foto lässt sich gerade nicht laden'); return this.pdf(U, b.t + (b.h ? ', ' + b.h : ''));
+};
+Be.box = () => { const b = getP(S(), 'set/vt/box') || {}; return { a: typeof b.a === 'string' ? b.a : '' }; };
+Be.MAIL = /^[^\s@<>"',;:()[\]\\]{1,64}@[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}$/i;
+/* wessen Gmail darf senden? Am liebsten das eigene, am Wand-Tablet das eines Elternteils */
+Be.gm = () => { const ok = m => { const g = m && Acc.g(m); return !!(g && !g.err && g.sc && g.sc.send); }; return ok(D.m) ? D.m : (isShared() ? (Url.parents().find(m => ok(m.id)) || {}).id : '') || ''; };
+Be.los = async function (ids) {
+  const L = ids.map(i => this.get(i)).filter(b => b && this.scans(b).length); if (!L.length) return toast('Dafür fehlt noch das Foto'); const box = this.box(), g = box.a ? this.gm() : ''; if (!g) return this.teilen(L);
+  let n = 0; const erst = !this.all().some(b => b.bw === 'g'), id = 'buhl', zahl = i => L.length > 1 ? ' ' + (i + 1) + ' von ' + L.length : '';
+  for (const [i, b] of L.entries()) {
+    toast('📮 Schicke' + zahl(i) + ' …', { id, ms: 60000 });
+    try { const p = await this.alsPdf(b); if (p.length > 6e6) throw new Error('Der Beleg ist zu groß für den Versand (höchstens 6 MB)'); const t = (await Tres.b64(p)).replace(/.{76}/g, '$&\r\n'); await Acc.call('beleg', { m: g, n: this.datei(b), s: 'Beleg ' + b.y + ': ' + b.t + (b.h ? ', ' + b.h : ''), d: t }); Store.upd('be/' + b.id, { bu: Date.now(), bw: 'g' }); n++; }
+    catch (x) { toast('„' + esc(b.t) + '“ ging nicht raus: ' + esc(x.message), { id, bad: true, ms: 9000, ...(x.code === 'scope' || x.code === 'box' ? { act: 'Einrichten', fn: () => this.einr() } : { act: 'Teilen', fn: () => this.teilen(L.slice(n)) }) }); return; }
+  }
+  Snd.ok(); toast('✓ ' + (n === 1 ? 'Der Beleg ist' : n + ' Belege sind') + ' unterwegs zu Buhl.' + (erst ? ' Schau beim ersten Mal kurz in WISO nach, ob ' + (n === 1 ? 'er' : 'sie') + ' in der Steuer-Box ' + (n === 1 ? 'liegt.' : 'liegen.') : ''), { id, ms: erst ? 10000 : 5000 });
+};
+/* ohne Gmail: alles vorbereiten, dann das Teilen-Menü (es öffnet sich nur direkt nach einem Tipp) */
+Be.teilen = function (L) {
+  const box = this.box(), s = Sheet.open({ title: '📮 Ab zu Buhl', small: true, cls: 'be-teil', html: '<p class="be-w">' + (L.length === 1 ? 'Der Beleg wird' : L.length + ' Belege werden') + ' als PDF vorbereitet …</p><div class="vt-knopf"><button type="button" class="btn pri wide" data-x="t" disabled>📤 Teilen</button></div><p class="hint">Im Teilen-Menü die WISO-App wählen oder Mail' + (box.a ? ' an <b>' + esc(box.a) + '</b> <button type="button" class="lnk" data-x="c">Adresse kopieren</button>' : '') + '.</p>' + (this.gm() ? '' : '<button type="button" class="btn ghost wide" data-x="e">Einmal einrichten, dann reicht ein Tipp</button>') }); let F1 = [];
+  const k = $('[data-x="t"]', s.el), p = $('.be-w', s.el), fertig = () => { const u = {}; for (const b of L) { u['be/' + b.id + '/bu'] = Date.now(); u['be/' + b.id + '/bw'] = 's'; } const zur = {}; for (const b of L) { zur['be/' + b.id + '/bu'] = b.bu || null; zur['be/' + b.id + '/bw'] = b.bw || null; } Store.upd('', u); s.close(); Snd.ok(); toast('Gemerkt: bei Buhl ✓', { act: 'Doch nicht', ms: 7000, fn: () => Store.upd('', zur) }); };
+  (async () => {
+    try { for (const b of L) F1.push(new File([await this.alsPdf(b)], this.datei(b), { type: 'application/pdf' })); } catch (e) { p.textContent = e.message; return; }
+    let geht = false; try { geht = !!(navigator.canShare && navigator.canShare({ files: F1 })); } catch (e) { } p.textContent = L.length === 1 ? '„' + L[0].t + '“ ist bereit.' : L.length + ' Belege sind bereit.'; k.disabled = false; if (!geht) { k.textContent = '⬇️ PDF speichern'; k.dataset.x = 'd'; }
+  })();
+  s.el.addEventListener('click', async e => {
+    const b = e.target.closest('[data-x]'); if (!b || b.disabled) return; const x = b.dataset.x; if (x === 'c') return vtKopie(box.a); if (x === 'e') { s.close(); return setTimeout(() => this.einr(L.map(q => q.id)), 60); }
+    if (x === 'd') { for (const f of F1) { const a = document.createElement('a'), u = URL.createObjectURL(f); a.href = u; a.download = f.name; a.click(); setTimeout(() => URL.revokeObjectURL(u), 6e4); } p.innerHTML = 'Gespeichert. Lade die Datei in WISO in die Steuer-Box oder schick sie per Mail dorthin.'; k.textContent = '✓ Ist bei Buhl'; k.dataset.x = 'ok'; return; }
+    if (x === 'ok') return fertig(); try { await navigator.share({ files: F1 }); fertig(); } catch (z) { if (z && z.name !== 'AbortError') toast('Teilen hat nicht geklappt: ' + esc(z.message || z), { bad: true }); }
+  });
+};
+/* einmal einrichten: Adresse der Steuer-Box, dann auf Wunsch das Senden über Gmail erlauben. ids: danach gleich losschicken */
+Be.einr = function (ids) {
+  const html = () => {
+    const a = this.box().a, g = this.gm(), eig = D.m && Acc.g(D.m), bereit = Acc.gReady();
+    return '<ol class="be-ol"><li><b>Adresse eurer Steuer-Box</b><p>Steht in der WISO-Steuer-App in den Einstellungen unter „Steuer-Box Einstellungen“. Dort kopieren, hier einfügen:</p><form class="row" novalidate><input class="inp" name="a" type="email" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="…@…" maxlength="160" value="' + esc(a) + '"><button class="btn pri">' + (a ? 'Ändern' : 'Speichern') + '</button></form></li>' +
+      '<li' + (a ? '' : ' class="aus"') + '><b>Senden mit einem Tipp</b>' + (g ? '<p class="be-ok">✓ Läuft über das Gmail-Konto von ' + esc(M.name(g)) + '.</p>' : !D.m ? '<p>Das erlaubt jeder am eigenen Handy: hier auf dieselbe Seite gehen.</p>' : !bereit ? '<p>Dafür muss Google einmal für die Familie eingerichtet sein (Einstellungen → Konten verbinden). Ohne Google nimmst du das Teilen-Menü, das geht sofort.</p>' : '<p>' + (eig ? 'Google fragt noch einmal nach. Setz das Häkchen bei „E-Mails senden“.' : 'Verbinde dafür dein Google-Konto und setz alle Häkchen.') + ' Die App schickt nur Belege, die du antippst, und nur an diese eine Adresse.</p>' + (a ? '<a class="btn ghost wide" href="' + esc(Acc.startUrl(D.m)) + '&s=1" target="_blank" data-ext="1">' + ic('g') + ' Gmail das Senden erlauben</a>' : '')) + '</li></ol>' +
+      (a && g && ids && ids.length ? '<button type="button" class="btn pri wide" data-x="los">📮 Jetzt abschicken</button>' : '<p class="hint">Ohne Schritt 2 geht es auch: Dann öffnet sich das Teilen-Menü, und du wählst dort die WISO-App.</p>');
+  };
+  const s = Sheet.open({ title: '📮 Ab zu Buhl einrichten', cls: 'be-einr', html: html(), onData: p => { if (p === '/' || /^(acc|set)/.test(String(p || ''))) { const i = $('input', s.el); if (!i || document.activeElement !== i || i.value === this.box().a) s.set(html()); } } });
+  s.el.addEventListener('submit', e => { e.preventDefault(); const w = e.target.a.value.trim().replace(/^mailto:/i, ''); if (w && !this.MAIL.test(w)) return toast('Das sieht nicht nach einer Mail-Adresse aus', { bad: true }); Lock.need('x', () => { Store.set('set/vt/box', w ? { a: w } : null); Snd.ok(); s.set(html()); toast(w ? 'Adresse gemerkt ✓' : 'Adresse entfernt'); }); });
+  s.el.addEventListener('click', e => { if (e.target.closest('[data-x="los"]')) { s.close(); setTimeout(() => this.los(ids), 60); } });
+};
+
+ACT.beBlitz = () => Url.gate(() => { if (!AI.on()) return Be.form(null, null, null); const da = Scan.darf(); Scan.auf({ x: 'beleg' }); /* am Handy gleich die Kamera */ if (da && !isWall() && matchMedia('(pointer: coarse)').matches) { const c = $('#vt-cam'); if (c) c.click(); } });
+ACT.beNeu = () => Url.gate(() => Be.form(null, null, null));
+ACT.beAuf = a => Url.gate(() => Be.auf(a.dataset.id));
+ACT.beJahr = a => { if (+a.dataset.y) { UI.p.y = +a.dataset.y; UI.render(); } };
+ACT.beLos = () => Url.gate(() => Be.los(Be.offen(Be.von(Be.jahr())).map(b => b.id)));
+ACT.beBox = () => Url.gate(() => Be.einr());
+ACT.beKita = a => Url.gate(() => Be.kitaAuf(a.dataset.m));
+ACT.beKitaNeu = () => Url.gate(() => Vt.form(null, { k: 'kita', t: 'Kita-Beitrag' }));
+ACT.vtTab = a => { UI.p.t = a.dataset.v; UI.render(); const v = $('#view'); if (v) v.scrollTop = 0; };
+ACT.beSeite = () => Url.gate(() => UI.go('vertrag', { t: 'st' }));
 
 /* ===== 📹 Videoanruf: Wand-Tablet ↔ Handy (und Handy ↔ Handy der Familie)
    Bild und Ton gehen direkt von Gerät zu Gerät (WebRTC, immer verschlüsselt) – nichts läuft über einen fremden Dienst mit, nichts wird aufgezeichnet.
