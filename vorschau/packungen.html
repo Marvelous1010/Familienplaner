@@ -4571,118 +4571,138 @@ const Ang = {
    für die ganze Familie, für jeden weiteren Zettel, im Regal und im Ladenplan. Jeder Laden hat seine eigenen: bz/k/<Laden>/<Name der Sache> = { b: Bild im Bildspeicher, q: Quelle, s: Seite, n: Produkt }
    oder { z: 1 } = „Egal welche“: Es bleibt beim allgemeinen Bild, und die App fragt nicht noch einmal.
    Die Packungen kommen aus dem Regal (55f_regal.js: Lidl aus Open Food Facts, Penny von der Seite des Ladens). Für andere Läden und zum Weitersuchen fragt das Gerät Open Food Facts – nur mit dem Namen der Sache. */
-/* Andere Formen derselben Sache, je Zeile: Sachen>andere Sache=Knopf|… (Schlüssel aus EKT; hinter dem Doppelpunkt Wörter, die dort vorn stehen sollen) */
+/* Andere Formen derselben Sache, je Zeile: Sachen>andere Sache=Knopf|… (Schlüssel aus EKT; hinter dem Doppelpunkt Wörter, die dort vorn stehen sollen).
+   + = eine andere Sorte: Die zeigt die App nur, wenn der Eintrag allgemein ist („Käse“ → Parmesan, aber nicht bei „Gouda“) */
 const PK_ART = `
-fleischwurst>wurst=In Scheiben:lyoner,mortadella,kinder,gesicht|haehnchenbrust=Geflügel
-wurst>fleischwurst=Am Stück|salami=Salami|schinken=Schinken|leberwurst=Zum Streichen
+fleischwurst>wurst=In Scheiben:lyoner,mortadella,kinder,gesicht
+wurst>fleischwurst=Am Stück|+salami=Salami|+schinken=Schinken|+leberwurst=Zum Streichen
 salami>landjaeger=Minisalami
 landjaeger>salami=Salami
 schinken>speck=Speck & Würfel
 speck>schinken=Schinken
 haehnchen>haehnchenbrust=Brust|haehnchenschenkel=Schenkel & Flügel|nuggets=Nuggets
-haehnchenbrust>haehnchen=Andere Teile|haehnchenschenkel=Schenkel & Flügel|nuggets=Nuggets
+haehnchenbrust>haehnchen=Andere Teile|haehnchenschenkel=Schenkel & Flügel
 haehnchenschenkel>haehnchen=Andere Teile|haehnchenbrust=Brust
-nuggets>haehnchenbrust=Hähnchenbrust|veggie=Veggie
-hackfleisch>mett=Mett|frikadelle=Frikadellen|veggie=Veggie
+nuggets>haehnchenbrust=Hähnchenbrust
+hackfleisch>mett=Mett|frikadelle=Frikadellen
 mett>hackfleisch=Hackfleisch
-frikadelle>hackfleisch=Hackfleisch|cevapcici=Cevapcici|veggie=Veggie
-steak schnitzel kotelett gulasch spareribs fleisch2>steak=Steak|schnitzel=Schnitzel|kotelett=Kotelett|gulasch=Gulasch|spareribs=Spareribs|fleisch2=Braten
-wuerstchen bratwurst krakauer weisswurst>wuerstchen=Wiener & Bockwurst|bratwurst=Bratwurst|krakauer=Krakauer|weisswurst=Weißwurst|veggie=Veggie
-leberwurst>wurst=In Scheiben|terrine=Pastete
-fisch>lachs=Lachs|raeucherlachs=Räucherlachs|fischstaebchen=Fischstäbchen|thunfisch=Thunfisch|hering=Hering|garnelen=Garnelen
+frikadelle>hackfleisch=Hackfleisch|cevapcici=Cevapcici
+steak schnitzel kotelett gulasch fleisch2>steak=Steak|schnitzel=Schnitzel|kotelett=Kotelett|gulasch=Gulasch|fleisch2=Braten
+wuerstchen bratwurst krakauer>wuerstchen=Wiener & Bockwurst|bratwurst=Bratwurst|krakauer=Krakauer
+leberwurst>wurst=In Scheiben
+fisch>+lachs=Lachs|+raeucherlachs=Räucherlachs|fischstaebchen=Fischstäbchen|+thunfisch=Thunfisch|+hering=Hering|+garnelen=Garnelen
 lachs>raeucherlachs=Geräuchert|fisch=Anderer Fisch
 raeucherlachs>lachs=Frisch & tiefgekühlt
 fischstaebchen>fisch=Fischfilet
-thunfisch hering sardinen>thunfisch=Thunfisch|hering=Hering|sardinen=Sardinen
-garnelen>muscheln=Muscheln|surimi=Surimi
-milch>hafermilch=Pflanzlich|kakaodrink=Kakao|buttermilch=Buttermilch
+hering>sardinen=Sardinen
+sardinen>hering=Hering
+milch>hafermilch=Pflanzlich|kakaodrink=Milchdrinks|buttermilch=Buttermilch
 hafermilch>milch=Kuhmilch
 kakaodrink>kakao=Zum Anrühren
 kakao>kakaodrink=Fertig zum Trinken
-joghurt naturjoghurt fruchtjoghurt skyr>naturjoghurt=Natur|fruchtjoghurt=Mit Frucht|skyr=Skyr|joghurt=Andere Joghurts
+joghurt>naturjoghurt=Natur|fruchtjoghurt=Mit Frucht|skyr=Skyr
+naturjoghurt fruchtjoghurt>joghurt=Andere Joghurts|naturjoghurt=Natur|fruchtjoghurt=Mit Frucht|skyr=Skyr
+skyr>naturjoghurt=Naturjoghurt|joghurt=Joghurt
 quark>huettenkaese=Körnig|skyr=Skyr
 sahne schmand spruehsahne kaffeesahne>sahne=Süße Sahne|schmand=Saure Sahne|spruehsahne=Zum Sprühen|kaffeesahne=Für Kaffee
-kaese>scheibenkaese=In Scheiben|reibekaese=Gerieben|minikaese=Kleine Käse|camembert=Weichkäse|parmesan=Parmesan|ziegenkaese=Ziegenkäse|blaukaese=Blauschimmel
+kaese>scheibenkaese=In Scheiben|reibekaese=Gerieben|minikaese=Kleine Käse|+camembert=Weichkäse|+parmesan=Parmesan|+ziegenkaese=Ziegenkäse|+blaukaese=Blauschimmel
 scheibenkaese>kaese=Gouda & Co.|reibekaese=Gerieben|minikaese=Kleine Käse
 reibekaese>parmesan=Parmesan|mozzarella=Mozzarella|kaese=Gouda & Co.
 parmesan>reibekaese=Gerieben
 minikaese>scheibenkaese=In Scheiben|kaese=Gouda & Co.
-camembert blaukaese ziegenkaese>camembert=Weichkäse|blaukaese=Blauschimmel|ziegenkaese=Ziegenkäse
-mozzarella>reibekaese=Gerieben|feta=Feta
-feta halloumi>feta=Feta & Hirtenkäse|halloumi=Zum Grillen|ziegenkaese=Ziegenkäse
+mozzarella>reibekaese=Gerieben
+feta>halloumi=Zum Grillen
+halloumi>feta=Feta & Hirtenkäse
 frischkaese>huettenkaese=Körnig|mascarpone=Mascarpone
 huettenkaese>frischkaese=Frischkäse|quark=Quark
 butter margarine kraeuterbutter>butter=Butter|margarine=Margarine|kraeuterbutter=Kräuterbutter
-pudding milchreis wackelpudding tiramisu>pudding=Pudding|milchreis=Milchreis|wackelpudding=Wackelpudding|tiramisu=Tiramisu|vanillesosse=Vanillesoße
-vanillesosse>pudding=Pudding
-nudeln spiralnudeln spaghetti farfalle>spaghetti=Spaghetti|spiralnudeln=Fusilli|nudeln=Penne & Co.|farfalle=Bandnudeln & mehr|tortellini=Gefüllt|lasagne=Lasagne|spaetzle=Spätzle
-tortellini ravioli maultaschen gnocchi spaetzle schupfnudeln>tortellini=Tortellini|ravioli=Ravioli|gnocchi=Gnocchi|maultaschen=Maultaschen|spaetzle=Spätzle|schupfnudeln=Schupfnudeln
-lasagne>fertiggericht=Fertiggerichte|nudeln=Nudeln
-pizza pizzabaguette flammkuchen>pizza=Pizza|pizzabaguette=Baguettes|flammkuchen=Flammkuchen|pizzateig=Teig
-pizzateig blaetterteig>pizzateig=Pizzateig|blaetterteig=Blätterteig|hefe=Hefe
-brot vollkornbrot>vollkornbrot=Vollkorn|brot=Anderes Brot|toast=Toast|baguette=Baguette|fladenbrot=Fladenbrot|knaeckebrot=Knäckebrot
-toast>broetchen=Brötchen|brot=Brot
-broetchen>milchbroetchen=Süße Brötchen|baguette=Baguette|laugenstange=Laugengebäck|burgerbroetchen=Für Burger|croissant=Croissants
-milchbroetchen croissant hefezopf>milchbroetchen=Milchbrötchen|croissant=Croissants|hefezopf=Hefezopf|broetchen=Brötchen
-baguette fladenbrot wraps>baguette=Baguette|fladenbrot=Fladenbrot|wraps=Wraps|broetchen=Brötchen
-burgerbroetchen hotdog>burgerbroetchen=Für Burger|hotdog=Für Hotdogs|broetchen=Brötchen
-laugenstange brezel>brezel=Brezeln|laugenstange=Laugengebäck|salzstangen=Salzstangen
-kuchen torte brownie muffin donut kaesekuchen apfelkuchen berliner>kuchen=Kuchen|torte=Torte|brownie=Brownies|muffin=Muffins|donut=Donuts|berliner=Berliner|kaesekuchen=Käsekuchen|apfelkuchen=Apfelkuchen
-waffeln reiswaffeln waffelschnitte>waffeln=Waffeln|waffelschnitte=Waffelschnitten|reiswaffeln=Reiswaffeln
-knaeckebrot zwieback cracker>knaeckebrot=Knäckebrot|zwieback=Zwieback|cracker=Cracker
-wasser sprudel>wasserkasten=Kasten|kokoswasser=Kokoswasser
-saft orangensaft apfelsaft traubensaft fruchtsaft2 smoothie trinkpaeckchen apfelschorle>saft=Multi & mehr|orangensaft=Orange|apfelsaft=Apfel|traubensaft=Traube|fruchtsaft2=Andere Sorten|smoothie=Smoothies|trinkpaeckchen=Trinkpäckchen|apfelschorle=Schorle
-cola limo orangenlimo zitronenlimo eistee>cola=Cola|orangenlimo=Orange|zitronenlimo=Zitrone|limo=Andere Limo|eistee=Eistee
-bier weizen radler malzbier bierkasten>bier=Pils & Co.|weizen=Weizen|radler=Radler|malzbier=Malzbier|bierkasten=Kasten
-wein rotwein weisswein rosewein sekt>rotwein=Rot|weisswein=Weiß|rosewein=Rosé|sekt=Sekt|wein=Andere Weine
+pudding>milchreis=Milchreis|wackelpudding=Wackelpudding|vanillesosse=Vanillesoße
+milchreis wackelpudding vanillesosse>pudding=Pudding
+nudeln>+spaghetti=Spaghetti|+spiralnudeln=Fusilli|+farfalle=Bandnudeln & mehr|+tortellini=Gefüllt|+lasagne=Lasagne|+spaetzle=Spätzle
+tortellini>ravioli=Ravioli
+ravioli>tortellini=Tortellini
+gnocchi>schupfnudeln=Schupfnudeln
+lasagne>fertiggericht=Fertiggerichte
+pizza>pizzabaguette=Baguettes|flammkuchen=Flammkuchen|pizzateig=Teig
+pizzabaguette flammkuchen>pizza=Pizza
+pizzateig>blaetterteig=Blätterteig
+brot>+vollkornbrot=Vollkorn|+toast=Toast|+baguette=Baguette|+fladenbrot=Fladenbrot|+knaeckebrot=Knäckebrot
+vollkornbrot>brot=Anderes Brot
+toast>broetchen=Brötchen
+broetchen>milchbroetchen=Süße Brötchen|+baguette=Baguette|+laugenstange=Laugengebäck|burgerbroetchen=Für Burger|+croissant=Croissants
+milchbroetchen>broetchen=Brötchen|hefezopf=Hefezopf
+baguette>broetchen=Brötchen|fladenbrot=Fladenbrot
+fladenbrot>wraps=Wraps
+wraps>fladenbrot=Fladenbrot
+burgerbroetchen hotdog>burgerbroetchen=Für Burger|hotdog=Für Hotdogs
+laugenstange brezel>brezel=Brezeln|laugenstange=Laugengebäck
+kuchen>+torte=Torte|+brownie=Brownies|+muffin=Muffins|+donut=Donuts|+kaesekuchen=Käsekuchen|+apfelkuchen=Apfelkuchen
+waffeln waffelschnitte>waffeln=Waffeln|waffelschnitte=Waffelschnitten
+knaeckebrot>zwieback=Zwieback
+wasser sprudel>wasserkasten=Kasten
+saft>+orangensaft=Orange|+apfelsaft=Apfel|+traubensaft=Traube|+fruchtsaft2=Andere Sorten|+smoothie=Smoothies|trinkpaeckchen=Trinkpäckchen
+apfelsaft>apfelschorle=Schorle|trinkpaeckchen=Trinkpäckchen
+orangensaft fruchtsaft2 traubensaft>saft=Multi & mehr|trinkpaeckchen=Trinkpäckchen
+apfelschorle>apfelsaft=Apfelsaft
+smoothie>fruchtsaft2=Saft
+limo>+orangenlimo=Orange|+zitronenlimo=Zitrone|+cola=Cola|+eistee=Eistee
+bier>+weizen=Weizen|+radler=Radler|+malzbier=Malzbier|bierkasten=Kasten
+wein>+rotwein=Rot|+weisswein=Weiß|+rosewein=Rosé|+sekt=Sekt
 kaffee kaffeebohnen kaffeekapseln kaffeepads loeslichkaffee eiskaffee>kaffee=Gemahlen|kaffeebohnen=Bohnen|kaffeekapseln=Kapseln|kaffeepads=Pads|loeslichkaffee=Löslich|eiskaffee=Eiskaffee
-tee kraeutertee fruechtetee>tee=Schwarz & Grün|kraeutertee=Kräuter|fruechtetee=Früchte|eistee=Eistee
+tee>kraeutertee=Kräuter|fruechtetee=Früchte
+kraeutertee fruechtetee>tee=Schwarz & Grün|kraeutertee=Kräuter|fruechtetee=Früchte
 reis>milchreis=Milchreis
 mais dosenmais>mais=Kolben|dosenmais=Aus der Dose|tkgemuese=Tiefgekühlt
 erbsen dosenerbsen>erbsen=Frisch|dosenerbsen=Aus der Dose|tkgemuese=Tiefgekühlt
 bohnengruen>kidneybohnen=Kidneybohnen|weissebohnen=Weiße Bohnen|konserve=Dose & Glas|tkgemuese=Tiefgekühlt
-kidneybohnen weissebohnen kichererbsen linsen>kidneybohnen=Kidneybohnen|weissebohnen=Weiße Bohnen|kichererbsen=Kichererbsen|linsen=Linsen
+kidneybohnen weissebohnen>kidneybohnen=Kidneybohnen|weissebohnen=Weiße Bohnen
 tomate kirschtomate>tomate=Große Tomaten|kirschtomate=Kleine Tomaten|dosentomaten=Dose & passiert
-dosentomaten tomatenmark nudelsosse>dosentomaten=Dose & passiert|tomatenmark=Tomatenmark|nudelsosse=Nudelsoße|pesto=Pesto
+dosentomaten>tomatenmark=Tomatenmark|nudelsosse=Nudelsoße
+tomatenmark>dosentomaten=Dose & passiert
+nudelsosse>pesto=Pesto|dosentomaten=Dose & passiert
 pesto>nudelsosse=Nudelsoße
 spinat rahmspinat>spinat=Blattspinat|rahmspinat=Rahmspinat
 gurke gurkenglas>gurke=Frisch|gurkenglas=Im Glas
-pilz pilzglas pfifferlinge>pilz=Frisch|pilzglas=Dose & Glas|pfifferlinge=Pfifferlinge
+pilz pilzglas>pilz=Frisch|pilzglas=Dose & Glas|pfifferlinge=Pfifferlinge
 rotkohl rotkohlglas>rotkohl=Frisch|rotkohlglas=Im Glas
 ananas pfirsich mandarine kirsche birne aprikose>dosenobst=Dose & Glas
 erdbeere himbeere heidelbeere brombeere johannisbeere>beeren=Tiefgekühlt
 petersilie schnittlauch basilikum dill rosmarin minze koriander salbei>trockenkraeuter=Getrocknet
-datteln feigen pflaume rosinen cranberry trockenobst>trockenobst=Trockenobst|rosinen=Rosinen|cranberry=Cranberrys
+datteln feigen pflaume rosinen cranberry>trockenobst=Trockenobst
+trockenobst>rosinen=Rosinen|cranberry=Cranberrys
 gemuese tkgemuese konserve>tkgemuese=Tiefgekühlt|konserve=Dose & Glas|gemuese=Frisch
 kartoffel>pommes=Pommes|kroketten=Kroketten|knoedel=Klöße|pueree=Püree
 pommes kartoffelecken kroketten roesti>pommes=Pommes|kartoffelecken=Ecken|kroketten=Kroketten|roesti=Rösti
-knoedel>pueree=Püree|germknoedel=Germknödel
-ketchup currysosse grillsosse chilisosse mayonnaise>ketchup=Ketchup|mayonnaise=Mayo|currysosse=Currysoße|grillsosse=Grillsoße|chilisosse=Chilisoße
-dressing>mayonnaise=Mayo|sosse=Andere Soßen
-sosse hollandaise suesssauer sojasosse asiazutat>sosse=Bratensoße & mehr|nudelsosse=Nudelsoße|hollandaise=Hollandaise|grillsosse=Grillsoße|suesssauer=Süß-Sauer|sojasosse=Sojasoße|asiazutat=Asia
-marmelade>pflaumenmus=Pflaumenmus|honig=Honig
-nussnougat erdnussbutter aufstrich>nussnougat=Nuss-Nougat|erdnussbutter=Erdnussbutter|aufstrich=Andere Aufstriche
-hummus dip obazda>dip=Dips|hummus=Hummus|obazda=Obazda
-oel olivenoel kokosoel>olivenoel=Olivenöl|oel=Sonnenblume & Raps|kokosoel=Kokosöl
-essig balsamico>essig=Essig|balsamico=Balsamico
-zucker puderzucker wuerfelzucker vanille suessstoff>zucker=Zucker|puderzucker=Puderzucker|wuerfelzucker=Würfelzucker|vanille=Vanillezucker|suessstoff=Süßstoff
-pfeffer paprikapulver currypulver zimt gewuerze salz trockenkraeuter>gewuerze=Andere Gewürze|trockenkraeuter=Kräuter
-mehl>backzutat=Backmischungen|staerke=Stärke|paniermehl=Paniermehl
-muesli cornflakes haferflocken>muesli=Müsli|cornflakes=Cornflakes & Co.|haferflocken=Haferflocken
-suppe eintopf bruehe>suppe=Suppe|eintopf=Eintopf|bruehe=Brühe
+ketchup>currysosse=Currysoße
+grillsosse currysosse chilisosse>grillsosse=Grillsoße|currysosse=Currysoße|chilisosse=Chilisoße
+sosse>+nudelsosse=Nudelsoße|+hollandaise=Hollandaise|+grillsosse=Grillsoße|+suesssauer=Süß-Sauer|+sojasosse=Sojasoße|+dressing=Für Salat
+nussnougat>erdnussbutter=Erdnussbutter|aufstrich=Andere Aufstriche
+erdnussbutter>nussnougat=Nuss-Nougat
+aufstrich>nussnougat=Nuss-Nougat|hummus=Hummus
+hummus dip>dip=Dips|hummus=Hummus
+oel>olivenoel=Olivenöl|kokosoel=Kokosöl
+olivenoel>oel=Andere Öle
+essig>balsamico=Balsamico
+balsamico>essig=Essig
+zucker>puderzucker=Puderzucker|wuerfelzucker=Würfelzucker|vanille=Vanillezucker|suessstoff=Süßstoff
+mehl>backzutat=Backmischungen
+muesli>haferflocken=Haferflocken|cornflakes=Cornflakes & Co.
+cornflakes haferflocken>muesli=Müsli
+suppe>eintopf=Eintopf|bruehe=Brühe
+eintopf>suppe=Suppe
 apfelmus quetschie babybrei>apfelmus=Im Glas|quetschie=Zum Quetschen|babybrei=Babybrei
-oliven antipasti>oliven=Oliven|antipasti=Antipasti
-nuesse erdnuesse cashews pistazien mandeln walnuesse haselnuesse>nuesse=Mischungen|erdnuesse=Erdnüsse|cashews=Cashews|pistazien=Pistazien|mandeln=Mandeln|walnuesse=Walnüsse|haselnuesse=Haselnüsse
-fertiggericht>ravioli=Ravioli|lasagne=Lasagne|suppe=Suppe|eintopf=Eintopf
+oliven>antipasti=Antipasti
+nuesse>+erdnuesse=Erdnüsse|+cashews=Cashews|+pistazien=Pistazien|+mandeln=Mandeln|+walnuesse=Walnüsse|+haselnuesse=Haselnüsse
+erdnuesse cashews mandeln walnuesse haselnuesse>nuesse=Mischungen
+fertiggericht>ravioli=Ravioli|lasagne=Lasagne|eintopf=Eintopf
 eis eisamstiel>eis=Packung & Becher|eisamstiel=Am Stiel
-schokolade weisseschokolade kinderschokolade pralinen>schokolade=Tafeln|weisseschokolade=Weiße|kinderschokolade=Kinder Schokolade|pralinen=Pralinen|riegel=Riegel
+schokolade>+weisseschokolade=Weiße|+kinderschokolade=Kinder Schokolade|+pralinen=Pralinen|+riegel=Riegel
 riegel kinderriegel mueslirigel>riegel=Schokoriegel|kinderriegel=Kinderriegel|mueslirigel=Müsliriegel
-chips stapelchips nachos erdnussflips salzstangen popcorn>chips=Chips|stapelchips=Stapelchips|nachos=Nachos|erdnussflips=Flips|salzstangen=Salzstangen|popcorn=Popcorn
-kekse butterkeks doppelkeks spekulatius lebkuchen>kekse=Kekse|butterkeks=Butterkekse|doppelkeks=Doppelkekse|waffelschnitte=Waffeln|lebkuchen=Lebkuchen|spekulatius=Spekulatius
-gummibaerchen lakritz marshmallow>gummibaerchen=Fruchtgummi|lakritz=Lakritz|marshmallow=Marshmallows
-bonbons lolli kaugummi>bonbons=Bonbons|lolli=Lollis|kaugummi=Kaugummi
+chips stapelchips>chips=Chips|stapelchips=Stapelchips|+nachos=Nachos|+erdnussflips=Flips
+kekse>+butterkeks=Butterkekse|+doppelkeks=Doppelkekse|+waffelschnitte=Waffeln|+lebkuchen=Lebkuchen|+spekulatius=Spekulatius
+gummibaerchen>+lakritz=Lakritz|+marshmallow=Marshmallows
+bonbons lolli>bonbons=Bonbons|lolli=Lollis
 tofu veggie>tofu=Tofu|veggie=Fleischersatz
-kartoffelsalat nudelsalat krautsalat fleischsalat eiersalat tomatensalat>kartoffelsalat=Kartoffelsalat|nudelsalat=Nudelsalat|krautsalat=Krautsalat|fleischsalat=Fleischsalat|eiersalat=Eiersalat
 `;
 const Packung = {
   LAD: 'lidl=Lidl penny=Penny aldi=Aldi rewe=Rewe edeka=Edeka netto=Netto kaufland=Kaufland norma=Norma hit=Hit globus=Globus tegut=tegut marktkauf=Marktkauf famila=Famila combi=Combi alnatura=Alnatura denns=Denns'.split(' ').map(z => z.split('=')),
@@ -4724,9 +4744,11 @@ const Packung = {
   FUELL: /^(und|mit|der|die|das|von|vom|fur|aus|ohne|in|im|nach|art|lidl|penny|packung|pack|stuck|original|klassik|klassisch|classic|frische?r?|fein(e|er|es)?|echte?r?|deutsche?r?)$/,
   NAH: { fleisch: 'kuehl', kuehl: 'fleisch', vorrat: 'suess', suess: 'vorrat brot', brot: 'suess tk', tk: 'kuehl', getr: 'kuehl', baby: 'vorrat kuehl' },
   /* die anderen Formen einer Sache: [[Sache, Beschriftung, Wörter, die dort vorn stehen]] */
-  formen(k) { if (!this._fo) { this._fo = new Map(); for (const z of PK_ART.trim().split('\n')) { const [w, r] = z.split('>'), F = r.split('|').map(x => { const [a, b] = x.split('='), [n, v] = b.split(':'); return [a, n, v ? v.split(',') : []]; }); for (const x of w.split(' ')) this._fo.set(x, (this._fo.get(x) || []).concat(F.filter(f => f[0] !== x))); } } return this._fo.get(k) || []; },
+  /* E = Eintrag (Ang.frage); + gilt nur für allgemeine Wörter */
+  passende(E) { const h = E.k && Ang.haupt(E); return this.formen(E.k).filter(f => h || !f[3]); },
+  formen(k) { if (!this._fo) { this._fo = new Map(); for (const z of PK_ART.trim().split('\n')) { const [w, r] = z.split('>'), F = r.split('|').map(x => { const [a, b] = x.split('='), [n, v] = b.split(':'); return [a.replace('+', ''), n, v ? v.split(',') : [], a[0] === '+']; }); for (const x of w.split(' ')) this._fo.set(x, (this._fo.get(x) || []).concat(F.filter(f => f[0] !== x))); } } return this._fo.get(k) || []; },
   gruppen(t, q, P) {
-    const E = Ang.frage(t), F = this.formen(E.k), W = [...new Set(norm(t).split(/[^a-z0-9]+/).filter(w => w.length > 2 && !this.FUELL.test(w)))], c = Ekb.abt(t) || guessCat(t), pz = (String(t).match(/(\d+(?:[.,]\d+)?)\s*%/) || [])[1], mg = Reg.menge(q), G = new Map([['', []], ...F.map(f => [f[0], []]), ['~', []]]);
+    const E = Ang.frage(t), F = this.passende(E), W = [...new Set(norm(t).split(/[^a-z0-9]+/).filter(w => w.length > 2 && !this.FUELL.test(w)))], c = Ekb.abt(t) || guessCat(t), pz = (String(t).match(/(\d+(?:[.,]\d+)?)\s*%/) || [])[1], mg = Reg.menge(q), G = new Map([['', []], ...F.map(f => [f[0], []]), ['~', []]]);
     const S = (E.k ? [E.y] : E.W).map(w => { const x = Ang.stamm(w); return x.length > 4 ? x : norm(w).replace(/[^a-z0-9]/g, ''); }).filter(w => w.length > 3), hs = Ang.stamm(W[W.length - 1] || ''), ober = E.k && !!EK_OBER[E.k] && Ang.haupt(E) ? .4 : 1;      // „Käse“ steht für vieles: Da zählt das Bekannteste mehr als das Wort im Namen
     for (const z of P) {
       const X = z.x.split(/[^a-z0-9]+/), f = z.k !== E.k && F.find(x => x[0] === z.k), ja = !f && Ang.passt(E, z), nah = !f && !ja && (!!E.k && z.k === E.k || S.length > 0 && S.every(w => X.some(n => n.startsWith(w) || n.endsWith(w) || Ang.stamm(n).endsWith(w)))); if (!f && !ja && !nah) continue;
@@ -4734,7 +4756,7 @@ const Packung = {
       for (const w of W) p += ober * (N.includes(w) ? 12 : M.includes(w) ? 14 : N.some(n => n.endsWith(w) || n.startsWith(w)) ? 8 : N.some(n => n.includes(w)) ? 3 : 0);
       if (z.y && z.y === E.y) p += 4 * ober; p -= Math.max(0, N.length - W.length) * 1.1 + Math.log2(z.i + 4) * 1.6; if (f && f[2].some(w => roh.includes(w))) p += 9;
       /* wo steht das Wort? Hinter „mit“ ist es nur eine Zutat, und vor Snack oder Chicken ist es nur der Geschmack */
-      const a = N0.findIndex(n => Ang.stamm(n).endsWith(hs)); if (a >= 0) { if (N0.slice(0, a).some(n => /^(mit|in|gefullt|aus|auf)$/.test(n))) p -= 12; if (/^(snack|chicken|freunde|drink|ringe?|riegel|geschmack|dressing|sticks?|bites?|burger|sandwich|wrap)$/.test(N0[a + 1] || '')) p -= 8; else if (a === N0.length - 1) p += 2; }
+      const a = N0.findIndex(n => Ang.stamm(n).endsWith(hs)); if (a >= 0) { if (!f && N0.slice(0, a).some(n => /^(mit|in|gefullt|aus|auf)$/.test(n))) p -= 12; if (/^(snack|chicken|freunde|drink|ringe?|riegel|geschmack|dressing|sticks?|bites?|burger|sandwich|wrap)$/.test(N0[a + 1] || '')) p -= 8; else if (a === N0.length - 1) p += 2; }
       if (!f && z.o.c && c && z.o.c !== c && c !== 'sonst') p -= (this.NAH[c] || '').split(' ').includes(z.o.c) ? 1.5 : 10;
       if (/\b(vegan|veggie|vegetarisch|soja|hafer|mandel)/.test(roh) && !/vegan|veggie|vegetarisch|soja|hafer|mandel/.test(norm(t))) p -= 6;
       if (pz) { const b = String(z.o.n).match(/(\d+(?:[.,]\d+)?)\s*%/); if (b) p += b[1].replace(',', '.') === pz.replace(',', '.') ? 9 : -7; } if (mg && z.o.q === mg) p += 4; G.get(f ? f[0] : ja ? '' : '~').push([p, z.o]);
@@ -4744,7 +4766,7 @@ const Packung = {
   /* alles in einer Reihe */
   rang(t, q, P) { return this.gruppen(t, q, P).flatMap(g => g.L); },
   /* gibt es dazu überhaupt etwas – genau das oder eine andere Form davon? */
-  gibt(t, P) { const E = Ang.frage(t), F = new Set(this.formen(E.k).map(f => f[0])); return P.some(z => F.has(z.k) || Ang.passt(E, z)); },
+  gibt(t, P) { const E = Ang.frage(t), F = new Set(this.passende(E).map(f => f[0])); return P.some(z => F.has(z.k) || Ang.passt(E, z)); },
   /* Knöpfe zum Eingrenzen, wenn viel zusammenkommt */
   MERK: [['Bio', /\bbio/], ['Haltbar', /\bhaltbar|\bh milch|h-milch/], ['Laktosefrei', /laktosefrei|minus l/], ['Fettarm', /fettarm|1[.,]5 ?%|\blight\b|\bleicht|balance/], ['In Scheiben', /scheiben|aufschnitt|geschnitten/], ['Gerieben', /gerieben|gratin|streuk/], ['Mini', /\bmini/], ['Vollkorn', /vollkorn/], ['Zero', /\bzero\b|zuckerfrei|ohne zucker/], ['Vegan', /\bvegan|veggie|pflanzlich/]],
   merkmale(L, da = []) { if (L.length < 9) return []; return this.MERK.map(([h, r]) => ({ h, L: L.filter(x => r.test(norm(x.t))) })).filter(g => g.L.length > 1 && g.L.length < L.length * .7 && !da.includes(g.h)); },
@@ -4797,7 +4819,7 @@ const Packung = {
     const kachel = (x, n) => { const on = !!x.w && x.w === jetzt(); return '<button type="button" class="ep-t' + (on ? ' on' : '') + '" data-n="' + n + '" aria-pressed="' + on + '"><span class="ep-i"><img src="' + esc(x.g || x.u) + '" alt=""' + (n > 5 ? ' loading="lazy"' : '') + ' decoding="async" referrerpolicy="no-referrer"><i>✓</i></span><b>' + esc(Reg.zeile1(x)) + '</b><small>' + esc(Reg.zeile2(x)) + '</small></button>'; };
     const zeig = () => {
       const G = st.G, viele = G.length > 1, f = st.f && [...G, ...st.M].find(x => x.h === st.f), sp = getComputedStyle(g).gridTemplateColumns.split(' ').length; let h = '', rest = 0; st.F = []; const reihe = X => X.map(x => { st.F.push(x); return kachel(x, st.F.length - 1); }).join('');
-      if (f) { h = reihe(f.L.slice(0, st.n)); rest = f.L.length - st.n; } else if (!viele) { h = reihe((G[0] ? G[0].L : []).slice(0, st.n)); rest = (G[0] ? G[0].L.length : 0) - st.n; }
+      if (f) { const r = viele && f !== G[0] && (this.MERK.find(m => m[0] === f.h) || [])[1], Y = r ? [...G[0].L.filter(x => r.test(norm(x.t)) && !f.L.includes(x)), ...f.L] : f.L; h = reihe(Y.slice(0, st.n)); rest = Y.length - st.n; } else if (!viele) { h = reihe((G[0] ? G[0].L : []).slice(0, st.n)); rest = (G[0] ? G[0].L.length : 0) - st.n; }
       else G.forEach((x, i) => { const n = i ? sp < 3 ? 4 : sp : Math.max(6, sp * 2); h += '<h5 class="rg-h">' + esc(x.h) + '</h5>' + reihe(x.L.slice(0, x.L.length > n + 2 ? n : n + 2)) + (x.L.length > n + 2 ? '<button type="button" class="btn ghost sm ep-m" data-f="' + esc(x.h) + '">Alle ' + x.L.length + ' zeigen</button>' : ''); });
       g.innerHTML = h + (st.F.length || st.warte ? '' : '<div class="empty sm">' + (navigator.onLine === false ? 'Ohne Internet gibt es gerade keine Packungsfotos.' : 'Dazu gibt es kein Packungsfoto.' + (einz ? '' : '<br>Tipp auf „Egal welche“, dann bleibt das jetzige Bild.')) + '</div>');
       const K = st.q ? [] : [...(viele ? G : []), ...st.M]; kn.hidden = !K.length; kn.innerHTML = K.length ? [{ h: '' }, ...K].map(x => '<button type="button" class="chip" data-f="' + esc(x.h) + '" aria-pressed="' + (x.h === (st.f || '')) + '">' + (x.h ? esc(x.h) : 'Alle') + '</button>').join('') : '';
