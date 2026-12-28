@@ -94,6 +94,10 @@ const MD_FIRMA = [
   ['Haleon', 'Konzern aus Großbritannien', [['Zähne', 'Sensodyne, Odol-med3, Dr. Best, Corega'], ['Gesundheit', 'Voltaren, Fenistil, Otriven']]],
   ['Freudenberg', 'Familienfirma aus Deutschland', [['Haushalt', 'Vileda']]]
 ];
+/* Hersteller, die viele Eigenmarken machen und selten vorn auf der Packung stehen: [wie Open Food Facts sie schreibt, was hier steht]. Dazu zählt alles aus MD_FIRMA */
+const MD_MACHER = [[/ludwig schokolade|^kruger|kruger gmbh/, 'Krüger (Ludwig Schokolade)'], [/stollwer/, 'Stollwerck'], [/\bwiha\b/, 'WIHA, gehört zu Storck'], [/altmuhltaler/, 'Altmühltaler'], [/hamker/, 'Hamker'], [/\bmeg\b|mitteldeutsche erfrischung/, 'MEG, gehört zu Lidl'], [/bruggen/, 'Brüggen'], [/\bibu\b/, 'IBU'], [/jutro/, 'Jütro'], [/bonifaz/, 'Bonifaz Kohler, gehört zu Hochland'], [/freiberger/, 'Freiberger'], [/\bnatra\b/, 'Natra'], [/\bcrux\b/, 'F.A. Crux'], [/\bdmk\b|deutsches milchkontor/, 'DMK, gehört zu Arla'], [/griesson|beukelaer/, 'Griesson – de Beukelaer'], [/sachsenmilch|alois muller/, 'Müller'], [/uelzena/, 'Uelzena'], [/hochwald/, 'Hochwald'], [/karwendel/, 'Karwendel'], [/zentis/, 'Zentis'], [/riha|wesergold/, 'riha Wesergold'], [/dalli/, 'Dalli-Werke'], [/coppenrath/, 'Coppenrath'], [/lambertz/, 'Lambertz'], [/kuchle|kuchle/, 'Küchle'], [/wernsing/, 'Wernsing'], [/homann/, 'Homann, gehört zu Müller'], [/popp/, 'Popp'], [/kuhlmann/, 'Kühlmann'], [/intersnack/, 'Intersnack'], [/lorenz/, 'Lorenz'], [/seeberger/, 'Seeberger'], [/ultje/, 'ültje, gehört zu Intersnack']];
+/* Sorten-Wörter: kommt eins nur auf einer Seite vor, ist es eine andere Sorte */
+const MD_SORTE = /nuss|mandel|traube|rosin|karamell|caramel|erdbeer|himbeer|kirsch|zitron|orang|mango|pfirsich|apfel|kokos|minz|vanill|joghurt|jogurt|chili|paprika|krauter|meerrettich|knoblauch|curry|zimt|sauer|saure|scharf|truffel|kaffee|cappuccino|macchiato|erdnuss|peanut|haselnuss|pistazi|lebkuchen|spekulatius|kipferl|zartbitter|dunkel|dark|weiss|white|light|zero|protein|vegan|kasekuchen|zwiebel|onion|cheese|essig|vinegar|sweet|ketchup|barbecue|\bbbq|senf|honig|banane|blaubeer|coconut|blueberry|salami|spinat|thunfisch|hawaii|schinken/g;
 /* ===== Marken-Detektiv =====
    Eingeben kann man eine Marke („Twix“), ein Produkt, die Ziffern unter dem Strichcode oder die Nummer im Oval, mit KI auch ein Foto davon (an Claude geht nur das Foto). Die App zeigt:
    1. günstige Zwillinge: die Eigenmarken der Läden, deren Nährwerte und Zutaten dem Original am nächsten kommen. Ob sie gleich schmecken, kann die App nicht wissen, und das sagt sie dazu.
@@ -136,6 +140,8 @@ const Dtk = {
     for (const f of MD_FIRMA) { for (const [, l] of f[2]) for (const n of l.split(', ')) add(n, f); for (const n of (f[3] || '').split(', ').filter(Boolean)) add(n, f); if (!G.has(this.schl(f[0]))) G.set(this.schl(f[0]), { f, m: f[0], firma: 1 }); } this._f = { G, E1 }; return this._f;
   },
   firma(q) { const { G, E1 } = this.firmen(), T = this.schl(q).split('_').filter(Boolean); for (let n = T.length; n > 0; n--) { const k = T.slice(0, n).join('_'), x = G.get(k); if (x && (n === T.length || !E1.has(k))) return x; } return null; },
+  /* steht unter den Marken einer Packung ein bekannter Hersteller? */
+  macher(b, m) { const n = norm(b), x = MD_MACHER.find(z => z[0].test(n)); if (x) return x[1]; const f = this.firmen().G.get(this.schl(b)); return f && f.f[0] && this.schl(f.m) !== this.schl(m) && !this.eig().has(this.schl(b)) ? f.f[0] : ''; },
   sauber: s => String(s || '').replace(/[<>]/g, '').replace(/\s+/g, ' ').trim(),
   schl: s => norm(s).replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, ''),
   /* ein Treffer: t Name, m Marke, q Menge, l Laden, e 1 = Eigenmarke, a Art, w Werke, b Bild, c Strichcode, v [kcal, Fett, Kohlenhydrate, Eiweiß] je 100 g, n dieselben mit gesättigten Fetten, Zucker und Salz (null = unbekannt), z Zutaten, k Gruppen (die genaueste zuletzt), h Hersteller laut Packung, u wie oft gesucht */
@@ -147,7 +153,7 @@ const Dtk = {
     /* „Milbona/Lidl Milchreis Classic 20277673“ → „Milchreis Classic“ */
     let n = roh.replace(/\s+\d{8,13}$/, ''); const vorn = [...B, m, ...Object.keys(MD_LADEN)].filter(Boolean).map(norm).sort((a, z) => z.length - a.length); for (let i = 0; i < 3; i++) { const v = vorn.find(z => norm(n).startsWith(z) && /^[\s\/,–-]/.test(n.slice(z.length)) && n.length > z.length + 3); if (!v) break; n = n.slice(v.length).replace(/^[\s\/,–-]+/, ''); }
     if (/[A-ZÄÖÜ]{4}/.test(n) && n === n.toUpperCase()) n = n.toLowerCase().replace(/(^|[\s(-])\S/g, z => z.toUpperCase()); n = n.replace(/^[a-zäöü]/, z => z.toUpperCase()); const b = String(x.image_front_url || '');
-    const H = [...new Set(B.filter(b => { const k = this.schl(b); return MD_NAME[k] !== '' && !MD_LADEN[k.replace(/_/g, ' ')] && !E0.has(this.schl(MD_NAME[k] || b)) && k !== this.schl(m); }).map(b => (b === b.toLowerCase() ? b.replace(/-/g, ' ').replace(/(^|\s)\S/g, y => y.toUpperCase()) : b).replace(/\s+(gmbh|ag|kg|co|se|ohg|e\.? ?g)\b.*$/i, '')))];
+    const H = [...new Set(B.map(b => this.macher(b, m)).filter(Boolean))];
     return { t: (n || roh || (art ? art[1] : '')).slice(0, 90), m: m.slice(0, 40), q: this.sauber(x.quantity).slice(0, 20).replace(/^1\s?pcs$/, ''), l: e || (S0.length === 1 ? S0[0] : ''), e: e ? 1 : 0, a: art ? art[1] : 'Anderes', w, c: String(x.code || ''), v: v.every(y => y !== null) && v[0] > 0 ? v : null, n: v[0] > 0 && v[1] !== null && v[2] !== null ? [v[0], v[1], z('saturated-fat'), v[2], z('sugars'), v[3], z('salt')] : null, z: (Array.isArray(x.ingredients_tags) ? x.ingredients_tags : []).map(String).filter(y => /^en:[a-z0-9-]+$/.test(y)).map(y => y.slice(3)).slice(0, 60), k: (Array.isArray(x.categories) ? x.categories : []).map(String).filter(y => /^en:[a-z0-9-]+$/.test(y)).map(y => y.slice(3)), h: H.slice(0, 2).join(' / ').slice(0, 50), u: +x.unique_scans_n || 0, b: /^https:\/\/images\.openfoodfacts\.org\/[^"'<>\s]+$/.test(b) ? b.replace(/\.\d{3}\.jpg$/, '.200.jpg') : '' };
   },
   /* fast dieselben Nährwerte? */
@@ -159,8 +165,11 @@ const Dtk = {
   naehe(a, b) {
     if (!a.n || !b.n || a.c === b.c) return null; const E = [[.03, 8], [.05, .7], [.08, .6], [.04, 1.5], [.06, 1.5], [.08, .4], [.2, .08]], G = [1, 1.4, .8, 1, 1.4, 1, .5]; let s = 0, g = 0;
     a.n.forEach((x, i) => { const y = b.n[i]; if (x == null || y == null) return; const d = Math.abs(x - y) / Math.max(E[i][1], x * E[i][0]); s += G[i] * Math.max(0, Math.min(1, 1 - (d - 1) / 5)); g += G[i]; });
-    const N = s / g, A = new Set(a.z), B = new Set(b.z); if (A.size < 5 || B.size < 5) return { g: N * .96, n: N, z: null };
-    let gem = 0; for (const y of A) if (B.has(y)) gem++; const Z = gem / (A.size + B.size - gem); return { g: N * .68 + Z * .32, n: N, z: Z };
+    const N = s / g, A = new Set(a.z), B = new Set(b.z); let Z = null, gem = 0; if (A.size > 4 && B.size > 4) { for (const y of A) if (B.has(y)) gem++; Z = gem / (A.size + B.size - gem); }
+    /* unbekannte Zutaten zählen wie mittelmäßig passende; eine andere Sorte oder eine Mischung kostet etwas, dieselbe genaue Gruppe bringt etwas */
+    const w = t => new Set(norm(t).match(MD_SORTE) || []), wa = w(a.t), wb = w(b.t), roh = a.z.join(' '); let m = 0; for (const y of wb) if (!wa.has(y) && !(y === 'caramel' || y === 'karamell') ) m += .07; for (const y of wa) if (!wb.has(y)) m += .07; if (/\bmix|sorten|mischung|auswahl/i.test(b.t) && !/\bmix|sorten|mischung/i.test(a.t)) m += .08; if (/[àâçèêîôûœ]|\b(aux|et|pour|with|and|con|de)\b/i.test(b.t)) m += .03;
+    const letzte = a.k[a.k.length - 1]; if (letzte && !b.k.includes(letzte)) m += .04;
+    return { g: Math.max(0, Math.min(1, N * .68 + (Z == null ? .42 : Math.min(1, Z * 1.25)) * .32 - Math.min(m, .25))), n: N, z: Z };
   },
   /* Eigenmarken aus derselben Gruppe holen: erst die genaueste, dann die nächstgröbere, bis genug da sind */
   async zwillinge(p, nr) {
@@ -175,22 +184,33 @@ const Dtk = {
   /* die nächsten zuerst, je Laden und Name nur einmal; zu einer Eigenmarke auch die Originale */
   ordne(p, L) {
     const werk = new Set(p.w), da = new Set(); return L.filter(x => x.e || p.e).map(x => { const y = this.naehe(p, x), w = x.w.some(z => werk.has(z)); return y ? { x, ...y, w, r: y.g + (w ? .12 : 0) } : null; }).filter(y => y && y.g >= .5).sort((a, b) => b.r - a.r || b.x.u - a.x.u)
-      .filter(({ x }) => { const k = x.l + '|' + this.schl(x.m) + '|' + this.schl(x.t).slice(0, 24); return !da.has(k) && da.add(k); });
+      .filter(({ x }) => { const k = x.l + '|' + this.schl(x.t).slice(0, 22); return !da.has(k) && da.add(k); });
   },
-  stufe: y => y.g >= .86 ? ['g', '≈ fast gleich'] : y.g >= .72 ? ['y', 'sehr ähnlich'] : ['n', 'ähnlich'],
+  stufe: y => y.g >= .8 ? ['g', '≈ fast gleich'] : y.g >= .68 ? ['y', 'sehr ähnlich'] : ['n', 'ähnlich'],
 
   /* ---- Suchen ---- */
   /* welcher Treffer ist gemeint? Der Name zählt am meisten, dann die Marke, dann wie oft er gesucht wird; ohne Nährwerte lässt sich nichts vergleichen */
   beste(L, q) {
-    const Q0 = this.schl(q), rang = x => { const t = this.schl(x.t), m = this.schl(x.m); return (t === Q0 || m + '_' + t === Q0 ? 6 : t.startsWith(Q0 + '_') && t.length < Q0.length + 9 ? 4.5 : (m + '_' + t).startsWith(Q0) ? 3 : ('_' + t + '_').includes('_' + Q0 + '_') ? 2 : m === Q0 ? 1.5 : 0) + (x.n ? 2 : 0) + (x.k.length > 3 ? .7 : 0) + (x.z.length > 4 ? .4 : 0) + Math.min(1.2, Math.log10(1 + x.u) / 2.4) - (/eis|ice|glace|mini|white|protein|drink/.test(t) && !/eis|ice|mini|white|protein|drink/.test(Q0) ? 1.2 : 0); };
+    const F0 = this.firma(q), mk = F0 ? this.schl(F0.m).split('_') : [], T = this.schl(q).split('_').filter(Boolean), rest = F0 && T.slice(0, mk.length).join('_') === mk.join('_') ? T.slice(mk.length) : T, nur = !rest.length;
+    const rang = x => {
+      const alle = this.schl(x.m + ' ' + x.t).split('_').filter(Boolean), t = this.schl(x.t).split('_').filter(y => y && !mk.includes(y)), hat = y => t.some(z => z === y || y.length > 4 && (z.startsWith(y) || y.startsWith(z) && z.length > 4)), r = rest.filter(hat).length, mehr = t.filter(y => !rest.includes(y) && !/^\d/.test(y) && !/^(original|classic|klassik|klassisch|natur|pur|der|die|das|mit|und|g|ml|l|kg|stuck|x|xxl|vorteilspack)$/.test(y)).length;
+      return (nur ? (mk.every(y => alle.includes(y)) ? 3 : 0) : r / rest.length * 5) + (!nur && mk.length && mk.every(y => alle.includes(y)) ? 1.5 : 0) - Math.min(nur ? 2 : 1.4, mehr * (nur ? .6 : .3)) + (/original|classic|klassik|natur|alpenmilch|\bpur\b/.test(norm(x.t)) ? .6 : 0) - (/protein|light|zero|vegan|eis\b|ice|glace|mini|white|drink|mix/.test(norm(x.t)) && !/protein|light|zero|vegan|eis|ice|mini|white|drink|mix/.test(norm(q)) ? 1.3 : 0) + (x.n ? 2 : 0) + (x.k.length > 3 ? .7 : 0) + (x.z.length > 4 ? .8 : 0) + Math.min(1.5, Math.log10(1 + x.u) / 2) - (x.e ? .5 : 0);
+    };
     return L.map(x => [rang(x), x]).sort((a, b) => b[0] - a[0]);
+  },
+  /* Treffer zu einem Namen: erst alle Wörter, bei wenig Treffern das Produkt ohne die Marke und die Marke allein */
+  async treffer(q, nr) {
+    const D0 = ' AND countries:"en:germany"', F0 = this.firma(q), W = t => t.replace(/[’‘´`]/g, "'").replace(/["\\()[\]{}:*?~^/&|!+-]/g, ' ').replace(/\b(AND|OR|NOT)\b/g, ' ').replace(/\s+/g, ' ').trim(), M1 = new Map(), voll = W(q), mk = F0 && !F0.firma ? W(F0.m) : ''; let rest = ''; if (mk && this.schl(voll).startsWith(this.schl(mk) + '_')) rest = voll.split(' ').slice(mk.split(' ').length).join(' ');
+    for (const w of [...new Set([voll, rest, mk])]) { if (!w || w.length < 2) continue; const r = await this.frag(w + D0, 60); if (nr !== this._nr) return null; for (const x of r.L) if (x.t && !M1.has(x.c)) M1.set(x.c, x); if ([...M1.values()].filter(x => x.n).length > 7) break; }
+    return this.einzeln([...M1.values()]);
   },
   async such(q) {
     q = this.sauber(q).slice(0, 80); if (q.length < 2) return; const nr = ++this._nr, F0 = this.firma(q), E0 = this.eig().get(this.schl(q)), st = this.st = { q, P: null, W: null, D: null, F: F0, E: E0 ? { l: E0[0], m: E0[1] } : null, art: '', lad: 'such', err: '' }; Spar.mal(); const c = this.nummer(q), e = this.ean(q);
     try {
-      if (c) return await this.werk(c, null, nr); const D0 = ' AND countries:"en:germany"', w = q.replace(/["\\()[\]{}:*?~^/&|!+-]/g, ' ').replace(/\b(AND|OR|NOT)\b/g, ' ').replace(/\s+/g, ' ').trim(); if (!e && !w) return;
-      const r = await this.frag(e ? 'code:"' + e + '"' : w + D0, e ? 3 : 60); if (nr !== this._nr) return; const L = this.einzeln(r.L.filter(x => e || x.t)); if (e && L.length) return await this.ding(L[0], nr);
-      const B = this.beste(L, q), marke = F0 || !E0 && B.length && B[0][0] > 6; if (marke && B.length && B[0][1].n && B[0][0] > 4) { st.S = B.slice(0, 9).map(z => z[1]); return await this.ding(B[0][1], nr); } st.P = B.map(z => z[1]); st.e = e;
+      if (c) return await this.werk(c, null, nr); if (e) { const r = await this.frag('code:"' + e + '"', 3); if (nr !== this._nr) return; if (r.L.length) return await this.ding(r.L[0], nr); st.P = []; st.e = 1; return; }
+      const L = await this.treffer(q, nr); if (!L || nr !== this._nr) return; const B = this.beste(L, q);
+      /* bei einer bekannten Marke gleich das wahrscheinlichste Produkt zeigen, sonst wählen lassen */
+      if (F0 && B.length && B[0][1].n && B[0][0] > 4.5) { st.S = B.filter(z => z[1].n && z[0] > 2.5).slice(0, 10).map(z => z[1]); return await this.ding(B[0][1], nr); } st.P = B.map(z => z[1]);
     } catch (x) { if (nr === this._nr) st.err = String(x.message || x).slice(0, 80); Log.add('Detektiv: ' + (x.message || x)); } finally { if (nr === this._nr) { st.lad = ''; Spar.mal(); } }
   },
   /* ein Produkt: gleich zeigen, die Zwillinge kommen nach */
@@ -245,11 +265,11 @@ const Dtk = {
   liste(n) { const x = this.st.W && this.st.W.L[n], l = Ls.shop()[0]; if (!x || !l) return toast('Dafür braucht es eine Einkaufsliste', { bad: true }); const t = [x.m, x.t].filter(Boolean).join(' ').slice(0, 80); Ls.neu(l.id, t, '', x.l ? { n: 'bei ' + Pro.von(x.l).n.replace(/ Süd$/, '') } : {}); Snd.ok(); toast('🛒 ' + esc(t) + ' steht auf der Liste'); }
 };
 (async () => {
-  const Q = ['Twix', 'Nutella', 'Milka', 'Haribo Goldbären', 'Coca-Cola', 'Pringles', 'Philadelphia', 'Müller Milchreis', 'Knoppers', 'Kellogg’s Cornflakes', 'Heinz Ketchup', 'Red Bull', 'Kinder Riegel', 'Oreo', 'Barilla Spaghetti'];
+  const Q = ['Twix', 'Kellogg’s Cornflakes', 'Pringles', 'Müller Milchreis', 'Snickers', 'Milka', 'Haribo Goldbären', 'TUC', 'Prinzen Rolle', 'Iglo Fischstäbchen', 'Original Wagner Salami', 'Rama', 'Capri-Sun', 'Thomy Mayonnaise', 'Nesquik', 'Toffifee', 'Barilla Spaghetti', 'Leibniz Butterkeks'];
   for (const q of Q) {
     try {
-      await Dtk.such(q); const st = Dtk.st, p = st.D && st.D.p; P('## ' + q + ' | ' + (st.F ? st.F.f[0] : '-') + ' | ' + (p ? p.m + ' ' + p.t + ' ' + p.q + ' ' + JSON.stringify(p.n) + ' k:' + p.k.slice(-3).join('>') : 'AUSWAHL ' + (st.P || []).slice(0, 5).map(x => x.m + ' ' + x.t).join(' ; ')) + (st.err ? ' FEHLER ' + st.err : ''));
-      if (p) for (const y of (st.D.Z || []).slice(0, 7)) P('   ' + y.g.toFixed(2) + ' n' + y.n.toFixed(2) + ' z' + (y.z == null ? '-' : y.z.toFixed(2)) + (y.w ? ' WERK' : '') + ' ' + y.x.l + ' | ' + y.x.m + ' | ' + y.x.t + ' | ' + y.x.q + (y.x.h ? ' | von ' + y.x.h : '') + ' ' + JSON.stringify(y.x.n));
+      await Dtk.such(q); const st = Dtk.st, p = st.D && st.D.p; P('## ' + q + ' | ' + (st.F ? st.F.f[0] : '-') + ' | ' + (p ? p.m + ' ' + p.t + ' ' + p.q + ' ' + JSON.stringify(p.n) + ' k:' + p.k.slice(-2).join('>') + ' | auch: ' + (st.D.S || []).slice(1, 5).map(x => x.t).join(' ; ') : 'AUSWAHL ' + (st.P || []).slice(0, 5).map(x => x.m + ' ' + x.t).join(' ; ')) + (st.err ? ' FEHLER ' + st.err : ''));
+      if (p) for (const y of (st.D.Z || []).slice(0, 7)) P('  ' + y.g.toFixed(2) + ' n' + y.n.toFixed(2) + ' z' + (y.z == null ? '-' : y.z.toFixed(2)) + (y.w ? ' WERK' : '') + ' ' + y.x.l + ' | ' + y.x.m + ' | ' + y.x.t + (y.x.h ? ' | von ' + y.x.h : ''));
     } catch (e) { P('## ' + q + ' FEHLER ' + e.message); }
   }
   P('Anfragen: ' + _n + ' FERTIG');
