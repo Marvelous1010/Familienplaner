@@ -1,0 +1,257 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>Pruefung</title></head><body><pre id="o"></pre><script>
+const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ß/g, 'ss').trim(), esc = s => String(s), LS = { get: (k, d) => d, set() { } }, UI = { p: {} }, Spar = { mal() { } }, Log = { add() { } }, $ = () => null, ic = () => '', Pro = { von: l => ({ n: l, f: '', s: '' }) }, Ekb = {}, joinDe = a => a.join(', ');
+let _n = 0; async function imgFetch(u, ms) { _n++; await new Promise(r => setTimeout(r, 350)); return fetch(u, { credentials: 'omit', referrerPolicy: 'no-referrer' }); }
+const out = document.getElementById('o'), P = t => { out.textContent += t + '\n'; };
+/* ===== Firmen und Marken für den Marken-Detektiv (55l) =====
+   MD_EIGEN: Eigenmarken der Läden, so geschrieben wie auf der Packung.
+   MD_PRE: Anfang der Strichcodes, die ein Händler für seine eigenen Sachen benutzt. So erkennt die App auch Eigenmarken, die hier noch nicht stehen.
+   MD_FIRMA: wem welche Marke gehört und was die Firma in Deutschland sonst noch verkauft, die bekanntesten zuerst (Stand Dezember 2026). Ein „!“ vor dem Namen: nur, wenn genau das gesucht wird, weil das Wort auch etwas anderes heißt. */
+const MD_EIGEN = {
+  lidl: 'Milbona, Dulano, Metzgerfrisch, Landjunker, Grillmeister, Chef Select, Vemondo, BioOrganic, Bio Organic, Deluxe, Pilos, Envia, Goldessa, Merivio, Linessa, Gelatelli, Bon Gelati, McEnnedy, Vitasia, Baresa, Freshona, Alesto, Snack Day, Freeway, Solevita, Saskia, Crownfield, Bellarom, Fin Carré, J.D. Gross, Favorina, Kania, Maribel, Golden Sun, Combino, Italiamo, Eridanous, Sol & Mar, El Tequito, Tastino, Lupilu, Culinea, Trattoria Alfredo, Ocean Sea, Ocean Trader, Nautica, Belbake, Sondey, Oaklands, Mister Choc, Sportyfeel, Choco Nussa, Sweet Corner, Sugarland, Kong Strong, Vitafit, Perlenbacher, Grafenwalder, Argus, Finkbräu, Harvest Basket, Primadonna, Vita D’or, Naturis, Monissa, Realvalle, Newgate, Lord Nelson, Next Level Meat, Cien, Dentalux, W5, Formil, Doussy, Floralys, Orlando, Coshida, Crusti Croc, Tower, Master Crumble, Mcennedy American Way',
+  aldi: 'Milsani, Milfina, Desira, GUT bio, Meine Metzgerei, Gut Drei Eichen, Almare, Almare Seafood, Golden Seafood, Be Light, Emporium, Lyttos, Hofburger, Alpenmark, Wonnemeyer, Ofterdinger, Moser Roth, Choceur, Grandessa, Barissimo, Amaroy, Happy Harvest, King’s Crown, Le Gusto, Rio d’Oro, Bellasan, Farmer, Farmer Naturals, Knusperone, Goldähren, Backbox, Gourmet, Gourmet Finest Cuisine, Sweet Valley, River, Quellbrunn, Asia Green Garden, Mamia, My Vay, Cucina, Cucina Nobile, Trader Joe’s, Roi de Trèfle, Biscotto, Sweetland, Sun Snacks, Snack Fun, Nutoka, Golden Bridge, Topstar, Flying Power, Aqua Culinaris, Karlskrone, Maternus, Schultenbräu, Moreno, Expressi, Westminster, Casa Morando, Bon-Ri, Kim, Delikato, Gartenkrone, Tamara, Tandil, Una, Almat, Akuta, Lacura, Ombra, Biocura, Eurodont, Kokett, Cachet, Romeo, Shah, Riggano, All Seasons, Mein Veggie Tag, Karina, Sportness Nutrition, Pizz’Ah, Mike Mitchell’s, Bramwells, Back Family, Burlander',
+  penny: 'Penny, Penny Ready, Naturgut, Best Moments, Food for Future, Mühlengold, San Fabio, Butcher’s, Chocola, Elitess, Penny to go', rewe: 'ja!, ja, REWE Beste Wahl, REWE Bio, REWE Feine Welt, REWE Regional, REWE to go, REWE Bio + vegan, Wilhelm Brandenburg, REWE',
+  netto: 'Gutes Land, BioBio, Gut Ponholz, Mondo Italiano, Hofmaier, Viva Vital, Schokoliebe, Clarkys, Cafèt, Fruchtstern, Kornmühle, Satrup', edeka: 'Gut & Günstig, Edeka, Edeka Bio, Edeka Italia, Edeka Selection, Edeka Herzstücke, Bauerngut, Gutfleisch, Genussmomente, Edeka España, Edeka La France, Unsere Heimat',
+  kaufland: 'K-Classic, K-Bio, K-take it veggie, K-Favourites, K-Purland, K-Wertschätze, K-Free, K-to go', norma: 'Landfein, Bio Sonne, Nora', dm: 'dmBio, Balea, Denkmit, babylove, alverde, Dontodent, Profissimo, Mivolis, Sportness', rossmann: 'enerBiO, Isana, Domol, Babydream, Alterra, Prokudent, altapharma, Winston, facelle'
+};
+const MD_PRE = { 4316268: 'netto', 4311501: 'edeka', 4311527: 'edeka', 4311532: 'edeka', 4311596: 'edeka', 4337185: 'kaufland', 4063367: 'kaufland', 4337256: 'rewe', 4388840: 'rewe', 4388844: 'rewe', 4388858: 'rewe', 4388860: 'rewe', 4066447: 'dm', 4058172: 'dm', 4067796: 'dm', 4010355: 'dm', 4305615: 'rossmann', 4068134: 'rossmann', 4061458: 'aldi', 4061459: 'aldi', 4061461: 'aldi', 4061462: 'aldi', 4061463: 'aldi', 4061464: 'aldi', 4088500: 'aldi', 4088600: 'aldi', 4047247: 'aldi', 4056489: 'lidl', 4335619: 'lidl' };
+const MD_FIRMA = [
+  ['Mars', 'Familienfirma aus den USA', [['Süßes', 'Twix, Snickers, !Mars, Bounty, Milky Way, M&M’s, Balisto, Maltesers, Celebrations, Skittles'], ['Kaugummi', '!Extra, Airwaves, !Orbit, Hubba Bubba'], ['Frühstück & Snacks', 'Kellogg’s, Pringles, Cheez-It, Pop-Tarts, !Kind'], ['Kochen', 'Ben’s Original, Mirácoli'], ['Fürs Tier', 'Whiskas, Pedigree, Sheba, !Cesar, Frolic, Kitekat, Chappi, Royal Canin, Dreamies, Catsan']], 'Raider, Choco Krispies, Frosties, Smacks, Tresor, Wrigley, Wrigley’s'],
+  ['Ferrero', 'Familienfirma aus Italien', [['Süßes', 'nutella, kinder, duplo, hanuta, Ferrero Rocher, Raffaello, Mon Chéri, Giotto, Yogurette, Ferrero Küsschen, Tic Tac']], 'kinder Schokolade, kinder bueno, kinder Riegel, Milchschnitte, kinder Pingui, Kinder Country, Überraschungsei'],
+  ['Mondelez', 'Konzern aus den USA', [['Schokolade', 'Milka, Toblerone, Daim, Côte d’Or, Cadbury'], ['Kekse & Snacks', 'Oreo, TUC, Mikado, belVita, !LU'], ['Käse', 'Philadelphia']]],
+  ['Storck', 'Familienfirma aus Deutschland', [['Süßes', 'Toffifee, merci, Knoppers, nimm2, Werther’s Original, Dickmann’s, !Riesen, Mamba, Lachgummi, Campino, Chocolat Pavot']], 'Super Dickmann’s'],
+  ['Lindt & Sprüngli', 'Firma aus der Schweiz', [['Schokolade', 'Lindt, Lindor, Excellence, Fioretto, Hofbauer, Küfferle']], 'Goldhase'],
+  ['Ritter Sport', 'Familienfirma aus Deutschland', [['Schokolade', 'Ritter Sport']]],
+  ['Haribo', 'Familienfirma aus Deutschland', [['Süßes', 'Haribo, Maoam']], 'Goldbären, Color-Rado, Tropifrutti, Haribo Phantasia'],
+  ['Katjes', 'Familienfirma aus Deutschland', [['Süßes', 'Katjes, Ahoj-Brause, Sallos, Treets']]],
+  ['Perfetti Van Melle', 'Firma aus Italien und den Niederlanden', [['Süßes', 'Mentos, Chupa Chups, Fruittella, Frisk, Smint, Center Shock']]],
+  ['Stollwerck', 'Firma aus Deutschland', [['Schokolade', 'Sarotti, Alpia, Sprengel, Schwarze Herren']]],
+  ['Bahlsen', 'Familienfirma aus Deutschland', [['Kekse', 'Leibniz, Bahlsen, PiCK UP!, !Hit, Messino, Ohne Gleichen']], 'Choco Leibniz'],
+  ['Griesson – de Beukelaer', 'Firma aus Deutschland', [['Kekse', 'Prinzen Rolle, Griesson, Soft Cake, Leicht & Cross']]],
+  ['Intersnack', 'Firma aus Deutschland', [['Knabbern', 'funny-frisch, Chio, Pom-Bär, ültje, goldfischli, Kelly’s']]],
+  ['Lorenz', 'Familienfirma aus Deutschland', [['Knabbern', 'Crunchips, NicNac’s, Saltletts, Curly, Naturals, Monster Munch, Lorenz']]],
+  ['PepsiCo', 'Konzern aus den USA', [['Getränke', 'Pepsi, 7UP, Schwip Schwap, Rockstar, SodaStream'], ['Knabbern', 'Lay’s, Doritos, Cheetos']], 'Pepsi Max'],
+  ['Nestlé', 'Konzern aus der Schweiz', [['Süßes', 'KitKat, Smarties, After Eight, Choco Crossies, !Lion, !Nuts'], ['Kochen', 'Maggi, Thomy, Garden Gourmet'], ['Kaffee & Kakao', 'Nescafé, Nespresso, Dolce Gusto, Nesquik, !Caro'], ['Frühstück & Baby', 'Cini Minis, Beba'], ['Fürs Tier', '!Felix, !Gourmet, Purina One, Friskies']]],
+  ['Original Wagner', 'gehört seit 2023 einer gemeinsamen Firma von Nestlé und dem Investor PAI', [['Tiefkühl', 'Original Wagner']], 'Wagner, Wagner Pizza, Steinofen Pizza, Big Pizza, Piccolinis'],
+  ['Unilever', 'Konzern aus Großbritannien', [['Kochen', 'Knorr, Pfanni, Hellmann’s, Mondamin'], ['Pflege', '!Dove, !Axe, Rexona, Duschdas, !Signal'], ['Haushalt', 'Coral, Domestos, !Viss']], '', 'Knorr, Pfanni und Hellmann’s sollen 2027 an McCormick gehen.'],
+  ['The Magnum Ice Cream Company', 'Firma aus den Niederlanden, bis 2025 ein Teil von Unilever', [['Eis', 'Langnese, !Magnum, Cornetto, Ben & Jerry’s, Cremissimo']], 'Solero, Capri Eis, Nogger, Ed von Schleck'],
+  ['Coca-Cola', 'Konzern aus den USA', [['Getränke', 'Coca-Cola, Fanta, Sprite, mezzo mix, ViO, Apollinaris, Powerade, Fuze Tea, innocent']], 'Coke, Coca Cola, Coca Cola Zero, Cola Zero'],
+  ['Red Bull', 'Firma aus Österreich', [['Getränke', 'Red Bull']]],
+  ['Krombacher', 'Familienfirma aus Deutschland', [['Bier', 'Krombacher, Vitamalz'], ['Limo', 'Schweppes, Orangina, Dr Pepper']]],
+  ['Eckes-Granini', 'Firma aus Deutschland', [['Saft', 'hohes C, granini, FruchtTiger, Die Limo']]],
+  ['Capri Sun', 'Firma aus Eppelheim bei Heidelberg', [['Getränke', 'Capri-Sun']], 'Capri Sonne'],
+  ['Radeberger Gruppe', 'gehört zu Dr. Oetker', [['Bier', 'Radeberger, Jever, Clausthaler, Schöfferhofer, !DAB, Berliner Kindl']]],
+  ['AB InBev', 'Konzern aus Belgien', [['Bier', 'Beck’s, Hasseröder, Franziskaner, Löwenbräu, Spaten, Corona, Stella Artois']]],
+  ['Carlsberg', 'Konzern aus Dänemark', [['Bier', 'Carlsberg, Holsten, !Astra, Lübzer, Duckstein']]],
+  ['Bitburger', 'Familienfirma aus Deutschland', [['Bier', 'Bitburger, König Pilsener, Köstritzer, Benediktiner'], ['Wasser', 'Gerolsteiner']]],
+  ['Rotkäppchen-Mumm', 'Firma aus Deutschland', [['Sekt & mehr', 'Rotkäppchen, Mumm, Geldermann, Jules Mumm, Blanchet, Chantré, Echter Nordhäuser']]],
+  ['Müller', 'Familienfirma Theo Müller aus Deutschland', [['Milch & Joghurt', 'Müller, Müllermilch, Froop, Weihenstephan, Landliebe, Sachsenmilch'], ['Feinkost', 'Homann, Nadler']], 'Müller Milchreis, Joghurt mit der Ecke'],
+  ['Danone', 'Konzern aus Frankreich', [['Milch & Joghurt', 'Activia, Actimel, FruchtZwerge, Dany Sahne, Danone, YoPro'], ['Pflanzlich', 'Alpro'], ['Wasser', 'Volvic, evian'], ['Baby', 'Aptamil, Milupa']]],
+  ['Zott', 'Familienfirma aus Deutschland', [['Milch & Joghurt', 'Zott, !Monte, Jogobella, Zottarella']], 'Zott Monte'],
+  ['Ehrmann', 'Familienfirma aus Deutschland', [['Milch & Joghurt', 'Almighurt, Ehrmann, Grand Dessert, Monster Backe']], 'Ehrmann High Protein'],
+  ['Bauer', 'Familienfirma aus Deutschland', [['Milch & Joghurt', 'Der große Bauer, !Bauer']], 'Bauer Joghurt'],
+  ['Arla', 'Genossenschaft aus Dänemark, seit Juni 2026 gehört DMK aus Bremen dazu', [['Milch & Käse', 'Arla, Buko, Kærgården, Milram, Oldenburger, Osterland, Castello'], ['Baby', 'Humana, Alete']], 'Arla Skyr, Milram Benjamin, Sylter Salatfrische'],
+  ['Hochwald', 'Genossenschaft aus Deutschland', [['Milch & Joghurt', 'Bärenmarke, Elinas, Lünebest']]],
+  ['Ornua', 'Genossenschaft aus Irland', [['Butter & Käse', 'Kerrygold']]],
+  ['Hochland', 'Firma aus Deutschland', [['Käse', 'Hochland, Almette, Grünländer, Patros, Simply V']]],
+  ['Bel', 'Firma aus Frankreich', [['Käse', 'Babybel, Kiri, Boursin, La vache qui rit']], 'Mini Babybel, Die lachende Kuh'],
+  ['Lactalis', 'Familienfirma aus Frankreich', [['Käse', 'Leerdammer, Président, Galbani, Salakis'], ['Milch', 'MinusL']]],
+  ['Savencia', 'Firma aus Frankreich', [['Käse', 'Géramont, Fol Epi, Saint Albray, Milkana, Bresso, Brunch']]],
+  ['Karwendel', 'Familienfirma aus Deutschland', [['Käse & Quark', 'Exquisa, miree']]],
+  ['Flora Food Group', 'Firma aus den Niederlanden, früher Upfield', [['Aufstrich', 'Rama, Lätta, Becel, Sanella, Violife']]],
+  ['Dr. Oetker', 'Familienfirma aus Deutschland', [['Backen & Süßes', 'Dr. Oetker, !Paula, Vitalis'], ['Tiefkühl', 'Ristorante, Tradizionale, Coppenrath & Wiese']], 'Dr. Oetker Ristorante, Dr. Oetker Pudding'],
+  ['iglo', 'gehört zu Nomad Foods aus Großbritannien', [['Tiefkühl', 'iglo, Käpt’n Iglo']], 'Iglo Fischstäbchen, Rahmspinat Iglo'],
+  ['Frosta', 'Firma aus Deutschland', [['Tiefkühl', 'FRoSTA']]],
+  ['Rügenwalder Mühle', 'gehört zu Pfeifer & Langen aus Deutschland', [['Wurst & Vegetarisches', 'Rügenwalder Mühle, Rügenwalder']]],
+  ['Wiesenhof', 'Familienfirma PHW aus Deutschland', [['Geflügel', 'Wiesenhof, Bruzzzler']]],
+  ['Premium Food Group', 'Familienfirma aus Deutschland, früher Tönnies', [['Wurst', 'Böklunder, Gutfried, Könecke, Redlefsen, Weimarer']]],
+  ['Barilla', 'Familienfirma aus Italien', [['Kochen & Brot', 'Barilla, Wasa, Mulino Bianco']]],
+  ['Kraft Heinz', 'Konzern aus den USA', [['Kochen', 'Heinz, Just Spices']], 'Heinz Ketchup'],
+  ['Develey', 'Familienfirma aus Deutschland', [['Senf & Soßen', 'Develey, Löwensenf, Bautz’ner']]],
+  ['Kühne', 'Familienfirma aus Deutschland', [['Senf, Essig & Gurken', 'Kühne']]],
+  ['Hengstenberg', 'Familienfirma aus Deutschland', [['Gurken & Kraut', 'Hengstenberg, Mildessa']]],
+  ['Fuchs', 'Familienfirma aus Deutschland', [['Gewürze', '!Fuchs, Ostmann, Ubena']], 'Fuchs Gewürze'],
+  ['Hero', 'Firma aus der Schweiz', [['Frühstück & Riegel', 'Schwartau, Corny']], 'Schwartauer, Schwartau Extra'],
+  ['Zentis', 'Familienfirma aus Deutschland', [['Frühstück & Süßes', 'Zentis, Nusspli']]],
+  ['Kölln', 'Familienfirma aus Deutschland', [['Frühstück', 'Kölln']]],
+  ['JDE Peet’s', 'gehört zu Keurig Dr Pepper aus den USA', [['Kaffee', 'Jacobs, Senseo, Tassimo, L’OR, Douwe Egberts']], 'Jacobs Krönung'],
+  ['Tchibo', 'Familienfirma aus Deutschland', [['Kaffee', 'Tchibo, Eduscho']], 'Tchibo Feine Milde'],
+  ['Melitta', 'Familienfirma aus Deutschland', [['Kaffee', 'Melitta, BellaCrema'], ['Haushalt', 'Toppits, Swirl']]],
+  ['Lavazza', 'Familienfirma aus Italien', [['Kaffee', 'Lavazza']]],
+  ['Laurens Spethmann', 'Familienfirma aus Deutschland', [['Tee', 'Meßmer, Milford, OnnO Behrends']]],
+  ['Teekanne', 'Familienfirma aus Deutschland', [['Tee', 'Teekanne']]],
+  ['HiPP', 'Familienfirma aus Deutschland', [['Baby', 'HiPP, Bebivita']]],
+  ['Henkel', 'Konzern aus Deutschland', [['Wäsche', 'Persil, Spee, Weißer Riese, Perwoll, Vernel, !Sil'], ['Haushalt', 'Pril, Somat, Bref, Sidolin, Biff'], ['Haare & Pflege', 'Schwarzkopf, Schauma, Gliss, Taft, Syoss'], ['Kleben', 'Pritt, Pattex']]],
+  ['Procter & Gamble', 'Konzern aus den USA', [['Wäsche & Haushalt', 'Ariel, Lenor, !Fairy, Meister Proper, Febreze, Swiffer, Antikal, !Dash'], ['Pflege', 'Head & Shoulders, Pantene, Gillette, Old Spice, blend-a-med, Oral-B, Braun, !Always, !Wick'], ['Baby', 'Pampers']]],
+  ['Reckitt', 'Konzern aus Großbritannien', [['Haushalt', '!Finish, !Vanish, Sagrotan'], ['Gesundheit', 'Durex, Veet, Nurofen, Dobendan, Gaviscon']]],
+  ['Essential Home', 'gehört dem Investor Advent, bis Ende 2025 Reckitt', [['Haushalt', 'Calgon, Cillit Bang, Air Wick']]],
+  ['Werner & Mertz', 'Familienfirma aus Deutschland', [['Haushalt', '!Frosch, Erdal, Emsal']], 'Frosch Reiniger, Frosch Spülmittel, Frosch Waschmittel'],
+  ['SC Johnson', 'Familienfirma aus den USA', [['Haushalt', 'WC-Ente, Autan, Glade, Raid, Mr Muscle']]],
+  ['Colgate-Palmolive', 'Konzern aus den USA', [['Zähne', 'Colgate, elmex, meridol, Dentagard'], ['Pflege & Haushalt', 'Palmolive, Ajax, Softlan']]],
+  ['Beiersdorf', 'Konzern aus Deutschland', [['Pflege', 'Nivea, Labello, Eucerin, Hansaplast, 8x4, Hidrofugal, Florena'], ['Kleben', 'tesa']]],
+  ['L’Oréal', 'Konzern aus Frankreich', [['Pflege', 'Garnier, L’Oréal, Maybelline, La Roche-Posay, Vichy, CeraVe, Mixa']], 'L’Oréal Paris'],
+  ['Essity', 'Konzern aus Schweden', [['Papier', '!Tempo, Zewa, Tena, Demak’Up']], 'Tempo Taschentücher'],
+  ['Kimberly-Clark', 'Konzern aus den USA', [['Baby & Pflege', 'Penaten, bebe, Neutrogena, Huggies'], ['Gesundheit', 'Listerine, o.b., Carefree']]],
+  ['Haleon', 'Konzern aus Großbritannien', [['Zähne', 'Sensodyne, Odol-med3, Dr. Best, Corega'], ['Gesundheit', 'Voltaren, Fenistil, Otriven']]],
+  ['Freudenberg', 'Familienfirma aus Deutschland', [['Haushalt', 'Vileda']]]
+];
+/* ===== Marken-Detektiv =====
+   Eingeben kann man eine Marke („Twix“), ein Produkt, die Ziffern unter dem Strichcode oder die Nummer im Oval, mit KI auch ein Foto davon (an Claude geht nur das Foto). Die App zeigt:
+   1. günstige Zwillinge: die Eigenmarken der Läden, deren Nährwerte und Zutaten dem Original am nächsten kommen. Ob sie gleich schmecken, kann die App nicht wissen, und das sagt sie dazu.
+   2. von wem das Original ist und was die Firma sonst noch macht (MD_FIRMA in 55k2_firmen.js).
+   3. bei Milch, Käse, Wurst, Fleisch, Fisch und Ei: was aus demselben Werk kommt. Dort steht ein kleines Oval mit der Nummer des Werks auf der Packung („DE NW 12345 EG“). Gleiches Werk heißt nicht gleiches Rezept.
+   Die Angaben zu den Produkten sammeln Freiwillige bei Open Food Facts. Gefragt wird deren offener Suchdienst, und nur auf Antippen. */
+/* dieselben Marken, anders geschrieben; '' = nur ein Händler oder die Firma dahinter, sagt auf der Packung niemandem etwas */
+const MD_NAME = { muller: 'Müller', molkerei_alois_muller: 'Müller', mullermilch: 'Müllermilch', molkerei_alois_muller_gmbh_co_kg: 'Müller', sachsenmilch: 'Sachsenmilch', landliebe_landkase: 'Landliebe', gut_gunstig: 'Gut & Günstig', gut_und_gunstig: 'Gut & Günstig', gute_gunstig: 'Gut & Günstig', bio_bio: 'BioBio', dm_bio: 'dmBio', t_m_a: '', t_m_a_gmbh: '', tma: '', tma_handelsgesellschaft_mbh: '', sans_marque: '', no_brand: '', ohne_marke: '' };
+const MD_LADEN = { lidl: 'lidl', aldi: 'aldi', 'aldi sud': 'aldi', 'aldi nord': 'aldi', hofer: 'aldi', penny: 'penny', 'penny markt': 'penny', rewe: 'rewe', netto: 'netto', 'netto marken discount': 'netto', edeka: 'edeka', kaufland: 'kaufland', norma: 'norma', dm: 'dm', 'dm drogerie markt': 'dm', rossmann: 'rossmann', globus: 'globus' };
+/* was es ist: [Kennung bei Open Food Facts, deutscher Name, Wort im Namen]; das Genauere zuerst */
+const MD_ART = [['skyr', 'Skyr', /skyr/], ['drinkable-yogurts', 'Trinkjoghurt', /trinkjog|joghurt.?drink/], ['yogurts', 'Joghurt', /jog|yog/], ['buttermilks', 'Buttermilch', /buttermil/], ['kefir', 'Kefir', /kefir/], ['rice-puddings', 'Milchreis', /milchreis/], ['puddings', 'Pudding', /pudding|grutze|gries/], ['quarks', 'Quark', /quark/], ['cottage-cheeses', 'Körniger Frischkäse', /korniger|huttenk/],
+  ['cream-cheeses', 'Frischkäse', /frischk/], ['mozzarella', 'Mozzarella', /mozz?ar/], ['feta', 'Feta & Hirtenkäse', /feta|hirten|salzlake/], ['gouda', 'Gouda', /gouda/], ['emmentaler', 'Emmentaler', /emment/], ['camemberts', 'Camembert', /camem/], ['bries', 'Brie', /\bbrie/], ['blue-veined-cheeses', 'Blauschimmelkäse', /blausch|gorgonz/], ['grated-cheeses', 'Reibekäse', /gerieb|reibek|pizzak/], ['processed-cheeses', 'Schmelzkäse', /schmelzk|sandwichs/], ['cheeses', 'Käse', /kase|cheese/],
+  ['sour-creams', 'Saure Sahne & Schmand', /saure sahne|schmand|sauerrahm|creme fra/], ['creams', 'Sahne', /sahne|rahm/], ['butters', 'Butter', /butter/], ['flavoured-milks', 'Milchgetränk', /kakao|drink|kaffee|shake/], ['milks', 'Milch', /milch/], ['dairy-desserts', 'Dessert', /dessert|mousse|creme/],
+  ['liver-sausages', 'Leberwurst', /leberw/], ['salamis', 'Salami', /salami/], ['hams', 'Schinken', /schink/], ['bacon', 'Speck', /speck|bacon/], ['meatballs', 'Frikadellen', /frikad|bulette/], ['chicken-nuggets', 'Nuggets', /nugget/], ['sausages', 'Wurst & Würstchen', /wurst|wiener|cabanossi/], ['ground-meats', 'Hackfleisch', /hack/], ['poultries', 'Geflügel', /hahn|huhn|pute|geflug/],
+  ['fish-fingers', 'Fischstäbchen', /fischst/], ['salmons', 'Lachs', /lachs/], ['herrings', 'Hering', /hering|matjes/], ['tunas', 'Thunfisch', /thunf/], ['shrimps', 'Garnelen', /garnel|shrimp/], ['fishes', 'Fisch', /fisch|forelle|makrele/], ['meats', 'Fleisch', /fleisch|steak|schnitzel|braten/], ['eggs', 'Eier', /\beier?\b/],
+  ['prepared-salads', 'Feinkostsalat', /salat/], ['ice-creams', 'Eis', /\beis\b|eiscreme/], ['pizzas', 'Pizza', /pizza/], ['stuffed-pastas', 'Gefüllte Nudeln', /tortell|ravioli|maultasch/], ['margarines', 'Margarine', /margar/]];
+const Dtk = {
+  FELD: 'code,product_name,product_name_de,brands,stores,quantity,categories,emb_codes_tags,image_front_url,nutriments,ingredients_tags,unique_scans_n', st: { q: '', P: null, W: null, D: null, F: null, art: '', lad: '', err: '' }, _nr: 0,
+  /* st: q Eingabe, F Firma dazu, P Treffer zur Auswahl, D { p Produkt, Z Zwillinge, S andere Sorten } oder W Werk */
+
+  /* ---- Fragen ---- */
+  /* „DE NW 016 EG“, „nw 16“, „AT 60208 EG“ → de-nw-016-ec; '' = keine Nummer */
+  nummer(t) {
+    let T = String(t || '').toUpperCase().split(/[^A-Z0-9]+/).filter(Boolean); if (/^(EG|EC|EU|CE|WE)$/.test(T[T.length - 1] || '')) T.pop(); T = T.flatMap(x => /^[A-Z]{2,4}\d+$/.test(x) ? [x.replace(/\d+$/, ''), x.match(/\d+$/)[0]] : [x]); if (T.length < 2 || T.length > 6 || !/^[A-Z]{2}$/.test(T[0]) || !T.slice(1).some(x => /\d/.test(x))) return '';
+    const L = /^(BB|BE|BW|BY|HB|HE|HH|MV|NI|NW|RP|SH|SL|SN|ST|TH)$/; if (T[0] !== 'DE' && L.test(T[0]) && (T[0] !== 'BE' || T.length === 2 && /^\d+$/.test(T[1]))) T.unshift('DE'); if (!/^(DE|AT|NL|BE|LU|DK|FR|IT|PL|CZ|ES|PT|IE|GR|HU|SI|SK|LT|LV|EE|SE|FI|RO|BG|HR|CH|NO|IS|UK|GB|CY|MT)$/.test(T[0]) || T.slice(1).some(x => x.length > 9) || T[0] === 'DE' && !T.slice(1).every(x => /^([A-Z]{1,3}|\d{1,5})$/.test(x))) return '';
+    return T.join('-').toLowerCase() + '-ec';
+  },
+  ean: t => { const x = String(t || '').replace(/[\s-]/g, ''); return /^(\d{8}|\d{12,13})$/.test(x) ? x : ''; },
+  /* Auf der Packung steht „SN 016“, manche tippen „SN 16“: beide Schreibweisen fragen */
+  formen(c) { const m = c.match(/^(.*-)0*(\d+)-ec$/); return m && /^de-/.test(c) ? [...new Set([c, ...[2, 3, 5].map(n => m[1] + m[2].padStart(n, '0') + '-ec'), m[1] + m[2] + '-ec'])] : [c]; },
+  zeigNr: c => { const T = String(c || '').toUpperCase().split('-'); T.pop(); return [T[0], T.slice(1).join(' '), 'EG']; },
+  async frag(q, n = 60) {
+    const r = await imgFetch('https://search.openfoodfacts.org/search?' + new URLSearchParams({ q, langs: 'de', page_size: String(n), sort_by: '-unique_scans_n', fields: this.FELD }), 20000); if (!r.ok) throw new Error('Antwort ' + r.status); const j = await r.json(); if (!Array.isArray(j.hits)) throw new Error('unbekannte Antwort'); return { n: +j.count || j.hits.length, mehr: +j.count > j.hits.length, L: j.hits.map(x => this.lies(x)).filter(Boolean) };
+  },
+  /* Schreibweise ohne Zeichen → [Laden, Name] */
+  eig() { if (!this._e) { this._e = new Map(); for (const l in MD_EIGEN) for (const n of MD_EIGEN[l].split(', ')) this._e.set(this.schl(n), [l, n]); } return this._e; },
+  /* Marke → { f: Firma, m: Marke }; bei mehreren Wörtern zählt der längste Anfang („Müller Milchreis“ → Müller) */
+  firmen() {
+    if (this._f) return this._f; const G = new Map(), E1 = new Set(), add = (n, f) => { const g = n[0] === '!', t = g ? n.slice(1) : n, k = this.schl(t); if (!G.has(k)) G.set(k, { f, m: t }); if (g) E1.add(k); };
+    for (const f of MD_FIRMA) { for (const [, l] of f[2]) for (const n of l.split(', ')) add(n, f); for (const n of (f[3] || '').split(', ').filter(Boolean)) add(n, f); if (!G.has(this.schl(f[0]))) G.set(this.schl(f[0]), { f, m: f[0], firma: 1 }); } this._f = { G, E1 }; return this._f;
+  },
+  firma(q) { const { G, E1 } = this.firmen(), T = this.schl(q).split('_').filter(Boolean); for (let n = T.length; n > 0; n--) { const k = T.slice(0, n).join('_'), x = G.get(k); if (x && (n === T.length || !E1.has(k))) return x; } return null; },
+  sauber: s => String(s || '').replace(/[<>]/g, '').replace(/\s+/g, ' ').trim(),
+  schl: s => norm(s).replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, ''),
+  /* ein Treffer: t Name, m Marke, q Menge, l Laden, e 1 = Eigenmarke, a Art, w Werke, b Bild, c Strichcode, v [kcal, Fett, Kohlenhydrate, Eiweiß] je 100 g, n dieselben mit gesättigten Fetten, Zucker und Salz (null = unbekannt), z Zutaten, k Gruppen (die genaueste zuletzt), h Hersteller laut Packung, u wie oft gesucht */
+  lies(x) {
+    const w = (Array.isArray(x.emb_codes_tags) ? x.emb_codes_tags : []).map(String).filter(c => /^[a-z]{2}-[a-z0-9-]{1,24}-ec$/.test(c)), B = (Array.isArray(x.brands) ? x.brands : String(x.brands || '').split(',')).map(z => this.sauber(String(z).replace(/^[a-z]{2}:/, ''))).filter(Boolean);
+    let e = '', m = ''; const E0 = this.eig(); for (const b of B) { const z = E0.get(this.schl(MD_NAME[this.schl(b)] || b)); if (z && !e) { e = z[0]; m = z[1]; } } if (!e) for (const b of B) { const l = MD_LADEN[this.schl(b).replace(/_/g, ' ')]; if (l && !e) e = l; } if (!e) e = MD_PRE[String(x.code || '').slice(0, 7)] || '';
+    const S0 = [...new Set((Array.isArray(x.stores) ? x.stores : []).map(z => MD_LADEN[this.schl(z).replace(/_/g, ' ')]).filter(Boolean))], roh = this.sauber(x.product_name_de || x.product_name), M0 = B.filter(b => MD_NAME[this.schl(b)] !== '' && !MD_LADEN[this.schl(b).replace(/_/g, ' ')]); if (!roh && !B.length) return null; if (!m && !e && M0.length) { m = MD_NAME[this.schl(M0[0])] || M0[0]; if (m === m.toLowerCase() || m.length > 4 && m === m.toUpperCase()) m = m.toLowerCase().replace(/-/g, ' ').replace(/(^|[\s-])\S/g, z => z.toUpperCase()); } if (!B.length && S0.length === 1) e = S0[0];
+    const K = new Set((Array.isArray(x.categories) ? x.categories : []).map(z => String(z).replace(/^[a-z]{2}:/, ''))), t = norm(roh), ai = [MD_ART.findIndex(z => K.has(z[0])), MD_ART.findIndex(z => z[2].test(t))].filter(z => z >= 0), art = ai.length ? MD_ART[Math.min(...ai)] : null, N = x.nutriments || {}, z = k => { const y = N[k + '_100g']; return y == null || y === '' || !isFinite(+y) ? null : +y; }, v = ['energy-kcal', 'fat', 'carbohydrates', 'proteins'].map(z);
+    /* „Milbona/Lidl Milchreis Classic 20277673“ → „Milchreis Classic“ */
+    let n = roh.replace(/\s+\d{8,13}$/, ''); const vorn = [...B, m, ...Object.keys(MD_LADEN)].filter(Boolean).map(norm).sort((a, z) => z.length - a.length); for (let i = 0; i < 3; i++) { const v = vorn.find(z => norm(n).startsWith(z) && /^[\s\/,–-]/.test(n.slice(z.length)) && n.length > z.length + 3); if (!v) break; n = n.slice(v.length).replace(/^[\s\/,–-]+/, ''); }
+    if (/[A-ZÄÖÜ]{4}/.test(n) && n === n.toUpperCase()) n = n.toLowerCase().replace(/(^|[\s(-])\S/g, z => z.toUpperCase()); n = n.replace(/^[a-zäöü]/, z => z.toUpperCase()); const b = String(x.image_front_url || '');
+    const H = [...new Set(B.filter(b => { const k = this.schl(b); return MD_NAME[k] !== '' && !MD_LADEN[k.replace(/_/g, ' ')] && !E0.has(this.schl(MD_NAME[k] || b)) && k !== this.schl(m); }).map(b => (b === b.toLowerCase() ? b.replace(/-/g, ' ').replace(/(^|\s)\S/g, y => y.toUpperCase()) : b).replace(/\s+(gmbh|ag|kg|co|se|ohg|e\.? ?g)\b.*$/i, '')))];
+    return { t: (n || roh || (art ? art[1] : '')).slice(0, 90), m: m.slice(0, 40), q: this.sauber(x.quantity).slice(0, 20).replace(/^1\s?pcs$/, ''), l: e || (S0.length === 1 ? S0[0] : ''), e: e ? 1 : 0, a: art ? art[1] : 'Anderes', w, c: String(x.code || ''), v: v.every(y => y !== null) && v[0] > 0 ? v : null, n: v[0] > 0 && v[1] !== null && v[2] !== null ? [v[0], v[1], z('saturated-fat'), v[2], z('sugars'), v[3], z('salt')] : null, z: (Array.isArray(x.ingredients_tags) ? x.ingredients_tags : []).map(String).filter(y => /^en:[a-z0-9-]+$/.test(y)).map(y => y.slice(3)).slice(0, 60), k: (Array.isArray(x.categories) ? x.categories : []).map(String).filter(y => /^en:[a-z0-9-]+$/.test(y)).map(y => y.slice(3)), h: H.slice(0, 2).join(' / ').slice(0, 50), u: +x.unique_scans_n || 0, b: /^https:\/\/images\.openfoodfacts\.org\/[^"'<>\s]+$/.test(b) ? b.replace(/\.\d{3}\.jpg$/, '.200.jpg') : '' };
+  },
+  /* fast dieselben Nährwerte? */
+  gleich(a, b) { return !!(a && b && a.v && b.v && a.c !== b.c) && Math.abs(a.v[0] - b.v[0]) <= Math.max(3, a.v[0] * .025) && [1, 2, 3].every(i => Math.abs(a.v[i] - b.v[i]) <= Math.max(.21, a.v[i] * .03)); },
+  einzeln(L) { const da = new Set(); return L.filter(x => { const k = this.schl(x.m + ' ' + x.l + ' ' + x.t + ' ' + x.q); return !da.has(k) && da.add(k); }); },
+
+  /* ---- Zwillinge ---- */
+  /* Wie nah kommt b an a heran? 0 bis 1 aus den Nährwerten (je Wert ein erlaubter Anteil und ein Mindest-Abstand, danach fällt es ab) und, wenn bei beiden bekannt, aus den Zutaten. null = zu wenig bekannt */
+  naehe(a, b) {
+    if (!a.n || !b.n || a.c === b.c) return null; const E = [[.03, 8], [.05, .7], [.08, .6], [.04, 1.5], [.06, 1.5], [.08, .4], [.2, .08]], G = [1, 1.4, .8, 1, 1.4, 1, .5]; let s = 0, g = 0;
+    a.n.forEach((x, i) => { const y = b.n[i]; if (x == null || y == null) return; const d = Math.abs(x - y) / Math.max(E[i][1], x * E[i][0]); s += G[i] * Math.max(0, Math.min(1, 1 - (d - 1) / 5)); g += G[i]; });
+    const N = s / g, A = new Set(a.z), B = new Set(b.z); if (A.size < 5 || B.size < 5) return { g: N * .96, n: N, z: null };
+    let gem = 0; for (const y of A) if (B.has(y)) gem++; const Z = gem / (A.size + B.size - gem); return { g: N * .68 + Z * .32, n: N, z: Z };
+  },
+  /* Eigenmarken aus derselben Gruppe holen: erst die genaueste, dann die nächstgröbere, bis genug da sind */
+  async zwillinge(p, nr) {
+    const K = p.k.slice(-4).reverse(), D0 = ' AND countries:"en:germany"', M1 = new Map(); let n = 0;
+    for (const k of K) {
+      const r = await this.frag('categories:"en:' + k + '"' + D0, 100).catch(e => { if (!M1.size && k === K[K.length - 1]) throw e; return null; }); if (nr !== this._nr) return null; if (!r) continue; n++;
+      for (const x of r.L) if (x.c !== p.c && !M1.has(x.c)) M1.set(x.c, x); if (r.mehr && !p.e) { const e = await this.frag('categories:"en:' + k + '" AND (' + ['ja', 'gut-gunstig', 'k-classic', 'lidl', 'aldi', 'penny', 'netto', 'rewe', 'edeka', 'norma'].map(b => 'brands:"xx:' + b + '"').join(' OR ') + ')' + D0, 100).catch(() => null); if (nr !== this._nr) return null; if (e) for (const x of e.L) if (x.c !== p.c && !M1.has(x.c)) M1.set(x.c, x); }
+      const gut = this.ordne(p, [...M1.values()]); if (gut.filter(x => x.g >= .7).length >= 5 || n >= 3) break;
+    }
+    return this.ordne(p, [...M1.values()]);
+  },
+  /* die nächsten zuerst, je Laden und Name nur einmal; zu einer Eigenmarke auch die Originale */
+  ordne(p, L) {
+    const werk = new Set(p.w), da = new Set(); return L.filter(x => x.e || p.e).map(x => { const y = this.naehe(p, x), w = x.w.some(z => werk.has(z)); return y ? { x, ...y, w, r: y.g + (w ? .12 : 0) } : null; }).filter(y => y && y.g >= .5).sort((a, b) => b.r - a.r || b.x.u - a.x.u)
+      .filter(({ x }) => { const k = x.l + '|' + this.schl(x.m) + '|' + this.schl(x.t).slice(0, 24); return !da.has(k) && da.add(k); });
+  },
+  stufe: y => y.g >= .86 ? ['g', '≈ fast gleich'] : y.g >= .72 ? ['y', 'sehr ähnlich'] : ['n', 'ähnlich'],
+
+  /* ---- Suchen ---- */
+  /* welcher Treffer ist gemeint? Der Name zählt am meisten, dann die Marke, dann wie oft er gesucht wird; ohne Nährwerte lässt sich nichts vergleichen */
+  beste(L, q) {
+    const Q0 = this.schl(q), rang = x => { const t = this.schl(x.t), m = this.schl(x.m); return (t === Q0 || m + '_' + t === Q0 ? 6 : t.startsWith(Q0 + '_') && t.length < Q0.length + 9 ? 4.5 : (m + '_' + t).startsWith(Q0) ? 3 : ('_' + t + '_').includes('_' + Q0 + '_') ? 2 : m === Q0 ? 1.5 : 0) + (x.n ? 2 : 0) + (x.k.length > 3 ? .7 : 0) + (x.z.length > 4 ? .4 : 0) + Math.min(1.2, Math.log10(1 + x.u) / 2.4) - (/eis|ice|glace|mini|white|protein|drink/.test(t) && !/eis|ice|mini|white|protein|drink/.test(Q0) ? 1.2 : 0); };
+    return L.map(x => [rang(x), x]).sort((a, b) => b[0] - a[0]);
+  },
+  async such(q) {
+    q = this.sauber(q).slice(0, 80); if (q.length < 2) return; const nr = ++this._nr, F0 = this.firma(q), E0 = this.eig().get(this.schl(q)), st = this.st = { q, P: null, W: null, D: null, F: F0, E: E0 ? { l: E0[0], m: E0[1] } : null, art: '', lad: 'such', err: '' }; Spar.mal(); const c = this.nummer(q), e = this.ean(q);
+    try {
+      if (c) return await this.werk(c, null, nr); const D0 = ' AND countries:"en:germany"', w = q.replace(/["\\()[\]{}:*?~^/&|!+-]/g, ' ').replace(/\b(AND|OR|NOT)\b/g, ' ').replace(/\s+/g, ' ').trim(); if (!e && !w) return;
+      const r = await this.frag(e ? 'code:"' + e + '"' : w + D0, e ? 3 : 60); if (nr !== this._nr) return; const L = this.einzeln(r.L.filter(x => e || x.t)); if (e && L.length) return await this.ding(L[0], nr);
+      const B = this.beste(L, q), marke = F0 || !E0 && B.length && B[0][0] > 6; if (marke && B.length && B[0][1].n && B[0][0] > 4) { st.S = B.slice(0, 9).map(z => z[1]); return await this.ding(B[0][1], nr); } st.P = B.map(z => z[1]); st.e = e;
+    } catch (x) { if (nr === this._nr) st.err = String(x.message || x).slice(0, 80); Log.add('Detektiv: ' + (x.message || x)); } finally { if (nr === this._nr) { st.lad = ''; Spar.mal(); } }
+  },
+  /* ein Produkt: gleich zeigen, die Zwillinge kommen nach */
+  async ding(p, nr = ++this._nr) {
+    const S0 = this.st.S, F0 = this.st.F || this.firma([p.m, p.t].join(' ')) || this.firma(p.m) || this.firma(p.h), st = this.st = { ...this.st, P: null, W: null, F: p.e ? null : F0, D: { p, Z: null, S: S0 && S0.length > 1 ? S0 : null }, lad: 'zwil', err: '' }; UI.p.mz = 0; Spar.mal(); this.merk('', p, []);
+    try { const Z = p.n && p.k.length ? await this.zwillinge(p, nr) : []; if (nr === this._nr) st.D.Z = Z || []; }
+    catch (x) { if (nr === this._nr) { st.D.Z = []; st.D.f = 1; } Log.add('Detektiv: ' + (x.message || x)); } finally { if (nr === this._nr) { st.lad = ''; Spar.mal(); } }
+  },
+  /* alles, was aus diesem Werk bekannt ist; x = das Produkt, von dem man kommt */
+  async werk(c, x, nr = ++this._nr) {
+    const st = this.st = { ...this.st, lad: 'werk', err: '', W: null }; Spar.mal();
+    try {
+      const F0 = this.formen(c), q = '(' + F0.map(z => 'emb_codes_tags:"' + z + '"').join(' OR ') + ')', de = ' AND countries:"en:germany"', k = x && MD_ART.find(z => z[1] === x.a); let r = await this.frag(q + de, 100); if (nr !== this._nr) return; if (!r.L.length) r = await this.frag(q, 100);
+      let L = r.L; if (k && r.mehr) { const s = await this.frag(q + de + ' AND categories:"en:' + k[0] + '"', 100).catch(() => null); if (s) L = s.L.concat(L); } if (nr !== this._nr) return;
+      const da = new Set(); L = this.einzeln(L.filter(z => !da.has(z.c) && da.add(z.c))); if (x && !L.some(z => z.c === x.c)) L.unshift(x); const ist = L.flatMap(z => z.w).find(z => F0.includes(z)) || c; st.W = { c: ist, n: r.n, L, x }; const Z = this.arten(L); st.art = x ? x.a : (Z[0] || [''])[0]; if (L.length) this.merk(ist, x, L);
+    } catch (e) { if (nr === this._nr) st.err = String(e.message || e).slice(0, 80); Log.add('Detektiv: ' + (e.message || e)); } finally { if (nr === this._nr) { st.lad = ''; Spar.mal(); const v = $('#view'); if (v) v.scrollTop = 0; } }
+  },
+  arten(L) { const Z = new Map(); for (const x of L) Z.set(x.a, (Z.get(x.a) || 0) + 1); return [...Z].sort((a, b) => (a[0] === 'Anderes') - (b[0] === 'Anderes') || b[1] - a[1]); },
+  /* die letzten sechs, nur auf diesem Gerät */
+  merk(c, x, L) { const m = L.filter(z => !z.e && z.m).map(z => z.m)[0], t = x ? [x.m, x.t].filter(Boolean).join(' ') : m || this.zeigNr(c).join(' '), A = LS.get('fp_md', []).filter(z => z.c !== c || z.t !== t); LS.set('fp_md', [{ c, t: t.slice(0, 60), x: x || null }, ...A].slice(0, 6)); },
+  /* Eigenmarke in einem Text, zum Beispiel in einem Rückruf → Laden */
+  eigen(t) { const T = '_' + this.schl(t) + '_'; for (const [k, z] of this.eig()) if (k.length > 3 && !/^(gourmet|river|farmer|deluxe|desira|nautica)$/.test(k) && T.includes('_' + k + '_')) return { l: z[0], m: z[1] }; return null; },
+
+  /* ---- Anzeigen ---- */
+  oval: (T, k) => '<svg class="md-o' + (k ? ' ' + k : '') + '" viewBox="0 0 120 78" aria-hidden="true"><ellipse cx="60" cy="39" rx="57" ry="36"/><text x="60" y="24">' + esc(T[0]) + '</text><text x="60" y="46" class="g"' + (T[1].length > 9 ? ' textLength="98" lengthAdjust="spacingAndGlyphs"' : '') + '>' + esc(T[1]) + '</text><text x="60" y="66">' + esc(T[2]) + '</text></svg>',
+  schild(x) { return x.l ? (p => '<i class="ag-sh" style="background:' + p.f + ';color:' + p.s + '">' + esc(p.n.replace(/ Süd$/, '')) + '</i> ')(Pro.von(x.l)) : ''; },
+  bild: x => x.b ? '<img src="' + esc(x.b) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">' : Ekb.svg(Ekb.strich(x.a === 'Anderes' ? x.t || 'Tasche' : x.a)),
+  zeile(x, n, y) { const g = y && this.gleich(y, x); return '<div class="md-z' + (g ? ' an' : '') + '"><span class="rr-b">' + this.bild(x) + '</span><span class="rr-t"><b>' + esc(x.t) + '</b><small>' + this.schild(x) + esc([x.m, x.q].filter(Boolean).join(' · ')) + '</small>' + (g ? '<em class="md-g">≈ gleiche Nährwerte</em>' : '') + '</span><button type="button" class="btn ghost md-p" data-act="mdListe" data-n="' + n + '" aria-label="' + esc(x.t) + ' auf die Liste">🛒</button></div>'; },
+  seite() {
+    const st = this.st, W = st.W, such = '<form class="md-f" data-form="md"><div class="agsearch"><span>' + ic('search') + '</span><input class="inp" type="search" data-k="dq" placeholder="Name oder Nummer" value="' + esc(UI.p.dq == null ? st.q : UI.p.dq) + '" enterkeyhint="search" autocomplete="off" autocapitalize="off" aria-label="Produkt oder Nummer im Oval"></div><button class="btn pri">Suchen</button></form>' + (typeof AI !== 'undefined' && AI.on() ? '<label class="btn ghost md-c">📷 Oval oder Strichcode fotografieren<input type="file" accept="image/*" capture="environment" data-md="foto" hidden></label>' : '');
+    const quelle = '<p class="hint">Quelle: <a href="https://de.openfoodfacts.org/" target="_blank" rel="noopener noreferrer">Open Food Facts</a>, von Freiwilligen gesammelt. Angaben können fehlen oder veraltet sein.</p>';
+    if (st.lad) return such + '<div class="empty"><i class="bz-dr"></i> ' + (st.lad === 'foto' ? 'Das Foto wird gelesen …' : st.lad === 'werk' ? 'Das Werk wird durchsucht …' : 'Wird gesucht …') + '</div>';
+    if (st.err) return such + '<div class="empty">' + esc(/^[A-ZÄÖÜ]/.test(st.err) && !/^(Antwort|Failed|NetworkError|TypeError)/.test(st.err) ? st.err : 'Open Food Facts ist gerade nicht zu erreichen. Versuch es gleich noch einmal.') + '</div>';
+    if (W) return such + this.werkSeite(W) + quelle;
+    if (st.P) return such + (st.P.length ? '<h5 class="rg-h">Welches ist es?</h5><div class="rr-l">' + st.P.slice(0, UI.p.mm || 20).map((x, n) => '<button type="button" class="rr-z" data-act="mdWahl" data-n="' + n + '"><span class="rr-b">' + this.bild(x) + '</span><span class="rr-t"><b>' + esc(x.t) + '</b><small>' + this.schild(x) + esc([x.m, x.q].filter(Boolean).join(' · ')) + '</small></span>' + ic('r') + '</button>').join('') + '</div>' + (st.P.length > (UI.p.mm || 20) ? '<button type="button" class="btn ghost" data-act="mdMehr">noch ' + (st.P.length - (UI.p.mm || 20)) + ' zeigen</button>' : '') : '<div class="empty">Dazu ist kein Werk bekannt. Schau auf der Packung nach dem Oval und tipp die Nummer ein. Bei Nudeln, Keksen oder Getränken gibt es keins.</div>') + quelle;
+    const Z = LS.get('fp_md', []); return such + '<div class="card md-start">' + this.oval(['DE', 'NW 12345', 'EG']) + '<b>Wer steckt hinter der Eigenmarke?</b><p>Dieses kleine Oval steht auf Milch, Käse, Wurst, Fleisch und Fisch. Die Nummer gehört zum Werk. Tipp sie ein oder such ein Produkt, zum Beispiel „Kefir“. Die App zeigt, was sonst noch von dort kommt. Günstige Eigenmarken stehen oben.</p></div>' + (Z.length ? '<h5 class="rg-h">Zuletzt</h5><div class="chips md-l">' + Z.map((z, n) => '<button type="button" class="chip" data-act="mdZuletzt" data-n="' + n + '">' + esc(z.t) + '</button>').join('') + '</div>' : '') + quelle;
+  },
+  werkSeite(W) {
+    const T = this.zeigNr(W.c), x = W.x, Z = this.arten(W.L), a = this.st.art; if (!W.L.length) return '<div class="md-k">' + this.oval(T) + '<div><b>Dieses Werk ist nicht bekannt</b><p>Zu dieser Nummer hat noch niemand ein Produkt eingetragen. Stimmen die Ziffern?</p></div></div>';
+    const M1 = [...new Set(W.L.filter(z => !z.e && z.m).map(z => z.m))], E1 = [...new Set(W.L.filter(z => z.e).map(z => z.l))], art = W.L.map((z, n) => ({ z, n })).filter(({ z }) => !a || z.a === a), rang = ({ z }) => (x && this.gleich(x, z) ? 0 : 4) + (z.e ? 0 : z.l ? 1 : 2), L = art.filter(({ z }) => !x || z.c !== x.c).sort((p, q) => rang(p) - rang(q) || p.n - q.n), mx = UI.p.mm || 20;
+    return '<div class="md-k">' + this.oval(T) + '<div><b>' + (x ? esc([x.m, x.t].filter(Boolean).join(' ')) : 'Werk ' + esc(T[0] + ' ' + T[1])) + '</b><p>' + (M1.length ? 'Marken von hier: ' + esc(M1.slice(0, 5).join(', ')) + (M1.length > 5 ? ' und mehr' : '') + '. ' : '') + (E1.length ? '<b class="md-e">Eigenmarken für ' + esc(joinDe(E1.map(l => Pro.von(l).n.replace(/ Süd$/, '')))) + '.</b>' : 'Eigenmarken sind von hier nicht bekannt.') + '</p></div></div>' +
+      (Z.length > 1 ? '<div class="rg-a md-a" role="group">' + Z.map(([n, k]) => '<button type="button" class="chip" data-act="mdArt" data-a="' + esc(n) + '" aria-pressed="' + (n === a) + '">' + esc(n) + ' <small>' + k + '</small></button>').join('') + '</div>' : '') +
+      (L.length ? '<div class="rr-l md-r">' + L.slice(0, mx).map(({ z, n }) => this.zeile(z, n, x)).join('') + '</div>' + (L.length > mx ? '<button type="button" class="btn ghost" data-act="mdMehr">noch ' + (L.length - mx) + ' zeigen</button>' : '') : '<div class="empty">Sonst ist davon nichts bekannt.</div>') +
+      '<p class="hint md-w"><b>Gleiches Werk heißt nicht automatisch gleiches Rezept.</b> ' + (x && x.v ? '„≈ gleiche Nährwerte“ heißt: Kalorien, Fett, Kohlenhydrate und Eiweiß stimmen fast überein.' : 'Vergleicht im Laden Zutaten und Nährwerte.') + '</p>';
+  },
+  async foto(f) {
+    const nr = ++this._nr, st = this.st = { q: '', P: null, W: null, art: '', lad: 'foto', err: '' }; UI.p.dq = ''; Spar.mal();
+    try { const im = await loadImg(f), url = shrink(im, 1500, .84).url; try { im.src = ''; } catch (x) { } const j = await AI.call({ a: 'oval', img: [url] }, 60000), o = j.o || {}, q = this.nummer(o.nr) ? o.nr : this.ean(o.ean) || o.name || ''; if (nr !== this._nr) return; if (!q) throw new Error('Auf dem Foto war nichts zu lesen. Geh näher heran oder tipp die Nummer ein.'); UI.p.dq = q; st.lad = ''; await this.such(q); }
+    catch (x) { if (nr === this._nr) { st.lad = ''; st.err = String(x.message || x).slice(0, 160); Spar.mal(); } }
+  },
+  /* auf die Einkaufsliste: „Milbona Fruchtjoghurt“, der Laden steht als Notiz dabei */
+  liste(n) { const x = this.st.W && this.st.W.L[n], l = Ls.shop()[0]; if (!x || !l) return toast('Dafür braucht es eine Einkaufsliste', { bad: true }); const t = [x.m, x.t].filter(Boolean).join(' ').slice(0, 80); Ls.neu(l.id, t, '', x.l ? { n: 'bei ' + Pro.von(x.l).n.replace(/ Süd$/, '') } : {}); Snd.ok(); toast('🛒 ' + esc(t) + ' steht auf der Liste'); }
+};
+(async () => {
+  const Q = ['Twix', 'Nutella', 'Milka', 'Haribo Goldbären', 'Coca-Cola', 'Pringles', 'Philadelphia', 'Müller Milchreis', 'Knoppers', 'Kellogg’s Cornflakes', 'Heinz Ketchup', 'Red Bull', 'Kinder Riegel', 'Oreo', 'Barilla Spaghetti'];
+  for (const q of Q) {
+    try {
+      await Dtk.such(q); const st = Dtk.st, p = st.D && st.D.p; P('## ' + q + ' | ' + (st.F ? st.F.f[0] : '-') + ' | ' + (p ? p.m + ' ' + p.t + ' ' + p.q + ' ' + JSON.stringify(p.n) + ' k:' + p.k.slice(-3).join('>') : 'AUSWAHL ' + (st.P || []).slice(0, 5).map(x => x.m + ' ' + x.t).join(' ; ')) + (st.err ? ' FEHLER ' + st.err : ''));
+      if (p) for (const y of (st.D.Z || []).slice(0, 7)) P('   ' + y.g.toFixed(2) + ' n' + y.n.toFixed(2) + ' z' + (y.z == null ? '-' : y.z.toFixed(2)) + (y.w ? ' WERK' : '') + ' ' + y.x.l + ' | ' + y.x.m + ' | ' + y.x.t + ' | ' + y.x.q + (y.x.h ? ' | von ' + y.x.h : '') + ' ' + JSON.stringify(y.x.n));
+    } catch (e) { P('## ' + q + ' FEHLER ' + e.message); }
+  }
+  P('Anfragen: ' + _n + ' FERTIG');
+})();
+</script></body></html>
