@@ -4586,15 +4586,23 @@ const Pack = {
     if (!da) await Reg.ladeLidl(melde).catch(e => Log.add('Packungen: ' + (e.message || e))); else if (Date.now() - r.t > Reg.ALT) Reg.ladeLidl().catch(() => { });
   },
 
-  /* ---- Welche passt? ---- Vorn steht, was am ehesten gemeint ist: Je mehr Wörter des Eintrags vorkommen, je weniger der Name sonst noch sagt und je bekannter das Produkt ist (die Listen beginnen mit dem Bekanntesten) */
-  FUELL: /^(und|mit|der|die|das|von|vom|fur|aus|ohne|in|im|lidl|penny|packung|pack|stuck|original|klassik|klassisch|classic)$/,
+  /* ---- Welche passt? ---- Vorn steht, was am ehesten gemeint ist: Je mehr Wörter des Eintrags vorkommen, je weniger der Name sonst noch sagt und je bekannter das Produkt ist (die Listen beginnen mit dem Bekanntesten).
+     Nach hinten rückt, was nur danach schmeckt oder heißt (Pizza Salami, Butter Chicken, Burger mit Gouda) und was in einem anderen Regal steht. Dahinter kommt noch, was das Wort irgendwo im Namen hat (Kekse → Butterkeks) */
+  FUELL: /^(und|mit|der|die|das|von|vom|fur|aus|ohne|in|im|nach|art|lidl|penny|packung|pack|stuck|original|klassik|klassisch|classic|frische?r?|fein(e|er|es)?|echte?r?|deutsche?r?)$/,
+  NAH: { fleisch: 'kuehl', kuehl: 'fleisch', vorrat: 'suess', suess: 'vorrat brot', brot: 'suess tk', tk: 'kuehl', getr: 'kuehl', baby: 'vorrat kuehl' },
   rang(t, q, P) {
-    const E = Ang.frage(t), W = [...new Set(norm(t).split(/[^a-z0-9]+/).filter(w => w.length > 2 && !this.FUELL.test(w)))], pz = (String(t).match(/(\d+(?:[.,]\d+)?)\s*%/) || [])[1], mg = Reg.menge(q), o = [];
+    const E = Ang.frage(t), W = [...new Set(norm(t).split(/[^a-z0-9]+/).filter(w => w.length > 2 && !this.FUELL.test(w)))], c = Ekb.abt(t) || guessCat(t), pz = (String(t).match(/(\d+(?:[.,]\d+)?)\s*%/) || [])[1], mg = Reg.menge(q), o = [];
+    const S = (E.k ? [E.y] : E.W).map(w => Ang.stamm(w)).filter(w => w.length > 3), H = W[W.length - 1] || '', hs = Ang.stamm(H);
     for (const z of P) {
-      if (!Ang.passt(E, z)) continue; const N = norm(z.o.n).split(/[^a-z0-9]+/).filter(w => w && !this.FUELL.test(w)), M = norm(z.o.m || '').split(/[^a-z0-9]+/).filter(Boolean); let p = 0;
+      const X = z.x.split(/[^a-z0-9]+/), ja = Ang.passt(E, z); if (!ja && !(S.length && S.every(w => X.some(n => n.includes(w))))) continue;
+      const roh = norm(z.o.n), N0 = roh.split(/[^a-z0-9]+/).filter(Boolean), N = N0.filter(w => !this.FUELL.test(w)), M = norm(z.o.m || '').split(/[^a-z0-9]+/).filter(Boolean); let p = ja ? 0 : -9;
       for (const w of W) p += N.includes(w) ? 12 : M.includes(w) ? 14 : N.some(n => n.endsWith(w) || n.startsWith(w)) ? 8 : N.some(n => n.includes(w)) ? 3 : 0;
-      if (z.y && z.y === E.y) p += 4; if (N.length && N[N.length - 1] === W[W.length - 1]) p += 3; p -= Math.max(0, N.length - W.length) * 1.1 + Math.log2(z.i + 4) * 1.6;
-      if (pz) { const a = String(z.o.n).match(/(\d+(?:[.,]\d+)?)\s*%/); if (a) p += a[1].replace(',', '.') === pz.replace(',', '.') ? 9 : -7; } if (mg && z.o.q === mg) p += 4; o.push([p, z.o]);
+      if (z.y && z.y === E.y) p += 4; p -= Math.max(0, N.length - W.length) * 1.1 + Math.log2(z.i + 4) * 1.6;
+      /* wo steht das Wort? Hinter „mit“ ist es nur eine Zutat, und folgt noch eine andere Sache, ist die gemeint */
+      const a = N0.findIndex(n => Ang.stamm(n).endsWith(hs)); if (a >= 0) { if (N0.slice(0, a).some(n => /^(mit|in|gefullt|aus|auf)$/.test(n))) p -= 12; const n1 = N0[a + 1] || '', f = n1.length > 3 && !this.FUELL.test(n1) && Ang.sache(n1); if (f && f.k !== E.k && f.k !== z.k || /^(snack|chicken|freunde|drink|ringe?|riegel|geschmack|dressing|sticks?|bites?|burger|sandwich|wrap)$/.test(n1)) p -= 8; else if (a === N0.length - 1) p += 2; }
+      if (z.o.c && c && z.o.c !== c && c !== 'sonst') p -= (this.NAH[c] || '').split(' ').includes(z.o.c) ? 1.5 : 10;
+      if (/\b(vegan|veggie|vegetarisch|soja|hafer|mandel)/.test(roh) && !/vegan|veggie|vegetarisch|soja|hafer|mandel/.test(norm(t))) p -= 6;
+      if (pz) { const b = String(z.o.n).match(/(\d+(?:[.,]\d+)?)\s*%/); if (b) p += b[1].replace(',', '.') === pz.replace(',', '.') ? 9 : -7; } if (mg && z.o.q === mg) p += 4; o.push([p, z.o]);
     } return o.sort((a, b) => b[0] - a[0]).map(z => z[1]);
   },
   /* selbst getippte Wörter: Jedes muss vorkommen */
@@ -4673,6 +4681,7 @@ document.body.classList.toggle('wide', innerWidth > 900);
   const h = location.hash.slice(1), a = h.match(/^blatt-(\d)$/), t0 = Date.now(); await Reg.ladeLidl(); const t1 = Date.now(), P = await Pack.werk('lidl'), t2 = Date.now();
   if (h === 'fenster') return Pack.open('l1', ['Fleischwurst', 'Milch', 'Butter', 'Toastbrot', 'Joghurt']);
   if (h === 'zahlen') { document.body.innerHTML = '<p>' + esc(P.length + ' Packungen, geladen in ' + (t1 - t0) + ' ms, eingeordnet in ' + (t2 - t1) + ' ms') + '</p><p>' + SACHEN.map(t => esc(t + ' ' + Pack.rang(t, '', P).length)).join(' · ') + '</p>'; return; }
+  if (/^liste-[01]$/.test(h)) { const k = h === 'liste-1' ? 32 : 0; document.body.innerHTML = SACHEN.slice(k, k + 32).map(t => { const R = Pack.rang(t, '', P); return '<p>' + esc(t + ' ' + R.length + ': ' + R.slice(0, 9).map(x => (x.m ? x.m.slice(0, 7) + ' ' : '') + x.n.slice(0, 34)).join(' | ')) + '</p>'; }).join(''); return; }
   const n = a ? +a[1] : 0, je = 8; document.body.innerHTML = '<style>body{margin:0;background:#fff}.z{display:flex;align-items:center;height:122px;border-bottom:1px solid #ccc;font:600 13px system-ui}.z>b{width:96px;flex:none;padding-left:5px;overflow-wrap:anywhere}.z div{width:150px;text-align:center;font:500 10.5px/1.15 system-ui;height:120px;overflow:hidden}.z img{display:block;width:88px;height:88px;object-fit:contain;margin:1px auto}</style>' + SACHEN.slice(n * je, n * je + je).map(t => { const R = Pack.rang(t, '', P); return '<div class="z"><b>' + esc(t) + '<br><small>' + R.length + '</small></b>' + R.slice(0, 12).map(x => '<div><img src="' + esc(x.u) + '" referrerpolicy="no-referrer">' + esc((x.m ? x.m + ' ' : '') + x.n + (x.q ? ', ' + x.q : '')) + '</div>').join('') + '</div>'; }).join('');
 })();
 </script></body></html>
