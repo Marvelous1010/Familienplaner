@@ -2610,10 +2610,14 @@ body.wide .subbar .esseg{flex:none}body.wide .subbar .esseg button{flex:none;pad
 .hf-ok{gap:8px;padding:4px 12px 4px 7px}.hf-ok .bu-s{width:27px;height:27px;color:inherit}@media (max-width:420px){.hf-ok{border:0;background:none;padding:5px}.hf-ok .bu-s{width:30px;height:30px}}
 .bu-tipp{margin:9px 4px 2px}
 .md-mein{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:2px 4px 12px;font-weight:650}.md-mein .chip{padding:4px 14px}
+/* Im Auto gibt es weder Kamera noch Dateien noch Post: Was das braucht, steht dort nicht. Der Satz „geht am Handy“ steht nur dort */
+.nur-auto{display:none}
+body.car .nur-auto{display:block}
+body.car :is([data-act=vtScan],[data-act=beBlitz],[data-act=esFridge],[data-act=ztNew],.md-c,.vtsheet [data-x=scan],.vtsheet [data-x=mehrscan],.vtsheet [data-x=kuend],.vtsheet [data-x=sonder],.vtsheet [data-x=nach],label[for^=vt-],label[for^=hf-],label[for^=hz-],label[for^=be-]){display:none!important}
 </style>
 </head>
 <body>
-<!-- Familienplaner · Version 1.75.0 · Stand 28.12.2026 13:55 -->
+<!-- Familienplaner · Version 1.76.0 · Stand 28.12.2026 15:52 -->
 <div class="app"><nav id="rail"></nav><div id="main"><header id="top"></header><section id="view"></section><nav id="tabs"></nav></div></div>
 <button id="fab" aria-label="Neu" style="display:none"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
 <div id="sheets"></div><div id="toasts"></div>
@@ -2656,7 +2660,7 @@ body.wide .subbar .esseg{flex:none}body.wide .subbar .esseg button{flex:none;pad
 <script>
 'use strict';
 /* ===== Familienplaner · Kern ===== */
-const APP_V = '1.75.0', APP_STAND = '28.12.2026 13:55', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
+const APP_V = '1.76.0', APP_STAND = '28.12.2026 15:52', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -5943,7 +5947,7 @@ const esSeg = () => {
   return '<div class="segbar esseg">' + b('', '<span class="es-l">Wochenplan</span><span class="es-k">Plan</span>') + b('ek', 'Einkaufsliste' + (n ? ' <u>' + n + '</u>' : '')) + b('rez', 'Rezepte') + b('kal', 'Kalorien') + '</div>';
 };
 /* „Sparen“ (Prospekte, Angebote, Preise) neben dem Einkaufswagen */
-const snBtn = () => isCar() ? '' : '<button class="btn ghost snbtn" data-act="go" data-v="sparen" aria-label="Sparen: Prospekte, Angebote, Preise, Rückrufe und Marken-Detektiv"><i>🏷️</i><span>Sparen</span>' + (Pro.neue().length || Rr.offen().length ? '<em class="sn-pkt"></em>' : '') + '</button>';
+const snBtn = () => '<button class="btn ghost snbtn" data-act="go" data-v="sparen" aria-label="Sparen: Prospekte, Angebote, Preise, Rückrufe und Marken-Detektiv"><i>🏷️</i><span>Sparen</span>' + (Pro.neue().length || Rr.offen().length ? '<em class="sn-pkt"></em>' : '') + '</button>';
 V.essen = {
   fab: true,
   title() {
@@ -9562,7 +9566,7 @@ const RG_KAT = [['baby', 'baby|infant'], ['tk', 'frozen|ice-cream|sorbet'], ['ku
 const RG_KURZ = { obst: 'Obst & Gemüse', brot: 'Brot', kuehl: 'Kühlregal', fleisch: 'Fleisch', tk: 'Tiefkühl', vorrat: 'Vorrat', suess: 'Süßes', getr: 'Getränke', drog: 'Drogerie', baby: 'Baby', sonst: 'Sonstiges' };
 const Reg = {
   PORT: 60, ALT: 45 * 864e5, PALT: 7 * 864e5, LAD: { l: 'Lidl', p: 'Penny' },
-  da(l) { return !!l && l.k === 'shop' && !isCar() && !Kids.on(); },
+  da(l) { return !!l && l.k === 'shop' && !Kids.on(); },
 
   /* ---- Namen und Mengen aufräumen ---- */
   menge(q) {
@@ -10306,7 +10310,10 @@ const Pro = {
   wer: () => D.m || D.id,
   alle() { return SN_LAD.map(([id, n, g, f, s, u, h]) => ({ id, n, g, f, s, u, h })).concat(Object.entries(getP(S(), 'ag/pe') || {}).filter(([, x]) => x && x.n).map(([id, x]) => ({ id, n: x.n, u: x.u || '', g: 'x', f: '#5B6472', s: '#fff', eigen: 1 }))); },
   von(id) { return this.alle().find(x => x.id === id) || { id, n: id, u: '', f: '#5B6472', s: '#fff' }; },
-  wahl() { const p = getP(S(), 'ag/p/' + this.wer()); return p && Array.isArray(p.l) ? p.l : null; },
+  wahl() {
+    const p = getP(S(), 'ag/p/' + this.wer()); if (p && Array.isArray(p.l)) return p.l; if (!isShared()) return null;
+    const L = [...new Set(M.parents().flatMap(m => { const q = getP(S(), 'ag/p/' + m.id); return q && Array.isArray(q.l) ? q.l : []; }))]; return L.length ? L : null;      // Tablet an der Wand und Auto: zu Anfang die Läden der Eltern
+  },
   /* schaut sich irgendjemand diesen Laden an? Nur dann wird sein Prospekt geholt */
   will(id) { return Ang.extra().includes(id) || Ang.ganze().includes(id) || Object.values(getP(S(), 'ag/p') || {}).some(p => p && Array.isArray(p.l) && p.l.includes(id)); },
   link: u => { u = String(u || '').trim(); if (u && !/^https?:\/\//i.test(u)) u = 'https://' + u; return /^https?:\/\/[^\s"'<>.]+\.[^\s"'<>]+$/i.test(u) ? u : ''; },
@@ -10510,7 +10517,7 @@ const Pro = {
   },
   /* Läden aussuchen: jeder für sich. Die Reihenfolge ist die, in der man sie antippt */
   waehlen() {
-    const L = () => this.wahl() || [], html = () => { const w = L(), A = this.alle(); return '<p class="hint">Tipp an, was du sehen willst. ' + (D.m && M.get(D.m) ? 'Das gilt nur für dich, ' + esc(M.get(D.m).n) + '.' : 'Das gilt nur für dieses Tablet.') + '</p>' + SN_GR.map(([g, t]) => { const X = A.filter(x => x.g === g); return X.length ? '<h5 class="rg-h">' + t + '</h5><div class="chips sn-ch">' + X.map(x => '<button type="button" class="chip" data-l="' + x.id + '" aria-pressed="' + w.includes(x.id) + '"><i style="background:' + x.f + '"></i>' + esc(x.n) + '</button>').join('') + '</div>' : ''; }).join('') +
+    const L = () => this.wahl() || [], html = () => { const w = L(), A = this.alle(); return '<p class="hint">Tipp an, was du sehen willst. ' + (D.m && M.get(D.m) ? 'Das gilt nur für dich, ' + esc(M.get(D.m).n) + '.' : 'Das gilt nur für ' + (isCar() ? 'das Auto.' : 'dieses Tablet.')) + '</p>' + SN_GR.map(([g, t]) => { const X = A.filter(x => x.g === g); return X.length ? '<h5 class="rg-h">' + t + '</h5><div class="chips sn-ch">' + X.map(x => '<button type="button" class="chip" data-l="' + x.id + '" aria-pressed="' + w.includes(x.id) + '"><i style="background:' + x.f + '"></i>' + esc(x.n) + '</button>').join('') + '</div>' : ''; }).join('') +
       '<div class="sn-mehr"><button type="button" class="btn ghost" data-x="eig">＋ Eigener Laden</button><button type="button" class="btn ghost" data-x="adr">🔗 Adresse ändern</button></div><p class="hint">„Adresse ändern“ ist praktisch, wenn ein Laden nach dem Markt fragt: Öffne dort die Seite deines Marktes, kopier die Adresse und setz sie hier ein.</p><div class="row end sticky"><button type="button" class="btn pri" data-x="ok">Fertig' + (w.length ? ' (' + w.length + ')' : '') + '</button></div>'; };
     const sh = Sheet.open({ title: '📰 Läden aussuchen', wide: true, cls: 'sn-wahl', html: html(), onClose: () => Spar.mal() }), neu = () => { const y = sh.body.scrollTop; sh.set(html()); sh.body.scrollTop = y; };
     sh.el.addEventListener('click', async e => {
@@ -11702,8 +11709,8 @@ V.mehr = {
   },
   soft(vw) { const i = $('[data-k="mq"]', vw), b = $('#mbody', vw); if (!i || !b || document.activeElement !== i) return false; if (i.value !== (UI.p.mq || '')) i.value = UI.p.mq || ''; b.innerHTML = mehrBody(); return true; }
 };
-/* was es auf diesem Gerät nicht gibt: im Auto kein Kids-Modus, keine Kamera zum Basteln und keine Anrufe, keine Verträge, auf dem Gerät eines Kindes keine Fernbedienung für Tablets und keine Verträge */
-const moreOk = k => !(isCar() && /^(kids|ruf|steuern|timer|basteln|sparen|buero|beleg)$/.test(k)) && !(/^(steuern|buero|beleg)$/.test(k) && !isShared() && (M.get(D.m) || {}).r === 'k');
+/* was es auf diesem Gerät nicht gibt: im Auto kein Kids-Modus, keine Kamera zum Basteln oder für Belege und keine Anrufe, auf dem Gerät eines Kindes keine Fernbedienung für Tablets und keine Verträge */
+const moreOk = k => !(isCar() && /^(kids|ruf|steuern|timer|basteln|beleg)$/.test(k)) && !(/^(steuern|buero|beleg)$/.test(k) && !isShared() && (M.get(D.m) || {}).r === 'k');
 /* Inhalt unter dem Suchfeld: ohne Suchwort die Kacheln, mit Suchwort die Treffer (Funktionen + Anleitung) */
 function mehrBody() {
   const q = (UI.p.mq || '').trim(); if (q) return Find.html(q);
@@ -11882,8 +11889,8 @@ V.handy = {
   render() {
     const code = D.code || '', url = joinUrl(), devs = Object.entries(S().dev || {}).map(([id, v]) => ({ id, ...v })).sort((a, b) => (b.seen || 0) - (a.seen || 0));
     return '<div class="joinbox"><div class="qr">' + QR.svg(url) + '</div><div class="jtxt"><h3>Mit der Kamera scannen</h3><ol><li>iPhone-Kamera auf den Code richten und den Link antippen.</li><li>In Safari: <b>Teilen</b> ' + ic('share', 'xs') + ' → <b>Zum Home-Bildschirm</b>.</li><li>App öffnen, „Wer bist du?“ antippen – fertig. Alles ist automatisch verbunden.</li></ol><p>Oder in der App den Familiencode eingeben:</p><div class="fcode">' + esc(code.slice(0, 4) + '-' + code.slice(4)) + '</div><div class="row"><button class="btn ghost" data-act="shareJoin">' + ic('share') + ' Link senden</button></div></div></div>' +
-      '<h4>Verbundene Geräte</h4><div class="card list">' + devs.map(d => '<div class="mrow">' + (d.ro === 'car' ? '<span class="hube">🚗</span>' : ic(d.ro === 'wall' ? 'tablet' : 'phone')) + '<div class="mrow-t"><b>' + esc(d.nm || (d.ro === 'wall' ? 'Tablet' : d.ro === 'car' ? 'Auto' : 'Handy')) + (d.id === D.id ? ' (dieses Gerät)' : '') + '</b><small>' + (d.ty && !String(d.nm || '').startsWith(d.ty) && d.ro !== 'wall' ? esc(d.ty) + ' · ' : '') + (d.m && M.get(d.m) ? esc(M.name(d.m)) + ' · ' : '') + (Date.now() - (d.seen || 0) < 6 * 60000 ? '🟢 gerade aktiv' : 'zuletzt ' + new Date(d.seen || 0).toLocaleString('de-DE', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })) + (d.v ? ' · v' + esc(d.v) : '') + (getP(S(), 'push/subs/' + d.id) ? ' · 🔔 Mitteilungen' : '') + '</small></div>' + (d.id !== D.id ? '<button class="ib" data-act="devDel" data-id="' + d.id + '">' + ic('trash') + '</button>' : '') + '</div>').join('') + '</div>' +
-      '<p class="hint">Der Familiencode ist euer Schlüssel. Wer ihn kennt, sieht eure Daten – also nur an die Familie geben.</p>';
+      '<h4>Verbundene Geräte</h4><div class="card list">' + devs.map(d => '<div class="mrow">' + (d.ro === 'car' ? '<span class="hube">🚗</span>' : ic(d.ro === 'wall' ? 'tablet' : 'phone')) + '<div class="mrow-t"><b>' + esc(d.nm || (d.ro === 'wall' ? 'Tablet' : d.ro === 'car' ? 'Auto' : 'Handy')) + (d.id === D.id ? ' (dieses Gerät)' : '') + '</b><small>' + (d.ty && !String(d.nm || '').startsWith(d.ty) && d.ro !== 'wall' ? esc(d.ty) + ' · ' : '') + (d.m && M.get(d.m) ? esc(M.name(d.m)) + ' · ' : '') + (Date.now() - (d.seen || 0) < 6 * 60000 ? '🟢 gerade aktiv' : 'zuletzt ' + new Date(d.seen || 0).toLocaleString('de-DE', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })) + Frisch.stand(d.v) + (getP(S(), 'push/subs/' + d.id) ? ' · 🔔 Mitteilungen' : '') + '</small></div>' + (d.id !== D.id ? '<button class="ib" data-act="devDel" data-id="' + d.id + '">' + ic('trash') + '</button>' : '') + '</div>').join('') + '</div>' +
+      '<p class="hint">✓ = neueste Version. Ein Gerät mit ⏳ holt sie sich von selbst, sobald es an ist und kurz niemand tippt.</p><p class="hint">Der Familiencode ist euer Schlüssel. Wer ihn kennt, sieht eure Daten – also nur an die Familie geben.</p>';
   }
 };
 ACT.shareJoin = () => { const url = joinUrl(); if (navigator.share) navigator.share({ title: 'Unser Familienplaner', text: 'Hier verbinden (Familiencode ' + D.code + '):', url }).catch(() => { }); else navigator.clipboard.writeText(url).then(() => toast('Link kopiert')); };
@@ -11907,7 +11914,7 @@ V.einstellungen = {
         '<span class="lk-sw"><i' + (k ? ' data-look="' + k + '"' : '') + ' data-theme="light"></i><i' + (k ? ' data-look="' + k + '"' : '') + ' data-theme="dark"></i></span><span class="lk-n">' + n + '</span></button>').join('') + '</div>' +
       '<p class="hint">Jede Optik gibt es hell und dunkel – das wählst du oben bei „Aussehen“. Gilt nur für dieses Gerät.</p>' +
       (isCar() ? '' : '<label class="lbl">Lautstärke<span class="row"><input type="range" min="0" max="1" step="0.1" value="' + (D.snd === false ? 0 : (D.vol ?? .7)) + '" data-vol="1"><button class="btn ghost sm" data-act="sndTest">▶</button></span></label>')) +
-      (isCar() ? sec('🚗 Im Auto', '<p>Dieser Bildschirm bleibt ruhig: Es geht nichts von selbst auf, es gibt keinen Ton, keinen Kids-Modus und keine Spiele. Private Termine und geheime Listen sind hier nicht zu sehen; Bereiche nur für die Eltern öffnen sich mit der Eltern-PIN.</p>' +
+      (isCar() ? sec('🚗 Im Auto', '<p>Dieser Bildschirm bleibt ruhig: Es geht nichts von selbst auf, es gibt keinen Ton, keinen Kids-Modus und keine Spiele. Private Termine und geheime Listen sind hier nicht zu sehen; Bereiche nur für die Eltern öffnen sich mit der Eltern-PIN, das Familien-Büro nur, wenn ihr eine habt.</p>' +
         '<p class="hint">Gedacht für den Beifahrer. Wer fährt, schaut auf die Straße. Live-Bilder der Kameras zeigt das Auto nur im Stand.</p>' +
         '<p class="hint car-br">Browser: ' + esc(carInfo().t) + (carInfo().v && carInfo().v < 111 ? ' – etwas älter, einzelne Farben können fehlen.' : '') + '</p>' +
         '<button class="btn ghost" data-act="helpOpen" data-k="auto">📖 Anleitung: Im Auto nutzen</button>')
@@ -12019,7 +12026,10 @@ const HELP = [
     b: '<ol><li>Im Familienplaner: Mehr → Einstellungen → Gerät ist <b>Tablet an der Wand</b>, <b>Bildschirm anlassen</b> ist an. Dort steht auch, ob es gerade klappt („✓ Bildschirm bleibt an“).</li><li>Android-Bildschirmschoner aus: Einstellungen → Anzeige → <b>Bildschirmschoner</b> → <b>Ohne</b>. (Samsung zeigt ihn sonst beim Laden.)</li><li>Einstellungen → Anzeige → <b>Bildschirm-Timeout</b> auf das Maximum.</li><li>Ganz sicher: Entwickleroptionen freischalten (Einstellungen → Tablet-Info → Softwareinformationen → 7× auf <b>Buildnummer</b> tippen). Dann unter Entwickleroptionen <b>„Aktiv lassen“</b> (manchmal „Wach bleiben“) einschalten – am Ladekabel geht der Bildschirm dann nie aus.</li><li>App anheften: Einstellungen → Sicherheit und Datenschutz → Weitere Sicherheitseinstellungen → <b>App anheften</b> an. Danach „Zuletzt verwendet“ öffnen, oben auf das Familienplaner-Symbol tippen → <b>Diese App anheften</b>. Lösen: Zurück und Übersicht gleichzeitig gedrückt halten.</li><li>Damit Android die App nicht schlafen legt: Einstellungen → Apps → Chrome → Akku → <b>Nicht eingeschränkt</b>.</li><li>Nach einem Stromausfall startet Android keine Apps von selbst. Wer das möchte, braucht eine Kiosk-App (z. B. „Fully Kiosk Browser“), die beim Hochfahren den Familienplaner öffnet.</li></ol><p class="hint">Die Namen der Menüs können je nach Tablet etwas anders heißen.</p>' },
   { g: 'start', k: 'auto', e: '🚗', t: 'Im Auto nutzen (Tesla)',
     kw: 'tesla auto fahrzeug wagen browser fahrt fahren beifahrer unterwegs bildschirm model abgeschnitten halber groß größer schrift', to: ['Einstellungen', 'go', 'einstellungen'],
-    b: '<p>Der Familienplaner läuft auch im Browser des Autos – zum Beispiel im Tesla.</p><ol><li>Im Auto den <b>Browser</b> öffnen und die Adresse des Familienplaners eintippen (dieselbe wie am Handy).</li><li><b>Mit meiner Familie verbinden</b> antippen und den Familiencode eingeben – 8 Zeichen, sie stehen unter Mehr → Einstellungen → Handys verbinden.</li><li>Im Tesla erkennt der Familienplaner das Auto von selbst: mit <b>Verstanden – los</b> bestätigen. In einem anderen Auto <b>🚗 Das ist ein Bildschirm im Auto</b> wählen.</li><li>Die Seite im Browser als <b>Favorit</b> speichern – dann ist sie beim nächsten Mal mit einem Tipp offen.</li></ol><p><b>Die Auto-Ansicht bleibt ruhig:</b> Es geht nichts von selbst auf, es gibt keinen Ton, keinen Kids-Modus und keine Spiele. Private Termine und geheime Listen sind nicht zu sehen; Bereiche nur für die Eltern öffnen sich mit der Eltern-PIN.</p><p><b>Die Startseite füllt das Browserfenster von selbst:</b> oben Uhrzeit, Tag und Wetter über die ganze Breite, darunter die Karten in Spalten – so groß geschrieben, wie es passt. Was nicht mehr ganz hinpasst, steht auf der nächsten Seite: wischen oder <b>Weiter ↓</b>. Während der Fahrt gibt das Auto dem Browser nur einen Teil des Bildschirms. Im Stand lässt sich der Browser im Tesla auf den ganzen Bildschirm vergrößern – die Seite wächst dann mit. <b>🚗 Wir sind weg</b> steht im Auto links in der Leiste, auf jeder Seite.</p><p><b>Während der Fahrt</b> ist die Ansicht für den Beifahrer gedacht – wer fährt, schaut auf die Straße. Videos spielt das Auto beim Fahren nicht ab, deshalb gibt es Live-Bilder der Kameras nur im Stand. Internet braucht das Auto auch unterwegs: über den Datentarif des Autos oder über den Hotspot des Handys (dann im Auto beim WLAN einstellen, dass die Verbindung beim Fahren bestehen bleibt).</p><p>Im Tesla ist die Auto-Ansicht fest. Jedes andere Gerät stellst du unter Mehr → Einstellungen → Dieses Gerät → „Gerät ist …“ auf 🚗 Auto – und dort auch wieder zurück.</p>' },
+    b: '<p>Der Familienplaner läuft auch im Browser des Autos – zum Beispiel im Tesla.</p><ol><li>Im Auto den <b>Browser</b> öffnen und die Adresse des Familienplaners eintippen (dieselbe wie am Handy).</li><li><b>Mit meiner Familie verbinden</b> antippen und den Familiencode eingeben – 8 Zeichen, sie stehen unter Mehr → Einstellungen → Handys verbinden.</li><li>Im Tesla erkennt der Familienplaner das Auto von selbst: mit <b>Verstanden – los</b> bestätigen. In einem anderen Auto <b>🚗 Das ist ein Bildschirm im Auto</b> wählen.</li><li>Die Seite im Browser als <b>Favorit</b> speichern – dann ist sie beim nächsten Mal mit einem Tipp offen.</li></ol><p><b>Die Auto-Ansicht bleibt ruhig:</b> Es geht nichts von selbst auf, es gibt keinen Ton, keinen Kids-Modus und keine Spiele. Private Termine und geheime Listen sind nicht zu sehen; Bereiche nur für die Eltern öffnen sich mit der Eltern-PIN.</p><p><b>Auch im Auto dabei:</b> Unter Essen → <b>🏷️ Sparen</b> blättert der Beifahrer in Prospekten, sucht Angebote und fragt den Marken-Detektiv. Unter Mehr → <b>🗂️ Familien-Büro</b> stehen Haus, Verträge und Steuer; dafür braucht ihr eine Eltern-PIN. Fotografieren, Scannen und Kündigen geht am Handy.</p><p><b>Die Startseite füllt das Browserfenster von selbst:</b> oben Uhrzeit, Tag und Wetter über die ganze Breite, darunter die Karten in Spalten – so groß geschrieben, wie es passt. Was nicht mehr ganz hinpasst, steht auf der nächsten Seite: wischen oder <b>Weiter ↓</b>. Während der Fahrt gibt das Auto dem Browser nur einen Teil des Bildschirms. Im Stand lässt sich der Browser im Tesla auf den ganzen Bildschirm vergrößern – die Seite wächst dann mit. <b>🚗 Wir sind weg</b> steht im Auto links in der Leiste, auf jeder Seite.</p><p><b>Während der Fahrt</b> ist die Ansicht für den Beifahrer gedacht – wer fährt, schaut auf die Straße. Videos spielt das Auto beim Fahren nicht ab, deshalb gibt es Live-Bilder der Kameras nur im Stand. Internet braucht das Auto auch unterwegs: über den Datentarif des Autos oder über den Hotspot des Handys (dann im Auto beim WLAN einstellen, dass die Verbindung beim Fahren bestehen bleibt).</p><p>Im Tesla ist die Auto-Ansicht fest. Jedes andere Gerät stellst du unter Mehr → Einstellungen → Dieses Gerät → „Gerät ist …“ auf 🚗 Auto – und dort auch wieder zurück.</p>' },
+  { g: 'start', k: 'neufassung', e: '📲', t: 'Neue Version – kommt von selbst',
+    kw: 'update aktualisieren aktualisierung neue version neues fehlt alt veraltet tablet tesla fire nicht drauf stand geräte', to: ['Geräte ansehen', 'go', 'handy'],
+    b: '<p>Neues kommt auf alle Geräte <b>von selbst</b>. Sobald das erste Gerät der Familie die neue Version hat, holen die anderen sie sich auch:</p><ul><li><b>Handys:</b> Unten erscheint kurz „Neue Version ist da“. Antippen, oder die App einfach das nächste Mal öffnen.</li><li><b>Tablet an der Wand:</b> nach einer Minute Ruhe.</li><li><b>Tablet eines Kindes:</b> beim Einschalten oder nach zwei Minuten ohne Berührung, nie mitten im Spiel.</li><li><b>Auto:</b> beim Öffnen oder nach einer Minute ohne Berührung.</li></ul><p>Welches Gerät welche Version hat, steht unter Mehr → Einstellungen → <b>Handys verbinden</b> ganz unten: ✓ ist aktuell, ⏳ holt sie sich noch.</p><p><b>Manches fehlt mit Absicht:</b> Im Kids-Modus ist nur die Seite für die Kinder zu sehen, und das Familien-Büro gibt es auf dem Gerät eines Kindes gar nicht. Im Auto gibt es keinen Kids-Modus, keine Spiele, keine Anrufe und nichts, was eine Kamera braucht.</p>' },
   { g: 'start', k: 'familie', e: '👨‍👩‍👧‍👦', t: 'Familie & Profile – Personen, Farben, Geburtstage',
     kw: 'person anlegen hinzufügen name farbe foto profilbild symbol geburtstag kategorie kind elternteil rolle löschen mitglied', to: ['Familie & Profile', 'go', 'familie'],
     b: '<p>Mehr → Einstellungen → <b>Familie &amp; Profile</b>. <b>Neue Person</b> legt jemanden an, Antippen öffnet das Profil: Name, <b>Rolle</b> (Elternteil, Kind oder Kategorie), Farbe, Foto oder Symbol und – wenn du magst – der Geburtstag. Der steht dann im Kalender, und die Lernspiele richten sich nach dem Alter.</p><p><b>Kategorien</b> (z. B. „Müllabfuhr“ oder „Familie“) haben eine eigene Farbe im Kalender, aber keine Aufgaben oder Punkte.</p><p>Löschst du eine Person, bleiben ihre Termine und Aufgaben – nur die Zuordnung fällt weg.</p>' },
@@ -12187,7 +12197,7 @@ const HELP = [
     b: '<p>Mehr → <b>🗂️ Familien-Büro</b> → <b>🔧 Haus</b>. Was ansteht, siehst du auch im Reiter <b>Fällig</b> und unter Aufgaben → Woche und Monat in Orange an seinem Tag.</p><ul><li><b>Wartung:</b> Heizung, Schornsteinfeger, Rauchmelder, Wasserfilter … Ist es gemacht, tippst du rechts auf das Zeichen (Stoppschild, Sanduhr oder Kreis): Das Datum wird festgehalten und der Eintrag rückt weiter (jedes Jahr, alle 6 Monate …). Das nächste Datum lässt sich dabei ändern.</li><li><b>Termine &amp; Fristen:</b> ein Stichtag wie TÜV oder Ausweis. Verträge mit Preis und Laufzeit gehören in den Reiter <b>Verträge</b>.</li><li><b>Zählerstände:</b> Strom, Wasser, Gas. Einmal im Monat erinnert die App ans Ablesen; die Balken zeigen den Verbrauch. Mit KI genügt ein <b>Foto vom Zähler</b>, die Zahl wird vorgeschlagen, du bestätigst sie. Das Foto wird nicht gespeichert.</li><li><b>Garantien:</b> Kaufdatum und Dauer eintragen, Kassenbon fotografieren. Die App zeigt, wie lange die Garantie noch läuft, und erinnert vor dem Ende.</li></ul><p><b>Erinnert</b> wird morgens um 9 Uhr auf den Handys der Eltern (so viele Tage vorher, wie beim Eintrag gewählt, und am Tag selbst), an die Person, die sich kümmert, sonst an beide. Am Wand-Tablet klingelt dafür nichts; ob Fälliges dort auf „Heute“ steht, bestimmt der Schalter unten auf der Seite.</p><p class="hint">Bitte keine Passwörter, Ausweis-, Karten- oder Kontonummern eintragen oder fotografieren, fürs Erinnern reicht das Datum. Gelöschtes liegt 30 Tage im Papierkorb.</p>' },
   { g: 'haus', k: 'vertrag', e: '📄', t: 'Verträge – scannen, Preise prüfen, kündigen',
     kw: 'vertrag verträge versicherung police strom gas internet handy abo kündigen kündigung kündigungsfrist laufzeit preiserhöhung teurer rechnung scannen einscannen doppelt versichert vergleichen wechseln spickzettel mappe todesfall notfall ordner', to: ['Verträge', 'vtOpen', 'vertrag'],
-    b: '<p>Mehr → <b>🗂️ Familien-Büro</b> → <b>📄 Verträge</b> (nur für die Eltern, am Tablet hinter der Eltern-PIN, nicht im Auto). Oben steht, was ihr im Monat und im Jahr zahlt und was <b>jetzt wichtig</b> ist. Der Punkt vor jeder Zeile ist die Ampel: rot = in den nächsten zwei Wochen, gelb = in den nächsten zehn Wochen, grün = Zeit genug.</p><ul><li><b>📷 Scannen:</b> Vertrag, Rechnung oder Brief fotografieren oder als PDF nehmen. Die App merkt selbst, was es ist, und füllt alles aus. Du vergleichst kurz und speicherst. Kontonummern kannst du vorher schwärzen: einfach auf das Foto tippen. Ohne KI trägst du es von Hand ein.</li><li><b>🧾 Steuer:</b> Die App prüft jeden Vertrag gleich beim Eintragen: zählt, zählt vielleicht oder zählt nicht, mit Grund. Was zählt, steht auch im Reiter Steuer. Weißt du es besser, stell es beim Vertrag um.</li><li><b>Wird es teurer?</b> Die neue Rechnung oder den Brief scannen: Die App vergleicht mit dem alten Preis und nennt den letzten Tag zum Kündigen.</li><li><b>✉️ Kündigen:</b> Das Schreiben ist fertig. Du verschickst es per Mail, auf der Kündigungsseite des Anbieters oder als Brief. <b>Von selbst schickt die App nie etwas ab.</b> Danach auf „Ja, abgeschickt“ tippen: Fehlt nach zwei Wochen die Bestätigung, meldet sie sich.</li><li><b>💬 Fragen:</b> „Zahlt die Hausrat ein geklautes Fahrrad?“ Die KI liest im gescannten Vertrag nach und zeigt die Stelle.</li><li><b>☂️ Doppelt versichert?</b> vergleicht eure Versicherungen: was doppelt ist und was fehlt.</li><li><b>🔎 Vergleichen:</b> ein Spickzettel mit allem, was ein Vergleichsportal wissen will. Den Verbrauch rechnet die App aus euren Zählerständen.</li><li><b>📁 Falls-was-ist-Mappe:</b> wen man zuerst anruft, wo was liegt und welche Verträge laufen. Lässt sich ausdrucken.</li></ul><p><b>Erinnert</b> wird morgens um 9 Uhr auf den Handys der Eltern: vier Wochen und eine Woche vor dem letzten Kündigungstag und am Tag selbst. Die Tage stehen auch in Aufgaben → Woche und Monat. Entschieden, dass er weiterläuft? Dann auf <b>Läuft weiter</b> tippen, und es ist Ruhe bis zum nächsten Mal.</p><p class="hint">Die Scans liegen verschlüsselt bei euren Familiendaten, lesen können sie nur eure Geräte. Gerechnet wird mit dem, was eingetragen ist. Maßgeblich ist immer der Vertrag, und eine Rechtsberatung ist das nicht.</p>' },
+    b: '<p>Mehr → <b>🗂️ Familien-Büro</b> → <b>📄 Verträge</b> (nur für die Eltern, am Tablet und im Auto hinter der Eltern-PIN). Oben steht, was ihr im Monat und im Jahr zahlt und was <b>jetzt wichtig</b> ist. Der Punkt vor jeder Zeile ist die Ampel: rot = in den nächsten zwei Wochen, gelb = in den nächsten zehn Wochen, grün = Zeit genug.</p><ul><li><b>📷 Scannen:</b> Vertrag, Rechnung oder Brief fotografieren oder als PDF nehmen. Die App merkt selbst, was es ist, und füllt alles aus. Du vergleichst kurz und speicherst. Kontonummern kannst du vorher schwärzen: einfach auf das Foto tippen. Ohne KI trägst du es von Hand ein.</li><li><b>🧾 Steuer:</b> Die App prüft jeden Vertrag gleich beim Eintragen: zählt, zählt vielleicht oder zählt nicht, mit Grund. Was zählt, steht auch im Reiter Steuer. Weißt du es besser, stell es beim Vertrag um.</li><li><b>Wird es teurer?</b> Die neue Rechnung oder den Brief scannen: Die App vergleicht mit dem alten Preis und nennt den letzten Tag zum Kündigen.</li><li><b>✉️ Kündigen:</b> Das Schreiben ist fertig. Du verschickst es per Mail, auf der Kündigungsseite des Anbieters oder als Brief. <b>Von selbst schickt die App nie etwas ab.</b> Danach auf „Ja, abgeschickt“ tippen: Fehlt nach zwei Wochen die Bestätigung, meldet sie sich.</li><li><b>💬 Fragen:</b> „Zahlt die Hausrat ein geklautes Fahrrad?“ Die KI liest im gescannten Vertrag nach und zeigt die Stelle.</li><li><b>☂️ Doppelt versichert?</b> vergleicht eure Versicherungen: was doppelt ist und was fehlt.</li><li><b>🔎 Vergleichen:</b> ein Spickzettel mit allem, was ein Vergleichsportal wissen will. Den Verbrauch rechnet die App aus euren Zählerständen.</li><li><b>📁 Falls-was-ist-Mappe:</b> wen man zuerst anruft, wo was liegt und welche Verträge laufen. Lässt sich ausdrucken.</li></ul><p><b>Erinnert</b> wird morgens um 9 Uhr auf den Handys der Eltern: vier Wochen und eine Woche vor dem letzten Kündigungstag und am Tag selbst. Die Tage stehen auch in Aufgaben → Woche und Monat. Entschieden, dass er weiterläuft? Dann auf <b>Läuft weiter</b> tippen, und es ist Ruhe bis zum nächsten Mal.</p><p class="hint">Die Scans liegen verschlüsselt bei euren Familiendaten, lesen können sie nur eure Geräte. Gerechnet wird mit dem, was eingetragen ist. Maßgeblich ist immer der Vertrag, und eine Rechtsberatung ist das nicht.</p>' },
   { g: 'haus', k: 'steuer', e: '🧾', t: 'Steuer – Belege sammeln, ab zu Buhl, Kita-Zähler',
     kw: 'steuer steuererklärung beleg belege quittung bon rechnung absetzen absetzbar handwerker haushaltshilfe kita kinderbetreuung werbungskosten spende buhl wiso steuer-box finanzamt elster sammeln fotografieren', to: ['Steuer', 'beSeite', ''],
     b: '<p>Mehr → <b>🗂️ Familien-Büro</b> → <b>🧾 Steuer</b> (nur für die Eltern, am Tablet hinter der Eltern-PIN).</p><ul><li><b>⚡ Beleg-Blitz:</b> Bon, Rechnung oder Bescheinigung fotografieren. Die App sagt, ob es bei der Steuer zählt, und legt den Beleg ins richtige Fach. Bei Handwerkern zählt nur der Arbeitslohn, und nur wenn ihr überwiesen habt. Ohne KI geht es von Hand.</li><li><b>📮 Ab zu Buhl:</b> schickt den Beleg als PDF an die Steuer-Box von WISO Steuer. Einmal einrichten: die Mail-Adresse der Steuer-Box einfügen (in der WISO-Steuer-App in den Einstellungen unter „Steuer-Box Einstellungen“) und Gmail das Senden erlauben. Danach reicht ein Tipp. Ohne Gmail öffnet sich das Teilen-Menü, und du wählst dort die WISO-App.</li><li><b>🧸 Kita-Zähler:</b> rechnet aus dem Kita-Vertrag und den Belegen zusammen, was ihr im Jahr für jedes Kind bezahlt habt und was davon zählt. Steckt Essensgeld im Beitrag, tippst du den Beitrag an und trägst die Summe ohne Essen ein. <b>Für WISO kopieren</b> gibt dir den Text zum Übertragen.</li><li><b>📄 Aus euren Verträgen:</b> Versicherungen, Wartung, Internet und mehr mit der Summe fürs Jahr. ✅ heißt zählt, 🤔 heißt es kommt darauf an, antippen erklärt es.</li><li><b>Schnell zur Hand:</b> Startseite einrichten → Eigene Knöpfe → <b>🧾 Beleg-Blitz</b>.</li></ul><p class="hint">Es geht nie etwas von selbst raus. Die Fotos liegen verschlüsselt, lesen können sie nur eure Geräte. Die App ist kein Steuerberater: Was wirklich zählt, sagen WISO und das Finanzamt.</p>' },
@@ -26281,7 +26291,7 @@ const Hf = {
     ['w', '💧', 'Wasserfilter', 'Wasserfilter wechseln', 6, 7], ['w', '🌿', 'Dachrinne', 'Dachrinne reinigen', 12, 14], ['w', '🚙', 'Auto-Inspektion', 'Auto-Inspektion', 12, 21], ['w', '🛞', 'Reifen wechseln', 'Reifen wechseln', 6, 14],
     ['g', '🛡️', 'Garantie', '', 24, 28], ['z', '⚡', 'Stromzähler', 'Strom', 'kWh'], ['z', '🚿', 'Wasserzähler', 'Wasser', 'm³'], ['z', '🔥', 'Gaszähler', 'Gas', 'm³']],
   /* dazu die Kündigungstage aus „Verträge“ (89q0_vertrag.js): Kennung vt_<id>, bearbeitet werden sie dort */
-  all() { return Object.entries(S().hf || {}).map(([id, v]) => ({ id, ...v })).concat(Vt.fristen()).filter(e => e && e.t && this.KIND[e.k]); },
+  all() { return Object.entries(S().hf || {}).map(([id, v]) => ({ id, ...v })).concat(isCar() && !Lock.on() ? [] : Vt.fristen()).filter(e => e && e.t && this.KIND[e.k]); },      // im Auto stehen Verträge nur mit Eltern-PIN
   get(id) { if (/^vt_/.test(id || '')) return Vt.fristen().find(e => e.id === id) || null; const v = (S().hf || {})[id]; return v && v.t ? { id, ...v } : null; },
   /* darf dieses Gerät die Seite gerade zeigen? Kinder-Geräte nie; das Wand-Tablet nur, solange die Eltern-PIN offen ist */
   may() { return Url.canEdit() && !(isShared() && Lock.on() && !Lock.unlocked()); },
@@ -27085,7 +27095,7 @@ SET_HUB.push(['Läuft alles?', [['zustand', '🩺', 'Zustand der App', 'Speicher
 if (typeof Weg !== 'undefined') { const b0 = Weg.banner; Weg.banner = function () { return b0.call(this) + (UI.cur === 'heute' ? Zs.banner() : ''); }; }
 
 /* ===== Verträge (unter Mehr): einscannen, Fristen und Preise im Blick behalten, kündigen. =====
-   Nur für die Eltern (am Tablet hinter der Eltern-PIN), nie im Auto. Erinnert wird wie bei „Haus“ (89k), dort stehen die Kündigungstage auch in Woche und Monat (Vt.fristen).
+   Nur für die Eltern (am Tablet und im Auto hinter der Eltern-PIN). Erinnert wird wie bei „Haus“ (89k), dort stehen die Kündigungstage auch in Woche und Monat (Vt.fristen).
    Daten:
    vt/<id> { t: Name, a: Anbieter, st: 1 | 0 = zählt bei der Steuer oder nicht, von Hand gesagt (sonst prüft Vt.steuer, 89q3), k: Art (VT_ART), ic: eigenes Symbol, p: Betrag je Zahlung in Euro, z: Monate je Zahlung (1, 3, 6, 12; 0 = einmalig),
              ct: Arbeitspreis in Cent je kWh, gp: Grundpreis im Monat, kwh: Verbrauch im Jahr (nur Strom und Gas),
@@ -27118,7 +27128,7 @@ const Vt = {
   vers(v) { return this.art(v).i === 2; },
   strom(v) { return v.k === 'strom' || v.k === 'gas'; },
   /* darf dieses Gerät die Seite gerade zeigen? */
-  may() { return !isCar() && Hf.may(); },
+  may() { return (!isCar() || Lock.on()) && Hf.may(); },      // im Auto nur, wenn es eine Eltern-PIN gibt
   zahl(s) { const t = String(s == null ? '' : s).replace(/[^\d,.]/g, ''); if (!t) return null; const v = parseFloat(t.includes(',') ? t.replace(/\./g, '').replace(',', '.') : /^\d{1,3}(\.\d{3})+$/.test(t) ? t.replace(/\./g, '') : t); return isFinite(v) && v < 1e7 ? Math.round(v * 100) / 100 : null; },
   /* der Preis, der heute gilt: ein angekündigter neuer Preis zählt ab seinem Tag */
   jetzt(v, td = Dt.today()) { const w = v.pw; return w && Hf.ok(w.d) && w.d <= td ? { p: w.p ?? v.p, z: w.z ?? v.z, ct: w.ct ?? v.ct, gp: w.gp ?? v.gp } : { p: v.p, z: v.z, ct: v.ct, gp: v.gp }; },
@@ -27224,7 +27234,7 @@ const Vt = {
   liste() {
     const A = this.all(), L = A.filter(v => this.aktiv(v)), aus = A.filter(v => !this.aktiv(v)), alt = this.alt(), ki = AI.on();
     const ab = alt.length ? '<div class="card vt-alt"><p>Unter „Haus“ ' + (alt.length === 1 ? 'steht schon ein Vertrag' : 'stehen schon ' + alt.length + ' Verträge') + ': <b>' + esc(joinDe(alt.slice(0, 4).map(e => e.t))) + (alt.length > 4 ? ' …' : '') + '</b></p><button type="button" class="btn ghost" data-act="vtAlt">Hierher übernehmen</button></div>' : '';
-    if (!A.length) return '<div class="vt-start"><div class="vt-hero"><span>📄✨</span><b>Einmal draufhalten, nie wieder dran denken</b><p>Fotografier einen Vertrag, eine Rechnung oder einen Brief. Die App trägt Preis, Laufzeit und Kündigungsfrist ein und sagt rechtzeitig Bescheid.</p><button type="button" class="btn pri" data-act="vtScan">📷 Ersten Vertrag scannen</button><button type="button" class="lnk" data-act="vtNeu">Lieber von Hand eintragen</button></div></div>' + ab;
+    if (!A.length) return '<div class="vt-start"><div class="vt-hero"><span>📄✨</span><b>Einmal draufhalten, nie wieder dran denken</b><p>Fotografier einen Vertrag, eine Rechnung oder einen Brief. Die App trägt Preis, Laufzeit und Kündigungsfrist ein und sagt rechtzeitig Bescheid.</p><button type="button" class="btn pri" data-act="vtScan">📷 Ersten Vertrag scannen</button><p class="hint nur-auto">Fotografieren geht am Handy.</p><button type="button" class="lnk" data-act="vtNeu">Lieber von Hand eintragen</button></div></div>' + ab;
     const w = L.filter(v => this.stand(v).w).sort((a, b) => { const x = this.stand(a), y = this.stand(b); return x.r - y.r || String(x.d || '').localeCompare(String(y.d || '')); }), s = this.summe(L);
     const kopf = '<div class="card vt-sum"><div><small>im Monat</small><b>' + eur(s.m, 1) + '</b></div><div><small>im Jahr</small><b>' + eur(s.m * 12, 1) + '</b></div><div><small>' + (L.length === 1 ? 'Vertrag' : 'Verträge') + '</small><b>' + L.length + '</b></div>' + (s.ohne ? '<p>Bei ' + plural(s.ohne, 'Vertrag', 'Verträgen') + ' fehlt noch der Preis.</p>' : '') + '</div>';
     const frag = ki ? '<form class="vt-q" data-form="vtq"><input class="inp" name="q" maxlength="200" autocomplete="off" enterkeyhint="send" placeholder="' + esc(this.beispiel(L)) + '" aria-label="Frag eure Verträge"><button class="btn pri" aria-label="Fragen">💬</button></form>' : '';
@@ -27266,7 +27276,7 @@ Vt.auf = function (id) {
     else if (v.pw && !v.pw.ok) { const u = this.unter({ ...v, pw: null }, v.pw), so = this.sonder(v, v.pw), da = this.offen(v); box = '<div class="vt-box ' + (da ? 'r' : 'y') + '"><b>' + (u && u.m != null ? eur(Math.abs(u.m)) + ' im Monat ' + (u.m > 0 ? 'teurer' : 'günstiger') : 'Neuer Preis') + (Hf.ok(v.pw.d) ? ' ab ' + Hf.dtx(v.pw.d) : '') + '</b><p>' + (da ? 'Raus geht es bis <b>' + Dt.fmt(v.pw.sk, 'long') + '</b>. ' : Hf.ok(v.pw.sk) ? 'Der letzte Tag zum Kündigen war ' + Hf.dtx(v.pw.sk) + '. ' : '') + this.RT[so.g] + '</p><div class="row wrap">' + (da ? '<button type="button" class="btn pri sm" data-x="sonder">Kündigen</button>' : '') + '<button type="button" class="btn ghost sm" data-x="preisok">Ist okay, bleibt</button></div></div>'; }
     else if (s.w && T && T.d) box = '<div class="vt-box ' + s.c + '"><b>Kündigen oder behalten?</b><p>Letzter Tag: <b>' + Dt.fmt(T.d, 'long') + '</b>.' + (T.zu ? ' Dann endet er am ' + Hf.dtx(T.zu) + '.' : '') + (+v.vl > 0 ? ' Sonst läuft er ' + (+v.vl === 12 ? 'ein Jahr' : plural(+v.vl, 'Monat', 'Monate')) + ' weiter.' : v.vl === 'm' ? ' Danach könnt ihr monatlich kündigen.' : '') + (T.ohne ? ' Die Kündigungsfrist fehlt noch, bitte nachtragen.' : '') + '</p><div class="row wrap"><button type="button" class="btn pri sm" data-x="kuend">Kündigen</button><button type="button" class="btn ghost sm" data-x="bleibt">Läuft weiter</button></div></div>';
     return '<div class="vt-kopf"><span class="vt-e">' + esc(this.ic(v)) + '</span><div><b>' + (m == null ? 'Preis fehlt' : eur(m) + ' <small>im Monat</small>') + '</b><small>' + (m == null ? '' : eur(m * 12, 1) + ' im Jahr') + (v.a ? (m == null ? '' : ' · ') + esc(v.a) : '') + '</small></div>' + (box ? '' : '<span class="hf-pill ' + s.c + '">' + esc(s.t) + '</span>') + '</div>' + box + (H.length > 1 ? this.kurve(H) : '') +
-      '<div class="vt-tun">' + (v.kd ? '' : '<button type="button" data-x="kuend"><i>✉️</i>Kündigen</button>') + (AI.on() ? '<button type="button" data-x="frag"><i>💬</i>Fragen</button>' : '') + '<button type="button" data-x="spick"><i>🔎</i>Vergleichen</button><button type="button" data-x="scan"><i>📷</i>Rechnung prüfen</button></div>' +
+      '<div class="vt-tun">' + (v.kd ? '' : '<button type="button" data-x="kuend"><i>✉️</i>Kündigen</button>') + (AI.on() ? '<button type="button" data-x="frag"><i>💬</i>Fragen</button>' : '') + '<button type="button" data-x="spick"><i>🔎</i>Vergleichen</button><button type="button" data-x="scan"><i>📷</i>Rechnung prüfen</button></div><p class="hint nur-auto">Kündigen und Rechnungen prüfen geht am Handy.</p>' +
       '<div class="vt-fakt">' + fakt('Läuft bis', Hf.ok(v.bis) ? Dt.fmt(this.ende(v) || v.bis, 'dm') + ' ' + (this.ende(v) || v.bis).slice(0, 4) : '') + fakt('Kündbar bis', T && T.d ? Dt.fmt(T.d, 'dm') + ' ' + T.d.slice(0, 4) : T && T.frei ? 'jederzeit' : '') + fakt('Kündigungsfrist', esc(this.frist(v))) + fakt('Danach', esc((this.VL.find(x => x[0] === String(v.vl || '') && x[0]) || ['', v.vl ? 'verlängert sich um ' + v.vl + ' Monate' : ''])[1])) +
         fakt('Zahlung', v.p != null && +v.z !== 1 ? eur(j.p) + ' ' + (this.Z.find(x => x[0] === String(j.z)) || ['', ''])[1] : '') + fakt('Arbeitspreis', j.ct ? this.ctx(j.ct) + ' je kWh' : '') + fakt('Grundpreis', j.gp ? eur(j.gp) + ' im Monat' : '') + fakt('Verbrauch', v.kwh ? Hz.num(v.kwh, 0) + ' kWh im Jahr' : '') +
         fakt('Vertrag von', v.m && M.get(v.m) ? esc(M.name(v.m)) : '') + fakt('Für', v.kid && M.get(v.kid) ? esc(M.name(v.kid)) : '') + fakt('Nummer', v.nr ? esc(v.nr) : '', v.nr ? kopie(v.nr) : '') + fakt('Telefon', ko.tel ? Nf.call(ko.tel) : '') + fakt('E-Mail', ko.m ? esc(ko.m) : '', ko.m ? kopie(ko.m) : '', 1) + '</div>' +
@@ -27664,7 +27674,7 @@ V.mappe = {
   title() { return '<button class="ib" data-act="go" data-v="vertrag" aria-label="zurück">' + ic('l') + '</button><h2>Falls was ist</h2>'; },
   tools() { return Vt.may() ? '<button class="btn ghost" data-act="vtMd">🖨️' + (UI.wide ? ' Ausdrucken' : '') + '</button>' : ''; },
   render() {
-    if (!Vt.may()) return '<div class="empty big"><div class="hh-ill">🔒</div><p>Diese Mappe ist für die Eltern.</p>' + (Url.canEdit() && !isCar() ? '<button class="btn pri" data-act="vtMappe">Eltern-PIN eingeben</button>' : '') + '</div>';
+    if (!Vt.may()) return '<div class="empty big"><div class="hh-ill">🔒</div><p>Diese Mappe ist für die Eltern.</p>' + (Url.canEdit() ? '<button class="btn pri" data-act="vtMappe">Eltern-PIN eingeben</button>' : '') + '</div>';
     const d = VtM.d(), R = VtM.l('ruf'), W = VtM.l('wo'), L = VtM.vertraege(), ch = (k, l, da) => { const r = l.filter(t => !da.some(x => norm(x.n || x.t) === norm(t))); return '<div class="vt-tips">' + r.slice(0, 5).map(t => '<button type="button" class="chip" data-act="vtMn" data-k="' + k + '" data-t="' + esc(t) + '">+ ' + esc(t) + '</button>').join('') + '<button type="button" class="chip" data-act="vtMn" data-k="' + k + '">' + ic('plus') + ' Eigenes</button></div>'; }, melden = L.filter(v => /^(leben|unfall)$/.test(v.k));
     const a = '<p class="vt-intro">Wenn einem von euch etwas passiert, findet der andere hier alles: wen er anruft, wo es liegt und was läuft.</p>' + (melden.length ? '<div class="vt-box y"><b>Schnell melden</b><p>' + esc(joinDe(melden.map(v => v.t + (v.a ? ' (' + v.a + ')' : '')))) + ': Nach einem Unfall oder Todesfall gelten kurze Fristen. Sie stehen im Vertrag.</p></div>' : '') +
       '<h5 class="mh">📞 Zuerst anrufen</h5><div class="card">' + R.map(x => VtM.zeile('ruf', x)).join('') + ch('ruf', VtM.RUF, R) + '</div><h5 class="mh">📂 Wo liegt was?</h5><div class="card">' + W.map(x => VtM.zeile('wo', x)).join('') + ch('wo', VtM.WO, W) + '</div>' +
@@ -27684,7 +27694,7 @@ ACT.vtMt = () => Url.gate(() => {
 });
 
 /* ===== Steuer (ein Reiter im Familien-Büro, siehe 89q4_buero.js): Beleg-Blitz, Ab zu Buhl, Kita-Zähler =====
-   Nur für die Eltern (am Tablet hinter der Eltern-PIN), nie im Auto. Die App rechnet keine Steuer aus: Sie sammelt, sortiert und schickt weiter. Was zählt, entscheiden WISO und das Finanzamt.
+   Nur für die Eltern (am Tablet und im Auto hinter der Eltern-PIN). Die App rechnet keine Steuer aus: Sie sammelt, sortiert und schickt weiter. Was zählt, entscheiden WISO und das Finanzamt.
    Daten:
    be/<id> { y: Steuerjahr, f: Fach (BE_F), t: worum es geht, h: von wem, d: Datum, b: Betrag, l: darin Arbeitslohn (nur Handwerker und Haushalt), ub: 1 überwiesen oder mit Karte | 0 bar,
              ok: ja | nein | vielleicht (sagt die KI), w: warum, kid: für welches Kind, nw: 1 = steckt schon im Kita-Beitrag, m: wer, n: Notiz,
@@ -27769,7 +27779,7 @@ const Be = {
     const J = this.jahre(), y = this.jahr(), A = this.von(y), i = J.indexOf(y), gut = A.filter(b => b.f !== 'nein' && b.ok !== 'nein'), aus = A.filter(b => !gut.includes(b)), O = this.offen(A), box = this.box(), kita = this.kitaKarte(y);
     const jahr = J.length > 1 ? '<div class="be-j"><button type="button" class="ib" data-act="beJahr" data-y="' + (J[i - 1] || '') + '"' + (i ? '' : ' disabled') + ' aria-label="Jahr zurück">' + ic('l') + '</button><b>Steuerjahr ' + y + '</b><button type="button" class="ib" data-act="beJahr" data-y="' + (J[i + 1] || '') + '"' + (i < J.length - 1 ? '' : ' disabled') + ' aria-label="Jahr weiter">' + ic('r') + '</button></div>' : '<div class="be-j"><b>Steuerjahr ' + y + '</b></div>';
     const fuss = '<p class="hint hf-foot">Die App ist kein Steuerberater, sie sortiert nur vor. Was wirklich zählt, sagen euch WISO und das Finanzamt.' + (y > BE_BIS ? ' Gerechnet ist mit den Regeln von ' + BE_BIS + ', für ' + y + ' können sie sich geändert haben.' : '') + '</p>';
-    if (!A.length && !this.all().length) return jahr + '<div class="vt-start"><div class="vt-hero"><span>🧾⚡</span><b>Beleg-Blitz: Foto machen, fertig</b><p>Handwerker, Kita, Arbeit, Arzt: Die App sagt dir sofort, ob es bei der Steuer zählt und in welches Fach es gehört. Mit einem Tipp geht der Beleg dann an Buhl.</p><button type="button" class="btn pri" data-act="beBlitz">📷 Ersten Beleg fotografieren</button><button type="button" class="lnk" data-act="beNeu">Lieber von Hand eintragen</button><button type="button" class="lnk" data-act="beBox">📮 ' + (box.a ? 'Buhl-Adresse ansehen' : 'Buhl schon mal einrichten') + '</button></div></div>' + kita + this.vtKarte(y) + fuss;
+    if (!A.length && !this.all().length) return jahr + '<div class="vt-start"><div class="vt-hero"><span>🧾⚡</span><b>Beleg-Blitz: Foto machen, fertig</b><p>Handwerker, Kita, Arbeit, Arzt: Die App sagt dir sofort, ob es bei der Steuer zählt und in welches Fach es gehört. Mit einem Tipp geht der Beleg dann an Buhl.</p><button type="button" class="btn pri" data-act="beBlitz">📷 Ersten Beleg fotografieren</button><p class="hint nur-auto">Fotografieren geht am Handy.</p><button type="button" class="lnk" data-act="beNeu">Lieber von Hand eintragen</button><button type="button" class="lnk" data-act="beBox">📮 ' + (box.a ? 'Buhl-Adresse ansehen' : 'Buhl schon mal einrichten') + '</button></div></div>' + kita + this.vtKarte(y) + fuss;
     const s = gut.reduce((n, b) => n + (+b.b || 0), 0), kopf = '<div class="card vt-sum"><div><small>' + (gut.length === 1 ? 'Beleg' : 'Belege') + '</small><b>' + gut.length + '</b></div><div><small>zusammen</small><b>' + eur(s, 1) + '</b></div><div><small>bei Buhl</small><b>' + gut.filter(b => b.bu).length + '</b></div></div>';
     const post = O.length ? '<div class="card be-post"><span class="vt-e">📮</span><span class="vt-t"><b>' + (O.length === 1 ? 'Ein Beleg wartet' : O.length + ' Belege warten') + '</b><small>' + (box.a ? 'noch nicht bei Buhl' : 'Einmal einrichten, dann reicht ein Tipp') + '</small></span><button type="button" class="btn pri" data-act="beLos">Ab zu Buhl</button></div>' : gut.some(b => b.bu) ? '<p class="vt-ok">✓ Alle Belege mit Foto sind bei Buhl.</p>' : '';
     const grp = BE_F.filter(x => x[0] !== 'nein').map(([k, e, t]) => { const l = gut.filter(b => b.f === k); if (!l.length) return ''; const r = this.regel(y)[k], lohn = k === 'hand' || k === 'haus' ? l.filter(b => b.ub !== 0).reduce((n, b) => n + (+b.l || 0), 0) : 0; return '<h5 class="mh">' + e + ' ' + esc(t) + ' <small>' + eur(l.reduce((n, b) => n + (+b.b || 0), 0), 1) + '</small></h5>' + (lohn ? '<p class="be-info">Darin ' + eur(lohn) + ' Lohn, ' + this.proz(r[0]) + ' davon sind bis zu <b>' + eur(Math.min(lohn * r[0], r[1])) + '</b> weniger Steuer.' + (lohn * r[0] >= r[1] ? ' Mehr geht im Jahr nicht.' : '') + '</p>' : '') + '<div class="card vt-l">' + l.map(b => this.zeile(b)).join('') + '</div>'; }).join('');
@@ -27816,7 +27826,7 @@ Vt.steuer = function (v) {
 Vt.steuerBetrag = function (v, y) { const s = Math.round(Be.monate(v, y).reduce((n, x) => n + x.p, 0) * 100) / 100, m = Be.monate(v, y); return { s, z: v.k === 'inet' || v.k === 'handy' ? Math.round(m.reduce((n, x) => n + Math.min(x.p * .2, 20), 0) * 100) / 100 : null }; };
 Vt.steuerBox = function (v) {
   const t = this.steuer(v), y = Be.jetzt(), b = t.ok === 'nein' || t.ok === 'frage' ? null : this.steuerBetrag(v, y);
-  return '<div class="vt-box vt-st ' + (t.u[0] === 'y' ? 'y' : 'n') + '"><b>' + t.u[1] + ' ' + t.u[2] + '</b><p>' + esc(t.h ? 'So hast du es eingestellt.' : t.w) + (b && b.z != null ? ' Bei diesem Vertrag sind das ' + eur(b.z) + ' für ' + y + '.' : '') + '</p>' + (v.k === 'kita' ? '' : '<div class="row wrap">' + (t.ok === 'ja' ? '' : '<button type="button" class="btn ghost sm" data-x="st1">Ja, zählt bei uns</button>') + (t.ok === 'nein' ? '' : '<button type="button" class="btn ghost sm" data-x="st0">Zählt nicht</button>') + (t.h ? '<button type="button" class="lnk" data-x="stx">Wieder die App prüfen lassen</button>' : '') + '</div>') + '</div>';
+  return '<div class="vt-box vt-st' + (t.ok === 'vielleicht' ? ' y' : t.ok === 'ja' ? ' n' : '') + '"><b>' + t.u[1] + ' ' + t.u[2] + '</b><p>' + esc(t.h ? 'So hast du es eingestellt.' : t.w) + (b && b.z != null ? ' Bei diesem Vertrag sind das ' + eur(b.z) + ' für ' + y + '.' : '') + '</p>' + (v.k === 'kita' ? '' : '<div class="row wrap">' + (t.ok === 'ja' ? '' : '<button type="button" class="btn ghost sm" data-x="st1">Ja, zählt bei uns</button>') + (t.ok === 'nein' ? '' : '<button type="button" class="btn ghost sm" data-x="st0">Zählt nicht</button>') + (t.h ? '<button type="button" class="lnk" data-x="stx">Wieder die App prüfen lassen</button>' : '') + '</div>') + '</div>';
 };
 /* Verträge, die in einem Jahr bei der Steuer mitreden (die Kita steht schon im Kita-Zähler) */
 Be.vertraege = y => Vt.all().filter(v => v.k !== 'kita').map(v => ({ v, t: Vt.steuer(v), b: Vt.steuerBetrag(v, y) })).filter(x => (x.t.ok === 'ja' || x.t.ok === 'vielleicht') && x.b.s > 0).sort((a, b) => (a.t.ok === 'ja' ? 0 : 1) - (b.t.ok === 'ja' ? 0 : 1) || b.b.s - a.b.s);
@@ -27973,7 +27983,7 @@ ACT.beSeite = () => Url.gate(() => UI.go('buero', { t: 'st' }));
 
 /* ===== Familien-Büro (unter Mehr): ein Bereich für alles, was Fristen, Geld und Papier ist =====
    Vier Reiter: Fällig (was von überall her bald dran ist), Haus (89k_haus.js), Verträge (89q0_vertrag.js), Steuer (89q3_steuer.js).
-   Nur für die Eltern (am Tablet hinter der Eltern-PIN), nie im Auto. „haus“ und „vertrag“ waren früher eigene Seiten, ihre Namen führen hierher (UI.go). */
+   Nur für die Eltern (am Tablet und im Auto hinter der Eltern-PIN; im Auto ohne alles, was eine Kamera braucht). „haus“ und „vertrag“ waren früher eigene Seiten, ihre Namen führen hierher (UI.go). */
 const BU_N = 'Familien-Büro', BU_E = '🗂️', BU_T = [['f', '📌', 'Fällig'], ['h', '🔧', 'Haus'], ['v', '📄', 'Verträge'], ['st', '🧾', 'Steuer']];
 /* Zeichen für „noch offen“. Den grünen Haken gibt es erst, wenn etwas erledigt ist – auf einem Knopf sähe er aus wie „schon fertig“.
    r: jetzt dran (Stoppschild) · y: in den nächsten Wochen (Sanduhr) · sonst: hat Zeit (leerer Kreis) */
@@ -28022,7 +28032,8 @@ V.buero = {
   title() { const von = UI.p.von; return (von ? '<button class="ib" data-act="go" data-v="aufgaben" data-p=\'{"mode":"' + esc(von) + '"}\' aria-label="zurück">' + ic('l') + '</button>' : backBtn()) + '<h2>' + BU_N + '</h2>'; },
   tools() { const t = Buero.tab(); return !Buero.may() ? '' : t === 'st' ? '<button class="btn pri" data-act="beBlitz">⚡ Beleg-Blitz</button>' : t === 'h' ? '<button class="btn pri" data-act="hfNew" aria-label="Neuer Eintrag">' + ic('plus') + ' Neu</button>' : '<button class="btn pri" data-act="vtScan">📷 Scannen</button>'; },
   render() {
-    if (!Url.canEdit() || isCar()) return '<div class="empty">Das ' + BU_N + ' ist nur für die Eltern.</div>';
+    if (!Url.canEdit()) return '<div class="empty">Das ' + BU_N + ' ist nur für die Eltern.</div>';
+    if (isCar() && !Lock.on()) return '<div class="empty big"><div class="hh-ill">🔒</div><p>Im Auto öffnet sich das ' + BU_N + ' nur mit einer Eltern-PIN. Die legt ihr am Handy fest: Mehr → Einstellungen → Kindersicherung.</p></div>';
     if (!Buero.may()) return '<div class="empty big"><div class="hh-ill">🔒</div><p>Das ' + BU_N + ' ist für die Eltern.</p><button class="btn pri" data-act="buOpen">Eltern-PIN eingeben</button></div>';
     const t = Buero.tab(), n = { f: Buero.dran().filter(x => x.c === 'r').length, v: Vt.all().filter(v => Vt.aktiv(v) && Vt.stand(v).w).length, st: Be.offen(Be.von(Be.jahr())).length };
     return '<div class="vt-page bu"><div class="segbar bu-tab" role="tablist">' + BU_T.map(([k, e, w]) => '<button type="button" role="tab" aria-selected="' + (t === k) + '" class="' + (t === k ? 'on' : '') + '" data-act="buTab" data-id="' + k + '"><i>' + e + (n[k] ? '<u>' + n[k] + '</u>' : '') + '</i>' + w + '</button>').join('') + '</div>' + (t === 'f' ? Buero.faellig() : t === 'h' ? Hf.seite() : t === 'st' ? Be.seite() : Vt.liste()) + '</div>';
@@ -28622,6 +28633,83 @@ ACT.rufTurn = a => Lock.need('x', async () => {
 });
 ACT.rufTurnOff = () => Lock.need('x', async () => { if (!await UI.confirm('Umleitung entfernen? Anrufe gehen dann nur noch direkt.', { ok: 'Entfernen', danger: true })) return; try { await fetch(Push.worker() + '/ruf', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ f: D.fk, a: 'off' }) }); Ruf.ice = null; toast('Entfernt'); } catch (e) { toast('Gerade nicht erreichbar', { bad: true }); } });
 
+/* ===== Neue Fassung der App: kommt auf jedes Gerät von selbst =====
+   Nachgesehen wird nach dem Start, beim Öffnen, alle 30 Minuten – und sofort, wenn irgendein Gerät der Familie schon eine neuere hat (dev/<Gerät>/v). Sie lädt im Hintergrund. Erst wenn sie
+   ganz im Gerät liegt, startet die Seite neu, und nur, wenn es niemanden stört. Danach steht dieselbe Seite wieder da.
+     Tablet an der Wand: nach einer Minute Ruhe
+     Auto: gleich beim Öffnen, sonst nach einer Minute ohne Berührung
+     Kids-Modus und Geräte der Kinder: gleich beim Einschalten, sonst nach zwei Minuten ohne Berührung – nie mitten im Spiel. Liegt das Tablet dunkel da und horcht auf Anrufe (Horch), wartet es bis zum
+       Einschalten: Nach einem Neustart im Dunkeln dürfte es erst wieder klingeln, wenn jemand getippt hat
+     Handys der Eltern: ein Hinweis zum Antippen, sonst beim nächsten Öffnen */
+let _newVer = false, _newVerAt = 0;
+const Frisch = {
+  v: '', fam: 0, wach: Date.now(), zu: 0, geht: 0, geholt: 0,
+  zahl(v) { const m = /^(\d+)\.(\d+)\.(\d+)/.exec(String(v || '')); return m ? +m[1] * 1e6 + +m[2] * 1e3 + +m[3] : 0; },
+  art() { return isWall() ? 'wand' : isCar() ? 'auto' : kinderHier() || (M.get(D.m) || {}).r === 'k' ? 'kind' : ''; },
+  /* ein anderes Gerät der Familie ist schon weiter: nicht erst in einer halben Stunde nachsehen */
+  familie() {
+    let n = 0; for (const d of Object.values(S().dev || {})) if (d && Date.now() - (+d.seen || 0) < 2 * 864e5) n = Math.max(n, this.zahl(d.v));
+    if (n > this.zahl(APP_V) && n > this.fam) { const alt = this.fam; this.fam = n; this.pruef().then(ok => { if (!ok) this.fam = alt; }); }
+  },
+  async pruef() {
+    try {
+      const r = await fetch('version.json?t=' + Date.now(), { cache: 'no-store' }); if (!r.ok) return false; const j = await r.json(); if (!j.v) return false;
+      if (j.v === APP_V) { this.v = ''; _newVer = false; _newVerAt = 0; return true; }
+      _newVer = true; if (this.v !== j.v || !_newVerAt) { this.v = j.v; _newVerAt = Date.now(); }
+      this.hol(); setTimeout(() => this.tick(), 800);
+      if (!kinderHier() && !isWall() && !Ruf.cur && !Talk.on() && !Rec.cur) toast('Neue Version ist da', { id: 'fassung', act: 'Aktualisieren', fn: () => this.neu(true), ms: isCar() ? 20000 : 8000 });
+      return true;
+    } catch (e) { return false; }
+  },
+  /* im Hintergrund laden */
+  hol() { this.geholt = Date.now(); try { navigator.serviceWorker.getRegistration().then(g => g && g.update()).catch(() => { }); } catch (e) { } },
+  /* Liegt die neue Fassung schon ganz im Gerät? Ohne Offline-Speicher (oder wenn er sie nach zehn Minuten nicht hat) reicht es, dass Netz da ist */
+  async liegt() {
+    try { if (navigator.serviceWorker && navigator.serviceWorker.controller && this.v && await caches.match('./index.html', { cacheName: 'fp-' + this.v })) return true; } catch (e) { }
+    return navigator.onLine !== false && (!(navigator.serviceWorker && navigator.serviceWorker.controller) || Date.now() - _newVerAt > 10 * 60000);
+  },
+  /* 0 = nichts offen · 1 = Tierzimmer (dort geht nichts verloren) · 2 = Spiel, Malblatt, Geschichte, Kinder-Kamera */
+  spiel() { return Lern.el || Mal.el || Mix.el || Knips.el || Xt.el || $('.mit-pop') ? 2 : PetRoom.isOpen() || PetPark.el ? 1 : 0; },
+  /* Anruf, Sprechen, Aufnahme, Alarm, Hochladen, Kochen, Vorlesen, ein offenes Fenster oder angefangener Text: dann später */
+  frei() {
+    if (Ruf.cur || Ruf._sch || Talk.on() || Rec.cur || Alerts.open || Pick.busy() || phBusy || Blobs.pend.size || Bk.busy || Koch.el || Tim.box || Say.on || PlanW.los || Sheet.stack.length || $('#setup') || document.body.classList.contains('prn-on')) return false;
+    if (Cam.live && !Cam.live.paused && !Cam.live.failed && Date.now() - Idle.last < 5 * 60000) return false; const e = document.activeElement; if (e && /^(INPUT|TEXTAREA)$/.test(e.tagName) && e.value) return false;
+    try { if (speechSynthesis.speaking) return false; } catch (x) { } return true;
+  },
+  /* eben erst neu gestartet, und es kam doch wieder die alte (Netz zu lahm)? Dann eine halbe Stunde warten */
+  eben() { try { const z = JSON.parse(sessionStorage.getItem('fp_frisch') || 'null'); return !!z && z.v === (this.v || 'neu') && Date.now() - z.at < 30 * 60000; } catch (e) { return false; } },
+  darf() {
+    const a = this.art(), jetzt = Date.now(), ruhe = jetzt - Idle.last; if (!a || this.geht || this.eben()) return false;
+    if (a === 'wand') return !Night.on && ruhe > 60000 && (this.frei() && !this.spiel() || jetzt - _newVerAt > 2 * 3600e3 && !Ruf.cur && !Talk.on() && !Rec.cur && !Alerts.open && !Koch.el);
+    if (!this.frei()) return false; const s = this.spiel(), dunkel = document.visibilityState !== 'visible';
+    if (dunkel) return s < 2 && jetzt - this.zu > 60000 && !Horch.laeuft();
+    return Idle.last <= this.wach ? s < 2 || !!this.zu && this.wach - this.zu > 5 * 60000 : a === 'auto' ? ruhe > 60000 : s ? ruhe > 10 * 60000 : ruhe > 2 * 60000;      // seit dem Einschalten hat noch niemand getippt: gleich
+  },
+  async tick() {
+    if (!_newVer || this.dran || !this.darf()) return; this.dran = true;
+    try { if (!await this.liegt()) { if (Date.now() - this.geholt > 2 * 60000) this.hol(); return; } if (!this.darf()) return; if (Ruf.can() && await Promise.race([Ruf.vorn(), sleep(4000).then(() => null)]) !== false && navigator.onLine !== false) return; if (this.darf()) await this.neu(); } finally { this.dran = false; }
+  },
+  /* neu starten; selbst = jemand hat „Aktualisieren“ getippt */
+  async neu(selbst) {
+    if (!selbst && this.eben()) return false; const v = this.v || 'neu'; this.geht = 1; if (Mal.el) try { await Mal.leave(true); } catch (e) { }      // ein angefangenes Bild wird vorher gespeichert
+    const s = isWall() || Kids.on() ? {} : { s: UI.cur, p: UI.p, y: ($('#view') || {}).scrollTop || 0 }; try { sessionStorage.setItem('fp_frisch', JSON.stringify({ v, at: Date.now(), ...s })); } catch (e) { }
+    Log.add('Neue Version ' + v + ' wird geladen'); location.reload(); return true;
+  },
+  /* nach dem Neustart: dieselbe Seite an derselben Stelle */
+  zurueck() {
+    let z = null; try { z = JSON.parse(sessionStorage.getItem('fp_frisch') || 'null'); if (z && z.s) sessionStorage.setItem('fp_frisch', JSON.stringify({ v: z.v, at: z.at })); } catch (e) { }
+    if (!z || !z.s || !V[z.s] || Date.now() - z.at > 90000) return; UI.go(z.s, z.p || {});
+    if (z.y > 40) for (const ms of [700, 2200]) setTimeout(() => { const v = $('#view'); if (v && UI.cur === z.s && Idle.last <= this.wach) v.scrollTop = z.y; }, ms);
+  },
+  /* für die Geräteliste */
+  stand(v) { return !v ? '' : this.zahl(v) >= this.zahl(APP_V) ? ' · ✓ v' + esc(v) : ' · ⏳ noch v' + esc(v); },
+  init() {
+    this.wach = Date.now(); Store.on(p => { if (p === '/' || /^\/?dev(\/|$)/.test(String(p || ''))) this.familie(); }); setInterval(() => this.tick(), 15000); setInterval(() => this.pruef(), 30 * 60000); setTimeout(() => this.pruef(), this.art() ? 4000 : 20000);
+    try { navigator.serviceWorker.addEventListener('controllerchange', () => setTimeout(() => this.tick(), 600)); } catch (e) { }
+  }
+};
+const checkVersion = () => Frisch.pruef();
+
 /* ===== Einrichtung (Familie anlegen / verbinden) und Start ===== */
 const ALPHA = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 function genCode() { const r = crypto.getRandomValues(new Uint8Array(8)); return [...r].map(b => ALPHA[b % ALPHA.length]).join(''); }
@@ -28764,25 +28852,15 @@ function devBeat(force) {
   const zz = isWall() && typeof Night !== 'undefined' && Night.on && (D.night || {}).off ? Date.now() : null;
   Store.upd('dev/' + D.id, { nm, ty: isCar() ? null : devKind(), cn: D.nm ? 1 : null, ro: D.ro || 'phone', m: D.m || null, seen: Date.now(), v: APP_V, zz, nt: isWall() && typeof Night !== 'undefined' && Night.on ? 1 : null });      // nt: gerade Nachtruhe (vor einem Videoanruf ans Tablet wird dann gefragt)
 }
-let _newVer = false, _newVerAt = 0;
-async function checkVersion() {
-  try {
-    const r = await fetch('version.json?t=' + Date.now(), { cache: 'no-store' }); if (!r.ok) return;
-    const j = await r.json(); if (!j.v || j.v === APP_V) return; _newVer = true; if (!_newVerAt) { _newVerAt = Date.now(); try { navigator.serviceWorker.getRegistration().then(g => g && g.update()).catch(() => { }); } catch (e) { } }      // die neue Fassung lädt schon im Hintergrund, der Neustart geht dann schnell
-    /* Wand-Tablet: neue Version laden, sobald es ruhig ist – spätestens nach 2 Stunden (außer gerade klingelt ein Alarm) */
-    if (Ruf.cur || Talk.on() || Rec.cur) return; if (isWall()) { if (!Alerts.open && ((!Sheet.stack.length && Date.now() - Idle.last > 60000) || Date.now() - _newVerAt > 2 * 3600e3)) location.reload(); }
-    else if (!kinderHier()) toast('Neue Version ist da', { act: 'Aktualisieren', fn: () => location.reload(), ms: 8000 });      // im Kids-Modus still beim nächsten Einschalten
-  } catch (e) { }
-}
 let _started = false, _day = Dt.today();
 function start() {
   if (_started) return; _started = true;
   Store.init(); applyTheme(); UI.init(); Ruf.frueh();
   if (!D.v11) { D.v11 = 1; D.idle = 0; saveDev(); }   // ab 1.1: kein automatischer Bildschirmschoner mehr
   Act.init(); AppleIn.init(); Cam.init(); Acc.init(); CamDash.init(); Talk.init(); Rec.init(); Sym.init();
-  const v = D.start || 'heute'; UI.go(v === 'einkauf' || V[v] ? v : 'heute');
+  const v = D.start || 'heute'; UI.go(v === 'einkauf' || V[v] ? v : 'heute'); Frisch.zurueck();
   Store.connect(); Store.watch(); Alerts.init(); Idle.init(); Wake.sync();
-  Voll.init(); Halt.init(); Kids.init(); Zoom.init(); Cmd.init(); Muell.init(); Bell.init(); Auge.init(); Ruf.init(); Tim.init(); Fern.init(); Gf.init(); Mit.init(); Bk.init(); Wk.init(); Ang.init(); setTimeout(() => PlanEk.start(), 5000);
+  Voll.init(); Halt.init(); Kids.init(); Zoom.init(); Cmd.init(); Muell.init(); Bell.init(); Auge.init(); Ruf.init(); Tim.init(); Fern.init(); Gf.init(); Mit.init(); Bk.init(); Wk.init(); Ang.init(); Frisch.init(); setTimeout(() => PlanEk.start(), 5000);
   Store.on(p => { if (p && p[0] !== '#') { Push.sync(); if (p === '/' || /^cal/.test(p)) Ext.refresh(); } });
   setTimeout(() => { Wx.refresh(); Ext.refresh(); devBeat(true); Push.sync(true); if (Push.worker() && D.pushOn) Push.reg(); }, 1500);
   /* Mitteilungs-Anmeldung prüfen: nach dem Start und am Tablet alle 6 Stunden (abgelaufene Anmeldungen erneuern sich selbst) */
@@ -28791,16 +28869,15 @@ function start() {
   setInterval(() => Wx.refresh(), 15 * 60000);
   setInterval(() => Ext.refresh(), 5 * 60000);
   setInterval(() => { if (isWall()) devBeat(true); Push.sync(); }, 5 * 60000);
-  setInterval(checkVersion, 30 * 60000); setTimeout(checkVersion, 20000);
   setInterval(() => { applyTheme(); if (Dt.today() !== _day) { _day = Dt.today(); UI.render(); } }, 60000);
   document.addEventListener('visibilitychange', async () => {
-    if (document.visibilityState !== 'visible') return;
+    if (document.visibilityState !== 'visible') { Frisch.zu = Date.now(); return; }
     /* Zuerst: Ruft gerade jemand an? Dann bleibt alles andere liegen, vor allem das Neuladen für eine neue Version – das platzte sonst genau in den Anruf */
-    const ruf = Ruf.vorn();
-    if (_newVer && Date.now() - _newVerAt > 15000 && !isWall() && !Pick.busy() && !phBusy && !Ruf.cur && (!Voll.an() || Date.now() - _newVerAt > 864e5)) {      // Neuladen beendet das Vollbild: dann lieber beim nächsten Mal, spätestens nach einem Tag
-      const ok = await Promise.race([ruf, sleep(4000).then(() => null)]); if (ok === false && !Ruf.cur && document.visibilityState === 'visible' && !Pick.busy() && !phBusy) return location.reload();
+    const ruf = Ruf.vorn(); Frisch.wach = Date.now();
+    if (Frisch.art()) Frisch.tick(); else if (_newVer && Date.now() - _newVerAt > 15000 && !Pick.busy() && !phBusy && !Ruf.cur) {
+      const ok = await Promise.race([ruf, sleep(4000).then(() => null)]); if (ok === false && !Ruf.cur && document.visibilityState === 'visible' && !Pick.busy() && !phBusy && await Frisch.neu()) return;
     }
-    if (Ruf.cur) return; devBeat(); Wx.refresh(); Ext.refresh(); checkVersion(); UI.render();
+    if (Ruf.cur) return; devBeat(); Wx.refresh(); Ext.refresh(); Frisch.pruef(); UI.render();
   });
   $('#fab').onclick = () => fabMenu();
   /* Wand-Tablet nach einem Neustart: Manche Browser erlauben Ton erst nach einer Berührung. Dann steht unten ein kleiner Hinweis, bis jemand irgendwo tippt – sonst bliebe das nächste Klingeln stumm. */
