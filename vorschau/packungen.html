@@ -4165,6 +4165,12 @@ const Ekb = {
       /* Weißes vor Hellgrau (ein Glas Milch) würde mit dem Hintergrund verschwinden: dann bleibt das Foto, wie es ist */
       if (hell > 246 || gut && n / ((x1 - x0) * (y1 - y0)) > .42) { rund = false; if (gut) { sx = x0; sy = y0; sw = x1 - x0; sh = y1 - y0; } for (let i = 0; i < d.length; i += 4) { d[i] = Math.min(255, d[i] * f[0]); d[i + 1] = Math.min(255, d[i + 1] * f[1]); d[i + 2] = Math.min(255, d[i + 2] * f[2]); } g.putImageData(I, 0, 0); }
     }
+    /* Packungsfotos sind oft im Laden oder abends in der Küche gemacht: Dunkles wird heller, damit man es auch gedruckt gut erkennt. Die Farben bleiben, wie sie sind */
+    if (rund && ganz) {
+      const H = new Uint32Array(256); let n = 0; for (let i = 0; i < d.length; i += 16) { H[(d[i] * 77 + d[i + 1] * 150 + d[i + 2] * 29) >> 8]++; n++; } const bei = q => { let s = 0; for (let v = 0; v < 256; v++) { s += H[v]; if (s >= n * q) return v; } return 255; };
+      const lo = Math.min(26, bei(.01)), f = Math.min(1.7, 246 / Math.max(70, bei(.98) - lo)), mi = Math.min(.95, (bei(.5) - lo) * f / 255), ga = mi > .03 && mi < .46 ? Math.max(.72, Math.log(.46) / Math.log(mi)) : 1;
+      if (f > 1.06 || ga < .97) { const T = new Uint8ClampedArray(256); for (let v = 0; v < 256; v++) T[v] = 255 * Math.pow(Math.min(1, Math.max(0, (v - lo) * Math.max(1, f) / 255)), ga); for (let i = 0; i < d.length; i += 4) { d[i] = T[d[i]]; d[i + 1] = T[d[i + 1]]; d[i + 2] = T[d[i + 2]]; } g.putImageData(I, 0, 0); }
+    }
     if (rund) { const mx = ganz ? 9 : 1.18; if (sw > sh * mx) { sw = sh * mx; sx = (w - sw) / 2; } else if (sh > sw * mx) { sh = sw * mx; sy = (h - sh) * .45; } }
     if (mess) { let n = 0, b = 0; for (let y = Math.round(sy); y < sy + sh; y += 5) for (let x = Math.round(sx); x < sx + sw; x += 5) { const i = (Math.min(h - 1, y) * w + Math.min(w - 1, x)) * 4, o = Math.max(d[i], d[i + 1], d[i + 2]), u = Math.min(d[i], d[i + 1], d[i + 2]); if (u < 232) { n++; if (o - u > 30) b++; } } mess.grau = !rund && b < n * .04; mess.q = (rund ? gl * .6 : 1) - (sw / sh > 2.3 ? .5 : 0); }
     const v = M * (rund ? 1 : .94) / Math.max(sw, sh), bw = sw * v, bh = sh * v, bx = (M - bw) / 2, by = (M - bh) / 2; if (rund) { z.beginPath(); const q = M * .07; z.moveTo(bx + q, by); z.arcTo(bx + bw, by, bx + bw, by + bh, q); z.arcTo(bx + bw, by + bh, bx, by + bh, q); z.arcTo(bx, by + bh, bx, by, q); z.arcTo(bx, by, bx + bw, by, q); z.closePath(); z.clip(); }
@@ -4592,12 +4598,12 @@ const Pack = {
   NAH: { fleisch: 'kuehl', kuehl: 'fleisch', vorrat: 'suess', suess: 'vorrat brot', brot: 'suess tk', tk: 'kuehl', getr: 'kuehl', baby: 'vorrat kuehl' },
   rang(t, q, P) {
     const E = Ang.frage(t), W = [...new Set(norm(t).split(/[^a-z0-9]+/).filter(w => w.length > 2 && !this.FUELL.test(w)))], c = Ekb.abt(t) || guessCat(t), pz = (String(t).match(/(\d+(?:[.,]\d+)?)\s*%/) || [])[1], mg = Reg.menge(q), o = [];
-    const S = (E.k ? [E.y] : E.W).map(w => Ang.stamm(w)).filter(w => w.length > 3), H = W[W.length - 1] || '', hs = Ang.stamm(H);
+    const S = (E.k ? [E.y] : E.W).map(w => { const x = Ang.stamm(w); return x.length > 4 ? x : norm(w).replace(/[^a-z0-9]/g, ''); }).filter(w => w.length > 3), hs = Ang.stamm(W[W.length - 1] || ''), ober = E.k && !!EK_OBER[E.k] && Ang.haupt(E) ? .4 : 1;      // „Käse“ steht für vieles: Da zählt das Bekannteste mehr als das Wort im Namen
     for (const z of P) {
-      const X = z.x.split(/[^a-z0-9]+/), ja = Ang.passt(E, z); if (!ja && !(S.length && S.every(w => X.some(n => n.includes(w))))) continue;
+      const X = z.x.split(/[^a-z0-9]+/), ja = Ang.passt(E, z); if (!ja && !(S.length && S.every(w => X.some(n => n.startsWith(w) || n.endsWith(w) || Ang.stamm(n).endsWith(w))))) continue;
       const roh = norm(z.o.n), N0 = roh.split(/[^a-z0-9]+/).filter(Boolean), N = N0.filter(w => !this.FUELL.test(w)), M = norm(z.o.m || '').split(/[^a-z0-9]+/).filter(Boolean); let p = ja ? 0 : -9;
-      for (const w of W) p += N.includes(w) ? 12 : M.includes(w) ? 14 : N.some(n => n.endsWith(w) || n.startsWith(w)) ? 8 : N.some(n => n.includes(w)) ? 3 : 0;
-      if (z.y && z.y === E.y) p += 4; p -= Math.max(0, N.length - W.length) * 1.1 + Math.log2(z.i + 4) * 1.6;
+      for (const w of W) p += ober * (N.includes(w) ? 12 : M.includes(w) ? 14 : N.some(n => n.endsWith(w) || n.startsWith(w)) ? 8 : N.some(n => n.includes(w)) ? 3 : 0);
+      if (z.y && z.y === E.y) p += 4 * ober; p -= Math.max(0, N.length - W.length) * 1.1 + Math.log2(z.i + 4) * 1.6;
       /* wo steht das Wort? Hinter „mit“ ist es nur eine Zutat, und folgt noch eine andere Sache, ist die gemeint */
       const a = N0.findIndex(n => Ang.stamm(n).endsWith(hs)); if (a >= 0) { if (N0.slice(0, a).some(n => /^(mit|in|gefullt|aus|auf)$/.test(n))) p -= 12; const n1 = N0[a + 1] || '', f = n1.length > 3 && !this.FUELL.test(n1) && Ang.sache(n1); if (f && f.k !== E.k && f.k !== z.k || /^(snack|chicken|freunde|drink|ringe?|riegel|geschmack|dressing|sticks?|bites?|burger|sandwich|wrap)$/.test(n1)) p -= 8; else if (a === N0.length - 1) p += 2; }
       if (z.o.c && c && z.o.c !== c && c !== 'sonst') p -= (this.NAH[c] || '').split(' ').includes(z.o.c) ? 1.5 : 10;
@@ -4682,6 +4688,7 @@ document.body.classList.toggle('wide', innerWidth > 900);
   if (h === 'fenster') return Pack.open('l1', ['Fleischwurst', 'Milch', 'Butter', 'Toastbrot', 'Joghurt']);
   if (h === 'zahlen') { document.body.innerHTML = '<p>' + esc(P.length + ' Packungen, geladen in ' + (t1 - t0) + ' ms, eingeordnet in ' + (t2 - t1) + ' ms') + '</p><p>' + SACHEN.map(t => esc(t + ' ' + Pack.rang(t, '', P).length)).join(' · ') + '</p>'; return; }
   if (/^liste-[01]$/.test(h)) { const k = h === 'liste-1' ? 32 : 0; document.body.innerHTML = SACHEN.slice(k, k + 32).map(t => { const R = Pack.rang(t, '', P); return '<p>' + esc(t + ' ' + R.length + ': ' + R.slice(0, 9).map(x => (x.m ? x.m.slice(0, 7) + ' ' : '') + x.n.slice(0, 34)).join(' | ')) + '</p>'; }).join(''); return; }
+  if (/^hell-[0-3]$/.test(h)) { const T = SACHEN.slice(h.slice(-1) * 14, h.slice(-1) * 14 + 14), X = T.flatMap(t => Pack.rang(t, '', P).slice(0, 3)); document.body.innerHTML = '<style>body{margin:0;background:#fff;display:grid;grid-template-columns:repeat(14,1fr);gap:4px}img{display:block;width:130px;height:150px;object-fit:contain}</style>' + X.map((x, i) => '<div><img src="' + esc(x.g) + '" referrerpolicy="no-referrer" alt=""><img id="n' + i + '" alt=""></div>').join(''); let k = 0; await Promise.all([0, 1, 2, 3, 4, 5].map(async () => { while (k < X.length) { const i = k++, u = await Ekb.hol(X[i].g, true); if (u) document.getElementById('n' + i).src = u; } })); return; }
   const n = a ? +a[1] : 0, je = 8; document.body.innerHTML = '<style>body{margin:0;background:#fff}.z{display:flex;align-items:center;height:122px;border-bottom:1px solid #ccc;font:600 13px system-ui}.z>b{width:96px;flex:none;padding-left:5px;overflow-wrap:anywhere}.z div{width:150px;text-align:center;font:500 10.5px/1.15 system-ui;height:120px;overflow:hidden}.z img{display:block;width:88px;height:88px;object-fit:contain;margin:1px auto}</style>' + SACHEN.slice(n * je, n * je + je).map(t => { const R = Pack.rang(t, '', P); return '<div class="z"><b>' + esc(t) + '<br><small>' + R.length + '</small></b>' + R.slice(0, 12).map(x => '<div><img src="' + esc(x.u) + '" referrerpolicy="no-referrer">' + esc((x.m ? x.m + ' ' : '') + x.n + (x.q ? ', ' + x.q : '')) + '</div>').join('') + '</div>'; }).join('');
 })();
 </script></body></html>
