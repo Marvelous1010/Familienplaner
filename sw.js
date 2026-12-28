@@ -1,12 +1,27 @@
-/* Familienplaner · Offline-Speicher & Mitteilungen · Version 1.74.0 · Stand 28.12.2026 10:00 */
-const V = '1.74.0', C = 'fp-' + V;
-const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
-self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
+/* Familienplaner · Offline-Speicher & Mitteilungen · Version 1.74.1 · Stand 28.12.2026 13:05 */
+const V = '1.74.1', C = 'fp-' + V, POST = 'post-1';
+const SHELL = ['./index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
+self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: 'no-cache' })))).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => (k.startsWith('fp-') && k !== C) || k === 'tierfotos-1').map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 /* Fremde, unveränderliche Dateien: einmal laden, dann aus dem Gerät – auch wenn die fremde Seite gerade nicht erreichbar ist.
    Geht dabei irgendetwas schief (Speicher gesperrt oder voll, Abruf abgelehnt), läuft die Anfrage wie ohne diesen Speicher. */
 const keep = (name, r) => caches.open(name).then(c => c.match(r.url).then(x => x || fetch(r.url, { mode: 'cors', credentials: 'omit' }).then(res => {
   if (res.ok) { try { c.put(r.url, res.clone()).catch(() => { }); } catch (x) { } } return res; }))).catch(() => fetch(r));
+/* Letzte Anruf-Mitteilung auf diesem Gerät: { id, t: Text, at } – oder { zu: 1 }, wenn der Anruf vorbei ist. Die App liest das selbst nach (Ruf.post), denn das iPhone meldet der laufenden App weder,
+   dass eine Mitteilung kam, noch dass sie angetippt wurde (WebKit 268797). */
+const merk = o => caches.open(POST).then(c => c.put('./ruf-post', new Response(JSON.stringify(o), { headers: { 'Content-Type': 'application/json' } }))).catch(() => { });
+const klingelt = () => caches.open(POST).then(c => c.match('./ruf-post')).then(r => r ? r.json() : null).then(o => !!o && !o.zu && Math.abs(Date.now() - o.at) < 60000).catch(() => false);
+/* Die Seite selbst: sonst immer frisch aus dem Netz. Ist das Netz lahm oder antwortet der Server mit einem Fehler, startet nach 4 Sekunden die gemerkte Fassung – die neue lädt im Hintergrund zu Ende
+   und gilt ab dem nächsten Start. Ruft gerade jemand an, zählt jede Sekunde: dann sofort die gemerkte. */
+async function seite(e, u) {
+  const r = e.request, da = await caches.match('./index.html', { ignoreSearch: true }).then(x => x || caches.match('./', { ignoreSearch: true })).catch(() => null);
+  const netz = () => fetch(r, { cache: 'no-cache' }).then(async res => { if (res.ok) { const cp = res.clone(); try { const c = await caches.open(C); await c.put('./index.html', cp); } catch (x) { } } return res; });
+  if (!da) return netz();
+  if (u.searchParams.has('ruf') || await klingelt()) return da;
+  const n = netz().then(res => { if (!res.ok && res.type !== 'opaqueredirect') throw new Error('HTTP ' + res.status); return res; });
+  try { e.waitUntil(n.catch(() => { })); } catch (x) { }
+  return Promise.race([n, new Promise(z => setTimeout(() => z(da), 4000))]).catch(() => da);
+}
 self.addEventListener('fetch', e => {
   const r = e.request, u = new URL(r.url);
   /* Bilder der Fabelwesen und Welten (eigene Zeichnungen, Prüfzahl im Namen – ändert sich ein Bild, heißt es anders): bleiben im Gerät, auch über neue Fassungen der App hinweg */
@@ -16,8 +31,7 @@ self.addEventListener('fetch', e => {
   if (r.method !== 'GET' || u.origin !== location.origin) return;
   if (u.pathname.endsWith('version.json')) return;
   if (r.mode === 'navigate' || u.pathname.endsWith('/') || u.pathname.endsWith('/index.html')) {
-    e.respondWith(fetch(r, { cache: 'no-cache' }).then(res => { if (res.ok) { const cp = res.clone(); caches.open(C).then(c => c.put('./index.html', cp)); } return res; })
-      .catch(() => caches.match('./index.html', { ignoreSearch: true }).then(x => x || caches.match('./', { ignoreSearch: true }))));
+    e.respondWith(seite(e, u));
     return;
   }
   e.respondWith(caches.match(r, { ignoreSearch: true }).then(x => x || fetch(r).then(res => { if (res.ok) { const cp = res.clone(); caches.open(C).then(c => c.put(r, cp)); } return res; })));
@@ -25,11 +39,12 @@ self.addEventListener('fetch', e => {
 self.addEventListener('push', e => {
   let d = {}; try { d = e.data ? e.data.json() : {}; } catch (x) { d = { t: 'Familienplaner', b: e.data ? e.data.text() : '' }; }
   /* anzeigen und der offenen App Bescheid geben (für „Test senden“: kam die Mitteilung auf dem Gerät an?) */
-  const o = { body: d.b || '', tag: d.tag || undefined, renotify: !!d.tag, icon: 'icon-192.png', badge: 'icon-192.png', data: { url: d.url || './', tag: d.tag || '' } };
-  /* Videoanruf: Die Mitteilung kommt alle paar Sekunden wieder, damit es wie Klingeln ist. Android wiederholt Ton und Vibration von selbst (renotify). Das iPhone nicht: Dort bekommt jede
+  const o = { body: d.b || '', tag: d.tag || undefined, renotify: !!d.tag, icon: 'icon-192.png', badge: 'icon-192.png', data: { url: d.url || './', tag: d.tag || '', at: Date.now() } };
+  /* Anruf: Die Mitteilung kommt ein paarmal wieder, damit es wie Klingeln ist. Android wiederholt Ton und Vibration von selbst (renotify). Das iPhone nicht: Dort bekommt jede
      ein eigenes Etikett – und die vorige verschwindet, sobald die neue da ist. */
-  let weg = null;
+  let weg = null, gemerkt = null;
   if (d.tag === 'ruf') {
+    const id = (/[?]ruf=(\w+)/.exec(d.url || '') || [])[1]; gemerkt = merk(id ? { id, t: d.t || '', at: Date.now() } : { zu: 1, at: Date.now() });
     if (/[?]ruf=/.test(d.url || '')) { o.requireInteraction = true; o.vibrate = [500, 250, 500, 250, 500]; }
     if (/iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && !/Chrome|Firefox/.test(navigator.userAgent))) {
       o.tag = 'ruf-' + Date.now();
@@ -38,13 +53,18 @@ self.addEventListener('push', e => {
   }
   const zeig = self.registration.showNotification(d.t || 'Familienplaner', o);
   e.waitUntil(Promise.all([
-    weg ? zeig.then(weg) : zeig,
-    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(l => l.forEach(c => { try { c.postMessage({ fp: 'push', t: d.t || '', tag: d.tag || '' }); } catch (x) { } })).catch(() => { })
+    weg ? zeig.then(weg) : zeig, gemerkt,
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(l => l.forEach(c => { try { c.postMessage({ fp: 'push', t: d.t || '', tag: d.tag || '', url: d.url || '' }); } catch (x) { } })).catch(() => { })
   ]));
 });
 self.addEventListener('notificationclick', e => {
   e.notification.close();
-  const tag = (e.notification.data && e.notification.data.tag) || e.notification.tag || '', url = (e.notification.data && e.notification.data.url) || './';
-  /* offene App nach vorn holen und ihr sagen, welche Mitteilung angetippt wurde (Haustür → Kamera zeigen); sonst mit der Adresse der Mitteilung öffnen */
-  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(l => { for (const c of l) if ('focus' in c) { try { c.postMessage({ fp: 'nclick', tag, url }); } catch (x) { } return c.focus(); } return self.clients.openWindow(url); }));
+  const d = e.notification.data || {}, tag = d.tag || e.notification.tag || '', t = e.notification.title || '', url = new URL(d.url || './', self.registration.scope || location.href).href;
+  /* offene App nach vorn holen und ihr sagen, welche Mitteilung angetippt wurde (Haustür → Kamera zeigen). Lässt sie sich nicht holen (am iPhone schlägt das manchmal fehl) oder ist keine offen:
+     mit der Adresse der Mitteilung öffnen */
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).catch(() => []).then(async l => {
+    const vorn = c => (c.focused ? 0 : c.visibilityState === 'visible' ? 1 : 2);
+    for (const c of [...l].sort((a, b) => vorn(a) - vorn(b))) if ('focus' in c) { const sag = () => { try { c.postMessage({ fp: 'nclick', tag, url, t }); } catch (x) { } }; sag(); try { if (await Promise.race([c.focus().then(() => 1), new Promise(z => setTimeout(z, 1500))])) return; } catch (x) { } }
+    return self.clients.openWindow(url);
+  }));
 });

@@ -2577,10 +2577,15 @@ body.wide .subbar .esseg{flex:none}body.wide .subbar .esseg button{flex:none;pad
 .be-info{margin:-3px 4px 9px;color:var(--ink2);font-size:13.5px;line-height:1.4}.be-info b{color:var(--ink)}.vt-g em.be-da{color:color-mix(in srgb,var(--ok) 72%,var(--ink));font-weight:650}.be-w{margin:0 2px 12px;line-height:1.5}.be-ur .vt-gross{margin-bottom:10px;padding:15px 14px}.be-fach .chip{min-height:38px}.be-fo{display:flex;flex-direction:column;gap:8px;margin:4px 0 10px}.be-fo .fi-pics:empty{display:none}
 .be-ol{margin:0;padding:0 0 0 24px}.be-ol>li{margin:0 0 18px;padding-left:4px}.be-ol>li::marker{font-weight:850;color:var(--acc)}.be-ol>li>b{font-size:16.5px}.be-ol p{margin:4px 0 10px;color:var(--ink2);line-height:1.45}.be-ol .row{gap:8px}.be-ol .row .inp{flex:1;min-width:0}.be-ol .aus{opacity:.55}.be-ol p.be-ok{color:color-mix(in srgb,var(--ok) 72%,var(--ink));font-weight:650}
 .be-fd{margin:0 0 6px;border-bottom:1px solid var(--line)}.be-fd summary{padding:10px 2px;cursor:pointer;font-weight:650;color:var(--ink2);font-size:14.5px}.be-fd .chips{padding:0 0 12px}.be-kn2{gap:8px}.be-kn2 .btn{flex:1 1 auto;justify-content:center}.be-kn2 [data-s="2"]{flex:1 0 100%;order:9}.be-ol a.btn{white-space:normal;text-align:center;line-height:1.25}.be-ol li{min-width:0}
+
+/* Anruf wird gerade geholt (Mitteilung angetippt) */
+#rufw .rf-w{width:150px;height:150px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.14);animation:rfw 1.1s ease-in-out infinite}#rufw .rf-w .ic{width:64px;height:64px}@keyframes rfw{50%{transform:scale(1.06);background:rgba(255,255,255,.24)}}
+@media (prefers-reduced-motion:reduce){#rufw .rf-w{animation:none}}
+#tonzu{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:47;pointer-events:none;background:var(--ink);color:var(--bg);border-radius:99px;padding:11px 20px;font-weight:650;font-size:15px;box-shadow:0 6px 22px rgba(0,0,0,.25);white-space:nowrap}#kids~#tonzu{z-index:47}
 </style>
 </head>
 <body>
-<!-- Familienplaner · Version 1.74.0 · Stand 28.12.2026 10:00 -->
+<!-- Familienplaner · Version 1.74.1 · Stand 28.12.2026 13:05 -->
 <div class="app"><nav id="rail"></nav><div id="main"><header id="top"></header><section id="view"></section><nav id="tabs"></nav></div></div>
 <button id="fab" aria-label="Neu" style="display:none"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
 <div id="sheets"></div><div id="toasts"></div>
@@ -2623,7 +2628,7 @@ body.wide .subbar .esseg{flex:none}body.wide .subbar .esseg button{flex:none;pad
 <script>
 'use strict';
 /* ===== Familienplaner · Kern ===== */
-const APP_V = '1.74.0', APP_STAND = '28.12.2026 10:00', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
+const APP_V = '1.74.1', APP_STAND = '28.12.2026 13:05', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -2795,13 +2800,16 @@ const Snd = {
     return this.ctx;
   },
   vol() { return D.snd === false || D.ro === 'car' ? 0 : (D.vol ?? 0.7); },                    // im Auto bleibt die App stumm
-  tone(f, t0, dur, type = 'sine', v = 0.25, f2) {
-    const c = this.ensure(); if (!c || !this.vol()) return;
+  /* laut: 0–1, gilt statt der eingestellten Lautstärke (Klingeln bei Anrufen) – dann durch einen Begrenzer, damit nichts verzerrt */
+  tone(f, t0, dur, type = 'sine', v = 0.25, f2, laut) {
+    const c = this.ensure(), vol = laut ?? this.vol(); if (!c || !vol) return; if (laut && !this.eng) { this.eng = c.createDynamicsCompressor(); this.eng.threshold.value = -10; this.eng.ratio.value = 8; this.eng.connect(c.destination); }
     const o = c.createOscillator(), g = c.createGain(), t = c.currentTime + t0;
     o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur);
-    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v * this.vol(), t + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    o.connect(g).connect(c.destination); o.start(t); o.stop(t + dur + 0.05);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v * vol, t + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g).connect(laut ? this.eng : c.destination); o.start(t); o.stop(t + dur + 0.05);
   },
+  /* darf die App gerade Ton machen? Ohne eine Berührung seit dem Start verbietet es mancher Browser */
+  frei() { return !!this.ensure() && this.ctx.state === 'running'; },
   pling() { this.tone(880, 0, .18, 'sine', .22); this.tone(1320, .09, .3, 'sine', .18); },
   ok() { this.tone(660, 0, .12, 'triangle', .2); this.tone(990, .08, .2, 'triangle', .2); },
   chime() { [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => this.tone(f, i * .16, .9, 'sine', .22)); },
@@ -2921,7 +2929,7 @@ const Store = {
     /* liegt der Stand im großen Gerätespeicher, sind hier erst die wartenden Änderungen da – das ist noch kein Stand, mit dem die App starten darf */
     this.ready = had || (!this.big && !!Object.keys(this.S).length);
     /* ein großer Stand liegt im großen Gerätespeicher (siehe persist): Er kommt einen Augenblick später – außer das Netz war schneller */
-    if (!this.ready && this.big) { const fk = D.fk; IDB.get('st_' + fk).then(v => { if (!v || typeof v !== 'object' || this.ready || D.fk !== fk) return; this.S = v; this.drauf(); Rest.R = {}; Rest.nach(this.S, ''); this.ready = true; this.emit('/'); }); }
+    if (!this.ready && this.big) { const fk = D.fk; IDB.get('st_' + fk).then(v => { if (!v || typeof v !== 'object' || this.ready || D.fk !== fk) return; const vc = this.S.vc; this.S = v; if (vc) this.S.vc = vc; this.drauf(); Rest.R = {}; Rest.nach(this.S, ''); this.ready = true; this.emit('/'); }); }
     /* das Gerät bitten, die Daten der App nicht von selbst wegzuräumen (wenn der Platz knapp wird) */
     try { if (navigator.storage && navigator.storage.persist) navigator.storage.persisted().then(p => { if (!p) return navigator.storage.persist(); }).catch(() => { }); } catch (e) { }
   },
@@ -11826,7 +11834,7 @@ const HELP = [
     b: '<p>Essen → 🏷️ Sparen → <b>⚠️ Rückrufe</b>. Mehrmals am Tag holt die App die amtlichen Meldungen von lebensmittelwarnung.de, dem Portal von Bund und Ländern, für euer Bundesland. Sie vergleicht sie mit allem, was ihr auf der Einkaufsliste abhakt.</p><ul><li><b>Könnte es passen,</b> steht eine rote Karte auf „Heute“, und ihr Eltern bekommt eine Mitteilung (zwischen 8 und 20 Uhr, jede nur einmal).</li><li><b>Bitte selbst nachsehen:</b> Auf der Einkaufsliste steht meist nur „Käse“, nicht die Marke. Antippen zeigt Bild, Haltbarkeit, Charge und Grund; das vergleicht ihr mit eurer Packung. Danach <b>Haben wir nicht</b> oder <b>Ist weg</b>, dann ist es für alle erledigt.</li><li><b>Vielleicht:</b> Was nur ungefähr passt, steht darunter, ohne Mitteilung.</li><li><b>Zeitraum:</b> Frisches zählt vier Wochen zurück, alles andere vier Monate.</li><li><b>Mitteilung:</b> ganz unten einstellen, wer Bescheid bekommt, und ob auch jede Meldung für Babys und Kinder kommen soll (Spielzeug, Babynahrung, Geschirr). Das ist von Haus aus an und kommt etwa einmal im Monat vor.</li></ul><p>Private Einträge und geheime Listen bleiben außen vor. Steht ein Rückruf nicht im Portal, kennt ihn auch die App nicht.</p>' },
   { g: 'alltag', k: 'ruf', e: '📞', t: 'Anrufen – mit Video oder nur Ton',
     kw: 'mikrofon kamera erlauben zulassen fragt jedes mal immer wieder telefon hörer telefonieren anrufen anruf videoanruf nur ton facetime videotelefonie video call papa mama kinder klingeln kamera mikrofon stumm erlauben erlaubt gesperrt blockiert zulassen berechtigung silk fire unterwegs umleitung turn hintergrund app zu geschlossen verpassen', to: ['Anrufen', 'go', 'ruf'],
-    b: '<p><b>Vom Tablet:</b> Auf der Kids-Seite steht ganz oben je eine Karte mit Gesicht und grünem Hörer: auf <b>Papa</b> oder <b>Mama</b> tippen – deren Handy klingelt. Andere Geräte und Geschwister sind im Kids-Modus nicht zu sehen und nicht anzurufen. Ohne Kids-Modus: der <b>Hörer oben auf der Startseite</b> (neben dem Auto) oder Mehr → <b>📞 Anrufen</b>.</p><p><b>Vom Handy:</b> Hörer oben auf der Startseite → Gesicht oder <b>Tablet</b> antippen. Erwachsene wählen darüber <b>Telefon</b> (nur Ton, die Kamera bleibt aus) oder <b>Video</b>; das Gerät merkt sich die Wahl. Kinder rufen immer mit Video an. Beides läuft über die App und kostet nichts extra. Das Tablet klingelt, zeigt groß, wer anruft, und sagt es an. Angenommen wird immer von Hand – niemand kann heimlich hineinschauen, und nichts wird aufgezeichnet.</p><p><b>Einmal einrichten:</b> auf jedem Gerät Mehr → 📞 Anrufen → <b>Jetzt prüfen</b> und Kamera und Mikrofon erlauben. Heißt es „noch nicht erlaubt“, zeigt <b>So geht’s</b> die Schritte für genau dieses Gerät – auch für das Fire-Tablet. Unter <b>Wie nennen euch die Kinder?</b> einmal Papa und Mama antippen – dann steht das auf ihren Tablets.</p><p><b>App zu?</b> Kein Problem: Sind am Handy die Mitteilungen an (Mehr → Einstellungen → Mitteilungen), klingelt es trotzdem – alle paar Sekunden eine Mitteilung, antippen und annehmen. Am iPhone unter Einstellungen → Mitteilungen → Familienplaner Töne, Sperrbildschirm und Banner einschalten und den Familienplaner im Fokus („Nicht stören“) erlauben.</p><p><b>Ein Kind hat ein eigenes Tablet?</b> Dann steht auch sein Gesicht in der Auswahl. Auf einem Fire-Tablet klingelt es aber nur, solange der Familienplaner dort offen ist – Mitteilungen kann es nicht empfangen. Meldet sich das Gerät nicht, sagt es dein Handy nach ein paar Sekunden.</p><p><b>Unterwegs</b> verbinden sich manche Handynetze nicht direkt. Dafür lässt sich auf derselben Seite kostenlos die Umleitung von Cloudflare eintragen.</p><p>Im Gespräch: Das Mikrofon schaltet stumm (durchgestrichen = dich hört gerade niemand), die zwei Pfeile wechseln die Kamera, ❤️ 😂 👍 fliegen auf beiden Seiten über das Bild, der rote Knopf legt auf. „Kamera aus“ gibt es bewusst nicht, damit Kinder es nicht aus Versehen drücken.</p><p><b>Verpasst?</b> Auf dem Handy steht dann eine Mitteilung, am Tablet ein roter Punkt am Anruf-Knopf – antippen und zurückrufen. Habt ihr vom Handy ein Kind angerufen, wackelt auf seinem Tablet oben eure Karte mit einem roten Punkt, und die App sagt einmal, wer angerufen hat. Das klappt auch, wenn der Familienplaner dort beim Anruf zu war. Nach einem Tag verschwindet der Hinweis von selbst.</p><p><b>Das iPhone fragt bei jedem Anruf nach dem Mikrofon?</b> Das kommt vom iPhone: Bei Apps auf dem Home-Bildschirm merkt es sich die Erlaubnis nicht dauerhaft. Abstellen: iPhone-Einstellungen → Apps → Safari → <b>Mikrofon</b> und <b>Kamera</b> auf <b>Erlauben</b>. Das gilt dann für alle Webseiten in Safari.</p>' },
+    b: '<p><b>Vom Tablet:</b> Auf der Kids-Seite steht ganz oben je eine Karte mit Gesicht und grünem Hörer: auf <b>Papa</b> oder <b>Mama</b> tippen – deren Handy klingelt. Andere Geräte und Geschwister sind im Kids-Modus nicht zu sehen und nicht anzurufen. Ohne Kids-Modus: der <b>Hörer oben auf der Startseite</b> (neben dem Auto) oder Mehr → <b>📞 Anrufen</b>.</p><p><b>Vom Handy:</b> Hörer oben auf der Startseite → Gesicht oder <b>Tablet</b> antippen. Erwachsene wählen darüber <b>Telefon</b> (nur Ton, die Kamera bleibt aus) oder <b>Video</b>; das Gerät merkt sich die Wahl. Kinder rufen immer mit Video an. Beides läuft über die App und kostet nichts extra. Das Tablet klingelt laut, zeigt groß, wer anruft, und sagt es immer wieder an. Ist dort die App nicht vorne oder der Bildschirm aus, klingelt es alle paar Sekunden mit einer Mitteilung. Angenommen wird immer von Hand – niemand kann heimlich hineinschauen, und nichts wird aufgezeichnet.</p><p><b>Einmal einrichten:</b> auf jedem Gerät Mehr → 📞 Anrufen → <b>Jetzt prüfen</b> und Kamera und Mikrofon erlauben. Heißt es „noch nicht erlaubt“, zeigt <b>So geht’s</b> die Schritte für genau dieses Gerät – auch für das Fire-Tablet. Unter <b>Wie nennen euch die Kinder?</b> einmal Papa und Mama antippen – dann steht das auf ihren Tablets.</p><p><b>App zu?</b> Kein Problem: Sind am Handy die Mitteilungen an (Mehr → Einstellungen → Mitteilungen), klingelt es trotzdem mit einer Mitteilung: antippen, dann steht der Anruf groß da, und du nimmst ihn an. Am iPhone unter Einstellungen → Mitteilungen → Familienplaner Töne, Sperrbildschirm und Banner einschalten und den Familienplaner im Fokus („Nicht stören“) erlauben. Tipp: Stell dort den <b>Bannerstil</b> auf <b>Dauerhaft</b>, dann bleibt der Anruf oben stehen, bis du tippst.</p><p><b>Ein Kind hat ein eigenes Tablet?</b> Dann steht auch sein Gesicht in der Auswahl. Ein Fire-Tablet kann keine Mitteilungen empfangen, dort muss der Familienplaner offen sein. Im Kids-Modus klingelt er von 7 bis 20 Uhr auch bei dunklem Bildschirm laut mit Ansage, sobald dort nach dem Öffnen einmal getippt wurde. Das braucht etwas mehr Akku (ausschalten: Tablet steuern → Mehr zu diesem Tablet). Meldet sich das Gerät nicht, sagt es dein Handy nach ein paar Sekunden.</p><p><b>Unterwegs</b> verbinden sich manche Handynetze nicht direkt. Dafür lässt sich auf derselben Seite kostenlos die Umleitung von Cloudflare eintragen.</p><p>Im Gespräch: Das Mikrofon schaltet stumm (durchgestrichen = dich hört gerade niemand), die zwei Pfeile wechseln die Kamera, ❤️ 😂 👍 fliegen auf beiden Seiten über das Bild, der rote Knopf legt auf. „Kamera aus“ gibt es bewusst nicht, damit Kinder es nicht aus Versehen drücken.</p><p><b>Verpasst?</b> Auf dem Handy steht dann eine Mitteilung, am Tablet ein roter Punkt am Anruf-Knopf – antippen und zurückrufen. Habt ihr vom Handy ein Kind angerufen, wackelt auf seinem Tablet oben eure Karte mit einem roten Punkt, und die App sagt einmal, wer angerufen hat. Das klappt auch, wenn der Familienplaner dort beim Anruf zu war. Nach einem Tag verschwindet der Hinweis von selbst.</p><p><b>Das iPhone fragt bei jedem Anruf nach dem Mikrofon?</b> Das kommt vom iPhone: Bei Apps auf dem Home-Bildschirm merkt es sich die Erlaubnis nicht dauerhaft. Abstellen: iPhone-Einstellungen → Apps → Safari → <b>Mikrofon</b> und <b>Kamera</b> auf <b>Erlauben</b>. Das gilt dann für alle Webseiten in Safari.</p>' },
   { g: 'alltag', k: 'pinnwand', e: '📝', t: 'Pinnwand – Zettel ans Tablet',
     kw: 'zettel nachricht notiz malen bild vorlesen wunschzettel wünsche wunsch', to: ['Pinnwand', 'go', 'pinnwand'],
     b: '<p>Mehr → <b>Pinnwand</b>. <b>+ Zettel</b> hängt eine Nachricht ans Tablet, z. B. „Essen steht im Ofen“: für wen, wie lange er hängt und ob das Tablet ihn einmal laut vorliest. Eltern, die du auswählst, bekommen ihn auch als Mitteilung aufs Handy.</p><p>Mit <b>✏️ Malen</b> wird es ein Bild statt Text; auch antworten kann man mit einem gemalten Bild. <b>✓ Gelesen</b> nimmt den Zettel ab.</p><p><b>Wunschzettel:</b> Im Kids-Modus tippen die Kinder auf 🎁 Wunsch und sagen ihren Wunsch ins Mikrofon – er geht heimlich an die Eltern.</p>' },
@@ -13613,7 +13621,7 @@ const Say = {
         const rate = this.rate() * (o.rateMul || 1), v = this.voice();
         const parts = rate < .85 ? (txt.match(rate < .7 ? /[^.!?,;:]+[.!?,;:]*/g : /[^.!?]+[.!?]*/g) || [txt]).map(x => x.trim()).filter(Boolean).flatMap(x => this.chunks(x)) : this.chunks(txt);
         parts.forEach((p, i) => {
-          const u = new SpeechSynthesisUtterance(p); u.lang = 'de-DE'; if (v) u.voice = v; u.rate = rate; u.pitch = o.pitch || 1.05; u.volume = (o.volume || 1) * this.laut();
+          const u = new SpeechSynthesisUtterance(p); u.lang = 'de-DE'; if (v) u.voice = v; u.rate = rate; u.pitch = o.pitch || 1.05; u.volume = o.voll ? 1 : (o.volume || 1) * this.laut();
           if (i === 0) u.onstart = () => { if (my === this._n) this.state(true); };
           u.onerror = e => { const er = e && e.error; if (er === 'language-unavailable' || er === 'voice-unavailable') toast('Auf diesem Gerät fehlt die deutsche Stimme. In den Geräte-Einstellungen unter Sprachausgabe Deutsch laden.', { ms: 7000 }); if (my === this._n && er !== 'interrupted' && er !== 'canceled') { this.done(); fertig && fertig(); } };
           if (i === parts.length - 1) u.onend = () => { if (my === this._n) { this.done(); fertig && fertig(); } };
@@ -22064,7 +22072,7 @@ const FERN_JN = v => v === 0 || v === 1, FERN_UHR = v => /^([01]\d|2[0-3]):[0-5]
 const FERN_G = {
   kp: [() => D.keep !== false ? 1 : 0, v => { D.keep = !!v; }, FERN_JN], nr: [() => (D.night || {}).on ? 1 : 0, v => fernNacht({ on: !!v }), FERN_JN], ns: [() => (D.night || {}).black ? 1 : 0, v => fernNacht({ black: !!v }), FERN_JN],
   na: [() => (D.night || {}).a || '22:00', v => fernNacht({ a: v }), FERN_UHR], nb: [() => (D.night || {}).b || '06:00', v => fernNacht({ b: v }), FERN_UHR], hm: [() => D.home ?? 10, v => { D.home = v; }, v => [0, 2, 5, 10, 30].includes(v)],
-  sa: [() => D.ksay !== false ? 1 : 0, v => { D.ksay = !!v; }, FERN_JN], ta: [() => D.kTalk !== false ? 1 : 0, v => { D.kTalk = !!v; }, FERN_JN], vo: [() => D.voll !== false ? 1 : 0, v => { D.voll = !!v; Voll.nein = Voll.ab = 0; }, FERN_JN]
+  sa: [() => D.ksay !== false ? 1 : 0, v => { D.ksay = !!v; }, FERN_JN], ta: [() => D.kTalk !== false ? 1 : 0, v => { D.kTalk = !!v; }, FERN_JN], vo: [() => D.voll !== false ? 1 : 0, v => { D.voll = !!v; Voll.nein = Voll.ab = 0; }, FERN_JN], kr: [() => D.horch !== false ? 1 : 0, v => { D.horch = !!v; Horch.pruef(); }, FERN_JN]
 };
 const Fern = {
   el: null, bar: null, le: undefined, sig: '', grund: '', ztag: '', pg: {}, pt: {}, seit: {}, vor: {},
@@ -22208,7 +22216,7 @@ ACT.fsGer = a => Fern.darf(() => {
   const html = () => w('kp') === undefined ? '<p>Öffne den Familienplaner einmal auf dem Tablet. Dann stehen hier seine Einstellungen.</p>'
     : (wand ? F.sw('nr', w('nr'), '🌙 Nachtruhe', 'Bildschirm nachts schwarz mit kleiner Uhr') + (w('nr') ? '<div class="row fs-uhr"><label class="lbl">von<input class="inp" type="time" name="na" value="' + esc(w('na')) + '"></label><label class="lbl">bis<input class="inp" type="time" name="nb" value="' + esc(w('nb')) + '"></label></div>' + F.sw('ns', w('ns'), 'Ganz schwarz (ohne Uhr)') : '') +
       F.sw('kp', w('kp'), '💡 Bildschirm anlassen', 'Damit Kalender, Wecker und Haustür immer laufen') + '<label class="lbl">Ohne Berührung zurück zur Startseite nach<select class="inp" name="hm">' + opt.map(([v, t]) => '<option value="' + v + '"' + (+w('hm') === v ? ' selected' : '') + '>' + t + '</option>').join('') + '</select></label><h5 class="mh">Im Kids-Modus</h5>' : '') +
-      F.sw('sa', w('sa'), '📣 Erinnerungen und Lob ansagen') + F.sw('ta', w('ta'), '🎤 Gesprächsmodus', 'Nach jeder Antwort hört das Tablet gleich wieder zu') + F.sw('vo', w('vo'), '📱 Vollbild', 'Adressleiste und Reiter verschwinden bei der ersten Berührung' + (w('vo') ? { 0: '. <b>Gerade noch zu sehen:</b> einmal aufs Bild tippen', 1: '. <b>Gerade weg</b>', 2: '. <b>Dieser Browser lässt es gerade nicht zu</b>' }[(getP(S(), 'dev/' + id + '/z') || {}).vf] || '' : ''));
+      F.sw('sa', w('sa'), '📣 Erinnerungen und Lob ansagen') + F.sw('ta', w('ta'), '🎤 Gesprächsmodus', 'Nach jeder Antwort hört das Tablet gleich wieder zu') + F.sw('vo', w('vo'), '📱 Vollbild', 'Adressleiste und Reiter verschwinden bei der ersten Berührung' + (w('vo') ? { 0: '. <b>Gerade noch zu sehen:</b> einmal aufs Bild tippen', 1: '. <b>Gerade weg</b>', 2: '. <b>Dieser Browser lässt es gerade nicht zu</b>' }[(getP(S(), 'dev/' + id + '/z') || {}).vf] || '' : '')) + (wand || w('kr') === undefined || !/Fire|Tablet/.test(d.ty || '') ? '' : F.sw('kr', w('kr'), '📞 Auch bei dunklem Bildschirm klingeln', 'Von 7 bis 20 Uhr im Kids-Modus, laut mit Ansage. Braucht etwas mehr Akku'));
   const sh = Sheet.open({ title: '⚙️ ' + esc(Fern.name(d)), small: true, cls: 'fs-ger', html: html() }); Fern.ping(id); let da = w('kp') !== undefined;
   const iv = setInterval(() => { if (!document.contains(sh.el)) return clearInterval(iv); if (!da && w('kp') !== undefined) { da = true; sh.set(html()); } }, 700);
   sh.el.addEventListener('change', e => { const t = e.target, k = t.name; if (!FERN_G[k]) return; const v = t.type === 'checkbox' ? (t.checked ? 1 : 0) : k === 'hm' ? +t.value : t.value; if (!FERN_G[k][2](v)) return; Fern.stelle(id, k, v); if (k === 'nr') sh.set(html()); });
@@ -23212,9 +23220,10 @@ Push.gotMs = 20000; Push.waiters = [];
 Push.lastGot = () => LS.get('fp_pushgot', null);
 if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => {
   const d = e.data;
-  if (d && d.fp === 'nclick') { if (d.tag === 'bell' && typeof Bell !== 'undefined') Bell.open(); if (/^hf/.test(d.tag || '') && ACT.hfOpen) ACT.hfOpen(); if (/^vt_/.test(d.tag || '')) ACT.vtOpen(); if (d.tag === 'ag') Ang.auf(); if (d.tag === 'rr') Rr.auf(); if (/^tim_/.test(d.tag || '')) { Tim.tick(); if (!Tim.box) ACT.timOpen(); } if (d.tag === 'ruf') { const m = /[?]ruf=(\w+)/.exec(d.url || ''); if (m) { Ruf.on(); Ruf.spaet(m[1]); } else UI.go('ruf'); } return; }   // Haustür-Mitteilung angetippt → Kamera zeigen · Haus & Fristen → die Seite
+  if (d && d.fp === 'nclick') { if (d.tag === 'bell' && typeof Bell !== 'undefined') Bell.open(); if (/^hf/.test(d.tag || '') && ACT.hfOpen) ACT.hfOpen(); if (/^vt_/.test(d.tag || '')) ACT.vtOpen(); if (d.tag === 'ag') Ang.auf(); if (d.tag === 'rr') Rr.auf(); if (/^tim_/.test(d.tag || '')) { Tim.tick(); if (!Tim.box) ACT.timOpen(); } if (d.tag === 'ruf') { const m = /[?]ruf=(\w+)/.exec(d.url || ''); if (m) Ruf.schau(m[1], d.t); else UI.go('ruf'); } return; }   // Haustür-Mitteilung angetippt → Kamera zeigen · Haus & Fristen → die Seite
   if (!d || d.fp !== 'push') return;
   LS.set('fp_pushgot', { t: String(d.t || '').slice(0, 80), at: Date.now() });
+  if (d.tag === 'ruf' && /[?]ruf=/.test(d.url || '')) Ruf.schau();                    // jemand ruft an: gleich selbst nachsehen, nicht auf den Live-Strom warten
   Push.waiters = Push.waiters.filter(w => !w(d));
 });
 Push.waitFor = (tag, ms) => new Promise(res => {
@@ -27658,13 +27667,16 @@ const RUF_MS = 45000, RUF_HB = 3000, RUF_STILL = 7000, RUF_STUN = [{ urls: ['stu
 /* Bildgröße in Stufen: [kürzere Seite, Bilder je Sekunde, kbit/s]. Handys fangen mit der besten an, Tablets eine kleiner. Kommt ein Gerät nicht hinterher, geht es im Gespräch noch
    kleiner – für das eigene Bild und für das, was die andere Seite schickt: lieber etwas gröber als Knöpfe, die hängen. */
 const RUF_ST = [[720, 24, 1200], [480, 20, 800], [360, 15, 450], [240, 12, 250]];
+/* So oft klingelt die Mitteilung auf einem Handy (Millisekunden nach der ersten). Android hält sie fest und wiederholt nur Ton und Vibration. Am iPhone ersetzt jede die vorige, und genau in dem Moment
+   geht ein Tipp ins Leere: darum zweimal kurz hintereinander und dann zwölf Sekunden Ruhe zum Antippen. */
+const RUF_RUNDE = 4300, RUF_TAKT = { a: [0, 4, 8, 12, 16, 20, 24, 28, 32, 36, 40].map(x => x * 1000), i: [0, 3000, 15000, 18000, 30000, 33000] };
 const RUF_EMO = ['❤️', '😂', '👍', '🎉', '🤪'];
 const RUF_IC = '<svg class="ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.2 2.9c.7-.3 1.5 0 1.9.7l1.7 3.3c.3.6.2 1.3-.3 1.8L8.2 10a11.8 11.8 0 0 0 5.8 5.8l1.3-1.3c.5-.5 1.2-.6 1.8-.3l3.3 1.7c.7.4 1 1.2.7 1.9l-.9 2.2c-.3.8-1.1 1.3-2 1.2C10.5 20.5 3.5 13.5 2.8 5.8c-.1-.9.4-1.7 1.2-2z"/></svg>';
 /* eigene Zeichen für die Knöpfe: Mikrofon (durchgestrichen = stumm) und „andere Kamera“ */
 const RUF_MIC = '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2M8.8 21.2h6.4"/><path class="sl" d="M4 3.5 20 20.5"/></svg>';
 const RUF_FLIP = '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.2 10.2A8 8 0 0 1 18.6 7M19.8 13.8A8 8 0 0 1 5.4 17"/><path d="M19.2 3.2V7.4H15M4.8 20.8v-4.2H9"/><circle cx="12" cy="12" r="2.6" fill="currentColor" stroke="none"/></svg>';
 const Ruf = {
-  cur: null, hbs: new Map(), done: new Set(), ice: null, last: 0,
+  cur: null, hbs: new Map(), done: new Set(), ice: null, last: 0, nach: 0,
   can() { return typeof RTCPeerConnection !== 'undefined' && !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia) && !isCar(); },
   /* große Knöpfe und Ansagen: am Wand-Tablet und auf Geräten im Kids-Modus */
   big() { return isWall() || (typeof Kids !== 'undefined' && Kids.on()); },
@@ -27675,7 +27687,9 @@ const Ruf = {
   artHtml() { return !this.erw() ? '' : '<div class="rf-art" role="group" aria-label="Wie anrufen?">' + [[1, RUF_IC, 'Telefon'], [0, '📹', 'Video']].map(([v, e, t]) => '<button type="button" data-act="rufArt" data-v="' + v + '" aria-pressed="' + (this.nurTon() === !!v) + '"><i>' + e + '</i>' + t + '</button>').join('') + '</div>'; },
   id() { return 'vc_' + uid().replace(/[^a-z0-9]/gi, ''); },
   /* direkt schreiben (nicht über die Offline-Schlange: Ein Anruf von vorhin darf nicht später nachgereicht werden) */
-  put(p, v, m = 'PUT') { return fetch(DB_URL + '/k/' + D.fk + '/vc/' + p + '.json', { method: m, body: m === 'DELETE' ? undefined : JSON.stringify(v), keepalive: m !== 'PUT' || JSON.stringify(v).length < 6e4 }).then(r => { if (!r.ok) throw new Error('Vermittlung: HTTP ' + r.status); return true; }); },
+  put(p, v, m = 'PUT') { return this.frist2(9000, { method: m, body: m === 'DELETE' ? undefined : JSON.stringify(v), keepalive: m !== 'PUT' || JSON.stringify(v).length < 6e4 }, p).then(r => { if (!r.ok) throw new Error('Vermittlung: HTTP ' + r.status); return true; }); },
+  /* jede Anfrage hat eine Zeitgrenze: Hängt eine (das Netz hat gewechselt), geht es mit der nächsten weiter */
+  frist2(ms, o, p) { const a = typeof AbortController !== 'undefined' ? new AbortController() : null, t = setTimeout(() => { try { a && a.abort(); } catch (e) { } }, ms); return fetch(DB_URL + '/k/' + D.fk + '/vc' + (p ? '/' + p : '') + '.json', a ? { ...o, signal: a.signal } : o).finally(() => clearTimeout(t)); },
   quiet(p, v, m) { return this.put(p, v, m).catch(e => { Log.add('Anruf: ' + e.message); return false; }); },
   /* ---------- wen kann ich anrufen? Das Wand-Tablet (wenn es eins gibt) und die Eltern mit einem Handy ---------- */
   devs() { return Object.entries(getP(S(), 'dev') || {}).map(([id, d]) => ({ id, ...(d || {}) })); },
@@ -27756,13 +27770,22 @@ const Ruf = {
     try {
       await this.peer(c); const o = await c.pc.createOffer(); await c.pc.setLocalDescription(o); if (this.cur !== c) return;
       await this.put(id, { f: { d: D.id, m: isWall() ? '' : (D.m || ''), w: isWall() ? 1 : 0, k: c.kid, n: this.meName(c.kid) }, t: to, au: c.au ? 1 : undefined, at: Date.now(), hb: 1, st: 'r', o: { s: c.pc.localDescription.sdp, n: 0 } });
-      c.on = true; this.flushCand(c);
+      if (this.cur !== c) return this.quiet(id, null, 'DELETE');
+      c.on = true; this.strom(c); this.flushCand(c);
     } catch (e) { return this.fail(c, 'Der Anruf kommt gerade nicht zustande: ' + e.message, 'Das klappt gerade nicht. Versuch es gleich nochmal.'); }
     let hb = 1; c.hb = setInterval(() => { if (this.cur === c && c.st === 'r') this.quiet(id + '/hb', ++hb); }, RUF_HB);
     c.to2 = setTimeout(() => this.cur === c && c.st === 'r' && this.end('miss'), RUF_MS); c.sg = setTimeout(() => this.cur === c && this.draw(c), RUF_STILL + 300);
-    /* Handy klingeln lassen: Mitteilung, alle 4 Sekunden wieder (die erste nach 2,5 s – falls ein Kind sich vertippt hat). Die späteren verfallen schnell: War das Handy kurz ohne Netz, soll es danach nicht zehnmal hintereinander klingeln. */
-    if (t.wall) c.ps = setTimeout(() => { if (this.cur === c && c.st === 'r' && !c.ri) Push.send(['wall'], (c.au ? '📞 ' : '📹 ') + this.meName() + ' ruft an', (c.au ? 'Anruf (nur Ton)' : 'Videoanruf') + ' – antippen und dann annehmen', { tag: 'ruf', url: './?ruf=' + id, ttl: 40 }); }, 5000);      // das Tablet meldet sich nicht (App zu) – dann über eine Mitteilung
-    else { let n = 0; const go = () => { if (this.cur !== c || c.st !== 'r' || n++ >= 11) return; c.np = n; Push.send([to], (c.au ? '📞 ' : '📹 ') + this.meName(c.kid) + (isWall() && c.kid ? ' ruft vom Tablet an' : ' ruft an'), (c.au ? 'Anruf (nur Ton)' : 'Videoanruf') + ' – antippen und dann annehmen', { tag: 'ruf', url: './?ruf=' + id, ttl: n > 1 ? 12 : 40 }); c.ps = setTimeout(go, 4000); }; c.ps = setTimeout(go, 2500); }
+    this.klingeln(c);
+  },
+  /* Mit Mitteilungen klingeln, jedes Gerät für sich (die erste bei Kindern erst nach 2,5 s – falls sich eins vertippt hat; das Wand-Tablet hat 3 s Zeit, sich selbst zu melden). Klingelt die App dort schon
+     sichtbar, kommt keine mehr.
+     Die späteren verfallen schnell: War das Handy kurz ohne Netz, soll es danach nicht zehnmal hintereinander klingeln. */
+  klingeln(c) {
+    const w = !!c.t.wall, wem = w ? 'wall' : c.to, l = Object.entries(getP(S(), 'push/subs') || {}).filter(([id, x]) => id !== D.id && x && x.s && x.m === wem), los = w ? 3000 : this.erw() && !isWall() ? 1200 : 2500, ich = (w || (c.t.m || {}).r === 'k') && !isWall() && this.call4(D.m) || this.meName(c.kid); c.pt = [];
+    for (const [dev, x] of l.length ? l : [['', null]]) (x && /\.apple\.com\//.test(x.s.endpoint || '') ? RUF_TAKT.i : RUF_TAKT.a).forEach((ms, n) => c.pt.push(setTimeout(() => {
+      if (this.cur !== c || c.st !== 'r' || c.win || (dev && ((this.von(c.id) || {}).ri || {})[dev])) return; c.np = (c.np || 0) + 1; if (c.np === 1) this.draw(c);
+      Push.send([wem], (c.au ? '📞 ' : '📹 ') + ich + (isWall() && c.kid ? ' ruft vom Tablet an' : ' ruft an'), (c.au ? 'Anruf (nur Ton)' : 'Videoanruf') + ' – antippen und dann annehmen', { tag: 'ruf', url: './?ruf=' + c.id, ttl: n ? 12 : 40, ...(dev ? { dev } : {}) });
+    }, los + ms)));
   },
 
   /* ---------- Verbindung ---------- */
@@ -27782,7 +27805,7 @@ const Ruf = {
     const side = o[c.role === 'a' ? 'cb' : 'ca'] || {}; c.taken = c.taken || new Set(); c.wait = c.wait || [];
     for (const k of Object.keys(side)) if (!c.taken.has(k)) { c.taken.add(k); try { c.wait.push(...JSON.parse(side[k]).map(x => ({ x, n: 0 }))); } catch (e) { } }
     if (!c.pc || !c.pc.remoteDescription || c.adding) return; c.adding = true;
-    try { for (const w of c.wait.splice(0)) try { await c.pc.addIceCandidate(w.x); } catch (e) { if (++w.n < 5) c.wait.push(w); } } finally { c.adding = false; }      // gehört ein Weg zu einer neuen Runde (Netzwechsel), klappt er erst mit deren Angebot
+    try { do { for (const w of c.wait.splice(0)) try { await c.pc.addIceCandidate(w.x); } catch (e) { if (++w.n < 5) c.wait.push(w); } } while (this.cur === c && c.wait.some(w => !w.n)); } finally { c.adding = false; }      // gehört ein Weg zu einer neuen Runde (Netzwechsel), klappt er erst mit deren Angebot
   },
   chan(c, ch) {
     c.ch = ch; ch.onmessage = e => { let d = {}; try { d = JSON.parse(e.data); } catch (x) { } if (d.e) this.fly(d.e, true); if (d.hang) this.end('hang', true); if ('q' in d && (+d.q || 0) !== (c.lw || 0)) { c.lw = +d.q || 0; this.rate(c); } if ('v' in d || 'a' in d) { c.th = Object.assign({}, c.th, d); this.draw(c); } };
@@ -27793,7 +27816,7 @@ const Ruf = {
   state(c) {
     const s = c.pc && c.pc.connectionState; if (this.cur !== c) return;
     if (s === 'connected') {
-      if (c.st !== 'c') { c.st = 'c'; c.t1 = Date.now(); this.ton(c); clearInterval(c.hb); clearTimeout(c.to2); clearTimeout(c.ps); if (c.role === 'a') this.quiet(c.id + '/st', 'c'); this.rate(c); this.tell(c); document.body.classList.add('rufc'); c.tick = setInterval(() => { this.draw(c); this.puls(c); }, 1000); }
+      if (c.st !== 'c') { c.st = 'c'; c.t1 = Date.now(); this.ton(c); clearInterval(c.hb); clearTimeout(c.to2); this.ruhig(c); if (c.role === 'a') this.quiet(c.id + '/st', 'c'); this.rate(c); this.tell(c); document.body.classList.add('rufc'); c.tick = setInterval(() => { this.draw(c); this.puls(c); }, 1000); }
       clearTimeout(c.lost); c.weak = false; c.tries = 0; this.draw(c);
     }
     if (s === 'disconnected') { c.weak = true; this.draw(c); clearTimeout(c.lost); c.lost = setTimeout(() => this.again(c), 3000); }
@@ -27828,18 +27851,74 @@ const Ruf = {
 
   /* ---------- Neues unter vc/… ---------- */
   on() {
-    const all = getP(S(), 'vc') || {}, c = this.cur;
-    if (c && c.on) { const o = all[c.id]; if (o) this.sync(c, o); else if (c.seenDb) this.end('hang', true); if (o) c.seenDb = true; }
-    if (!this.can()) return;
-    for (const [id, o] of Object.entries(all)) {
-      if (!o || !o.f || !o.o || o.st !== 'r' || this.done.has(id) || o.f.d === D.id || (o.no && o.no[D.id])) continue;
-      if (!(o.t === 'wall' ? isWall() : !isWall() && o.t === D.m)) continue;
-      /* klingelt wirklich gerade? Das Lebenszeichen muss sich ändern – oder der Anruf ist nach der Uhr ganz frisch */
-      const h = this.hbs.get(id); if (!h) this.hbs.set(id, { hb: o.hb, t: Date.now(), neu: Math.abs(Date.now() - o.at) < 60000 }); else if (h.hb !== o.hb) { h.hb = o.hb; h.t = Date.now(); h.neu = true; }
-      if (!this.hbs.get(id).neu) continue;
-      if (this.cur) { if (this.cur.id !== id) { this.done.add(id); this.quiet(id + '/no/' + D.id, 'b'); } continue; }      // hier läuft schon ein Gespräch → besetzt
-      this.ring(id, o);
+    const c = this.cur; if (c && c.on) this.lauf(c); if (!this.can()) return;
+    for (const [id, o] of Object.entries(getP(S(), 'vc') || {})) this.eins(id, o);
+  },
+  /* ein Anruf aus den Familiendaten: Gilt er diesem Gerät, und klingelt er wirklich gerade? 1 = ja, es klingelt jetzt · 0 = nein · 2 = vielleicht (das nächste Lebenszeichen abwarten) */
+  eins(id, o) {
+    if (!o || !o.f || !o.o || o.st !== 'r' || this.done.has(id) || o.f.d === D.id || (o.no && o.no[D.id])) return 0;
+    if (!(o.t === 'wall' ? isWall() : !isWall() && o.t === D.m)) return 0;
+    /* Das Lebenszeichen muss sich ändern – oder der Anruf ist nach der Uhr ganz frisch */
+    if (!this.takt(id, o).neu) return 2;
+    if (this.cur) { if (this.cur.id !== id) { this.done.add(id); this.quiet(id + '/no/' + D.id, 'b'); } return 0; }      // hier läuft schon ein Gespräch → besetzt
+    this.ring(id, o); return 1;
+  },
+  takt(id, o) { let h = this.hbs.get(id); if (!h) this.hbs.set(id, h = { hb: o.hb, t: Date.now(), neu: Math.abs(Date.now() - o.at) < 60000 }); else if (h.hb !== o.hb) { h.hb = o.hb; h.t = Date.now(); h.neu = true; } return h; },
+  /* Der laufende Anruf, wie er gerade in den Familiendaten steht: aus seinem eigenen kleinen Strom, sonst aus dem großen, ganz am Anfang aus der Nachfrage (schau) */
+  von(id) { const c = this.cur; if (!c || c.id !== id) return getP(S(), 'vc/' + id); if (c.o !== undefined) return c.o; const o = getP(S(), 'vc/' + id); if (o) c.gross = true; return o || (c.gross ? null : c.o0); },
+  lauf(c) { const o = this.von(c.id); if (o) { c.seenDb = true; this.takt(c.id, o); this.sync(c, o); } else if (c.seenDb) this.end('hang', true); },
+  /* Eigener kleiner Live-Strom nur für diesen Anruf: Der große ist nach einer Pause im Hintergrund oder nach einem Netzwechsel oft noch tot oder lädt erst. Dann käme weder „angenommen“ noch der Weg zueinander an. */
+  strom(c) {
+    let es; try { es = c.es = new EventSource(DB_URL + '/k/' + D.fk + '/vc/' + c.id + '.json'); } catch (e) { return; }
+    const neu = art => e => {
+      if (this.cur !== c) return; let m; try { m = JSON.parse(e.data); } catch (x) { return; } if (!m) return; const p = String(m.path || '/').replace(/^\/+|\/+$/g, ''), d = m.data;
+      if (!p && art === 'put') c.o = d && typeof d === 'object' ? d : null; else { const o = c.o || {}; if (art === 'put') setP(o, p, d); else for (const k of Object.keys(d || {})) setP(o, (p ? p + '/' : '') + k, d[k]); c.o = Object.keys(o).length ? o : null; }
+      this.lauf(c);
+    };
+    es.addEventListener('put', neu('put')); es.addEventListener('patch', neu('patch')); es.onerror = () => { c.o = undefined; };      // reißt er ab, gilt bis zum Wiederverbinden der große
+  },
+  ruhig(c) { clearTimeout(c.ps); (c.pt || []).forEach(clearTimeout); c.pt = []; },
+
+  /* ---------- Selbst nachsehen: Ruft gerade jemand an? ----------
+     Auf den Live-Strom darf ein Anruf nicht warten. Die App fragt darum beim Start, beim Nach-vorn-Holen und bei jeder Anruf-Mitteilung selbst kurz nach (ein paar Zeichen) und klingelt dann sofort.
+     id, t: aus der Mitteilung · still: nichts sagen, wenn der Anruf schon vorbei ist. Ergebnis: true = es klingelt oder läuft, false = niemand ruft an, null = keine Verbindung */
+  schau(id, t, still) {
+    if (!this.can() || !D.fk) return Promise.resolve(false); if (this.cur) return Promise.resolve(true);
+    if (id && !this.done.has(id)) { this.will = { id, still }; this.warte(t); }
+    return this._sch = this._sch || this.frag().catch(() => null).finally(() => { this._sch = null; this.will = null; $$('#rufw').forEach(x => x.remove()); });
+  },
+  async frag() {
+    const t0 = Date.now(); let fehl = 0; while (!Store.ready && Date.now() - t0 < 5000) await sleep(60);
+    for (;;) {
+      if (this.cur) return true; const w = this.will; let d; try { const r = await this.frist2(4000, { cache: 'no-store' }); if (!r.ok) throw new Error('HTTP ' + r.status); d = await r.json() || {}; } catch (e) { d = null; }
+      if (this.cur) return true;
+      if (!d) { if (++fehl > (w ? 6 : 2)) { if (w && !w.still) toast('Gerade keine Verbindung. Der Anruf lässt sich nicht öffnen.', { bad: true, ms: 6000 }); return null; } await sleep(250 * fehl); continue; }
+      let bald = false; for (const [k, o] of Object.entries(d)) { const x = this.eins(k, o); if (x === 1) return true; if (x === 2) bald = true; }
+      if (w !== this.will) continue;                                                    // während der Anfrage kam die Mitteilung an: Die Antwort kann älter sein als der Anruf, also noch einmal fragen
+      const o = w && d[w.id]; if (w && !(o && o.st === 'r' && !this.done.has(w.id))) { this.done.add(w.id); if (!w.still) this.vorbei(o); return false; }
+      if (!bald || Date.now() - t0 > 12000) return false; await sleep(1100);
     }
+  },
+  /* zu spät angetippt: sagen und Zurückrufen anbieten */
+  vorbei(o) { if (o && o.st === 'c') toast('Den Anruf hat schon ein anderes Gerät angenommen.', { ms: 5000 }); else toast('Der Anruf ist schon vorbei.', { act: 'Zurückrufen', ms: 9000, fn: () => UI.go('ruf') }); },
+  /* sofort etwas zeigen, bis der Anruf da ist (meist weniger als eine Sekunde) */
+  warte(t) {
+    if (this.cur || $('#rufw') || !document.body) return; const d = document.createElement('div'); d.id = 'rufw'; d.className = 'ruf in' + (this.big() ? ' wall' : '');
+    d.innerHTML = '<div class="rf-who"><div class="rf-w">' + RUF_IC + '</div><b>' + esc(String(t || '').replace(/^[^\p{L}]+/u, '') || 'Anruf') + '</b><span>Einen Moment …</span></div>'; d.onclick = () => d.remove(); document.body.appendChild(d);
+  },
+  /* die letzte Anruf-Mitteilung auf diesem Gerät, wenn sie noch ganz frisch ist: { id, t } – vom Hintergrunddienst abgelegt (sw.js), sonst aus der Mitteilungszentrale */
+  async post() {
+    const gut = o => o && /^vc_\w+$/.test(o.id || '') && Math.abs(Date.now() - (+o.at || 0)) < 50000 && !this.done.has(o.id) ? o : null;
+    try { const r = await caches.match('./ruf-post'), p = r && await r.json(); if (p) return p.zu ? null : gut(p); } catch (e) { }
+    try { const g = await navigator.serviceWorker.getRegistration(); for (const n of g ? await g.getNotifications() : []) { const d = n.data || {}, m = /[?]ruf=(\w+)/.exec(d.url || ''), p = m && gut({ id: m[1], t: n.title, at: d.at }); if (p) return p; } } catch (e) { }
+    return null;
+  },
+  /* App kommt nach vorn, vielleicht über die Mitteilung (das iPhone verrät es der laufenden App nicht) */
+  vorn() { if (this.cur) return Promise.resolve(true); return this._vorn = this._vorn || this.post().then(p => this.schau(p && p.id, p && p.t, true)).finally(() => { this._vorn = null; }); },
+  /* ganz früh beim Start, noch bevor die Startseite gezeichnet ist */
+  frueh() {
+    const q = new URLSearchParams(location.search), id = q.get('ruf'); if (q.has('ruf') || q.has('rufe')) try { history.replaceState(null, '', location.pathname); } catch (e) { }
+    if (q.has('rufe')) return void setTimeout(() => UI.go('ruf'), 600); if (!id || !/^\w+$/.test(id)) return void this.vorn(); this.schau(id); this.post().then(p => { const b = $('#rufw b'); if (p && p.id === id && b && p.t) b.textContent = String(p.t).replace(/^[^\p{L}]+/u, ''); });
   },
   async sync(c, o) {
     if (o.st === 'e') return this.end(o.e || 'hang', true);
@@ -27848,10 +27927,10 @@ const Ruf = {
       if (c.st === 'r' && o.no && !o.a) {
         if (Object.values(o.no).includes('n')) return this.end('no');                                // abgelehnt gilt für alle Geräte der Person
         /* besetzt: Hat die Person noch ein zweites Gerät, kann es dort weiterklingeln (geht dessen Uhr falsch, erst nach dem ersten Lebenszeichen) – sonst ist nach 5 Sekunden Schluss */
-        if (!c.bz) c.bz = setTimeout(() => { c.bz = 0; const n = getP(S(), 'vc/' + c.id) || o; if (this.cur === c && c.st === 'r' && !n.a && !Object.keys(n.ri || {}).some(d => !(n.no || {})[d])) this.end('busy'); }, RUF_HB + 2000);
+        if (!c.bz) c.bz = setTimeout(() => { c.bz = 0; const n = this.von(c.id) || o; if (this.cur === c && c.st === 'r' && !n.a && !Object.keys(n.ri || {}).some(d => !(n.no || {})[d])) this.end('busy'); }, RUF_HB + 2000);
       }
       if (o.a && o.a.n === c.n && c.an !== c.n && c.pc.signalingState === 'have-local-offer' && (!c.win || c.win === o.a.d)) {
-        c.an = c.n; if (!c.win) { c.win = o.a.d; this.quiet(c.id + '/win', o.a.d); this.ton(c); c.st2 = 'v'; this.draw(c); clearTimeout(c.to2); c.to2 = setTimeout(() => this.cur === c && c.st === 'r' && this.end('net'), 20000); clearTimeout(c.ps); }
+        c.an = c.n; if (!c.win) { c.win = o.a.d; this.quiet(c.id + '/win', o.a.d); this.ton(c); c.st2 = 'v'; this.draw(c); clearTimeout(c.to2); c.to2 = setTimeout(() => this.cur === c && c.st === 'r' && this.end('net'), 20000); this.ruhig(c); }
         try { await c.pc.setRemoteDescription({ type: 'answer', sdp: o.a.s }); } catch (e) { return this.fail(c, 'Verbindung klappt nicht: ' + e.message); }
       }
     } else {
@@ -27864,22 +27943,30 @@ const Ruf = {
 
   /* ---------- es klingelt ---------- */
   ring(id, o) {
-    const c = this.cur = { id, role: 'b', from: o.f, st: 'r', n: 0, cand: [], on: true, seenDb: true, t0: Date.now(), front: true, lv: this.lv0(), au: !!o.au };
+    const c = this.cur = { id, role: 'b', from: o.f, o0: o, st: 'r', n: 0, cand: [], on: true, seenDb: true, t0: Date.now(), front: true, lv: this.lv0(), au: !!o.au };
     if (typeof Night !== 'undefined' && isWall() && Night.on) { Night.wakeUntil = Date.now() + 10 * 60000; Night.hide(); } if (typeof Frame !== 'undefined' && Frame.on) Frame.stop(); Idle.last = Date.now();
-    this.show(c); this.ton(c, 'klingel'); this.quiet(id + '/ri/' + D.id, 1);
-    const n = this.whoName(c); if (this.big()) { const sag = () => this.cur === c && c.st === 'r' && !c.pc && Say.say(n + ' ruft an!'); setTimeout(sag, 700); c.sag = setInterval(sag, 9000); }
+    this.show(c); this.ton(c, 'klingel'); this.strom(c); this.hier(c); this.servers().catch(() => { });      // die Wege durchs Netz schon holen, während es noch klingelt
+    this.tidy(); c.td = setInterval(() => { if (document.visibilityState === 'visible') this.tidy(); }, 1200);      // hier klingelt es groß: Mitteilungen über dem Bild sind dann nur im Weg
+    /* Tablets: Ton und Ansage im Wechsel, alle gut vier Sekunden. Darf die App hier noch keinen Ton machen (seit dem Start hat niemand getippt), klingelt das Gerät mit einer eigenen Mitteilung – die hat immer Ton. */
+    const n = this.whoName(c); if (this.big()) {
+      const dran = () => this.cur === c && c.st === 'r' && !c.pc && !c.acc, sag = () => dran() && Say.say(n + ' ruft an!', null, { voll: 1 }); setTimeout(sag, 1450); c.sag = setInterval(() => setTimeout(sag, 1450), RUF_RUNDE);
+      const mit = () => { if (dran() && !isIOS && !Snd.frei() && typeof Notification !== 'undefined' && Notification.permission === 'granted') navigator.serviceWorker.getRegistration().then(g => g && dran() && g.showNotification((c.au ? '📞 ' : '📹 ') + n + ' ruft an', { body: 'Antippen und dann annehmen', tag: 'ruf', renotify: true, requireInteraction: true, vibrate: [500, 250, 500], icon: 'icon-192.png', badge: 'icon-192.png', data: { url: './?ruf=' + id, tag: 'ruf', at: Date.now(), hier: 1 } })).catch(() => { }); };
+      setTimeout(mit, 700); c.nt = setInterval(mit, 4000);
+    }
     /* bleibt das Lebenszeichen aus (Anrufer weg, kein Netz mehr), hört es von selbst auf */
     c.wd = setInterval(() => { const h = this.hbs.get(id); if (this.cur === c && c.st === 'r' && !c.pc && (Date.now() - (h ? h.t : c.t0) > RUF_HB * 4 || Date.now() - c.t0 > RUF_MS + 8000)) this.end('hang', true); }, 1500);
   },
+  /* dem Anrufer sagen: Hier klingelt es (dann schickt er diesem Gerät keine Mitteilungen mehr). Geht die App dabei in den Hintergrund und das Gerät kann Mitteilungen bekommen, nimmt sie das zurück. */
+  hier(c) { const da = document.visibilityState === 'visible' || !D.pushOn; if (c.ri === da) return; c.ri = da; this.quiet(c.id + '/ri/' + D.id, da ? 1 : null, da ? 'PUT' : 'DELETE'); },
   whoName(c) { const f = c.from; if (f.w) { const k = f.k && M.get(f.k); return k ? k.n : 'Das Tablet'; } return this.big() ? this.call4(f.m) || f.n : M.name(f.m) || f.n || 'Jemand'; },
   async accept() {
     const c = this.cur; if (!c || c.role !== 'b' || c.pc || c.acc) return; c.acc = true; this.ton(c); clearInterval(c.sag); try { speechSynthesis.cancel(); } catch (e) { } this.draw(c);
     try { c.me = await this.media(true, c.au); } catch (e) { c.acc = false; this.quiet(c.id + '/no/' + D.id, 'n'); return this.fail(c, this.why(e, c.au), (c.au ? 'Das Mikrofon' : 'Die Kamera') + ' ist noch nicht erlaubt.'); }
     if (this.cur !== c) return this.stopMedia(c); this.local(c);
-    const o = getP(S(), 'vc/' + c.id); if (!o || !o.o || o.st !== 'r' || (o.win && o.win !== D.id)) return this.end('hang', true);
+    const o = this.von(c.id); if (!o || !o.o || o.st !== 'r' || (o.win && o.win !== D.id)) return this.end('hang', true);
     try {
       await this.peer(c); c.n = o.o.n; await c.pc.setRemoteDescription({ type: 'offer', sdp: o.o.s }); await c.pc.setLocalDescription(await c.pc.createAnswer());
-      await this.put(c.id + '/a', { s: c.pc.localDescription.sdp, n: c.n, d: D.id }); this.flushCand(c); this.takeCand(c, getP(S(), 'vc/' + c.id) || o);
+      await this.put(c.id + '/a', { s: c.pc.localDescription.sdp, n: c.n, d: D.id }); this.flushCand(c); this.takeCand(c, this.von(c.id) || o);
       c.to2 = setTimeout(() => this.cur === c && c.st === 'r' && this.end('net'), 22000);
     } catch (e) { this.fail(c, 'Verbindung klappt nicht: ' + e.message); }
   },
@@ -27890,8 +27977,8 @@ const Ruf = {
     const c = this.cur; if (!c) return; this.cur = null; this.done.add(c.id); this.last = Date.now();
     if (!remote) { try { if (c.ch && c.ch.readyState === 'open') c.ch.send('{"hang":1}'); } catch (e) { } if (c.on) this.quiet(c.id, { st: 'e', e: why }, 'PATCH'); }
     /* wer auflegt, räumt die Vermittlungsdaten nach 4 s weg; ist das Gerät da schon zu, macht es das andere nach 12 s – aber nur, wenn der Anruf wirklich vorbei ist (vielleicht sprechen dort noch andere) */
-    setTimeout(() => { if (c.role === 'a' || !remote || getP(S(), 'vc/' + c.id + '/st') === 'e') this.quiet(c.id, null, 'DELETE'); }, c.role === 'a' || !remote ? 4000 : 12000);
-    this.ton(c); for (const k of ['hb', 'sag', 'wd', 'tick']) clearInterval(c[k]); for (const k of ['to2', 'ps', 'ct', 'lost', 'bz', 'sg']) clearTimeout(c[k]);
+    setTimeout(() => { if (c.role === 'a' || !remote || ((c.o || getP(S(), 'vc/' + c.id) || {}).st) === 'e') this.quiet(c.id, null, 'DELETE'); }, c.role === 'a' || !remote ? 4000 : 12000);
+    this.ton(c); for (const k of ['hb', 'sag', 'wd', 'tick', 'td', 'nt']) clearInterval(c[k]); for (const k of ['to2', 'ct', 'lost', 'bz', 'sg']) clearTimeout(c[k]); this.ruhig(c); if (c.es) try { c.es.close(); } catch (e) { }
     this.stopMedia(c); try { c.pc && c.pc.close(); } catch (e) { }
     /* nicht erreicht: beim Wand-Tablet und bei den Kindern den Anruf hinterlegen (wer sich nur vertippt hat, nicht) */
     const m = c.role === 'a' && c.st === 'r', still = this.still(c), da = m && !c.win && !!c.t && (why === 'miss' || why === 'busy' || (why === 'hang' && !remote && Date.now() - c.t0 > 2500)) && this.merk(c), merkt = still && da && !c.t.wall ? c.t.n + ' sieht beim nächsten Öffnen, dass du angerufen hast.' : '', wer = c.t ? (c.t.wall ? 'Am Tablet' : this.big() ? this.call4(c.to) : c.t.n) : '';
@@ -27899,7 +27986,7 @@ const Ruf = {
       || { net: 'Die Verbindung kam nicht zustande.', else: 'Auf einem anderen Gerät angenommen.' }[why];
     /* auch wer vorher auflegt, hat angerufen: Die Mitteilung „verpasst“ ersetzt dann das „ruft an“ auf dem Handy */
     if (m && !c.win && c.t && !c.t.wall && (why === 'miss' || (c.np && (why === 'busy' || (why === 'hang' && !remote))))) this.missed(c);
-    if (c.role === 'b') this.tidy();
+    if (c.role === 'b') { this.tidy(); try { caches.open('post-1').then(k => k.put('./ruf-post', new Response(JSON.stringify({ zu: 1, at: Date.now() })))).catch(() => { }); } catch (e) { } }
     this.bye(c, tx || (c.t1 ? 'Gespräch beendet – ' + this.dauer(c) : ''), m || why === 'net'); if (merkt && why === 'hang') toast(esc(merkt), { ms: 6000 });
     if (why === 'net' && !isWall()) toast('Tipp: Unterwegs hilft oft die kostenlose Umleitung – unter Mehr → Anrufen.', { ms: 7000 });
     document.body.classList.remove('rufon', 'rufc'); Wake.sync(); this.streams(true);
@@ -27921,23 +28008,15 @@ const Ruf = {
   },
 
   /* „… ruft an“ verschwindet aus der Mitteilungszentrale, sobald die App offen ist (dort klingelt sie ja selbst) – „verpasst“ bleibt stehen */
-  tidy() { try { navigator.serviceWorker.getRegistration().then(r => r && r.getNotifications()).then(l => (l || []).forEach(n => /^ruf/.test(n.tag || '') && /[?]ruf=/.test((n.data || {}).url || '') && n.close())).catch(() => { }); } catch (e) { } },
-  /* Mitteilung zu spät angetippt: Der Anruf ist vorbei – sagen und Zurückrufen anbieten (vorher warten, bis die Familiendaten frisch geladen sind) */
-  spaet(id) {
-    const t0 = Date.now(), seh = () => {
-      if (this.cur || this.done.has(id)) return; const o = getP(S(), 'vc/' + id), t = Date.now() - t0;
-      if (t < (Store.status !== 'live' ? 15000 : o && o.st === 'r' ? 10000 : 2500)) return setTimeout(seh, 500);
-      if (o && o.st === 'c') toast('Den Anruf hat schon ein anderes Gerät angenommen.', { ms: 5000 }); else toast('Der Anruf ist schon vorbei.', { act: 'Zurückrufen', ms: 9000, fn: () => UI.go('ruf') });
-    }; setTimeout(seh, 500);
-  },
+  tidy() { try { navigator.serviceWorker.getRegistration().then(r => r && r.getNotifications()).then(l => (l || []).forEach(n => { const c = this.cur, d = n.data || {}; if (/^ruf/.test(n.tag || '') && /[?]ruf=/.test(d.url || '') && !(d.hier && c && c.st === 'r' && !c.acc)) n.close(); })).catch(() => { }); } catch (e) { } },
 
   /* ---------- Töne: Freizeichen beim Anrufer, Melodie beim Angerufenen ---------- */
   ton(c, art) {
     /* summen darf ein Handy erst, wenn es seit dem Öffnen einmal berührt wurde */
     const vib = a => { try { if (navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate(a); } catch (e) { } };
     clearInterval(c.snd); c.snd = 0; vib(0); if (!art) return;
-    const frei = () => Snd.tone(425, 0, 1, 'sine', .1), mel = () => { [[659, 0], [784, .18], [988, .36], [784, .54], [1047, .8], [988, 1.0]].forEach(([f, t]) => { Snd.tone(f, t, .3, 'triangle', .3); Snd.tone(f / 2, t, .3, 'sine', .14); }); vib([300, 150, 300]); };
-    const f = art === 'frei' ? frei : mel; f(); c.snd = setInterval(f, art === 'frei' ? 4000 : 2600);
+    const frei = () => Snd.tone(425, 0, 1, 'sine', .1), gr = this.big(), lv = gr ? 1 : D.snd === false ? 0 : Math.max(.8, Snd.vol()), mel = () => { [[659, 0], [784, .18], [988, .36], [784, .54], [1047, .8], [988, 1.0]].forEach(([f, t]) => { Snd.tone(f, t, .3, 'triangle', .6, 0, lv); Snd.tone(f * 2, t, .22, 'square', .1, 0, lv); Snd.tone(f / 2, t, .3, 'sine', .25, 0, lv); }); vib([300, 150, 300]); };
+    const f = art === 'frei' ? frei : mel; f(); c.snd = setInterval(f, art === 'frei' ? 4000 : gr ? RUF_RUNDE : 2600);
   },
   /* während des Gesprächs laufen keine Kamerabilder nebenher und das Tierzimmer steht still (das Tablet soll flüssig bleiben) */
   streams(an) {
@@ -27953,7 +28032,7 @@ const Ruf = {
 
   /* ---------- Bild ---------- */
   show(c) {
-    this.streams(false); document.body.classList.add('rufon'); Wake.sync(); $$('#ruf').forEach(x => x.remove()); const el = c.el = document.createElement('div'); el.id = 'ruf'; el.className = 'ruf ' + (c.role === 'a' ? 'out' : 'in') + (this.big() ? ' wall' : '');
+    this.streams(false); document.body.classList.add('rufon'); Wake.sync(); $$('#ruf, #rufw').forEach(x => x.remove()); const el = c.el = document.createElement('div'); el.id = 'ruf'; el.className = 'ruf ' + (c.role === 'a' ? 'out' : 'in') + (this.big() ? ' wall' : '');
     el.innerHTML = '<video class="rf-them" playsinline autoplay></video><div class="rf-who"></div><video class="rf-me" playsinline autoplay muted></video><div class="rf-top"></div><div class="rf-emo"></div><div class="rf-bar"></div>';
     document.body.appendChild(el);
     /* „stumm“ wirkt schon beim Drücken, nicht erst beim Loslassen – der Klick danach zählt dann nicht noch einmal (Tastatur und Bedienhilfen schicken nur den Klick) */
@@ -27972,7 +28051,7 @@ const Ruf = {
   draw(c) {
     const el = c.el; if (!el) return; const f = c.from, on = c.st === 'c', t = c.t, who = c.role === 'a' ? (t.wall ? 'Tablet' : this.big() ? this.call4(c.to) : t.n) : this.whoName(c);
     const p = c.role === 'a' ? (t.wall ? 'wall' : t.m) : f.w ? (f.k && M.get(f.k)) || 'wall' : M.get(f.m) || 'wall';
-    const ton = !c.au ? '' : this.erw() ? ' · nur Ton' : '', st = on ? '' : c.role === 'b' ? (c.acc ? 'Verbinde …' : (f.w && f.k ? 'ruft vom Tablet an' : 'ruft an') + ton) : c.st2 ? 'Verbinde …' : this.still(c) ? 'Das Gerät meldet sich nicht. Ist dort der Familienplaner offen?' : (c.ri ? 'Es klingelt …' : 'Rufe an …') + ton;
+    const ton = !c.au ? '' : this.erw() ? ' · nur Ton' : '', st = on ? '' : c.role === 'b' ? (c.acc ? 'Verbinde …' : (f.w && f.k ? 'ruft vom Tablet an' : 'ruft an') + ton) : c.st2 ? 'Verbinde …' : this.still(c) ? 'Das Gerät meldet sich nicht. Ist dort der Familienplaner offen?' : (c.ri ? 'Es klingelt …' : c.np && this.erw() && this.weckbar(t.wall ? 'wall' : c.to) ? 'Klingelt dort als Mitteilung …' : 'Rufe an …') + ton;
     el.classList.toggle('live', on); el.classList.toggle('noimg', on && (c.au || !!c.th && c.th.v === false));
     const sz = this.big() ? 210 : 150, wh = $('.rf-who', el), ws = '<div class="rf-av">' + (p === 'wall' ? this.face('wall', sz) : av(p, sz)) + '</div><b>' + esc(who) + '</b><span>' + st + '</span>'; if (wh.dataset.h !== ws) { wh.dataset.h = ws; wh.innerHTML = ws; UI.blobs(wh); }
     const top = $('.rf-top', el), ts = on ? '<b>' + esc(who) + '</b><i>' + this.dauer(c) + '</i>' + (c.th && c.th.a === false ? '<em aria-label="Mikrofon ist dort aus">🔇</em>' : '') + (c.weak ? '<em>Verbindung wackelt …</em>' : '') : ''; if (top.dataset.h !== ts) { top.dataset.h = ts; top.innerHTML = ts; }
@@ -28043,10 +28122,39 @@ const Ruf = {
     addEventListener('pagehide', () => { if (this.cur) this.end('hang'); });
     addEventListener('resize', () => { const c = this.cur; if (c && c.fit) c.fit(); });
     /* App kurz im Hintergrund: Das Handy hält die Kamera an – die andere Seite sieht dann das Foto statt eines eingefrorenen Bildes */
-    document.addEventListener('visibilitychange', () => { const c = this.cur; if (c) { c.pg = (c.pg || 0) + 1; c.mi = false; c.zn = 0; } if (!c) { if (document.visibilityState === 'visible') setTimeout(() => { this.on(); this.tidy(); }, 600); return; } if (c.st !== 'c') return; if (document.visibilityState === 'visible') { this.local(c); this.tell(c); } else this.send({ v: false }); });
-    const q = new URLSearchParams(location.search); if (q.has('ruf') || q.has('rufe')) { const id = q.get('ruf'); try { history.replaceState(null, '', location.pathname); } catch (e) { } if (id) this.spaet(id); else setTimeout(() => UI.go('ruf'), 600); }
-    setTimeout(() => this.tidy(), 1500);
+    /* nach vorn geholt: siehe start() in 90_setup. Nicht jedes Gerät meldet das auf demselben Weg, darum auch hier */
+    for (const x of ['focus', 'pageshow', 'online']) addEventListener(x, () => { if (document.visibilityState === 'visible') this.vorn(); });
+    /* Offene App: Kommt gerade eine Anruf-Mitteilung an, erfährt sie das am iPhone nicht. Darum alle anderthalb Sekunden im Gerät nachsehen (ohne Netz).
+       Doppelter Boden: Schweigt der Live-Strom, fragt die App alle 10 bis 20 Sekunden selbst kurz nach, ob jemand anruft. */
+    setInterval(() => {
+      if (this.cur || this._sch || isCar()) return; const da = document.visibilityState === 'visible', jetzt = Date.now(), h = D.pushOn && !isWall();
+      if (da && h) this.post().then(p => { if (p && !this.cur) this.schau(p.id, p.t, true); });
+      if ((da || Horch.laeuft()) && Store.ready && jetzt - Store.lastMsg > 10000 && jetzt - this.nach > (h ? 10000 : 20000)) { this.nach = jetzt; this.schau(); }
+    }, 1500);
+    document.addEventListener('visibilitychange', () => { const c = this.cur; if (c) { c.pg = (c.pg || 0) + 1; c.mi = false; c.zn = 0; } if (!c) { if (document.visibilityState === 'visible') setTimeout(() => { if (!this._sch) { this.on(); this.tidy(); } }, 1500); return; } if (c.role === 'b' && c.st === 'r' && !c.acc) this.hier(c); if (c.st !== 'c') return; if (document.visibilityState === 'visible') { this.local(c); this.tell(c); } else this.send({ v: false }); });
+    setTimeout(() => { if (!this._sch) this.tidy(); }, 2500); Horch.init();
   }
+};
+/* Klingeln bei dunklem Bildschirm: Ein Fire-Tablet bekommt keine Mitteilungen. Geht der Bildschirm aus, schläft die Seite ein, und kein Anruf kommt durch. Eine Seite, die gerade Ton abspielt, darf weiterlaufen:
+   Darum läuft im Kids-Modus von 7 bis 20 Uhr ein tiefer, sehr leiser Ton, den kleine Lautsprecher nicht wiedergeben. Ruft jemand an, klingelt es laut mit Ansage; das Bild kommt, sobald jemand den Bildschirm
+   einschaltet. Los geht es mit der ersten Berührung (vorher erlaubt der Browser keinen Ton). Spielt eine andere App Ton, hält das Gerät ihn an – dann erst nach der nächsten Berührung wieder.
+   Ausschalten: Tablet steuern → Mehr zu diesem Tablet (D.horch). */
+const Horch = {
+  el: null,
+  geht() { return /Android|\bSilk\/|\bKF[A-Z]{3,6}\b/.test(navigator.userAgent) && !isShared() && !D.pushOn && Kids.on() && D.horch !== false && Ruf.can() && Ruf.kidsOk(); },
+  soll() { const h = new Date().getHours(); return this.geht() && h >= 7 && h < 20; },
+  ton() {
+    const r = 8000, n = r * 10, b = new DataView(new ArrayBuffer(44 + n * 2)), t = (o, x) => { for (let i = 0; i < x.length; i++) b.setUint8(o + i, x.charCodeAt(i)); };
+    t(0, 'RIFF'); b.setUint32(4, 36 + n * 2, true); t(8, 'WAVEfmt '); b.setUint32(16, 16, true); b.setUint16(20, 1, true); b.setUint16(22, 1, true); b.setUint32(24, r, true); b.setUint32(28, r * 2, true); b.setUint16(32, 2, true); b.setUint16(34, 16, true); t(36, 'data'); b.setUint32(40, n * 2, true);
+    for (let i = 0; i < n; i++) b.setInt16(44 + i * 2, Math.round(Math.sin(i * Math.PI / 100) * 230), true); return URL.createObjectURL(new Blob([b], { type: 'audio/wav' }));      // 40 Hz, zehn Sekunden, ohne Knacken in der Schleife
+  },
+  an() {
+    if (!this.soll()) return; if (!this.el) { const a = this.el = new Audio(this.ton()); a.loop = true; a.setAttribute('playsinline', ''); }
+    if (this.el.paused) this.el.play().then(() => { try { navigator.mediaSession.metadata = new MediaMetadata({ title: 'Familienplaner', artist: 'Bereit für Anrufe' }); } catch (e) { } }).catch(() => { });
+  },
+  laeuft() { return !!this.el && !this.el.paused; },
+  pruef() { if (this.laeuft() && !this.soll()) this.el.pause(); },
+  init() { document.addEventListener('pointerup', () => this.an(), true); setInterval(() => this.pruef(), 60000); }
 };
 /* Kids-Seite, ganz oben: je Elternteil eine große Telefon-Karte – links das Gesicht, rechts der grüne Hörer; ein Tipp irgendwo auf die Karte ruft sofort an. Sonst steht dort niemand.
    Nach einem verpassten Anruf wackelt die Karte und trägt einen roten Punkt. */
@@ -28279,7 +28387,7 @@ let _newVer = false, _newVerAt = 0;
 async function checkVersion() {
   try {
     const r = await fetch('version.json?t=' + Date.now(), { cache: 'no-store' }); if (!r.ok) return;
-    const j = await r.json(); if (!j.v || j.v === APP_V) return; _newVer = true; _newVerAt = _newVerAt || Date.now();
+    const j = await r.json(); if (!j.v || j.v === APP_V) return; _newVer = true; if (!_newVerAt) { _newVerAt = Date.now(); try { navigator.serviceWorker.getRegistration().then(g => g && g.update()).catch(() => { }); } catch (e) { } }      // die neue Fassung lädt schon im Hintergrund, der Neustart geht dann schnell
     /* Wand-Tablet: neue Version laden, sobald es ruhig ist – spätestens nach 2 Stunden (außer gerade klingelt ein Alarm) */
     if (Ruf.cur || Talk.on() || Rec.cur) return; if (isWall()) { if (!Alerts.open && ((!Sheet.stack.length && Date.now() - Idle.last > 60000) || Date.now() - _newVerAt > 2 * 3600e3)) location.reload(); }
     else if (!kinderHier()) toast('Neue Version ist da', { act: 'Aktualisieren', fn: () => location.reload(), ms: 8000 });      // im Kids-Modus still beim nächsten Einschalten
@@ -28288,7 +28396,7 @@ async function checkVersion() {
 let _started = false, _day = Dt.today();
 function start() {
   if (_started) return; _started = true;
-  Store.init(); applyTheme(); UI.init();
+  Store.init(); applyTheme(); UI.init(); Ruf.frueh();
   if (!D.v11) { D.v11 = 1; D.idle = 0; saveDev(); }   // ab 1.1: kein automatischer Bildschirmschoner mehr
   Act.init(); AppleIn.init(); Cam.init(); Acc.init(); CamDash.init(); Talk.init(); Rec.init(); Sym.init();
   const v = D.start || 'heute'; UI.go(v === 'einkauf' || V[v] ? v : 'heute');
@@ -28304,8 +28412,23 @@ function start() {
   setInterval(() => { if (isWall()) devBeat(true); Push.sync(); }, 5 * 60000);
   setInterval(checkVersion, 30 * 60000); setTimeout(checkVersion, 20000);
   setInterval(() => { applyTheme(); if (Dt.today() !== _day) { _day = Dt.today(); UI.render(); } }, 60000);
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { if (_newVer && !isWall() && !Pick.busy() && !phBusy && !Ruf.cur && (!Voll.an() || Date.now() - _newVerAt > 864e5)) location.reload();      /* Neuladen beendet das Vollbild: dann lieber beim nächsten Mal, spätestens nach einem Tag */ devBeat(); Wx.refresh(); Ext.refresh(); checkVersion(); UI.render(); } });
+  document.addEventListener('visibilitychange', async () => {
+    if (document.visibilityState !== 'visible') return;
+    /* Zuerst: Ruft gerade jemand an? Dann bleibt alles andere liegen, vor allem das Neuladen für eine neue Version – das platzte sonst genau in den Anruf */
+    const ruf = Ruf.vorn();
+    if (_newVer && Date.now() - _newVerAt > 15000 && !isWall() && !Pick.busy() && !phBusy && !Ruf.cur && (!Voll.an() || Date.now() - _newVerAt > 864e5)) {      // Neuladen beendet das Vollbild: dann lieber beim nächsten Mal, spätestens nach einem Tag
+      const ok = await Promise.race([ruf, sleep(4000).then(() => null)]); if (ok === false && !Ruf.cur && document.visibilityState === 'visible' && !Pick.busy() && !phBusy) return location.reload();
+    }
+    if (Ruf.cur) return; devBeat(); Wx.refresh(); Ext.refresh(); checkVersion(); UI.render();
+  });
   $('#fab').onclick = () => fabMenu();
+  /* Wand-Tablet nach einem Neustart: Manche Browser erlauben Ton erst nach einer Berührung. Dann steht unten ein kleiner Hinweis, bis jemand irgendwo tippt – sonst bliebe das nächste Klingeln stumm. */
+  if (isWall()) setTimeout(() => {
+    if (D.snd === false && !Ruf.can() || Snd.frei()) return; setTimeout(() => {
+      if (Snd.frei() || $('#tonzu')) return; const d = document.createElement('div'); d.id = 'tonzu'; d.textContent = '🔔 Einmal antippen, dann kann das Tablet klingeln'; document.body.appendChild(d);
+      const weg = () => setTimeout(() => { if (Snd.frei()) { d.remove(); document.removeEventListener('pointerup', weg); } }, 400); document.addEventListener('pointerup', weg);
+    }, 1200);
+  }, 2500);
 }
 function fabMenu() {
   const c = UI.cur;
