@@ -282,7 +282,7 @@ body.wide .lpe-w{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr
 .ag-dm{padding:18px 2px}.ag-dm p{margin:0 0 16px;font-size:16px;line-height:1.5}.ag-ob{display:flex;align-items:center;justify-content:center;height:100%;font-size:26px}
 /* Regal: Produkte als Bilder zum Antippen (1.60.0) */
 .sheet.rgsheet,body.wide .sheet.rgsheet{height:92vh;height:92dvh;max-height:92vh;max-height:92dvh}body.wide .sheet.rgsheet{width:min(1240px,96vw)}.rgsheet .sh-body{padding-top:0;flex:1}
-.rg-kopf{position:sticky;top:0;z-index:3;background:var(--card);margin:0 -18px;padding:2px 18px 8px;border-bottom:1px solid var(--line)}[data-theme=dark] .rg-kopf{background:var(--sheet)}.rg-z1{display:flex;flex-wrap:wrap;gap:8px}.rg-z1 .agsearch{flex:1 1 210px;margin:0}.rg-l{flex-wrap:nowrap}.rg-l .chip{padding:4px 14px}
+.rg-kopf{position:sticky;top:0;z-index:3;background:var(--card);margin:0 -18px;padding:2px 18px 8px;border-bottom:1px solid var(--line)}[data-theme=dark] .rg-kopf{background:var(--sheet)}.rg-z1{display:flex;flex-wrap:wrap;gap:8px}.rg-z1 .agsearch{flex:1 1 210px;margin:0}.rg-l{flex:0 1 auto;flex-wrap:nowrap;min-width:0;max-width:100%;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}.rg-l::-webkit-scrollbar{display:none}.rg-l .chip{flex:none;padding:4px 14px;white-space:nowrap}.rg-l .rg-lw{min-width:46px;font-size:18px;color:var(--ink2)}body:not(.wide) .rg-l{margin:0 -18px;max-width:none;width:calc(100% + 36px);padding:0 18px}.rg-kopf::before{content:'';position:absolute;left:0;right:0;top:-3px;height:4px;background:inherit}.row.sticky.rg-fuss{z-index:3}.rg>.rg-fuss{flex-wrap:nowrap}.rg>.rg-fuss span{flex:1;min-width:0;text-align:center;line-height:1.25}.rg>.rg-fuss .btn{flex:none}
 .rg-a{display:flex;gap:6px;overflow-x:auto;margin:8px -18px 0;padding:0 18px 2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}.rg-a::-webkit-scrollbar{display:none}body.wide .rg-a{flex-wrap:wrap}body.wide .rg-a .chip{padding:4px 11px;font-size:14px;min-height:38px}.rg-a .chip{flex:none;padding:4px 12px;white-space:nowrap}.rg-a .chip[aria-pressed=true]{background:var(--acc);color:var(--accink);border-color:var(--acc)}.rg-st{margin:10px 0 0}
 .rg-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:12px 8px;padding:12px 0 6px}body.wide .rg-g{grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:16px 12px}.rg-g .empty,.rg-so,.rg-h{grid-column:1/-1}.rg-h{margin:6px 0 -4px;font-size:14px;font-weight:800;color:var(--ink2)}.rg-h:first-child{margin-top:0}
 .rg-so{display:flex;align-items:center;gap:10px;min-height:46px;padding:8px 14px;border-radius:14px;border:1.5px dashed var(--line);font-weight:650;text-align:left}.rg-so .ic{color:var(--acc);flex:none}
@@ -2635,7 +2635,7 @@ body.car :is([data-act=vtScan],[data-act=beBlitz],[data-act=esFridge],[data-act=
 </style>
 </head>
 <body>
-<!-- Familienplaner · Version 1.81.0 · Stand 28.12.2026 22:20 -->
+<!-- Familienplaner · Version 1.82.0 · Stand 28.12.2026 23:25 -->
 <div class="app"><nav id="rail"></nav><div id="main"><header id="top"></header><section id="view"></section><nav id="tabs"></nav></div></div>
 <button id="fab" aria-label="Neu" style="display:none"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
 <div id="sheets"></div><div id="toasts"></div>
@@ -2678,7 +2678,7 @@ body.car :is([data-act=vtScan],[data-act=beBlitz],[data-act=esFridge],[data-act=
 <script>
 'use strict';
 /* ===== Familienplaner · Kern ===== */
-const APP_V = '1.81.0', APP_STAND = '28.12.2026 22:20', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
+const APP_V = '1.82.0', APP_STAND = '28.12.2026 23:25', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -9684,7 +9684,7 @@ const Ekb = {
   async packung(q, laden) {
     const w = String(q || '').replace(/[^a-zäöüß0-9]+/gi, ' ').trim().split(' ').filter(x => x.length > 1 && !/^(and|or|not|der|die|das|und|mit|f(ü|ue)r|in|im)$/i.test(x)).slice(0, 5); if (!w.length) return [];
     const frag = async x => { const r = await imgFetch('https://search.openfoodfacts.org/search?' + new URLSearchParams({ q: w.join(' AND ') + ' AND lang:de AND ' + x, langs: 'de', page_size: '24', fields: 'code,product_name,product_name_de,brands,quantity,image_front_small_url,image_front_url' }), 9000); return r.ok ? (await r.json()).hits || [] : []; };
-    const R = laden && laden !== 'Lidl' ? null : await Reg.such(w), A = await Promise.all([R ? [] : 'stores:"' + (laden || 'Lidl') + '"', 'countries:"en:germany"'].map(x => typeof x === 'string' ? frag(x).catch(() => []) : x)), o = R || [], da = new Set(o.map(x => x.s.split('/').pop()));
+    const k = (RG_LAD.find(z => z[2] === (laden || 'Lidl')) || [])[0], R = k ? await Reg.such(w, k) : null, A = await Promise.all([R ? [] : 'stores:"' + (laden || 'Lidl') + '"', 'countries:"en:germany"'].map(x => typeof x === 'string' ? frag(x).catch(() => []) : x)), o = R || [], da = new Set(o.map(x => x.s.split('/').pop()));
     A.forEach((l, i) => { for (const x of l) if (x && x.code && !da.has(x.code) && /^https:\/\/images\.openfoodfacts\.org\//.test(x.image_front_url || '')) { da.add(x.code); const m = [].concat(x.brands || []).map(y => String(y).replace(/^[a-z]{2}:/, '')).filter(y => !/^lidl$/i.test(y))[0] || '', n = htmlText(x.product_name_de || x.product_name || ''); o.push({ u: x.image_front_url, th: x.image_front_small_url || x.image_front_url, q: 'Open Food Facts · CC BY-SA 3.0', s: 'https://de.openfoodfacts.org/produkt/' + encodeURIComponent(x.code), t: (norm(n).includes(norm(m)) ? n : m + ' ' + n).trim().slice(0, 90), n, g: 1, l: i ? 0 : 1 }); } });
     return o;
   },
@@ -9852,7 +9852,7 @@ bonbons lolli>bonbons=Bonbons|lolli=Lollis
 tofu veggie>tofu=Tofu|veggie=Fleischersatz
 `;
 const Packung = {
-  LAD: 'lidl=Lidl penny=Penny aldi=Aldi rewe=Rewe edeka=Edeka netto=Netto kaufland=Kaufland norma=Norma hit=Hit globus=Globus tegut=tegut marktkauf=Marktkauf famila=Famila combi=Combi alnatura=Alnatura denns=Denns'.split(' ').map(z => z.split('=')),
+  LAD: 'lidl=Lidl penny=Penny aldi=Aldi rewe=Rewe edeka=Edeka netto=Netto kaufland=Kaufland norma=Norma hit=Hit globus=Globus tegut=tegut marktkauf=Marktkauf famila=Famila combi=Combi alnatura=Alnatura denns=Denns dm=dm rossmann=Rossmann'.split(' ').map(z => z.split('=')),
   da(l) { return Reg.da(l) && !isCar(); },
   /* welcher Laden ist für diese Liste gerade eingestellt? Ohne Laden gilt Lidl, wie sonst auch in der App (dort kennt sie die meisten Packungen). k = x: ein Laden, den die App nicht kennt */
   laden(l) { const n = l && LWeg.laeden(l).length ? ladenName(l) : 'Unser Laden', w = ' ' + (n === 'Unser Laden' ? 'lidl' : norm(n).replace(/[^a-z0-9]+/g, ' ')) + ' ', x = this.LAD.find(([k]) => w.includes(' ' + k + ' ')); return x ? { k: x[0], n: x[1] } : { k: 'x', n: '' }; },
@@ -9866,7 +9866,9 @@ const Packung = {
 
   /* ---- Die Packungen eines Ladens ---- jede mit der Sache, die sie ist. Ausgerechnet wird das einmal, in kleinen Happen, damit nichts hakt */
   _w: new Map(),
-  liste(k) { return k === 'lidl' ? Reg.lidl().catch(() => []) : k === 'penny' ? Reg.penny().catch(() => []) : Promise.resolve([]); },
+  /* Kürzel dieses Ladens im Regal ('' = von ihm gibt es keine Produktliste, dann hilft die Suche im Internet) */
+  reg(k) { return (RG_LAD.find(z => z[1] === k) || [''])[0]; },
+  liste(k) { const r = this.reg(k); return r ? Reg.sortiment(r).catch(() => []) : Promise.resolve([]); },
   async werk(k) {
     const L = await this.liste(k), a = this._w.get(k); if (a && a.L === L) return a.p;
     const p = (async () => { const P = [], C = new Map(); for (let i = 0; i < L.length; i++) { const x = L[i]; P.push(this.ding(x, i, C)); if (i % 150 === 149) await new Promise(z => setTimeout(z)); } return P; })(); this._w.set(k, { L, p }); return p;
@@ -9885,10 +9887,10 @@ const Packung = {
     if (/^haehnchen(brust)?$/.test(k) && (/s/.test(x.f || '') || /aufschnitt|scheiben|hauch|delikatess|roulade|\b(dulano|fines|gutfried|herta|rugenwalder|aoste)\b/.test(o.x))) k = 'wurst'; else if (k === 'kaffee' && /w/.test(x.f || '')) k = 'kaffeebohnen'; else if (x.c === 'tk' && /^(salami|schinken|speck|kaese|mozzarella|thunfisch)$/.test(k)) k = 'pizza'; else if (x.c === 'tk' && /gelat/.test(o.x) && k !== 'eisamstiel') k = 'eis';
     return { ...o, k, y: b ? b.y : '', a: !!k && !nah(abt({ k })) };
   },
-  /* die Liste von Lidl gibt es erst, wenn sie einmal geladen ist. Eine alte (auch eine, in der die Form noch fehlt) bleibt in Gebrauch und wird nebenher erneuert */
+  /* die Liste eines Ladens gibt es erst, wenn sie einmal geladen ist. Eine alte (auch eine, in der die Form noch fehlt) bleibt in Gebrauch und wird nebenher erneuert */
   async sorge(k, melde = () => { }) {
-    if (k !== 'lidl') return; const r = getP(S(), 'bz/r/l') || {}, da = r.b && (await this.liste(k)).length; if (navigator.onLine === false) return;
-    if (!da) await Reg.ladeLidl(melde).catch(e => Log.add('Packungen: ' + (e.message || e))); else if (r.v !== 2 || Date.now() - r.t > Reg.ALT) Reg.ladeLidl().catch(() => { });
+    const g = this.reg(k); if (!g) return; const r = getP(S(), 'bz/r/' + g) || {}, da = r.b && (await this.liste(k)).length; if (navigator.onLine === false) return;
+    if (!da) await Reg.lade(g, melde).catch(e => Log.add('Packungen: ' + (e.message || e))); else if (r.v !== 2 || Date.now() - r.t > Reg.ALT) Reg.lade(g).catch(() => { });
   },
 
   /* ---- Welche passt? ---- Vorn steht, was am ehesten gemeint ist: Je mehr Wörter des Eintrags vorkommen, je weniger der Name sonst noch sagt und je bekannter das Produkt ist (die Listen beginnen mit dem Bekanntesten).
@@ -9982,13 +9984,13 @@ const Packung = {
       else G.forEach((x, i) => { const n = i ? sp < 3 ? 4 : sp : Math.max(6, sp * 2); h += '<h5 class="rg-h">' + esc(x.h) + '</h5>' + reihe(x.L.slice(0, x.L.length > n + 2 ? n : n + 2)) + (x.L.length > n + 2 ? '<button type="button" class="btn ghost sm ep-m" data-f="' + esc(x.h) + '">Alle ' + x.L.length + ' zeigen</button>' : ''); });
       g.innerHTML = h + (st.F.length || st.warte ? '' : '<div class="empty sm">' + (navigator.onLine === false ? 'Ohne Internet gibt es gerade keine Packungsfotos.' : 'Dazu gibt es kein Packungsfoto.' + (einz ? '' : '<br>Tipp auf „Egal welche“, dann bleibt das jetzige Bild.')) + '</div>');
       const K = [...(viele ? G : []), ...st.M]; kn.hidden = !K.length; kn.innerHTML = K.length ? [{ h: '' }, ...K].map(x => '<button type="button" class="chip" data-f="' + esc(x.h) + '" aria-pressed="' + (x.h === (st.f || '')) + '">' + (x.h ? esc(x.h) : 'Alle') + '</button>').join('') : '';
-      u.innerHTML = (rest > 0 ? '<button type="button" class="btn ghost sm" data-x="mehr">' + (rest > 24 ? 'Mehr zeigen' : 'Noch ' + rest + ' zeigen') + '</button>' : !st.netz && darf() && navigator.onLine !== false ? '<button type="button" class="btn ghost sm" data-x="netz">🌐 Im Internet weitersuchen</button>' : '') + (einz ? '' : '<button type="button" class="lnk" data-x="anders">Zeichnung oder eigenes Foto nehmen</button>') + (st.F.length ? '<p class="hint">' + (st.F[0].s === 'p' ? 'Fotos: penny.de' : 'Fotos der echten Packungen: Open Food Facts, von Freiwilligen gemacht') + '</p>' : '');
+      u.innerHTML = (rest > 0 ? '<button type="button" class="btn ghost sm" data-x="mehr">' + (rest > 24 ? 'Mehr zeigen' : 'Noch ' + rest + ' zeigen') + '</button>' : !st.netz && darf() && navigator.onLine !== false ? '<button type="button" class="btn ghost sm" data-x="netz">🌐 Im Internet weitersuchen</button>' : '') + (einz ? '' : '<button type="button" class="lnk" data-x="anders">Zeichnung oder eigenes Foto nehmen</button>') + (st.F.length ? '<p class="hint">' + (st.F.every(x => x.y === 'Penny') ? 'Fotos: penny.de' : (st.F.some(x => x.y === 'Penny') ? 'Fotos: penny.de und ' : 'Fotos der echten Packungen: ') + 'Open Food Facts, von Freiwilligen gemacht') + '</p>' : '');
     };
     /* die Bilder der nächsten Sache schon holen, damit es ohne Warten weitergeht */
     const vor = P => { const n = T[st.i + 1]; if (!n || !P.length) return; for (const x of this.rang(n, this.meng(l, n), P).slice(0, 6)) { const im = new Image(); im.referrerPolicy = 'no-referrer'; im.src = x.g || x.u; } };
     const lade = async () => {
       const my = ++st.run, alt = () => my !== st.run || st.zu; st.netz = false; st.n = 24; st.f = ''; st.G = []; st.M = []; st.warte = 1; kopf(); g.innerHTML = '<i class="ep-l"></i>'.repeat(6); u.innerHTML = ''; kn.hidden = true; kn.scrollLeft = 0; roll.scrollTop = 0;
-      if (!st.da) { sag('Die Packungen werden geholt …', true); await this.sorge(L.k, (n, soll) => { if (!st.zu) sag('Die Packungen von ' + L.n + ' werden geladen … ' + n.toLocaleString('de-DE') + ' von ' + soll.toLocaleString('de-DE'), true); }); st.da = true; if (alt()) return; sag(''); }
+      if (!st.da) { sag('Die Packungen werden geholt …', true); await this.sorge(L.k, (n, soll) => { if (!st.zu) sag('Die Packungen von ' + L.n + ' werden geladen … ' + Math.min(n, soll).toLocaleString('de-DE') + ' von ' + soll.toLocaleString('de-DE'), true); }); st.da = true; if (alt()) return; sag(''); }
       const P = await this.werk(L.k); if (alt()) return; if (st.q) { const X = this.such(st.q, P); st.G = X.length ? [{ k: '', h: 'Gefunden', L: X }] : []; } else { st.G = this.gruppen(t(), this.meng(l, t()), P); st.M = this.merkmale(st.G, t()); }
       st.warte = 0; if (!st.G.length && darf() && navigator.onLine !== false) return netz(); zeig(); vor(P);
     };
@@ -10191,11 +10193,16 @@ const Bz = {
 ACT.bzOpen = a => Lock.need('ls', () => { Sheet.closeAll(); Bz.open(a.dataset.l); });
 
 /* ===== Regal: Produkte als Bilder zum Antippen =====
-   Drei Quellen: die üblichen Sachen (EKT, mit Foto oder Zeichnung), die Produkte von Lidl aus Open Food Facts (freie Daten: einmal geladen liegt die Liste bei den Familiendaten und hilft allen Geräten,
+   Drei Quellen: die üblichen Sachen (EKT, mit Foto oder Zeichnung), die Produkte der Läden aus Open Food Facts (freie Daten: einmal geladen liegt die Liste bei den Familiendaten und hilft allen Geräten,
    auch wenn der Dienst einmal nicht mehr da ist) und die Eigenmarken von Penny (öffentliche Seiten über die Zwischenstation, nur auf dem Gerät zwischengespeichert).
-   bz/r/l = { b: Liste im Bildspeicher, t: geladen am, n: wie viele }. Ein gewähltes Produkt legt sein Bild unter bz/e/<Name> ab – dann zeigt auch der Bilder-Zettel genau diese Packung. */
+   Oben stehen die Läden, die bei „Sparen“ oder für die Liste ausgesucht sind (Reg.wahl); geladen wird ein Laden, sobald ihn jemand antippt.
+   bz/r/<Laden> = { b: Liste im Bildspeicher, t: geladen am, n: wie viele }, bz/rl/<Laden> = 1 dazugewählt, 0 weggenommen. Ein gewähltes Produkt legt sein Bild unter bz/e/<Name> ab – dann zeigt auch der Bilder-Zettel genau diese Packung. */
 /* Marken, wie sie sich schreiben; hinter = weitere Schreibweisen. RG_EIGEN = Eigenmarken der Läden: Da zählt der Name (Irische Butter), bei den anderen steht die Marke vorn (Pringles Original) */
-const RG_EIGEN = 'Alesto|Allini|Alpengut|Alpenfest|Baresa|Batts|Belbake|Bellarom|Biotrend|Bon Gelati|Cien|Chef Select|Choco Nussa|Cimarosa|Combino|Crownfield=Crownfields|Crusti Croc|Culinea|Deluxe=Lidl Deluxe|Dulano|Duc de Coeur|Eridanous|El Tequito|Envia|Favorina|Fin Carré|Freeway|Freshona|Gelatelli|Golden Sun|Goldessa|Grafschafter|Grillmeister|Harvest Basket|Italiamo|J. D. Gross|Kania|Kong Strong|Landjunker|Linessa|Lord Nelson|Lupilu|Maribel|Master Crumble|McEnnedy|Metzgerfrisch|Milbona|Mister Choc|Naturis|Nautica|Nixe|Ocean Sea|Orlando|Perlenbacher|Pikok|Pilos|Primadonna|Saskia|Snack Day|Sol & Mar=Sol Mar|Solevita|Sondey|Tastino|Trattoria Alfredo|Vemondo=Vemundo|Vita D’or=Vita D or|Vitasia|Milprima|Naturgut|Food For Future=Food for Future|Butcher’s=Butchers|Penny Ready|Penny|Optisana|Tronic|Livarno|W5|Coshida|Orlando Pet|Finesse|Duc De Coeur|British Heritage|Optidor';
+const RG_EIGEN = 'Alesto|Allini|Alpengut|Alpenfest|Baresa|Batts|Belbake|Bellarom|Biotrend|Bon Gelati|Cien|Chef Select|Choco Nussa|Cimarosa|Combino|Crownfield=Crownfields|Crusti Croc|Culinea|Deluxe=Lidl Deluxe|Dulano|Duc de Coeur|Eridanous|El Tequito|Envia|Favorina|Fin Carré|Freeway|Freshona|Gelatelli|Golden Sun|Goldessa|Grafschafter|Grillmeister|Harvest Basket|Italiamo|J. D. Gross|Kania|Kong Strong|Landjunker|Linessa|Lord Nelson|Lupilu|Maribel|Master Crumble|McEnnedy|Metzgerfrisch|Milbona|Mister Choc|Naturis|Nautica|Nixe|Ocean Sea|Orlando|Perlenbacher|Pikok|Pilos|Primadonna|Saskia|Snack Day|Sol & Mar=Sol Mar|Solevita|Sondey|Tastino|Trattoria Alfredo|Vemondo=Vemundo|Vita D’or=Vita D or|Vitasia|Milprima|Naturgut|Food For Future=Food for Future|Butcher’s=Butchers|Penny Ready|Penny|Optisana|Tronic|Livarno|W5|Coshida|Orlando Pet|Finesse|Duc De Coeur|British Heritage|Optidor' +
+  /* Aldi */ '|Milsani|GutBio=Gut Bio|Meine Metzgerei|Meine Backwelt|Goldähren|Moser Roth|Choceur|Farmer Naturals|Farmer Snacks|Sun Snacks|River|Cucina|Cucina Nobile|Le Gusto|Sweet Valley|All Seasons|Golden Seafood|Almare Seafood=Almare|Mamia|Landfreude|Rio d’Oro=Rio D Oro|Grandessa|Knusperone|Mein Veggie Tag|Hofburger|Cachet|Barissimo|Amaroy|Westminster|Trader Joe’s=Trader Joes|Speisezeit|King’s Crown=Kings Crown|Bio Natura|Gartenkrone|Wonnemeyer|Asia Green Garden|Sweetland|Biscotto|Bramwells|Happy Harvest|Monarc|Quellbrunn' +
+  /* Rewe */ '|ja!|Rewe Bio|Rewe Beste Wahl|Rewe Feine Welt|Rewe to go|Rewe Regional|Rewe' + /* Edeka */ '|Gut & Günstig=Gut Günstig=Gut Und Günstig|Edeka Bio|Edeka Genussmomente|Edeka Italia|Edeka My Veggie=My Veggie|Edeka Herzstücke|Edeka Selection|Edeka' +
+  /* Kaufland */ '|K-Classic|K-Bio|K-Favourites|K-take it veggie|K-to go|K-Purland|Kaufland' + /* Netto */ '|BioBio=Bio Bio|Gutes Land|Mondo Italiano|Clarkys=Clarky S|Viva Vital|Satori|Premiyum|Netto' + /* Norma */ '|Bio Sonne|Landfein|Norma' +
+  /* dm, Rossmann */ '|dmBio=Dm Bio=Bio Dm|babylove=Dm Babylove|Sportness=Dm Sportness|Das gesunde Plus|dm|enerBiO=Ener Bio|Babydream|Genuss Plus|Rossmann' + /* andere */ '|Alnatura|Globus|Jeden Tag|tegut|tegut Bio';
 const RG_MARKEN = 'Coca-Cola|Dr. Oetker|Red Bull|Milka|Ritter Sport|Haribo|Barilla|Müller|Ehrmann|Knorr|Maggi|Iglo|Ferrero|Kinder|Bahlsen|Leibniz|Lay’s=Lays|Pringles|Rügenwalder Mühle=Rugenwalder Muhle=Rügenwalder|Maître Jean Pierre|Côté Marché|Nestlé|Funny-Frisch|Président|Driscoll’s=Driscoll S|Coppenrath & Wiese=Coppenrath Wiese|Géramont|Weihenstephan|Landliebe|Kerrygold|Philadelphia|Bresso|Wagner|Dr. Oetker=Dr Oetker';
 /* Abteilung aus den Gruppen von Open Food Facts („,en:snacks,en:chocolates,“): der erste Treffer zählt. Ohne Gruppe entscheidet der Name */
 const RG_KAT = [['baby', 'baby|infant'], ['tk', 'frozen|ice-cream|sorbet'], ['kuehl', 'coffee-(drinks|milks)|dairy-drinks|meat-a(lternatives|nalogues)|(vegetarian|vegan)-sausages|tofu,|fresh-pasta|stuffed-pasta|gnocchi|puff-pastry|(pizza-|pastry-)?dough'],
@@ -10203,9 +10210,19 @@ const RG_KAT = [['baby', 'baby|infant'], ['tk', 'frozen|ice-cream|sorbet'], ['ku
   ['brot', 'cakes|muffins|waffles|brioches|viennoiseries|pastries|doughnuts|breads|crispbreads|buns|wraps|tortillas,|flatbreads|toasts|rusks|puffed-'], ['suess', 'snacks|chocolates|candies|confectioneries|biscuits|crisps|nuts,|peanuts|marzipan|chewing-gum'],
   ['kuehl', 'dairies|cheeses|yogurts|butters|margarines|eggs,|hummus|desserts|fermented-|spreadable-fats|puddings|milks|plant-based-(yogurt|cheese|cream)|guacamole|tzatziki|prepared-salads'], ['fleisch', 'meats|hams|sausages|salamis|prepared-meats|poultr|seafood|fishes|smoked-|shrimps'],
   ['vorrat', 'breakfast|pastas|rices|sauces|condiments|spreads|sweet-spreads|fats|vegetable-oils|olive-oils|vinegars|flours|honeys|jams|legumes|meals|cooking-helpers|baking|mueslis|seeds|groceries|pestos|cereals-and-their-products'], ['obst', 'fruits,|vegetables,|mushrooms|potatoes|fresh-']].map(([c, r]) => [new RegExp(',en:(' + r + ')'), c]);
+/* Läden mit eigener Produktliste: [Kürzel in den Daten, Kennung wie bei den Prospekten, Name, wie der Laden bei Open Food Facts heißt]. Andere (Hit, Baumärkte, Möbel, Kleidung) haben dort zu wenig oder nichts */
+const RG_LAD = [['l', 'lidl', 'Lidl', 'Lidl'], ['aldi', 'aldi', 'Aldi', 'Aldi Süd|ALDI SÜD|Aldi|ALDI'], ['p', 'penny', 'Penny', 'Penny|PENNY'], ['rewe', 'rewe', 'Rewe', 'Rewe|REWE'], ['edeka', 'edeka', 'Edeka', 'Edeka|EDEKA'], ['kaufland', 'kaufland', 'Kaufland', 'Kaufland|KAUFLAND'],
+  ['netto', 'netto', 'Netto', 'Netto|NETTO|Netto Marken-Discount|Netto MD'], ['norma', 'norma', 'Norma', 'Norma|NORMA'], ['dm', 'dm', 'dm', 'dm|DM'], ['rossmann', 'rossmann', 'Rossmann', 'Rossmann|ROSSMANN'], ['alnatura', 'alnatura', 'Alnatura', 'Alnatura'], ['globus', 'globus', 'Globus', 'Globus|GLOBUS'], ['tegut', 'tegut', 'tegut', 'tegut|Tegut'], ['marktkauf', 'marktkauf', 'Marktkauf', 'Marktkauf']];
 const RG_KURZ = { obst: 'Obst & Gemüse', brot: 'Brot', kuehl: 'Kühlregal', fleisch: 'Fleisch', tk: 'Tiefkühl', vorrat: 'Vorrat', suess: 'Süßes', getr: 'Getränke', drog: 'Drogerie', baby: 'Baby', sonst: 'Sonstiges' };
 const Reg = {
-  PORT: 60, ALT: 45 * 864e5, PALT: 7 * 864e5, LAD: { l: 'Lidl', p: 'Penny' },
+  PORT: 60, ALT: 45 * 864e5, PALT: 7 * 864e5, LAD: Object.fromEntries(RG_LAD.map(z => [z[0], z[2]])),
+  /* welche Läden stehen oben? Was bei „Angebote“ und „Prospekte“ ausgesucht ist und die Läden dieser Liste. Im Regal selbst dazugewählt oder weggenommen, gilt das zuerst */
+  wahl(l) {
+    const E = getP(S(), 'bz/rl') || {}, KU = { lidl: 'l', aldi: 'a', penny: 'p', dm: 'dm' }, mit = Ang.cfg().mit || {}, mein = Pro.wahl() || [], L = l ? LWeg.laeden(l).map(x => ' ' + norm(x.n).replace(/[^a-z0-9]+/g, ' ') + ' ') : [];
+    const W = RG_LAD.filter(([, id]) => E[id] === 1 || E[id] !== 0 && ((KU[id] ? Ang.an(KU[id]) : mit[id]) || mein.includes(id) || L.some(n => n.includes(' ' + id + ' ')))); return W.length ? W : RG_LAD.slice(0, 1);
+  },
+  /* das kleine Schild auf der Kachel, wenn mehrere Läden gemischt sind */
+  schild(k) { const z = RG_LAD.find(x => x[0] === k), x = Pro.von(z[1]); return '<i class="rg-sh ' + k + '"' + (/^[lp]$/.test(k) ? '' : ' style="background:' + x.f + ';color:' + x.s + '"') + '>' + z[2] + '</i>'; },
   da(l) { return !!l && l.k === 'shop' && !Kids.on(); },
 
   /* ---- Namen und Mengen aufräumen ---- */
@@ -10223,12 +10240,14 @@ const Reg = {
   schoen(s) { const t = String(s || '').replace(/^[a-z]{2}:/, '').trim(), b = this.mk().get(this.kurz(t)); if (b) return b; if (/[a-zà-ÿß]/.test(t) && /[A-ZÀ-Þ]/.test(t)) return t; return t.replace(/-/g, ' ').toLowerCase().replace(/(^|[\s.&’'(])([a-zà-ÿ])/g, (x, a, c) => a + c.toUpperCase()).replace(/([’'])S\b/g, '$1s').replace(/\s(Oder|Und|Vom|Von|Mit|Aus|De|Di|La|Le)(?=\s)/g, x => x.toLowerCase()); },
   /* Marke und reiner Name: { m, n, t = beides zusammen, wie es auf der Liste steht } */
   name(roh, marken) {
-    let n = htmlText(roh).replace(/[|<>{}\[\]\n]/g, ' ').replace(/\b\d{6,}\b/g, ' ').replace(/(^|\s)[-–(]?\s*lidl\)?(?=\s|$)/gi, ' ').replace(/\s*[-–,(]?\s*(\d+\s*x\s*)?\d+([.,]\d+)?\s*(g|gr|gramm?|kg|ml|cl|l|liter)\b\.?\s*\)?\s*$/i, '').replace(/\s*\d+\s*\+\s*$/, '').replace(/\s+/g, ' ').trim(), m = '';
-    const K = this.mk(), M = marken.map(x => this.schoen(String(x).replace(/[\s-–]*lidl\s*$/i, ''))).filter(x => x && !/^([a-z]{2}:)?$|^lidl/i.test(x)), W = n.split(' ');
+    let n = htmlText(roh).replace(/[|<>{}\[\]\n]/g, ' ').replace(/\d+[.,]\d\d\s*(€|euro\b)/gi, ' ').replace(/^\s*aldi( nord| s(ü|ue)d)?\s+(?=\S{4})/i, '').replace(/\b\d{6,}\b/g, ' ').replace(/(^|\s)[-–(]?\s*lidl\)?(?=\s|$)/gi, ' ').replace(/\s+/g, ' ').trim(), m = '';
+    for (let v = ''; v !== n;) { v = n; n = n.replace(/\s*[-–,(]?\s*(\d+\s*x\s*)?\d+([.,]\d+)?\s*(g|gr|gramm?|kg|ml|cl|l|liter)\b\.?\s*\)?\s*$/i, '').replace(/\s*\d+\s*\+\s*$/, '').replace(/\s+aus der (tief)?k(ü|ue)hl(ung|theke|truhe)\s*$/i, ''); }      // „… aus der Kühlung 500g 1kg“
+    const K = this.mk(), M = marken.map(x => this.schoen(String(x).replace(/[\s-–]*lidl\s*$/i, '').replace(/^([a-z]{2}:)?aldi[\s-]+(nord|s(ü|ue)d)[\s-]+/i, '$1'))).filter(x => x && !/^([a-z]{2}:)?$|^lidl/i.test(x)), W = n.split(' ');
     /* eine bekannte Marke mitten im Namen („Sweet Chilli Sauce - Vitasia“) gewinnt, sonst die erste bekannte aus den Angaben, sonst die erste */
     for (let i = 0; i < W.length && !m; i++) for (const z of [3, 2, 1]) { const x = W.slice(i, i + z); if (x.length === z && K.has(this.kurz(x.join(''))) && this.kurz(x.join('')).length > 3) { m = K.get(this.kurz(x.join(''))); const r = W.slice(0, i).concat(W.slice(i + z)).join(' ').trim(); if (r.length > 2) n = r; break; } }
     if (!m) m = M.find(x => K.has(this.kurz(x))) || M[0] || ''; if (/company|corporation|gmbh|cerealia|foods? (ag|oy|ltd)/i.test(m)) m = M.find(x => !/company|corporation|gmbh|cerealia/i.test(x)) || '';
-    if (m && norm(n).startsWith(norm(m) + ' ')) n = n.slice(m.length); n = n.replace(/^[\s–,.-]+|[\s–,-]+$/g, '').replace(/\s[-–]\s*[-–]\s/g, ' – ').split(' ').map(w => /^[A-ZÀ-Þß,-]{4,}$/.test(w) && !/^X+L,?$/.test(w) ? w.split('-').map(z => z.length > 1 ? z[0] + z.slice(1).toLowerCase() : z).join('-') : w).join(' '); if (!n && m) { n = m; m = ''; } if (!n) return null;
+    if (m && norm(n).startsWith(norm(m) + ' ')) n = n.slice(m.length); if (/ bio$/i.test(m) && /^bio[\s-]+\S{3}/i.test(n)) n = n.slice(4);      // „Rewe Bio“ + „Bio Gouda“
+    n = n.replace(/^[\s–,.-]+|[\s–,-]+$/g, '').replace(/\s[-–]\s*[-–]\s/g, ' – ').split(' ').map(w => /^[A-ZÀ-Þß,-]{4,}$/.test(w) && !/^X+L,?$/.test(w) ? w.split('-').map(z => z.length > 1 ? z[0] + z.slice(1).toLowerCase() : z).join('-') : w).join(' '); if (!n && m) { n = m; m = ''; } if (!n) return null;
     n = n[0].toUpperCase() + n.slice(1); while (n.length > 58 && n.includes(' ')) n = n.slice(0, n.lastIndexOf(' ')); n = n.slice(0, 58).replace(/[\s,–-]+$/, ''); if (this.kurz(n) === this.kurz(m)) { n = m; m = ''; }
     return { m: m.slice(0, 24), n, t: (m && !this.kurz(n).includes(this.kurz(m)) ? m.slice(0, 24) + ' ' : '') + n };
   },
@@ -10246,24 +10265,33 @@ const Reg = {
   /* Ordner eines Bildes: 4056489213307 → 405/648/921/3307 */
   ordner: c => (c.length > 8 ? c.replace(/^(\d{3})(\d{3})(\d{3})(\d+)$/, '$1/$2/$3/$4') : c),
   zeile(x) {
-    const c = String(x.code || ''), m = String(x.image_front_url || '').match(/^https:\/\/images\.openfoodfacts\.org\/images\/products\/([\d/]+)\/front_([a-z]{2}\.\d+)\.\d+\.jpg$/), d = m && /^\d{6,14}$/.test(c) ? this.name(x.product_name_de || x.product_name || '', [].concat(x.brands || [])) : null; if (!d || d.n.length < 3 || /[ąćęłńśźżčďěňřšťůžőűășțđ]/i.test(d.n)) return null;
+    const c = String(x.code || ''), m = String(x.image_front_url || '').match(/^https:\/\/images\.openfoodfacts\.org\/images\/products\/([\d/]+)\/front_([a-z]{2}\.\d+)\.\d+\.jpg$/), d = m && /^\d{6,14}$/.test(c) ? this.name(x.product_name_de || x.product_name || '', [].concat(x.brands || [])) : null; if (!d || d.n.length < 3 || /[ąćęłńśźżčďěňřšťůžőűășțđ]/i.test(d.n) || /tabak|zigarett|zigarill|drehfilter|\bgizeh\b/i.test(d.t)) return null;      // Tabak gehört nicht in ein Regal, das auch Kinder sehen
+   
     const k = [].concat(x.categories || []).join(','), f = this.form(k, x.generic_name_de || x.generic_name || ''); return [c, (m[1] === this.ordner(c) ? '' : m[1] + '/') + m[2], d.m, d.n, this.menge(x.quantity), this.abt(d.n, k, d.m), ...(f ? [f] : [])];
   },
-  lies(s) {
-    if (!/^Regal 1\n/.test(s || '')) return []; return s.split('\n').slice(1).map(z => { const [c, b, m, n, q, a, f] = z.split('|'); if (!a) return null; const i = b.lastIndexOf('/'), o = 'https://images.openfoodfacts.org/images/products/' + (i < 0 ? this.ordner(c) : b.slice(0, i)) + '/front_' + b.slice(i + 1); return { s: 'l', t: (m && !this.kurz(n).includes(this.kurz(m)) ? m + ' ' : '') + n, n, m, q, c: a, f: f || '', u: o + '.200.jpg', g: o + '.400.jpg', w: 'https://de.openfoodfacts.org/produkt/' + c, y: 'Open Food Facts · CC BY-SA 3.0', x: norm(m + ' ' + n) }; }).filter(Boolean);
+  lies(s, k = 'l') {
+    if (!/^Regal 1\n/.test(s || '')) return []; return s.split('\n').slice(1).map(z => { const [c, b, m, n, q, a, f] = z.split('|'); if (!a) return null; const i = b.lastIndexOf('/'), o = 'https://images.openfoodfacts.org/images/products/' + (i < 0 ? this.ordner(c) : b.slice(0, i)) + '/front_' + b.slice(i + 1); return { s: k, t: (m && !this.kurz(n).includes(this.kurz(m)) ? m + ' ' : '') + n, n, m, q, c: a, f: f || '', u: o + '.200.jpg', g: o + '.400.jpg', w: 'https://de.openfoodfacts.org/produkt/' + c, y: 'Open Food Facts · CC BY-SA 3.0', x: norm(m + ' ' + n) }; }).filter(Boolean);
   },
-  async lidl() { const r = getP(S(), 'bz/r/l'); if (!r || !r.b) return []; if (this._l && this._l.b === r.b) return this._l.L; const s = await Blobs.get(r.b); if (!s) return []; this._l = { b: r.b, L: this.lies(s) }; return this._l.L; },
+  /* die Produkte eines Ladens, soweit sie schon geladen sind */
+  LEER: [],
+  async off(k) { const r = getP(S(), 'bz/r/' + k), c = this._l || (this._l = {}); if (!r || !r.b) return this.LEER; if (c[k] && c[k].b === r.b) return c[k].L; const s = await Blobs.get(r.b); if (!s) return []; c[k] = { b: r.b, L: this.lies(s, k) }; return c[k].L; },
+  lidl() { return this.off('l'); },
+  /* Penny: zuerst die eigenen Marken mit den Fotos des Ladens, dann der Rest */
+  async sortiment(k) { if (k !== 'p') return this.off(k); const [A, B] = await Promise.all([this.penny().catch(() => []), this.off('p').catch(() => this.LEER)]), c = this._pm; if (c && (c.A === A || !A.length && !c.A.length) && c.B === B) return c.L; this._pm = { A, B, L: this.misch(A, B) }; return this._pm.L; },
+  misch(A, B) { const da = new Set(A.map(x => this.kurz(x.t))); return A.concat(B.filter(x => !da.has(this.kurz(x.t)))); },
   /* alle Seiten holen, das Beliebteste zuerst. Ein neuer Stand ersetzt den alten nur, wenn er nicht viel kleiner ist – geht der Dienst einmal kaputt, bleibt alles, wie es war */
-  ladeLidl(melde = () => { }) {
-    if (this._lade) return this._lade;
-    const seite = async p => { for (let v = 0; ; v++) try { const r = await imgFetch('https://search.openfoodfacts.org/search?' + new URLSearchParams({ q: 'stores:"Lidl" AND countries:"en:germany" AND lang:de', langs: 'de', page_size: '100', page: String(p), sort_by: '-unique_scans_n', fields: 'code,product_name,product_name_de,brands,quantity,image_front_url,categories,generic_name,generic_name_de' }), 20000); if (!r.ok) throw new Error('Antwort ' + r.status); const j = await r.json(); if (!Array.isArray(j.hits)) throw new Error('unbekannte Antwort'); return j; } catch (e) { if (v > 1) throw e; await new Promise(z => setTimeout(z, 1500 * (v + 1))); } };
-    return this._lade = (async () => {
-      const alt = getP(S(), 'bz/r/l') || {}, T = [], da = new Set(); let soll = 0, n = 0, fehl = 0; const nimm = (p, j) => { const o = []; for (const x of j.hits) { const z = this.zeile(x), k = z && this.kurz(z[2] + z[3] + z[4]); n++; if (z && !da.has(k)) { da.add(k); o.push(z.join('|')); } } T[p] = o; melde(n, soll, T); };
-      const a = await seite(1); soll = +a.count || a.hits.length; nimm(1, a); const N = Math.min(80, Math.ceil(soll / 100)); let p = 2;
+  ladeLidl(melde) { return this.lade('l', melde); },
+  _lauf: {}, get _lade() { return Object.values(this._lauf).find(Boolean) || null; },
+  lade(lad, melde = () => { }) {
+    if (this._lauf[lad]) return this._lauf[lad]; const N0 = RG_LAD.find(z => z[0] === lad)[3].split('|').map(n => 'stores:"' + n + '"'), wo = N0.length > 1 ? '(' + N0.join(' OR ') + ')' : N0[0];
+    const seite = async p => { for (let v = 0; ; v++) try { const r = await imgFetch('https://search.openfoodfacts.org/search?' + new URLSearchParams({ q: wo + ' AND countries:"en:germany" AND lang:de', langs: 'de', page_size: '100', page: String(p), sort_by: '-unique_scans_n', fields: 'code,product_name,product_name_de,brands,quantity,image_front_url,categories,generic_name,generic_name_de' }), 20000); if (!r.ok) throw new Error('Antwort ' + r.status); const j = await r.json(); if (!Array.isArray(j.hits)) throw new Error('unbekannte Antwort'); return j; } catch (e) { if (v > 1) throw e; await new Promise(z => setTimeout(z, 1500 * (v + 1))); } };
+    return this._lauf[lad] = (async () => {
+      const alt = getP(S(), 'bz/r/' + lad) || {}, T = [], da = new Set(); const seiten = lad === 'l' ? 80 : 30; let soll = 0, n = 0, fehl = 0; const nimm = (p, j) => { const o = []; for (const x of j.hits) { const z = this.zeile(x), k = z && this.kurz(z[2] + z[3] + z[4]); n++; if (z && !da.has(k)) { da.add(k); o.push(z.join('|')); } } T[p] = o; melde(n, soll, T); };
+      const a = await seite(1); soll = Math.min(seiten * 100, +a.count || a.hits.length); nimm(1, a); const N = Math.min(seiten, Math.ceil(soll / 100)); let p = 2;
       await Promise.all([0, 1].map(async () => { while (p <= N) { const q = p++; try { nimm(q, await seite(q)); } catch (e) { if (++fehl > 3) throw e; } await new Promise(z => setTimeout(z, 60)); } }));
-      const L = T.flat().filter(Boolean); if (L.length < 100 || L.length < (alt.n || 0) * .6) throw new Error('nur ' + L.length + ' Produkte');
-      const b = 'r' + uid(); await Blobs.put(b, 'Regal 1\n' + L.join('\n')); Store.set('bz/r/l', { b, t: Date.now(), n: L.length, v: 2 }); if (alt.b) Blobs.del(alt.b); return L.length;
-    })().finally(() => { this._lade = null; });
+      const L = T.flat().filter(Boolean); if (L.length < (lad === 'l' ? 100 : 30) || L.length < (alt.n || 0) * .6) throw new Error('nur ' + L.length + ' Produkte');
+      const b = 'r' + uid(); await Blobs.put(b, 'Regal 1\n' + L.join('\n')); Store.set('bz/r/' + lad, { b, t: Date.now(), n: L.length, v: 2 }); if (alt.b) Blobs.del(alt.b); return L.length;
+    })().finally(() => { this._lauf[lad] = null; });
   },
 
   /* ---- Penny ---- */
@@ -10293,9 +10321,9 @@ const Reg = {
   /* das kauft ihr oft: der Verlauf dieser Liste */
   eure(l) { return Ls.bought(l).filter(h => !h.x).sort((a, b) => b.n - a.n || a.t.localeCompare(b.t, 'de')).map(h => ({ s: 'v', t: h.t, n: h.t, m: '', q: '', c: h.c, x: norm(h.t), z: h.n })); },
   /* genau dieses Produkt aus dem Regal (für den Bilder-Zettel, falls sein Bild noch nicht bei den Familiendaten liegt) */
-  async zu(t) { const h = Ls.hkey(t), L = (await this.lidl().catch(() => [])).concat(this._p || []); return L.find(x => Ls.hkey(x.t) === h) || null; },
-  /* Packungen von Lidl zu ein paar Wörtern, ohne Netz */
-  async such(W) { const w = W.map(norm).filter(Boolean), L = w.length ? await this.lidl().catch(() => []) : []; return L.length ? L.filter(x => w.every(y => x.x.includes(y))).slice(0, 24).map(x => ({ u: x.g, th: x.u, q: x.y, s: x.w, t: x.t, n: x.n, g: 1, l: 1 })) : null; },
+  async zu(t) { const h = Ls.hkey(t), f = L => L.find(x => Ls.hkey(x.t) === h); let x = f(this._p || []); for (const [k] of RG_LAD) if (!x && getP(S(), 'bz/r/' + k)) x = f(await this.off(k).catch(() => [])); return x || null; },
+  /* Packungen eines Ladens zu ein paar Wörtern, ohne Netz (null = seine Liste ist nicht geladen) */
+  async such(W, k = 'l') { const w = W.map(norm).filter(Boolean), L = w.length ? await this.off(k).catch(() => []) : []; return L.length ? L.filter(x => w.every(y => x.x.includes(y))).slice(0, 24).map(x => ({ u: x.g, th: x.u, q: x.y, s: x.w, t: x.t, n: x.n, g: 1, l: 1 })) : null; },
 
   /* ---- Bild ---- */
   bild(x, l) {
@@ -10312,40 +10340,50 @@ const Reg = {
   },
   weg(x) { const h = Ls.hkey(x.t); clearTimeout(this._bq.get(h)); this._bq.delete(h); },
 
+  /* ---- Welche Läden stehen oben? ---- antippen = dabei, noch einmal = weg. Gilt für alle, wie die Einkaufsliste */
+  waehlen(l) {
+    const html = () => { const W = this.wahl(l), A = Pro.alle(), mit = Ang.cfg().mit || {}, ohne = A.filter(x => (mit[x.id] || (Pro.wahl() || []).includes(x.id)) && !RG_LAD.some(z => z[1] === x.id)).map(x => esc(x.n));
+      return '<p class="hint">Diese Läden stehen oben im Regal. Tipp an, was dazukommen oder wegfallen soll. Das gilt für die ganze Familie.</p><div class="chips sn-ch" style="margin:12px 0">' + RG_LAD.map(z => '<button type="button" class="chip" data-l="' + z[1] + '" aria-pressed="' + W.includes(z) + '"><i style="background:' + Pro.von(z[1]).f + '"></i>' + z[2] + '</button>').join('') + '</div>' +
+        '<p class="hint">' + (ohne.length ? 'Du hast bei „Sparen“ auch ' + ohne.slice(0, 8).join(', ') + (ohne.length > 8 ? ' und ' + (ohne.length - 8) + ' andere' : '') + ' ausgesucht. Für ' + (ohne.length > 1 ? 'diese Läden' : 'diesen Laden') + ' gibt es keine Liste mit Produktbildern, ' + (ohne.length > 1 ? 'ihre Prospekte findest' : 'den Prospekt findest') + ' du unter „Sparen“.' : 'Baumärkte, Möbelhäuser und Kleiderläden haben keine Liste mit Produktbildern, ihre Prospekte stehen unter „Sparen“.') + '</p><div class="row end sticky"><button type="button" class="btn pri" data-x="ok">Fertig</button></div>'; };
+    const sh = Sheet.open({ title: '🥫 Läden im Regal', small: true, cls: 'sn-wahl', html: html() });
+    sh.el.addEventListener('click', e => { const c = e.target.closest('[data-l]'), b = e.target.closest('[data-x=ok]'); if (b) return sh.close(); if (!c) return; const id = c.dataset.l, an = this.wahl(l).some(z => z[1] === id); if (an && this.wahl(l).length < 2) return toast('Ein Laden muss bleiben'); Store.set('bz/rl/' + id, an ? 0 : 1); Snd.tone(520, 0, .06, 'sine', .08); sh.set(html()); });
+    return sh;
+  },
+
   /* ---- Fenster ---- */
   open(lid) {
-    let l = Ls.get(lid); if (!this.da(l)) return; const w = D.rg || {}, eure = this.eure(l), st = { q: '', s: w.s || '', c: eure.length > 5 ? 'eure' : 'obst', n: this.PORT, neu: 0, L: [], P: [], F: [], zu: false };
-    const LAD = Object.entries(this.LAD).filter(([k]) => k !== 'p' || Push.worker()); if (st.s && !LAD.some(x => x[0] === st.s)) st.s = '';
+    let l = Ls.get(lid); if (!this.da(l)) return; const w = D.rg || {}, eure = this.eure(l), st = { q: '', s: w.s || '', c: eure.length > 5 ? 'eure' : 'obst', n: this.PORT, neu: 0, R: {}, F: [], zu: false };      // R = Laden → seine Produkte, soweit geladen
+    let LAD = this.wahl(l); if (st.s && !LAD.some(z => z[0] === st.s)) st.s = '';
+    const lchips = () => [['', 'Alles'], ...LAD.map(z => [z[0], z[2]])].map(([k, n]) => '<button type="button" class="chip" data-s="' + k + '" aria-pressed="' + (k === st.s) + '">' + n + '</button>').join('') + '<button type="button" class="chip rg-lw" data-x="laeden" aria-label="Läden aussuchen">＋</button>';
     const sh = Sheet.open({ title: '🥫 Regal', cls: 'rgsheet', wide: true, html: '<div class="rg"><div class="rg-kopf"><div class="rg-z1"><div class="agsearch"><span>' + ic('search') + '</span><input class="inp" data-x="q" placeholder="Suchen, z. B. Joghurt" autocomplete="off" enterkeyhint="search"></div><div class="chips seg rg-l" role="group">' +
-      [['', 'Alles'], ...LAD].map(([k, n]) => '<button type="button" class="chip" data-s="' + k + '" aria-pressed="' + (k === st.s) + '">' + n + '</button>').join('') + '</div></div><div class="rg-a" role="group">' +
+      lchips() + '</div></div><div class="rg-a" role="group">' +
       (eure.length ? '<button type="button" class="chip" data-c="eure">⭐ Oft gekauft</button>' : '') + CATS.map(([c, , e]) => '<button type="button" class="chip" data-c="' + c + '">' + e + ' ' + RG_KURZ[c] + '</button>').join('') + '</div></div><p class="hint rg-st" hidden></p><div class="rg-g"></div><div class="row end sticky rg-fuss"><button type="button" class="btn ghost rg-pic" data-x="pic" aria-pressed="false">🖼️ Bild ändern</button><span></span><button type="button" class="btn pri" data-x="fertig">Fertig</button></div></div>' });
     const el = sh.el, g = $('.rg-g', el), roll = sh.body, info = $('.rg-st', el), inp = $('input', el); if (!eure.length && st.c === 'eure') st.c = 'obst';
 
-    let laed = false;
     /* was steht auf der Liste? Name → Eintrag; bei den üblichen Sachen zählt jedes Wort dafür (Banane, Bananen) */
     let auf = new Map(), aufK = new Map(); const wk = this._wk || (this._wk = new Map([...Ekb.tab().W, ...Ekb.tab().P].filter(z => !z[3]).map(z => [z[0], z[1]])));
     const stand = () => { l = Ls.get(lid); auf = new Map(); aufK = new Map(); if (l) for (const i of Ls.items(l)) if (!i.x && Priv.ok(i.vis)) { const n = norm(i.t); if (!auf.has(n)) auf.set(n, i); const k = wk.get(n); if (k && !aufK.has(k)) aufK.set(k, i); } };
     const drauf = x => { const i = x.s === 'e' ? aufK.get(x.k) : auf.get(norm(x.t)); return i && !(x.q && i.n && /^\d/.test(i.n) && !i.n.startsWith(x.q)) ? i : null; };
 
-    const kachel = (x, n) => { const i = drauf(x); return '<div class="rg-k' + (i ? ' on' : '') + '" data-n="' + n + '"><button type="button" class="rg-t" data-x="nimm" aria-pressed="' + !!i + '"><span class="rg-b">' + this.bild(x, l) + '</span><b' + (/[^\s-]{14}/.test(this.zeile1(x)) ? ' class="lg"' : '') + '>' + esc(this.zeile1(x)) + '</b>' + (this.zeile2(x) ? '<small>' + esc(this.zeile2(x)) + '</small>' : '') + '</button>' + (this.LAD[x.s] && !st.s ? '<i class="rg-sh ' + x.s + '">' + this.LAD[x.s] + '</i>' : '') + '<span class="rg-m"><button type="button" data-x="minus" aria-label="einer weniger">−</button><b>' + (i ? Bz.zahl(i.q) : 1) + '</b><button type="button" data-x="plus" aria-label="einer mehr">+</button></span></div>'; };
+    const kachel = (x, n) => { const i = drauf(x); return '<div class="rg-k' + (i ? ' on' : '') + '" data-n="' + n + '"><button type="button" class="rg-t" data-x="nimm" aria-pressed="' + !!i + '"><span class="rg-b">' + this.bild(x, l) + '</span><b' + (/[^\s-]{14}/.test(this.zeile1(x)) ? ' class="lg"' : '') + '>' + esc(this.zeile1(x)) + '</b>' + (this.zeile2(x) ? '<small>' + esc(this.zeile2(x)) + '</small>' : '') + '</button>' + (this.LAD[x.s] && !st.s ? this.schild(x.s) : '') + '<span class="rg-m"><button type="button" data-x="minus" aria-label="einer weniger">−</button><b>' + (i ? Bz.zahl(i.q) : 1) + '</b><button type="button" data-x="plus" aria-label="einer mehr">+</button></span></div>'; };
     /* Treffer zur Suche: der Name zählt mehr als seine Nebenwörter (Semmel → Brötchen), ganze Wörter mehr als Wortteile, das Übliche steht vor den Produkten */
     const suche = q => {
       const W = q.split(/[^a-z0-9]+/).filter(Boolean), da = new Set(), o = []; if (!W.length) return [];
       const wie = (T, w, a, b, c, d) => T.includes(w) ? a : T.some(t => t.startsWith(w)) ? b : T.some(t => t.endsWith(w)) ? c : T.some(t => t.includes(w)) ? d : 0;
-      [...this.eure(l), ...this.eigen(), ...st.L, ...st.P].forEach((x, i) => {
-        if (st.s && this.LAD[x.s] && x.s !== st.s) return; const N = norm(x.n + (x.m ? ' ' + x.m : '')).split(/[^a-z0-9]+/), T = x.s === 'e' ? x.x.split('|') : []; let p = 0;
+      [...this.eure(l), ...this.eigen(), ...LAD.flatMap(z => st.R[z[0]] || [])].forEach((x, i) => {
+        if (st.s && this.LAD[x.s] && x.s !== st.s) return; const N = x.wo || (x.wo = norm(x.n + (x.m ? ' ' + x.m : '')).split(/[^a-z0-9]+/)), T = x.s === 'e' ? x.x.split('|') : []; let p = 0;
         for (const w of W) { const a = wie(N, w, 10, 7, 6, 3) || wie(T, w, 8, 2, 2, 1); if (!a) return; p += a; } const k = norm(x.t) + '|' + x.q; if (da.has(k)) return; da.add(k); o.push([p + (norm(x.t) === q ? 9 : 0) + (x.s === 'v' ? 2 : x.s === 'e' ? 1.5 : 0) - i / 1e5, x]);
       }); return o.sort((a, b) => b[0] - a[0]).map(z => z[1]);
     };
     const liste = () => {
       const q = norm(st.q); if (q) return suche(q); if (st.c === 'eure') return this.eure(l);
-      const oft = new Map(Ls.bought(l).map(h => [wk.get(norm(h.t)), h.n])), o = [], E = this.eigen().filter(x => x.c === st.c).map((x, i) => [-(oft.get(x.k) || 0), i, x]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(z => z[2]), T = [['', E], ['l', st.L], ['p', st.P]];
+      const oft = new Map(Ls.bought(l).map(h => [wk.get(norm(h.t)), h.n])), o = [], E = this.eigen().filter(x => x.c === st.c).map((x, i) => [-(oft.get(x.k) || 0), i, x]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(z => z[2]), T = [['', E], ...LAD.map(z => [z[0], st.R[z[0]] || []])];
       for (const [s, X] of T) { if (st.s && s !== st.s) continue; const Y = s ? X.filter(x => x.c === st.c) : X; if (Y.length) { if (s || !st.s) o.push({ h: s ? this.LAD[s] + ' · ' + plural(Y.length, 'Produkt', 'Produkte') : 'Das Übliche' }); o.push(...Y); } } return o;
     };
     const teil = (a, b) => st.F.slice(a, b).map((x, i) => x.h ? '<h5 class="rg-h">' + esc(x.h) + '</h5>' : kachel(x, a + i)).join('');
     const zeig = oben => {
       st.F = liste(); const q = st.q.trim(); st.n = oben ? this.PORT : Math.max(st.n, this.PORT);
-      g.innerHTML = (q ? '<button type="button" class="rg-so" data-x="so">' + ic('plus') + '<span>„' + esc(q) + '“ so auf die Liste</span></button>' : '') + teil(0, st.n) + (st.F.length ? '' : '<div class="empty sm">' + (q ? 'Dazu gibt es kein Bild im Regal.' : st.s && laed ? 'Wird gerade eingeräumt …' : st.s ? 'Hier steht von ' + this.LAD[st.s] + ' nichts.' : 'Hier ist noch nichts.') + '</div>');
+      g.innerHTML = (q ? '<button type="button" class="rg-so" data-x="so">' + ic('plus') + '<span>„' + esc(q) + '“ so auf die Liste</span></button>' : '') + teil(0, st.n) + (st.F.length ? '' : '<div class="empty sm">' + (q ? 'Dazu gibt es kein Bild im Regal.' : st.s && laed.has(st.s) ? 'Wird gerade eingeräumt …' : st.s ? 'Hier steht von ' + this.LAD[st.s] + ' nichts.' : 'Hier ist noch nichts.') + '</div>');
       UI.blobs(g); $$('[data-c]', el).forEach(b => b.setAttribute('aria-pressed', !q && b.dataset.c === st.c)); $$('[data-s]', el).forEach(b => b.setAttribute('aria-pressed', b.dataset.s === st.s)); schau(); if (oben) roll.scrollTop = 0; mehr();
     };
     /* Fotos für das Übliche: nur für das, was gerade zu sehen ist, das Neueste zuerst. Einmal geholt, liegen sie bei den Familiendaten – bis dahin steht die Zeichnung da */
@@ -10353,37 +10391,49 @@ const Reg = {
     const sicht = typeof IntersectionObserver === 'undefined' ? null : new IntersectionObserver(E => { for (const e of E) if (e.isIntersecting) { sicht.unobserve(e.target); const x = st.F[+e.target.dataset.n]; if (!x || x.u || fo.da.has(x.t) || navigator.onLine === false) continue; const i = Ekb.info(x.t, l); if (Ekb.blob(i) || Ekb.nurZ(i)) continue; fo.da.add(x.t); fo.q.push(x.t); holF(); } }, { root: roll, rootMargin: '150px 0px' });
     const schau = () => { if (sicht) $$('.rg-k:not([data-da])', g).forEach(k => { k.dataset.da = 1; sicht.observe(k); }); };
     const mehr = () => { if (st.n >= st.F.length || roll.scrollTop + roll.clientHeight < roll.scrollHeight - 700) return; const a = st.n; st.n += this.PORT; g.insertAdjacentHTML('beforeend', teil(a, st.n)); UI.blobs(g); schau(); };
-    const fuss = () => { const n = l ? Ls.open(l) : 0; $('.rg-fuss span', el).textContent = st.neu ? plural(st.neu, 'Sache', 'Sachen') + ' dazugelegt' : n ? plural(n, 'Sache steht', 'Sachen stehen') + ' auf der Liste' : 'Tipp an, was ihr braucht'; };
+    const fuss = () => { const n = l ? Ls.open(l) : 0; $('.rg-fuss span', el).textContent = st.neu ? plural(st.neu, 'Sache', 'Sachen') + ' dazugelegt' : n ? n + ' auf der Liste' : 'Tipp an, was ihr braucht'; };
     const neuStand = () => { stand(); if (!l) return sh.close(); $$('.rg-k', g).forEach(k => { const x = st.F[+k.dataset.n], i = x && drauf(x); k.classList.toggle('on', !!i); $('.rg-t', k).setAttribute('aria-pressed', !!i); if (i) $('.rg-m b', k).textContent = Bz.zahl(i.q); }); fuss(); };
     const sag = (t, dreh) => { info.hidden = !t; info.innerHTML = t ? (dreh ? '<i class="bz-dr"></i> ' : '') + t : ''; };
 
-    const lad = async () => { if (laed) return; laed = true; try { await lad1(); } finally { laed = false; } };
-    const lad1 = async () => {
-      st.L = await this.lidl().catch(() => []); if (st.zu) return; if (st.L.length) zeig(); this.penny().then(p => { if (st.zu || !p.length) return; st.P = p; zeig(); });
-      const r = getP(S(), 'bz/r/l') || {}, frisch = r.b && st.L.length && Date.now() - r.t < this.ALT; if (frisch || navigator.onLine === false) { if (!st.L.length && !r.b) sag('Die Produkte von Lidl kommen dazu, sobald Internet da ist.'); return; }
-      try { let da = 0; await this.ladeLidl((n, soll, T) => {
-        if (st.zu || r.b) return; sag('Das Lidl-Regal wird eingeräumt … ' + n.toLocaleString('de-DE') + ' von ' + soll.toLocaleString('de-DE'), true);
-        /* was schon da ist, gleich zeigen (das Beliebteste kommt zuerst) */
-        if (n - da >= 400 || !da) { da = n; st.L = this.lies('Regal 1\n' + T.flat().filter(Boolean).join('\n')); const x = st.F.length; if (liste().length !== x) zeig(); }
-      }); if (st.zu) return; st.L = await this.lidl(); sag(''); zeig(); }
-      catch (e) { Log.add('Regal: ' + (e.message || e)); if (!st.zu && !r.b) sag('Die Produkte von Lidl lassen sich gerade nicht laden. <button type="button" class="lnk" data-x="noch">Nochmal</button>'); }
+    /* Meldungen je Laden: Zu sehen ist die des Ladens, der gerade gewählt ist (bei „Alles“ die des ersten) */
+    const Me = {}, erst = () => st.s || (LAD.some(z => z[0] === 'l') ? 'l' : LAD[0][0]), sagM = () => { const m = Me[erst()]; sag(m ? m[0] : st.pic ? 'Tipp an, was ein anderes Bild bekommen soll.' : '', m && m[1]); }, melde = (k, t, dreh) => { Me[k] = t ? [t, dreh] : null; if (k === erst()) sagM(); };
+    /* Abteilung, in der dieser Laden auch etwas hat */
+    const passC = () => { const X = st.R[st.s] || [], n = c => X.filter(x => x.c === c).length; if (st.s && !st.q && X.length && !n(st.c)) st.c = (CATS.find(c => n(c[0]) > 5) || CATS.find(c => n(c[0])) || ['obst'])[0]; };
+    /* Was schon geladen ist, steht gleich da. Neu geholt (hol) werden die Produkte von Lidl und von jedem Laden, den jemand oben antippt: beim ersten Mal, und wenn die Liste alt ist */
+    const laed = new Set(), PE = { a: [], b: [] }, setz = (k, X) => { if (k === 'p') { PE.b = X; X = this.misch(PE.a, X); } st.R[k] = X; };
+    const lad = async (k, hol, warC) => {
+      if (laed.has(k)) return; laed.add(k); const na = this.LAD[k], fertig = () => { if (warC && st.s === k) passC(); zeig(); };
+      try {
+        const L = await this.off(k).catch(() => []); if (st.zu) return; if (L.length) { setz(k, L); fertig(); }
+        const r = getP(S(), 'bz/r/' + k) || {}; if (!hol || r.b && L.length && Date.now() - r.t < this.ALT) return;
+        if (navigator.onLine === false) { if (!L.length && !r.b && !(k === 'p' && PE.a.length)) melde(k, 'Die Produkte von ' + na + ' kommen dazu, sobald Internet da ist.'); return; }
+        try { let da = 0; await this.lade(k, (n, soll, T) => {
+          if (st.zu || r.b) return; melde(k, 'Das ' + na + '-Regal wird eingeräumt … ' + Math.min(n, soll).toLocaleString('de-DE') + ' von ' + soll.toLocaleString('de-DE'), true);
+          /* was schon da ist, gleich zeigen (das Beliebteste kommt zuerst) */
+          if (n - da >= 400 || !da) { da = n; setz(k, this.lies('Regal 1\n' + T.flat().filter(Boolean).join('\n'), k)); const x = st.F.length; if (warC && st.s === k) passC(); if (liste().length !== x) zeig(); }
+        }); if (st.zu) return; setz(k, await this.off(k)); melde(k, ''); fertig(); }
+        catch (e) { Log.add('Regal ' + na + ': ' + (e.message || e)); if (!st.zu && !r.b) { if (k === 'p' && PE.a.length) melde(k, ''); else melde(k, 'Die Produkte von ' + na + ' lassen sich gerade nicht laden. <button type="button" class="lnk" data-x="noch">Nochmal</button>'); } }
+      } finally { laed.delete(k); }
     };
-    stand(); zeig(true); fuss(); lad();
-    let warte = 0; const off = Store.on(p => { p = String(p || ''); if (p === 'bz/r/l' || p === '/') lad(); if (p !== '/' && !p.startsWith('ls/' + lid)) return; clearTimeout(warte); warte = setTimeout(neuStand, 40); });
+    const alleLad = () => { const e = erst(); for (const z of LAD) lad(z[0], z[0] === e || z[0] === 'l'); if (Push.worker() && LAD.some(z => z[0] === 'p')) this.penny().then(p => { if (st.zu || !p.length) return; PE.a = p; setz('p', PE.b); zeig(); }); };
+    /* andere Läden ausgesucht (hier, bei „Sparen“ oder auf einem anderen Gerät) */
+    const neuLad = () => { const v = LAD.map(z => z[0]).join(); LAD = this.wahl(l); if (v === LAD.map(z => z[0]).join()) return; if (st.s && !LAD.some(z => z[0] === st.s)) { st.s = ''; D.rg = { s: '' }; saveDev(); } $('.rg-l', el).innerHTML = lchips(); sagM(); zeig(true); alleLad(); };
+    stand(); zeig(true); fuss(); alleLad();
+    let warte = 0; const off = Store.on(p => { p = String(p || ''); if (/^bz\/r\/\w/.test(p)) { const k = p.split('/')[2]; if (LAD.some(z => z[0] === k)) lad(k); } if (p === '/') alleLad(); if (p === '/' || /^(bz\/rl|ag\/[ep])(\/|$)/.test(p)) neuLad(); if (p !== '/' && !p.startsWith('ls/' + lid)) return; clearTimeout(warte); warte = setTimeout(neuStand, 40); });
     sh.onClose = () => { st.zu = true; if (sicht) sicht.disconnect(); clearTimeout(warte); if (typeof off === 'function') off(); };
     roll.addEventListener('scroll', mehr, { passive: true });
     /* ein Bild lädt nicht (kein Netz, gibt es nicht mehr): dann die Zeichnung */
     g.addEventListener('error', e => { const im = e.target, k = im.tagName === 'IMG' && im.closest('.rg-k'), x = k && st.F[+k.dataset.n]; if (x) im.outerHTML = Ekb.svg(Ekb.strich(x.n)); }, true);
     let tipp = 0; inp.addEventListener('input', () => { clearTimeout(tipp); tipp = setTimeout(() => { st.q = inp.value; zeig(true); }, 160); }); inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); inp.blur(); } });
-    const dazu = x => { const p = x.s === 'l' || x.s === 'p'; Ls.neu(lid, x.t, '', { ...(x.c && x.c !== 'sonst' ? { c: x.c } : {}), ...(p ? { n: [x.q, this.LAD[x.s]].filter(Boolean).join(' · ') } : {}) }); st.neu++; this.merk(x); Snd.ok(); };
+    const dazu = x => { const p = !!this.LAD[x.s]; Ls.neu(lid, x.t, '', { ...(x.c && x.c !== 'sonst' ? { c: x.c } : {}), ...(p ? { n: [x.q, this.LAD[x.s]].filter(Boolean).join(' · ') } : {}) }); st.neu++; this.merk(x); Snd.ok(); };
     el.addEventListener('click', e => {
       const b = e.target.closest('button'); if (!b) return; const k = b.closest('.rg-k'), x = k && st.F[+k.dataset.n], y = b.dataset.x;
       if (b.dataset.c) { st.c = b.dataset.c; st.q = inp.value = ''; zeig(true); b.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' }); return; }
-      if (b.dataset.s !== undefined) { st.s = b.dataset.s; D.rg = { s: st.s }; saveDev(); if (st.s && !st.q) { const X = st.s === 'p' ? st.P : st.L, n = c => X.filter(x => x.c === c).length; if (X.length && !n(st.c)) st.c = (CATS.find(c => n(c[0]) > 5) || CATS.find(c => n(c[0])) || ['obst'])[0]; } return zeig(true); }
+      if (b.dataset.s !== undefined) { st.s = b.dataset.s; D.rg = { s: st.s }; saveDev(); passC(); sagM(); zeig(true); b.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' }); if (st.s) lad(st.s, 1, 1); return; }
       /* Bilder ändern: solange der Knopf an ist, sucht ein Tipp auf eine Sache ein anderes Bild aus, statt sie auf die Liste zu setzen */
-      if (y === 'pic') { st.pic = !st.pic; b.setAttribute('aria-pressed', st.pic); g.classList.toggle('pic', st.pic); return sag(st.pic ? 'Tipp an, was ein anderes Bild bekommen soll.' : ''); }
+      if (y === 'pic') { st.pic = !st.pic; b.setAttribute('aria-pressed', st.pic); g.classList.toggle('pic', st.pic); return sagM(); }
       if (st.pic && x) return (x.u ? Bz.anders.bind(Bz, x.t) : Packung.bild.bind(Packung, x.t, l))(() => { if (!st.zu) { const r = roll.scrollTop; zeig(); roll.scrollTop = r; } });
-      if (y === 'fertig') return sh.close(); if (y === 'noch') { sag(''); return lad(); }
+      if (y === 'fertig') return sh.close(); if (y === 'noch') { const k = erst(); melde(k, ''); return lad(k, 1, 1); } if (y === 'laeden') return this.waehlen(l);
       if (y === 'so') { const t = st.q.trim(); if (!t) return; Ls.add(lid, t); st.neu++; st.q = inp.value = ''; Snd.ok(); toast('„' + esc(t) + '“ steht auf der Liste'); neuStand(); return zeig(true); }
       if (!x) return; stand(); const i = drauf(x), n = i ? Bz.zahl(i.q) : 0, runter = () => { Ls.weg(lid, i.id); this.weg(x); st.neu = Math.max(0, st.neu - 1); };
       if (y === 'nimm') { if (i) runter(); else dazu(x); } else if (y === 'plus' && i) Store.set('ls/' + lid + '/i/' + i.id + '/q', Ls.anzahl(i.q, Math.min(99, n + 1))); else if (y === 'minus' && i) { if (n < 2) runter(); else Store.set('ls/' + lid + '/i/' + i.id + '/q', Ls.anzahl(i.q, n - 1)); } else return;
@@ -13159,8 +13209,8 @@ const HELP = [
     kw: 'einkaufen zutaten was fehlt supermarkt laden wo gibts wo gibt es einkaufsliste rezept mengen portionen anpassen essensplan geändert neu im plan', to: ['Essen', 'go', 'essen'],
     b: '<p><b>Im Rezept:</b> „Was fehlt mir? → Einkaufsliste“ zeigt alle Zutaten – antippen, was fehlt, und ab damit auf die Einkaufsliste. Die Mengen passen sich an die Portionen an.</p><p><b>Für den ganzen Essensplan:</b> Essen → oben rechts <b>🛒 Was fehlt?</b> Das sammelt die Zutaten für Essen, Nachtisch und Backen. Ist schon länger im Voraus geplant, fragt die App, bis wann ihr einkaufen wollt. Steht ein Gericht zweimal auf dem Plan, rechnet sie die Zutaten zweimal. Antippen, was fehlt, dann „auf die Einkaufsliste“ – fertig. Was keinen Haken hat, habt ihr zu Hause. Im Laden nehmt ihr die Liste unter Essen → <b>Einkaufsliste</b>.</p><p><b>Der Plan ändert sich?</b> Dann passt sich die Einkaufsliste von selbst an: Was nur für ein gestrichenes Gericht da war, geht herunter, und die Mengen rechnen sich mit den Portionen neu. Für ein neues Gericht fragt die App nach: Über dem Plan und über der Liste steht dann „Zutaten sind neu im Plan“. Was ihr von Hand geändert oder schon abgehakt habt, bleibt, wie es ist.</p><p>Unter <b>Rezepte</b> wählst du mit dem Einkaufswagen oben einzelne Rezepte aus.</p><p><b>🏪 Wo gibt’s das?</b> Die KI sagt bei besonderen Zutaten, wo ihr sie bekommt. Der Hinweis steht unter der Zutat und kommt mit auf die Einkaufsliste.</p>' },
   { g: 'essen', k: 'regal', e: '🥫', t: 'Regal – Produkte als Bilder antippen',
-    kw: 'regal produkte sortiment lidl penny bilder fotos packung antippen aussuchen supermarkt einkaufen einkaufsliste oft gekauft marke auswählen', to: ['Einkaufsliste', 'go', 'einkauf'],
-    b: '<p>Essen → <b>Einkaufsliste</b> → <b>🥫 Regal</b>. Hier steht alles als Bild, geordnet wie im Laden. <b>Antippen</b> = auf die Liste, noch mal antippen = wieder runter. Mit <b>−</b> und <b>+</b> stellst du die Anzahl ein.</p><ul><li><b>⭐ Oft gekauft:</b> alles, was schon einmal auf dieser Liste stand – das Häufigste zuerst.</li><li><b>Das Übliche:</b> rund 640 Sachen von Äpfel bis Zahnpasta. Die Fotos füllen sich beim Blättern, bis dahin steht eine Zeichnung da.</li><li><b>Lidl und Penny:</b> die echten Packungen. Oben auf den Laden tippen, dann siehst du nur diese.</li><li><b>Suchen:</b> Wort eintippen, zum Beispiel „Joghurt“. Gibt es kein Bild, setzt <b>„… so auf die Liste“</b> es trotzdem drauf.</li><li><b>Bild ändern:</b> unten antippen, dann die Sache, deren Bild nicht passt.</li><li><b>Für die Kinder:</b> Was du hier aussuchst, zeigt der Bilder-Zettel mit genau dieser Packung.</li></ul><p class="hint">Die Lidl-Produkte kommen aus der freien Datenbank Open Food Facts, in der Kunden ihre Einkäufe fotografieren. Es kann etwas fehlen oder nicht mehr im Laden stehen, und Preise gibt es dort nicht. Beim ersten Öffnen lädt die App die Liste, das dauert meist nur ein paar Sekunden.</p>' },
+    kw: 'regal produkte sortiment lidl penny aldi rewe edeka kaufland netto norma dm rossmann alnatura globus tegut marktkauf laden läden auswählen bilder fotos packung antippen aussuchen supermarkt einkaufen einkaufsliste oft gekauft marke auswählen', to: ['Einkaufsliste', 'go', 'einkauf'],
+    b: '<p>Essen → <b>Einkaufsliste</b> → <b>🥫 Regal</b>. Hier steht alles als Bild, geordnet wie im Laden. <b>Antippen</b> = auf die Liste, noch mal antippen = wieder runter. Mit <b>−</b> und <b>+</b> stellst du die Anzahl ein.</p><ul><li><b>⭐ Oft gekauft:</b> alles, was schon einmal auf dieser Liste stand – das Häufigste zuerst.</li><li><b>Das Übliche:</b> rund 640 Sachen von Äpfel bis Zahnpasta. Die Fotos füllen sich beim Blättern, bis dahin steht eine Zeichnung da.</li><li><b>Eure Läden:</b> die echten Packungen von Lidl, Aldi, Penny, Rewe, Edeka, Kaufland, Netto, dm und anderen. Oben stehen die Läden, die ihr bei „Sparen“ ausgesucht habt. Mit <b>＋</b> kommen weitere dazu oder fallen weg. Tippst du einen Laden zum ersten Mal an, werden seine Produkte geladen, das dauert ein paar Sekunden.</li><li><b>Suchen:</b> Wort eintippen, zum Beispiel „Joghurt“. Gibt es kein Bild, setzt <b>„… so auf die Liste“</b> es trotzdem drauf.</li><li><b>Bild ändern:</b> unten antippen, dann die Sache, deren Bild nicht passt.</li><li><b>Für die Kinder:</b> Was du hier aussuchst, zeigt der Bilder-Zettel mit genau dieser Packung.</li></ul><p class="hint">Die Produkte kommen aus der freien Datenbank Open Food Facts, in der Kunden ihre Einkäufe fotografieren. Es kann etwas fehlen oder nicht mehr im Laden stehen, und Preise gibt es dort nicht. Je Laden sind es höchstens die 3.000 bekanntesten. Baumärkte, Möbelhäuser und Kleiderläden haben keine solche Liste.</p>' },
   { g: 'essen', k: 'angebote', e: '🔥', t: 'Angebote – was von eurer Liste gerade billiger ist',
     kw: 'angebot angebote prospekt lidl penny aldi dm billig günstig reduziert preis sparen melder mitteilung einkaufen einkaufsliste woche', to: ['Einkaufsliste', 'go', 'einkauf'],
     b: '<p>Die App sieht jeden Tag nach, was bei <b>Penny, Aldi Süd und Lidl</b> im Angebot ist, und vergleicht es mit eurer Einkaufsliste. Gibt es einen Treffer, steht neben der Sache ein kleines Schild, zum Beispiel <b>🔥 0,99 € Aldi</b>. Antippen zeigt Bild, Preis und wie lange es gilt.</p><ul><li><b>🔥 Angebote</b> über der Liste: alles auf einen Blick. „Steht auf eurer Liste“, darunter „Kauft ihr öfter“, und oben für jeden Laden alle Angebote. Antippen setzt eine Sache auf die Liste.</li><li><b>Genau das kaufen:</b> macht aus „Butter“ die Packung aus dem Angebot. Dann zeigt auch der Bilder-Zettel genau diese.</li><li><b>Lidl:</b> Die Preise stehen dort nur im Prospekt. Die App zeigt euch die passende Seite, antippen macht sie größer.</li><li><b>dm:</b> hat Dauerpreise und keine Wochenangebote. Da führt ein Knopf zum Ausverkauf auf der Seite von dm.</li><li><b>Mitteilung:</b> höchstens einmal am Tag, zwischen 8 und 20 Uhr, wenn etwas von der Liste neu im Angebot ist. Wer sie bekommt und welche Läden zählen, stellst du unten bei <b>Einstellen</b> ein.</li></ul><p class="hint">Nachgesehen wird früh am Morgen vom Wand-Tablet, sonst vom ersten Handy, das die Liste öffnet. Die Angaben kommen von den Seiten der Läden; an der Kasse gilt, was im Laden steht. Private Einträge kommen in keiner Mitteilung vor.</p>' },
