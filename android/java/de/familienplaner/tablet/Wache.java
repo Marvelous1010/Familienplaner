@@ -43,7 +43,6 @@ public class Wache extends Service {
   static volatile boolean laeuft;
   static volatile long verbunden;
   static volatile Wache ich;
-  static volatile String selbst = "";                        // diesen Anruf klingelt die offene Seite schon selbst
 
   private final Handler h = new Handler(Looper.getMainLooper());
   private Thread faden;
@@ -54,7 +53,8 @@ public class Wache extends Service {
   private long versatz;                                        // Uhr des Servers minus Uhr des Tablets
   private final Map<String, long[]> puls = new HashMap<>();    // Anruf → letztes Lebenszeichen, wann es kam
   private final HashSet<String> fertig = new HashSet<>();
-  private String ruf = "";
+  private String ruf = "", gezeigt = "", nurSeite = "";     // was gerade klingelt · was die Seite schon zeigt · was bisher nur die Seite kennt
+  private final Runnable nach = this::nachsehen;
   private MediaPlayer ton;
   private int laut = -1;
   private PowerManager.WakeLock hell;
@@ -155,28 +155,37 @@ public class Wache extends Service {
         long hb = o.optLong("hb"); long[] p = puls.get(id); boolean takt = p != null && p[0] != hb; if (p == null) puls.put(id, p = new long[]{hb, jetzt, 0}); else if (takt) { p[0] = hb; p[1] = jetzt; p[2] = 1; }
         boolean frisch = p[2] == 1 || Math.abs(System.currentTimeMillis() + versatz - o.optLong("at")) < 60000;
         if (!ein.fuerUns(o) || !frisch || jetzt - p[1] > 13000) continue;
-        if (id.equals(ruf)) lebt = true; else if (!fertig.contains(id) && neu.isEmpty()) { neu = id; JSONObject f = o.optJSONObject("f"); wer = f == null ? "" : f.optString("n"); }
+        if (id.equals(ruf)) { lebt = true; nurSeite = ""; } else if (!fertig.contains(id) && neu.isEmpty()) { neu = id; JSONObject f = o.optJSONObject("f"); wer = f == null ? "" : f.optString("n"); }
       }
       if (puls.size() > 40) puls.clear();
     }
-    if (!ruf.isEmpty() && !lebt) { Log.i(Ein.TAG, "Anruf vorbei"); fertig.add(ruf); aus(); Haupt a = Haupt.offen; if (a != null) a.sperre(false); }
+    if (!ruf.isEmpty() && !lebt && !ruf.equals(nurSeite)) { Log.i(Ein.TAG, "Anruf vorbei"); fertig.add(ruf); aus(); Haupt a = Haupt.offen; if (a != null) a.sperre(false); }
     if (ruf.isEmpty() && !neu.isEmpty()) klingel(neu, wer);
   }
 
-  private void klingel(final String id, String wer) {
-    ruf = id; Log.i(Ein.TAG, "klingelt " + id + (id.equals(selbst) ? " (in der Seite)" : ""));
-    final Haupt a = Haupt.offen; boolean vorn = a != null && a.vorn && a.geladen;
-    if (id.equals(selbst)) { /* die Seite war schneller */ }
-    else if (vorn) { a.schau(id); h.postDelayed(() -> { if (id.equals(ruf) && ton == null && !id.equals(selbst)) los(id, true); }, 2800); }      // die offene App klingelt selbst; tut sie es nicht, übernimmt der Dienst
-    else { los(id, false); auf(id, wer); }
-    h.postDelayed(() -> { if (id.equals(ruf)) { fertig.add(id); aus(); } }, DAUER);
-    h.postDelayed(this::nachsehen, 5000);
+  /** Der Dienst macht immer den Ton (über den Wecker-Kanal, also auch bei leise gestelltem Tablet), die Seite zeigt groß, wer anruft, und sagt es an */
+  private void klingel(final String id, final String wer) {
+    final Haupt a = Haupt.offen; boolean vorn = a != null && a.vorn && a.geladen; beginne(id); if (vorn) a.schau(id); else auf(id, wer);
+    /* zeigt die Seite nichts, noch einmal anstoßen */
+    h.postDelayed(() -> { Haupt b = Haupt.offen; if (!id.equals(ruf) || id.equals(gezeigt)) return; if (b == null) auf(id, wer); else if (b.geladen) b.schau(id); }, 6000);
+    h.postDelayed(() -> { Haupt b = Haupt.offen; if (id.equals(ruf) && !id.equals(gezeigt) && b != null && b.geladen) b.laden(id); }, 13000);
   }
 
-  /** solange es klingelt, alle paar Sekunden prüfen, ob der Anrufer noch dran ist */
-  private void nachsehen() { if (ruf.isEmpty()) return; pruefe(); h.postDelayed(this::nachsehen, 4000); }
+  private void beginne(final String id) {
+    ruf = id; Log.i(Ein.TAG, "klingelt " + id); los(id); h.postDelayed(() -> { if (id.equals(ruf)) { fertig.add(id); aus(); } }, DAUER); h.removeCallbacks(nach); h.postDelayed(nach, 5000);
+  }
 
-  private void los(String id, boolean spaet) {
+  /** Die Seite zeigt diesen Anruf jetzt: Die Mitteilung braucht es nicht mehr. War die Seite schneller als der Dienst, fängt er jetzt an zu klingeln */
+  void klingelt(final String id) { h.post(() -> { gezeigt = id; Log.i(Ein.TAG, "Seite zeigt " + id); mitteilungWeg(); if (id.equals(ruf) || fertig.contains(id)) return; if (!ruf.isEmpty()) aus(); nurSeite = id; beginne(id); }); }
+  /** angenommen, abgelehnt oder aufgelegt */
+  void ruhe() { h.post(() -> { if (!ruf.isEmpty()) fertig.add(ruf); if (!gezeigt.isEmpty()) fertig.add(gezeigt); aus(); }); }
+  /** solange die Seite spricht („Papa ruft an!“), klingelt es leiser */
+  static void leiser(final boolean an) { final Wache w = ich; if (w != null) w.h.post(() -> { if (w.ton != null) try { w.ton.setVolume(an ? .2f : 1f, an ? .2f : 1f); } catch (Exception e) { /* gerade aus */ } }); }
+
+  /** solange es klingelt, alle paar Sekunden prüfen, ob der Anrufer noch dran ist */
+  private void nachsehen() { if (ruf.isEmpty()) return; pruefe(); h.removeCallbacks(nach); h.postDelayed(nach, 4000); }
+
+  private void los(String id) {
     schreib(id + "/ri/" + ein.id, "1");
     try {
       PowerManager p = (PowerManager) getSystemService(POWER_SERVICE);
@@ -186,7 +195,7 @@ public class Wache extends Service {
       AudioManager am = (AudioManager) getSystemService(AUDIO_SERVICE); int max = am.getStreamMaxVolume(AudioManager.STREAM_ALARM), soll = Math.round(max * .85f); laut = am.getStreamVolume(AudioManager.STREAM_ALARM);
       if (laut < soll) am.setStreamVolume(AudioManager.STREAM_ALARM, soll, 0); else laut = -1;
       ton = new MediaPlayer(); ton.setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build());
-      android.content.res.AssetFileDescriptor f = getResources().openRawResourceFd(R.raw.klingel); ton.setDataSource(f.getFileDescriptor(), f.getStartOffset(), f.getLength()); f.close(); ton.setLooping(true); ton.prepare(); ton.start(); Log.i(Ein.TAG, "Ton an" + (spaet ? " (nachgeholt)" : ""));
+      android.content.res.AssetFileDescriptor f = getResources().openRawResourceFd(R.raw.klingel); ton.setDataSource(f.getFileDescriptor(), f.getStartOffset(), f.getLength()); f.close(); ton.setLooping(true); ton.prepare(); ton.start(); Log.i(Ein.TAG, "Ton an");
     } catch (Exception e) { Log.w(Ein.TAG, "Ton: " + e); }
   }
 
@@ -200,19 +209,18 @@ public class Wache extends Service {
     try { startActivity(i); } catch (Exception e) { Log.w(Ein.TAG, "Öffnen: " + e); }
   }
 
-  /** Die App klingelt jetzt selbst (oder jemand hat angenommen, abgelehnt, aufgelegt): hier still werden */
-  void still(final String id) { h.post(() -> { if (id == null || id.isEmpty() || id.equals(ruf)) { String r = ruf; tonAus(); if (id == null || id.isEmpty()) { if (!r.isEmpty()) fertig.add(r); if (!selbst.isEmpty()) { fertig.add(selbst); selbst = ""; } aus(); } } }); }
-
   private void tonAus() {
-    if (ton != null) { try { ton.stop(); } catch (Exception e) { /* lief nicht */ } ton.release(); ton = null; }
+    if (ton != null) { try { ton.stop(); } catch (Exception e) { /* lief nicht */ } ton.release(); ton = null; Log.i(Ein.TAG, "Ton aus"); }
     if (laut >= 0) { try { ((AudioManager) getSystemService(AUDIO_SERVICE)).setStreamVolume(AudioManager.STREAM_ALARM, laut, 0); } catch (Exception e) { /* egal */ } laut = -1; }
   }
 
   private void aus() {
-    tonAus(); ruf = ""; if (fertig.size() > 60) fertig.clear();
+    tonAus(); ruf = nurSeite = ""; if (fertig.size() > 60) fertig.clear();
     try { if (hell != null && hell.isHeld()) hell.release(); } catch (Exception e) { /* schon aus */ } hell = null;
-    try { ((NotificationManager) getSystemService(NOTIFICATION_SERVICE)).cancel(NR_RUF); } catch (Exception e) { /* keine da */ }
+    mitteilungWeg();
   }
+
+  private void mitteilungWeg() { try { ((NotificationManager) getSystemService(NOTIFICATION_SERVICE)).cancel(NR_RUF); } catch (Exception e) { /* keine da */ } }
 
   private void schreib(final String pfad, final String wert) {
     new Thread(() -> {

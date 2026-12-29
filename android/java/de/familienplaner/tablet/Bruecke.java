@@ -34,10 +34,10 @@ final class Bruecke {
       if (s != TextToSpeech.SUCCESS || tts == null) { sprache = -1; js("PlanerApp&&PlanerApp('stimmen')"); return; }
       int l = tts.setLanguage(Locale.GERMANY); sprache = l == TextToSpeech.LANG_MISSING_DATA || l == TextToSpeech.LANG_NOT_SUPPORTED ? -1 : 1;
       tts.setOnUtteranceProgressListener(new UtteranceProgressListener() {
-        @Override public void onStart(String id) { sag(id, "start"); }
-        @Override public void onDone(String id) { sag(id, "end"); }
-        @Override public void onError(String id) { sag(id, "error"); }
-        @Override public void onStop(String id, boolean mitten) { sag(id, "stop"); }
+        @Override public void onStart(String id) { Wache.leiser(true); sag(id, "start"); }
+        @Override public void onDone(String id) { Wache.leiser(false); sag(id, "end"); }
+        @Override public void onError(String id) { Wache.leiser(false); sag(id, "error"); }
+        @Override public void onStop(String id, boolean mitten) { Wache.leiser(false); sag(id, "stop"); }
         private void sag(String id, String w) { if (id != null && id.matches("[\\w-]{1,40}")) js("PlanerApp&&PlanerApp('" + w + "','" + id + "')"); }
       });
       js("window.PlanerApp&&PlanerApp('stimmen')");
@@ -65,10 +65,10 @@ final class Bruecke {
   /** { db, fk, id, m, w, an }: für wen dieses Gerät klingelt */
   @JavascriptInterface public void einrichten(String j) { try { JSONObject o = new JSONObject(j); if (!o.optString("db").startsWith(BuildInfo.PROBE ? "http" : "https://")) return; Ein.setz(a.getApplicationContext(), o); } catch (Exception e) { Log.w(Ein.TAG, "einrichten: " + e); } }
 
-  /** Die Seite klingelt jetzt selbst: Der Dienst wird still, der Ton der Seite laut genug */
-  @JavascriptInterface public void klingelt(String id) { Wache.selbst = id; Wache w = Wache.ich; if (w != null) w.still(id); lauter(true); a.sperre(true); }
+  /** Die Seite zeigt den Anruf: Der Dienst klingelt dazu, und die Ansage („Papa ruft an!“) ist laut genug */
+  @JavascriptInterface public void klingelt(String id) { if (id == null || !id.matches("\\w{4,60}")) return; Wache w = Wache.ich; if (w != null) w.klingelt(id); lauter(true); a.sperre(true); }
   /** Anruf angenommen, abgelehnt oder vorbei */
-  @JavascriptInterface public void ruhe(boolean gespraech) { Wache w = Wache.ich; if (w != null) w.still(""); if (!gespraech) { lauter(false); a.sperre(false); } }
+  @JavascriptInterface public void ruhe(boolean gespraech) { Wache w = Wache.ich; if (w != null) w.ruhe(); if (!gespraech) { lauter(false); a.sperre(false); } }
 
   private synchronized void lauter(boolean an) {
     AudioManager m = (AudioManager) a.getSystemService(Haupt.AUDIO_SERVICE); int max = m.getStreamMaxVolume(AudioManager.STREAM_MUSIC), v = m.getStreamVolume(AudioManager.STREAM_MUSIC), soll = Math.round(max * .8f);

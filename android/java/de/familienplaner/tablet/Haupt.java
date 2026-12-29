@@ -10,6 +10,7 @@ import android.graphics.Bitmap;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Looper;
 import android.util.Log;
 import android.view.View;
 import android.view.ViewGroup;
@@ -27,6 +28,8 @@ import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
 
 import java.util.ArrayList;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /** Der Familienplaner in voller Größe: ohne Adressleiste und Reiter, ohne Zoomen. Der Inhalt ist dieselbe Webseite wie überall und hält sich selbst aktuell. */
 public class Haupt extends Activity {
@@ -40,6 +43,8 @@ public class Haupt extends Activity {
   private View gross;
   private WebChromeClient.CustomViewCallback grossZu;
   static String uebergabe = "";
+  private boolean wachAn, egal;
+  static final int MIN = 88;                                   // so neu muss die eingebaute Webansicht mindestens sein
 
   @SuppressLint({"SetJavaScriptEnabled", "AddJavascriptInterface"})
   @Override protected void onCreate(Bundle b) {
@@ -64,7 +69,16 @@ public class Haupt extends Activity {
     rahmen.addView(web, 0, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
   }
 
-  private void laden(String ruf) { geladen = false; web.loadUrl(BuildInfo.SEITE + (ruf.isEmpty() ? "" : "?ruf=" + ruf)); }
+  void laden(final String ruf) {
+    if (Looper.myLooper() != Looper.getMainLooper()) { runOnUiThread(() -> laden(ruf)); return; } geladen = false; int f = fassung();
+    if (f < MIN && !egal && !BuildInfo.PROBE && !getSharedPreferences("planer", MODE_PRIVATE).getBoolean("egal", false)) { Log.w(Ein.TAG, "Webansicht " + f); web.loadDataWithBaseURL(null, blatt("🔄", "Das Tablet braucht erst ein Update", "Seine Webansicht ist noch auf dem Stand " + f + ", der Planer braucht " + MIN + ".<br>Einstellungen → Geräteoptionen → Systemupdates → Jetzt prüfen. Danach diese App neu öffnen.", "familienplaner://trotzdem", "Trotzdem öffnen"), "text/html", "UTF-8", null); return; }
+    web.loadUrl(BuildInfo.SEITE + (ruf.isEmpty() ? "" : "?ruf=" + ruf));
+  }
+
+  /** Stand der eingebauten Webansicht (Chrome-Nummer) */
+  int fassung() { try { Matcher m = Pattern.compile("Chrome/(\\d+)").matcher(WebSettings.getDefaultUserAgent(this)); return m.find() ? Integer.parseInt(m.group(1)) : 0; } catch (Exception e) { return 0; } }
+
+  private static String blatt(String bild, String titel, String text, String ziel, String knopf) { return "<meta name=viewport content='width=device-width'><body style='margin:0;min-height:100vh;box-sizing:border-box;padding:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#F6F2EC;font-family:sans-serif;color:#1D1F24;text-align:center'><div style='font-size:74px'>" + bild + "</div><b style='font-size:24px;margin:14px 0 8px'>" + titel + "</b><div style='font-size:17px;line-height:1.5;color:#5d594f;max-width:520px'>" + text + "</div><a href='" + ziel + "' style='margin-top:26px;padding:16px 30px;border-radius:18px;background:#E0603F;color:#fff;font-size:20px;font-weight:700;text-decoration:none'>" + knopf + "</a></body>"; }
 
   /** Anruf oder Umzug aus dem Browser? Gibt die Nummer des Anrufs zurück */
   private String nimm(Intent i) {
@@ -74,7 +88,7 @@ public class Haupt extends Activity {
   }
 
   @Override protected void onNewIntent(Intent i) {
-    super.onNewIntent(i); setIntent(i); String r = nimm(i); if (!r.isEmpty()) { if (geladen) schau(r); else laden(r); } else if (!uebergabe.isEmpty()) laden("");
+    super.onNewIntent(i); setIntent(i); an(); String r = nimm(i); if (!r.isEmpty()) { if (geladen) schau(r); else laden(r); } else if (!uebergabe.isEmpty()) laden("");
   }
 
   /** der Webseite sagen, dass jemand anruft */
@@ -90,16 +104,18 @@ public class Haupt extends Activity {
     });
   }
 
-  void wach(final boolean an) { runOnUiThread(() -> { if (an) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); }); }
+  void wach(final boolean an) { runOnUiThread(() -> { wachAn = an; if (an) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); }); }
 
   @SuppressWarnings("deprecation")
   void voll() { getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY); }
 
   @Override public void onWindowFocusChanged(boolean da) { super.onWindowFocusChanged(da); if (da) voll(); }
-  @Override protected void onResume() { super.onResume(); offen = this; vorn = true; web.onResume(); voll(); br.melde(); }
+  @Override protected void onResume() { super.onResume(); offen = this; vorn = true; an(); voll(); br.melde(); }
   @Override protected void onPause() { vorn = false; super.onPause(); }
-  @Override protected void onStop() { super.onStop(); web.onPause(); }
-  @Override protected void onStart() { super.onStart(); if (web != null) web.onResume(); }
+  /* im Hintergrund ruht die Seite (auf Anrufe passt der Dienst auf) – außer mitten in einem Gespräch */
+  @Override protected void onStop() { super.onStop(); if (!wachAn) { web.onPause(); web.pauseTimers(); } }
+  @Override protected void onStart() { super.onStart(); an(); }
+  private void an() { if (web != null) { web.resumeTimers(); web.onResume(); } }
   @Override protected void onDestroy() { if (offen == this) offen = null; br.zu(); rahmen.removeAllViews(); web.destroy(); super.onDestroy(); }
 
   /** Zurück: schließt in der Seite das oberste Fenster. Aus dem Kids-Modus führt der Knopf nicht hinaus */
@@ -132,12 +148,13 @@ public class Haupt extends Activity {
   private class Seite extends WebViewClient {
     @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
       if (Build.VERSION.SDK_INT >= 24 && !r.isForMainFrame()) return false; Uri u = r.getUrl(); if (unsere(u)) return false;
+      if ("familienplaner".equals(u.getScheme())) { if ("trotzdem".equals(u.getHost())) { egal = true; getSharedPreferences("planer", MODE_PRIVATE).edit().putBoolean("egal", true).apply(); laden(""); } return true; }
       if (kinder) return true; try { startActivity(new Intent(Intent.ACTION_VIEW, u).addCategory(Intent.CATEGORY_BROWSABLE)); } catch (Exception e) { Log.i(Ein.TAG, "öffnen: " + e); } return true;
     }
     @Override public void onPageFinished(WebView v, String u) { if (unsere(Uri.parse(u))) geladen = true; }
     @Override public void onReceivedError(WebView v, WebResourceRequest r, WebResourceError e) {
       if (!r.isForMainFrame()) return; geladen = false; Log.w(Ein.TAG, "Seite: " + (Build.VERSION.SDK_INT >= 23 ? e.getDescription() : ""));
-      v.loadDataWithBaseURL(null, "<meta name=viewport content='width=device-width'><body style='margin:0;height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:#F6F2EC;font-family:sans-serif;color:#1D1F24;text-align:center'><div style='font-size:74px'>📶</div><b style='font-size:24px'>Gerade kein Internet</b><a href='" + BuildInfo.SEITE + "' style='padding:16px 30px;border-radius:18px;background:#E0603F;color:#fff;font-size:20px;font-weight:700;text-decoration:none'>Noch einmal versuchen</a></body>", "text/html", "UTF-8", null);
+      v.loadDataWithBaseURL(null, blatt("📶", "Gerade kein Internet", "", BuildInfo.SEITE, "Noch einmal versuchen"), "text/html", "UTF-8", null);
       rahmen.postDelayed(() -> { if (!geladen && !isFinishing()) laden(""); }, 20000);
     }
     /* Der Teil, der die Seite zeichnet, ist abgestürzt oder wurde vom System beendet: neu aufbauen statt mit abzustürzen */
