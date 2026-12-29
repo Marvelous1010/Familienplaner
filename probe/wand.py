@@ -32,6 +32,7 @@ sag(adb("am start -a android.intent.action.VIEW -d 'familienplaner://umzug?d=%s'
 z = versuch('Planer.stand()', 6); pruef('Stand', '"wand":true' in str(z) and '"dienst":true' in str(z) and '"zur":1' in str(z), z); pruef('Mitteilungen des alten Browsers sind abgemeldet', http('GET', DB + '/push/subs/wand.json') is None); versuch("(() => { const b = document.querySelector('.hu-voll [data-x=zu]'); b && b.click(); return !!b; })()", 6)
 time.sleep(38); pruef('Bildschirm bleibt an (sonst nach 15 Sekunden aus)', wach() and vorn()); bild('2_planer')
 
+leer(); heim(); t = bis(lambda: not wach(), 40, 3); pruef('andere App vorn: Der Bildschirm geht nach 15 Sekunden aus', t is not None and not vorn(), (t, oben())); t = bis(lambda: vorn() and wach(), 100, 3); pruef('nach einer Minute ist der Planer wieder da', t is not None and 'Bildschirm war aus' in log(), t); adb('settings put system screen_off_timeout 1800000'); time.sleep(3)
 leer(); heim(); pruef('andere App vorn', not vorn(), oben()); t = bis(hinweis, 100); bild('3_hinweis'); pruef('Hinweis nach einer Minute', t is not None and t > 45, t); t = bis(vorn, 32, 2); pruef('der Planer kommt von selbst zurück', t is not None, t); zeile(4)
 time.sleep(3); leer(); heim(); t = bis(hinweis, 100, 2); xml = ''
 for c in ('uiautomator dump --windows /sdcard/u.xml', 'uiautomator dump /sdcard/u.xml'):
@@ -43,7 +44,7 @@ else:
 sag('tippe auf', x, y); adb('input tap %d %d' % (x, y)); time.sleep(32); pruef('„Noch nicht“ hält ihn zurück', t is not None and not vorn() and not hinweis() and 'noch nicht' in log(), oben()); zeile(3)
 
 versuch("Planer.vor('Erinnerung', true)", 4); time.sleep(4); pruef('eine Erinnerung legt sich nicht über eine andere App', not vorn(), oben()); dunkel(); versuch("Planer.vor('Erinnerung', true)", 4); t = bis(wach, 12, 2); time.sleep(2); pruef('bei dunklem Bildschirm schon', t is not None and vorn(), (t, oben())); heim()
-leer(); alarm('t1'); t = bis(vorn, 45, 2); time.sleep(4); z = versuch(glocke, 8); bild('4_tuer'); pruef('Haustür, während eine andere App offen ist', t is not None and 'Jemand an der Tür' in str(z), (t, z)); zeile(4)
+adb('settings put system screen_off_timeout 15000'); leer(); alarm('t1'); t = bis(vorn, 45, 2); time.sleep(4); z = versuch(glocke, 8); bild('4_tuer'); pruef('Haustür, während eine andere App offen ist', t is not None and 'Jemand an der Tür' in str(z), (t, z)); zeile(4)
 versuch('Cam.stop(true)', 4); time.sleep(2); leer(); dunkel(); pruef('Taste: Bildschirm aus', not wach()); time.sleep(48); pruef('bleibt aus, wenn jemand die Taste gedrückt hat', not wach()); alarm('t2', 10016); t = bis(wach, 45, 2); time.sleep(5); z = versuch(glocke, 8); bild('5_tuer_dunkel'); pruef('Haustür bei dunklem Bildschirm', t is not None and vorn() and 'Es klingelt' in str(z), (t, z)); zeile(4)
 versuch('Cam.stop(true)', 4)
 
