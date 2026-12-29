@@ -62,11 +62,11 @@ adb('input keyevent 3'); time.sleep(2); klingelt('5 andere App vorn')
 adb('input keyevent 3'); time.sleep(1); adb('input keyevent 223'); time.sleep(3); sag('Bildschirm', 'an' if wach() else 'aus'); klingelt('6 Bildschirm aus')
 tid = adb("dumpsys activity recents | grep -m1 -oE 'taskId=[0-9]+|#[0-9]+ A=[0-9]*:?%s' | grep -oE '[0-9]+' | head -1" % PK); r = adb('am stack list | grep -m1 ' + PK); sag('Aufgabe', tid, r[:120]); import re; m = re.search(r'taskId=(\d+)', r); m and sag(adb('am task remove %s || cmd activity task remove %s' % (m.group(1), m.group(1)))); adb('input keyevent 3'); time.sleep(4); adb('input keyevent 223'); time.sleep(3); sag('läuft noch:', adb('dumpsys activity services %s | grep -c ServiceRecord' % PK)); klingelt('7 App weggewischt', 16)
 adb('input keyevent 3'); adb('input keyevent 223'); adb('dumpsys battery unplug'); adb('dumpsys deviceidle enable'); sag('Tiefschlaf', adb('dumpsys deviceidle force-idle')); time.sleep(20); klingelt('8 Tiefschlaf', 14); adb('dumpsys deviceidle unforce'); adb('dumpsys battery reset')
-sag('Neustart'); adb('appops write-settings'); sh('adb reboot'); time.sleep(10); sh('adb wait-for-device', 180)
+r = sh('adb logcat -d -b crash'); pruef('bis hier kein Absturz', PK not in r, r[-700:] if PK in r else ''); sag('Neustart'); adb('appops write-settings'); sh('adb reboot'); time.sleep(10); sh('adb wait-for-device', 180)
 for _ in range(80):
     if adb('getprop sys.boot_completed') == '1': break
     time.sleep(3)
 time.sleep(12); tunnel(); time.sleep(25); sag('Dienst nach dem Neustart:', adb('dumpsys activity services %s | grep -c ServiceRecord' % PK)); klingelt('9 nach Neustart', 20)
 if len(sys.argv) > 3 and os.path.exists(sys.argv[3]):                      # die unterschriebene Fassung: Lässt sie sich einspielen und starten? (ohne Familie, also nur bis zur Einrichtung)
     adb('input keyevent 3'); sh('adb uninstall ' + PK); r = sh('adb install ' + sys.argv[3], 120); pruef('unterschriebene Fassung lässt sich einspielen', 'Success' in r, r[-160:]); r = sh('adb install -r ' + sys.argv[3], 120); pruef('und darüber noch einmal (Update)', 'Success' in r, r[-160:]); leer(); adb('am start -n %s/.Haupt' % PK); time.sleep(25); bild('10_fertige_App'); pruef('startet', vorn() and 'AndroidRuntime' not in log(), log()[-300:])
-[sag('   ', x[-200:]) for x in sh('adb logcat -d -b crash').split('\n')[-15:]]; sag('GUT %d, SCHLECHT %d %s' % (len(gut), len(schlecht), schlecht))
+r = sh('adb logcat -d -b crash'); pruef('auch danach kein Absturz', PK not in r, r[-700:] if PK in r else ''); sag('GUT %d, SCHLECHT %d %s' % (len(gut), len(schlecht), schlecht))

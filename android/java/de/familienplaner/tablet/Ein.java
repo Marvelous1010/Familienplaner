@@ -46,7 +46,8 @@ final class Ein {
     Intent i = new Intent(c, Wache.class).putExtra("neu", neu);
     try {
       if (!lies(c).bereit()) { c.stopService(i); return; }
-      if (Build.VERSION.SDK_INT >= 26) c.startForegroundService(i); else c.startService(i);
+      /* Solange die App offen ist, reicht der einfache Start – ohne Frist: Ist die Seite beim ersten Öffnen lange beschäftigt, würde Android die App sonst beenden. Aus dem Hintergrund geht nur der andere Weg */
+      try { c.startService(i); } catch (IllegalStateException e) { if (Build.VERSION.SDK_INT >= 26) c.startForegroundService(i); }
     } catch (Exception e) { Log.w(TAG, "Dienst: " + e); }
   }
 }
