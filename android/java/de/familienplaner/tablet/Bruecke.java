@@ -89,7 +89,8 @@ final class Bruecke {
       if ("vorn".equals(was) && Build.VERSION.SDK_INT >= 23) i = new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, ich);
       if ("akku".equals(was) && Build.VERSION.SDK_INT >= 23) i = new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, ich);
       if ("start".equals(was)) i = new Intent(Settings.ACTION_HOME_SETTINGS);
-      Intent alles = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, ich);
+      if ("netz".equals(was)) i = new Intent(Intent.ACTION_POWER_USAGE_SUMMARY);
+      Intent alles = "netz".equals(was) ? new Intent(Settings.ACTION_SETTINGS) : new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, ich);
       try { a.startActivityForResult(i == null ? alles : i, 7); } catch (Exception e) { try { a.startActivityForResult(alles, 7); } catch (Exception x) { js("window.PlanerApp&&PlanerApp('gehtnicht','" + was.replaceAll("\\W", "") + "')"); } }
     });
   }
