@@ -1,0 +1,22 @@
+name: Tablet-App bauen
+on:
+  push:
+    branches: [tablet-app]
+    paths: ['android/**', '.github/workflows/tablet-app.yml']
+permissions:
+  contents: write
+concurrency: { group: tablet-app, cancel-in-progress: true }
+jobs:
+  bauen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Was gibt es hier?
+        run: |
+          mkdir -p aus
+          { date; nproc; free -m | head -2; ls -la /dev/kvm; echo "SDK $ANDROID_HOME"; ls $ANDROID_HOME/build-tools $ANDROID_HOME/platforms; ls $ANDROID_HOME; java -version 2>&1; which python3 node npm; } > aus/umgebung.txt 2>&1 || true
+      - name: Ergebnis ablegen
+        run: |
+          git config user.name "Claude"; git config user.email "noreply@anthropic.com"
+          git add -A aus; git commit -q -m "Ergebnis [skip ci]" || exit 0; git push -q origin HEAD:tablet-app
