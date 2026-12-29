@@ -951,6 +951,7 @@ body:not(.wide) .s3 .mp-c.set{flex-direction:column;align-items:flex-start;justi
 .cl-snaplbl{position:absolute;left:12px;right:12px;bottom:12px;z-index:3;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;color:#fff;font-weight:700;font-size:14px;text-shadow:0 1px 3px rgba(0,0,0,.7)}
 #camlive.max .cl-snaplbl{bottom:92px}
 .cl-snaplbl .btn{color:#1D1F24}
+#camlive.pics .cl-ov:not([hidden])~.cl-snaplbl{margin-bottom:56px} /* steht darunter gerade eine Meldung mit Knopf, rückt die Beschriftung des Fotos darüber */
 #camlive.pics .cl-ov{top:auto;right:0;bottom:0;left:0;padding:10px 14px;flex-direction:row;background:rgba(0,0,0,.55)}#camlive.pics .cl-ov .cl-spin,#camlive.pics .cl-ov .cl-prog{display:none}
 
 /* Kalorien-Tagebuch */
@@ -2671,7 +2672,7 @@ body.car :is([data-act=vtScan],[data-act=beBlitz],[data-act=esFridge],[data-act=
 </style>
 </head>
 <body>
-<!-- Familienplaner · Version 1.85.0 · Stand 29.12.2026 07:31 -->
+<!-- Familienplaner · Version 1.86.0 · Stand 29.12.2026 09:18 -->
 <div class="app"><nav id="rail"></nav><div id="main"><header id="top"></header><section id="view"></section><nav id="tabs"></nav></div></div>
 <button id="fab" aria-label="Neu" style="display:none"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
 <div id="sheets"></div><div id="toasts"></div>
@@ -2712,15 +2713,18 @@ body.car :is([data-act=vtScan],[data-act=beBlitz],[data-act=esFridge],[data-act=
 })();
 </script>
 <script>
-/* ===== Die eigene App fürs Kinder-Tablet =====
+/* ===== Die eigene App für die Tablets der Familie =====
    Eine kleine Android-App (Zweig „tablet-app“) zeigt den Familienplaner in voller Größe: keine Adressleiste, kein Zoomen – und sie klingelt bei einem Anruf auch, wenn der Planer zu ist oder der Bildschirm dunkel.
    In der App heißt die Brücke zum Gerät „Planer“. Im Browser gibt es sie nicht: Huelle.da ist dann falsch, und hier passiert nichts.
+   Am Tablet an der Wand (ab Fassung 2) startet sie nach einem Neustart von selbst, holt den Planer bei Haustür, Wecker und Timer nach vorn und kommt zurück, wenn jemand eine andere App offen gelassen hat.
    Vom Browser in die App zieht ein Tablet mit einem Tipp um: Es nimmt seinen Eintrag (D) mit und bleibt für die Familie dasselbe Gerät. dev/<Gerät>/hu = Nummer der App – der Browser weiß dann, dass er dort abgelöst ist –, …/hz = was ihr noch fehlt.
    Diese Datei kommt als erste dran: Der Umzug muss fertig sein, bevor der Kern liest, wer dieses Gerät ist. */
-const HU_NR = 1, HU_DATEI = 'planer-tablet-1.apk', HU_PAKET = 'de.familienplaner.tablet';
+const HU_NR = 2, HU_DATEI = 'planer-tablet-2.apk', HU_PAKET = 'de.familienplaner.tablet';
+/* so neu muss die App mindestens sein, sonst bietet der Planer die neue Fassung an: Am Tablet der Kinder reicht die erste, an der Wand braucht es die zweite */
+const HU_MIN = { k: 1, w: 2 };
 const Huelle = {
   da: typeof window.Planer === 'object' && !!window.Planer && typeof window.Planer.stand === 'function',
-  sig: '', el: null, z: null,
+  nr: 0, sig: '', el: null, z: null,
   /* was der Browser mitgegeben hat, in den Speicher der App – aber nur, solange hier noch keine Familie eingerichtet ist */
   umzug() {
     const u = window.Planer.uebergabe(); if (!u) return; let da = {}; try { da = JSON.parse(localStorage.getItem('fp_dev') || '{}') || {}; } catch (e) { }
@@ -2746,13 +2750,50 @@ const Huelle = {
     const P = window.Planer; let n = 0;
     Object.defineProperty(navigator, 'wakeLock', { configurable: true, value: { request: async () => { const l = new EventTarget(); l.released = false; l.release = async () => { if (l.released) return; l.released = true; if (!--n) P.wach(false); l.dispatchEvent(new Event('release')); }; if (!n++) P.wach(true); return l; } } });
   },
-  vorab() { if (!this.da) return; try { this.umzug(); } catch (e) { console.warn('Umzug: ' + e.message); } const S = this.stimme(); this.wach(); window.PlanerApp = (was, id) => { if (was === 'stand') return this.neu(); if (was === 'gehtnicht') return this.gehtNicht(id); S.melde(was, id); }; }
+  /* Zuhören: genauso, mit der Spracherkennung des Tablets – ab Fassung 2, und nur wenn das Tablet eine hat (Fire-Tablets haben keine) */
+  ohr() {
+    const P = window.Planer; let da = false, jetzt = null; try { da = this.nr >= 2 && P.ohrDa(); } catch (e) { } if (!da) return () => { };
+    const wort = (t, fertig) => ({ resultIndex: 0, results: [Object.assign([{ transcript: t, confidence: 1 }], { isFinal: fertig })] });
+    class Hoerer {
+      constructor() { this.lang = 'de-DE'; this.interimResults = this.continuous = false; this.maxAlternatives = 1; this.onstart = this.onresult = this.onerror = this.onend = null; }
+      start() { if (jetzt && jetzt !== this) jetzt.abort(); jetzt = this; P.hoer(this.lang || 'de-DE'); }
+      stop() { if (jetzt === this) P.hoerFertig(); }
+      abort() { if (jetzt !== this) return; jetzt = null; P.hoerWeg(); if (this.onend) this.onend({}); }
+    }
+    window.SpeechRecognition = window.webkitSpeechRecognition = Hoerer;
+    return (was, t) => {
+      const h = jetzt; if (!h) return; if (was === 'an') { if (h.onstart) h.onstart({}); return; } if (was === 'teil') { if (h.interimResults && h.onresult) h.onresult(wort(t, false)); return; }
+      jetzt = null; if (was === 'da') { if (h.onresult) h.onresult(wort(t, true)); } else if (h.onerror) h.onerror({ error: t || 'service-not-allowed' }); if (h.onend) h.onend({});
+    };
+  },
+  /* Teilen, Sichern, Öffnen und Drucken: Auch das kann eine eingebaute Seite nicht selbst */
+  b64(b) { return new Promise((ja, nein) => { const r = new FileReader(); r.onload = () => ja(String(r.result).split(',')[1] || ''); r.onerror = () => nein(r.error); r.readAsDataURL(b); }); },
+  dateien() {
+    if (this.nr < 2) return; const P = window.Planer;
+    const share = async o => { const l = []; for (const f of (o && o.files) || []) l.push({ n: f.name || 'Datei', b: await this.b64(f) }); P.teile(JSON.stringify({ text: [o.text, o.url].filter(Boolean).join('\n'), titel: o.title || '', l })); };
+    for (const [k, v] of [['share', share], ['canShare', o => !!o && (!o.files || o.files.length > 0)]]) Object.defineProperty(navigator, k, { configurable: true, value: v });
+    const alt = HTMLElement.prototype.click; HTMLAnchorElement.prototype.click = function () { if (!Huelle.datei(this)) alt.call(this); };
+    document.addEventListener('click', e => { const a = e.target && e.target.closest && e.target.closest('a[href^="blob:"],a[download][href^="data:"]'); if (a && this.datei(a)) e.preventDefault(); }, true);
+  },
+  /* ein Verweis auf eine Datei, die in der Seite entstanden ist: mit Namen → in „Downloads“, ohne → in der passenden App öffnen */
+  datei(a) {
+    const u = a.href || '', P = window.Planer; if (this.nr < 2 || !/^(blob|data):/.test(u)) return false; const name = a.download || '';
+    fetch(u).then(r => r.blob()).then(async b => {
+      const d = await this.b64(b); if (!name) return P.oeffne(a.dataset.n || 'Datei.' + (/pdf/.test(b.type) ? 'pdf' : /png/.test(b.type) ? 'png' : /jpe?g/.test(b.type) ? 'jpg' : 'txt'), d);
+      const r = P.sichere(name, d); if (r === 1) toast('Gespeichert in „Downloads“: ' + esc(name), { ms: 5000 }); else if (r < 0) toast('Speichern hat nicht geklappt.', { bad: true });
+    }).catch(e => toast('Die Datei lässt sich nicht öffnen: ' + esc(e.message || e), { bad: true })); return true;
+  },
+  drucke(f, quer) { if (!this.da || this.nr < 2) return false; this.b64(f).then(b => window.Planer.drucke(f.name, b, !!quer)); return true; },
+  vorab() {
+    if (!this.da) return; try { this.nr = JSON.parse(window.Planer.stand()).nr || 1; } catch (e) { this.nr = 1; } try { this.umzug(); } catch (e) { console.warn('Umzug: ' + e.message); } const S = this.stimme(), O = this.ohr(); this.wach(); this.dateien();
+    window.PlanerApp = (was, id, x) => { if (was === 'takt') return this.takt && this.takt(); if (was === 'stand') return this.neu(); if (was === 'gehtnicht') return this.gehtNicht(id); if (was === 'ohr') return O(id, x); S.melde(was, id); };
+  }
 };
 Huelle.vorab();
 
 'use strict';
 /* ===== Familienplaner · Kern ===== */
-const APP_V = '1.85.0', APP_STAND = '29.12.2026 07:31', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
+const APP_V = '1.86.0', APP_STAND = '29.12.2026 09:18', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -7560,7 +7601,7 @@ const Tim = {
   ab(l = this.all(), now = Date.now()) { return l.filter(t => this.over(t, now) && this.mine(t) && now - t.e < 45 * 60000); },
   ring() {
     if (!this.box) {
-      if (typeof Night !== 'undefined') Night.hide(); if (typeof Frame !== 'undefined') Frame.stop();
+      Huelle.vor('Timer'); if (typeof Night !== 'undefined') Night.hide(); if (typeof Frame !== 'undefined') Frame.stop();
       const el = this.box = document.createElement('div'); el.className = 'alert-wrap alarm timring'; el.innerHTML = '<div class="alert"><div class="al-ic">⏱️</div><div class="tmg-l"></div></div>'; document.body.appendChild(el); requestAnimationFrame(() => el.classList.add('in'));
       let n = 0; clearInterval(this.iv); this.iv = setInterval(() => { n++; if (n < 70 || (n < 300 && n % 6 === 0)) this.laut(n % 14 === 0 && n < 45); }, 2500);
     }
@@ -13054,8 +13095,8 @@ const Night = {
   },
   /* geht der Bildschirm in der Nachtruhe aus, sagt das Tablet vorher Bescheid (und danach, dass es wieder da ist) – sonst sähe es wie ein Ausfall aus */
   tell() { try { devBeat(true); } catch (e) { } },
-  draw() { if (!this.el) return; const c = $('.nclock', this.el), n = new Date(); c.textContent = Dt.hm(n); c.style.transform = 'translate(' + ((n.getMinutes() % 7) * 9 - 27) + 'px,' + ((n.getMinutes() % 5) * 11 - 22) + 'px)'; this.el.classList.toggle('black', !!(D.night || {}).black); },
-  hide() { this.on = false; if (this.el) { this.el.remove(); this.el = null; } Wake.sync(); this.tell(); }
+  draw() { if (!this.el) return; const c = $('.nclock', this.el), n = new Date(); c.textContent = Dt.hm(n); c.style.transform = 'translate(' + ((n.getMinutes() % 7) * 9 - 27) + 'px,' + ((n.getMinutes() % 5) * 11 - 22) + 'px)'; this.el.classList.toggle('black', !!(D.night || {}).black); Huelle.hell((D.night || {}).black || (D.night || {}).off ? 0 : .02); },      // in der eigenen App wird auch der Bildschirm selbst ganz dunkel
+  hide() { this.on = false; Huelle.hell(-1); if (this.el) { this.el.remove(); this.el = null; } Wake.sync(); this.tell(); }
 };
 setInterval(() => Night.on && Night.draw(), 30000);
 
@@ -13324,11 +13365,12 @@ V.einstellungen = {
       '<p class="hint wakest">Status: ' + esc(Wake.text()) + '</p>' +
       '<label class="lbl">Ohne Berührung zurück zur Startseite nach<select class="inp" data-dev="home">' + [[0, 'nie'], [2, '2 Min.'], [5, '5 Min.'], [10, '10 Min.'], [30, '30 Min.']].map(([v, t]) => '<option value="' + v + '"' + ((D.home ?? 10) === v ? ' selected' : '') + '>' + t + '</option>').join('') + '</select></label>' +
       '<p class="hint">Einen Bildschirmschoner gibt es nicht mehr von selbst – der Bilderrahmen startet nur, wenn ihr ihn unter Fotos antippt.</p>' +
-      '<button class="btn ghost" data-act="go" data-v="hilfe" data-p=\'{"open":"kiosk"}\'>' + ic('tablet') + ' So bleibt die App immer vorne</button>' +
+      (Huelle.da ? '<label class="lbl">Andere App offen? Zurück zum Planer nach<select class="inp" data-dev="zur">' + [[0, 'nie'], [2, '2 Min.'], [5, '5 Min.'], [10, '10 Min.'], [30, '30 Min.']].map(([v, t]) => '<option value="' + v + '"' + ((D.zur ?? 5) === v ? ' selected' : '') + '>' + t + '</option>').join('') + '</select></label><p class="hint">Vorher steht unten 20 Sekunden lang ein Hinweis mit „Noch nicht“. Nach einem Neustart geht der Planer von selbst auf.</p>'
+        : (Huelle.geht() ? '<button type="button" class="btn pri" data-act="huHier">📱 Eigene App für dieses Tablet</button><p class="hint">Damit startet der Planer nach einem Neustart von selbst, geht bei der Haustür an und kommt von allein wieder nach vorn.</p>' : '') + '<button class="btn ghost" data-act="go" data-v="hilfe" data-p=\'{"open":"kiosk"}\'>' + ic('tablet') + ' So bleibt die App immer vorne</button>') +
       F.sw('non', !!n.on, 'Nachtruhe', 'Bildschirm nachts schwarz mit kleiner Uhr') +
       '<div class="row nightrow"' + (n.on ? '' : ' hidden') + '><label class="lbl">von<input class="inp" type="time" data-night="a" value="' + (n.a || '22:00') + '"></label><label class="lbl">bis<input class="inp" type="time" data-night="b" value="' + (n.b || '06:00') + '"></label></div>' +
-      '<div class="nightrow"' + (n.on ? '' : ' hidden') + '>' + F.sw('nblack', !!n.black, 'Ganz schwarz (ohne Uhr)') + F.sw('noff', !!n.off, 'Bildschirm nachts ausgehen lassen', 'Spart Strom – Wecker am Tablet klingelt dann nachts nicht') + '</div>' +
-      '<button class="btn ghost" data-act="fsToggle">' + ic('tablet') + ' Vollbild an/aus</button>');
+      '<div class="nightrow"' + (n.on ? '' : ' hidden') + '>' + F.sw('nblack', !!n.black, 'Ganz schwarz (ohne Uhr)') + F.sw('noff', !!n.off, 'Bildschirm nachts ausgehen lassen', Huelle.da ? 'Morgens geht er von selbst wieder an. Haustür, Wecker und Anrufe schalten ihn auch nachts ein' : 'Spart Strom – Wecker am Tablet klingelt dann nachts nicht') + '</div>' +
+      (Huelle.da ? '' : '<button class="btn ghost" data-act="fsToggle">' + ic('tablet') + ' Vollbild an/aus</button>'));
     h += sec(ic('users') + ' Familie',
       '<label class="lbl">Familienname<input class="inp" data-setname="1" value="' + esc(getP(S(), 'meta/name') || '') + '" maxlength="40"></label>' +
       '<label class="lbl">Ort fürs Wetter</label><div class="row"><input class="inp" id="cityq" placeholder="Ort suchen …" value="' + esc(city ? city.n : '') + '"><button class="btn ghost" data-act="citySearch">' + ic('search') + '</button></div><div id="cityres"></div>' +
@@ -13423,7 +13465,7 @@ const HELP = [
     b: '<ol><li>In Chrome die Adresse der App öffnen.</li><li>Menü ⋮ → <b>App installieren</b> (oder „Zum Startbildschirm hinzufügen“).</li><li>App über das neue Symbol starten – sie läuft im Vollbild.</li><li>Unter Mehr → Einstellungen: <b>Tablet an der Wand</b> wählen, „Bildschirm anlassen“ und Nachtruhe einstellen.</li><li>Tablet dauerhaft am Ladekabel lassen und die Schritte unter „So bleibt die App immer vorne“ machen.</li></ol>' },
   { g: 'start', k: 'kiosk', e: '📌', t: 'So bleibt die App immer vorne (kein Bildschirmschoner)',
     kw: 'standby display geht aus schlafen anheften kiosk fully stromausfall bildschirm dunkel timeout wach bleiben', to: ['Einstellungen', 'go', 'einstellungen'],
-    b: '<ol><li>Im Familienplaner: Mehr → Einstellungen → Gerät ist <b>Tablet an der Wand</b>, <b>Bildschirm anlassen</b> ist an. Dort steht auch, ob es gerade klappt („✓ Bildschirm bleibt an“).</li><li>Android-Bildschirmschoner aus: Einstellungen → Anzeige → <b>Bildschirmschoner</b> → <b>Ohne</b>. (Samsung zeigt ihn sonst beim Laden.)</li><li>Einstellungen → Anzeige → <b>Bildschirm-Timeout</b> auf das Maximum.</li><li>Ganz sicher: Entwickleroptionen freischalten (Einstellungen → Tablet-Info → Softwareinformationen → 7× auf <b>Buildnummer</b> tippen). Dann unter Entwickleroptionen <b>„Aktiv lassen“</b> (manchmal „Wach bleiben“) einschalten – am Ladekabel geht der Bildschirm dann nie aus.</li><li>App anheften: Einstellungen → Sicherheit und Datenschutz → Weitere Sicherheitseinstellungen → <b>App anheften</b> an. Danach „Zuletzt verwendet“ öffnen, oben auf das Familienplaner-Symbol tippen → <b>Diese App anheften</b>. Lösen: Zurück und Übersicht gleichzeitig gedrückt halten.</li><li>Damit Android die App nicht schlafen legt: Einstellungen → Apps → Chrome → Akku → <b>Nicht eingeschränkt</b>.</li><li>Nach einem Stromausfall startet Android keine Apps von selbst. Wer das möchte, braucht eine Kiosk-App (z. B. „Fully Kiosk Browser“), die beim Hochfahren den Familienplaner öffnet.</li></ol><p class="hint">Die Namen der Menüs können je nach Tablet etwas anders heißen.</p>' },
+    b: '<p><b>Am einfachsten:</b> die eigene App für das Tablet (Mehr → Tablet steuern → Eigene App). Sie macht das alles von selbst, auch nach einem Neustart. Ohne sie geht es so:</p><ol><li>Im Familienplaner: Mehr → Einstellungen → Gerät ist <b>Tablet an der Wand</b>, <b>Bildschirm anlassen</b> ist an. Dort steht auch, ob es gerade klappt („✓ Bildschirm bleibt an“).</li><li>Android-Bildschirmschoner aus: Einstellungen → Anzeige → <b>Bildschirmschoner</b> → <b>Ohne</b>. (Samsung zeigt ihn sonst beim Laden.)</li><li>Einstellungen → Anzeige → <b>Bildschirm-Timeout</b> auf das Maximum.</li><li>Ganz sicher: Entwickleroptionen freischalten (Einstellungen → Tablet-Info → Softwareinformationen → 7× auf <b>Buildnummer</b> tippen). Dann unter Entwickleroptionen <b>„Aktiv lassen“</b> (manchmal „Wach bleiben“) einschalten – am Ladekabel geht der Bildschirm dann nie aus.</li><li>App anheften: Einstellungen → Sicherheit und Datenschutz → Weitere Sicherheitseinstellungen → <b>App anheften</b> an. Danach „Zuletzt verwendet“ öffnen, oben auf das Familienplaner-Symbol tippen → <b>Diese App anheften</b>. Lösen: Zurück und Übersicht gleichzeitig gedrückt halten.</li><li>Damit Android die App nicht schlafen legt: Einstellungen → Apps → Chrome → Akku → <b>Nicht eingeschränkt</b>.</li><li>Nach einem Neustart öffnet Android den Planer im Browser nicht von selbst. Das kann nur die eigene App.</li></ol><p class="hint">Die Namen der Menüs können je nach Tablet etwas anders heißen.</p>' },
   { g: 'start', k: 'auto', e: '🚗', t: 'Im Auto nutzen (Tesla)',
     kw: 'tesla auto fahrzeug wagen browser fahrt fahren beifahrer unterwegs bildschirm model abgeschnitten halber groß größer schrift', to: ['Einstellungen', 'go', 'einstellungen'],
     b: '<p>Der Familienplaner läuft auch im Browser des Autos – zum Beispiel im Tesla.</p><ol><li>Im Auto den <b>Browser</b> öffnen und die Adresse des Familienplaners eintippen (dieselbe wie am Handy).</li><li><b>Mit meiner Familie verbinden</b> antippen und den Familiencode eingeben – 8 Zeichen, sie stehen unter Mehr → Einstellungen → Handys verbinden.</li><li>Im Tesla erkennt der Familienplaner das Auto von selbst: mit <b>Verstanden – los</b> bestätigen. In einem anderen Auto <b>🚗 Das ist ein Bildschirm im Auto</b> wählen.</li><li>Die Seite im Browser als <b>Favorit</b> speichern – dann ist sie beim nächsten Mal mit einem Tipp offen.</li></ol><p><b>Die Auto-Ansicht bleibt ruhig:</b> Es geht nichts von selbst auf, es gibt keinen Ton, keinen Kids-Modus und keine Spiele. Private Termine und geheime Listen sind nicht zu sehen; Bereiche nur für die Eltern öffnen sich mit der Eltern-PIN.</p><p><b>Auch im Auto dabei:</b> Unter Essen → <b>🏷️ Sparen</b> blättert der Beifahrer in Prospekten, sucht Angebote und fragt den Marken-Detektiv. Unter Mehr → <b>🗂️ Familien-Büro</b> stehen Haus, Verträge und Steuer; dafür braucht ihr eine Eltern-PIN. Fotografieren, Scannen und Kündigen geht am Handy.</p><p><b>Die Startseite füllt das Browserfenster von selbst:</b> oben Uhrzeit, Tag und Wetter über die ganze Breite, darunter die Karten in Spalten – so groß geschrieben, wie es passt. Was nicht mehr ganz hinpasst, steht auf der nächsten Seite: wischen oder <b>Weiter ↓</b>. Während der Fahrt gibt das Auto dem Browser nur einen Teil des Bildschirms. Im Stand lässt sich der Browser im Tesla auf den ganzen Bildschirm vergrößern – die Seite wächst dann mit. <b>🚗 Wir sind weg</b> steht im Auto links in der Leiste, auf jeder Seite.</p><p><b>Während der Fahrt</b> ist die Ansicht für den Beifahrer gedacht – wer fährt, schaut auf die Straße. Videos spielt das Auto beim Fahren nicht ab, deshalb gibt es Live-Bilder der Kameras nur im Stand. Internet braucht das Auto auch unterwegs: über den Datentarif des Autos oder über den Hotspot des Handys (dann im Auto beim WLAN einstellen, dass die Verbindung beim Fahren bestehen bleibt).</p><p>Im Tesla ist die Auto-Ansicht fest. Jedes andere Gerät stellst du unter Mehr → Einstellungen → Dieses Gerät → „Gerät ist …“ auf 🚗 Auto – und dort auch wieder zurück.</p>' },
@@ -13604,6 +13646,9 @@ const HELP = [
   { g: 'kids', k: 'spielzeit', e: '⏰', t: 'Spielzeit am Tag begrenzen',
     kw: 'spielzeit bildschirmzeit begrenzen grenze limit minuten zeit pro tag zu lange spielen sperren verlängern eltern morgen wieder schläft abends geht nicht', to: ['Tablet steuern', 'fsOpen', ''],
     b: '<p>Für Eltern, je Kind: Mehr → <b>Tablet steuern</b> → <b>⏰ Jeden Tag spielen</b>. Mit − und + stellst du die Minuten in Fünfer-Schritten ein, zum Beispiel 30 oder 40, höchstens 240. <b>Grenze weg</b> hebt sie auf.</p><p>Gezählt wird alles, was Spielen ist: Tierzimmer und Welten, Lernspiele, Spiele und Malen. Zahnputz-Uhr, Händewaschen, Bewegung und Geschichten zählen nicht mit.</p><p>In den letzten fünf Minuten wird oben ein Balken kürzer, zwei Minuten vor Schluss sagt das Tier Bescheid. <b>Ist die Zeit um, geht alles zu</b>, auch die Welten. Ein angefangenes Bild wird vorher gespeichert.</p><ul><li><b>Auf dem Tablet, das dem Kind gehört,</b> schläft im Kids-Modus der ganze Bildschirm. Nur Papa und Mama anrufen geht noch.</li><li><b>Am Tablet an der Wand</b> ist für dieses Kind Schluss, die Geschwister können weiterspielen.</li></ul><p><b>Heute mehr Zeit geben:</b> vom Handy in „Tablet steuern“ mit <b>Heute +15</b> oder <b>Heute frei</b> – oder am Tablet über das Schloss mit der Eltern-PIN (ohne PIN eine Sekunde gedrückt halten).</p><p>Der neue Spieltag beginnt morgens um 5 Uhr. Die Zeit zählt für das Kind, dessen Tierzimmer offen ist, auf allen Geräten der Familie zusammen. Auf euren eigenen Handys zählt das Tierzimmer nicht, nur Spiele und Malen; im Kids-Modus zählt alles.</p><p><b>Das Tier sagt abends „morgen wieder“?</b> Das ist nicht die Grenze, sondern seine Schlafenszeit (20:30 bis 6 Uhr, einstellbar in „Tablet steuern“). Gebt ihr abends Zeit dazu, wacht es auf. Auf den Handys der Eltern ist es immer wach.</p><p><b>Du willst am eigenen Handy nur selbst hineinschauen,</b> obwohl die Zeit um ist? Tipp auf das Schloss mit dem Plus und dann auf <b>Ich bin’s selbst</b>. Das zählt eine halbe Stunde lang nicht für das Kind.</p>' },
+  { g: 'start', k: 'wandapp', e: '📱', t: 'Eigene App für das Tablet an der Wand',
+    kw: 'app tablet wand kühlschrank küche android installieren apk umziehen neustart stromausfall startet von selbst haustür aufwachen bildschirm nachts aus zurück andere app play protect', to: ['Tablet steuern', 'go', 'steuern'],
+    b: '<p>Statt im Browser läuft der Planer dort in einer eigenen kleinen App. Der Inhalt ist derselbe und bleibt von selbst aktuell.</p><ul><li><b>Startet von selbst</b> nach jedem Neustart. War der Akku ganz leer, schaltet das Tablet jemand mit der Taste ein.</li><li><b>Haustür, Wecker, Timer, Anruf:</b> Der Bildschirm geht an, und der Planer kommt nach vorn. Ist der Planer ganz geschlossen, kann das bei der Haustür bis zu einer Minute dauern.</li><li><b>Kommt von allein zurück</b>, wenn jemand eine andere App offen gelassen hat. Vorher steht unten 20 Sekunden lang ein Hinweis. Mit <b>Noch nicht</b> bleibt der Planer eine halbe Stunde weg.</li><li><b>Nachts ganz dunkel:</b> Mit „Bildschirm nachts ausgehen lassen“ geht er morgens von selbst wieder an.</li></ul><p><b>Einrichten:</b></p><ol><li>Auf deinem Handy: Mehr → <b>Tablet steuern</b> → beim Tablet an der Wand auf <b>📱 Eigene App</b> → <b>Auf dem Tablet zeigen</b>. Der Planer muss dort offen sein.</li><li>Am Tablet: <b>App laden</b>, die Datei antippen und <b>Installieren</b>. Beim ersten Mal fragt das Tablet, ob der Browser das darf: Schalter an, einmal zurück. Warnt Google Play Protect: Weitere Details → Trotzdem installieren.</li><li>Wieder im Browser: <b>In die App umziehen</b>.</li><li>Alle Erlaubnisse geben. Lehnt das Tablet „Über anderen Apps einblenden“ ab: Einstellungen → Apps → Familienplaner → oben rechts ⋮ → <b>Eingeschränkte Einstellungen zulassen</b>, dann noch einmal.</li></ol><p>Nach wie vielen Minuten der Planer zurückkommt, stellst du am Handy unter „Tablet steuern“ → „Mehr zu diesem Tablet“ ein.</p><p class="hint">Startet er nach einem Neustart nicht von selbst, haben manche Hersteller dafür einen eigenen Schalter: Einstellungen → Apps → Familienplaner → <b>Autostart</b>. Doch lieber wieder im Browser? Die App deinstallieren, den Planer im Browser öffnen und auf <b>Doch den Browser nehmen</b> tippen.</p>' },
   { g: 'kids', k: 'tabletapp', e: '📱', t: 'Eigene App für das Tablet der Kinder',
     kw: 'app tablet fire amazon silk browser leiste adressleiste reiter klingelt nicht anruf dunkel geschlossen zu installieren apk umziehen zoomen vollbild', to: ['Tablet steuern', 'go', 'steuern'],
     b: '<p>Auf einem Fire-Tablet klingelt der Planer im Browser nur, solange er offen ist. Mit der eigenen App klingelt es <b>immer</b>: Der Bildschirm geht an, und der Anruf steht groß da. Die Leiste vom Browser ist weg, und Zoomen geht nicht aus Versehen.</p><ol><li>Auf deinem Handy: Mehr → <b>Tablet steuern</b> → beim Tablet auf <b>📱 Eigene App</b> → <b>Auf dem Tablet zeigen</b>. Der Planer muss dort offen sein.</li><li>Am Tablet: <b>App laden</b>, die Datei antippen und <b>Installieren</b>. Beim ersten Mal fragt das Tablet, ob der Browser das darf: Schalter an, einmal zurück.</li><li>Wieder im Browser: <b>In die App umziehen</b>. Kind, Kids-Modus und Einstellungen kommen mit.</li><li>Die App bittet um ein paar Erlaubnisse. Alle geben, dann ist sie fertig.</li></ol><p>Neue Fassungen des Planers kommen dort von selbst an. Unter „Tablet steuern“ siehst du, ob dort noch etwas fehlt.</p><p><b>Klingelt es bei dunklem Bildschirm nicht?</b> Fire-Tablets trennen das WLAN von selbst, wenn sie länger liegen. Schalte am Tablet unter Einstellungen → Akku „Smart Suspend“ aus.</p><p class="hint">Die App liegt nicht im Amazon-Shop, sondern bei eurem Planer. Im Kinderprofil von Amazon (Amazon Kids) lässt sie sich nur auf Umwegen öffnen, am einfachsten ist das normale Profil. Sperren könnt ihr mit dem Kids-Modus des Planers.</p>' },
@@ -15135,7 +15180,7 @@ const CamDash = {
   },
   mode() { const m = D.camDash; return m === 'live' || m === 'bild' || m === 'aus' ? m : (isWall() ? 'live' : isCar() ? 'aus' : 'bild'); },
   cams() { return Cam.list().filter(c => c.dash !== 0 && !c.gone).slice(0, 6); },
-  ok() { return !!Cam.cfg() && this.cams().length > 0 && document.visibilityState === 'visible' && !Frame.on && !Night.on && !Cam.live && !(typeof Ruf !== 'undefined' && Ruf.cur) && !(typeof Rec !== 'undefined' && Rec.cur); },
+  ok() { return !Huelle.ab && !!Cam.cfg() && this.cams().length > 0 && document.visibilityState === 'visible' && !Frame.on && !Night.on && !Cam.live && !(typeof Ruf !== 'undefined' && Ruf.cur) && !(typeof Rec !== 'undefined' && Rec.cur); },
   want() { return this.ok() && (this.full || (UI.cur === 'heute' && UI.wide && this.mode() !== 'aus')); },
   ensure() {
     if (this.el) return this.el;
@@ -23320,7 +23365,9 @@ const Bell = {
     return c;
   },
   ready() { const c = this.cfg(); return !!D.fk && Store.ready && !!Push.worker() && typeof Cam !== 'undefined' && !!Cam.cfg() && c.on && c.c.length > 0; },
-  want() { return isWall() && this.ready() && document.visibilityState === 'visible'; },
+  /* In der eigenen App (89t) fragt das Tablet auch weiter, wenn der Planer hinter etwas anderem liegt oder der Bildschirm aus ist */
+  want() { return isWall() && !Huelle.ab && this.ready() && (document.visibilityState === 'visible' || Huelle.wand()); },
+  takt() { if (Date.now() - (this.pollAt || 0) >= this.gap() - 1500) this.poll(); },
   init() {
     this.since = this.start = Date.now();
     const run = async () => { await this.poll(); this.t = setTimeout(run, this.gap()); };
@@ -23358,7 +23405,7 @@ const Bell = {
     const r = getP(S(), 'cam/ring'); if (!r || !r.id || this.seen.has(r.id) || !this.ready()) return;
     const age = Date.now() - (+r.w || +r.at || 0), c = this.cfg();
     if (age > 10 * 60000 || !this.mine().has(r) || this.sys(r) || !(c.all || this.isRing(r))) return this.mark(r.id);
-    if (document.visibilityState !== 'visible') return;             // gleich noch einmal, wenn die App wieder vorne ist
+    if (document.visibilityState !== 'visible' && !Huelle.wand()) return;             // gleich noch einmal, wenn die App wieder vorne ist
     this.mark(r.id);
     if (isWall()) {
       if (age < Math.max(180, +c.sec || 0) * 1000) this.ring({ ...r, ago: age }).catch(e => Log.add('Klingel: ' + e.message));
@@ -23370,6 +23417,8 @@ const Bell = {
     const go = n => {
       if (typeof Cam === 'undefined' || !Cam.cfg() || !Store.ready) { if (n < 20) setTimeout(() => go(n + 1), 400); return; }
       const r = getP(S(), 'cam/ring'), c = this.cfg();
+      /* gerade erst geöffnet: Im Speicher steht noch der vorige Besuch. Kurz auf die frischen Daten warten, damit die richtige Kamera und der richtige Satz kommen */
+      if (Store.status !== 'live' && n < (isWall() ? 10 : c.c.length > 1 && !(r && Date.now() - (+r.w || +r.at || 0) < 180000) ? 8 : 0)) { setTimeout(() => go(n + 1), 250); return; }
       let id = r && r.s && Date.now() - (+r.w || +r.at || 0) < 30 * 60000 ? camId(r.s, r.ch) : c.c[0];
       if (!Cam.get(id)) id = c.c.find(x => r && (Cam.get(x) || {}).s === r.s) || c.c[0];
       if (r && r.id) this.mark(r.id);
@@ -23415,7 +23464,7 @@ const Bell = {
   },
   async poll() {
     if (!this.want() || this.busy) return;
-    this.busy = true;
+    this.busy = true; this.pollAt = Date.now();
     try {
       const c = this.cfg(), my = this.mine(), hb = Date.now() - this._hb > 110000;
       /* immer die letzten 10 Minuten holen: EZVIZ stellt Meldungen (z. B. Personen-Erkennung) manchmal erst spät in die Liste */
@@ -23448,6 +23497,7 @@ const Bell = {
     if (!test && Talk.on()) { this.last = { ...a, seen: Date.now() }; return; }      // hier spricht gerade jemand mit der Tür: kein Gong, keine Ansage, kein anderes Bild dazwischen
     if (!test && (typeof Ruf !== 'undefined' && Ruf.cur)) return Ruf.door(a, this.isRing(a) ? 'Es klingelt an der Haustür' : BELL_RX.test(c.n || '') ? 'Jemand ist an der Haustür' : 'Bewegung: ' + c.n);      // mitten im Videoanruf: Hinweis, die Kamera kommt nach dem Auflegen
     if (!test && this.quiet(id, a)) return;                          // eben von Hand weggeklickt: derselbe Besuch springt nicht noch einmal auf
+    if (Huelle.wand() && document.visibilityState !== 'visible') await Huelle.vor('Haustür');                                      // eigene App: liegt der Planer hinten, kommt er jetzt nach vorn
     /* Sofort-Erkennung ist an und das Haustür-Bild läuft schon im Band: einfach groß schalten – kein neuer Verbindungsaufbau */
     if (!test && this.mdFor(id) && this.dashRing(id, a)) return;
     const ring = this.isRing(a), door = BELL_RX.test(c.n || ''), sec = +this.cfg().sec || 180;
@@ -23467,7 +23517,7 @@ const Bell = {
     if (live) { if (!(Cam.live && Cam.live.id === id && !Cam.live.paused && !Cam.live.failed)) { try { await Cam.play(id, 'bell'); } catch (e) { Log.add('Klingel: ' + e.message); } } }
     else { Cam.stop(true, '', true); Cam.live = { id, t0: Date.now(), retry: 'bell', ok: false, tries: 0, pics: 1 }; Cam.ensure(); document.body.classList.add('camon'); try { Cam.bar(); } catch (e) { } Cam.status(null); }
     const el = Cam.el; if (!el) return;
-    el.classList.add('max'); Cam.sndPos(); const mb = $('[data-act="camMax"] span', el); if (mb) mb.textContent = 'Klein';
+    el.classList.add('max'); Cam.sndPos(); if (typeof Rec !== 'undefined') Rec.draw(); const mb = $('[data-act="camMax"] span', el); if (mb) mb.textContent = 'Klein';
     let b = $('.cl-bell', el); if (!b) { b = document.createElement('div'); b.className = 'cl-bell'; el.appendChild(b); }
     b.innerHTML = '<span>' + (ring ? '🔔' : '👀') + '</span><b>' + (ring ? 'Es klingelt' : door ? 'Jemand an der Tür' : 'Bewegung') + (test ? ' (Probe)' : '') + '</b><small>' + esc(c.n) + ' · ' + Dt.hm(new Date(a.at || Date.now())) + '</small>';
     b.classList.remove('in'); void b.offsetWidth; b.classList.add('in');
@@ -23938,6 +23988,7 @@ const fernUhr = v => v.replace(/^0/, '').replace(/:00$/, '') + ' Uhr', FERN_V = 
 const FERN_JN = v => v === 0 || v === 1, FERN_UHR = v => /^([01]\d|2[0-3]):[0-5]\d$/.test(v), fernNacht = u => { D.night = { ...(D.night || {}), ...u }; };
 const FERN_G = {
   kp: [() => D.keep !== false ? 1 : 0, v => { D.keep = !!v; }, FERN_JN], nr: [() => (D.night || {}).on ? 1 : 0, v => fernNacht({ on: !!v }), FERN_JN], ns: [() => (D.night || {}).black ? 1 : 0, v => fernNacht({ black: !!v }), FERN_JN],
+  nd: [() => (D.night || {}).off ? 1 : 0, v => fernNacht({ off: !!v }), FERN_JN], zu: [() => D.zur ?? 5, v => { D.zur = v; }, v => [0, 2, 5, 10, 30].includes(v)],
   na: [() => (D.night || {}).a || '22:00', v => fernNacht({ a: v }), FERN_UHR], nb: [() => (D.night || {}).b || '06:00', v => fernNacht({ b: v }), FERN_UHR], hm: [() => D.home ?? 10, v => { D.home = v; }, v => [0, 2, 5, 10, 30].includes(v)],
   vs: [() => D.vs !== false ? 1 : 0, v => { D.vs = !!v; }, FERN_JN], sa: [() => D.ksay !== false ? 1 : 0, v => { D.ksay = !!v; }, FERN_JN], ta: [() => D.kTalk !== false ? 1 : 0, v => { D.kTalk = !!v; }, FERN_JN], vo: [() => D.voll !== false ? 1 : 0, v => { D.voll = !!v; Voll.nein = Voll.ab = 0; }, FERN_JN], kr: [() => D.horch !== false ? 1 : 0, v => { D.horch = !!v; Horch.pruef(); }, FERN_JN]
 };
@@ -24056,11 +24107,11 @@ const Fern = {
       '<div class="fs-z2"><span>🔊 Lautstärke</span><button type="button" class="ib" data-act="fsLaut" data-d="' + d.id + '" data-r="-1" aria-label="leiser"' + (i ? '' : ' disabled') + '>−</button><span class="fs-v" aria-label="Stufe ' + i + ' von 5">' + [1, 2, 3, 4, 5].map(n => '<i' + (n <= i ? ' class="on"' : '') + '></i>').join('') + '</span><button type="button" class="ib" data-act="fsLaut" data-d="' + d.id + '" data-r="1" aria-label="lauter"' + (i < 5 ? '' : ' disabled') + '>+</button></div>' +
       this.schalt('fsKids', s.k, '🧒 Kids-Modus', '', 'data-d="' + d.id + '"') + this.appzeile(d) + this.pfeil('fsGer', '⚙️ Mehr zu diesem Tablet', d.ro === 'wall' ? 'Nachtruhe, Bildschirm, Ansagen' : 'Ansagen, Vollbild', 'data-d="' + d.id + '"') + '</div>';
   },
-  /* die eigene App fürs Kinder-Tablet (89t): anbieten, oder wie es dort steht */
+  /* die eigene App (89t): anbieten, oder wie es dort steht */
   appzeile(d) {
-    if (d.ro === 'wall' || !/Fire|Tablet/.test(d.ty || '')) return ''; const u = d.hz, x = 'data-d="' + d.id + '"'; if (!d.hu) return this.pfeil('huInfo', '📱 Eigene App für dieses Tablet', 'Klingelt auch, wenn der Planer zu ist', x);
-    if (d.hu < HU_NR) return this.pfeil('huZeig', '📱 Eigene App', 'Es gibt eine neue Fassung. Antippen, dann geht es am Tablet weiter', x);
-    const f = String((u || {}).f || '').split(',').filter(Boolean); return u && f.length ? this.pfeil('huZeig', '📱 Eigene App', '⚠️ Dort ' + (f.length > 1 ? 'fehlen noch ' + f.length + ' Schritte' : 'fehlt noch ein Schritt') + '. Antippen, dann zeigt ihn das Tablet', x) : '<div class="fs-z2"><span>📱 Eigene App<small>' + (u && !u.an ? 'Klingeln ist unter „Mehr zu diesem Tablet“ ausgeschaltet' : 'Klingelt auch, wenn der Planer zu ist') + '</small></span><span class="fs-ok">✓</span></div>';
+    const wa = d.ro === 'wall'; if (!/Fire|Tablet/.test(d.ty || '')) return ''; const u = d.hz, x = 'data-d="' + d.id + '"'; if (!d.hu) return this.pfeil('huInfo', '📱 Eigene App für dieses Tablet', wa ? 'Startet nach einem Neustart von selbst und geht bei der Haustür an' : 'Klingelt auch, wenn der Planer zu ist', x);
+    if (d.hu < HU_MIN[wa ? 'w' : 'k']) return this.pfeil('huZeig', '📱 Eigene App', 'Es gibt eine neue Fassung. Antippen, dann geht es am Tablet weiter', x);
+    const f = String((u || {}).f || '').split(',').filter(Boolean); return u && f.length ? this.pfeil('huZeig', '📱 Eigene App', '⚠️ Dort ' + (f.length > 1 ? 'fehlen noch ' + f.length + ' Schritte' : 'fehlt noch ein Schritt') + '. Antippen, dann zeigt ihn das Tablet', x) : '<div class="fs-z2"><span>📱 Eigene App<small>' + (wa ? 'Startet von selbst und passt auf Haustür, Wecker und Anrufe auf' : u && !u.an ? 'Klingeln ist unter „Mehr zu diesem Tablet“ ausgeschaltet' : 'Klingelt auch, wenn der Planer zu ist') + '</small></span><span class="fs-ok">✓</span></div>';
   },
   html() {
     const l = this.geraete(), hat = new Set(), pets = !!setting('pets', true), sw = (k, on, t, h) => this.schalt('fsSw', on, t, h, 'data-k="' + k + '"');
@@ -24104,12 +24155,12 @@ ACT.fsSw = a => Fern.darf(() => { const k = a.dataset.k, an = { vcKids: () => Ru
 ACT.fsGer = a => Fern.darf(() => {
   const id = a.dataset.d, d = Fern.geraete().find(x => x.id === id); if (!d) return; const wand = d.ro === 'wall', w = k => Fern.wert(id, k), opt = [[0, 'nie'], [2, '2 Minuten'], [5, '5 Minuten'], [10, '10 Minuten'], [30, '30 Minuten']];
   const html = () => w('kp') === undefined ? '<p>Öffne den Familienplaner einmal auf dem Tablet. Dann stehen hier seine Einstellungen.</p>'
-    : (wand ? F.sw('nr', w('nr'), '🌙 Nachtruhe', 'Bildschirm nachts schwarz mit kleiner Uhr') + (w('nr') ? '<div class="row fs-uhr"><label class="lbl">von<input class="inp" type="time" name="na" value="' + esc(w('na')) + '"></label><label class="lbl">bis<input class="inp" type="time" name="nb" value="' + esc(w('nb')) + '"></label></div>' + F.sw('ns', w('ns'), 'Ganz schwarz (ohne Uhr)') : '') +
-      F.sw('kp', w('kp'), '💡 Bildschirm anlassen', 'Damit Kalender, Wecker und Haustür immer laufen') + '<label class="lbl">Ohne Berührung zurück zur Startseite nach<select class="inp" name="hm">' + opt.map(([v, t]) => '<option value="' + v + '"' + (+w('hm') === v ? ' selected' : '') + '>' + t + '</option>').join('') + '</select></label><h5 class="mh">Im Kids-Modus</h5>' : '') +
+    : (wand ? F.sw('nr', w('nr'), '🌙 Nachtruhe', 'Bildschirm nachts schwarz mit kleiner Uhr') + (w('nr') ? '<div class="row fs-uhr"><label class="lbl">von<input class="inp" type="time" name="na" value="' + esc(w('na')) + '"></label><label class="lbl">bis<input class="inp" type="time" name="nb" value="' + esc(w('nb')) + '"></label></div>' + F.sw('ns', w('ns'), 'Ganz schwarz (ohne Uhr)') + (d.hu && w('nd') !== undefined ? F.sw('nd', w('nd'), 'Bildschirm nachts ganz aus', 'Geht morgens von selbst wieder an, und nachts bei Haustür, Wecker und Anruf') : '') : '') +
+      F.sw('kp', w('kp'), '💡 Bildschirm anlassen', 'Damit Kalender, Wecker und Haustür immer laufen') + '<label class="lbl">Ohne Berührung zurück zur Startseite nach<select class="inp" name="hm">' + opt.map(([v, t]) => '<option value="' + v + '"' + (+w('hm') === v ? ' selected' : '') + '>' + t + '</option>').join('') + '</select></label>' + (d.hu && w('zu') !== undefined ? '<label class="lbl">Andere App offen? Zurück zum Planer nach<select class="inp" name="zu">' + opt.map(([v, t]) => '<option value="' + v + '"' + (+w('zu') === v ? ' selected' : '') + '>' + t + '</option>').join('') + '</select></label>' : '') + '<h5 class="mh">Im Kids-Modus</h5>' : '') +
       F.sw('sa', w('sa'), '📣 Erinnerungen und Lob ansagen') + (w('vs') === undefined ? '' : F.sw('vs', w('vs'), '🙈 Beim Verstecken mitmachen', 'Das Fabelwesen der Kinder darf hier auftauchen und rufen')) + F.sw('ta', w('ta'), '🎤 Gesprächsmodus', 'Nach jeder Antwort hört das Tablet gleich wieder zu') + F.sw('vo', w('vo'), '📱 Vollbild', 'Adressleiste und Reiter verschwinden bei der ersten Berührung' + (w('vo') ? { 0: '. <b>Gerade noch zu sehen:</b> einmal aufs Bild tippen', 1: '. <b>Gerade weg</b>', 2: '. <b>Dieser Browser lässt es gerade nicht zu</b>' }[(getP(S(), 'dev/' + id + '/z') || {}).vf] || '' : '')) + (wand || w('kr') === undefined || !/Fire|Tablet/.test(d.ty || '') ? '' : (d.hu ? F.sw('kr', w('kr'), '📞 Klingeln, auch wenn der Planer zu ist', 'Das macht die eigene App, laut mit Ansage') : F.sw('kr', w('kr'), '📞 Auch bei dunklem Bildschirm klingeln', 'Von 7 bis 20 Uhr im Kids-Modus, laut mit Ansage. Braucht etwas mehr Akku')));
   const sh = Sheet.open({ title: '⚙️ ' + esc(Fern.name(d)), small: true, cls: 'fs-ger', html: html() }); Fern.ping(id); let da = w('kp') !== undefined;
   const iv = setInterval(() => { if (!document.contains(sh.el)) return clearInterval(iv); if (!da && w('kp') !== undefined) { da = true; sh.set(html()); } }, 700);
-  sh.el.addEventListener('change', e => { const t = e.target, k = t.name; if (!FERN_G[k]) return; const v = t.type === 'checkbox' ? (t.checked ? 1 : 0) : k === 'hm' ? +t.value : t.value; if (!FERN_G[k][2](v)) return; Fern.stelle(id, k, v); if (k === 'nr') sh.set(html()); });
+  sh.el.addEventListener('change', e => { const t = e.target, k = t.name; if (!FERN_G[k]) return; const v = t.type === 'checkbox' ? (t.checked ? 1 : 0) : k === 'hm' || k === 'zu' ? +t.value : t.value; if (!FERN_G[k][2](v)) return; Fern.stelle(id, k, v); if (k === 'nr') sh.set(html()); });
 });
 ACT.fsLaut = a => Fern.darf(() => Fern.laut(a.dataset.d, +a.dataset.r));
 ACT.fsKids = a => Fern.darf(() => Fern.kids(a.dataset.d));
@@ -25273,7 +25324,7 @@ const Alerts = {
   queue(x) { this.q.push(x); if (!this.open) this.show(); },
   show() {
     let x = this.q.shift(); if (!x) { this.open = null; return; }
-    Night.hide(); Frame.stop();
+    Huelle.vor(x.alarm ? 'Wecker' : 'Erinnerung', !x.alarm); Night.hide(); Frame.stop();
     const t1 = x.task && Tk.get(x.task), single = t1 && Tk.members(t1, x.d).length === 1 && Tk.members(t1, x.d)[0] !== '_all';
     if (x.kind === 'tk' && !single) x = { ...x, kind: 'tk1' };
     const el = document.createElement('div'); el.className = 'alert-wrap' + (x.alarm ? ' alarm' : '');
@@ -25296,9 +25347,10 @@ const Alerts = {
 /* ===== Mitteilungen aufs Handy (Web Push über die Zwischenstation) ===== */
 const Push = {
   worker() { return String(setting('worker', '') || '').replace(/\/+$/, ''); },
-  supported() { return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window; },
+  supported() { return !Huelle.da && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window; },
   active() { return !!(this.worker() && D.pushOn && getP(S(), 'push/subs/' + D.id) && typeof Notification !== 'undefined' && Notification.permission === 'granted'); },
   panel() {
+    if (Huelle.da) { const f = Huelle.fehlt(Huelle.stand()); return '<p>' + (f.length ? '⚠️ Der App fehlt noch etwas, damit sie sich hier immer melden kann.' : '✓ Das macht hier die eigene App: Anrufe' + (isWall() ? ', Haustür, Wecker und Timer melden sich' : ' klingeln') + ' auch, wenn der Planer zu ist.') + '</p><div class="row"><button type="button" class="btn ' + (f.length ? 'pri' : 'ghost') + '" data-act="huHier">📱 Was die App darf</button></div>'; }
     if (!this.worker()) return '<p class="hint">Dafür zuerst unten die <b>Zwischenstation</b> eintragen.</p>';
     if (isIOS && !isStandalone()) return '<p>Auf dem iPhone gehen Mitteilungen nur in der App vom Home-Bildschirm: In Safari <b>Teilen → Zum Home-Bildschirm</b>, dann die App von dort öffnen.</p>';
     if (!this.supported()) return '<p class="hint">Dieses Gerät/dieser Browser unterstützt keine Mitteilungen.</p>';
@@ -26970,7 +27022,7 @@ const Prn = {
     this.save();
   },
   save() { const f = this.job && this.job.file; if (!f) return; const a = document.createElement('a'), u = URL.createObjectURL(f); a.href = u; a.download = f.name; a.style.display = 'none'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); toast('PDF gespeichert: ' + esc(f.name)); },
-  print() { if (this.viaShare() || typeof window.print !== 'function') { this.share(); return; } try { window.print(); } catch (e) { this.share(); } },
+  print() { const f = this.job && this.job.file; if (Huelle.da && !f) { toast('Einen Moment – die Seiten werden noch vorbereitet.'); return; } if (f && Huelle.drucke(f, !document.querySelector('#prn.hoch'))) return; if (this.viaShare() || typeof window.print !== 'function') { this.share(); return; } try { window.print(); } catch (e) { this.share(); } },
   close() { const el = document.getElementById('prn'); if (el) { el.querySelectorAll('canvas').forEach(c => { c.width = c.height = 0; }); el.remove(); } document.body.classList.remove('prn-on'); this.job = null; }
 };
 ACT.prnOpen = () => {
@@ -28737,7 +28789,8 @@ const Zs = {
     else add('ph', 0, '🖼️', 'Fotos und Bilder', 'Wird in einer der nächsten Nächte gezählt.');
     /* Mitteilungen auf diesem Gerät */
     if (!isCar()) {
-      if (!Push.supported()) add('push', 0, '🔔', 'Mitteilungen auf diesem Gerät', isIOS && !isStandalone() ? 'Gehen am iPhone nur in der App vom Home-Bildschirm.' : 'Dieses Gerät kann keine Mitteilungen.');
+      if (Huelle.da) { const f = Huelle.fehlt(Huelle.stand()).length; add('push', f ? 1 : 0, '📱', 'Eigene App auf diesem Gerät', f ? (f > 1 ? 'Es fehlen noch ' + f + ' Erlaubnisse' : 'Es fehlt noch eine Erlaubnis') + ', damit sie sich immer melden kann.' : 'Alles erlaubt – Anrufe' + (isWall() ? ', Haustür und Wecker' : '') + ' kommen auch an, wenn der Planer zu ist.', f ? { fix: ['Ansehen', 'huHier'] } : null); }
+      else if (!Push.supported()) add('push', 0, '🔔', 'Mitteilungen auf diesem Gerät', isIOS && !isStandalone() ? 'Gehen am iPhone nur in der App vom Home-Bildschirm.' : 'Dieses Gerät kann keine Mitteilungen.');
       else if (Push.active()) add('push', 0, '🔔', 'Mitteilungen auf diesem Gerät', 'Eingeschaltet' + (Push.lastGot() ? ' – zuletzt angekommen ' + this.ago(Push.lastGot().at) : '') + '.');
       else if (D.pushOn) add('push', 1, '🔔', 'Mitteilungen auf diesem Gerät', 'Eingeschaltet, aber die Anmeldung fehlt – die App erneuert sie gerade.', { fix: ['Testen', 'pushTest'] });
       else add('push', 0, '🔔', 'Mitteilungen auf diesem Gerät', 'Ausgeschaltet – Erinnerungen kommen hier nur bei offener App.', { fix: ['Einstellungen', 'go', 'einstellungen'] });
@@ -29414,7 +29467,7 @@ Vt.zeigen = async function (v) {
   if (!v.pf) { toast('Lade …', { id: 'vtorig', ms: 1500 }); const U = (await Promise.all(ids.map(i => Tres.get(i)))).filter(Boolean); if (!U.length) return toast('Die Seiten lassen sich gerade nicht laden', { bad: true }); return Pro.gross(U.map(u => [u, u]), 0, v.t); }
   toast('Öffne das PDF …'); const u = await Tres.get(v.pf); if (!u) return toast('Das PDF lässt sich gerade nicht laden', { bad: true }); const F1 = new File([Tres.u8(u.slice(u.indexOf(',') + 1))], (v.pn || v.t + '.pdf').replace(/[^\p{L}\d ._()-]/gu, ' '), { type: 'application/pdf' }), url = URL.createObjectURL(F1); setTimeout(() => URL.revokeObjectURL(url), 10 * 60000);
   let teil = false; try { teil = !!(navigator.canShare && navigator.canShare({ files: [F1] })); } catch (e) { }
-  const s = Sheet.open({ title: '📄 ' + esc(F1.name), small: true, html: '<div class="vt-knopf">' + (Prn.viaShare() && teil ? '' : '<a class="btn pri wide" href="' + url + '" target="_blank" rel="noopener">Öffnen</a>') + (teil ? '<button type="button" class="btn ' + (Prn.viaShare() ? 'pri' : 'ghost') + ' wide" data-x="t">📤 Ansehen oder teilen</button>' : '<a class="btn ghost wide" href="' + url + '" download="' + esc(F1.name) + '">Speichern</a>') + '</div>' });
+  const s = Sheet.open({ title: '📄 ' + esc(F1.name), small: true, html: '<div class="vt-knopf">' + (Prn.viaShare() && teil ? '' : '<a class="btn pri wide" href="' + url + '" target="_blank" rel="noopener" data-n="' + esc(F1.name) + '">Öffnen</a>') + (teil ? '<button type="button" class="btn ' + (Prn.viaShare() ? 'pri' : 'ghost') + ' wide" data-x="t">📤 Ansehen oder teilen</button>' : '<a class="btn ghost wide" href="' + url + '" download="' + esc(F1.name) + '">Speichern</a>') + '</div>' });
   s.el.addEventListener('click', e => { if (e.target.closest('[data-x="t"]')) navigator.share({ files: [F1] }).catch(() => { }); });
 };
 
@@ -30549,36 +30602,50 @@ const Frisch = {
 };
 const checkVersion = () => Frisch.pruef();
 
-/* ===== Die eigene App fürs Kinder-Tablet, zweiter Teil: einrichten, umziehen, klingeln (Anfang: 000_huelle.js) ===== */
+/* ===== Die eigene App für die Tablets, zweiter Teil: einrichten, umziehen, klingeln (Anfang: 000_huelle.js) ===== */
 Object.assign(Huelle, {
   stand() { try { return this.z = JSON.parse(Planer.stand()); } catch (e) { return this.z || {}; } },
-  /* für wen dieses Gerät klingelt: Der Dienst der App hört nur auf „wer ruft gerade wen an“ */
+  /* für wen dieses Gerät klingelt: Der Dienst der App hört nur auf „wer ruft gerade wen an“. An der Wand dazu: wann der Planer von selbst zurückkommt und ob der Bildschirm anbleibt */
   melden() {
-    if (!this.da || !D.fk) return; const c = JSON.stringify({ db: DB_URL, fk: D.fk, id: D.id, m: isWall() ? '' : D.m || '', w: isWall() ? 1 : 0, an: D.horch !== false && !isCar() && (isWall() || D.m) ? 1 : 0 });
+    if (!this.da || !D.fk) return; const wa = isWall(), n = D.night || {}, c = JSON.stringify({ db: DB_URL, fk: D.fk, id: D.id, m: wa ? '' : D.m || '', w: wa ? 1 : 0, an: wa || (D.horch !== false && !isCar() && D.m) ? 1 : 0, ...(wa ? { zur: D.zur ?? 5, hell: D.keep !== false ? 1 : 0, aus: n.on && n.off ? 1 : 0, von: n.a || '22:00', bis: n.b || '06:00' } : {}) });
     if (c !== this.sig) { this.sig = c; Planer.einrichten(c); } const k = !!Kids.on(); if (k !== this.kd) { this.kd = k; Planer.kids(k); }
-    if (!Store.ready) return; const hz = this.kurz(), d = getP(S(), 'dev/' + D.id) || {}; if (d.hu !== hz.n || stable(d.hz || {}) !== stable(hz)) Store.upd('dev/' + D.id, { hu: hz.n, hz });
+    if (!Store.ready) return; if (D.pushOn) { D.pushOn = false; saveDev(); } if (getP(S(), 'push/subs/' + D.id)) Store.del('push/subs/' + D.id);      // Mitteilungen des alten Browsers: Hier meldet jetzt die App
+    const hz = this.kurz(), d = getP(S(), 'dev/' + D.id) || {}; if (d.hu !== hz.n || stable(d.hz || {}) !== stable(hz)) Store.upd('dev/' + D.id, { hu: hz.n, hz });
   },
   klingelt(id) { if (this.da) Planer.klingelt(id); },
   ruhe(gespraech) { if (this.da) Planer.ruhe(!!gespraech); },
+  /* das Tablet an der Wand in der App (ab Fassung 2) */
+  wand() { return this.da && this.nr >= 2 && isWall(); },
+  /* Haustür, Wecker, Timer: Liegt der Planer hinter etwas anderem oder ist der Bildschirm aus, holt ihn die App nach vorn. Wartet, bis er zu sehen ist (höchstens fünf Sekunden). sanft (Erinnerungen): nur bei dunklem Bildschirm – wer gerade etwas anderes anschaut, hört sie nur */
+  async vor(warum, sanft) { if (!this.wand() || document.visibilityState === 'visible') return; Planer.vor(warum, !!sanft); if (sanft) return; for (let i = 0; i < 50 && document.visibilityState !== 'visible'; i++) await sleep(100); },
+  /* alle zehn Sekunden von der App: Im Hintergrund laufen die Uhren der Seite sonst nur noch selten */
+  takt() { if (!this.wand() || document.visibilityState === 'visible' || !D.fk || !Store.ready) return; try { Alerts.tick(); Tim.tick(); Night.check(); Bell.takt(); } catch (e) { Log.add('Takt: ' + e.message); } },
+  /* Helligkeit des Bildschirms, solange der Planer vorn ist: 0 bis 1, -1 = wie am Tablet eingestellt */
+  hell(v) { if (this.wand() && v !== this.hl) { this.hl = v; Planer.hell(v); } },
   /* was der App noch fehlt: [Schlüssel, Bild, Name, wozu] */
-  WUNSCH: [['kamera', '📷', 'Kamera und Mikrofon', 'Für Videoanrufe, Malen mit der Kamera und Sprechen'], ['vorn', '📲', 'Über anderen Apps einblenden', 'Damit der Anruf auch dann groß aufgeht, wenn gerade etwas anderes läuft'], ['akku', '🔋', 'Im Hintergrund wach bleiben', 'Damit es auch klingelt, wenn das Tablet lange dunkel lag'], ['meld', '🔔', 'Mitteilungen', 'Für den Hinweis „ruft an“'],
-    ['netz', '📶', '„Smart Suspend“ ausschalten', 'Sonst trennt das Tablet von selbst das WLAN, wenn es länger liegt. Unter Einstellungen → Akku']],
-  /* Smart Suspend gibt es nur auf Fire-Tablets, und die App kann nicht nachsehen: Das bestätigt ein Mensch */
-  hat(k, z) { return k === 'netz' ? devKind() !== 'Fire-Tablet' || !!LS.get('fp_hunetz', 0) : k === 'kamera' ? !!z.kamera && !!z.mikro : !!z[k]; },
-  fehlt(z = this.z || {}) { return this.WUNSCH.filter(([k]) => !this.hat(k, z) && !(this.nicht || {})[k]).map(x => x[0]); },
+  wunsch() {
+    const w = isWall(), z = this.z || {}, liste = z.sdk >= 30 ? '. In der Liste „Familienplaner“ antippen, Schalter an' : '';
+    return [['kamera', '📷', 'Kamera und Mikrofon', w ? 'Für Videoanrufe, Fotos und Sprechen' : 'Für Videoanrufe, Malen mit der Kamera und Sprechen'], ['vorn', '📲', 'Über anderen Apps einblenden', (w ? 'Damit der Planer nach einem Neustart und bei der Haustür von selbst aufgeht' : 'Damit der Anruf auch dann groß aufgeht, wenn gerade etwas anderes läuft') + liste],
+      ['akku', '🔋', 'Im Hintergrund wach bleiben', w ? 'Damit Haustür, Wecker und Anrufe immer ankommen' : 'Damit es auch klingelt, wenn das Tablet lange dunkel lag'], ['meld', '🔔', 'Mitteilungen', 'Für den Hinweis „ruft an“'],
+      ...(w ? [['pin', '🔓', 'Bildschirmsperre ohne PIN', 'Sonst wartet das Tablet nach einem Neustart erst auf die PIN']] : []), ...(devKind() === 'Fire-Tablet' ? [['netz', '📶', '„Smart Suspend“ ausschalten', 'Sonst trennt das Tablet von selbst das WLAN, wenn es länger liegt. Unter Einstellungen → Akku']] : [])];
+  },
+  /* Smart Suspend gibt es nur auf Fire-Tablets, und die App kann nicht nachsehen: Das bestätigt ein Mensch. Eine PIN darf auch bleiben */
+  hat(k, z) { return k === 'netz' ? !!LS.get('fp_hunetz', 0) : k === 'pin' ? !z.sperre || !!LS.get('fp_hupin', 0) : k === 'kamera' ? !!z.kamera && !!z.mikro : !!z[k]; },
+  fehlt(z = this.z || {}) { return this.wunsch().filter(([k]) => !this.hat(k, z) && !(this.nicht || {})[k]).map(x => x[0]); },
   /* kurzer Stand für „Tablet steuern“ auf den Handys der Eltern */
   kurz() { const z = this.stand(); return { n: z.nr || 1, f: this.fehlt(z).join(','), an: z.an ? 1 : 0, d: z.dienst && z.seit >= 0 && z.seit < 120 ? 1 : 0 }; },
-  gehtNicht(k) { (this.nicht = this.nicht || {})[k] = 1; LS.set('fp_hunicht', this.nicht); this.neu(); },
+  gehtNicht(k) { if (/^(drucken|teilen|oeffnen)$/.test(k)) return void toast('Das geht auf diesem Tablet gerade nicht.', { bad: true }); (this.nicht = this.nicht || {})[k] = 1; LS.set('fp_hunicht', this.nicht); this.neu(); },
   neu() { this.stand(); if (this.el) this.zeichne(); if (Store.ready && D.fk) this.melden(); },
 
   /* ---- In der App: die Erlaubnisse einmal geben ---- */
   einrichtung() {
     if (!this.da || this.el) return; this.nicht = LS.get('fp_hunicht', {}); this.stand(); const el = this.el = document.createElement('div'); el.className = 'hu-voll'; el.setAttribute('role', 'dialog'); el.innerHTML = '<div class="hu-k"></div>'; document.body.appendChild(el); this.zeichne();
-    el.addEventListener('click', e => { const b = e.target.closest('[data-x]'), x = b && b.dataset.x; if (!x) return; if (x === 'zu') { LS.del('fp_hunk'); el.remove(); this.el = null; this.melden(); Snd.ok(); return; } if (x === 'netz1') { LS.set('fp_hunetz', 1); Snd.ok(); return this.neu(); } if (x === 'netz') this.nz = 1; Planer.bitte(x); if (x === 'netz') setTimeout(() => this.neu(), 900); });
+    el.addEventListener('click', e => { const b = e.target.closest('[data-x]'), x = b && b.dataset.x; if (!x) return; if (x === 'zu') { LS.del('fp_hunk'); el.remove(); this.el = null; this.melden(); Snd.ok(); return; } if (x === 'netz1' || x === 'pin1') { LS.set('fp_hu' + x.slice(0, -1), 1); Snd.ok(); return this.neu(); } (this.war = this.war || {})[x] = 1; Planer.bitte(x); if (x === 'netz' || x === 'pin') setTimeout(() => this.neu(), 900); });
   },
   zeichne() {
-    const z = this.z || {}, f = this.fehlt(z), k = $('.hu-k', this.el), h = '<div class="hu-top"><span>📱</span><div><h2>Die App ist da</h2><p>' + (D.fk ? 'Alles von diesem Tablet ist mit umgezogen. ' : '') + (f.length ? 'Bitte einmal erlauben, was sie zum Klingeln braucht. Das macht am besten ein Erwachsener.' : 'Alles erlaubt. Ab jetzt klingelt es hier auch, wenn der Planer zu ist.') + '</p></div></div>'
-      + this.WUNSCH.filter(([x]) => x !== 'netz' || devKind() === 'Fire-Tablet').map(([x, e, t, w]) => { const ok = this.hat(x, z), nie = (this.nicht || {})[x]; return '<div class="hu-z' + (ok ? ' ok' : '') + '"><span>' + e + '</span><div><b>' + t + '</b><small>' + (nie && !ok ? 'Geht auf diesem Tablet nicht, die App kommt auch ohne aus.' : w) + '</small></div>' + (ok ? '<u>✓</u>' : nie ? '' : x === 'netz' ? '<button type="button" class="btn pri" data-x="' + (this.nz ? 'netz1">Ist aus' : 'netz">Öffnen') + '</button>' : '<button type="button" class="btn pri" data-x="' + x + '">Erlauben</button>') + '</div>'; }).join('')
+    const z = this.z || {}, wa = isWall(), war = this.war || {}, f = this.fehlt(z), k = $('.hu-k', this.el), h = '<div class="hu-top"><span>📱</span><div><h2>Die App ist da</h2><p>' + (D.fk ? 'Alles von diesem Tablet ist mit umgezogen. ' : '') + (f.length ? (wa ? 'Bitte einmal erlauben, was sie braucht.' : 'Bitte einmal erlauben, was sie zum Klingeln braucht. Das macht am besten ein Erwachsener.') : wa ? 'Alles erlaubt. Ab jetzt startet der Planer hier von selbst, auch nach einem Neustart. Das alte Symbol auf dem Startbildschirm könnt ihr löschen.' : 'Alles erlaubt. Ab jetzt klingelt es hier auch, wenn der Planer zu ist.') + '</p></div></div>'
+      + this.wunsch().map(([x, e, t, w]) => { const ok = this.hat(x, z), nie = (this.nicht || {})[x]; return '<div class="hu-z' + (ok ? ' ok' : '') + '"><span>' + e + '</span><div><b>' + t + '</b><small>' + (nie && !ok ? 'Geht auf diesem Tablet nicht, die App kommt auch ohne aus.' : w) + '</small></div>' + (ok ? '<u>✓</u>' : nie ? '' : x === 'netz' || x === 'pin' ? '<button type="button" class="btn pri" data-x="' + (war[x] ? x + '1">' + (x === 'pin' ? 'So lassen' : 'Ist aus') : x + '">Öffnen') + '</button>' : '<button type="button" class="btn pri" data-x="' + x + '">Erlauben</button>') + '</div>'
+        + (x === 'vorn' && !ok && war.vorn && z.sdk >= 33 ? '<p class="hu-w">Lehnt das Tablet das ab? Dann auf <b>App-Infos</b> tippen, oben rechts <b>⋮</b> → <b>Eingeschränkte Einstellungen zulassen</b>. Danach hier noch einmal auf Erlauben. <button type="button" class="btn ghost sm" data-x="info">App-Infos</button></p>' : ''); }).join('')
       + '<div class="row end">' + (f.length ? '<button type="button" class="btn ghost" data-x="zu">Später</button>' : '<button type="button" class="btn pri big" data-x="zu">Fertig</button>') + '</div>'; if (k._h !== h) { k._h = h; k.innerHTML = h; }
   },
 
@@ -30594,16 +30661,17 @@ Object.assign(Huelle, {
   paket() { const o = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (/^fp_(dev|petgm|fs|hunicht|hunetz|gelb|night|lnl)$/.test(k)) o[k] = localStorage.getItem(k); } return btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); },
   ziel() { return 'intent://umzug?d=' + this.paket() + '#Intent;scheme=familienplaner;package=' + HU_PAKET + ';end'; },
   zeig() {
-    if (this.da) return (this.stand().nr || 1) < HU_NR ? this.neuere() : this.einrichtung(); if (this.el) return; const el = this.el = document.createElement('div'); el.className = 'hu-voll'; el.setAttribute('role', 'dialog'); const silk = /\bSilk\/|\bKF[A-Z]{3,6}\b/.test(navigator.userAgent), br = silk ? 'Silk' : 'der Browser';
-    el.innerHTML = '<div class="hu-k"><div class="hu-top"><span>📱</span><div><h2>Eigene App für dieses Tablet</h2><p>Sie klingelt auch, wenn der Planer zu ist, und die Leiste vom Browser ist weg. Drei Schritte, etwa zwei Minuten.</p></div></div>' + (this.alt() ? '<p class="hu-w">Dieses Tablet hat noch Android ' + /Android (\d+)/.exec(navigator.userAgent)[1] + '. Die App braucht mindestens Android 7. Hier bleibt es leider beim Browser.</p><div class="row end"><button type="button" class="btn pri" data-x="zu">Schließen</button></div></div>'
-      : '<ol class="hu-s"><li><b>App laden</b><p>Fragt ' + br + ' nach oder warnt vor der Datei: <b>Herunterladen</b> oder <b>OK</b>. Sie kommt von eurem Familienplaner.</p><a class="btn pri big" href="./' + HU_DATEI + '" download="' + HU_DATEI + '">⬇️ App laden</a></li><li><b>Installieren</b><p>Wisch vom oberen Rand nach unten und tipp auf die geladene Datei' + (silk ? ', oder in Silk: <b>☰ → Downloads</b>' : '') + '. Beim ersten Mal fragt das Tablet, ob ' + br + ' Apps installieren darf: <b>Einstellungen</b>, den Schalter an, einmal zurück, dann <b>Installieren</b>. Danach hierher zurückkommen, noch nicht auf „Öffnen“ tippen.</p></li><li><b>Umziehen</b><p>Die App übernimmt alles von hier: das Kind, den Kids-Modus und die Einstellungen. Du musst nichts eintippen.</p><a class="btn pri big" href="' + esc(this.ziel()) + '" data-x="um">📲 In die App umziehen</a><p class="hint hu-n" hidden>Hat sich nichts geöffnet? <a class="hu-2" href="familienplaner://umzug?d=' + esc(this.paket()) + '">Hier noch einmal versuchen</a>. Klappt es auch damit nicht, öffne auf dem Startbildschirm die App <b>Familienplaner</b>, tipp auf <b>Mit meiner Familie verbinden</b> und gib den Familien-Code ein. Er steht auf deinem Handy unter Mehr → Einstellungen → Handys verbinden. Wähle dann als Person das Kind aus.</p></li></ol><div class="row end"><button type="button" class="btn ghost" data-x="zu">Später</button></div></div>');
+    const wa = isWall(); if (this.da) return (this.stand().nr || 1) < HU_MIN[wa ? 'w' : 'k'] ? this.neuere() : this.einrichtung(); if (this.el) return; const el = this.el = document.createElement('div'); el.className = 'hu-voll'; el.setAttribute('role', 'dialog'); const silk = /\bSilk\/|\bKF[A-Z]{3,6}\b/.test(navigator.userAgent), br = silk ? 'Silk' : 'der Browser';
+    el.innerHTML = '<div class="hu-k"><div class="hu-top"><span>📱</span><div><h2>Eigene App für dieses Tablet</h2><p>' + (wa ? 'Der Planer startet dann nach einem Neustart von selbst, geht bei der Haustür an und kommt von allein wieder nach vorn. Drei Schritte, etwa drei Minuten.' : 'Sie klingelt auch, wenn der Planer zu ist, und die Leiste vom Browser ist weg. Drei Schritte, etwa zwei Minuten.') + '</p></div></div>' + (wa && !this.alt() ? '<p class="hu-w">Ist der Planer angeheftet? Dann erst lösen: <b>Zurück</b> und <b>Übersicht</b> gleichzeitig gedrückt halten.</p>' : '') + (this.alt() ? '<p class="hu-w">Dieses Tablet hat noch Android ' + /Android (\d+)/.exec(navigator.userAgent)[1] + '. Die App braucht mindestens Android 7. Hier bleibt es leider beim Browser.</p><div class="row end"><button type="button" class="btn pri" data-x="zu">Schließen</button></div></div>'
+      : '<ol class="hu-s"><li><b>App laden</b><p>Fragt ' + br + ' nach oder warnt vor der Datei: <b>Herunterladen</b> oder <b>OK</b>. Sie kommt von eurem Familienplaner.</p><a class="btn pri big" href="./' + HU_DATEI + '" download="' + HU_DATEI + '">⬇️ App laden</a></li><li><b>Installieren</b><p>Wisch vom oberen Rand nach unten und tipp auf die geladene Datei' + (silk ? ', oder in Silk: <b>☰ → Downloads</b>' : '') + '. Beim ersten Mal fragt das Tablet, ob ' + br + ' Apps installieren darf: <b>Einstellungen</b>, den Schalter an, einmal zurück, dann <b>Installieren</b>.' + (silk ? '' : ' Warnt Google Play Protect: <b>Weitere Details</b> → <b>Trotzdem installieren</b>.') + ' Danach hierher zurückkommen, noch nicht auf „Öffnen“ tippen.</p></li><li><b>Umziehen</b><p>Die App übernimmt alles von hier: ' + (wa ? 'eure Familie, die Einstellungen und die Nachtruhe' : 'das Kind, den Kids-Modus und die Einstellungen') + '. Du musst nichts eintippen.</p><a class="btn pri big" href="' + esc(this.ziel()) + '" data-x="um">📲 In die App umziehen</a><p class="hint hu-n" hidden>Hat sich nichts geöffnet? <a class="hu-2" href="familienplaner://umzug?d=' + esc(this.paket()) + '">Hier noch einmal versuchen</a>. Klappt es auch damit nicht, öffne auf dem Startbildschirm die App <b>Familienplaner</b>, tipp auf <b>Mit meiner Familie verbinden</b> und gib den Familien-Code ein. Er steht auf deinem Handy unter Mehr → Einstellungen → Handys verbinden. ' + (wa ? 'Wähle dann <b>Tablet an der Wand</b>.' : 'Wähle dann als Person das Kind aus.') + '</p></li></ol><div class="row end"><button type="button" class="btn ghost" data-x="zu">Später</button></div></div>');
     document.body.appendChild(el); el.addEventListener('click', e => { const b = e.target.closest('[data-x]'), x = b && b.dataset.x; if (x === 'zu') { el.remove(); this.el = null; } if (x === 'um') { const da = () => document.visibilityState === 'visible' && this.el === el; setTimeout(() => { if (!da()) return; const f = document.createElement('iframe'); f.hidden = true; f.src = 'familienplaner://umzug?d=' + this.paket(); el.appendChild(f); }, 1500); setTimeout(() => { const n = $('.hu-n', el); if (n && da()) n.hidden = false; }, 3500); } });      // kennt der Browser die erste Schreibweise nicht, still die zweite versuchen
   },
   /* Der Browser merkt, dass dieses Tablet jetzt in der App läuft: Er hört auf, damit nicht beide klingeln */
   abgeloest() {
     if (this.da || !Store.ready || !D.fk) return; const n = getP(S(), 'dev/' + D.id + '/hu'), da = !!this.ab; if (!n) { if (da) { this.ab.remove(); this.ab = null; } return; } if (da) return; if (this.el) { this.el.remove(); this.el = null; }
     const el = this.ab = document.createElement('div'); el.className = 'hu-voll ab'; el.innerHTML = '<div class="hu-k"><div class="hu-top"><span>📲</span><div><h2>Hier läuft jetzt die App</h2><p>Dieses Tablet ist in die App „Familienplaner“ umgezogen. Den Browser brauchst du dafür nicht mehr.</p></div></div><div class="row end"><button type="button" class="btn ghost" data-x="doch">Doch den Browser nehmen</button><a class="btn pri big" href="intent://auf#Intent;scheme=familienplaner;package=' + HU_PAKET + ';end">App öffnen</a></div></div>'; document.body.appendChild(el);
-    el.addEventListener('click', e => { if (e.target.closest('[data-x="doch"]')) { Store.upd('dev/' + D.id, { hu: null, hz: null }); el.remove(); this.ab = null; } }); if (Horch.el) Horch.el.pause();
+    el.addEventListener('click', e => { if (e.target.closest('[data-x="doch"]')) { Store.upd('dev/' + D.id, { hu: null, hz: null }); el.remove(); this.ab = null; if (isWall()) { CamDash.sync(); toast('Mitteilungen für dieses Tablet bitte unter Mehr → Einstellungen wieder einschalten.', { ms: 8000 }); } } }); if (Horch.el) Horch.el.pause();
+    if (isWall()) { try { if (Cam.live) Cam.stop(true, '', true); CamDash.sync(); } catch (e) { } } if (D.pushOn) Push.disable().catch(() => { });      // sonst käme alles doppelt: in der App und als Mitteilung des Browsers
   },
   init() {
     if (this.da) { setInterval(() => this.melden(), 4000); setTimeout(() => this.melden(), 1200); if (LS.get('fp_hunk', 0) || !LS.get('fp_huok', 0)) setTimeout(() => { LS.set('fp_huok', 1); if (D.fk) this.einrichtung(); }, 1600); }
@@ -30613,8 +30681,11 @@ Object.assign(Huelle, {
 Huelle.init();
 ACT.huZeig = a => Fern.darf(() => { const id = a.dataset.d; Store.set('fs/' + id + '/ap', Date.now()); Fern.ping(id); toast('📱 Schau aufs Tablet, dort geht es weiter.', { ms: 6000 }); });
 ACT.huInfo = a => Fern.darf(() => {
-  const id = a.dataset.d, d = Fern.geraete().find(x => x.id === id); if (!d) return; const n = esc(Fern.name(d)); Fern.ping(id);
-  const sh = Sheet.open({ title: '📱 Eigene App für das Tablet', small: true, html: '<p>Statt im Browser läuft der Planer dort dann in einer eigenen kleinen App. Der Inhalt ist derselbe und bleibt von selbst aktuell.</p><ul><li><b>Es klingelt immer:</b> auch wenn der Planer zu oder der Bildschirm dunkel ist. Der Bildschirm geht an, und der Anruf steht groß da.</li><li><b>Keine Leiste vom Browser</b> mehr, und Zoomen geht nicht aus Versehen.</li><li><b>Alles zieht mit um:</b> das Kind, der Kids-Modus und die Einstellungen.</li></ul><p>Nimm das Tablet in die Hand. Der Planer muss dort offen sein, dann führt es dich durch drei Schritte.</p><p class="hint">Die App liegt nicht im Amazon-Shop. Das Tablet fragt deshalb einmal, ob es sie installieren darf. Sie enthält keine Werbung und keine Daten von euch.</p><div class="row end"><button type="button" class="btn ghost" data-x="0">Später</button><button type="button" class="btn pri" data-act="huZeig" data-d="' + esc(id) + '">Auf dem Tablet zeigen</button></div>' });
+  const id = a.dataset.d, d = Fern.geraete().find(x => x.id === id); if (!d) return; const wa = d.ro === 'wall'; Fern.ping(id);
+  const sh = Sheet.open({ title: '📱 Eigene App für das Tablet', small: true, html: '<p>Statt im Browser läuft der Planer dort dann in einer eigenen kleinen App. Der Inhalt ist derselbe und bleibt von selbst aktuell.</p><ul>' + (wa
+      ? '<li><b>Startet von selbst:</b> Nach einem Neustart ist der Planer gleich wieder da.</li><li><b>Haustür, Wecker, Anrufe:</b> Der Bildschirm geht an, auch wenn er dunkel war oder jemand eine andere App offen hat.</li><li><b>Kommt von allein zurück</b>, wenn jemand eine andere App offen gelassen hat. Vorher fragt ein Hinweis, ob es noch nicht passt.</li><li><b>Alles zieht mit um:</b> Einstellungen, Kameras und Nachtruhe.</li>'
+      : '<li><b>Es klingelt immer:</b> auch wenn der Planer zu oder der Bildschirm dunkel ist. Der Bildschirm geht an, und der Anruf steht groß da.</li><li><b>Keine Leiste vom Browser</b> mehr, und Zoomen geht nicht aus Versehen.</li><li><b>Alles zieht mit um:</b> das Kind, der Kids-Modus und die Einstellungen.</li>') +
+    '</ul><p>' + (wa ? 'Geh ans Tablet.' : 'Nimm das Tablet in die Hand.') + ' Der Planer muss dort offen sein, dann führt es dich durch drei Schritte.</p><p class="hint">Die App liegt in keinem Shop, sondern bei eurem Planer. Das Tablet fragt deshalb einmal, ob es sie installieren darf. Sie enthält keine Werbung und keine Daten von euch.</p><div class="row end"><button type="button" class="btn ghost" data-x="0">Später</button><button type="button" class="btn pri" data-act="huZeig" data-d="' + esc(id) + '">Auf dem Tablet zeigen</button></div>' });
   sh.el.addEventListener('click', e => { if (e.target.closest('[data-x="0"],[data-act="huZeig"]')) setTimeout(() => sh.close(), 30); });
 });
 ACT.huHier = () => Lock.need('ev', () => Huelle.zeig());
