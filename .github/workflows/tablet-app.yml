@@ -12,11 +12,12 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-      - name: Was gibt es hier?
+      - name: Bauen
         run: |
-          mkdir -p aus
-          { date; nproc; free -m | head -2; ls -la /dev/kvm; echo "SDK $ANDROID_HOME"; ls $ANDROID_HOME/build-tools $ANDROID_HOME/platforms; ls $ANDROID_HOME; java -version 2>&1; which python3 node npm; } > aus/umgebung.txt 2>&1 || true
-      - name: Ergebnis ablegen
+          export JAVA_HOME=${JAVA_HOME_17_X64:-$JAVA_HOME} PATH=${JAVA_HOME_17_X64:-$JAVA_HOME}/bin:$PATH
+          rm -rf aus; mkdir -p aus; NR=$(cat android/NUMMER)
+          { date; android/bauen.sh https://marvelous1010.github.io/Familienplaner/ $NR echt $PWD/aus/planer-roh.apk; } > aus/bau.txt 2>&1 && echo gut > aus/stand.txt || echo FEHLER > aus/stand.txt
+      - name: Ablegen
         run: |
           git config user.name "Claude"; git config user.email "noreply@anthropic.com"
-          git add -A aus; git commit -q -m "Ergebnis [skip ci]" || exit 0; git push -q origin HEAD:tablet-app
+          git add -A aus; git commit -q -m "Ergebnis [skip ci]" || exit 0; git push -q origin HEAD:tablet-app || true
