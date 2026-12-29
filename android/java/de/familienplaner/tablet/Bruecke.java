@@ -66,7 +66,7 @@ final class Bruecke {
   @JavascriptInterface public void einrichten(String j) { try { JSONObject o = new JSONObject(j); if (!o.optString("db").startsWith(BuildInfo.PROBE ? "http" : "https://")) return; Ein.setz(a.getApplicationContext(), o); } catch (Exception e) { Log.w(Ein.TAG, "einrichten: " + e); } }
 
   /** Die Seite klingelt jetzt selbst: Der Dienst wird still, der Ton der Seite laut genug */
-  @JavascriptInterface public void klingelt(String id) { Wache w = Wache.ich; if (w != null) w.still(id); lauter(true); a.sperre(true); }
+  @JavascriptInterface public void klingelt(String id) { Wache.selbst = id; Wache w = Wache.ich; if (w != null) w.still(id); lauter(true); a.sperre(true); }
   /** Anruf angenommen, abgelehnt oder vorbei */
   @JavascriptInterface public void ruhe(boolean gespraech) { Wache w = Wache.ich; if (w != null) w.still(""); if (!gespraech) { lauter(false); a.sperre(false); } }
 

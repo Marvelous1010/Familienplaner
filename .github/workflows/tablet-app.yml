@@ -2,7 +2,7 @@ name: Tablet-App bauen
 on:
   push:
     branches: [tablet-app]
-    paths: ['android/**', '.github/workflows/tablet-app.yml']
+    paths: ['android/**', 'probe/**', '.github/workflows/tablet-app.yml']
 permissions:
   contents: write
 concurrency: { group: tablet-app, cancel-in-progress: true }
@@ -15,9 +15,50 @@ jobs:
       - name: Bauen
         run: |
           export JAVA_HOME=${JAVA_HOME_17_X64:-$JAVA_HOME} PATH=${JAVA_HOME_17_X64:-$JAVA_HOME}/bin:$PATH
-          rm -rf aus; mkdir -p aus; NR=$(cat android/NUMMER)
-          { date; android/bauen.sh https://marvelous1010.github.io/Familienplaner/ $NR echt $PWD/aus/planer-roh.apk; } > aus/bau.txt 2>&1 && echo gut > aus/stand.txt || echo FEHLER > aus/stand.txt
-      - name: Ablegen
+          mkdir -p erg; NR=$(cat android/NUMMER)
+          { date; android/bauen.sh https://marvelous1010.github.io/Familienplaner/ $NR echt $PWD/erg/planer-roh.apk && android/bauen.sh http://localhost:8080/ $NR probe $PWD/erg/probe.apk; } > erg/bau.txt 2>&1 && echo gut > erg/stand.txt || echo FEHLER > erg/stand.txt
+      - uses: actions/upload-artifact@v4
+        with: { name: bau, path: erg }
+  probe:
+    needs: bauen
+    runs-on: ubuntu-latest
+    timeout-minutes: 32
+    strategy:
+      fail-fast: false
+      matrix:
+        android: [30, 34]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: bau, path: erg }
+      - name: Emulator
+        continue-on-error: true
         run: |
-          git config user.name "Claude"; git config user.email "noreply@anthropic.com"
-          git add -A aus; git commit -q -m "Ergebnis [skip ci]" || exit 0; git push -q origin HEAD:tablet-app || true
+          O=$PWD/p${{ matrix.android }}; mkdir -p $O; [ -f erg/probe.apk ] || exit 0
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules >/dev/null; sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
+          export PATH=$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH; IMG="system-images;android-${{ matrix.android }};google_apis;x86_64"
+          { yes | sdkmanager --install "emulator" "$IMG"; echo no | avdmanager create avd -n t -k "$IMG" -d "Nexus 7 2013" --force; } > $O/einrichten.txt 2>&1
+          printf 'hw.keyboard=yes\nhw.ramSize=3072\nhw.initialOrientation=landscape\n' >> ~/.android/avd/t.avd/config.ini
+          (emulator -avd t -no-window -gpu swiftshader_indirect -no-snapshot -no-boot-anim -camera-back emulated -camera-front emulated -memory 3072 -cores 3 > $O/emulator.txt 2>&1 &)
+          pip install -q websocket-client >/dev/null 2>&1 || pip install -q --break-system-packages websocket-client; which convert >/dev/null || sudo apt-get install -y -q imagemagick >/dev/null 2>&1
+          mkdir -p seite && unzip -q -o probe/seite.zip -d seite; (cd probe && python3 mock_rtdb.py 8090 > /dev/null 2>&1 &); (python3 probe/servers.py seite > /dev/null 2>&1 &)
+          timeout 300 adb wait-for-device; for i in $(seq 1 100); do [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && break; sleep 3; done; sleep 8; adb shell settings put global window_animation_scale 0; adb shell settings put system screen_off_timeout 600000; adb shell wm dismiss-keyguard
+          timeout 1300 python3 probe/ablauf.py $O erg/probe.apk > $O/ausgabe.txt 2>&1 || echo "Abbruch $?" >> $O/ausgabe.txt; tail -40 $O/ausgabe.txt; tail -5 $O/emulator.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'p${{ matrix.android }}', path: 'p${{ matrix.android }}' }
+  ablegen:
+    needs: [bauen, probe]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: tablet-app }
+      - uses: actions/download-artifact@v4
+        with: { path: neu }
+      - name: In den Zweig
+        run: |
+          rm -rf aus; mkdir aus; cp -r neu/bau/. aus/; rm -f aus/probe.apk; for p in 30 34; do [ -d neu/p$p ] && cp -r neu/p$p aus/; done
+          git config user.name "Claude"; git config user.email "noreply@anthropic.com"; git add -A aus; git commit -q -m "Ergebnis [skip ci]" || exit 0
+          for i in 1 2 3; do git push -q origin HEAD:tablet-app && break; git pull -q --rebase origin tablet-app; done || true

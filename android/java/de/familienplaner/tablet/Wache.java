@@ -43,6 +43,7 @@ public class Wache extends Service {
   static volatile boolean laeuft;
   static volatile long verbunden;
   static volatile Wache ich;
+  static volatile String selbst = "";                        // diesen Anruf klingelt die offene Seite schon selbst
 
   private final Handler h = new Handler(Looper.getMainLooper());
   private Thread faden;
@@ -163,9 +164,10 @@ public class Wache extends Service {
   }
 
   private void klingel(final String id, String wer) {
-    ruf = id; Log.i(Ein.TAG, "klingelt " + id);
+    ruf = id; Log.i(Ein.TAG, "klingelt " + id + (id.equals(selbst) ? " (in der Seite)" : ""));
     final Haupt a = Haupt.offen; boolean vorn = a != null && a.vorn && a.geladen;
-    if (vorn) { a.schau(id); h.postDelayed(() -> { if (id.equals(ruf) && ton == null) los(id, true); }, 2800); }      // die offene App klingelt selbst; tut sie es nicht, übernimmt der Dienst
+    if (id.equals(selbst)) { /* die Seite war schneller */ }
+    else if (vorn) { a.schau(id); h.postDelayed(() -> { if (id.equals(ruf) && ton == null && !id.equals(selbst)) los(id, true); }, 2800); }      // die offene App klingelt selbst; tut sie es nicht, übernimmt der Dienst
     else { los(id, false); auf(id, wer); }
     h.postDelayed(() -> { if (id.equals(ruf)) { fertig.add(id); aus(); } }, DAUER);
     h.postDelayed(this::nachsehen, 5000);
@@ -199,7 +201,7 @@ public class Wache extends Service {
   }
 
   /** Die App klingelt jetzt selbst (oder jemand hat angenommen, abgelehnt, aufgelegt): hier still werden */
-  void still(final String id) { h.post(() -> { if (id == null || id.isEmpty() || id.equals(ruf)) { String r = ruf; tonAus(); if (id == null || id.isEmpty()) { if (!r.isEmpty()) fertig.add(r); aus(); } } }); }
+  void still(final String id) { h.post(() -> { if (id == null || id.isEmpty() || id.equals(ruf)) { String r = ruf; tonAus(); if (id == null || id.isEmpty()) { if (!r.isEmpty()) fertig.add(r); if (!selbst.isEmpty()) { fertig.add(selbst); selbst = ""; } aus(); } } }); }
 
   private void tonAus() {
     if (ton != null) { try { ton.stop(); } catch (Exception e) { /* lief nicht */ } ton.release(); ton = null; }
