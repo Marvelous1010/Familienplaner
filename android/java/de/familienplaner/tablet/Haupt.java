@@ -41,6 +41,7 @@ import java.util.regex.Pattern;
 public class Haupt extends Activity {
   static volatile Haupt offen;
   volatile boolean vorn, geladen, kinder, wachAn;
+  volatile boolean wachVor;                                    // wollte die Seite den Bildschirm anlassen, als er ausging? Dann war es jemand mit der Taste
   volatile boolean oben;                                       // der Planer liegt obenauf, nur der Bildschirm ist aus
   boolean wand;                                                // Tablet an der Wand: Die Seite läuft auch im Hintergrund weiter und liegt über dem Sperrbildschirm
   private boolean gegangen, fotoWartet;
@@ -131,7 +132,7 @@ public class Haupt extends Activity {
   /** Helligkeit nur für den Planer: 0 bis 1, darunter = wie am Tablet eingestellt */
   void hell(final float v) { runOnUiThread(() -> { WindowManager.LayoutParams p = getWindow().getAttributes(); p.screenBrightness = v < 0 ? WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE : Math.max(.004f, Math.min(1f, v)); getWindow().setAttributes(p); }); }
 
-  private boolean bildschirm() { return ((PowerManager) getSystemService(POWER_SERVICE)).isInteractive(); }
+  boolean bildschirm() { return ((PowerManager) getSystemService(POWER_SERVICE)).isInteractive(); }
 
   // ---------- Lebt die Seite noch? (nur an der Wand, alle zehn Sekunden) ----------
   boolean lebt() { return geladen && SystemClock.elapsedRealtime() - antwort < 40000; }
@@ -159,7 +160,7 @@ public class Haupt extends Activity {
   @Override public void onWindowFocusChanged(boolean da) { super.onWindowFocusChanged(da); if (da) voll(); }
   @Override protected void onResume() { super.onResume(); offen = this; vorn = true; oben = gegangen = false; an(); voll(); br.melde(); }
   @Override protected void onUserLeaveHint() { super.onUserLeaveHint(); gegangen = true; }
-  @Override protected void onPause() { vorn = false; oben = !gegangen && !bildschirm(); super.onPause(); }
+  @Override protected void onPause() { vorn = false; wachVor = wachAn; oben = !gegangen && !bildschirm(); super.onPause(); }
   /* im Hintergrund ruht die Seite (auf Anrufe passt der Dienst auf) – außer mitten in einem Gespräch und am Tablet an der Wand */
   @Override protected void onStop() { super.onStop(); if (!gegangen && !bildschirm()) oben = true; if (!wachAn && !wand) { web.onPause(); web.pauseTimers(); } }
   @Override protected void onStart() { super.onStart(); an(); }

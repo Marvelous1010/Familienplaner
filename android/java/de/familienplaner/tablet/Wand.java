@@ -81,7 +81,7 @@ final class Wand {
     if (morgen && !hell && e.hell) { hole(true, "Morgen", ""); return; }
     if (a != null && a.vorn && hell) { weg = dunkel = 0; hinweisWeg(); return; }
     if (a != null && a.oben) {                                    // der Planer liegt obenauf, nur der Bildschirm ist aus: Das war jemand mit der Taste – oder die Nachtruhe
-      weg = 0; hinweisWeg(); if (hell || nacht || !e.hell || a.wachAn) { dunkel = 0; return; }
+      weg = 0; hinweisWeg(); if (hell || nacht || !e.hell || a.wachVor) { dunkel = 0; return; }
       if (dunkel == 0) dunkel = t; else if (t - dunkel > 30000) { dunkel = 0; hole(true, "Bildschirm soll an bleiben", ""); }
       return;
     }
@@ -124,7 +124,7 @@ final class Wand {
   private int dp(float v) { return Math.round(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v, w.getResources().getDisplayMetrics())); }
 
   private TextView knopf(String t, int farbe, int schrift, View.OnClickListener l) {
-    TextView k = new TextView(w); k.setText(t); k.setTextColor(schrift); k.setTextSize(17); k.setTypeface(Typeface.DEFAULT_BOLD); k.setGravity(Gravity.CENTER); k.setPadding(dp(20), dp(12), dp(20), dp(12));
+    TextView k = new TextView(w); k.setText(t); k.setTextColor(schrift); k.setTextSize(17); k.setTypeface(Typeface.DEFAULT_BOLD); k.setGravity(Gravity.CENTER); k.setPadding(dp(18), dp(12), dp(18), dp(12)); k.setSingleLine(true);
     GradientDrawable g = new GradientDrawable(); g.setColor(farbe); g.setCornerRadius(dp(16)); k.setBackground(g); k.setOnClickListener(l);
     LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT); p.leftMargin = dp(10); k.setLayoutParams(p); return k;
   }
@@ -134,7 +134,7 @@ final class Wand {
     if (hinweis != null) return; if (!darfUeber()) { hole(w.ein().hell, "zurück", ""); return; }
     LinearLayout l = new LinearLayout(w); l.setOrientation(LinearLayout.HORIZONTAL); l.setGravity(Gravity.CENTER_VERTICAL); l.setPadding(dp(20), dp(12), dp(14), dp(12));
     GradientDrawable g = new GradientDrawable(); g.setColor(0xF21D1F24); g.setCornerRadius(dp(24)); l.setBackground(g);
-    zeile = new TextView(w); zeile.setTextColor(Color.WHITE); zeile.setTextSize(17); l.addView(zeile);
+    zeile = new TextView(w); zeile.setTextColor(Color.WHITE); zeile.setTextSize(17); zeile.setMaxWidth(Math.max(dp(130), w.getResources().getDisplayMetrics().widthPixels - dp(300))); l.addView(zeile);      // auf schmalen Tablets lieber zwei Zeilen Text als ein gequetschter Knopf
     l.addView(knopf("Noch nicht", 0xFF4A4E57, Color.WHITE, v -> { ruheBis = SystemClock.elapsedRealtime() + Math.max(30, w.ein().zur) * 60000L; hinweisWeg(); Log.i(Ein.TAG, "noch nicht"); }));
     l.addView(knopf("Jetzt", 0xFFE0603F, Color.WHITE, v -> hole(w.ein().hell, "Jetzt getippt", "")));
     WindowManager.LayoutParams p = new WindowManager.LayoutParams(WindowManager.LayoutParams.WRAP_CONTENT, WindowManager.LayoutParams.WRAP_CONTENT, Build.VERSION.SDK_INT >= 26 ? WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY : WindowManager.LayoutParams.TYPE_PHONE,

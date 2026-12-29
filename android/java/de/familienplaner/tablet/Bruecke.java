@@ -91,8 +91,8 @@ final class Bruecke {
   }
 
   @JavascriptInterface public void wach(boolean an) { a.wach(an); }
-  /** Haustür, Wecker, Timer: den Planer nach vorn holen und den Bildschirm einschalten. Gibt es nur am Tablet an der Wand */
-  @JavascriptInterface public void vor(String warum) { Wache.vor(a, String.valueOf(warum).replaceAll("[^\\wäöüÄÖÜß -]", "")); }
+  /** Haustür, Wecker, Timer: den Planer nach vorn holen und den Bildschirm einschalten. Gibt es nur am Tablet an der Wand. nurDunkel: nicht, wenn gerade jemand etwas anderes anschaut */
+  @JavascriptInterface public void vor(String warum, boolean nurDunkel) { if (nurDunkel && a.bildschirm()) return; Wache.vor(a, String.valueOf(warum).replaceAll("[^\\wäöüÄÖÜß -]", "")); }
   /** Helligkeit, solange der Planer vorn ist: 0 bis 1, -1 = wie am Tablet eingestellt */
   @JavascriptInterface public void hell(float v) { a.hell(v); }
   /** Lautstärke des Tablets in Prozent */
