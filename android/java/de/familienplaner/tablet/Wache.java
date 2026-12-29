@@ -79,7 +79,8 @@ public class Wache extends Service {
   }
 
   @Override public int onStartCommand(Intent i, int f, int id) {
-    ein = Ein.lies(this); startForeground(NR, still());
+    ein = Ein.lies(this);
+    try { startForeground(NR, still()); } catch (Exception e) { Log.w(Ein.TAG, "Vordergrund: " + e); }      // darf er gerade nicht (Neustart durch das System ohne die Erlaubnis „wach bleiben“), läuft er still weiter, solange es geht
     if (!ein.bereit()) { stopSelf(); return START_NOT_STICKY; }
     if (faden == null) { ende = false; faden = new Thread(this::hoere, "planer-ruf"); faden.start(); }
     else if (i != null && i.getBooleanExtra("neu", false) || SystemClock.elapsedRealtime() - verbunden > 120000) trenne();

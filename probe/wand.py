@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Probe im Android-Emulator für das Tablet an der Wand: Bildschirm bleibt an, zurück aus einer anderen App (Hinweis, „Noch nicht“), Haustür bei anderer App, bei dunklem Bildschirm und bei geschlossenem Planer, Nachtruhe und Morgen, Wecker,
 Absturz, hängende Seite, Neustart – dazu drucken, teilen, sichern, fotografieren, zuhören. Beispielfamilie und nachgebaute Datenbank, nichts Echtes."""
-import os, re
+import os, re, sys
+if os.environ.get('TEIL') and not os.environ.get('IN_TEIL'):                                     # nur ein Teil (A, B oder C): Kopf + Teil + Ende – so laufen die Teile auf mehreren Rechnern gleichzeitig
+    _p = re.split(r'^#@(\w+)$', open(os.path.abspath(__file__), encoding='utf-8').read(), flags=re.M); _d = dict(zip(['KOPF'] + _p[1::2], [_p[0]] + _p[2::2])); os.environ['IN_TEIL'] = '1'; exec(compile(_d['KOPF'] + _d[os.environ['TEIL']] + _d['ENDE'], 'wand.py', 'exec')); sys.exit()
 H = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'ablauf.py'), encoding='utf-8').read(); exec(compile(H[:H.index("sag('Android'")], 'ablauf.py', 'exec'))
 ALT = sys.argv[4] if len(sys.argv) > 4 else ''
 def log(): return '\n'.join(x for x in sh('adb logcat -d -s Familienplaner:V AndroidRuntime:E').split('\n') if 'Familienplaner' in x or 'AndroidRuntime' in x)
@@ -32,6 +34,7 @@ sag(adb("am start -a android.intent.action.VIEW -d 'familienplaner://umzug?d=%s'
 z = versuch('Planer.stand()', 6); pruef('Stand', '"wand":true' in str(z) and '"dienst":true' in str(z) and '"zur":1' in str(z), z); pruef('Mitteilungen des alten Browsers sind abgemeldet', http('GET', DB + '/push/subs/wand.json') is None); versuch("(() => { const b = document.querySelector('.hu-voll [data-x=zu]'); b && b.click(); return !!b; })()", 6)
 time.sleep(38); pruef('Bildschirm bleibt an (sonst nach 15 Sekunden aus)', wach() and vorn()); bild('2_planer')
 
+#@A
 leer(); heim(); t = bis(lambda: not wach(), 40, 3); pruef('andere App vorn: Der Bildschirm geht nach 15 Sekunden aus', t is not None and not vorn(), (t, oben())); t = bis(lambda: vorn() and wach(), 100, 3); pruef('nach einer Minute ist der Planer wieder da', t is not None and 'Bildschirm war aus' in log(), t); adb('settings put system screen_off_timeout 1800000'); time.sleep(3)
 leer(); heim(); pruef('andere App vorn', not vorn(), oben()); t = bis(hinweis, 100); bild('3_hinweis'); pruef('Hinweis nach einer Minute', t is not None and t > 45, t); t = bis(vorn, 32, 2); pruef('der Planer kommt von selbst zurück', t is not None, t); zeile(4)
 time.sleep(3); leer(); heim(); t = bis(hinweis, 100, 2); xml = ''
@@ -51,6 +54,7 @@ versuch('Cam.stop(true)', 4)
 http('POST', 'http://127.0.0.1:8787/__alarm', {'leer': 1}); stapel = lambda: [x for x in re.split(r'(?=(?:Root)?(?:Task|Stack) id=)', adb('am stack list')) if PK in x]; r = stapel(); m = r and re.search(r'id=(\d+)', r[0]); http('PUT', DB + '/cam/bell/tp.json', 5); leer(); m and sag('weg:', m.group(1), sh('adb shell am stack remove %s' % m.group(1))); time.sleep(6); q = adb('dumpsys activity services %s | grep -c ServiceRecord' % PK); pruef('weggewischt, der Dienst läuft weiter', not vorn() and not stapel() and q.strip().isdigit() and int(q) > 0, (r[:1], q, oben())); z = http('GET', DB + '/cam/bell/tp.json'); pruef('die Zwischenstation übernimmt sofort', z is None, z)
 now = int(time.time() * 1000); http('PUT', DB + '/cam/ring.json', {'id': 'zs1', 's': 'A1', 'ch': 1, 'ty': 10002, 'n': 'Person', 'at': now, 'w': now, 'src': 'zs'}); t = bis(vorn, 20, 1); time.sleep(16); z = versuch(glocke, 16); bild('6_tuer_zu'); pruef('Haustür bei ganz geschlossenem Planer', t is not None and 'Jemand an der Tür' in str(z), (t, z)); zeile(4); versuch('Cam.stop(true)', 4)
 
+#@B
 z = versuch("(() => { const d = new Date(), f = m => { const x = new Date(d.getTime() + m * 6e4); return String(x.getHours()).padStart(2, '0') + ':' + String(x.getMinutes()).padStart(2, '0'); }; D.night = { on: true, a: f(-2), b: f(3), off: true }; saveDev(); Night.wakeUntil = 0; Idle.last = 0; Night.check(); Huelle.melden(); return JSON.stringify([D.night, Night.on]); })()", 6); sag('Nachtruhe', z); leer(); t = bis(lambda: not wach(), 75, 3); pruef('nachts geht der Bildschirm aus', t is not None, t); t is None and strom(); t = bis(wach, 260, 4); time.sleep(4); pruef('morgens geht er von selbst wieder an', t is not None and vorn() and 'Morgen' in log(), t); bild('7_morgen'); zeile(3)
 versuch("D.night = { on: false }; saveDev(); Night.check(); Huelle.melden(); 1", 6); time.sleep(3)
 
@@ -60,6 +64,7 @@ pid = adb('pidof ' + PK); r = adb('ps -A -o PID,NAME | grep sandboxed_process | 
 leer(); sag(versuch("(setTimeout(() => { const t = Date.now(); while (Date.now() - t < 6e5); }, 50), 'hängt')", 4)); t = bis(lambda: 'Seite antwortet nicht' in log(), 200, 5); time.sleep(16); z = versuch('JSON.stringify([D.id, Store.ready])', 20); pruef('Die Seite hängt: nach gut zwei Minuten neu aufgebaut', t is not None and 'true' in str(z), (t, z)); zeile(4)
 leer(); adb('kill -9 ' + adb('pidof ' + PK)); time.sleep(3); t = bis(vorn, 90, 3); pruef('Die ganze App stürzt ab: kommt von selbst wieder', t is not None, t); zeile(4); time.sleep(15)
 
+#@C
 sag('Brücke', versuch("(() => { window.__o = []; const alt = PlanerApp; window.PlanerApp = (a, b, c) => { if (a !== 'takt') __o.push([a, b, c]); return alt(a, b, c); }; Planer.hell(.1); Planer.ton(40); return Planer.ohrDa(); })()", 20)); time.sleep(2); z = adb('dumpsys window windows | grep -m1 -E "screenBrightness=0.1|sbrt=0.1"'); pruef('Helligkeit', '0.1' in z, z[-160:]); versuch('Planer.hell(-1)', 4); z = versuch('JSON.parse(Planer.stand()).ton', 4); pruef('Lautstärke', isinstance(z, (int, float)) and 30 <= z <= 50, z)
 b = base64.b64encode(b'%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj 2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj 3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 842 595]>>endobj trailer<</Root 1 0 R>>').decode(); z = versuch("Planer.sichere('Probe Datei.txt', btoa('Hallo'))", 4); q = adb('cat "/sdcard/Download/Probe Datei.txt"'); pruef('in Downloads gesichert', z == 1 and q == 'Hallo', (z, q))
 versuch("Planer.drucke('Wochenplan.pdf', '%s', true)" % b, 4); t = bis(lambda: 'printspooler' in oben(), 25, 2); time.sleep(4); bild('9_drucken'); pruef('Drucken öffnet den Druckdienst', t is not None, oben()); adb('input keyevent 4'); time.sleep(3)
@@ -74,6 +79,11 @@ adb('uiautomator dump /sdcard/u.xml', 25); xml = adb('cat /sdcard/u.xml'); m = r
 if m: adb('input tap %d %d' % ((int(m[1]) + int(m[3])) // 2, (int(m[2]) + int(m[4])) // 2)); time.sleep(5)
 z = versuch('JSON.stringify([window.__f || null, D.id])', 8); bild('12_foto'); sag('Foto', z, oben()); (vorn() or adb('input keyevent 4')); versuch("(document.getElementById('pf').remove(), 1)", 4)
 
+adb('settings put secure show_ime_with_hard_keyboard 1'); time.sleep(1); g = [int(v) for v in re.findall(r'\d+', adb('wm size'))][-2:]; dp = int(re.findall(r'\d+', adb('wm density'))[-1]) / 160
+h0 = versuch("(() => { const i = document.createElement('input'); i.id = 'pk'; i.style = 'position:fixed;left:10px;bottom:10px;width:260px;height:44px;z-index:9999;font-size:18px'; document.body.appendChild(i); return innerHeight; })()", 6); adb('input tap %d %d' % (int(120 * dp), int(max(g) - 32 * dp))); t = bis(lambda: 'mInputShown=true' in adb('dumpsys input_method | grep -m1 mInputShown'), 14, 2); time.sleep(3)
+z = versuch("(() => { const r = document.getElementById('pk').getBoundingClientRect(); return [innerHeight, Math.round(r.bottom), document.activeElement.id].join(); })()", 6); bild('15_tastatur'); q = str(z).split(','); pruef('Tastatur: das Feld bleibt darüber zu sehen', t is not None and len(q) == 3 and q[2] == 'pk' and int(q[0]) < h0 * .8 and int(q[1]) <= int(q[0]), (t, h0, z))
+adb('input text hallo'); time.sleep(2); z = versuch("document.getElementById('pk').value", 6); pruef('geschrieben', z == 'hallo', z); adb('input keyevent 4'); time.sleep(3); z = versuch("(() => { const h = innerHeight; document.getElementById('pk').remove(); return h; })()", 6); pruef('Tastatur zu: wieder ganze Höhe', z == h0 and vorn(), (z, h0)); adb('input keyevent 4'); time.sleep(2); adb('input keyevent 4'); time.sleep(2); pruef('Zurück führt an der Wand nicht hinaus', vorn(), oben())
+q = adb('dumpsys activity services %s | grep -m3 -iE "isForeground|foregroundId|types="' % PK); pruef('Dienst läuft im Vordergrund', 'isForeground=true' in q, q[-200:])
 r = sh('adb logcat -d -b crash'); pruef('bis hier kein Absturz', PK not in r, r[-900:] if PK in r else ''); sag('Neustart'); adb('appops write-settings'); time.sleep(2); sh('adb reboot'); time.sleep(10); sh('adb wait-for-device', 180)
 for _ in range(80):
     if adb('getprop sys.boot_completed') == '1': break
@@ -81,4 +91,5 @@ for _ in range(80):
 tunnel(); t = bis(vorn, 100, 3); time.sleep(20); bild('13_neustart'); z = versuch('JSON.stringify([D.id, Store.ready, Huelle.wand()])', 30); pruef('nach dem Neustart steht der Planer von selbst da', t is not None and wach() and vorn() and '"wand",true,true' in str(z), (t, z, oben())); zeile(8)
 if len(sys.argv) > 3 and os.path.exists(sys.argv[3]) and os.path.exists(ALT):                      # Fassung 1 liegt schon auf dem Tablet: Lässt sich 2 darüber einspielen?
     adb('input keyevent 3'); sh('adb uninstall ' + PK); r = sh('adb install ' + ALT, 120); q = sh('adb install -r ' + sys.argv[3], 120); pruef('Fassung 2 geht über Fassung 1', 'Success' in r and 'Success' in q, (r[-80:], q[-160:])); leer(); adb('am start -n %s/.Haupt' % PK); time.sleep(25); bild('14_fertige_App'); pruef('startet', vorn() and 'AndroidRuntime' not in log(), log()[-300:])
+#@ENDE
 r = sh('adb logcat -d -b crash'); pruef('auch danach kein Absturz', PK not in r, r[-900:] if PK in r else ''); sag('GUT %d, SCHLECHT %d %s' % (len(gut), len(schlecht), schlecht))

@@ -8,6 +8,7 @@
   <uses-permission android:name="android.permission.WAKE_LOCK"/>
   <uses-permission android:name="android.permission.VIBRATE"/>
   <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE"/>
   <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
   <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW"/>
   <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT"/>
@@ -22,7 +23,7 @@
     <intent><action android:name="android.speech.RecognitionService"/></intent>
     <intent><action android:name="android.media.action.IMAGE_CAPTURE"/></intent>
   </queries>
-  <application android:label="@string/name" android:icon="@drawable/icon" android:theme="@style/Voll" android:hardwareAccelerated="true" android:allowBackup="false" android:usesCleartextTraffic="false" android:largeHeap="true">
+  <application android:label="@string/name" android:icon="@drawable/icon" android:theme="@style/Voll" android:hardwareAccelerated="true" android:allowBackup="false" android:usesCleartextTraffic="false" android:largeHeap="true" android:enableOnBackInvokedCallback="true">
     <activity android:name=".Haupt" android:exported="true" android:launchMode="singleTask" android:screenOrientation="fullUser" android:windowSoftInputMode="adjustResize" android:resizeableActivity="true"
       android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode|density|fontScale|locale|layoutDirection">
       <intent-filter>
@@ -36,7 +37,9 @@
         <data android:scheme="familienplaner"/>
       </intent-filter>
     </activity>
-    <service android:name=".Wache" android:exported="false" android:stopWithTask="false"/>
+    <service android:name=".Wache" android:exported="false" android:stopWithTask="false" android:foregroundServiceType="specialUse">
+      <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="Wartet auf Videoanrufe und die Haustuer der eigenen Familie und haelt den Familienkalender auf dem Tablet an der Wand"/>
+    </service>
     <provider android:name=".Ablage" android:authorities="de.familienplaner.tablet.ablage" android:exported="false" android:grantUriPermissions="true"/>
     <receiver android:name=".Start" android:exported="true">
       <intent-filter>

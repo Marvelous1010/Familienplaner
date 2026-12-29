@@ -8,6 +8,7 @@ import android.content.ClipData;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
+import android.graphics.Insets;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -18,6 +19,8 @@ import android.provider.MediaStore;
 import android.util.Log;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.WindowInsets;
+import android.view.WindowInsetsController;
 import android.view.WindowManager;
 import android.webkit.ConsoleMessage;
 import android.webkit.PermissionRequest;
@@ -31,6 +34,7 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.webkit.WebViewRenderProcess;
 import android.widget.FrameLayout;
+import android.window.OnBackInvokedDispatcher;
 
 import java.io.File;
 import java.util.ArrayList;
@@ -67,7 +71,10 @@ public class Haupt extends Activity {
     super.onCreate(b); offen = this; Ein e = Ein.lies(this); wand = e.wand && e.an; if (wand) sperre(false); Ablage.raeume(this);
     if (Build.VERSION.SDK_INT >= 28) getWindow().getAttributes().layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
     rahmen = new FrameLayout(this); rahmen.setBackgroundColor(0xFFF6F2EC); setContentView(rahmen); baue();
-    getWindow().getDecorView().setOnSystemUiVisibilityChangeListener(v -> { if ((v & View.SYSTEM_UI_FLAG_FULLSCREEN) == 0) rahmen.postDelayed(this::voll, 1200); });
+    if (Build.VERSION.SDK_INT >= 30) getWindow().setDecorFitsSystemWindows(false); else getWindow().getDecorView().setOnSystemUiVisibilityChangeListener(v -> { if ((v & View.SYSTEM_UI_FLAG_FULLSCREEN) == 0) rahmen.postDelayed(this::voll, 1200); });
+    /* die Seite selbst erfährt von der Tastatur nichts mehr, sonst würde sie zweimal kürzer */
+    rahmen.setOnApplyWindowInsetsListener((v, i) -> { v.setPadding(0, 0, 0, tasten(i)); return Build.VERSION.SDK_INT >= 30 ? new WindowInsets.Builder(i).setInsets(WindowInsets.Type.ime(), Insets.NONE).build() : i; });
+    if (Build.VERSION.SDK_INT >= 33) getOnBackInvokedDispatcher().registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::zurueck);
     String r = nimm(getIntent()); laden(r);
     Ein.wache(this, false);
   }
@@ -154,8 +161,15 @@ public class Haupt extends Activity {
 
   void wach(final boolean an) { runOnUiThread(() -> { wachAn = an; if (an) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); }); }
 
+  /** Bildschirmtastatur: Die Seite wird so viel kürzer, dass das Feld, in das man schreibt, darüber zu sehen ist */
   @SuppressWarnings("deprecation")
-  void voll() { getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY); }
+  private int tasten(WindowInsets i) { if (Build.VERSION.SDK_INT >= 30) return i.getInsets(WindowInsets.Type.ime()).bottom; int u = i.getSystemWindowInsetBottom(); return u > getResources().getDisplayMetrics().density * 100 ? u : 0; }
+
+  @SuppressWarnings("deprecation")
+  void voll() {
+    if (Build.VERSION.SDK_INT >= 30) { WindowInsetsController c = getWindow().getInsetsController(); if (c != null) { c.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE); c.hide(WindowInsets.Type.systemBars()); } return; }
+    getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY);
+  }
 
   @Override public void onWindowFocusChanged(boolean da) { super.onWindowFocusChanged(da); if (da) voll(); }
   @Override protected void onResume() { super.onResume(); offen = this; vorn = true; oben = gegangen = false; an(); voll(); br.melde(); }
@@ -167,11 +181,9 @@ public class Haupt extends Activity {
   private void an() { if (web != null) { web.resumeTimers(); web.onResume(); } }
   @Override protected void onDestroy() { if (offen == this) offen = null; br.zu(); rahmen.removeAllViews(); web.destroy(); super.onDestroy(); }
 
-  /** Zurück: schließt in der Seite das oberste Fenster. Aus dem Kids-Modus führt der Knopf nicht hinaus */
-  @Override public void onBackPressed() {
-    if (gross != null) { grossWeg(); return; }
-    if (web.canGoBack()) web.goBack(); else if (!kinder) moveTaskToBack(true);
-  }
+  /** Zurück: schließt in der Seite das oberste Fenster. Aus dem Kids-Modus und am Tablet an der Wand führt der Knopf nicht hinaus */
+  @Override public void onBackPressed() { zurueck(); }
+  private void zurueck() { if (gross != null) grossWeg(); else if (web.canGoBack()) web.goBack(); else if (!kinder && !wand) moveTaskToBack(true); }
 
   // ---------- Erlaubnisse ----------
   boolean darf(String p) { return Build.VERSION.SDK_INT < 23 || checkSelfPermission(p) == PackageManager.PERMISSION_GRANTED; }
