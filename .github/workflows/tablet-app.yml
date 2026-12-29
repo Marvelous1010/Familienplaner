@@ -10,8 +10,11 @@ jobs:
   bauen:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    outputs: { probe: '${{ steps.wahl.outputs.probe }}' }
     steps:
       - uses: actions/checkout@v4
+      - id: wahl
+        run: if [ -f probe/NUR_BAUEN ]; then echo probe=nein >> $GITHUB_OUTPUT; else echo probe=ja >> $GITHUB_OUTPUT; fi
       - name: Bauen
         run: |
           export JAVA_HOME=${JAVA_HOME_17_X64:-$JAVA_HOME} PATH=${JAVA_HOME_17_X64:-$JAVA_HOME}/bin:$PATH
@@ -23,11 +26,17 @@ jobs:
   probe:
     needs: bauen
     runs-on: ubuntu-latest
-    timeout-minutes: 32
+    timeout-minutes: 38
+    if: needs.bauen.outputs.probe == 'ja'
     strategy:
       fail-fast: false
       matrix:
-        android: [30, 34]
+        include:
+          - { android: 30, art: kind }
+          - { android: 34, art: kind }
+          - { android: 30, art: wand }
+          - { android: 34, art: wand }
+          - { android: 35, art: wand }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -35,7 +44,7 @@ jobs:
       - name: Emulator
         continue-on-error: true
         run: |
-          set +e; O=$PWD/p${{ matrix.android }}; mkdir -p $O; [ -f erg/probe.apk ] || exit 0
+          set +e; O=$PWD/p${{ matrix.android }}${{ matrix.art }}; mkdir -p $O; [ -f erg/probe.apk ] || exit 0
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules >/dev/null; sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
           export PATH=$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH ANDROID_AVD_HOME=$HOME/.android/avd; mkdir -p $ANDROID_AVD_HOME; IMG="system-images;android-${{ matrix.android }};google_apis;x86_64"
           { yes | sdkmanager --install "emulator" "$IMG"; echo no | avdmanager create avd -n t -k "$IMG" -d "Nexus 7 2013" --force; } > $O/einrichten.txt 2>&1
@@ -44,10 +53,10 @@ jobs:
           pip install -q websocket-client >/dev/null 2>&1 || pip install -q --break-system-packages websocket-client; which convert >/dev/null || sudo apt-get install -y -q imagemagick >/dev/null 2>&1
           mkdir -p seite && unzip -q -o probe/seite.zip -d seite; (cd probe && python3 mock_rtdb.py 8090 > /dev/null 2>&1 &); (python3 probe/servers.py seite > /dev/null 2>&1 &)
           timeout 300 adb wait-for-device; for i in $(seq 1 100); do [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && break; sleep 3; done; sleep 8; adb shell settings put global window_animation_scale 0; adb shell settings put system screen_off_timeout 600000; adb shell wm dismiss-keyguard
-          timeout 1300 python3 probe/ablauf.py $O erg/probe.apk fertig/planer-tablet-$(cat android/NUMMER).apk > $O/ausgabe.txt 2>&1 || echo "Abbruch $?" >> $O/ausgabe.txt; tail -40 $O/ausgabe.txt; tail -5 $O/emulator.txt
+          timeout 1500 python3 probe/${{ matrix.art == 'wand' && 'wand' || 'ablauf' }}.py $O erg/probe.apk fertig/planer-tablet-$(cat android/NUMMER).apk fertig/planer-tablet-1.apk > $O/ausgabe.txt 2>&1 || echo "Abbruch $?" >> $O/ausgabe.txt; tail -40 $O/ausgabe.txt; tail -5 $O/emulator.txt
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: 'p${{ matrix.android }}', path: 'p${{ matrix.android }}' }
+        with: { name: 'p${{ matrix.android }}${{ matrix.art }}', path: 'p${{ matrix.android }}${{ matrix.art }}' }
   ablegen:
     needs: [bauen, probe]
     if: always()
@@ -60,6 +69,6 @@ jobs:
         with: { path: neu }
       - name: In den Zweig
         run: |
-          rm -rf aus; mkdir aus; cp -r neu/bau/. aus/; rm -f aus/probe.apk; for p in 30 34; do [ -d neu/p$p ] && cp -r neu/p$p aus/; done
+          rm -rf aus; mkdir aus; cp -r neu/bau/. aus/; rm -f aus/probe.apk; for p in 30kind 34kind 30wand 34wand 35wand; do [ -d neu/p$p ] && cp -r neu/p$p aus/; done
           git config user.name "Claude"; git config user.email "noreply@anthropic.com"; git add -A aus; git commit -q -m "Ergebnis [skip ci]" || exit 0
           for i in 1 2 3; do git push -q origin HEAD:tablet-app && break; git pull -q --rebase origin tablet-app; done || true

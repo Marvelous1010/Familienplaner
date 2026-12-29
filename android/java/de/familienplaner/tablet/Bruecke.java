@@ -1,24 +1,36 @@
 package de.familienplaner.tablet;
 
 import android.Manifest;
+import android.app.KeyguardManager;
 import android.app.NotificationManager;
+import android.content.ClipData;
+import android.content.ContentValues;
 import android.content.Intent;
 import android.media.AudioManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Environment;
 import android.os.PowerManager;
 import android.os.SystemClock;
+import android.print.PrintAttributes;
+import android.print.PrintManager;
+import android.provider.MediaStore;
 import android.provider.Settings;
 import android.speech.tts.TextToSpeech;
 import android.speech.tts.UtteranceProgressListener;
 import android.speech.tts.Voice;
+import android.util.Base64;
 import android.util.Log;
 import android.webkit.JavascriptInterface;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
 
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.OutputStream;
+import java.util.ArrayList;
 import java.util.Locale;
 
 /** Was die Webseite von der App braucht: Klingeln einrichten, vorlesen, Bildschirm an lassen, Erlaubnisse. In der Seite heißt das „Planer“. Es gibt nichts heraus, was die Seite nicht selbst eingetragen hat. */
@@ -27,6 +39,8 @@ final class Bruecke {
   private TextToSpeech tts;
   private volatile int sprache;           // 0 lädt noch, 1 bereit, -1 geht hier nicht
   private int musik = -1;
+  private Ohr ohr;
+  private String hoerSprache = "";       // wartet auf die Erlaubnis fürs Mikrofon
 
   Bruecke(Haupt a) {
     this.a = a;
@@ -44,7 +58,7 @@ final class Bruecke {
     });
   }
 
-  void zu() { try { tts.stop(); tts.shutdown(); } catch (Exception e) { /* schon zu */ } tts = null; }
+  void zu() { try { tts.stop(); tts.shutdown(); } catch (Exception e) { /* schon zu */ } tts = null; if (ohr != null) ohr.weg(); }
   void js(final String s) { a.runOnUiThread(() -> { if (a.web != null) a.web.evaluateJavascript("try{" + s.replaceFirst("^PlanerApp&&", "window.PlanerApp&&") + "}catch(e){}", null); }); }
   /** Erlaubnisse oder Zustand können sich geändert haben */
   void melde() { js("window.PlanerApp&&PlanerApp('stand')"); }
@@ -57,7 +71,8 @@ final class Bruecke {
         .put("kamera", a.darf(Manifest.permission.CAMERA)).put("mikro", a.darf(Manifest.permission.RECORD_AUDIO))
         .put("vorn", Build.VERSION.SDK_INT < 23 || Settings.canDrawOverlays(a)).put("akku", Build.VERSION.SDK_INT < 23 || p.isIgnoringBatteryOptimizations(a.getPackageName()))
         .put("meld", Build.VERSION.SDK_INT < 24 || ((NotificationManager) a.getSystemService(Haupt.NOTIFICATION_SERVICE)).areNotificationsEnabled())
-        .put("an", e.an).put("dienst", Wache.laeuft).put("seit", Wache.laeuft && Wache.verbunden > 0 ? (SystemClock.elapsedRealtime() - Wache.verbunden) / 1000 : -1).put("sprache", sprache);
+        .put("an", e.an).put("dienst", Wache.laeuft).put("seit", Wache.laeuft && Wache.verbunden > 0 ? (SystemClock.elapsedRealtime() - Wache.verbunden) / 1000 : -1).put("sprache", sprache)
+        .put("ohr", Ohr.da(a)).put("sperre", ((KeyguardManager) a.getSystemService(Haupt.KEYGUARD_SERVICE)).isDeviceSecure()).put("ton", ton()).put("wand", a.wand).put("zur", e.zur).put("web", a.fassung());
     } catch (Exception x) { Log.w(Ein.TAG, "Stand: " + x); }
     return j.toString();
   }
@@ -76,6 +91,56 @@ final class Bruecke {
   }
 
   @JavascriptInterface public void wach(boolean an) { a.wach(an); }
+  /** Haustür, Wecker, Timer: den Planer nach vorn holen und den Bildschirm einschalten. Gibt es nur am Tablet an der Wand */
+  @JavascriptInterface public void vor(String warum) { Wache.vor(a, String.valueOf(warum).replaceAll("[^\\wäöüÄÖÜß -]", "")); }
+  /** Helligkeit, solange der Planer vorn ist: 0 bis 1, -1 = wie am Tablet eingestellt */
+  @JavascriptInterface public void hell(float v) { a.hell(v); }
+  /** Lautstärke des Tablets in Prozent */
+  @JavascriptInterface public void ton(int p) { try { AudioManager m = (AudioManager) a.getSystemService(Haupt.AUDIO_SERVICE); m.setStreamVolume(AudioManager.STREAM_MUSIC, Math.round(m.getStreamMaxVolume(AudioManager.STREAM_MUSIC) * Math.max(0, Math.min(100, p)) / 100f), 0); } catch (Exception e) { Log.i(Ein.TAG, "Lautstärke: " + e); } }
+  private int ton() { AudioManager m = (AudioManager) a.getSystemService(Haupt.AUDIO_SERVICE); int x = m.getStreamMaxVolume(AudioManager.STREAM_MUSIC); return x > 0 ? Math.round(100f * m.getStreamVolume(AudioManager.STREAM_MUSIC) / x) : 0; }
+
+  // ---------- Zuhören ----------
+  @JavascriptInterface public boolean ohrDa() { return Ohr.da(a); }
+  @JavascriptInterface public void hoer(String sprache) { final String s = String.valueOf(sprache).matches("[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*") ? sprache : "de-DE"; a.runOnUiThread(() -> { if (!a.darf(Manifest.permission.RECORD_AUDIO)) { hoerSprache = s; a.bitte(Manifest.permission.RECORD_AUDIO); return; } if (ohr == null) ohr = new Ohr(this, a); ohr.los(s); }); }
+  @JavascriptInterface public void hoerFertig() { a.runOnUiThread(() -> { if (ohr != null) ohr.fertig(); }); }
+  @JavascriptInterface public void hoerWeg() { a.runOnUiThread(() -> { hoerSprache = ""; if (ohr != null) ohr.weg(); }); }
+  /** eine Frage nach einer Erlaubnis ist beantwortet */
+  void erlaubt() { final String s = hoerSprache; hoerSprache = ""; if (s.isEmpty()) return; if (a.darf(Manifest.permission.RECORD_AUDIO)) hoer(s); else js("window.PlanerApp&&PlanerApp('ohr','fehler','not-allowed')"); }
+
+  // ---------- Dateien: drucken, teilen, öffnen, in „Downloads“ sichern ----------
+  private File leg(String name, String b64) throws Exception { File f = new File(Ablage.ordner(a), Ablage.sauber(name)); try (FileOutputStream o = new FileOutputStream(f)) { o.write(Base64.decode(b64, Base64.DEFAULT)); } return f; }
+  private void fehlt(String was) { js("window.PlanerApp&&PlanerApp('gehtnicht','" + was + "')"); }
+
+  @JavascriptInterface public void drucke(String name, String b64, final boolean quer) {
+    try { final File f = leg(name, b64); a.runOnUiThread(() -> { try { PrintAttributes.MediaSize m = PrintAttributes.MediaSize.ISO_A4; ((PrintManager) a.getSystemService(Haupt.PRINT_SERVICE)).print(f.getName(), new Druck(f), new PrintAttributes.Builder().setMediaSize(quer ? m.asLandscape() : m.asPortrait()).build()); } catch (Exception e) { Log.w(Ein.TAG, "drucken: " + e); fehlt("drucken"); } }); }
+    catch (Exception e) { Log.w(Ein.TAG, "drucken: " + e); fehlt("drucken"); }
+  }
+
+  /** { text, titel, l: [{ n, b }] } */
+  @JavascriptInterface public void teile(String j) {
+    try {
+      JSONObject o = new JSONObject(j); JSONArray l = o.optJSONArray("l"); ArrayList<Uri> u = new ArrayList<>(); String art = "text/plain";
+      if (l != null) for (int i = 0; i < l.length(); i++) { File f = leg(l.getJSONObject(i).getString("n"), l.getJSONObject(i).getString("b")); u.add(Ablage.uri(f.getName())); art = i == 0 || art.equals(Ablage.art(f.getName())) ? Ablage.art(f.getName()) : "*/*"; }
+      Intent s = new Intent(u.size() > 1 ? Intent.ACTION_SEND_MULTIPLE : Intent.ACTION_SEND).setType(art).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION); String t = o.optString("text"), k = o.optString("titel"); if (!t.isEmpty()) s.putExtra(Intent.EXTRA_TEXT, t); if (!k.isEmpty()) s.putExtra(Intent.EXTRA_SUBJECT, k);
+      if (u.size() == 1) s.putExtra(Intent.EXTRA_STREAM, u.get(0)); else if (u.size() > 1) s.putParcelableArrayListExtra(Intent.EXTRA_STREAM, u);
+      if (!u.isEmpty()) { ClipData c = ClipData.newRawUri("", u.get(0)); for (int i = 1; i < u.size(); i++) c.addItem(new ClipData.Item(u.get(i))); s.setClipData(c); }
+      a.startActivity(Intent.createChooser(s, k.isEmpty() ? "Teilen" : k).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION));
+    } catch (Exception e) { Log.w(Ein.TAG, "teilen: " + e); fehlt("teilen"); }
+  }
+
+  @JavascriptInterface public void oeffne(String name, String b64) {
+    try { File f = leg(name, b64); Intent i = new Intent(Intent.ACTION_VIEW).setDataAndType(Ablage.uri(f.getName()), Ablage.art(f.getName())).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION); a.startActivity(Intent.createChooser(i, f.getName())); }
+    catch (Exception e) { Log.w(Ein.TAG, "öffnen: " + e); fehlt("oeffnen"); }
+  }
+
+  /** legt eine Datei in „Downloads“ ab (vor Android 10 geht stattdessen das Teilen-Menü auf). Antwort: 1 = liegt in Downloads, 0 = über das Teilen-Menü, -1 = ging nicht */
+  @JavascriptInterface public int sichere(String name, String b64) {
+    try {
+      if (Build.VERSION.SDK_INT < 29) { teile(new JSONObject().put("l", new JSONArray().put(new JSONObject().put("n", name).put("b", b64))).toString()); return 0; }
+      ContentValues v = new ContentValues(); String n = Ablage.sauber(name); v.put(MediaStore.MediaColumns.DISPLAY_NAME, n); v.put(MediaStore.MediaColumns.MIME_TYPE, Ablage.art(n)); v.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS);
+      Uri u = a.getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, v); try (OutputStream o = a.getContentResolver().openOutputStream(u)) { o.write(Base64.decode(b64, Base64.DEFAULT)); } return 1;
+    } catch (Exception e) { Log.w(Ein.TAG, "sichern: " + e); return -1; }
+  }
   @JavascriptInterface public void kids(boolean an) { a.kinder = an; }
 
   /** was der Browser vor dem Umzug mitgegeben hat – genau einmal */
@@ -88,7 +153,8 @@ final class Bruecke {
       if ("meld".equals(was) && Build.VERSION.SDK_INT >= 33 && !a.darf("android.permission.POST_NOTIFICATIONS")) { a.bitte("android.permission.POST_NOTIFICATIONS"); return; }
       if ("vorn".equals(was) && Build.VERSION.SDK_INT >= 23) i = new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, ich);
       if ("akku".equals(was) && Build.VERSION.SDK_INT >= 23) i = new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, ich);
-      if ("start".equals(was)) i = new Intent(Settings.ACTION_HOME_SETTINGS);
+      if ("info".equals(was)) i = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, ich);
+      if ("pin".equals(was)) i = new Intent(Settings.ACTION_SECURITY_SETTINGS);
       if ("netz".equals(was)) i = new Intent(Intent.ACTION_POWER_USAGE_SUMMARY);
       Intent alles = "netz".equals(was) ? new Intent(Settings.ACTION_SETTINGS) : new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, ich);
       try { a.startActivityForResult(i == null ? alles : i, 7); } catch (Exception e) { try { a.startActivityForResult(alles, 7); } catch (Exception x) { js("window.PlanerApp&&PlanerApp('gehtnicht','" + was.replaceAll("\\W", "") + "')"); } }

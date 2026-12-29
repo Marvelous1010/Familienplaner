@@ -17,7 +17,11 @@
   <uses-feature android:name="android.hardware.camera.autofocus" android:required="false"/>
   <uses-feature android:name="android.hardware.microphone" android:required="false"/>
   <uses-feature android:name="android.hardware.touchscreen" android:required="false"/>
-  <queries><intent><action android:name="android.intent.action.TTS_SERVICE"/></intent></queries>
+  <queries>
+    <intent><action android:name="android.intent.action.TTS_SERVICE"/></intent>
+    <intent><action android:name="android.speech.RecognitionService"/></intent>
+    <intent><action android:name="android.media.action.IMAGE_CAPTURE"/></intent>
+  </queries>
   <application android:label="@string/name" android:icon="@drawable/icon" android:theme="@style/Voll" android:hardwareAccelerated="true" android:allowBackup="false" android:usesCleartextTraffic="false" android:largeHeap="true">
     <activity android:name=".Haupt" android:exported="true" android:launchMode="singleTask" android:screenOrientation="fullUser" android:windowSoftInputMode="adjustResize" android:resizeableActivity="true"
       android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode|density|fontScale|locale|layoutDirection">
@@ -33,6 +37,7 @@
       </intent-filter>
     </activity>
     <service android:name=".Wache" android:exported="false" android:stopWithTask="false"/>
+    <provider android:name=".Ablage" android:authorities="de.familienplaner.tablet.ablage" android:exported="false" android:grantUriPermissions="true"/>
     <receiver android:name=".Start" android:exported="true">
       <intent-filter>
         <action android:name="android.intent.action.BOOT_COMPLETED"/>

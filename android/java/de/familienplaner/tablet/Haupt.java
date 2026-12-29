@@ -4,6 +4,7 @@ import android.Manifest;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.app.KeyguardManager;
+import android.content.ClipData;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
@@ -11,6 +12,9 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Looper;
+import android.os.PowerManager;
+import android.os.SystemClock;
+import android.provider.MediaStore;
 import android.util.Log;
 import android.view.View;
 import android.view.ViewGroup;
@@ -25,8 +29,10 @@ import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.webkit.WebViewRenderProcess;
 import android.widget.FrameLayout;
 
+import java.io.File;
 import java.util.ArrayList;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -34,7 +40,16 @@ import java.util.regex.Pattern;
 /** Der Familienplaner in voller Größe: ohne Adressleiste und Reiter, ohne Zoomen. Der Inhalt ist dieselbe Webseite wie überall und hält sich selbst aktuell. */
 public class Haupt extends Activity {
   static volatile Haupt offen;
-  volatile boolean vorn, geladen, kinder;
+  volatile boolean vorn, geladen, kinder, wachAn;
+  volatile boolean oben;                                       // der Planer liegt obenauf, nur der Bildschirm ist aus
+  boolean wand;                                                // Tablet an der Wand: Die Seite läuft auch im Hintergrund weiter und liegt über dem Sperrbildschirm
+  private boolean gegangen, fotoWartet;
+  private volatile long antwort;                               // letztes Lebenszeichen der Seite
+  private long ladeSeit, absturzSeit;
+  private int abstuerze;
+  private String einmal = "";                                  // Zusatz zur Adresse, nur für das nächste Laden
+  private File foto;
+  private WebChromeClient.FileChooserParams wahl;
   WebView web;
   FrameLayout rahmen;
   Bruecke br;
@@ -43,12 +58,12 @@ public class Haupt extends Activity {
   private View gross;
   private WebChromeClient.CustomViewCallback grossZu;
   static String uebergabe = "";
-  private boolean wachAn, egal;
+  private boolean egal;
   static final int MIN = 80;                                   // so neu muss die eingebaute Webansicht mindestens sein
 
   @SuppressLint({"SetJavaScriptEnabled", "AddJavascriptInterface"})
   @Override protected void onCreate(Bundle b) {
-    super.onCreate(b); offen = this;
+    super.onCreate(b); offen = this; Ein e = Ein.lies(this); wand = e.wand && e.an; if (wand) sperre(false); Ablage.raeume(this);
     if (Build.VERSION.SDK_INT >= 28) getWindow().getAttributes().layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
     rahmen = new FrameLayout(this); rahmen.setBackgroundColor(0xFFF6F2EC); setContentView(rahmen); baue();
     getWindow().getDecorView().setOnSystemUiVisibilityChangeListener(v -> { if ((v & View.SYSTEM_UI_FLAG_FULLSCREEN) == 0) rahmen.postDelayed(this::voll, 1200); });
@@ -58,7 +73,7 @@ public class Haupt extends Activity {
 
   @SuppressLint({"SetJavaScriptEnabled", "AddJavascriptInterface"})
   private void baue() {
-    if (web != null) { rahmen.removeView(web); web.destroy(); }
+    if (web != null) { rahmen.removeView(web); web.destroy(); } antwort = SystemClock.elapsedRealtime();
     web = new WebView(this); web.setBackgroundColor(0xFFF6F2EC); web.setOverScrollMode(View.OVER_SCROLL_NEVER); web.setHapticFeedbackEnabled(false); web.setOnLongClickListener(v -> kinder); web.setLongClickable(true);
     WebSettings s = web.getSettings(); s.setJavaScriptEnabled(true); s.setDomStorageEnabled(true); s.setDatabaseEnabled(true); s.setMediaPlaybackRequiresUserGesture(false); s.setSupportZoom(false); s.setBuiltInZoomControls(false); s.setDisplayZoomControls(false);
     s.setTextZoom(100); s.setUseWideViewPort(true); s.setLoadWithOverviewMode(true); s.setMixedContentMode(BuildInfo.PROBE ? WebSettings.MIXED_CONTENT_ALWAYS_ALLOW : WebSettings.MIXED_CONTENT_NEVER_ALLOW); s.setAllowFileAccess(false); s.setCacheMode(WebSettings.LOAD_DEFAULT);
@@ -72,9 +87,9 @@ public class Haupt extends Activity {
   }
 
   void laden(final String ruf) {
-    if (Looper.myLooper() != Looper.getMainLooper()) { runOnUiThread(() -> laden(ruf)); return; } geladen = false; int f = fassung();
+    if (Looper.myLooper() != Looper.getMainLooper()) { runOnUiThread(() -> laden(ruf)); return; } geladen = false; ladeSeit = SystemClock.elapsedRealtime(); int f = fassung();
     if (f < MIN && !egal && !BuildInfo.PROBE && !getSharedPreferences("planer", MODE_PRIVATE).getBoolean("egal", false)) { Log.w(Ein.TAG, "Webansicht " + f); web.loadDataWithBaseURL(null, blatt("🔄", "Das Tablet braucht erst ein Update", "Seine Webansicht ist noch auf dem Stand " + f + ", der Planer braucht " + MIN + ".<br>Einstellungen → Geräteoptionen → Systemupdates → Jetzt prüfen. Danach diese App neu öffnen.", "familienplaner://trotzdem", "Trotzdem öffnen"), "text/html", "UTF-8", null); return; }
-    web.loadUrl(BuildInfo.SEITE + (ruf.isEmpty() ? "" : "?ruf=" + ruf));
+    String zu = ruf.isEmpty() ? einmal : "?ruf=" + ruf; einmal = ""; web.loadUrl(BuildInfo.SEITE + zu);
   }
 
   /** Stand der eingebauten Webansicht (Chrome-Nummer) */
@@ -86,6 +101,7 @@ public class Haupt extends Activity {
   private String nimm(Intent i) {
     if (i == null) return ""; String r = i.getStringExtra("ruf"); Uri u = i.getData();
     if (u != null && "familienplaner".equals(u.getScheme()) && "umzug".equals(u.getHost()) && u.getQueryParameter("d") != null) uebergabe = u.getQueryParameter("d");
+    if (i.getBooleanExtra("hell", false)) licht(true); if ("bell".equals(i.getStringExtra("was"))) { if (geladen) web.evaluateJavascript("try{Bell.open()}catch(e){}", null); else einmal = "?bell=1"; } Wache d = Wache.ich; if (d != null) d.meldungWeg();
     if (r == null || !r.matches("\\w{4,60}")) return ""; sperre(true); return r;
   }
 
@@ -100,9 +116,38 @@ public class Haupt extends Activity {
   @SuppressWarnings("deprecation")
   void sperre(final boolean auf) {
     runOnUiThread(() -> {
-      if (Build.VERSION.SDK_INT >= 27) { setShowWhenLocked(auf); setTurnScreenOn(auf); }
-      int f = WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED | WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON | WindowManager.LayoutParams.FLAG_DISMISS_KEYGUARD; if (auf) getWindow().addFlags(f); else getWindow().clearFlags(f);
+      boolean ueber = auf || wand; if (Build.VERSION.SDK_INT >= 27) { setShowWhenLocked(ueber); setTurnScreenOn(auf); }
+      int f = WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED, g = WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON | WindowManager.LayoutParams.FLAG_DISMISS_KEYGUARD;
+      if (ueber) getWindow().addFlags(f); else getWindow().clearFlags(f); if (auf) getWindow().addFlags(g); else getWindow().clearFlags(g);
       if (auf && Build.VERSION.SDK_INT >= 26) { KeyguardManager k = (KeyguardManager) getSystemService(KEYGUARD_SERVICE); if (k != null && k.isKeyguardLocked() && !k.isKeyguardSecure()) k.requestDismissKeyguard(this, null); }
+    });
+  }
+
+  /** geht der Planer gleich nach vorn, soll dabei auch der Bildschirm angehen – danach gilt das nicht mehr */
+  void licht(boolean an) { if (!an) return; sperre(true); rahmen.postDelayed(() -> { if (!Wache.klingeltGerade()) sperre(false); }, 12000); }
+
+  void wand(final Ein e) { runOnUiThread(() -> { boolean neu = e.wand && e.an; if (neu == wand) return; wand = neu; if (!Wache.klingeltGerade()) sperre(false); }); }
+
+  /** Helligkeit nur für den Planer: 0 bis 1, darunter = wie am Tablet eingestellt */
+  void hell(final float v) { runOnUiThread(() -> { WindowManager.LayoutParams p = getWindow().getAttributes(); p.screenBrightness = v < 0 ? WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE : Math.max(.004f, Math.min(1f, v)); getWindow().setAttributes(p); }); }
+
+  private boolean bildschirm() { return ((PowerManager) getSystemService(POWER_SERVICE)).isInteractive(); }
+
+  // ---------- Lebt die Seite noch? (nur an der Wand, alle zehn Sekunden) ----------
+  boolean lebt() { return geladen && SystemClock.elapsedRealtime() - antwort < 40000; }
+
+  /** zugleich der Takt der Seite, wenn sie im Hintergrund liegt: Dort laufen ihre eigenen Uhren nur noch selten */
+  void lebst() {
+    long t = SystemClock.elapsedRealtime(); if (!geladen) { if (t - ladeSeit > 180000) { Log.w(Ein.TAG, "lädt zu lange"); laden(""); } return; }
+    if (t - antwort > 150000) { Log.w(Ein.TAG, "Seite antwortet nicht"); neuStarten(); return; }
+    web.evaluateJavascript("(function(){try{window.PlanerApp&&PlanerApp('takt')}catch(e){}return 1})()", v -> antwort = SystemClock.elapsedRealtime());
+  }
+
+  /** Die Seite hängt: den Teil beenden, der sie zeichnet, und neu aufbauen */
+  void neuStarten() {
+    runOnUiThread(() -> {
+      geladen = false; antwort = SystemClock.elapsedRealtime(); if (Build.VERSION.SDK_INT < 29) { android.os.Process.killProcess(android.os.Process.myPid()); return; }
+      WebViewRenderProcess p = web.getWebViewRenderProcess(); if (p != null && p.terminate()) return; baue(); laden("");
     });
   }
 
@@ -112,10 +157,11 @@ public class Haupt extends Activity {
   void voll() { getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY); }
 
   @Override public void onWindowFocusChanged(boolean da) { super.onWindowFocusChanged(da); if (da) voll(); }
-  @Override protected void onResume() { super.onResume(); offen = this; vorn = true; an(); voll(); br.melde(); }
-  @Override protected void onPause() { vorn = false; super.onPause(); }
-  /* im Hintergrund ruht die Seite (auf Anrufe passt der Dienst auf) – außer mitten in einem Gespräch */
-  @Override protected void onStop() { super.onStop(); if (!wachAn) { web.onPause(); web.pauseTimers(); } }
+  @Override protected void onResume() { super.onResume(); offen = this; vorn = true; oben = gegangen = false; an(); voll(); br.melde(); }
+  @Override protected void onUserLeaveHint() { super.onUserLeaveHint(); gegangen = true; }
+  @Override protected void onPause() { vorn = false; oben = !gegangen && !bildschirm(); super.onPause(); }
+  /* im Hintergrund ruht die Seite (auf Anrufe passt der Dienst auf) – außer mitten in einem Gespräch und am Tablet an der Wand */
+  @Override protected void onStop() { super.onStop(); if (!gegangen && !bildschirm()) oben = true; if (!wachAn && !wand) { web.onPause(); web.pauseTimers(); } }
   @Override protected void onStart() { super.onStart(); an(); }
   private void an() { if (web != null) { web.resumeTimers(); web.onResume(); } }
   @Override protected void onDestroy() { if (offen == this) offen = null; br.zu(); rahmen.removeAllViews(); web.destroy(); super.onDestroy(); }
@@ -137,10 +183,33 @@ public class Haupt extends Activity {
     if (ja.isEmpty()) r.deny(); else r.grant(ja.toArray(new String[0]));
   }
 
-  @Override public void onRequestPermissionsResult(int n, String[] p, int[] e) { super.onRequestPermissionsResult(n, p, e); beantworte(); br.melde(); voll(); }
+  @Override public void onRequestPermissionsResult(int n, String[] p, int[] e) { super.onRequestPermissionsResult(n, p, e); beantworte(); if (fotoWartet) { fotoWartet = false; waehle(); } br.erlaubt(); br.melde(); voll(); }
 
   @Override protected void onActivityResult(int n, int e, Intent d) {
-    super.onActivityResult(n, e, d); if (n == 6 && dateien != null) { dateien.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(e, d)); dateien = null; } br.melde(); voll();
+    super.onActivityResult(n, e, d);
+    if (n == 6 && dateien != null) {
+      ArrayList<Uri> l = new ArrayList<>(); ClipData c = d == null ? null : d.getClipData();
+      if (e == RESULT_OK) { if (c != null && c.getItemCount() > 0) { for (int i = 0; i < c.getItemCount(); i++) if (c.getItemAt(i).getUri() != null) l.add(c.getItemAt(i).getUri()); } else if (d != null && d.getData() != null) l.add(d.getData()); if (l.isEmpty() && foto != null && foto.length() > 0) l.add(Ablage.uri(foto.getName())); }
+      dateien.onReceiveValue(l.isEmpty() ? null : l.toArray(new Uri[0])); dateien = null; foto = null;
+    }
+    br.melde(); voll();
+  }
+
+  // ---------- Bild oder Datei auswählen ----------
+  private static boolean bild(WebChromeClient.FileChooserParams p) { for (String t : p.getAcceptTypes()) if (t != null && t.startsWith("image/")) return true; return false; }
+
+  /** Will die Seite ein Bild, steht die Kamera mit zur Wahl (oder geht gleich auf). Mehrere Bilder auf einmal gehen auch */
+  private void waehle() {
+    final WebChromeClient.FileChooserParams p = wahl; if (p == null || dateien == null) return; foto = null; Intent k = null;
+    if (bild(p) && darf(Manifest.permission.CAMERA) && getPackageManager().hasSystemFeature(PackageManager.FEATURE_CAMERA_ANY)) {
+      foto = new File(Ablage.ordner(this), "Foto_" + System.currentTimeMillis() + ".jpg"); Uri u = Ablage.uri(foto.getName());
+      k = new Intent(MediaStore.ACTION_IMAGE_CAPTURE).putExtra(MediaStore.EXTRA_OUTPUT, u).addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION | Intent.FLAG_GRANT_READ_URI_PERMISSION); k.setClipData(ClipData.newRawUri("", u));
+    }
+    Intent i = new Intent(Intent.ACTION_GET_CONTENT).addCategory(Intent.CATEGORY_OPENABLE); ArrayList<String> arten = new ArrayList<>(); for (String t : p.getAcceptTypes()) if (t != null && t.indexOf('/') > 0) arten.add(t.trim());
+    i.setType(arten.size() == 1 ? arten.get(0) : "*/*"); if (arten.size() > 1) i.putExtra(Intent.EXTRA_MIME_TYPES, arten.toArray(new String[0])); if (p.getMode() == WebChromeClient.FileChooserParams.MODE_OPEN_MULTIPLE) i.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
+    if (k != null && p.isCaptureEnabled()) try { startActivityForResult(k, 6); return; } catch (Exception e) { k = null; }
+    try { startActivityForResult(k == null ? i : Intent.createChooser(i, "Bild auswählen").putExtra(Intent.EXTRA_INITIAL_INTENTS, new Intent[]{k}), 6); }
+    catch (Exception e) { Log.w(Ein.TAG, "auswählen: " + e); dateien.onReceiveValue(null); dateien = null; }
   }
 
   private void grossWeg() { if (gross == null) return; rahmen.removeView(gross); gross = null; web.setVisibility(View.VISIBLE); if (grossZu != null) grossZu.onCustomViewHidden(); grossZu = null; voll(); }
@@ -153,14 +222,17 @@ public class Haupt extends Activity {
       if ("familienplaner".equals(u.getScheme())) { if ("trotzdem".equals(u.getHost())) { egal = true; getSharedPreferences("planer", MODE_PRIVATE).edit().putBoolean("egal", true).apply(); laden(""); } return true; }
       if (kinder) return true; try { startActivity(new Intent(Intent.ACTION_VIEW, u).addCategory(Intent.CATEGORY_BROWSABLE)); } catch (Exception e) { Log.i(Ein.TAG, "öffnen: " + e); } return true;
     }
-    @Override public void onPageFinished(WebView v, String u) { if (unsere(Uri.parse(u))) geladen = true; }
+    @Override public void onPageFinished(WebView v, String u) { if (unsere(Uri.parse(u))) { geladen = true; antwort = SystemClock.elapsedRealtime(); } }
     @Override public void onReceivedError(WebView v, WebResourceRequest r, WebResourceError e) {
       if (!r.isForMainFrame()) return; geladen = false; Log.w(Ein.TAG, "Seite: " + (Build.VERSION.SDK_INT >= 23 ? e.getDescription() : ""));
       v.loadDataWithBaseURL(null, blatt("📶", "Gerade kein Internet", "", BuildInfo.SEITE, "Noch einmal versuchen"), "text/html", "UTF-8", null);
       rahmen.postDelayed(() -> { if (!geladen && !isFinishing()) laden(""); }, 20000);
     }
     /* Der Teil, der die Seite zeichnet, ist abgestürzt oder wurde vom System beendet: neu aufbauen statt mit abzustürzen */
-    @Override public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail d) { if (v != web) return true; Log.w(Ein.TAG, "Seite neu aufgebaut"); baue(); laden(""); return true; }
+    @Override public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail d) {
+      if (v != web) return true; long t = SystemClock.elapsedRealtime(); if (t - absturzSeit > 600000) abstuerze = 0; absturzSeit = t; abstuerze++; geladen = false; ladeSeit = t;
+      Log.w(Ein.TAG, "Seite neu aufgebaut (" + abstuerze + ")"); baue(); rahmen.postDelayed(() -> laden(""), abstuerze < 3 ? 100 : Math.min(60000, abstuerze * 5000)); return true;
+    }
   }
 
   private class Rahmen extends WebChromeClient {
@@ -173,8 +245,9 @@ public class Haupt extends Activity {
     }
     @Override public void onPermissionRequestCanceled(PermissionRequest r) { if (frage == r) frage = null; }
     @Override public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams p) {
-      if (dateien != null) dateien.onReceiveValue(null); dateien = cb;
-      try { Intent i = p.createIntent(); if (p.getMode() == FileChooserParams.MODE_OPEN_MULTIPLE) i.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true); startActivityForResult(i, 6); return true; } catch (Exception e) { dateien = null; return false; }
+      if (dateien != null) dateien.onReceiveValue(null); dateien = cb; wahl = p;
+      if (bild(p) && !darf(Manifest.permission.CAMERA) && getPackageManager().hasSystemFeature(PackageManager.FEATURE_CAMERA_ANY)) { fotoWartet = true; bitte(Manifest.permission.CAMERA); } else waehle();
+      return true;
     }
     @Override public void onShowCustomView(View v, CustomViewCallback cb) { if (gross != null) { cb.onCustomViewHidden(); return; } gross = v; grossZu = cb; rahmen.addView(v, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)); web.setVisibility(View.INVISIBLE); voll(); }
     @Override public void onHideCustomView() { grossWeg(); }

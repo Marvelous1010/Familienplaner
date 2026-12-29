@@ -39,7 +39,7 @@ import java.util.Map;
  * Gelesen wird nur der kleine Teil „vc“ (wer ruft gerade wen an). Beim Klingeln geht der Bildschirm an und die App auf; angenommen wird immer von Hand.
  */
 public class Wache extends Service {
-  static final int NR = 1, NR_RUF = 2, DAUER = 47000;
+  static final int NR = 1, NR_RUF = 2, NR_VORN = 3, DAUER = 47000;
   static volatile boolean laeuft;
   static volatile long verbunden;
   static volatile Wache ich;
@@ -60,6 +60,9 @@ public class Wache extends Service {
   private PowerManager.WakeLock hell;
   private WifiManager.WifiLock wlan;
   private ConnectivityManager.NetworkCallback netz;
+  private Wand wand;                                           // nur am Tablet an der Wand
+  Ein ein() { return ein; }
+  static boolean klingeltGerade() { Wache w = ich; return w != null && !w.ruf.isEmpty(); }
 
   @Override public IBinder onBind(Intent i) { return null; }
 
@@ -70,27 +73,34 @@ public class Wache extends Service {
       wlan = w.createWifiLock(WifiManager.WIFI_MODE_FULL_HIGH_PERF, "planer:ruf"); wlan.setReferenceCounted(false); wlan.acquire();
     } catch (Exception e) { Log.w(Ein.TAG, "WLAN: " + e); }
     if (Build.VERSION.SDK_INT >= 24) try {
-      netz = new ConnectivityManager.NetworkCallback() { @Override public void onAvailable(Network n) { trenne(); } };
+      netz = new ConnectivityManager.NetworkCallback() { @Override public void onAvailable(Network n) { trenne(); Wand d = wand; if (d != null) d.trenne(); } };
       ((ConnectivityManager) getSystemService(CONNECTIVITY_SERVICE)).registerDefaultNetworkCallback(netz);
     } catch (Exception e) { netz = null; }
   }
 
   @Override public int onStartCommand(Intent i, int f, int id) {
-    startForeground(NR, still());
-    ein = Ein.lies(this);
+    ein = Ein.lies(this); startForeground(NR, still());
     if (!ein.bereit()) { stopSelf(); return START_NOT_STICKY; }
     if (faden == null) { ende = false; faden = new Thread(this::hoere, "planer-ruf"); faden.start(); }
     else if (i != null && i.getBooleanExtra("neu", false) || SystemClock.elapsedRealtime() - verbunden > 120000) trenne();
+    if (ein.wand && wand == null) { wand = new Wand(this); wand.los(); } else if (!ein.wand && wand != null) { wand.aus(); wand = null; }
+    if (wand != null) { if (i == null) wand.start("Dienst neu gestartet", 4000); else if (i.getBooleanExtra("start", false)) wand.start("Tablet eingeschaltet", 5000); }
     wecker();
     return START_STICKY;
   }
 
   @Override public void onDestroy() {
-    ende = true; laeuft = false; ich = null; trenne(); if (faden != null) faden.interrupt(); aus();
+    ende = true; laeuft = false; ich = null; if (wand != null) wand.aus(); wand = null; trenne(); if (faden != null) faden.interrupt(); aus();
     try { if (wlan != null) wlan.release(); } catch (Exception e) { /* schon frei */ }
     if (Build.VERSION.SDK_INT >= 24 && netz != null) try { ((ConnectivityManager) getSystemService(CONNECTIVITY_SERVICE)).unregisterNetworkCallback(netz); } catch (Exception e) { /* schon weg */ }
     super.onDestroy();
   }
+
+  /** aus der Liste der letzten Apps gewischt */
+  @Override public void onTaskRemoved(Intent i) { super.onTaskRemoved(i); if (wand != null) wand.gegangen(); }
+
+  /** Die Seite will nach vorn (Haustür, Wecker, Timer) */
+  static void vor(Context c, final String warum) { final Wache w = ich; if (w != null) w.h.post(() -> { if (w.wand != null) w.wand.hole(true, warum, ""); }); }
 
   /** alle Viertelstunde nachsehen, ob die Leitung noch steht – auch wenn das Tablet tief schläft */
   private void wecker() {
@@ -209,6 +219,14 @@ public class Wache extends Service {
     try { startActivity(i); } catch (Exception e) { Log.w(Ein.TAG, "Öffnen: " + e); }
   }
 
+  /** große Mitteilung, die den Planer öffnet – für den Fall, dass die App sich nicht selbst nach vorn holen darf */
+  void melde(String titel, String text, Intent i, String art) {
+    PendingIntent p = PendingIntent.getActivity(this, 4, i, PendingIntent.FLAG_UPDATE_CURRENT | fest()); Notification.Builder b = bau("ruf").setContentTitle(titel).setContentText(text).setContentIntent(p).setFullScreenIntent(p, true).setAutoCancel(true).setCategory(art);
+    if (Build.VERSION.SDK_INT < 26) b.setPriority(Notification.PRIORITY_MAX);
+    try { ((NotificationManager) getSystemService(NOTIFICATION_SERVICE)).notify(NR_VORN, b.build()); } catch (Exception e) { Log.w(Ein.TAG, "Mitteilung: " + e); }
+  }
+  void meldungWeg() { try { ((NotificationManager) getSystemService(NOTIFICATION_SERVICE)).cancel(NR_VORN); } catch (Exception e) { /* keine da */ } }
+
   private void tonAus() {
     if (ton != null) { try { ton.stop(); } catch (Exception e) { /* lief nicht */ } ton.release(); ton = null; Log.i(Ein.TAG, "Ton aus"); }
     if (laut >= 0) { try { ((AudioManager) getSystemService(AUDIO_SERVICE)).setStreamVolume(AudioManager.STREAM_ALARM, laut, 0); } catch (Exception e) { /* egal */ } laut = -1; }
@@ -241,6 +259,6 @@ public class Wache extends Service {
 
   private Notification still() {
     PendingIntent p = PendingIntent.getActivity(this, 1, new Intent(this, Haupt.class), PendingIntent.FLAG_UPDATE_CURRENT | fest());
-    Notification.Builder b = bau("wache").setContentTitle("Bereit für Anrufe").setContentText("Mama und Papa können hier anrufen").setContentIntent(p).setOngoing(true); if (Build.VERSION.SDK_INT < 26) b.setPriority(Notification.PRIORITY_MIN); return b.build();
+    Notification.Builder b = bau("wache").setContentTitle(ein.wand ? "Der Familienplaner läuft" : "Bereit für Anrufe").setContentText(ein.wand ? "Er passt auf Anrufe, Wecker und die Haustür auf" : "Mama und Papa können hier anrufen").setContentIntent(p).setOngoing(true); if (Build.VERSION.SDK_INT < 26) b.setPriority(Notification.PRIORITY_MIN); return b.build();
   }
 }

@@ -8,11 +8,19 @@ import android.util.Log;
 
 import org.json.JSONObject;
 
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.Locale;
+
 /** Was die Webseite eingerichtet hat: wohin horchen, für wen klingeln. Bleibt auf dem Gerät. */
 final class Ein {
   static final String TAG = "Familienplaner";
   String db = "", fk = "", id = "", m = "";
   boolean wand, an;
+  /* nur an der Wand: nach wie vielen Minuten der Planer von selbst zurückkommt (0 = nie), Bildschirm anlassen, Bildschirm nachts aus und von wann bis wann */
+  int zur = 5;
+  boolean hell = true, aus;
+  String von = "22:00", bis = "06:00";
 
   static SharedPreferences p(Context c) { return c.getSharedPreferences("planer", Context.MODE_PRIVATE); }
 
@@ -21,10 +29,17 @@ final class Ein {
     Ein e = new Ein();
     e.db = p.getString("db", ""); e.fk = p.getString("fk", ""); e.id = p.getString("id", ""); e.m = p.getString("m", "");
     e.wand = p.getBoolean("w", false); e.an = p.getBoolean("an", false);
+    e.zur = p.getInt("zur", 5); e.hell = p.getBoolean("hell", true); e.aus = p.getBoolean("aus", false); e.von = p.getString("von", "22:00"); e.bis = p.getString("bis", "06:00");
     return e;
   }
 
   boolean bereit() { return an && db.startsWith("http") && fk.matches("[A-Za-z0-9_-]{20,80}") && id.length() > 0 && (wand || m.length() > 0); }
+
+  /** gerade Nachtruhe mit dunklem Bildschirm? */
+  boolean nachts() {
+    if (!wand || !aus) return false; String t = new SimpleDateFormat("HH:mm", Locale.ROOT).format(new Date());
+    return von.compareTo(bis) < 0 ? t.compareTo(von) >= 0 && t.compareTo(bis) < 0 : t.compareTo(von) >= 0 || t.compareTo(bis) < 0;
+  }
 
   /** gilt dieser Anruf uns? */
   boolean fuerUns(JSONObject o) {
@@ -37,13 +52,18 @@ final class Ein {
 
   static void setz(Context c, JSONObject j) {
     p(c).edit().putString("db", j.optString("db")).putString("fk", j.optString("fk")).putString("id", j.optString("id")).putString("m", j.optString("m"))
-      .putBoolean("w", j.optInt("w") == 1).putBoolean("an", j.optInt("an") == 1).commit();
-    wache(c, true);
+      .putBoolean("w", j.optInt("w") == 1).putBoolean("an", j.optInt("an") == 1)
+      .putInt("zur", Math.max(0, Math.min(240, j.optInt("zur", 5)))).putBoolean("hell", j.optInt("hell", 1) == 1).putBoolean("aus", j.optInt("aus") == 1)
+      .putString("von", uhr(j.optString("von"), "22:00")).putString("bis", uhr(j.optString("bis"), "06:00")).commit();
+    Haupt a = Haupt.offen; if (a != null) a.wand(lies(c)); wache(c, true);
   }
 
-  /** den Dienst starten, neu verbinden oder beenden */
-  static void wache(Context c, boolean neu) {
-    Intent i = new Intent(c, Wache.class).putExtra("neu", neu);
+  private static String uhr(String t, String sonst) { return t.matches("([01]\\d|2[0-3]):[0-5]\\d") ? t : sonst; }
+
+  static void wache(Context c, boolean neu) { wache(c, neu, false); }
+  /** den Dienst starten, neu verbinden oder beenden; start = das Tablet ist eben angegangen oder die App wurde erneuert */
+  static void wache(Context c, boolean neu, boolean start) {
+    Intent i = new Intent(c, Wache.class).putExtra("neu", neu).putExtra("start", start);
     try {
       if (!lies(c).bereit()) { c.stopService(i); return; }
       /* Solange die App offen ist, reicht der einfache Start – ohne Frist: Ist die Seite beim ersten Öffnen lange beschäftigt, würde Android die App sonst beenden. Aus dem Hintergrund geht nur der andere Weg */
