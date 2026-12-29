@@ -1,5 +1,5 @@
-/* Familienplaner · Offline-Speicher & Mitteilungen · Version 1.83.1 · Stand 29.12.2026 05:02 */
-const V = '1.83.1', C = 'fp-' + V, POST = 'post-1';
+/* Familienplaner · Offline-Speicher & Mitteilungen · Version 1.84.0 · Stand 29.12.2026 07:11 */
+const V = '1.84.0', C = 'fp-' + V, POST = 'post-1';
 const SHELL = ['./index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: 'no-cache' })))).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => (k.startsWith('fp-') && k !== C) || k === 'tierfotos-1').map(k => caches.delete(k)))).then(() => self.clients.claim())); });
@@ -15,7 +15,7 @@ const klingelt = () => caches.open(POST).then(c => c.match('./ruf-post')).then(r
    und gilt ab dem nächsten Start. Ruft gerade jemand an, zählt jede Sekunde: dann sofort die gemerkte. */
 async function seite(e, u) {
   const r = e.request, da = await caches.match('./index.html', { ignoreSearch: true }).then(x => x || caches.match('./', { ignoreSearch: true })).catch(() => null);
-  const netz = () => fetch(r, { cache: 'no-cache' }).then(async res => { if (res.ok) { const cp = res.clone(); try { const c = await caches.open(C); await c.put('./index.html', cp); } catch (x) { } } return res; });
+  const netz = () => fetch(r, { cache: 'no-cache' }).then(async res => { if (res.ok && /html/.test(res.headers.get('content-type') || '')) { const cp = res.clone(); try { const c = await caches.open(C); await c.put('./index.html', cp); } catch (x) { } } return res; });
   if (!da) return netz();
   if (u.searchParams.has('ruf') || await klingelt()) return da;
   const n = netz().then(res => { if (!res.ok && res.type !== 'opaqueredirect') throw new Error('HTTP ' + res.status); return res; });
@@ -29,7 +29,7 @@ self.addEventListener('fetch', e => {
   /* Abspieler für die Kameras (feste Version, zwei Quellen): bleibt im Gerät, damit die Kameras auch laufen, wenn die Quelle ausfällt */
   if (r.method === 'GET' && (u.hostname === 'cdn.jsdelivr.net' || u.hostname === 'unpkg.com') && /\/ezuikit-js@\d/.test(u.pathname)) { e.respondWith(keep('kamera-1', r)); return; }
   if (r.method !== 'GET' || u.origin !== location.origin) return;
-  if (u.pathname.endsWith('version.json')) return;
+  if (/version\.json$|\.apk$/.test(u.pathname)) return;      // die App fürs Tablet lädt der Browser selbst herunter – sie darf nie als „die Seite“ gemerkt werden
   if (r.mode === 'navigate' || u.pathname.endsWith('/') || u.pathname.endsWith('/index.html')) {
     e.respondWith(seite(e, u));
     return;
