@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Testserver: App (8080), Zwischenstation-Nachbau (8787). Firebase-Nachbau läuft separat (mock_rtdb.py)."""
-import json, os, sys, threading, mimetypes
+import json, os, sys, threading, mimetypes, time
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler, BaseHTTPRequestHandler
 from urllib.parse import urlparse, parse_qs
 ROOT = sys.argv[1] if len(sys.argv) > 1 else 'dist/test'
 FIX = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fixtures')
-SENT = []
+SENT = []; ALARM = []
 mimetypes.add_type('application/manifest+json', '.webmanifest')
 
 class Static(SimpleHTTPRequestHandler):
@@ -37,6 +37,8 @@ class Worker(BaseHTTPRequestHandler):
     def do_POST(self):
         n = int(self.headers.get('Content-Length') or 0); b = json.loads(self.rfile.read(n) or b'{}')
         u = urlparse(self.path); SENT.append({'path': u.path, 'body': b})
+        if u.path == '/__alarm': (ALARM.clear if b.get('leer') else lambda: ALARM.append(b))(); return self.out(200, len(ALARM))
+        if u.path == '/cam': return self.out(200, {'al': ALARM[-5:], 'now': int(time.time() * 1000), 'via': 'x'} if b.get('a') == 'alarms' else {'err': 'Probe', 'code': 'x'})
         if u.path == '/send': return self.out(200, {'ok': True, 'sent': 1})
         self.out(200, {'ok': True})
 

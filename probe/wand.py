@@ -1,0 +1,81 @@
+#!/usr/bin/env python3
+"""Probe im Android-Emulator für das Tablet an der Wand: Bildschirm bleibt an, zurück aus einer anderen App (Hinweis, „Noch nicht“), Haustür bei anderer App, bei dunklem Bildschirm und bei geschlossenem Planer, Nachtruhe und Morgen, Wecker,
+Absturz, hängende Seite, Neustart – dazu drucken, teilen, sichern, fotografieren, zuhören. Beispielfamilie und nachgebaute Datenbank, nichts Echtes."""
+import os, re
+H = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'ablauf.py'), encoding='utf-8').read(); exec(compile(H[:H.index("sag('Android'")], 'ablauf.py', 'exec'))
+ALT = sys.argv[4] if len(sys.argv) > 4 else ''
+def log(): return '\n'.join(x for x in sh('adb logcat -d -s Familienplaner:V AndroidRuntime:E').split('\n') if 'Familienplaner' in x or 'AndroidRuntime' in x)
+def bis(f, t, takt=3):
+    a = time.time()
+    while time.time() - a < t:
+        if f(): return round(time.time() - a, 1)
+        time.sleep(takt)
+    return None
+hinweis = lambda: 'Familienplaner Hinweis' in adb('dumpsys window windows | grep "Familienplaner Hinweis"')
+heim = lambda: (adb('input keyevent 3'), time.sleep(2))
+dunkel = lambda: (adb('input keyevent 223'), time.sleep(3))
+oben = lambda: adb('dumpsys activity activities | grep -m1 -E "topResumedActivity|mResumedActivity"')[-150:]
+glocke = "(() => { const b = document.querySelector('.cl-bell.in, .cd-bell.in'); return b ? b.innerText.replace(/\\s+/g, ' ') : 'nichts'; })()"
+def alarm(n, ty=10002): http('POST', 'http://127.0.0.1:8787/__alarm', {'id': n, 's': 'A1', 'ch': 1, 'ty': ty, 'n': 'Person', 'at': int(time.time() * 1000)})
+def zeile(n): [sag('   ', x[-170:]) for x in log().split('\n')[-n:]]
+
+sag('Android', adb('getprop ro.build.version.release'), 'WebView', adb('dumpsys package com.google.android.webview com.android.webview com.android.chrome | grep -m3 versionName')); sag(sh('adb root')); time.sleep(4); sh('adb wait-for-device', 60)
+fam = {'meta': {'name': 'Beispielfamilie', 'v': 1}, 'mem': {'papa': {'n': 'Papa', 'c': '#E0603F', 'r': 'p', 'o': 0, 'ka': 'papa'}, 'mama': {'n': 'Mama', 'c': '#3F8FE0', 'r': 'p', 'o': 1, 'ka': 'mama'}, 'mia': {'n': 'Mia', 'c': '#3FA05F', 'r': 'k', 'o': 2, 'b': '2021-05-05'}},
+       'set': {'worker': 'http://localhost:8787', 'ezviz': {'k': 'x', 's': 'v1.x', 'on': 1}, 'bell': {'on': True, 'c': ['A1_1'], 'all': True, 'sec': 60, 'v': 2}}, 'cam': {'c': {'A1_1': {'s': 'A1', 'ch': 1, 'n': 'Haustür', 'on': 1, 'o': 0, 'code': 'x'}}, 'bell': {'tp': 1}},
+       'dev': {'papahandy': {'nm': 'iPhone', 'ty': 'iPhone', 'ro': 'phone', 'm': 'papa', 'seen': int(time.time() * 1000)}}, 'push': {'subs': {'wand': {'s': {'endpoint': 'x'}, 'm': 'wall'}}}}
+http('PUT', DB + '.json', fam); tunnel(); sag(sh('adb install -r -t ' + sys.argv[2]))
+for x in ('CAMERA', 'RECORD_AUDIO', 'POST_NOTIFICATIONS'): adb('pm grant %s android.permission.%s' % (PK, x))
+adb('settings put secure immersive_mode_confirmations confirmed'); adb('appops set %s SYSTEM_ALERT_WINDOW allow' % PK); adb('dumpsys deviceidle whitelist +' + PK); adb('settings put system screen_off_timeout 15000'); leer()
+paket = base64.urlsafe_b64encode(json.dumps({'fp_dev': json.dumps({'id': 'wand', 'code': 'TTTT2345', 'fk': FK, 'pk': 'P' * 43, 'ro': 'wall', 'm': '', 'v11': 1, 'idle': 0, 'theme': 'light', 'zur': 1, 'pushOn': True, 'nm': 'Küche'})}).encode()).decode().rstrip('=')
+sag(adb("am start -a android.intent.action.VIEW -d 'familienplaner://umzug?d=%s' %s" % (paket, PK))); time.sleep(22); bild('1_umzug'); z = versuch("JSON.stringify([D.id, isWall(), Huelle.wand(), Huelle.nr, D.pushOn, Huelle.fehlt().join(), innerWidth, innerHeight, 'PushManager' in window])"); pruef('umgezogen', '"wand",true,true,2,false,""' in str(z), z)
+z = versuch('Planer.stand()', 6); pruef('Stand', '"wand":true' in str(z) and '"dienst":true' in str(z) and '"zur":1' in str(z), z); pruef('Mitteilungen des alten Browsers sind abgemeldet', http('GET', DB + '/push/subs/wand.json') is None); versuch("(() => { const b = document.querySelector('.hu-voll [data-x=zu]'); b && b.click(); return !!b; })()", 6)
+time.sleep(38); pruef('Bildschirm bleibt an (sonst nach 15 Sekunden aus)', wach() and vorn()); bild('2_planer')
+
+leer(); heim(); pruef('andere App vorn', not vorn(), oben()); t = bis(hinweis, 100); bild('3_hinweis'); pruef('Hinweis nach einer Minute', t is not None and t > 45, t); t = bis(vorn, 32, 2); pruef('der Planer kommt von selbst zurück', t is not None, t); zeile(4)
+time.sleep(3); leer(); heim(); t = bis(hinweis, 100, 2); xml = ''
+for c in ('uiautomator dump --windows /sdcard/u.xml', 'uiautomator dump /sdcard/u.xml'):
+    adb(c, 25); xml = adb('cat /sdcard/u.xml'); m = re.search(r'text="Noch nicht"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', xml)
+    if m: break
+if m: x, y = (int(m[1]) + int(m[3])) // 2, (int(m[2]) + int(m[4])) // 2
+else:
+    w = adb('dumpsys window windows | grep -A 30 "Familienplaner Hinweis" | grep -m1 -oE "[^a-zA-Z]frame=\\[[0-9]+,[0-9]+\\]\\[[0-9]+,[0-9]+\\]|mFrame=\\[[0-9]+,[0-9]+\\]\\[[0-9]+,[0-9]+\\]"'); q = [int(v) for v in re.findall(r'\d+', w)][:4] or [0, 0, 0, 0]; dp = int(re.findall(r'\d+', adb('wm density'))[-1]) / 160; x, y = int(q[2] - 168 * dp), (q[1] + q[3]) // 2; sag('Fenster', w, dp)
+sag('tippe auf', x, y); adb('input tap %d %d' % (x, y)); time.sleep(32); pruef('„Noch nicht“ hält ihn zurück', t is not None and not vorn() and not hinweis() and 'noch nicht' in log(), oben()); zeile(3)
+
+leer(); alarm('t1'); t = bis(vorn, 45, 2); time.sleep(4); z = versuch(glocke, 8); bild('4_tuer'); pruef('Haustür, während eine andere App offen ist', t is not None and 'Jemand an der Tür' in str(z), (t, z)); zeile(4)
+versuch('Cam.stop(true)', 4); time.sleep(2); leer(); dunkel(); pruef('Taste: Bildschirm aus', not wach()); time.sleep(48); pruef('bleibt aus, wenn jemand die Taste gedrückt hat', not wach()); alarm('t2', 10016); t = bis(wach, 45, 2); time.sleep(5); z = versuch(glocke, 8); bild('5_tuer_dunkel'); pruef('Haustür bei dunklem Bildschirm', t is not None and vorn() and 'Es klingelt' in str(z), (t, z)); zeile(4)
+versuch('Cam.stop(true)', 4)
+
+http('POST', 'http://127.0.0.1:8787/__alarm', {'leer': 1}); r = adb('am stack list | grep -m1 ' + PK); m = re.search(r'taskId=(\d+)', r); http('PUT', DB + '/cam/bell/tp.json', 5); leer(); m and sag(adb('am task remove %s || cmd activity task remove %s' % (m.group(1), m.group(1)))); adb('input keyevent 3'); time.sleep(5); pruef('weggewischt', not vorn() and '1' in adb('dumpsys activity services %s | grep -c ServiceRecord' % PK)); pruef('die Zwischenstation übernimmt sofort', http('GET', DB + '/cam/bell/tp.json') is None)
+now = int(time.time() * 1000); http('PUT', DB + '/cam/ring.json', {'id': 'zs1', 's': 'A1', 'ch': 1, 'ty': 10002, 'n': 'Person', 'at': now, 'w': now, 'src': 'zs'}); t = bis(vorn, 20, 1); time.sleep(16); z = versuch(glocke, 16); bild('6_tuer_zu'); pruef('Haustür bei ganz geschlossenem Planer', t is not None and 'Jemand an der Tür' in str(z), (t, z)); zeile(4); versuch('Cam.stop(true)', 4)
+
+z = versuch("(() => { const d = new Date(), f = m => { const x = new Date(d.getTime() + m * 6e4); return String(x.getHours()).padStart(2, '0') + ':' + String(x.getMinutes()).padStart(2, '0'); }; D.night = { on: true, a: f(-2), b: f(3), off: true }; saveDev(); Night.wakeUntil = 0; Idle.last = 0; Night.check(); Huelle.melden(); return JSON.stringify([D.night, Night.on]); })()", 6); sag('Nachtruhe', z); leer(); t = bis(lambda: not wach(), 75, 3); pruef('nachts geht der Bildschirm aus', t is not None, t); t = bis(wach, 260, 4); time.sleep(4); pruef('morgens geht er von selbst wieder an', t is not None and vorn() and 'Morgen' in log(), t); bild('7_morgen'); zeile(3)
+versuch("D.night = { on: false }; saveDev(); Night.check(); Huelle.melden(); 1", 6); time.sleep(3)
+
+z = versuch("(() => { const x = new Date(Date.now() + 100000); const h = String(x.getHours()).padStart(2, '0') + ':' + String(x.getMinutes()).padStart(2, '0'); Store.set('al/wk', { h, t: 'Aufstehen', on: true, to: '*', wd: [1, 2, 3, 4, 5, 6, 7] }); return h; })()", 6); leer(); dunkel(); t = bis(wach, 130, 2); time.sleep(3); q = versuch("(() => { const e = document.querySelector('.alert-wrap'); return e ? e.innerText.replace(/\\s+/g, ' ') : 'nichts'; })()", 8); bild('8_wecker'); pruef('Wecker bei dunklem Bildschirm', t is not None and 'Aufstehen' in str(q), (z, t, q)); versuch("(() => { document.querySelector('.alert-wrap [data-x=ok]').click(); Store.del('al/wk'); return 1; })()", 4)
+
+pid = adb('pidof ' + PK); r = adb('ps -A -o PID,NAME | grep sandboxed_process | grep -i webview'); leer(); [adb('kill -9 ' + x.split()[0]) for x in r.split('\n') if x.strip()]; t = bis(lambda: 'Seite neu aufgebaut' in log(), 20, 2); time.sleep(14); z = versuch('JSON.stringify([D.id, Store.ready])', 16); pruef('Der Teil, der die Seite zeichnet, stürzt ab: neu aufgebaut', t is not None and 'true' in str(z) and adb('pidof ' + PK) == pid, (r[:60], z))
+leer(); sag(versuch("(setTimeout(() => { const t = Date.now(); while (Date.now() - t < 6e5); }, 50), 'hängt')", 4)); t = bis(lambda: 'Seite antwortet nicht' in log(), 200, 5); time.sleep(16); z = versuch('JSON.stringify([D.id, Store.ready])', 20); pruef('Die Seite hängt: nach gut zwei Minuten neu aufgebaut', t is not None and 'true' in str(z), (t, z)); zeile(4)
+leer(); adb('kill -9 ' + adb('pidof ' + PK)); time.sleep(3); t = bis(vorn, 90, 3); pruef('Die ganze App stürzt ab: kommt von selbst wieder', t is not None, t); zeile(4); time.sleep(15)
+
+sag('Brücke', versuch("(() => { window.__o = []; const alt = PlanerApp; window.PlanerApp = (a, b, c) => { if (a !== 'takt') __o.push([a, b, c]); return alt(a, b, c); }; Planer.hell(.1); Planer.ton(40); return Planer.ohrDa(); })()", 20)); time.sleep(2); z = adb('dumpsys window windows | grep -m1 -i "screenBrightness=0.1\\|sbrt=0.1"'); pruef('Helligkeit', '0.1' in z, z[-90:]); versuch('Planer.hell(-1)', 4); z = versuch('JSON.parse(Planer.stand()).ton', 4); pruef('Lautstärke', isinstance(z, (int, float)) and 30 <= z <= 50, z)
+b = base64.b64encode(b'%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj 2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj 3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 842 595]>>endobj trailer<</Root 1 0 R>>').decode(); z = versuch("Planer.sichere('Probe Datei.txt', btoa('Hallo'))", 4); q = adb('cat "/sdcard/Download/Probe Datei.txt"'); pruef('in Downloads gesichert', z == 1 and q == 'Hallo', (z, q))
+versuch("Planer.drucke('Wochenplan.pdf', '%s', true)" % b, 4); t = bis(lambda: 'printspooler' in oben(), 25, 2); time.sleep(4); bild('9_drucken'); pruef('Drucken öffnet den Druckdienst', t is not None, oben()); adb('input keyevent 4'); time.sleep(3)
+versuch("Planer.teile(JSON.stringify({ text: 'Hallo', titel: 'Test', l: [{ n: 'a.pdf', b: '%s' }] }))" % b, 4); time.sleep(5); z = oben(); bild('10_teilen'); pruef('Teilen öffnet die Auswahl', PK not in z or 'hooser' in z or 'esolver' in z, z); adb('input keyevent 4'); time.sleep(3)
+z = versuch("(__o.length = 0, Planer.hoer('de-DE'), 1)", 4); time.sleep(12); sag('Zuhören', versuch('JSON.stringify(__o)', 4)); versuch('Planer.hoerWeg()', 4)
+versuch("(() => { const l = document.createElement('input'); l.type = 'file'; l.accept = 'image/*'; l.setAttribute('capture', 'environment'); l.id = 'pf'; l.style = 'position:fixed;inset:0;top:0;left:0;width:100vw;height:100vh;z-index:9999;opacity:.6'; l.onchange = () => { window.__f = [...l.files].map(f => [f.name, f.size, f.type]); }; document.body.appendChild(l); return 1; })()", 4); g = [int(v) for v in re.findall(r'\d+', adb('wm size'))][-2:]; adb('input tap %d %d' % (max(g) // 2, min(g) // 2)); time.sleep(9); z = oben(); bild('11_kamera'); pruef('Foto machen öffnet die Kamera', 'amera' in z, z)
+adb('input keyevent 27'); time.sleep(6); adb('uiautomator dump /sdcard/u.xml', 25); xml = adb('cat /sdcard/u.xml')
+for w in ('done_button', 'shutter_button', 'NEXT', 'Done', 'OK'):
+    m = re.search(r'<node[^>]*%s[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"' % w, xml)
+    if m: adb('input tap %d %d' % ((int(m[1]) + int(m[3])) // 2, (int(m[2]) + int(m[4])) // 2)); time.sleep(5); break
+adb('uiautomator dump /sdcard/u.xml', 25); xml = adb('cat /sdcard/u.xml'); m = re.search(r'<node[^>]*done_button[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', xml)
+if m: adb('input tap %d %d' % ((int(m[1]) + int(m[3])) // 2, (int(m[2]) + int(m[4])) // 2)); time.sleep(5)
+z = versuch('JSON.stringify([window.__f || null, D.id])', 8); bild('12_foto'); sag('Foto', z, oben()); (vorn() or adb('input keyevent 4')); versuch("(document.getElementById('pf').remove(), 1)", 4)
+
+r = sh('adb logcat -d -b crash'); pruef('bis hier kein Absturz', PK not in r, r[-900:] if PK in r else ''); sag('Neustart'); adb('appops write-settings'); time.sleep(2); sh('adb reboot'); time.sleep(10); sh('adb wait-for-device', 180)
+for _ in range(80):
+    if adb('getprop sys.boot_completed') == '1': break
+    time.sleep(3)
+tunnel(); t = bis(vorn, 100, 3); time.sleep(20); bild('13_neustart'); z = versuch('JSON.stringify([D.id, Store.ready, Huelle.wand()])', 30); pruef('nach dem Neustart steht der Planer von selbst da', t is not None and wach() and vorn() and '"wand",true,true' in str(z), (t, z, oben())); zeile(8)
+if len(sys.argv) > 3 and os.path.exists(sys.argv[3]) and os.path.exists(ALT):                      # Fassung 1 liegt schon auf dem Tablet: Lässt sich 2 darüber einspielen?
+    adb('input keyevent 3'); sh('adb uninstall ' + PK); r = sh('adb install ' + ALT, 120); q = sh('adb install -r ' + sys.argv[3], 120); pruef('Fassung 2 geht über Fassung 1', 'Success' in r and 'Success' in q, (r[-80:], q[-160:])); leer(); adb('am start -n %s/.Haupt' % PK); time.sleep(25); bild('14_fertige_App'); pruef('startet', vorn() and 'AndroidRuntime' not in log(), log()[-300:])
+r = sh('adb logcat -d -b crash'); pruef('auch danach kein Absturz', PK not in r, r[-900:] if PK in r else ''); sag('GUT %d, SCHLECHT %d %s' % (len(gut), len(schlecht), schlecht))
