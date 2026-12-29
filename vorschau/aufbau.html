@@ -1,13 +1,12 @@
 <!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><title>Aufbau</title></head><body><pre id="o">…</pre><script>
 const B='https://familienplaner.unlegal.workers.dev',W=B+'/laden?u=',O=document.getElementById('o'),z=[];const p=(...a)=>{z.push(a.map(x=>typeof x==='string'?x:JSON.stringify(x)).join(' '))};
-const kurz=(s,n)=>String(s||'').replace(/\s+/g,' ').slice(0,n),hol=async u=>{const r=await fetch(W+encodeURIComponent(u));return [r.status,await r.text()]};
-const lese=t=>{const d=new DOMParser().parseFromString(t,'text/html');for(const s of d.querySelectorAll('script[type="application/ld+json"]')){try{const j=JSON.parse(s.textContent);if([].concat(j['@type']).includes('Product'))return [d,j]}catch(e){}}return [d,null]};
+const kurz=(s,n)=>String(s||'').replace(/\s+/g,' ').trim().slice(0,n),hol=async u=>{const r=await fetch(W+encodeURIComponent(u));return [r.status,await r.text()]};
 (async()=>{
- try{const [c,t]=await hol('https://www.medizinfuchs.de/9440195.html'),[d,j]=lese(t),A=j.offers.offers;p('felder',Object.keys(j));p('voll',A[0]);p('voll2',A.find(x=>/medpex/i.test(x.seller.name)));
-  p('sechs',A.filter(x=>/medpex|shop.?apoth|doc ?morris|apotal|aponeo|klick/i.test(x.seller.name)).map(x=>x.seller.name+' '+x.price));p('namen',A.map(x=>x.seller.name).slice(0,64).join(' | '));}catch(e){p('Fehler',String(e))}
- for(const u of ['09440195','xyzqwertzuiop','hustenloeser','99999999','fieberthermometer','pflaster']){try{const [c,t]=await hol('https://www.medizinfuchs.de/'+u+'.html'),[d,j]=lese(t);p(u,c,d.title.slice(0,80),'LD',!!j,'Treffer',d.querySelectorAll('li[data-jaeco-ppn]').length,'pzn-Links',d.querySelectorAll('li h2 a[href*="/preisvergleich/"]').length)}catch(e){p(u,'Fehler',String(e))}}
- try{const r=await fetch('https://i.medizinfuchs.de/p/500/11/09440195.jpg');p('Bild direkt',r.status,(await r.blob()).size)}catch(e){p('Bild direkt',String(e))}
- try{const r=await fetch(B+'/rbild',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({f:'a'.repeat(43),u:'https://i.medizinfuchs.de/p/500/11/09440195.jpg',ref:'https://www.medizinfuchs.de/'})}),j=await r.json();p('Bild über die Station',r.status,(j.img||'').slice(0,30),(j.img||'').length,j.err||'')}catch(e){p('rbild',String(e))}
+ for(const u of ['9440195','8585997'])try{const [c,t]=await hol('https://www.medizinfuchs.de/'+u+'.html'),d=new DOMParser().parseFromString(t,'text/html');let j;for(const s of d.querySelectorAll('script[type="application/ld+json"]')){try{const x=JSON.parse(s.textContent);if([].concat(x['@type']).includes('Product'))j=x}catch(e){}}
+  p(u,'name',j.name,'gtin',j.gtin,'sku',j.sku,'id',j.productID,'kat',kurz(JSON.stringify(j.category),120),'rx',j.prescriptionStatus,'mass',kurz(JSON.stringify(j.hasMeasurement),200),'zus',kurz(JSON.stringify(j.additionalProperty),700),'wirk',kurz(JSON.stringify(j.activeIngredient),200),'url',j.url);
+  const L=[...d.querySelectorAll('li')].filter(l=>l.querySelector(':scope > header .col-price'));p('angebote',L.length);p(L.map(l=>kurz(l.querySelector('.col-name strong').textContent,40)+' = '+kurz(l.querySelector('.col-price').textContent,12)+' / '+kurz((l.textContent.match(/\+?\s*Versand[^€]*€|versandkostenfrei/i)||[''])[0],30)+' / '+kurz((l.textContent.match(/Gesamtpreis:\s*[\d.,]+/)||[''])[0],30)).join(' | '));
+  p('frei',kurz(((L[1]||L[0]).querySelector('.pricing,.preis')||L[1]||L[0]).outerHTML.replace(/<svg[\s\S]*?<\/svg>/g,'').match(/\+\s*Versand[\s\S]{0,420}/)||'',420));
+  p('tests',/gebrauchs\.info\/[a-z0-9]+/.exec(t));}catch(e){p('Fehler',String(e))}
  p('FERTIG');O.textContent=z.join('\n');
 })();
 </script></body></html>
