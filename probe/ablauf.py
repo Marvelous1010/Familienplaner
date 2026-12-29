@@ -59,6 +59,10 @@ adb('pm grant %s android.permission.POST_NOTIFICATIONS' % PK); adb('settings put
 pruef('Dienst läuft und horcht', 'horcht' in log() and '"dienst":true' in str(versuch('Planer.stand()', 6)))
 klingelt('4 App offen')
 adb('input keyevent 3'); time.sleep(2); klingelt('5 andere App vorn')
+time.sleep(3); versuch('1', 6); leer()                                                    # genau in dem Moment, in dem es klingelt, verlässt jemand den Planer: Er muss trotzdem wieder nach vorn kommen
+with Anruf() as a:
+    adb('input keyevent 3'); time.sleep(11); l = log(); bild('5b_gerade_verlassen'); pruef('5b gerade verlassen', vorn() and 'Ton an' in l and 'Seite zeigt ' + a.id in l, (vorn(), [x[-60:] for x in l.split('\n')[-6:]])); z = versuch("(() => { const r = document.querySelector('.ruf'); return r ? r.innerText.replace(/\\s+/g, ' ').slice(0, 80) : 'kein Bild'; })()", 8); pruef('5b gerade verlassen: Bild in der Seite', 'ruft an' in str(z), z)
+time.sleep(16)
 adb('input keyevent 3'); time.sleep(1); adb('input keyevent 223'); time.sleep(3); sag('Bildschirm', 'an' if wach() else 'aus'); klingelt('6 Bildschirm aus')
 tid = adb("dumpsys activity recents | grep -m1 -oE 'taskId=[0-9]+|#[0-9]+ A=[0-9]*:?%s' | grep -oE '[0-9]+' | head -1" % PK); r = adb('am stack list | grep -m1 ' + PK); sag('Aufgabe', tid, r[:120]); import re; m = re.search(r'taskId=(\d+)', r); m and sag(adb('am task remove %s || cmd activity task remove %s' % (m.group(1), m.group(1)))); adb('input keyevent 3'); time.sleep(4); adb('input keyevent 223'); time.sleep(3); sag('läuft noch:', adb('dumpsys activity services %s | grep -c ServiceRecord' % PK)); klingelt('7 App weggewischt', 16)
 adb('input keyevent 3'); adb('input keyevent 223'); adb('dumpsys battery unplug'); adb('dumpsys deviceidle enable'); sag('Tiefschlaf', adb('dumpsys deviceidle force-idle')); time.sleep(20); klingelt('8 Tiefschlaf', 14); adb('dumpsys deviceidle unforce'); adb('dumpsys battery reset')

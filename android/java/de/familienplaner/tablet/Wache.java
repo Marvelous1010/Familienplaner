@@ -176,7 +176,7 @@ public class Wache extends Service {
 
   /** Der Dienst macht immer den Ton (über den Wecker-Kanal, also auch bei leise gestelltem Tablet), die Seite zeigt groß, wer anruft, und sagt es an */
   private void klingel(final String id, final String wer) {
-    final Haupt a = Haupt.offen; boolean vorn = a != null && a.vorn && a.geladen; beginne(id); if (vorn) a.schau(id); else auf(id, wer);
+    final Haupt a = Haupt.offen; boolean vorn = a != null && a.vorn && a.geladen; beginne(id); if (vorn) a.schau(id); else auf(id, wer); nachVorn(id, wer, 0);
     /* zeigt die Seite nichts, noch einmal anstoßen */
     h.postDelayed(() -> { Haupt b = Haupt.offen; if (!id.equals(ruf) || id.equals(gezeigt)) return; if (b == null) auf(id, wer); else if (b.geladen) b.schau(id); }, 6000);
     h.postDelayed(() -> { Haupt b = Haupt.offen; if (id.equals(ruf) && !id.equals(gezeigt) && b != null && b.geladen) b.laden(id); }, 13000);
@@ -187,7 +187,16 @@ public class Wache extends Service {
   }
 
   /** Die Seite zeigt diesen Anruf jetzt: Die Mitteilung braucht es nicht mehr. War die Seite schneller als der Dienst, fängt er jetzt an zu klingeln */
-  void klingelt(final String id) { h.post(() -> { gezeigt = id; Log.i(Ein.TAG, "Seite zeigt " + id); mitteilungWeg(); if (id.equals(ruf) || fertig.contains(id)) return; if (!ruf.isEmpty()) aus(); nurSeite = id; beginne(id); }); }
+  void klingelt(final String id) { h.post(() -> { gezeigt = id; Log.i(Ein.TAG, "Seite zeigt " + id); mitteilungWeg(); if (id.equals(ruf) || fertig.contains(id)) return; if (!ruf.isEmpty()) aus(); nurSeite = id; beginne(id); String wer; synchronized (this) { JSONObject o = vc.optJSONObject(id), f = o == null ? null : o.optJSONObject("f"); wer = f == null ? "" : f.optString("n"); } nachVorn(id, wer, 0); }); }
+
+  /** Verlässt jemand den Planer genau in dem Moment, in dem es klingelt, sähe man den Anruf nicht: in den ersten fünf Sekunden dreimal nachsehen, ob er vorn ist, und ihn sonst holen */
+  private void nachVorn(final String id, final String wer, final int mal) {
+    h.postDelayed(() -> {
+      if (!id.equals(ruf)) return; Haupt a = Haupt.offen;
+      if (a == null || !a.vorn) { Log.i(Ein.TAG, "nach vorn " + id); auf(id, wer); } else if (id.equals(gezeigt)) mitteilungWeg();
+      if (mal < 2) nachVorn(id, wer, mal + 1);
+    }, mal == 0 ? 1500 : 2000);
+  }
   /** angenommen, abgelehnt oder aufgelegt */
   void ruhe() { h.post(() -> { if (!ruf.isEmpty()) fertig.add(ruf); if (!gezeigt.isEmpty()) fertig.add(gezeigt); aus(); }); }
   /** solange die Seite spricht („Papa ruft an!“), klingelt es leiser */
