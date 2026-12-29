@@ -2692,6 +2692,9 @@ body.car :is([data-act=vtScan],[data-act=beBlitz],[data-act=esFridge],[data-act=
 @media (orientation:landscape) and (max-height:480px){.hv.such{--oben:calc(12px + env(safe-area-inset-top));--zw:min(calc((100vw - 150px)/var(--sp) - 14px),calc(((100vh - var(--gh) - var(--oben))/var(--ze) - 14px)*1.3333))}}
 @media (orientation:landscape) and (max-height:640px){.hv-z{border-width:4px;border-radius:18px}.hv.verst .hv-mitte{bottom:0;right:34%}.hv-unten{left:62%;height:44%}.hv-schleich{animation:none}.hv-ring{width:min(30vw,42vh);height:min(30vw,42vh)}.hv.gef .hv-mitte,.hv.handy.gef .hv-mitte{bottom:0;right:30%}.hv.gef>.vs-los{left:80%;bottom:calc(50% - 50px)}}
 /* das Formular am Handy */
+.hv-form [data-nur][hidden]{display:none}.hv-art{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 12px}.hv-a{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 8px 11px;border:2.5px solid var(--line);border-radius:18px;background:var(--card);color:var(--ink);font:inherit;text-align:center;line-height:1.25}.hv-a svg{display:block;width:min(100%,150px);height:auto;margin-bottom:5px}.hv-a b{font-size:16px;font-weight:700}.hv-a small{color:var(--ink3);font-size:13px}.hv-a[aria-pressed="false"] svg{filter:grayscale(.85) opacity(.55)}.hv-a[aria-pressed="true"]{border-color:#2FA65A}.hv-a[aria-pressed="true"]::after{content:"✓";position:absolute;right:7px;top:7px;display:grid;place-items:center;width:25px;height:25px;border-radius:50%;background:#2FA65A;color:#fff;font-size:16px;font-weight:800}
+.hv-schw{margin:7px 0 0;min-height:4.2em}.hv-ohr{margin-top:14px}.hv-erg{display:flex;flex-wrap:wrap;justify-content:center;gap:9px;margin-top:4px}.hv-erg span{padding:7px 15px;border-radius:99px;background:rgba(255,255,255,.72);font-size:18px;font-weight:700;white-space:nowrap}.hv-erg .neu{background:#2FA65A;color:#fff}.hv.gef.allein .hv-tanz{width:min(36vw,28vh)}.hv.tarn .hv-was{position:relative}.hv.tarn .hv-was::after{content:"🥸";position:absolute;right:-16%;bottom:-14%;font-size:46%;line-height:1}
+@media (orientation:landscape) and (max-height:640px){.hv.handy.gef.allein .hv-mitte{bottom:38px;gap:8px;padding:12px 24px}.hv.gef.allein .hv-tanz{width:min(30vw,21vh)}}
 .hv-wahl{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:4px 0 14px}.hv-w{position:relative;padding:0 0 6px;border:2.5px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card);color:var(--ink);font:inherit;font-size:13.5px;line-height:1.2}.hv-w svg{display:block;width:100%;height:auto;margin-bottom:5px}.hv-w b{font-weight:600}.hv-w[aria-pressed="false"] svg{filter:grayscale(.9) opacity(.5)}.hv-w[aria-pressed="true"]{border-color:#2FA65A}.hv-w[aria-pressed="true"]::after{content:"✓";position:absolute;right:5px;top:5px;display:grid;place-items:center;width:23px;height:23px;border-radius:50%;background:#2FA65A;color:#fff;font-size:15px;font-weight:800}.hv-ton{display:flex;align-items:center;gap:12px;margin:14px 0 6px}.hv-ton .btn{flex:none}.hv-ton .hint{margin:0}
 @media (prefers-reduced-motion:reduce){.hv-arm,.hv-auge,.hv-schleich{animation:none}}
 /* Treffpunkt beim Verstecken: lieber ein Handy suchen? */
@@ -2745,7 +2748,7 @@ body.car :is([data-act=vtScan],[data-act=beBlitz],[data-act=esFridge],[data-act=
 </style>
 </head>
 <body>
-<!-- Familienplaner · Version 1.89.0 · Stand 29.12.2026 11:59 -->
+<!-- Familienplaner · Version 1.90.0 · Stand 29.12.2026 21:03 -->
 <div class="app"><nav id="rail"></nav><div id="main"><header id="top"></header><section id="view"></section><nav id="tabs"></nav></div></div>
 <button id="fab" aria-label="Neu" style="display:none"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
 <div id="sheets"></div><div id="toasts"></div>
@@ -2866,7 +2869,7 @@ Huelle.vorab();
 
 'use strict';
 /* ===== Familienplaner · Kern ===== */
-const APP_V = '1.89.0', APP_STAND = '29.12.2026 11:59', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
+const APP_V = '1.90.0', APP_STAND = '29.12.2026 21:03', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -3033,7 +3036,7 @@ const Snd = {
   ensure() {
     try {
       if (!this.ctx) this.ctx = new (window.AudioContext || window.webkitAudioContext)();
-      if (this.ctx.state === 'suspended') this.ctx.resume();
+      if (/suspended|interrupted/.test(this.ctx.state)) { const p = this.ctx.resume(); if (p && p.catch) p.catch(() => { }); }      // interrupted: am iPhone nach einem Telefonat
     } catch (e) { }
     return this.ctx;
   },
@@ -13700,8 +13703,10 @@ const HELP = [
     kw: 'geburtstag show lied singen tanzen torte kerzen auspusten pusten ballons geschenk krone einhorn feier überraschung ständchen aufnehmen video aufnahme leinwand papa mama', to: ['Kids-Modus', 'go', 'kids'],
     b: '<p>Geht ein Kind an seinem Geburtstag in die Spielwelt, geht dort der Vorhang auf: Sein Fabelwesen singt und tanzt für es, die anderen Fabelwesen tanzen mit.</p><ul><li><b>Torte:</b> mit so vielen Kerzen, wie das Kind alt wird. Auspusten geht richtig, das Tablet hört das Pusten. Antippen geht auch.</li><li><b>Danach:</b> dreimal hoch, Feuerwerk, Ballons zum Platzen und ein Geschenk mit einer Krone.</li><li><b>Den ganzen Tag</b> ist die Spielwelt geschmückt. Ein Tipp auf die Torte startet die Show noch einmal.</li><li><b>Haben andere Geburtstag</b>, steht die Torte auch da, und die Kinder können für Papa, Mama oder das Geschwisterkind singen lassen.</li></ul><p><b>🎤 Euer eigenes Ständchen:</b> Mehr → Kids-Modus → „Geburtstags-Show“ → <b>Eigenes Ständchen aufnehmen</b>. Antippen, wer mitmacht, mit Bild oder nur mit Ton, bis zu einer Minute. Wer will, singt zur Melodie. In der Show läuft es nach dem Lied auf einer großen Leinwand, mehrere hintereinander. Das Geburtstagskind sieht vorher nichts davon. Für Papa oder Mama geht es auch: im Kalender auf den Geburtstag tippen, dann <b>🎤 Ständchen</b>. Aufnahmen aus früheren Jahren bleiben unter „Von früher“.</p><p>Den Tag nimmt der Planer aus <b>Familie & Profile</b>. Vorher ansehen: Mehr → Kids-Modus → „Geburtstags-Show“ → Ansehen. Dort lässt sie sich auch ausschalten.</p><p class="hint">Beim Pusten misst das Mikrofon nur, wie laut es rauscht. Aufgenommen wird dabei nichts. Abends, wenn das Fabelwesen schläft, startet die Show nicht.</p>' },
   { g: 'kids', k: 'handysuchen', e: '📱', t: 'Handy suchen – die Kinder finden euer Handy',
-    kw: 'handy suchen verstecken spiel geräusch geräusche küken hund tröte küche wohnzimmer zimmer finden', to: ['Mehr', 'go', 'mehr'],
-    b: '<p>Ihr versteckt euer Handy, und die Kinder suchen es. Auf ihrem Tablet tippen sie auf ein Bild, zum Beispiel den Hund. Dann bellt das versteckte Handy.</p><ol><li>Am Handy: Mehr → <b>Handy verstecken</b>.</li><li>Zimmer auswählen, üblich sind Küche und Wohnzimmer. Dazu, wie lange ihr zum Verstecken braucht.</li><li>Auf <b>Verstecken!</b> tippen und das Handy ganz laut stellen. Am Tablet zählt es herunter: Augen zu!</li><li>Danach stehen am Tablet die Zimmer und zehn Bilder für Geräusche. Jeder Tipp macht das Geräusch am Handy.</li><li>Gefunden? Einmal aufs Handy tippen. Mit dem grünen Knopf geht es gleich noch einmal los, am Handy oder am Tablet.</li></ol><p><b>Kinder können auch selbst anfangen:</b> im Tierzimmer bei ⚽ auf das Haus mit den Augen, dann links oben auf das Handy und auf Papa oder Mama. Ihr bekommt eine Mitteilung.</p><p>Der Planer muss am Handy offen bleiben, der Bildschirm bleibt von selbst an. Am iPhone hört man es auch, wenn der Schalter an der Seite auf stumm steht. Hinaus kommt ihr dort, wenn ihr das Kreuz kurz gedrückt haltet. Findet es niemand, ruft es nach einer Weile von selbst, nach 25 Minuten ist Schluss.</p><p class="hint">Das Tablet an der Wand macht mit, wenn es gerade niemand benutzt. Ausschalten: Mehr → Tablet steuern → „Mehr zu diesem Tablet“ → Beim Verstecken mitmachen.</p>' },
+    kw: 'handy suchen verstecken spiel geräusch geräusche küken hund tröte küche wohnzimmer zimmer finden allein ohne tablet ein handy automatisch von selbst tarnen getarnt wasserhahn kuckucksuhr rufen klatschen antwortet leicht mittel knifflig schwer', to: ['Mehr', 'go', 'mehr'],
+    b: '<p>Ihr versteckt euer Handy, und die Kinder suchen es nach dem Gehör. Das geht mit einem Handy allein oder zusammen mit dem Tablet der Kinder.</p><p><b>Nur mit einem Handy</b></p><ol><li>Am Handy: Mehr → <b>Handy verstecken</b> → <b>Nur dieses Handy</b>.</li><li>Zimmer auswählen, dazu leicht, mittel oder knifflig, und wie lange ihr zum Verstecken braucht.</li><li>Auf <b>Verstecken!</b> tippen, das Handy ganz laut stellen und hinlegen. Nicht ausschalten.</li><li>Es meldet sich von allein, mal nach ein paar Sekunden, mal lässt es euch warten. Oft tarnt es sich, in der Küche zum Beispiel als Wasserhahn. Kichert es danach, wisst ihr: Das war das Handy.</li><li>Gefunden? Einmal darauf tippen. Wer es gefunden hat, darf es verstecken. Wart ihr schnell, wird die nächste Runde schwerer.</li></ol><p>Dauert es lange, meldet es sich immer öfter und lauter. Nach zehn Minuten ruft es laut, bis es jemand findet, höchstens 45 Minuten lang. Auf Wunsch antwortet es auch, wenn ihr ruft oder klatscht. Das Mikrofon misst dafür nur, wie laut es ist. Aufgenommen wird nichts.</p>'
+      + '<p><b>Mit dem Tablet der Kinder</b></p><p>Auf ihrem Tablet tippen die Kinder auf ein Bild, zum Beispiel den Hund. Dann bellt das versteckte Handy.</p><ol><li>Am Handy: Mehr → <b>Handy verstecken</b> → <b>Mit Tablet</b>. Zimmer und Zeit auswählen.</li><li>Auf <b>Verstecken!</b> tippen. Am Tablet zählt es herunter: Augen zu!</li><li>Danach stehen am Tablet die Zimmer und zehn Bilder für Geräusche. Jeder Tipp macht das Geräusch am Handy.</li><li>Gefunden? Einmal aufs Handy tippen. Mit dem grünen Knopf geht es gleich noch einmal los, am Handy oder am Tablet.</li></ol><p><b>Kinder können auch selbst anfangen:</b> im Tierzimmer bei ⚽ auf das Haus mit den Augen, dann links oben auf das Handy und auf Papa oder Mama. Ihr bekommt eine Mitteilung. Findet es niemand, ruft es nach einer Weile von selbst, nach 25 Minuten ist Schluss.</p>'
+      + '<p>Der Planer muss am Handy offen bleiben, der Bildschirm bleibt von selbst an. Am iPhone hört man es auch, wenn der Schalter an der Seite auf stumm steht. Hinaus kommt ihr dort, wenn ihr das Kreuz kurz gedrückt haltet.</p><p class="hint">Das Tablet an der Wand macht mit, wenn es gerade niemand benutzt. Ausschalten: Mehr → Tablet steuern → „Mehr zu diesem Tablet“ → Beim Verstecken mitmachen.</p>' },
   { g: 'kids', k: 'lernen', e: '🎓', t: 'Lernspiele beim Tier',
     kw: 'spiele zahlen buchstaben memory schwierigkeit alter stufe rechnen uhr lernen schule farben mischen', to: ['Kids-Modus', 'go', 'kids'],
     b: '<p>Im Tierzimmer unten auf <b>🎓</b> umschalten und in der Reihe noch einmal auf 🎓 tippen: Das Tier wird zum Lehrer und fragt mit seiner Stimme – ganz ohne Schrift. An der Tafel steht die Aufgabe als Bild, geantwortet wird durch Antippen.</p><ul><li><b>Zwei Seiten:</b> 🎓 Lernen und 🎲 Spielen – oben in der Auswahl umschalten.</li><li><b>🎓 27 Lernspiele in vier Farben:</b> Zahlen (gelb): Zählen, Mehr oder weniger, Zahlen suchen, Zahlenreihe, Plus, Minus, Malnehmen, Uhr, Würfelbilder. Sehen (rosa): Farben, Farben mischen, Formen, Groß und klein, Schatten, Reihen. Denken (grün): Suchen, Gefühle, Was passt nicht, Paare finden, Jahreszeiten, Gegensätze, Was fehlt?, Sortieren. Buchstaben (blau): Anfangsbuchstaben, Buchstaben suchen, Silben klatschen, Reime.</li><li><b>🎲 Spielen:</b> Puzzle, Labyrinth, Punkte verbinden, Nachspuren, Xylophon, Farb-Labor, Familien-Memory und Tic-Tac-Toe – siehe „Spielen beim Tier“.</li><li><b>Einstellen (Eltern):</b> Mehr → <b>Tablet steuern</b> → „Spiele und Schwierigkeit“ oder ⚙️ oben in der Spiele-Auswahl. Je Kind: Schwierigkeit (automatisch nach Alter oder „Aufgaben wie für 3 bis 9 Jahre“), „Passt sich an“ und welche Spiele es sieht. Für alle: Aufgaben pro Runde (3, 5, 8, 10), Sterne am Tag und Sprechtempo.</li><li><b>Schwierigkeit:</b> Ohne eigene Einstellung richtet sie sich nach dem Alter (Geburtstag unter Familie & Profile) und passt sich an – klappt eine Runde ohne Fehler, wird es beim nächsten Mal etwas schwerer, bei vielen Fehlern leichter.</li><li><b>Sterne:</b> Für eine geschaffte Runde gibt es einen Stern, höchstens drei am Tag (einstellbar von 0 bis 5).</li><li><b>Ohne Schimpfen:</b> Bei einer falschen Antwort hilft das Tier, nach dem zweiten Versuch zeigt es die richtige.</li><li><b>Stimme:</b> Beim Lernen spricht das Tier langsamer und ruhiger als sonst – wie langsam, stellt ihr bei „Sprechtempo beim Lernen“ ein.</li></ul><p>Nachts schläft das Tier – dann wird nicht gelernt. Ist der Ton am Gerät aus, zeigt die Tafel bei manchen Spielen ein Bild als Hilfe.</p><p><b>Von selbst schwerer:</b> Ist eine Runde geschafft (höchstens ein Fehlgriff), wird genau dieses Spiel beim nächsten Mal eine Stufe schwerer – bei sehr vielen Fehlgriffen wieder leichter. Die Kinder sehen dafür kleine Sterne am Spiel, Eltern die Stufe im Einstell-Blatt (⚙️). Dort lässt sich „Passt sich an“ auch ausschalten.</p><p><b>🖼️ Familien-Memory:</b> auf der Seite 🎲 Spielen. Paare finden mit euren eigenen Fotos – allein oder reihum zu mehreren: Bilder der Mitspieler antippen, dann der grüne Knopf. Wer ein Paar findet, ist noch einmal dran. Im Spiel sind nur die Fotos, die ihr unter „Fotos & Bilderrahmen“ hochgeladen habt (nicht die Profilbilder), jedes Motiv einmal – auch wenn ein Foto doppelt hochgeladen ist. Bei wenigen Fotos gibt es weniger Paare; erst unter drei Fotos helfen Tier- und Obstbilder aus.</p>' },
@@ -13882,7 +13887,7 @@ const Help = {
 const FIND_KW = {
   heute: 'startseite übersicht tag wetter', kalender: 'termine termin monat woche tag eintragen', aufgaben: 'todo routinen abhaken sterne aufgabe', essen: 'essensplan wochenplan kochen mahlzeit mittagessen abendessen',
   punkte: 'sterne belohnungen taschengeld geld auszahlen guthaben', fotos: 'bilder bilderrahmen diashow hochladen galerie foto', kameras: 'kamera ezviz live video klingel haustür überwachung', pinnwand: 'zettel nachricht notiz malen',
-  hsu: 'handy suchen verstecken spiel geräusch geräusche zimmer küche wohnzimmer finden kinder tablet', basteln: 'ausmalbild ausmalbilder aus foto malvorlage strichzeichnung zeichnung lebendig machen gemaltes tier abfotografieren kamera drucken malen', steuern: 'fernbedienung fernsteuern pause schluss noch minuten leiser lauter lautstärke tablet kinder von weitem beenden', abstimmen: 'abstimmung umfrage wahl voting', kids: 'kinder kindermodus tier haustier lernspiele spiele eltern-pin pin sperre malen ausmalen puzzle labyrinth tic tac toe zahnputz-uhr zähne putzen geschichte spielzeit', muell: 'abfall tonne abfuhr müll abfuhrkalender', sparen: 'prospekt prospekte angebote werbung billiger günstig preise wunschpreis lidl penny aldi rewe edeka kaufland netto', buero: 'papierkram papiere ordner unterlagen büro fällig fristen scannen zettel tüv heizung wartung garantie beleg zähler zählerstand strom wasser gas ausweis',
+  hsu: 'handy suchen verstecken spiel geräusch geräusche zimmer küche wohnzimmer finden kinder tablet allein automatisch', basteln: 'ausmalbild ausmalbilder aus foto malvorlage strichzeichnung zeichnung lebendig machen gemaltes tier abfotografieren kamera drucken malen', steuern: 'fernbedienung fernsteuern pause schluss noch minuten leiser lauter lautstärke tablet kinder von weitem beenden', abstimmen: 'abstimmung umfrage wahl voting', kids: 'kinder kindermodus tier haustier lernspiele spiele eltern-pin pin sperre malen ausmalen puzzle labyrinth tic tac toe zahnputz-uhr zähne putzen geschichte spielzeit', muell: 'abfall tonne abfuhr müll abfuhrkalender', sparen: 'prospekt prospekte angebote werbung billiger günstig preise wunschpreis lidl penny aldi rewe edeka kaufland netto', buero: 'papierkram papiere ordner unterlagen büro fällig fristen scannen zettel tüv heizung wartung garantie beleg zähler zählerstand strom wasser gas ausweis',
   bericht: 'eltern bericht wochenbericht lernen lernstand fortschritt üben geübt stufen spiele auswertung statistik kinder', stundenplan: 'schule fächer stunden', bringen: 'abholen kita schule fahren', drucken: 'drucker pdf papier wochenplan drucken', krank: 'fieber medizin temperatur krankheit', party: 'gäste mengen feier grillen geburtstag',
   shelly: 'licht lampe rollladen rolladen rollo jalousie markise smart home', chat: 'ki claude künstliche intelligenz fragen chat assistent', wecker: 'alarm klingeln aufstehen', erinnerungen: 'erinnern erinnerung', notfall: 'babysitter 112 giftnotruf notruf arzt',
   neu: 'neuigkeiten verlauf wer hat was eingetragen', einstellungen: 'einstellung optionen dunkel dark mode aussehen design farben farbe optik lautstärke wetter ort feiertage pin kindersicherung sicherung backup fehlerprotokoll mitteilungen push abmelden zwischenstation familiencode',
@@ -15572,7 +15577,7 @@ const Say = {
     for (const x0 of txt.match(/[^.!?]+[.!?]*/g) || [txt]) { const x = x0.trim(); if (!x) continue; if (cur && (cur + ' ' + x).length > 220) { out.push(cur); cur = x; } else cur = cur ? cur + ' ' + x : x; }
     if (cur) out.push(cur); return out;
   },
-  session(on) { try { const a = navigator.audioSession; if (a && /iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent) && 'ontouchend' in document) a.type = on ? 'playback' : 'auto'; } catch (e) { } },
+  session(on) { try { const a = navigator.audioSession; if (a && /iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent) && 'ontouchend' in document) a.type = typeof Hsu !== 'undefined' && Hsu.mk ? 'play-and-record' : on ? 'playback' : 'auto'; } catch (e) { } },
   say(t, fertig, o = {}) {
     const txt = this.clean(t); if (!txt || !this.ok()) { fertig && fertig(); return false; }
     try {
@@ -15585,7 +15590,7 @@ const Say = {
         const rate = this.rate() * (o.rateMul || 1), v = this.voice();
         const parts = rate < .85 ? (txt.match(rate < .7 ? /[^.!?,;:]+[.!?,;:]*/g : /[^.!?]+[.!?]*/g) || [txt]).map(x => x.trim()).filter(Boolean).flatMap(x => this.chunks(x)) : this.chunks(txt);
         parts.forEach((p, i) => {
-          const u = new SpeechSynthesisUtterance(p); u.lang = 'de-DE'; if (v) u.voice = v; u.rate = rate; u.pitch = o.pitch || 1.05; u.volume = o.voll ? 1 : (o.volume || 1) * this.laut();
+          const u = new SpeechSynthesisUtterance(p); u.lang = 'de-DE'; if (v) u.voice = v; u.rate = rate; u.pitch = o.pitch || 1.05; u.volume = o.voll ? Math.min(1, +o.voll) : (o.volume || 1) * this.laut();
           if (i === 0) u.onstart = () => { if (my === this._n) this.state(true); };
           u.onerror = e => { const er = e && e.error; if (er === 'language-unavailable' || er === 'voice-unavailable') toast('Auf diesem Gerät fehlt die deutsche Stimme. In den Geräte-Einstellungen unter Sprachausgabe Deutsch laden.', { ms: 7000 }); if (my === this._n && er !== 'interrupted' && er !== 'canceled') { this.done(); fertig && fertig(); } };
           if (i === parts.length - 1) u.onend = () => { if (my === this._n) { this.done(); fertig && fertig(); } };
@@ -25908,6 +25913,7 @@ ACT.wegOff = () => {
 };
 
 /* ===== 📱 Handy suchen (zweiter Modus beim Verstecken) =====
+   Es gibt zwei Spielarten: mit dem Tablet der Kinder (hier) und mit nur einem Handy, das sich von allein meldet (69x_solo.js, dort steht der Stand in Hsu.L).
    Papa oder Mama verstecken ihr Handy, nur in den Zimmern, die sie vorher auswählen (üblich: Küche und Wohnzimmer). Auf dem Tablet der Kinder stehen genau diese Zimmer und große Bilder für Geräusche:
    Tippt ein Kind auf den Hund, bellt das versteckte Handy. Wer es findet, tippt darauf. Danach lässt es sich gleich wieder verstecken.
    vh = { at, k: Kind, h: Handy (Gerät), m: wem es gehört, z: Zimmer („kw“, siehe HSU_ZI), s: Sekunden zum Verstecken, by: Gerät, das gefragt hat, ph: 'l' gefragt | 'v' wird versteckt | 's' wird gesucht | 'f' gefunden,
@@ -25952,8 +25958,8 @@ const hsuHandy = (farbe, zu) => '<svg class="hv-handy" viewBox="0 0 170 226" ari
 
 /* ---------- Geräusche, so laut es das Handy hergibt ---------- */
 const HsuTon = {
-  c: null, k: null,
-  aus() { const c = Snd.ensure(); if (!c) return null; if (this.c !== c) { this.c = c; const k = this.k = c.createDynamicsCompressor(), g = c.createGain(); k.threshold.value = -16; k.ratio.value = 12; g.gain.value = 1.7; k.connect(g).connect(c.destination); } return this.k; },
+  c: null, k: null, g: null,
+  aus() { const c = Snd.ensure(); if (!c) return null; if (this.c !== c) { this.c = c; const k = this.k = c.createDynamicsCompressor(), g = this.g = c.createGain(); k.threshold.value = -16; k.ratio.value = 12; g.gain.value = 1.7; k.connect(g).connect(c.destination); } return this.k; },
   /* ein Ton von f nach f2; z = Zittern [Hz, Tiefe], tief = Tiefpass */
   t(f, f2, t0, d, art = 'sine', v = .7, z, tief) {
     const o0 = this.aus(); if (!o0) return; const c = this.c, t = c.currentTime + t0, o = c.createOscillator(), g = c.createGain(); o.type = art; o.frequency.setValueAtTime(f, t); if (f2 && f2 !== f) o.frequency.exponentialRampToValueAtTime(f2, t + d);
@@ -25981,7 +25987,7 @@ const HSU_G = [['kueken', '🐥', 'Küken'], ['hund', '🐶', 'Hund'], ['katze',
 const Hsu = {
   el: null, rolle: '', sig: '', raus: 0, mit: 0, T: [], iv: null, au: null, ti: '', okI: '', seit: 0, tAt: 0, hbV: null, hbAt: 0, frAt: 0,
   /* ---- Stand ---- */
-  v() { const v = S().vh; return v && v.at && v.ph && Math.abs(Date.now() - v.at) < HSU_LANG ? v : null; },
+  v() { if (this.L) return this.L; const v = S().vh; return v && v.at && v.ph && Math.abs(Date.now() - v.at) < HSU_LANG ? v : null; },
   zi(v) { const z = [...new Set(String((v || {}).z || 'kw'))].filter(k => HSU_ZI[k]); return z.length ? z : ['k', 'w']; },
   wo(v) { return joinDe(this.zi(v).map(k => HSU_ZI[k][0])).replace(/ und (?=[^ ]+ [^ ]+$)/, ' oder '); },
   wer(v) { return (v && v.m && Ruf.call4(v.m)) || 'Papa'; },
@@ -26002,13 +26008,24 @@ const Hsu = {
   /* ---- Handy der Eltern: anfangen ---- */
   form(kid) {
     const v = this.v(); if (v && v.h !== D.id && /^[vs]$/.test(v.ph)) { this.raus = 0; this.mit = v.at; return this.schau(); }      // ein anderes Handy steckt schon: mitsuchen
-    const o = { z: 'kw', s: 30, ...(D.hsu || {}) }, sh = Sheet.open({ title: '🙈 Handy verstecken', small: true, cls: 'hv-form', html: '<p>Versteck dein Handy im Haus. Die Kinder tippen am Tablet auf ein Bild, und dein Handy macht das Geräusch dazu. So finden sie es.</p><label class="lbl">Wo darf es stecken?</label><div class="hv-wahl" role="group" aria-label="Zimmer">'
-      + Object.entries(HSU_ZI).map(([k, z]) => '<button type="button" class="hv-w" data-z="' + k + '" aria-pressed="' + o.z.includes(k) + '"><svg viewBox="0 0 400 300" aria-hidden="true">' + z[2] + '</svg><b>' + z[1] + '</b></button>').join('') + '</div><label class="lbl">Zeit zum Verstecken</label>' + F.seg('s', [[15, '15 Sek.'], [30, '30 Sek.'], [60, '1 Min.']], o.s)
-      + '<div class="hv-ton"><button type="button" class="btn ghost" data-x="ton">🔊 Ton testen</button><p class="hint">Stell dein Handy ganz laut. Der Planer muss offen bleiben, der Bildschirm bleibt von selbst an.</p></div><div class="hv-ger">' + this.geraete() + '</div><div class="row end sticky"><button type="button" class="btn ghost" data-x="0">' + (kid && v ? 'Heute nicht' : 'Abbrechen') + '</button><button type="button" class="btn pri big" data-x="los">🙈 Verstecken!</button></div>' });
+    /* hat das Kind am Tablet gefragt, wird auch dort gesucht; sonst reicht das eine Handy */
+    const o = { z: 'kw', s: 30, art: 'a', st: 4, ...(D.hsu || {}) }, gefragt = !!(kid && v); let art = gefragt ? 't' : o.art;
+    const wahl = (a, t, k) => '<button type="button" class="hv-a" data-art="' + a + '" aria-pressed="' + (art === a) + '">' + HSU_B[a] + '<b>' + t + '</b><small>' + k + '</small></button>';
+    const sh = Sheet.open({ title: '🙈 Handy verstecken', small: true, cls: 'hv-form', html: (gefragt ? '' : '<div class="hv-art" role="group" aria-label="Womit wird gesucht?">' + wahl('a', 'Nur dieses Handy', 'Es meldet sich von allein') + wahl('t', 'Mit Tablet', 'Kinder tippen Geräusche an') + '</div>') + '<p class="hv-txt"></p><label class="lbl">Wo darf es stecken?</label><div class="hv-wahl" role="group" aria-label="Zimmer">'
+      + Object.entries(HSU_ZI).map(([k, z]) => '<button type="button" class="hv-w" data-z="' + k + '" aria-pressed="' + o.z.includes(k) + '"><svg viewBox="0 0 400 300" aria-hidden="true">' + z[2] + '</svg><b>' + z[1] + '</b></button>').join('') + '</div><div data-nur="a"><label class="lbl">Wie schwer?</label>' + F.seg('st', [[1, 'Leicht'], [4, 'Mittel'], [7, 'Knifflig']], o.st) + '<p class="hint hv-schw"></p></div><label class="lbl">Zeit zum Verstecken</label>' + F.seg('s', [[15, '15 Sek.'], [30, '30 Sek.'], [60, '1 Min.']], o.s)
+      + '<div data-nur="a" class="hv-ohr">' + F.sw('o', !!o.o, 'Antwortet, wenn ihr ruft oder klatscht', 'Das Mikrofon misst dafür nur, wie laut es ist. Aufgenommen wird nichts.' + (isIOS ? ' Am iPhone können die Geräusche dann leiser sein.' : '')) + '</div>'
+      + '<div class="hv-ton"><button type="button" class="btn ghost" data-x="ton">🔊 Ton testen</button><p class="hint">Stell dein Handy ganz laut. Der Planer muss offen bleiben, der Bildschirm bleibt von selbst an.</p></div><div data-nur="t" class="hv-ger">' + this.geraete() + '</div><div class="row end sticky"><button type="button" class="btn ghost" data-x="0">' + (gefragt ? 'Heute nicht' : 'Abbrechen') + '</button><button type="button" class="btn pri big" data-x="los">🙈 Verstecken!</button></div>' });
+    const zimmer = () => $$('.hv-w[aria-pressed="true"]', sh.el).map(x => x.dataset.z).join('') || 'kw', neu = () => {
+      $$('.hv-a', sh.el).forEach(x => x.setAttribute('aria-pressed', x.dataset.art === art)); $$('[data-nur]', sh.el).forEach(x => { x.hidden = x.dataset.nur !== art; }); $('.hv-schw', sh.el).textContent = this.schwer(+F.read(sh.el).st || 4, zimmer());
+      $('.hv-txt', sh.el).textContent = art === 'a' ? 'Versteck dein Handy im Haus. Es meldet sich dann von allein, und die Kinder müssen genau hinhören. Ein Tablet braucht ihr nicht.' : 'Versteck dein Handy im Haus. Die Kinder tippen am Tablet auf ein Bild, und dein Handy macht das Geräusch dazu. So finden sie es.';
+    }; neu();
     sh.el.addEventListener('click', e => {
-      const w = e.target.closest('.hv-w'), b = e.target.closest('[data-x]'); if (w) { const an = w.getAttribute('aria-pressed') !== 'true'; w.setAttribute('aria-pressed', an); if (!$$('.hv-w[aria-pressed="true"]', sh.el).length) w.setAttribute('aria-pressed', 'true'); return Snd.ensure(); }
-      if (!b) return; if (b.dataset.x === 'ton') { this.tonAn(); HsuTon.hund(); return; } if (b.dataset.x === 'frei') return Fern.darf(() => { this.freigeben(b.dataset.id); $('.hv-ger', sh.el).innerHTML = this.geraete(); }); sh.close(); const da = this.v(); if (b.dataset.x === '0') { if (da && da.ph === 'l') Store.set('vh', null); return; }
-      const z = $$('.hv-w[aria-pressed="true"]', sh.el).map(x => x.dataset.z).join(''), s = +F.read(sh.el).s || 30; D.hsu = { z, s }; saveDev(); this.tonAn(); this.raus = 0; Store.set('vh', { at: Date.now(), k: kid || (da && da.k) || null, h: D.id, m: D.m || null, z, s, ph: 'v', vt: Date.now(), r: 1, hb: Date.now() }); this.schau();
+      const w = e.target.closest('.hv-w'), b = e.target.closest('[data-x]'), a = e.target.closest('.hv-a'); if (a) { art = a.dataset.art; Snd.ensure(); return neu(); } if (e.target.closest('[data-f="st"]')) setTimeout(neu, 0);
+      if (w) { const an = w.getAttribute('aria-pressed') !== 'true'; w.setAttribute('aria-pressed', an); if (!$$('.hv-w[aria-pressed="true"]', sh.el).length) w.setAttribute('aria-pressed', 'true'); neu(); return Snd.ensure(); }
+      if (!b) return; if (b.dataset.x === 'ton') { this.tonAn(); HsuTon.los(1); HsuTon.hund(); return; } if (b.dataset.x === 'frei') return Fern.darf(() => { this.freigeben(b.dataset.id); $('.hv-ger', sh.el).innerHTML = this.geraete(); });
+      const R = F.read(sh.el), z = zimmer(), s = +R.s || 30, st = +R.st || 4; sh.close(); const da = this.v(); if (b.dataset.x === '0') { if (da && da.ph === 'l') Store.set('vh', null); return; }
+      D.hsu = { ...(D.hsu || {}), z, s, st, o: !!R.o, ...(gefragt ? {} : { art }) }; saveDev(); if (art === 'a') return void this.allein(D.hsu);
+      this.tonAn(); this.raus = 0; Store.set('vh', { at: Date.now(), k: kid || (da && da.k) || null, h: D.id, m: D.m || null, z, s, ph: 'v', vt: Date.now(), r: 1, hb: Date.now() }); this.schau();
     });
   },
   /* steht im Formular: Welche Tablets können mitsuchen, und ist dort gerade Schluss (Pause oder Spielzeit um)? */
@@ -26038,7 +26055,7 @@ const Hsu = {
   /* ---- Was ist gerade dran? Läuft bei jeder Änderung und jede Sekunde ---- */
   schau() {
     if (!Store.ready || !D.fk) return; const v = this.v(); if (!v && this.rolle === 'kw') return; if (!v) { if (this.rolle === 'kl') this.keiner(); return void ((this.el || this.iv) && this.zu(true)); } const ich = this.meins(v); if (v.ph === 'l' && !ich) this.gefragt(v);
-    if (ich && !this.el && Date.now() - (+v.hb || 0) > 90000) return void Store.set('vh', null);                    // der Planer war hier länger zu: Das Spiel ist vorbei. War er nur kurz weg, geht es weiter
+    if (ich && !v.solo && !this.el && Date.now() - (+v.hb || 0) > 90000) return void Store.set('vh', null);                    // der Planer war hier länger zu: Das Spiel ist vorbei. War er nur kurz weg, geht es weiter
     if (!ich && !this.soll(v)) return void (this.el && this.weg()); if (!ich && v.ph !== 'l' && (v.g || {})[D.id] == null) Store.set('vh/g/' + D.id, 1);
     if (!this.iv) this.iv = setInterval(() => this.tick(), 500); const r = (ich ? 'h' : 'k') + v.ph, sig = [r, v.r || 1].join('|'); if (sig !== this.sig) { this.sig = sig; this.zeig(r, v); } else if (this['n_' + r]) this['n_' + r](v); if (ich) this.hoere(v); else this.puls(v);
   },
@@ -26060,20 +26077,21 @@ const Hsu = {
   stopp() { this.T.forEach(clearTimeout); this.T = []; try { Say.stop(); } catch (e) { } },
   spaeter(fn, ms) { const s = this.sig; this.T.push(setTimeout(() => { if (this.sig === s && this.el) fn(); }, ms)); },
   weg() {
-    this.stopp(); clearInterval(this.iv); this.iv = null; this.sig = this.rolle = ''; if (!this.el) return; const el = this.el, von = this.von; this.el = null; this.von = ''; el.classList.add('out'); setTimeout(() => el.remove(), 260); Wake.sync();
+    this.stopp(); clearInterval(this.iv); this.iv = null; this.sig = this.rolle = ''; if (!this.el) return; const el = this.el, von = this.von; this.el = null; this.von = ''; el.classList.add('out'); setTimeout(() => el.remove(), 260); this.ohrAus(); if (HsuTon.c) HsuTon.los(1); Wake.sync();
     if (von && Pet.get(von) && !Fern.el && !Ruf.cur && !Sheet.stack.length && document.visibilityState === 'visible') PetRoom.open(von);
   },
   /* Kind geht hinaus: Dieses Tablet macht bei diesem Spiel nicht mehr mit. Hat es nur gefragt, ist die Frage damit weg */
   gehe() { const v = this.v(); if (v) { this.raus = v.at; if (v.ph === 'l') Store.set('vh', null); else Store.set('vh/g/' + D.id, 0); } this.weg(); },
-  zu(still) { const v = this.v(); if (!still && v) { if (this.meins(v) || v.ph === 'l') Store.set('vh', null); else this.raus = v.at; } this.weg(); if (this.au) { try { this.au.pause(); } catch (e) { } this.au = null; } },
+  zu(still) { const v = this.v(); if (this.L) this.L = null; else if (!still && v) { if (this.meins(v) || v.ph === 'l') Store.set('vh', null); else this.raus = v.at; } this.weg(); if (this.au) { try { this.au.pause(); } catch (e) { } this.au = null; } },
   /* die Stimme: das Fabelwesen des Kindes, sonst die übliche */
   sag(t, o = {}) { if (Ruf.cur || D.snd === false) return; const k = Kids.curWho() || ((M.get(D.m) || {}).r === 'k' ? D.m : (this.v() || {}).k), i = k && setting('pets', true) ? Pet.info(k) : null; if (i && i.p && !i.egg) PetVoice.say(i, t, o); else Say.say(t, null, { pitch: 1.35 }); },
   tick() {
     const r = this.rolle, dt = Date.now() - this.seit; if (r === 'kw') return void (dt > 120000 && this.weg()); const v = this.v(); if (!v) return this.schau();
     if (r === 'hv' || r === 'kv') {
       /* das Handy zählt selbst; das Tablet richtet sich danach, wann es dort losging (nur, wenn die Uhren zusammenpassen) */
-      const s = (v.s || 30) * 1000, seit = Date.now() - (+v.vt || 0), rest = Math.max(0, Math.ceil((s - (r === 'kv' && seit > -1500 && seit < s + 4000 ? seit : dt)) / 1000)); this.zahl(rest, v); if (r === 'hv' && !rest) return Store.upd('vh', { ph: 's', hb: Date.now() }), this.schau();
+      const s = (v.s || 30) * 1000, seit = Date.now() - (+v.vt || 0), rest = Math.max(0, Math.ceil((s - (r === 'kv' && seit > -1500 && seit < s + 4000 ? seit : dt)) / 1000)); this.zahl(rest, v); if (r === 'hv' && !rest) return this.setz({ ph: 's', hb: Date.now() }), this.schau();
     }
+    if (v.solo) { if (r === 'hs') this.s_tick(); else if (r === 'hf' && dt > 4 * 60000) this.zu(); return; }
     if (r === 'hs') { if (Date.now() - this.tonAt > (this.still ? 45000 : 100000)) { this.still = true; this.spiel('ruf'); } if (dt > 25 * 60000) return this.gefunden(true); }
     if (r === 'hf' && dt > 4 * 60000 || r === 'kl' && dt > 3 * 60000) return this.zu(); if (r[0] === 'h' && Date.now() - this.hbV > 8000) { this.hbV = Date.now(); fetch(DB_URL + '/k/' + D.fk + '/vh/hb.json', { method: 'PUT', body: JSON.stringify(Date.now()) }).catch(() => { }); }
     this.schau();
@@ -26084,17 +26102,17 @@ const Hsu = {
   ring(n, art) { return '<div class="hv-ring ' + (art || '') + '"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="54" class="r0"/><circle cx="60" cy="60" r="54" class="r1" pathLength="100"/></svg><b>' + n + '</b></div>'; },
   zahl(n, v) {
     const b = this.el && $('.hv-ring b', this.el); if (!b || +b.textContent === n) return; b.textContent = n; $('.r1', this.el).style.strokeDashoffset = 100 - 100 * n / (v.s || 30); if (n > 10 || !n) return; b.classList.remove('p'); void b.offsetWidth; b.classList.add('p');
-    if (this.rolle === 'hv') { if (n <= 5) Snd.tone(880, 0, .08, 'sine', .12); } else { this.el.classList.add('gleich'); this.sag(['', 'eins', 'zwei', 'drei', 'vier', 'fünf', 'sechs', 'sieben', 'acht', 'neun', 'zehn'][n]); }
+    if (this.rolle === 'hv') { if (n <= 5 && !v.solo) Snd.tone(880, 0, .08, 'sine', .12); } else { this.el.classList.add('gleich'); this.sag(['', 'eins', 'zwei', 'drei', 'vier', 'fünf', 'sechs', 'sieben', 'acht', 'neun', 'zehn'][n]); }
   },
   los(x, a) { return '<button type="button" class="vs-los hv-los" data-x="' + x + '" aria-label="' + a + '"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M37 24a13 13 0 1 1-4.500-9.800" fill="none" stroke="#fff" stroke-width="5.500" stroke-linecap="round"/><path d="M34.500 5.500v10.500H24z" fill="#fff"/></svg></button>'; },
 
   /* ---- Handy: wird versteckt ---- */
   r_hv(v) {
-    this.ti = (v.t || {}).i || ''; this.mal('verst', '<div class="hv-mitte">' + this.ring(v.s || 30) + '<h2>Versteck mich!</h2><p>' + this.wo(v) + '</p><p class="hv-dabei"></p></div><div class="hv-unten"><div class="hv-schleich">' + hsuHandy(this.farbe(v)) + '</div></div><small>Aufhören: das Kreuz gedrückt halten</small>'); this.n_hv(v); Snd.pling();
+    if (v.solo) return this.s_hv(v); this.ti = (v.t || {}).i || ''; this.mal('verst', '<div class="hv-mitte">' + this.ring(v.s || 30) + '<h2>Versteck mich!</h2><p>' + this.wo(v) + '</p><p class="hv-dabei"></p></div><div class="hv-unten"><div class="hv-schleich">' + hsuHandy(this.farbe(v)) + '</div></div><small>Aufhören: das Kreuz gedrückt halten</small>'); this.n_hv(v); Snd.pling();
   },
-  n_hv(v) { const p = this.el && $('.hv-dabei', this.el); if (!p) return; const l = this.dabei(v).filter(id => v.g[id]).map(id => { const d = (S().dev || {})[id] || {}; return d.ro === 'wall' ? 'das Tablet an der Wand' : 'das Tablet von ' + M.name(d.m); }), t = l.length ? '✓ Es sucht mit: ' + joinDe([...new Set(l)]) : Date.now() - this.seit > 6000 ? (this.tabs().some(t => t.zu) ? 'Auf dem Tablet ist gerade Pause.' : 'Noch kein Tablet dabei. Ist der Planer dort offen?') : ''; if (p.textContent !== t) p.textContent = t; },
+  n_hv(v) { const p = !v.solo && this.el && $('.hv-dabei', this.el); if (!p) return; const l = this.dabei(v).filter(id => v.g[id]).map(id => { const d = (S().dev || {})[id] || {}; return d.ro === 'wall' ? 'das Tablet an der Wand' : 'das Tablet von ' + M.name(d.m); }), t = l.length ? '✓ Es sucht mit: ' + joinDe([...new Set(l)]) : Date.now() - this.seit > 6000 ? (this.tabs().some(t => t.zu) ? 'Auf dem Tablet ist gerade Pause.' : 'Noch kein Tablet dabei. Ist der Planer dort offen?') : ''; if (p.textContent !== t) p.textContent = t; },
   /* ---- Handy: steckt im Dunkeln und macht, was am Tablet angetippt wird ---- */
-  r_hs() { this.tonAt = Date.now(); this.still = false; this.mal('steckt', '<button type="button" class="hv-da" data-x="da" aria-label="Gefunden!"><span class="hv-wellen"><i></i><i></i><i></i></span><svg class="hv-blick" viewBox="0 0 240 110" aria-hidden="true"><g><ellipse cx="66" cy="55" rx="44" ry="50" fill="#fff"/><ellipse cx="174" cy="55" rx="44" ry="50" fill="#fff"/><g class="p"><circle cx="72" cy="60" r="21" fill="#1D1F24"/><circle cx="180" cy="60" r="21" fill="#1D1F24"/><circle cx="80" cy="50" r="7" fill="#fff"/><circle cx="188" cy="50" r="7" fill="#fff"/></g></g></svg><span class="hv-was"></span></button>'); },
+  r_hs(v) { this.tonAt = Date.now(); this.still = false; this.mal('steckt', '<button type="button" class="hv-da" data-x="da" aria-label="Gefunden!"><span class="hv-wellen"><i></i><i></i><i></i></span><svg class="hv-blick" viewBox="0 0 240 110" aria-hidden="true"><g><ellipse cx="66" cy="55" rx="44" ry="50" fill="#fff"/><ellipse cx="174" cy="55" rx="44" ry="50" fill="#fff"/><g class="p"><circle cx="72" cy="60" r="21" fill="#1D1F24"/><circle cx="180" cy="60" r="21" fill="#1D1F24"/><circle cx="80" cy="50" r="7" fill="#fff"/><circle cx="188" cy="50" r="7" fill="#fff"/></g></g></svg><span class="hv-was"></span></button>'); if (v.solo) this.s_hs(v); },
   /* neues Geräusch vom Tablet? */
   hoere(v) { const t = v.t; if (!t || !t.i || t.i === this.ti) return; this.ti = t.i; if (this.rolle !== 'hs') return; this.still = false; this.spiel(t.a); Store.set('vh/ok', t.i); },
   spiel(a) {
@@ -26102,13 +26120,17 @@ const Hsu = {
     if (a === 'licht') { el.classList.add('hell'); clearTimeout(this.ht); this.ht = setTimeout(() => el.classList.remove('hell'), 6000); return; }
     if (a === 'ruf') { HsuTon.lachen(); this.spaeter(() => Say.say(pick(['Huhu! Hier bin ich!', 'Such mich! Hier bin ich!', 'Haaallo! Hier drüben!', 'Kuckuck! Findest du mich?']), null, { voll: 1, pitch: 1.5 }), 900); return; } HsuTon[a]();
   },
-  gefunden(auf) { if (this.rolle !== 'hs' || !auf && Date.now() - this.seit < 2500) return; const v = this.v(); if (!v) return; Store.upd('vh', { ph: 'f', auf: auf ? 1 : null }); this.schau(); },
+  gefunden(auf) {
+    const v = this.v(), ms = Date.now() - this.seit; if (this.rolle !== 'hs' || !v || !auf && ms < (v.solo ? 5000 : 2500)) return;      // gerade erst hingelegt: Das war noch die Hand von eben
+    this.setz({ ph: 'f', auf: auf ? 1 : null, ...(v.solo ? { dt: ms, nst: this.weiter(v.st, ms, auf) } : {}) }); this.schau();
+  },
   r_hf(v) {
+    if (v.solo) return this.s_hf(v);
     this.mal('gef', '<div class="hv-mitte"><div class="hv-tanz">' + hsuHandy(this.farbe(v)) + '</div><p class="hv-klein" hidden>Noch einmal verstecken? Dann auf den grünen Knopf.</p></div>' + this.los('nochmal', 'Noch einmal verstecken') + '<small>Aufhören: das Kreuz gedrückt halten</small>'); $('.hv-los', this.el).hidden = true; HsuTon.jubel(); [0, 500, 1100].forEach((t, k) => this.spaeter(() => confetti(innerWidth * (.3 + k * .2), innerHeight * .4), t));
     this.spaeter(() => Say.say(v.auf ? 'Ich komme raus! Das war ein gutes Versteck!' : pick(['Juhu! Gefunden!', 'Da bin ich! Ihr habt mich gefunden!', 'Super! Gefunden!']), null, { voll: 1, pitch: 1.5 }), 700); this.spaeter(() => { $('.hv-los', this.el).hidden = false; $('.hv-klein', this.el).hidden = false; }, 3500);
   },
   /* gleich noch einmal, vom Handy oder vom Tablet aus */
-  nochmal() { const v = this.v(); if (!v || v.ph !== 'f') return; if (this.meins(v)) this.tonAn(); Snd.pling(); Store.upd('vh', { ph: 'v', vt: Date.now(), r: (v.r || 1) + 1, at: v.at, t: null, ok: null, auf: null }); this.schau(); },
+  nochmal() { const v = this.v(); if (!v || v.ph !== 'f') return; if (this.meins(v)) this.tonAn(); Snd.pling(); this.setz(v.solo ? { ph: 'v', vt: Date.now(), r: v.r + 1, vst: v.st, st: v.nst } : { ph: 'v', vt: Date.now(), r: (v.r || 1) + 1, at: v.at, t: null, ok: null, auf: null }); this.schau(); },
 
   r_kw() {
     const E = this.eltern(); this.mal('frag', '<div class="hv-mitte"><div class="hv-tanz ruhig">' + hsuHandy('#E0603F') + '</div><div class="hv-werw">' + E.map(m => '<button type="button" class="hv-wer" data-x="wer" data-m="' + m.id + '" aria-label="' + esc(Ruf.call4(m.id)) + '">' + Ruf.face({ m, k: m.id, n: m.n }, 104) + '<i>👋</i></button>').join('') + '</div></div>'); UI.blobs(this.el);
@@ -26144,6 +26166,161 @@ const Hsu = {
 };
 Hsu.init();
 ACT.hsuOpen = a => Hsu.form(a && a.dataset && a.dataset.m);
+
+/* ===== 📱 Handy suchen mit nur einem Handy =====
+   Kein Tablet nötig: Das versteckte Handy meldet sich von allein. Die Pausen sind jedes Mal anders lang, und es tarnt sich. Steckt es in der Küche oder im Wohnzimmer, tropft es wie ein Wasserhahn oder ruft
+   wie eine Kuckucksuhr. Danach kichert es manchmal, dann wissen die Kinder: Das war das Handy. Wird es schnell gefunden, ist die nächste Runde schwerer. Dauert es lange, hilft es und meldet sich öfter.
+   Alles läuft nur auf diesem Gerät (Hsu.L statt vh in den Familiendaten), auch ohne Internet. Andere Geräte merken davon nichts.
+   Auf Wunsch antwortet es, wenn jemand ruft oder klatscht. Dafür misst das Mikrofon nur, wie laut es ist.
+   L = { solo: 1, at, h, m, z, s, ph, vt, r wie vh, st: Stufe 1–9, vst: Stufe der Runde davor, nst: Stufe der nächsten Runde, n: Geräusche bisher, a: Rufe bisher, dt: Suchzeit in ms }
+   D.hsu = { z, s, art: 'a' allein | 't' mit Tablet, st: Stufe am Anfang 1 | 4 | 7, o: antwortet auf Rufe, rk: { 1 | 4 | 7: beste Zeit in Sekunden } } */
+
+/* je Stufe: kürzeste und längste Pause (Sekunden), wie oft es sich tarnt (0–1), wie laut (0–1), nach wie vielen Sekunden es ein Geräusch abschneidet (0 = nie), wie lange es nach einem Geräusch auf keinen Ruf antwortet */
+const HSU_ST = [null, [5, 9, 0, 1, 0, 3], [7, 12, .15, 1, 0, 4], [9, 15, .3, 1, 0, 5], [11, 19, .45, .9, 0, 7], [13, 24, .55, .8, 0, 9], [16, 29, .65, .7, 2.4, 11], [19, 35, .75, .55, 2, 14], [22, 42, .85, .45, 1.6, 18], [26, 50, .92, .35, 1.3, 22]];
+/* [Bild, Dauer in Sekunden, Zimmer, in denen man es für echt halten könnte („“ = keins), Lautstärke: reine Töne etwas leiser, sonst kratzen sie] */
+const HSU_X = {
+  kueken: ['🐥', 1.8, '', .75], hund: ['🐶', 1.7, ''], katze: ['🐱', 2.2, ''], ente: ['🦆', 1.6, ''], kuh: ['🐮', 2.9, ''], troete: ['🎺', 2.1, ''], lachen: ['🤭', 1.9, ''], frosch: ['🐸', 1.9, ''], maus: ['🐭', 1.4, '', .8], geist: ['👻', 2.2, '', .64],
+  pups: ['💨', 1.4, ''], hatschi: ['🤧', 1.6, ''], grille: ['🦗', 2.8, '', .75], klingel: ['🔔', 2.4, '', .7],
+  tropf: ['💧', 4.4, 'kb', .64], kessel: ['🫖', 3.1, 'k', .67], mikro: ['⏲️', 2.6, 'k', .75], uhr: ['🕰️', 4.1, 'ws'], kuckuck: ['🐦', 3.5, 'wf', .6], schnarch: ['😴', 4.2, 'ws'], spieluhr: ['🎶', 4, 'm', .62], quietsch: ['🧸', 1.9, 'mb'], spuel: ['🚽', 3.4, 'b'], foehn: ['🌀', 2.8, 'bs'],
+  wecker: ['⏰', 2.5, 's'], gong: ['🛎️', 2.6, 'f', .65], klopf: ['🚪', 2.1, 'fm']
+};
+const HSU_TN = { k: 'der Wasserhahn', w: 'die Kuckucksuhr', m: 'die Spieluhr', b: 'die Klospülung', s: 'der Wecker', f: 'die Türklingel' };
+
+/* Bilder zur Auswahl im Formular: ein Handy, das von allein Geräusche macht | Tablet mit Bildern, und das Handy antwortet */
+const HSU_B = {
+  a: '<svg viewBox="0 0 160 92" aria-hidden="true"><g fill="none" stroke="#F2A51E" stroke-width="5.500" stroke-linecap="round"><path d="M50 32q-9 14 0 28M36 24q-15 22 0 44M22 16q-21 30 0 60"/><path d="M110 32q9 14 0 28M124 24q15 22 0 44M138 16q21 30 0 60"/></g><rect x="59" y="5" width="42" height="82" rx="10" fill="#E0603F"/><rect x="62" y="8" width="36" height="76" rx="8" fill="#2B2F3A"/><rect x="65" y="16" width="30" height="60" rx="4" fill="#BDE7FB"/><circle cx="74" cy="38" r="5.500" fill="#fff"/><circle cx="86" cy="38" r="5.500" fill="#fff"/><circle cx="75" cy="39" r="3" fill="#1D1F24"/><circle cx="87" cy="39" r="3" fill="#1D1F24"/><ellipse cx="80" cy="54" rx="5" ry="6" fill="#1D1F24"/><path d="M77 57q3-3 6 0-3 3-6 0z" fill="#E0603F"/></svg>',
+  t: '<svg viewBox="0 0 160 92" aria-hidden="true"><rect x="8" y="14" width="100" height="68" rx="9" fill="#2B2F3A"/><rect x="14" y="20" width="88" height="56" rx="5" fill="#5560AE"/><g><rect x="20" y="26" width="23" height="20" rx="5" fill="#FFE27A"/><rect x="47" y="26" width="23" height="20" rx="5" fill="#fff"/><rect x="74" y="26" width="23" height="20" rx="5" fill="#fff"/><rect x="20" y="50" width="23" height="20" rx="5" fill="#fff"/><rect x="47" y="50" width="23" height="20" rx="5" fill="#fff"/><rect x="74" y="50" width="23" height="20" rx="5" fill="#fff"/></g><g fill="#6C78C4"><circle cx="58.500" cy="36" r="5.500"/><circle cx="85.500" cy="36" r="5.500"/><circle cx="31.500" cy="60" r="5.500"/><circle cx="58.500" cy="60" r="5.500"/><circle cx="85.500" cy="60" r="5.500"/></g><path d="M31 36c0-4 6-4 6 0v14l7 2c4 1 5 4 4 8l-2 10H33l-7-12c-2-4 2-6 5-3z" fill="#FFD9B8" stroke="#8A5A3A" stroke-width="2.500" stroke-linejoin="round"/><path d="M114 40q7 8 0 16M121 34q12 14 0 28" fill="none" stroke="#F2A51E" stroke-width="4.500" stroke-linecap="round"/><rect x="131" y="28" width="24" height="46" rx="6" fill="#E0603F"/><rect x="133.500" y="30.500" width="19" height="41" rx="4.500" fill="#2B2F3A"/><rect x="135.500" y="35" width="15" height="31" rx="2" fill="#BDE7FB"/><circle cx="140.500" cy="47" r="2.200" fill="#1D1F24"/><circle cx="146" cy="47" r="2.200" fill="#1D1F24"/><path d="M139.500 54q3.500 3.500 7 0" fill="none" stroke="#1D1F24" stroke-width="2" stroke-linecap="round"/></svg>'
+};
+
+/* ---------- weitere Geräusche ---------- */
+Object.assign(HsuTon, {
+  /* vor jedem Geräusch: wie laut (0–1) und nach wie vielen Sekunden Schluss ist (0 = klingt aus) */
+  los(l = 1, sek = 0) { if (!this.aus()) return; const p = this.g.gain, t = this.c.currentTime; p.cancelScheduledValues(t); p.setValueAtTime(1.7 * l, t); if (sek) { p.setValueAtTime(1.7 * l, t + sek); p.linearRampToValueAtTime(.0001, t + sek + .16); } },
+  /* angeschlagen und ausklingend, wie eine Glocke */
+  p(f, t0, d, v = .7, art = 'sine') { const o0 = this.aus(); if (!o0) return; const c = this.c, t = c.currentTime + t0, o = c.createOscillator(), g = c.createGain(); o.type = art; o.frequency.value = f; g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(v, t + .004); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g).connect(o0); o.start(t); o.stop(t + d + .05); },
+  tropf() { [0, 1.15, 2.05, 3.2, 4.1].forEach((t, i) => { this.t(640 + i % 2 * 90, 1650, t, .07, 'sine', .95); this.t(1650, 2500, t + .055, .05, 'sine', .5); this.r(t, .03, 3200, 2, .35); }); },
+  kessel() { this.t(900, 2350, 0, 1.15, 'sine', .4, [7, 30]); this.t(2350, 2420, 1.05, 1.95, 'sine', .7, [9, 45]); this.t(4700, 4840, 1.2, 1.7, 'sine', .16, [9, 80]); this.r(0, 3, 2700, 5, .5); },
+  mikro() { [0, .85, 1.7].forEach(t => { this.t(2050, 2050, t, .5, 'square', .34, null, 4200); this.t(2050, 2050, t, .5, 'sine', .4); }); },
+  uhr() { for (let i = 0; i < 9; i++) { const t = i * .5, h = i % 2; this.r(t, .035, h ? 2300 : 3300, 3, 1.6); this.p(h ? 1150 : 1560, t, .06, .9, 'triangle'); } },
+  kuckuck() { [0, 1.25, 2.5].forEach(t => { this.t(784, 772, t, .27, 'sine', .9); this.t(1568, 1544, t, .27, 'sine', .22); this.t(622, 610, t + .36, .46, 'sine', .9); this.t(1244, 1220, t + .36, .46, 'sine', .22); }); },
+  spieluhr() { let t = 0; for (const [f, d] of [[1047, .27], [1175, .27], [1319, .27], [1397, .27], [1568, .54], [1568, .54], [1760, .27], [1760, .27], [1760, .27], [1760, .27], [1568, .8]]) { this.p(f, t, .75, .7); this.p(f * 2, t, .4, .3); this.p(f * 4.1, t, .12, .16); t += d; } },
+  quietsch() { [0, .45, 1.2, 1.55].forEach(t => { this.t(950, 2000, t, .12, 'sawtooth', .5, null, 4500); this.t(2000, 1150, t + .115, .15, 'sawtooth', .5, null, 4500); }); },
+  spuel() { this.r(0, 3.3, 950, .5, 1.5); this.r(.15, 3, 420, .7, 1.2); for (let i = 0; i < 9; i++) this.t(300 + Math.random() * 260, 520 + Math.random() * 500, .9 + i * .24, .09, 'sine', .35); },
+  foehn() { for (let i = 0; i < 5; i++) this.r(i * .45, .95, 1500, .45, 1.2); this.t(230, 238, 0, 2.4, 'sawtooth', .3, null, 1200); this.t(1840, 1900, 0, 2.4, 'sine', .14); },
+  schnarch() { [0, 2.15].forEach(s => { for (let i = 0; i < 24; i++) this.r(s + i * .042, .045, 620 + i * 14, 1.1, .7 + i * .045); this.t(1250, 780, s + 1.2, .72, 'sine', .42); this.r(s + 1.2, .7, 1900, 1.5, .3); }); },
+  wecker() { [0, .9, 1.8].forEach(s => { for (let i = 0; i < 4; i++) { this.t(2093, 2093, s + i * .13, .075, 'square', .4, null, 6000); this.t(4186, 4186, s + i * .13, .075, 'sine', .2); } }); },
+  gong() { this.p(1319, 0, 1.5, .8); this.p(2637, 0, .8, .3); this.p(3951, 0, .3, .14); this.p(1047, .75, 1.9, .8); this.p(2093, .75, 1, .3); this.p(3136, .75, .4, .14); },
+  klopf() { [0, .2, .4, 1.4, 1.6, 1.8].forEach(t => { this.r(t, .08, 620, 1.3, 2.2); this.t(420, 230, t, .08, 'triangle', 1); }); },
+  frosch() { [0, .55, 1.3].forEach(t => { this.t(430, 620, t, .16, 'sawtooth', .55, [42, 150], 2200); this.t(620, 360, t + .15, .24, 'sawtooth', .6, [42, 150], 2000); }); },
+  maus() { [0, .17, .34, .85, 1.02, 1.19].forEach((t, i) => this.t(2900 + (i % 3) * 260, 4300, t, .1, 'sine', .75)); },
+  geist() { this.t(430, 800, 0, .85, 'sine', .8, [5.5, 16]); this.t(860, 1600, 0, .85, 'sine', .22, [5.5, 30]); this.t(800, 390, .83, 1.3, 'sine', .8, [5.5, 20]); this.t(1600, 780, .83, 1.3, 'sine', .22, [5.5, 36]); },
+  pups() { this.t(210, 120, 0, .8, 'sawtooth', .95, [23, 34], 1700); this.r(0, .7, 700, .8, .5); this.t(190, 160, 1.02, .24, 'sawtooth', .9, [31, 30], 1700); },
+  hatschi() { this.r(0, .2, 1500, 1, .6); this.r(.42, .24, 1800, 1, .75); this.r(.95, .5, 4300, .6, 1.7); this.t(760, 300, .95, .3, 'sawtooth', .5, null, 2600); },
+  grille() { for (let c = 0; c < 5; c++) for (let i = 0; i < 6; i++) this.t(4300, 4300, c * .58 + i * .052, .034, 'sine', .8); }
+});
+
+Object.assign(Hsu, {
+  L: null, mk: null, mi: null, naechst: 0, leise: 0, sack: {}, letzt: '',
+  /* Stand weiterschreiben: allein nur hier, sonst in den Familiendaten */
+  setz(o) { if (this.L) Object.assign(this.L, o); else Store.upd('vh', o); },
+  gruppe(st) { return st < 4 ? 1 : st < 7 ? 4 : 7; },
+  /* Zeile unter „Wie schwer?“ */
+  schwer(st, z) {
+    const n = joinDe([...z].slice(0, 2).map(k => HSU_TN[k].slice(4))).replace(' und ', ' oder ');
+    return (st < 4 ? 'Es ruft laut, alle paar Sekunden.' : st < 7 ? 'Längere Pausen. Oft tarnt es sich, zum Beispiel als ' + n + '.' : 'Lange Pausen, leise und fast immer getarnt, zum Beispiel als ' + n + '.') + ' Findet ihr es schnell, wird die nächste Runde schwerer.';
+  },
+  async allein(o) {
+    this.tonAn(); this.raus = 0; this.L = { solo: 1, at: Date.now(), h: D.id, m: D.m || null, z: o.z, s: o.s, st: o.st, ph: 'v', vt: Date.now(), r: 1 };
+    if (o.o) this.ruf('Gleich geht es los!');      // im Tipp selbst: Danach darf die Stimme am iPhone auch ohne Tipp sprechen
+    if (o.o && !await this.ohrAn() && this.L) toast('Ohne Mikrofon antwortet es nicht. Es meldet sich trotzdem von allein.', { ms: 6000 }); if (this.L && !this.el) { this.L.vt = Date.now(); this.schau(); }
+  },
+
+  /* ---- wird versteckt ---- */
+  s_hv(v) {
+    this.mal('verst', '<div class="hv-mitte">' + this.ring(v.s) + '<h2>Versteck mich!</h2><p>' + this.wo(v) + '</p><p class="hv-dabei">Nur hinlegen, nicht ausschalten.<br>Stufe ' + v.st + ' von 9</p></div><div class="hv-unten"><div class="hv-schleich">' + hsuHandy(this.farbe(v)) + '</div></div><small>Aufhören: das Kreuz gedrückt halten</small>'); Snd.pling();
+    this.spaeter(() => this.ruf((v.r > 1 ? v.st > v.vst ? 'Jetzt wird es ein bisschen schwerer! ' : 'Noch einmal! ' : '') + 'Augen zu und nicht gucken! Ich werde jetzt versteckt.'), 450);
+  },
+  ruf(t, l = 1) { Say.say(t, null, { voll: Math.max(.35, l), pitch: 1.5 }); },
+  /* ---- wird gesucht ---- */
+  s_hs(v) {
+    Object.assign(v, { n: 0, a: 0 }); this.sack = {}; this.letzt = ''; this.hf0 = false; const P = HSU_ST[v.st]; this.tonAt = Date.now(); this.naechst = Date.now() + 6500 + this.zwischen(P) * 800; this.leise = Date.now() + 3000;
+    HsuTon.los(1); HsuTon.lachen(); this.spaeter(() => this.ruf(v.st < 7 ? 'Ich bin versteckt! Sucht mich! ' + this.wo(v).replace(/^i/, 'I') + '!' : 'Los geht’s! Seid ganz leise und hört genau hin!'), 1500);
+  },
+  zwischen(P) { return P[0] + Math.random() * (P[1] - P[0]); },
+  /* Wie viele Minuten suchen sie schon länger, als es Spaß macht? Danach meldet es sich immer öfter und lauter */
+  hilfe() { const st = this.L.st; return Math.min(5, Math.max(0, (Date.now() - this.seit) / 60000 - (st < 4 ? 2 : st < 7 ? 3 : 4))); },
+  /* nach zehn Minuten ruft es, bis es jemand findet: Hat es ein Kind versteckt, weiß sonst vielleicht niemand mehr, wo es steckt */
+  sos() { return Date.now() - this.seit > 600000; },
+  s_tick() {
+    const jetzt = Date.now(); if (Ruf.cur || document.visibilityState !== 'visible') { this.naechst = Math.max(this.naechst, jetzt + 4000); return; }
+    if (jetzt - this.seit > 45 * 60000) return this.gefunden(true); if (jetzt >= this.naechst) this.melde();
+  },
+  /* aus dem Sack ziehen: Jedes Geräusch kommt einmal dran, bevor sich eins wiederholt, nie zweimal dasselbe hintereinander */
+  zieh(k) {
+    if (!(this.sack[k] || []).length) { const z = [...this.L.z], l = Object.keys(HSU_X).filter(a => k === 'tarn' ? z.some(x => HSU_X[a][2].includes(x)) : !HSU_X[a][2]); for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; } if (l[0] === this.letzt) l.push(l.shift()); this.sack[k] = l; }
+    return this.letzt = this.sack[k].shift();
+  },
+  melde() {
+    const L = this.L, st = L.st, P = HSU_ST[st], h = this.hilfe(), sos = this.sos(), wort = st < 4 ? 3 : st < 7 ? 6 : 11, n = L.n; let a, l = Math.min(1, P[3] * (1 + h * .3)), pause = this.zwischen(P) * Math.pow(.78, h);
+    if (sos) { a = ['troete', 'ruf', 'klingel', 'hund'][n % 4]; l = 1; pause = 7 + Math.random() * 4; }
+    else if (h && !this.hf0) { this.hf0 = true; a = 'hilf'; } else if (n % wort === wort - 1) a = 'ruf'; else a = this.zieh(Math.random() < P[2] ? 'tarn' : 'offen');
+    if (st > 3 && n % 5 === 4 && !h && !sos) pause *= 1.8;                                                                                       // ab und zu bleibt es lange still
+    this.gib(a, l, h || sos ? 0 : P[4]); const d = (HSU_X[a] || [0, 4])[1]; this.naechst = Date.now() + (d + pause) * 1000;
+    if (HSU_X[a] && HSU_X[a][2] && !sos && Math.random() < (st < 7 ? .5 : .3)) this.spaeter(() => { if (this.rolle === 'hs' && !Ruf.cur) { this.leise = Date.now() + 2600; HsuTon.los(l * .8); HsuTon.lachen(); } }, (d + 1.1) * 1000);
+  },
+  /* ein Geräusch: laut 0–1, kurz = nach so vielen Sekunden abgeschnitten. Auf den schweren Stufen bleibt der Bildschirm dunkel, das Licht verriete es */
+  gib(a, l, kurz) {
+    const L = this.L, X = HSU_X[a], el = this.el, sos = this.sos(); if (!el) return; el.classList.toggle('tarn', !!(X && X[2])); L.n++; this.tonAt = Date.now(); this.leise = Date.now() + ((X ? X[1] : 3) + .7) * 1000;
+    if (L.st < 7 || sos) {
+      const w = $('.hv-was', el); w.textContent = X ? X[0] : '📣'; el.classList.remove('laut'); void el.offsetWidth; el.classList.add('laut'); clearTimeout(this.lt); this.lt = setTimeout(() => el.classList.remove('laut'), 2800); try { if (navigator.vibrate) navigator.vibrate([260, 110, 260, 110, 420]); } catch (e) { }
+      if (sos) { el.classList.add('hell'); clearTimeout(this.ht); this.ht = setTimeout(() => el.classList.remove('hell'), 5000); }
+    }
+    HsuTon.los(l * ((X || [])[3] || 1), kurz); if (X) return HsuTon[a](); HsuTon.lachen();
+    this.spaeter(() => this.ruf(a === 'hilf' ? 'Soll ich euch helfen? Ab jetzt melde ich mich öfter!' : sos ? 'Hallo! Ich bin immer noch versteckt! Hier bin ich!' : L.st < 4 ? pick(['Huhu! Hier bin ich!', 'Such mich! Hier bin ich!', 'Haaallo! Hier drüben!', 'Kuckuck! Findest du mich?'])
+      : L.st < 7 ? pick(['Hihi! Ihr findet mich nie!', 'Pssst! Seid mal ganz leise!', 'War das wirklich ' + HSU_TN[pick(this.zi(L))] + '?', 'Kalt oder warm? Das verrate ich nicht!']) : 'Pssst!', l), 900);
+  },
+
+  /* ---- hört, wenn jemand ruft oder klatscht: gemessen wird nur, wie laut es ist ---- */
+  async ohrAn() {
+    if (this.mk) return true; if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return false; let zu = false; const aus = s => s.getTracks().forEach(t => t.stop());
+    try { if (navigator.audioSession) navigator.audioSession.type = 'play-and-record'; } catch (e) { }
+    try {
+      const p = navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }); p.then(s => { if (zu) aus(s); }).catch(() => { });
+      const st = await Promise.race([p, sleep(30000).then(() => null)]), c = Snd.ensure(); if (!st || !c || !this.L) { zu = true; if (st) aus(st); return false; }
+      const q = c.createMediaStreamSource(st), a = c.createAnalyser(); a.fftSize = 4096; q.connect(a); this.mk = { st, q, a, t: new Float32Array(a.fftSize), r: -45, b: 0, l: 0, h: 0 }; this.mi = setInterval(() => this.horch(), 70); return true;
+    } catch (e) { return false; }
+  },
+  ohrAus() { const m = this.mk; clearInterval(this.mi); this.mi = null; this.mk = null; if (!m) return; try { m.q.disconnect(); m.st.getTracks().forEach(t => t.stop()); } catch (e) { } try { if (navigator.audioSession) navigator.audioSession.type = 'auto'; } catch (e) { } },
+  horch() {
+    const m = this.mk, jetzt = Date.now(); if (!m || this.rolle !== 'hs') return; if (Say.on) this.leise = Math.max(this.leise, jetzt + 500); if (jetzt < this.leise || Ruf.cur) { m.b = 0; return; }      // die eigenen Geräusche zählen nicht
+    m.a.getFloatTimeDomainData(m.t); let s = 0, p = 0; for (const x of m.t) { s += x * x; const y = x < 0 ? -x : x; if (y > p) p = y; } const e = 20 * Math.log10(Math.sqrt(s / m.t.length) + 1e-5), sp = 20 * Math.log10(p + 1e-5);
+    m.r = Math.max(-72, e < m.r ? e : Math.min(e, m.r + .035));                                                                                    // so leise ist es im Zimmer: sinkt sofort, steigt nur langsam
+    if (e > m.r + 12 || sp > m.r + 30) { if (!m.b) { m.b = jetzt; m.h = 0; } m.l = jetzt; m.h = Math.max(m.h, sp - m.r); if (jetzt - m.b > 6000) { m.r = e - 6; m.b = 0; } }      // Dauerlärm (Musik, Staubsauger) ist kein Ruf
+    else if (m.b && jetzt - m.l > 420) { m.b = 0; this.antwort(m.h); }
+  },
+  /* h = wie weit der Ruf über der Stille lag (Dezibel) */
+  antwort(h) {
+    const L = this.L, P = HSU_ST[L.st], jetzt = Date.now(); if (jetzt - this.tonAt < P[5] * 1000 || jetzt - this.seit < 7000 || this.sos()) return; L.a++; const l = Math.min(1, P[3] * (1 + this.hilfe() * .3)), nah = h > 52, fern = h < 40;
+    if (L.st > 6) { if (fern || L.a % 3 === 0) return; this.gib(nah ? 'lachen' : 'maus', l, 1); }
+    else {
+      L.n++; this.tonAt = jetzt; this.leise = jetzt + 1600; const el = this.el; $('.hv-was', el).textContent = '👂'; el.classList.remove('laut', 'tarn'); void el.offsetWidth; el.classList.add('laut'); clearTimeout(this.lt); this.lt = setTimeout(() => el.classList.remove('laut'), 2800);
+      this.ruf(nah ? pick(['Ui, das war laut! Seid ihr schon ganz nah?', 'Hihi! Euch höre ich richtig gut!']) : fern ? pick(['Ich höre euch nur ganz leise! Kommt näher!', 'Wer ruft denn da so leise?']) : pick(['Huhu! Hier bin ich!', 'Jaaa? Hier drüben!', 'Kuckuck! Hier!']), l);
+    }
+    this.naechst = Math.max(this.naechst, jetzt + 3500 + this.zwischen(P) * 600);
+  },
+
+  /* ---- gefunden ---- */
+  dauer(s) { return s < 60 ? s + ' Sek.' : Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0') + ' Min.'; },
+  s_hf(v) {
+    const s = Math.max(1, Math.round((v.dt || 0) / 1000)), g = this.gruppe(v.st), rk = (D.hsu || {}).rk || {}, alt = +rk[g] || 0, neu = !v.auf && (!alt || s < alt); if (neu) { D.hsu = { ...(D.hsu || {}), rk: { ...rk, [g]: s } }; saveDev(); }
+    this.mal('gef allein', '<div class="hv-mitte"><div class="hv-tanz">' + hsuHandy(this.farbe(v)) + '</div><div class="hv-erg">' + (v.auf ? '' : '<span>⏱ ' + this.dauer(s) + '</span>') + '<span>🔊 ' + v.n + (v.n === 1 ? ' Geräusch' : ' Geräusche') + '</span>' + (neu && alt ? '<span class="neu">🏆 Rekord!</span>' : '') + '</div><p class="hv-klein" hidden>Wer mich gefunden hat, darf mich jetzt verstecken. Weiter mit Stufe ' + v.nst + ': auf den grünen Knopf tippen.</p></div>'
+      + this.los('nochmal', 'Noch einmal verstecken') + '<small>Aufhören: das Kreuz gedrückt halten</small>'); $('.hv-los', this.el).hidden = true; HsuTon.los(1); HsuTon.jubel(); [0, 500, 1100].forEach((t, k) => this.spaeter(() => confetti(innerWidth * (.3 + k * .2), innerHeight * .4), t));
+    this.spaeter(() => this.ruf((v.auf ? 'Ich komme raus! Das war ein gutes Versteck!' : pick(['Juhu! Gefunden!', 'Da bin ich! Ihr habt mich gefunden!', 'Super! Gefunden!']) + (s < 45 ? ' Das ging ja blitzschnell!' : s > 300 ? ' Das war ein richtig gutes Versteck!' : '')) + ' Wer mich gefunden hat, darf mich jetzt verstecken!'), 700);
+    this.spaeter(() => { $('.hv-los', this.el).hidden = false; $('.hv-klein', this.el).hidden = false; }, 3500);
+  },
+  /* schnell gefunden: eine Stufe schwerer · lange gesucht oder gar nicht gefunden: eine leichter */
+  weiter(st, ms, auf) { return Math.min(9, Math.max(1, st + (auf || ms > 6 * 60000 ? -1 : ms < 150000 ? 1 : 0))); }
+});
 
 /* ===== Erinnerungen & Wecker auf dem Gerät (Ton + Fenster) ===== */
 const Alerts = {
@@ -31712,8 +31889,8 @@ function start() {
     if (document.visibilityState !== 'visible') { Frisch.zu = Date.now(); return; }
     /* Zuerst: Ruft gerade jemand an? Dann bleibt alles andere liegen, vor allem das Neuladen für eine neue Version – das platzte sonst genau in den Anruf */
     const ruf = Ruf.vorn(); Frisch.wach = Date.now();
-    if (Frisch.art()) Frisch.tick(); else if (_newVer && Date.now() - _newVerAt > 15000 && !Pick.busy() && !phBusy && !Gruss.el && !Ruf.cur) {
-      const ok = await Promise.race([ruf, sleep(4000).then(() => null)]); if (ok === false && !Ruf.cur && document.visibilityState === 'visible' && !Pick.busy() && !phBusy && !Gruss.el && await Frisch.neu()) return;
+    if (Frisch.art()) Frisch.tick(); else if (_newVer && Date.now() - _newVerAt > 15000 && !Pick.busy() && !phBusy && !Gruss.el && !Hsu.el && !Vs.kid && !Ruf.cur) {
+      const ok = await Promise.race([ruf, sleep(4000).then(() => null)]); if (ok === false && !Ruf.cur && document.visibilityState === 'visible' && !Pick.busy() && !phBusy && !Gruss.el && !Hsu.el && !Vs.kid && await Frisch.neu()) return;
     }
     if (Ruf.cur) return; devBeat(); Wx.refresh(); Ext.refresh(); Frisch.pruef(); UI.render();
   });
