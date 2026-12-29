@@ -34,11 +34,11 @@ jobs:
       - name: Emulator
         continue-on-error: true
         run: |
-          O=$PWD/p${{ matrix.android }}; mkdir -p $O; [ -f erg/probe.apk ] || exit 0
+          set +e; O=$PWD/p${{ matrix.android }}; mkdir -p $O; [ -f erg/probe.apk ] || exit 0
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules >/dev/null; sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
-          export PATH=$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH; IMG="system-images;android-${{ matrix.android }};google_apis;x86_64"
+          export PATH=$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH ANDROID_AVD_HOME=$HOME/.android/avd; mkdir -p $ANDROID_AVD_HOME; IMG="system-images;android-${{ matrix.android }};google_apis;x86_64"
           { yes | sdkmanager --install "emulator" "$IMG"; echo no | avdmanager create avd -n t -k "$IMG" -d "Nexus 7 2013" --force; } > $O/einrichten.txt 2>&1
-          printf 'hw.keyboard=yes\nhw.ramSize=3072\nhw.initialOrientation=landscape\n' >> ~/.android/avd/t.avd/config.ini
+          printf 'hw.keyboard=yes\nhw.ramSize=3072\nhw.initialOrientation=landscape\n' >> $ANDROID_AVD_HOME/t.avd/config.ini; ls $ANDROID_AVD_HOME >> $O/einrichten.txt
           (emulator -avd t -no-window -gpu swiftshader_indirect -no-snapshot -no-boot-anim -camera-back emulated -camera-front emulated -memory 3072 -cores 3 > $O/emulator.txt 2>&1 &)
           pip install -q websocket-client >/dev/null 2>&1 || pip install -q --break-system-packages websocket-client; which convert >/dev/null || sudo apt-get install -y -q imagemagick >/dev/null 2>&1
           mkdir -p seite && unzip -q -o probe/seite.zip -d seite; (cd probe && python3 mock_rtdb.py 8090 > /dev/null 2>&1 &); (python3 probe/servers.py seite > /dev/null 2>&1 &)
