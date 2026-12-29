@@ -2,7 +2,7 @@ name: Tablet-App bauen
 on:
   push:
     branches: [tablet-app]
-    paths: ['android/**', 'probe/**', '.github/workflows/tablet-app.yml']
+    paths: ['android/**', 'probe/**', 'fertig/**', '.github/workflows/tablet-app.yml']
 permissions:
   contents: write
 concurrency: { group: tablet-app, cancel-in-progress: true }
@@ -17,6 +17,7 @@ jobs:
           export JAVA_HOME=${JAVA_HOME_17_X64:-$JAVA_HOME} PATH=${JAVA_HOME_17_X64:-$JAVA_HOME}/bin:$PATH
           mkdir -p erg; NR=$(cat android/NUMMER)
           { date; android/bauen.sh https://marvelous1010.github.io/Familienplaner/ $NR echt $PWD/erg/planer-roh.apk && android/bauen.sh http://localhost:8080/ $NR probe $PWD/erg/probe.apk; } > erg/bau.txt 2>&1 && echo gut > erg/stand.txt || echo FEHLER > erg/stand.txt
+          BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1); F=fertig/planer-tablet-$NR.apk; [ -f $F ] && { sha256sum $F; $BT/apksigner verify --verbose --print-certs --min-sdk-version 24 $F; $BT/zipalign -c -v 4 $F | tail -1; } > erg/pruefung.txt 2>&1 || true
       - uses: actions/upload-artifact@v4
         with: { name: bau, path: erg }
   probe:
@@ -43,7 +44,7 @@ jobs:
           pip install -q websocket-client >/dev/null 2>&1 || pip install -q --break-system-packages websocket-client; which convert >/dev/null || sudo apt-get install -y -q imagemagick >/dev/null 2>&1
           mkdir -p seite && unzip -q -o probe/seite.zip -d seite; (cd probe && python3 mock_rtdb.py 8090 > /dev/null 2>&1 &); (python3 probe/servers.py seite > /dev/null 2>&1 &)
           timeout 300 adb wait-for-device; for i in $(seq 1 100); do [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && break; sleep 3; done; sleep 8; adb shell settings put global window_animation_scale 0; adb shell settings put system screen_off_timeout 600000; adb shell wm dismiss-keyguard
-          timeout 1300 python3 probe/ablauf.py $O erg/probe.apk > $O/ausgabe.txt 2>&1 || echo "Abbruch $?" >> $O/ausgabe.txt; tail -40 $O/ausgabe.txt; tail -5 $O/emulator.txt
+          timeout 1300 python3 probe/ablauf.py $O erg/probe.apk fertig/planer-tablet-$(cat android/NUMMER).apk > $O/ausgabe.txt 2>&1 || echo "Abbruch $?" >> $O/ausgabe.txt; tail -40 $O/ausgabe.txt; tail -5 $O/emulator.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: 'p${{ matrix.android }}', path: 'p${{ matrix.android }}' }

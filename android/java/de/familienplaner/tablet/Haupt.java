@@ -44,7 +44,7 @@ public class Haupt extends Activity {
   private WebChromeClient.CustomViewCallback grossZu;
   static String uebergabe = "";
   private boolean wachAn, egal;
-  static final int MIN = 88;                                   // so neu muss die eingebaute Webansicht mindestens sein
+  static final int MIN = 80;                                   // so neu muss die eingebaute Webansicht mindestens sein
 
   @SuppressLint({"SetJavaScriptEnabled", "AddJavascriptInterface"})
   @Override protected void onCreate(Bundle b) {
@@ -65,6 +65,8 @@ public class Haupt extends Activity {
     s.setUserAgentString(s.getUserAgentString() + " FamilienplanerApp/" + BuildInfo.NR);
     if (BuildInfo.PROBE) WebView.setWebContentsDebuggingEnabled(true);
     if (br == null) br = new Bruecke(this); web.addJavascriptInterface(br, "Planer");
+    /* eine neue Fassung dieser App: Das Laden übernimmt der Browser des Tablets */
+    web.setDownloadListener((u, ua, cd, mt, n) -> { Uri z = Uri.parse(u); if (!unsere(z)) return; try { startActivity(new Intent(Intent.ACTION_VIEW, z).addCategory(Intent.CATEGORY_BROWSABLE)); } catch (Exception e) { Log.w(Ein.TAG, "laden: " + e); } });
     web.setWebViewClient(new Seite()); web.setWebChromeClient(new Rahmen());
     rahmen.addView(web, 0, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
   }
