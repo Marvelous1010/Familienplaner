@@ -1,0 +1,24 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><title>Aufbau</title></head><body><pre id="o">…</pre><script>
+const W='https://familienplaner.unlegal.workers.dev/laden?u=',O=document.getElementById('o'),z=[];const p=(...a)=>{z.push(a.map(x=>typeof x==='string'?x:JSON.stringify(x)).join(' '));O.textContent=z.join('\n')};
+const kurz=(s,n)=>String(s||'').replace(/\s+/g,' ').slice(0,n);
+(async()=>{
+ try{const r=await fetch(W+encodeURIComponent('https://www.medizinfuchs.de/9440195.html')),t=await r.text();p('MITTEL',r.status,t.length);const d=new DOMParser().parseFromString(t,'text/html');p('titel',d.title);
+  for(const s of d.querySelectorAll('script[type="application/ld+json"]')){let j;try{j=JSON.parse(s.textContent)}catch(e){p('ld kaputt',kurz(s.textContent,120));continue}for(const x of [].concat(j['@graph']||j)){p('LD',x['@type'],kurz(JSON.stringify(x),x['@type']==='Product'?1500:160))}}
+  for(const m of d.querySelectorAll('meta[property^="og:"],meta[name="description"]'))p('meta',m.getAttribute('property')||m.name,kurz(m.content,200));
+  p('gi',[...d.querySelectorAll('a[href*="gebrauchs.info"]')].map(a=>a.href).slice(0,3));
+  p('bild',[...d.querySelectorAll('main img')].slice(0,14).map(i=>i.getAttribute('src')||i.getAttribute('data-src')||i.getAttribute('data-lazy')).filter(Boolean).slice(0,8));
+  const h=d.querySelector('h1');p('kopf',kurz(h&&h.parentElement.outerHTML,1800));
+  const li=[...d.querySelectorAll('li')].find(l=>/Zum Shop/.test(l.textContent)&&/Gesamtpreis/.test(l.textContent));p('angebot',kurz(li&&li.outerHTML,2600));
+ }catch(e){p('Fehler',String(e))}
+ try{const r=await fetch(W+encodeURIComponent('https://www.medizinfuchs.de/nasenspray-15-ml.html')),t=await r.text();p('\nSUCHE',r.status,t.length);const d=new DOMParser().parseFromString(t,'text/html');p('titel',d.title);
+  const li=[...d.querySelectorAll('li')].filter(l=>l.querySelector('h2 a[href*="-pzn-"]'));p('treffer',li.length);p('eins',kurz(li[0]&&li[0].outerHTML,2600));p('alle',li.slice(0,6).map(l=>l.querySelector('h2 a').getAttribute('href')));
+ }catch(e){p('Fehler',String(e))}
+ try{const r=await fetch(W+encodeURIComponent('https://versandhandel.dimdi.de/pdfs/vhr-apo.pdf')),b=new Uint8Array(await r.arrayBuffer());let s='';for(let i=0;i<b.length;i+=32768)s+=String.fromCharCode.apply(null,b.subarray(i,i+32768));p('\nPDF',r.status,b.length,s.slice(0,8));
+  p('URI roh',(s.match(/\/URI\s*\(/g)||[]).length,'streams',(s.match(/stream\r?\n/g)||[]).length,'flate',(s.match(/FlateDecode/g)||[]).length,'ObjStm',(s.match(/\/ObjStm/g)||[]).length);
+  const D=new Set();const nimm=x=>{for(const m of x.matchAll(/\/URI\s*\((https?:\/\/[^)\s]+)\)/g)){try{D.add(new URL(m[1]).hostname.replace(/^www\./,'').toLowerCase())}catch(e){}}};nimm(s);p('Domains roh',D.size);
+  if(!D.size){let n=0;const re=/\/ObjStm[\s\S]{0,300}?stream\r?\n/g;let m;while((m=re.exec(s))){const a=m.index+m[0].length,e=s.indexOf('endstream',a);try{const ds=new DecompressionStream('deflate'),w=ds.writable.getWriter();w.write(b.subarray(a,e));w.close();nimm(new TextDecoder('latin1').decode(await new Response(ds.readable).arrayBuffer()))}catch(x){n++}}p('Domains aus Objekten',D.size,'Fehler',n)}
+  p('drin',['aponeo.de','apotal.de','shop.apotal.de','medikamente-per-klick.de','sanicare.de','mycare.de','eurapon.de','volksversand.de','medpex.de','shop-apotheke.com','docmorris.de','disapo.de'].map(x=>x+':'+D.has(x)));p('Muster',[...D].slice(0,8));
+ }catch(e){p('Fehler',String(e))}
+ p('\nFERTIG');
+})();
+</script></body></html>
