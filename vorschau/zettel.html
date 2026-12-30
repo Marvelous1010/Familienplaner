@@ -1,0 +1,16 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Probe Zettel</title><style>body{font:13px/1.4 system-ui;margin:10px}pre{white-space:pre-wrap;background:#f3f3f3;padding:6px;margin:4px 0}canvas{border:1px solid #999;margin:2px;vertical-align:top}figure{display:inline-block;margin:4px;vertical-align:top}figcaption{font-size:11px;max-width:230px}</style></head><body><div id="l"></div><p id="e">läuft</p><script>
+/* feste Adressen; aus der Adresszeile nur eine Packungsnummer (8 Ziffern), eine Seitenzahl und eine Breite */
+const W = 'https://familienplaner.unlegal.workers.dev/laden?u=', L = document.getElementById('l'), fertig = t => document.getElementById('e').textContent = t;
+const hol = async u => new Uint8Array(await (await fetch(W + encodeURIComponent(u))).arrayBuffer());
+const ent = async n => { const r = await fetch(n); return URL.createObjectURL(new Blob([await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).text()], { type: 'text/javascript' })); };
+const P = ['01430346', '16538227', '09440195', '01126111', '00010808', '00999848', '01578675', '00514644', '07463832', '10192710', '10203603'];
+const Q = { d: p => 'https://das.docmorris.de/catalog/leaflets/' + p + '-beipackzettel.pdf', a: p => 'https://www.apondo.de/images/products/apondo/beipackzettel/' + p + '.pdf' };
+(async () => { try {
+  const [m, w] = await Promise.all([ent('zn-pdf.88604b3e.bin'), ent('zn-pdfw.bc5bc408.bin')]), pj = await import(m); pj.GlobalWorkerOptions.workerPort = new Worker(w, { type: 'module' });
+  const h = /^#([da])(\d{8})-(\d{1,2})-(\d{3,4})$/.exec(location.hash);
+  const bild = async (d, n, b) => { const s = await d.getPage(n), v0 = s.getViewport({ scale: 1 }), v = s.getViewport({ scale: b / v0.width }), c = document.createElement('canvas'); c.width = v.width; c.height = v.height; await s.render({ canvas: c, canvasContext: c.getContext('2d'), viewport: v }).promise; return [c, v0]; };
+  if (h) { const d = await pj.getDocument({ data: await hol(Q[h[1]](h[2])) }).promise, [c] = await bild(d, Math.min(d.numPages, +h[3]), +h[4]); L.appendChild(c); return fertig('fertig'); }
+  for (const p of P) for (const q of ['d', 'a']) { const f = document.createElement('figure'), t = document.createElement('figcaption'); try { const u8 = await hol(Q[q](p)); if (String.fromCharCode(...u8.slice(0, 4)) !== '%PDF') continue; const d = await pj.getDocument({ data: u8 }).promise; let z = 0, n = 0; for (let i = 1; i <= d.numPages; i++) { const x = await (await d.getPage(i)).getTextContent(); n += x.items.length; z += x.items.reduce((a, b) => a + (b.str || '').length, 0); } const [c, v0] = await bild(d, 1, 230); f.appendChild(c); t.textContent = q + p + ' · ' + d.numPages + ' S. · ' + Math.round(v0.width / 72 * 25.4) + '×' + Math.round(v0.height / 72 * 25.4) + ' mm · ' + Math.round(u8.length / 1024) + ' KB · ' + z + ' Zeichen, ' + n + ' Stücke'; } catch (e) { t.textContent = q + p + ' Fehler ' + e.message; } f.appendChild(t); L.appendChild(f); }
+  fertig('fertig');
+} catch (e) { fertig('fertig mit Fehler: ' + e.message); } })();
+</script></body></html>
