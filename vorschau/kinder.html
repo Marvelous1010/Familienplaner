@@ -1,0 +1,92 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>Probe Kinder</title></head><body><pre id="o">läuft …</pre><script>
+"use strict";
+const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ß/g, 'ss').trim();
+const imgFetch = (u, ms) => fetch(u, { credentials: 'omit', referrerPolicy: 'no-referrer' });
+const Push = { worker: () => 'https://familienplaner.unlegal.workers.dev' }, Ha = { cfg: () => ({}) }, Store = { upd: () => { } }, Ekb = {};
+const HaNetz = {
+  /* Prüfziffer der PZN (Modulo 11) */
+  pzn(x) { const d = String(x || '').replace(/\D/g, ''), z = d.length === 13 && d.startsWith('4150') ? d.slice(4, 12) : d.length >= 6 && d.length <= 8 ? d.padStart(8, '0') : ''; return z && [...z].slice(0, 7).reduce((n, c, i) => n + c * (i + 1), 0) % 11 === +z[7] ? z : ''; },
+  slug(q) { return String(q || '').toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60).replace(/-+$/, ''); },
+  async text(u) { if (!Push.worker()) throw new Error('Die Zwischenstation ist nicht eingerichtet.'); const r = await imgFetch(Push.worker() + '/laden?u=' + encodeURIComponent(u), 25000), t = await r.text(); if (!r.ok) { const e = new Error(/\b(404|410)\b/.test(t) ? 'nichts' : 'Die Seite antwortet gerade nicht. Versuch es später noch einmal.'); e.nix = /\b(404|410)\b/.test(t); throw e; } return t; },
+  /* „MUSTERMITTEL N 400 mg“ → „Mustermittel N 400 mg“; kurze Kürzel bleiben groß */
+  name(s) { return String(s || '').replace(/\s+/g, ' ').trim().replace(/[A-ZÄÖÜ]{5,}/g, w => w[0] + w.slice(1).toLowerCase()).slice(0, 90); },
+  menge(v, u) { const m = String(v || '').replace(',', '.').match(/^\s*(?:(\d+)\s*[x×]\s*)?(\d+(?:\.\d+)?)/i), w = String(u || v || '').toLowerCase(), n = m ? (+m[1] || 1) * +m[2] : 0; return !n ? {} : { g: Math.round(n * 100) / 100, e: /\bml\b|milliliter/.test(w) ? 'ml' : /\bl\b|\bliter/.test(w) ? '' : /\bg\b|gramm/.test(w) ? 'g' : /beutel|\bbtl/.test(w) ? 'Btl' : /st|kaps|tabl/.test(w) ? 'St' : '' }; },
+  form(s) { s = norm(s); for (const [f, r] of [['tab', /tablett|kapsel|dragee|pastille|lutsch/], ['spray', /spray/], ['zaepf', /zapf|suppos/], ['tropfen', /tropf/], ['saft', /saft|sirup|flussigkeit|losung zum ein|suspension/], ['salbe', /salbe|creme|\bgel\b|paste|lotion|balsam|emulsion/], ['pulver', /pulver|granulat|beutel/], ['pflaster', /pflaster/], ['verband', /verband|binde|kompress|mull|tupfer/], ['test', /test/], ['geraet', /thermometer|gerat|inhalator|messer|zange|pumpe/]]) if (r.test(s)) return f; return ''; },
+  art(s, f) { const g = { pflaster: 'wu', verband: 'wu', geraet: 'ge', test: 'ge' }[f]; if (g) return g; s = norm(s); for (const [k, r] of [['er', /erkalt|husten|schnupf|hals|mund & rachen|nase|ohren|augen/], ['fi', /schmerz|fieber|muskel/], ['mg', /magen|darm|verdau/], ['wu', /wund|verband|pflaster|desinf/], ['al', /allerg|haut|insekt|kosmetik|sonne/], ['vi', /vitamin|ernahrung|mineral|magnesium|nahrungserg/], ['ge', /krankenpflege|selbsttest|gerat|messger/]]) if (r.test(s)) return k; return ''; },
+  bild(u, g) { return /^https:\/\/i\.medizinfuchs\.de\/p\/\d+\/[\w./-]+\.(jpg|webp|png)$/.test(u || '') ? u.replace(/\/p\/\d+\//, '/p/' + g + '/') : ''; },
+  /* eine Packung nach ihrer PZN */
+  async mittel(pz) {
+    pz = this.pzn(pz); if (!pz) throw new Error('Diese PZN stimmt nicht – bitte noch einmal vergleichen.'); const d = new DOMParser().parseFromString(await this.text('https://www.medizinfuchs.de/' + pz + '.html'), 'text/html'); let j = null;
+    for (const s of d.querySelectorAll('script[type="application/ld+json"]')) { try { const x = JSON.parse(s.textContent); if ([].concat(x['@type']).includes('Product')) { j = x; break; } } catch (e) { } } if (!j || !j.name) { const e = new Error('nichts'); e.nix = true; throw e; }
+    const z = [].concat(j.additionalProperty || []), q = (z.find(x => x && x.name === 'Darreichungsform') || {}).value || '', m = j.hasMeasurement || {}, o = j.offers || {}, f = this.form(q) || this.form(j.name), ges = String(j.description || '').match(/inkl\.? Versand: ab ([\d.]+,\d\d)/), a = d.querySelector('a[href^="https://api.gebrauchs.info/"]'), u = String(j.url || ''), eur1 = v => { v = +v; return v > 0 && v < 9999 ? Math.round(v * 100) / 100 : null; };
+    return { pz, t: this.name(j.name), hs: String((j.manufacturer || {}).name || '').slice(0, 60), ...this.menge(m.value, m.unitText), f, k: this.art(j.category || '', f), rx: j.prescriptionStatus && !/OTC/i.test(j.prescriptionStatus) ? 1 : 0, pics: [].concat(j.image || []).map(x => this.bild(x, 500)).filter(Boolean).slice(0, 8), bu: a ? a.getAttribute('href') : '', ab: eur1(o.lowPrice), ges: ges ? eur1(ges[1].replace(/\./g, '').replace(',', '.')) : null, anz: +o.offerCount || 0, u: /^https:\/\/www\.medizinfuchs\.de\/preisvergleich\/[\w.%-]+\.html$/.test(u) ? u : 'https://www.medizinfuchs.de/' + pz + '.html' };
+  },
+  /* Treffer zu einem Namen */
+  async suche(q) {
+    const s = this.slug(q); if (s.length < 3) return []; let t = ''; try { t = await this.text('https://www.medizinfuchs.de/' + s + '.html'); } catch (e) { if (e.nix) return []; throw e; } const d = new DOMParser().parseFromString(t, 'text/html'), da = new Set(), o = [];
+    for (const l of d.querySelectorAll('li[data-jaeco-ppn]')) {
+      const n = l.getAttribute('data-jaeco-ppn') || '', pz = /^11\d{8}/.test(n) ? this.pzn(n.slice(2, 10)) : '', a = l.querySelector('h2 a'), h = l.querySelector('.manufacturer'), im = l.querySelector('img'), w = h && h.nextElementSibling ? h.nextElementSibling.textContent.replace(/\s+/g, ' ').trim() : ''; if (!pz || !a || da.has(pz)) continue; da.add(pz);
+      const [g, form = ''] = w.split('|').map(x => x.trim()), v = parseFloat(l.getAttribute('data-jaeco-price')), f = this.form(form) || this.form(a.textContent); o.push({ pz, t: this.name(a.textContent), hs: h ? h.textContent.replace(/\s+/g, ' ').trim().slice(0, 60) : '', gt: g || '', ...this.menge(g, g), f, k: this.art(q + ' ' + a.textContent, f), rx: /rezeptpflichtig/i.test(l.textContent) ? 1 : 0, th: this.bild(im && im.getAttribute('src'), 200) || this.bild('https://i.medizinfuchs.de/p/200/11/' + pz + '.jpg', 200), ab: v > 0 ? v : null });
+    }
+    return o;
+  },
+  /* ein Foto holen und auf ein weißes Quadrat bringen */
+  async foto(u) { return Ekb.hol(u, true); },
+  pdf(e) { return /^https:\/\/api\.gebrauchs\.info\/[\w./-]+$/.test(e.bu || '') ? e.bu : ''; },
+  preisLink(e) { const u = (e.on || {}).u || ''; return /^https:\/\/www\.medizinfuchs\.de\/[\w./%-]+\.html$/.test(u) ? u : e.pz ? 'https://www.medizinfuchs.de/' + e.pz + '.html' : 'https://www.medizinfuchs.de/' + (this.slug(e.t) || 'hausapotheke') + '.html'; },
+  beilage(e) { return 'https://www.patienteninfo-service.de/suche/suchergebnis?query=' + encodeURIComponent(e.pz || String(e.t).replace(/[®™]/g, '').split(/\s+/).slice(0, 3).join(' ')) + '&page=1'; },
+  /* Preis und Beilage merken */
+  merk(id, m) { Store.upd('ha/' + id, { on: { ab: m.ab, ges: m.ges, anz: m.anz, at: Date.now(), u: m.u }, ...(m.bu ? { bu: m.bu } : {}) }); },
+
+  /* ---- Versandapotheken ---- nur solche, die im amtlichen Register stehen (Deutschland: BfArM, Niederlande: CIBG) und bei denen der Sprung mit der PZN zum Mittel führt; geprüft am 29.12.2026.
+     Das Register wird alle 30 Tage neu gefragt. Steht eine nicht mehr drin, verschwindet ihr Link. */
+  APO: [['shop', 'Shop Apotheke', 'shop-apotheke.com', 'n', 'shop-apotheke-b-v', 'https://www.shop-apotheke.com/search.htm?q='], ['doc', 'DocMorris', 'docmorris.de', 'n', 'docmorris-n-v', 'https://www.docmorris.de/search?query='], ['mpx', 'medpex', 'medpex.de', 'n', 'docmorris-n.v', 'https://www.medpex.de/search?query='],
+    ['mpk', 'Medikamente per Klick', 'medikamente-per-klick.de', 'd', 'c265109cec97c9684b7db18e4e803819', 'https://www.medikamente-per-klick.de/search?q='], ['apt', 'apotal', 'apotal.de', 'd', 'facfac26da5708faeb015df5aae2bea0', 'https://shop.apotal.de/keywordsearch?VIEW_INDEX=0&SEARCH_STRING='], ['apn', 'Aponeo', 'aponeo.de', 'd', '2798857590801c4e5bbaa140ad0a81a3', 'https://www.aponeo.de/suche/?q=']],
+  amt(a) { return a[3] === 'd' ? 'https://versandhandel.dimdi.de/websearch/servlet/Gate?accessid=dimdi_var&term=' + a[4] : 'https://www.aanbiedersmedicijnen.nl/aanbieders/aanbiederslijst/' + a[4] + '/index'; },
+  rg() { return Ha.cfg().rg || {}; },
+  async pruef(jetzt) {
+    const r = this.rg(); if (!jetzt && Date.now() - (+r.at || 0) < 30 * 864e5 || this._pr) return r; this._pr = true; const n = {}; let ok = 0;
+    try { await Promise.all(this.APO.map(async a => { try { const t = await this.text(this.amt(a)); n[a[0]] = t.includes(a[2]) && (a[3] === 'n' || /beh.{1,8}rdlicher Registrierung/.test(t)) ? 1 : 0; ok++; } catch (e) { if (e.nix) { n[a[0]] = 0; ok++; } else n[a[0]] = (r.n || {})[a[0]] ?? 1; } })); } finally { this._pr = false; }
+    if (!ok) return r; const o = { at: ok === this.APO.length ? Date.now() : Date.now() - 28 * 864e5, n }; Store.upd('set/ha', { rg: o }); return o;
+  }
+};
+
+/* ===== Hausapotheke: für Kinder oder nicht, welches Fach, welche Mengen zum Antippen =====
+   Sortiert wird nach dem, was auf der Packung steht: „Junior“, „Kindersaft“, „für Säuglinge“. Dazu kommen Namen und Stärken, die es nur für Kinder gibt. Im Zweifel bleibt ein Mittel bei den anderen, und wer es besser weiß, stellt es mit einem Tipp um.
+   Das ist nur ein Fach im Schrank und kein Rat: Ab welchem Alter oder Gewicht etwas passt, steht auf der Packung.
+   ha/<id>/kd: 1 = für Kinder, 2 = nicht (von Hand oder von der Packung gelesen). Fehlt es, entscheidet der Name */
+Ha.kindName = function (t, f) {
+  const n = ' ' + norm(t).replace(/(\d),(\d)/g, '$1.$2').replace(/[^a-z0-9.%]+/g, ' ').replace(/([a-z])\.(?=[a-z ])/g, '$1 ').replace(/ +/g, ' ') + ' ', hat = r => r.test(n);
+  /* für alle, nur für Große oder etwas ganz anderes */
+  if (hat(/ erwachs| erw | nicht fur kinder|kinderwunsch|babywunsch|kindersicher| ab 1[0-8] ?j/)) return false;
+  /* steht drauf */
+  if (hat(/ (klein|schul)?kind(er|es)| (klein|schul)?kdr| kleink | saugl| neugeb| baby| (fur|f) ki | kids? |[a-z](kind|kids|baby|junior) | kind | junior| jr /)) return true;
+  if (hat(/fieber ?(saft|zapf)|fieber (und|u) schmerzsaft| zahnung| zahnend| zahnkugel|nasensauger| windel/)) return true;
+  /* Namen, die es nur für die Kleinen gibt */
+  if (hat(/ sab simplex| lefax pump| dentinox| osanit| viburcol| (bi|bio)gaia| [a-z]*fluoretten| zymafluor| babix| penaten| bubchen| sanostol| hipp /)) return true;
+  /* Wirkstoff und Stärke: Diese Zäpfchen, Säfte und Nasensprays gibt es so nur für Kinder */
+  const zahl = r => { const m = r.exec(n); return m ? +m[1] : 0; }, mg = zahl(/ (\d+(?:\.\d+)?) ?mg (?!(pro )?(\d+ ?)?ml)/), pz = zahl(/ (\d+(?:\.\d+)?) ?%/) || zahl(/ (\d+(?:\.\d+)?) ?mg (?:pro )?(?:1 ?)?ml/) / 10, zu = f === 'zaepf' || hat(/zapfchen|suppos/), na = hat(/ nase|nasen|schnupf/) || f === 'spray' || f === 'tropfen';
+  if (zu && mg && (hat(/ paracetamol| ben ?u ?ron/) && mg <= 250 || hat(/ ibu| nurofen/) && mg <= 150 || hat(/ vom(ex|acur)| dimenhydrinat/) && mg <= 70)) return true;
+  if ((f === 'saft' || hat(/saft|sirup|suspension/)) && hat(/ nurofen| ibu| paracetamol| ben ?u ?ron/)) return true;
+  if (pz && (hat(/ nasivin| oxymetazolin/) ? pz <= .025 : (hat(/ olynth| otriven| xylometazolin| snup| imidin| nasic/) || na && hat(/nasenspray|nasentropfen/)) && pz <= .05)) return true;
+  return hat(/ nurofen/) && !hat(/immedia|pflaster|rapid|express|forte|migran|direkt| 24 | 200 | 400 /);
+};
+/* welches Fach? Bekannte Namen zuerst, sonst nach den Wörtern auf der Packung */
+Ha.FACH = [['fi', /nurofen|ibu(profen|flam|hexal|lysin|dolor|top|beta)|paracetamol|ben ?u ?ron|aspirin|acetylsal|dolormin|thomapyrin|voltaren|diclo|novalgin|novamin|naproxen|dobensana|neuralgin|kytta|traumeel|arnika|zahn(ung|en)|dentinox|osanit|dynexan/],
+  ['er', /olynth|otriven|nasivin|nasic|snup|imidin|xylometazolin|sinupret|sinuforton|gelomyrtol|mucosolvan|ambrox|acc |acetylcystein|prospan|bronchi|wick |grippostad|meditonsin|dobendan|neo ?angin|isla|hedelix|silomat|soledum|thymi|pinimenthol|transpulmin|babix|umckaloabo|lemocin|bepanthen meerwasser|emser|kamill?osan|bromhexin|monapax/],
+  ['mg', /vom(ex|acur)|dimenhydrinat|imodium|loperamid|perenterol|iberogast|lefax|sab simplex|buscopan|elotrans|oralpadon|omep|pantoprazol|gaviscon|rennie|talcid|dulcolax|laxoberal|movicol|macrogol|microlax|milchzucker|kohle|tannacomp|bigaia|biogaia|elektrolyt|einlauf/],
+  ['al', /fenistil|dimetinden|cetiri|loratadin|lorano|soventol|bepanthen|panthenol|hydrocort|linola|azaron|zinksalbe|penaten|bubchen|multilind|clotrimazol|canesten|livocab|vividrin|sonnen|anti ?brumm|autan|insekt|zecken ?spray|lause|nyda|goldgeist/],
+  ['wu', /octenisept|betaisodon|braunovid|tyrosur|hansaplast|leukoplast|kompress|mullbind|steri ?strip|jodsalbe|wunddesinf|kochsalz/], ['vi', /vitamin|magnesium|eisen|zink|calcium|vigantol|fluoretten|zymafluor|sanostol|centrum|orthomol|folsaure|elevit|omega/], ['ge', /thermometer|pinzette|zange|inhalator|blutdruck|schnelltest|nasensauger|spritze|kirschkern|kuhlkissen|kuhlpack/]];
+Ha.fach = function (t, f) { const n = ' ' + norm(t).replace(/[^a-z0-9]+/g, ' ') + ' ', g = { pflaster: 'wu', verband: 'wu', geraet: 'ge', test: 'ge' }[f]; if (g) return g; const x = this.FACH.find(([, r]) => r.test(n)); return x ? x[0] : HaNetz.art(n, f); };
+
+const o = document.getElementById('o'), Z = [], sag = t => { Z.push(t); o.textContent = Z.join('\n'); };
+(async () => {
+  const G = {}; for (const q of ['Nurofen', 'Fiebersaft', 'Nasenspray Kinder', 'Paracetamol Zäpfchen', 'Ibuprofen Saft', 'Olynth', 'Vomex', 'Hustensaft Kinder', 'Baby Nasentropfen', 'Schmerztabletten', 'Wund- und Heilsalbe', 'Pflaster']) try {
+    const l = await HaNetz.suche(q); sag('== ' + q + ': ' + l.length); for (const x of l) { const g = x.g + ' ' + x.e; (G[x.f] = G[x.f] || {})[g] = (G[x.f][g] || 0) + 1; }
+    for (const x of l.slice(0, /Nurofen|Fieber|Kinder|Zäpf|Saft|Olynth|Vomex|Baby/.test(q) ? 30 : 6)) sag((Ha.kindName(x.t, x.f) ? 'K ' : '- ') + x.t + ' | ' + x.f + ' ' + Ha.fach(x.t, x.f));
+  } catch (e) { sag(q + ' FEHLER ' + e.message); }
+  for (const f of Object.keys(G)) sag('GR ' + f + ': ' + Object.entries(G[f]).sort((a, b) => b[1] - a[1]).slice(0, 14).map(x => x[0] + '×' + x[1]).join(', '));
+  try { const t = await HaNetz.text('https://www.medizinfuchs.de/04660785.html'), d = new DOMParser().parseFromString(t, 'text/html'); for (const s of d.querySelectorAll('script[type="application/ld+json"]')) { const x = JSON.parse(s.textContent); if ([].concat(x['@type']).includes('Product')) sag('PRODUKT ' + JSON.stringify({ n: x.name, cat: x.category, aud: x.audience, prop: x.additionalProperty, desc: String(x.description || '').slice(0, 200) })); } } catch (e) { sag('PRODUKT FEHLER ' + e.message); }
+  sag('FERTIG');
+})();
+</script></body></html>
