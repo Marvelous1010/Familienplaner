@@ -2830,7 +2830,7 @@ body.wide .bu-tab{max-width:780px}.bu-tab button{letter-spacing:-.01em}@media (m
 </style>
 </head>
 <body>
-<!-- Familienplaner · Version 1.94.2 · Stand 30.12.2026 08:05 -->
+<!-- Familienplaner · Version 1.94.3 · Stand 30.12.2026 08:54 -->
 <div class="app"><nav id="rail"></nav><div id="main"><header id="top"></header><section id="view"></section><nav id="tabs"></nav></div></div>
 <button id="fab" aria-label="Neu" style="display:none"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
 <div id="sheets"></div><div id="toasts"></div>
@@ -2951,7 +2951,7 @@ Huelle.vorab();
 
 'use strict';
 /* ===== Familienplaner · Kern ===== */
-const APP_V = '1.94.2', APP_STAND = '30.12.2026 08:05', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
+const APP_V = '1.94.3', APP_STAND = '30.12.2026 08:54', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -3067,7 +3067,8 @@ const IDB = (() => {
     get: k => run('readonly', st => st.get(k)).then(val, () => null),
     read: k => run('readonly', st => st.get(k)).then(v => ({ ok: true, v: val(v) }), () => ({ ok: false, v: null })),
     put: (k, v) => run('readwrite', st => { st.put(v, k); }).catch(() => null),
-    del: k => run('readwrite', st => { st.delete(k); }).catch(() => null)
+    del: k => run('readwrite', st => { st.delete(k); }).catch(() => null),
+    keys: () => run('readonly', st => st.getAllKeys()).then(l => l || [], () => [])
   };
 })();
 
@@ -9884,29 +9885,37 @@ const Ekb = {
     return '<svg class="ek-svg" viewBox="-2 -4 104 104" aria-hidden="true">' + this.teile(k).map(([a, c, w, d, [z, dx, dy]]) => { const s = a === 'l' ? ln(d, c || R, w || 2.2) : a === 's' ? ln(d, R, w + 4.6) + ln(d, c, w) : '<path d="' + d + '" fill="' + (a === 'w' ? '#fff" opacity=".42' : c) + '"' + (/[wnk]/.test(a) ? '' : ' stroke="' + R + '" stroke-width="2.6" stroke-linejoin="round"') + '/>'; return z === 1 && !dx && !dy ? s : '<g transform="translate(' + dx + ' ' + dy + ') scale(' + z + ')">' + s + '</g>'; }).join('') + '</svg>';
   },
 
-  /* ---- Foto auf ein weißes Quadrat ---- Ein heller, ruhiger Hintergrund wird weiß und der leere Rand fällt weg. Andere Fotos behalten ihren Hintergrund, mit runden Ecken; ganz = nichts abschneiden (Packungen, selbst gewählte Fotos). */
-  frei(im, ganz, mess) {
-    const M = this.M, W = im.naturalWidth || im.width, H = im.naturalHeight || im.height, k = Math.min(1, 640 / Math.max(W, H)), w = Math.max(1, Math.round(W * k)), h = Math.max(1, Math.round(H * k)), c = Bv.lein(w, h), g = c.getContext('2d', { willReadFrequently: true });
+  /* ---- Foto auf ein weißes Quadrat ---- Ein heller, ruhiger Hintergrund wird weiß und der leere Rand fällt weg. Andere Fotos behalten ihren Hintergrund, mit runden Ecken. ganz = nichts abschneiden (Packungen, selbst gewählte Fotos).
+     Die Ware behält ihre Farben: Aufgehellt wird nur der Hintergrund, bei dunklen Fotos alles gleichmäßig, damit kein Rot blasser und kein Gelb grüner wird. gr = Kantenlänge fürs Papier (sonst 480) */
+  frei(im, ganz, mess, gr) {
+    const M = gr || this.M, W = im.naturalWidth || im.width, H = im.naturalHeight || im.height, k = Math.min(1, M * 4 / 3 / Math.max(W, H)), w = Math.max(1, Math.round(W * k)), h = Math.max(1, Math.round(H * k)), c = Bv.lein(w, h), g = c.getContext('2d', { willReadFrequently: true });
     g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); g.imageSmoothingQuality = 'high'; g.drawImage(im, 0, 0, w, h); const I = g.getImageData(0, 0, w, h), d = I.data, r = Math.max(2, Math.round(Math.min(w, h) * .015)), P = [];
     for (let y = 0; y < h; y += 2) for (let x = 0; x < w; x += 2) if (x < r || y < r || x >= w - r || y >= h - r) P.push((y * w + x) * 4);
     const mitte = j => { const a = P.map(i => d[i + j]).sort((p, q) => p - q); return a[a.length >> 1]; }, m = [mitte(0), mitte(1), mitte(2)], gl = P.filter(i => Math.abs(d[i] - m[0]) < 16 && Math.abs(d[i + 1] - m[1]) < 16 && Math.abs(d[i + 2] - m[2]) < 16).length / P.length, hell = Math.min(...m), bunt = Math.max(...m) - hell;
     const o = Bv.lein(M, M), z = o.getContext('2d'); z.fillStyle = '#fff'; z.fillRect(0, 0, M, M); z.imageSmoothingQuality = 'high'; let sx = 0, sy = 0, sw = w, sh = h, rund = true;
     if (hell > 196 && bunt < 26 && gl > .62) {
-      const f = m.map(v => 255 / Math.max(1, v - 5)), zx = new Uint32Array(w), zy = new Uint32Array(h); let n = 0; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = (y * w + x) * 4; if (Math.min(d[i] * f[0], d[i + 1] * f[1], d[i + 2] * f[2]) < 232) { zx[x]++; zy[y]++; n++; } }
+      const T = this.grund(d, w, h, m), zx = new Uint32Array(w), zy = new Uint32Array(h); let n = 0; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = y * w + x, j = i * 4, a = T[i] / 255; if (Math.min(d[j], d[j + 1], d[j + 2]) * (1 - a) + 255 * a < 232) { zx[x]++; zy[y]++; n++; } }
       const rand = (a, n) => { const s = Math.max(1, n * .008); let p = 0, q = a.length - 1; while (p < q && a[p] < s) p++; while (q > p && a[q] < s) q--; return [p, q + 1]; }, [x0, x1] = rand(zx, h), [y0, y1] = rand(zy, w), gut = x1 - x0 > w * .12 && y1 - y0 > h * .12;
       /* Weißes vor Hellgrau (ein Glas Milch) würde mit dem Hintergrund verschwinden: dann bleibt das Foto, wie es ist */
-      if (hell > 246 || gut && n / ((x1 - x0) * (y1 - y0)) > .42) { rund = false; if (gut) { sx = x0; sy = y0; sw = x1 - x0; sh = y1 - y0; } for (let i = 0; i < d.length; i += 4) { d[i] = Math.min(255, d[i] * f[0]); d[i + 1] = Math.min(255, d[i + 1] * f[1]); d[i + 2] = Math.min(255, d[i + 2] * f[2]); } g.putImageData(I, 0, 0); }
+      if (hell > 246 || gut && n / ((x1 - x0) * (y1 - y0)) > .42) { rund = false; if (gut) { sx = x0; sy = y0; sw = x1 - x0; sh = y1 - y0; } for (let i = 0, j = 0; j < d.length; i++, j += 4) if (T[i]) { const a = T[i] / 255; d[j] += (255 - d[j]) * a; d[j + 1] += (255 - d[j + 1]) * a; d[j + 2] += (255 - d[j + 2]) * a; } g.putImageData(I, 0, 0); }
     }
-    /* Packungsfotos sind oft im Laden oder abends in der Küche gemacht: Dunkles wird heller, damit man es auch gedruckt gut erkennt. Die Farben bleiben, wie sie sind */
+    /* Packungsfotos sind oft im Laden oder abends in der Küche gemacht: Dunkles wird etwas heller, damit man es auch gedruckt gut erkennt. Alle drei Farben im selben Maß und nur wenig, damit das Produkt aussieht wie im Regal */
     if (rund && ganz) {
-      const H = new Uint32Array(256); let n = 0; for (let i = 0; i < d.length; i += 16) { H[(d[i] * 77 + d[i + 1] * 150 + d[i + 2] * 29) >> 8]++; n++; } const bei = q => { let s = 0; for (let v = 0; v < 256; v++) { s += H[v]; if (s >= n * q) return v; } return 255; };
-      const lo = Math.min(26, bei(.01)), f = Math.min(1.7, 246 / Math.max(70, bei(.98) - lo)), mi = Math.min(.95, (bei(.5) - lo) * f / 255), ga = mi > .03 && mi < .46 ? Math.max(.72, Math.log(.46) / Math.log(mi)) : 1;
-      if (f > 1.06 || ga < .97) { const T = new Uint8ClampedArray(256); for (let v = 0; v < 256; v++) T[v] = 255 * Math.pow(Math.min(1, Math.max(0, (v - lo) * Math.max(1, f) / 255)), ga); for (let i = 0; i < d.length; i += 4) { d[i] = T[d[i]]; d[i + 1] = T[d[i + 1]]; d[i + 2] = T[d[i + 2]]; } g.putImageData(I, 0, 0); }
+      const H = new Uint32Array(256), L = i => (d[i] * 77 + d[i + 1] * 150 + d[i + 2] * 29) >> 8; let n = 0; for (let i = 0; i < d.length; i += 16) { H[L(i)]++; n++; } const bei = q => { let s = 0; for (let v = 0; v < 256; v++) { s += H[v]; if (s >= n * q) return v; } return 255; };
+      const f = Math.min(1.3, 246 / Math.max(70, bei(.98))), mi = Math.min(.95, bei(.5) * f / 255), ga = mi > .03 && mi < .46 ? Math.max(.88, Math.log(.46) / Math.log(mi)) : 1;
+      if (f > 1.06 || ga < .97) { const T = new Float32Array(256); for (let v = 0; v < 256; v++) T[v] = 255 * Math.pow(Math.min(1, Math.max(1, v) * Math.max(1, f) / 255), ga) / Math.max(1, v); for (let i = 0; i < d.length; i += 4) { const q = Math.min(T[L(i)], 255 / Math.max(1, d[i], d[i + 1], d[i + 2])); d[i] *= q; d[i + 1] *= q; d[i + 2] *= q; } g.putImageData(I, 0, 0); }
     }
     if (rund) { const mx = ganz ? 9 : 1.18; if (sw > sh * mx) { sw = sh * mx; sx = (w - sw) / 2; } else if (sh > sw * mx) { sh = sw * mx; sy = (h - sh) * .45; } }
     if (mess) { let n = 0, b = 0; for (let y = Math.round(sy); y < sy + sh; y += 5) for (let x = Math.round(sx); x < sx + sw; x += 5) { const i = (Math.min(h - 1, y) * w + Math.min(w - 1, x)) * 4, o = Math.max(d[i], d[i + 1], d[i + 2]), u = Math.min(d[i], d[i + 1], d[i + 2]); if (u < 232) { n++; if (o - u > 30) b++; } } mess.grau = !rund && b < n * .04; mess.q = (rund ? gl * .6 : 1) - (sw / sh > 2.3 ? .5 : 0); }
     const v = M * (rund ? 1 : .94) / Math.max(sw, sh), bw = sw * v, bh = sh * v, bx = (M - bw) / 2, by = (M - bh) / 2; if (rund) { z.beginPath(); const q = M * .07; z.moveTo(bx + q, by); z.arcTo(bx + bw, by, bx + bw, by + bh, q); z.arcTo(bx + bw, by + bh, bx, by + bh, q); z.arcTo(bx, by + bh, bx, by, q); z.arcTo(bx, by, bx + bw, by, q); z.closePath(); z.clip(); }
-    z.drawImage(c, sx, sy, sw, sh, bx, by, bw, bh); const u = o.toDataURL('image/jpeg', .86); c.width = c.height = o.width = o.height = 0; return u;
+    z.drawImage(c, sx, sy, sw, sh, bx, by, bw, bh); const u = o.toDataURL('image/jpeg', gr ? .9 : .86); c.width = c.height = o.width = o.height = 0; return u;
+  },
+  /* Der Hintergrund, vom Rand her aufgefüllt: alles, was so aussieht wie er, und sein Schatten (gleiche Farbe, nur dunkler). Je Bildpunkt 0 = Ware … 255 = wird weiß; Schatten laufen weich aus. Was mitten in der Ware genauso hell ist, bleibt unberührt, ebenso eine weiße Packung vor grauem Grund */
+  grund(d, w, h, m) {
+    const T = new Uint8Array(w * h), Q = new Uint32Array(w * h), ml = (m[0] * 77 + m[1] * 150 + m[2] * 29) / 256; let a = 0, e = 0;
+    const wie = i => { const j = i * 4, l = (d[j] * 77 + d[j + 1] * 150 + d[j + 2] * 29) / 256, q = l / ml; if (l - ml > 14 && ml < 238) return 0; const c = Math.max(Math.abs(d[j] - m[0] * q), Math.abs(d[j + 1] - m[1] * q), Math.abs(d[j + 2] - m[2] * q)); if (c > 13 + Math.max(0, l - ml) * .25) return 0; const s = Math.min(1, Math.max(0, (l - ml + 62) / 50)); return Math.round(255 * s * s * (3 - 2 * s)); };
+    const rein = i => { if (T[i]) return; const v = wie(i); if (v) { T[i] = v; Q[e++] = i; } }; for (let x = 0; x < w; x++) { rein(x); rein((h - 1) * w + x); } for (let y = 0; y < h; y++) { rein(y * w); rein(y * w + w - 1); }
+    while (a < e) { const i = Q[a++], x = i % w; if (x) rein(i - 1); if (x < w - 1) rein(i + 1); if (i >= w) rein(i - w); if (i < w * (h - 1)) rein(i + w); } return T;
   },
 
   /* ---- Holen ---- */
@@ -9918,19 +9927,33 @@ const Ekb = {
   II: { prop: 'imageinfo', iiprop: 'url|size|mime|extmetadata', iiurlwidth: '500', iiextmetadatafilter: 'Artist|LicenseShortName' },
   zu(p) { const i = (p && p.imageinfo || [])[0]; if (!i || !/^image\/(jpeg|png|webp)$/.test(i.mime || '')) return null; const m = i.extmetadata || {}, a = htmlText(m.Artist && m.Artist.value).slice(0, 80), l = htmlText(m.LicenseShortName && m.LicenseShortName.value).slice(0, 40); return { u: i.thumburl || i.url, q: [a, l].filter(Boolean).join(' · '), s: i.descriptionurl || '', t: String(p.title || '').replace(/^[^:]+:/, '').replace(/\.\w+$/, ''), w: i.width, h: i.height }; },
   /* Adressen und Urheber zu Dateinamen, zwanzig auf einmal → Map Name → { u, q, s } */
-  async dateien(l) {
+  async dateien(l, breit) {
     const o = new Map(), n = s => String(s).replace(/_/g, ' ');
-    for (let i = 0; i < l.length; i += 20) { const L = l.slice(i, i + 20), j = await this.api('commons.wikimedia.org', { ...this.II, redirects: '1', titles: L.map(x => 'File:' + x).join('|') }), q = j.query || {}, weg = new Map([...(q.normalized || []), ...(q.redirects || [])].map(x => [x.from, x.to])), by = new Map(Object.values(q.pages || {}).map(p => [p.title, p]));
+    for (let i = 0; i < l.length; i += 20) { const L = l.slice(i, i + 20), j = await this.api('commons.wikimedia.org', { ...this.II, ...(breit ? { iiurlwidth: String(breit) } : {}), redirects: '1', titles: L.map(x => 'File:' + x).join('|') }), q = j.query || {}, weg = new Map([...(q.normalized || []), ...(q.redirects || [])].map(x => [x.from, x.to])), by = new Map(Object.values(q.pages || {}).map(p => [p.title, p]));
       for (const x of L) { let t = 'File:' + n(x); for (let v = 0; v < 3 && weg.has(t); v++) t = weg.get(t); const z = this.zu(by.get(t)); if (z) o.set(x, z); } }
     return o;
   },
   /* ein Bild laden – Wikimedia bremst, wenn zu viele auf einmal kommen: dann kurz warten und noch einmal */
-  async hol(u, ganz, mess) {
+  async hol(u, ganz, mess, gr) {
     for (let v = 0; ; v++) {
-      try { const r = await imgFetch(u, 15000); if (r.status === 429 || r.status >= 500) throw new Error('Antwort ' + r.status); if (!r.ok) return null; const b = await r.blob(); if (b.size < 400 || (b.type && !/^image\//.test(b.type))) return null; return this.frei(await loadImg(b), ganz, mess); }
+      try { const r = await imgFetch(u, 15000); if (r.status === 429 || r.status >= 500) throw new Error('Antwort ' + r.status); if (!r.ok) return null; const b = await r.blob(); if (b.size < 400 || (b.type && !/^image\//.test(b.type))) return null; return this.frei(await loadImg(b), ganz, mess, gr); }
       catch (e) { if (v > 1) return null; await new Promise(z => setTimeout(z, 1200 * (v + 1) + Math.random() * 600)); }
     }
   },
+  /* ---- Fürs Papier in groß ---- In den Familiendaten liegen die Fotos klein, das reicht für den Bildschirm. Fürs Blatt holt das Gerät das Original noch einmal groß und hebt es bei sich auf (gr_<Bild>) */
+  GR: 900, _gr: new Map(),
+  /* wo das große Original liegt: [Adresse, ist eine Packung] – Open Food Facts über die geladene Produktliste, Wikimedia über den Dateinamen; bei eigenen Fotos gibt es keins */
+  async original(i) {
+    const e = i.p && i.p.b ? i.p : i.e.b ? i.e : i.k && i.si ? getP(S(), 'bz/p/' + i.k) : null, s = String(e && e.s || ''), c = (s.match(/openfoodfacts\.org\/[a-z]+\/(\d{6,14})/) || [])[1], f = (s.match(/commons\.wikimedia\.org\/wiki\/File:([^?#]+)/) || [])[1];
+    if (c) { const u = e.u || await Reg.foto(c); return /^https:\/\/images\.openfoodfacts\.org\/.+\.\d+\.jpg$/.test(u || '') ? [u.replace(/\.\d+\.jpg$/, '.full.jpg'), true] : null; }
+    if (f) { let n = f; try { n = decodeURIComponent(f); } catch (x) { } n = n.replace(/_/g, ' '); const z = (await this.dateien([n], 1280)).get(n); return z ? [z.u, false] : null; } return null;
+  },
+  gross(t, l) {
+    const i = this.info(t, l), b = this.blob(i); if (!b) return Promise.resolve(null); const k = 'gr_' + b, a = this._gr.get(k); if (a) return a;
+    const p = (async () => { const da = await IDB.get(k).catch(() => null); if (da) return da; if (navigator.onLine === false) return null; const o = await this.original(i), u = o && await this.hol(o[0], o[1], undefined, this.GR); if (u) IDB.put(k, u); return u || null; })().catch(() => null).then(u => { if (!u) this._gr.delete(k); return u; }); this._gr.set(k, p); return p;
+  },
+  /* Wurde ein Bild gegen ein anderes getauscht, kommt das große dazu auch vom Gerät */
+  async putz() { const b = S().bz || {}, da = new Set([b.p, b.e, ...Object.values(b.k || {})].flatMap(o => Object.values(o || {})).map(x => x && x.b).filter(Boolean)); for (const k of await IDB.keys()) if (String(k).startsWith('gr_') && !da.has(String(k).slice(3))) IDB.del(k); },
   /* von mehreren Packungsfotos das sauberste: am liebsten eins, bei dem der Hintergrund wegfällt → { u, z } */
   async beste(z) { const l = (z.l || [z]).slice(0, 4); let a = null; for (const x of l) { const m = {}, u = await this.hol(x.u, x.g, m); if (!u || x.g && m.grau) continue; if (m.q > .9 || l.length < 2) return { u, z: x }; if (!a || m.q > a.q + .1) a = { u, z: x, q: m.q }; } return a; },
   /* Unter welchen Titeln steht die Sache in der Wikipedia? [ganzer Name, auch in der Einzahl], [das eine Hauptwort darin: „frische Kräuterseitlinge“] */
@@ -9988,7 +10011,7 @@ const Ekb = {
     for (const i of L) { const b = R.has(i.t) ? '' : this.blob(i), u = b ? await Blobs.get(b) : null; if (u) da(i, u); else if (this.nurZ(i) && !R.has(i.t)) da(i, null); else rest.push(i); }
     if (!rest.length || navigator.onLine === false) { rest.forEach(i => da(i, null)); return o; }
     const fest = rest.filter(i => !i.e.b && !i.m && !R.has(i.t) && i.si && i.z && i.z.f.length > 1), N = rest.filter(i => !fest.includes(i)), alt = i => !neu && Date.now() - (this._nix.get(i.h) || 0) < 9e5, ks = [...new Set(fest.map(i => i.k))]; let D = new Map(); try { D = await this.dateien(ks.map(k => this.tab().T.get(k).f)); } catch (e) { Log.add('Einkaufsbilder: ' + (e.message || e)); }
-    const leg = async (p, z, u) => { const b = 'e' + uid(); await Blobs.put(b, u); const alt = (getP(S(), p) || {}).b; Store.upd(p, { b, q: z.q || null, s: z.s || null }); if (alt && alt !== b) Blobs.del(alt); };
+    const leg = async (p, z, u) => { const b = 'e' + uid(); await Blobs.put(b, u); const alt = (getP(S(), p) || {}).b; Store.upd(p, { b, q: z.q || null, s: z.s || null, u: z.g && /openfoodfacts/.test(z.u || '') ? z.u : null }); if (alt && alt !== b) Blobs.del(alt); };
     /* das ausgesuchte Foto einer Zeile der Tabelle: aus den Familiendaten oder frisch geholt */
     const reihe = async k => { const b = (getP(S(), 'bz/p/' + k) || {}).b, f = this.tab().T.get(k).f, alt = b ? await Blobs.get(b) : null; if (alt || f.length < 2) return alt; if (!D.has(f)) try { for (const [x, y] of await this.dateien([f])) D.set(x, y); } catch (e) { } const z = D.get(f), u = z ? await this.hol(z.u) : null; if (u) await leg('bz/p/' + k, z, u); return u; };
     const auf = [...ks.map(k => async () => { const u = await reihe(k); fest.filter(i => i.k === k).forEach(i => da(i, u)); }),
@@ -10227,7 +10250,7 @@ const Packung = {
   pfad(t, l) { return 'bz/k/' + this.laden(l).k + '/' + Ls.hkey(t); },
   async nimm(t, l, x) {
     /* schnell umentschieden? Dann gilt das zuletzt Angetippte, auch wenn das frühere Foto erst danach ankommt */
-    const p = this.pfad(t, l), nr = this.neueNr(p), u = await Reg.hole(x); if (this._nr.get(p) !== nr) return; if (!u) throw new Error('Das Foto lässt sich gerade nicht laden.'); const b = 'e' + uid(); await Blobs.put(b, u); const alt = getP(S(), p) || {}; Store.set(p, { b, q: x.y || null, s: x.w || null, n: x.t.slice(0, 80) }); if (alt.b) Blobs.del(alt.b);
+    const p = this.pfad(t, l), nr = this.neueNr(p), u = await Reg.hole(x); if (this._nr.get(p) !== nr) return; if (!u) throw new Error('Das Foto lässt sich gerade nicht laden.'); const b = 'e' + uid(); await Blobs.put(b, u); const alt = getP(S(), p) || {}; Store.set(p, { b, q: x.y || null, s: x.w || null, n: x.t.slice(0, 80), u: /^https:\/\/images\.openfoodfacts/.test(x.g || '') ? x.g : null }); if (alt.b) Blobs.del(alt.b);
   },
   egal(t, l) { const p = this.pfad(t, l), alt = getP(S(), p) || {}; this.neueNr(p); Store.set(p, { z: 1 }); if (alt.b) Blobs.del(alt.b); },
   /* von Hand ein anderes Bild ausgesucht (Zeichnung, eigenes Foto): Dann gilt das, in jedem Laden */
@@ -10332,13 +10355,15 @@ const Bz = {
     const n = Math.min(this.kap(id), Math.round(o.filter(i => i.wer || i.w).length * this.kap(id) / ks.reduce((s, k) => s + this.kap(k.id), 0))); let da = 0;
     for (const l of [o.filter(i => i.w && !i.wer), o.filter(i => i.wer && i.wer !== id)]) { const m = Math.min(n - da, l.length); for (let j = 0; j < m; j++) { l[Math.floor((j + .5) * l.length / m)].wer = id; da++; } }
   },
+  /* welche Sachen so groß aufs Blatt kommen, dass sich das große Foto lohnt: bis zu zwei nebeneinander auf dem halben Blatt, und alle Kärtchen */
+  gross(st) { const n = {}; for (const i of st.o) n[i.wer] = (n[i.wer] || 0) + 1; return st.o.filter(i => i.wer && st.mitF(i) && (st.art === 'k' || (st.karte === 1 ? n[i.wer] < 5 : n[i.wer] < 7))); },
   /* wer gerade nicht mitkommt; sind es alle, zählt es nicht */
   weg() { const a = M.kids().map(k => k.id), w = a.filter(id => getP(S(), 'bz/o/' + id)); return w.length < a.length ? w : []; },
   open(lid) {
     const l = Ls.get(lid); if (!this.da(l)) return; if (!this.teile(l).length) return toast('Auf der Liste steht gerade nichts.');
     const d = D.bz || {}, alle = M.kids(); if (d.o) { for (const id of d.o) if (alle.some(k => k.id === id)) Store.set('bz/o/' + id, 1); delete d.o; saveDev(); }      // stand früher nur auf dem Gerät
-    const st = { l, art: d.a === 'k' ? 'k' : 'z', foto: d.f !== 0, karte: 0, plan: LPlan.reif(LPlan.von(l)), aus: this.weg(), vor: new Map(), F: new Map(), holt: 0, dreh: 0, zu: false }; st.o = this.teile(l, st.aus); if (st.plan) st.karte = d.g != null ? d.g : d.s === 0 ? 0 : LPlan.von(l).frei ? 2 : 1;      // 0 ohne, 1 klein unter den Bildern, 2 groß; ein gezeichneter Laden bekommt von selbst die große
-    const sh = Sheet.open({ title: '🖼️ Bilder-Zettel', cls: 'bzsheet', wide: UI.wide, onClose: () => { st.zu = true; clearTimeout(warte); off(); }, html: '<div class="bz"></div>' }), box = $('.bz', sh.el), roll = $('.sh-body', sh.el) || sh.el; sh._bz = st;
+    const st = { l, art: d.a === 'k' ? 'k' : 'z', foto: d.f !== 0, karte: 0, plan: LPlan.reif(LPlan.von(l)), aus: this.weg(), vor: new Map(), F: new Map(), G: new Map(), holt: 0, dreh: 0, zu: false }; st.o = this.teile(l, st.aus); if (st.plan) st.karte = d.g != null ? d.g : d.s === 0 ? 0 : LPlan.von(l).frei ? 2 : 1;      // 0 ohne, 1 klein unter den Bildern, 2 groß; ein gezeichneter Laden bekommt von selbst die große
+    const sh = Sheet.open({ title: '🖼️ Bilder-Zettel', cls: 'bzsheet', wide: UI.wide, onClose: () => { st.zu = true; clearTimeout(warte); clearTimeout(st.gt); off(); Ekb._gr.clear(); }, html: '<div class="bz"></div>' }), box = $('.bz', sh.el), roll = $('.sh-body', sh.el) || sh.el; sh._bz = st;
     const kinder = () => alle.filter(k => !st.aus.includes(k.id)), merk = () => { D.bz = { a: st.art, f: st.foto ? 1 : 0, ...(st.plan ? { g: st.karte } : d.g != null ? { g: d.g } : d.s != null ? { s: d.s } : {}) }; saveDev(); };
     /* die Einteilung an die Einträge der Liste schreiben, nur was sich geändert hat */
     const sichern = () => { const J = Ls.get(lid), u = {}; if (!J) return; for (const i of st.o) { const e = getP(J, 'i/' + i.id), v = i.wer || '-'; if (e && e.bk !== v) u['i/' + i.id + '/bk'] = v; } if (Object.keys(u).length) Store.upd('ls/' + lid, u); };
@@ -10367,7 +10392,9 @@ const Bz = {
     };
     const neu = t => st.o.forEach((i, n) => { if (i.t !== t) return; const r = $('.bz-r[data-n="' + n + '"]', box); if (r) { $('.bz-b', r).innerHTML = bild(i); $('.bz-pn', r).innerHTML = pn(t); } }), anderes = t => { st.F.delete(t); neu(t); hol(st.o.filter(i => i.t === t)); packs(); };
     /* Fotos holen: erst für die Kinder, dann für den Rest */
-    const hol = async (l, wieder) => { const L = l.filter(i => !st.F.has(i.t) && mitF(i)).sort((a, b) => !a.wer - !b.wer); if (!L.length) return stand(); st.holt++; stand(); await Ekb.fotos(L.map(i => i.t), (t, u) => { if (st.zu) return; st.F.set(t, u); neu(t); stand(); }, wieder, l); st.holt--; if (!st.zu) stand(); };
+    const hol = async (l, wieder) => { const L = l.filter(i => !st.F.has(i.t) && mitF(i)).sort((a, b) => !a.wer - !b.wer); if (!L.length) return stand(); st.holt++; stand(); await Ekb.fotos(L.map(i => i.t), (t, u) => { if (st.zu) return; st.F.set(t, u); neu(t); stand(); }, wieder, l); st.holt--; if (!st.zu) { stand(); clearTimeout(st.gt); st.gt = setTimeout(() => riesig(), 3000); } };
+    /* Fürs Papier die großen Originale, zwei auf einmal und nur, wo das Bild auch groß gedruckt wird. Das läuft nebenher, während man noch einteilt */
+    const riesig = async () => { if (st.zu) return; if (st.rl) return void (st.rn = true); st.rl = true; do { st.rn = false; const L = [...new Set(this.gross(st).map(i => i.t))].filter(t => !st.G.has(t) && st.F.get(t)); await Promise.all([0, 1].map(async () => { while (L.length && !st.zu) { const t = L.shift(), u = await Ekb.gross(t, l); if (!st.zu) st.G.set(t, u); } })); } while (st.rn && !st.zu); st.rl = false; }; st.riesig = riesig;
     st.mitF = mitF; sichern(); draw(); hol(st.o);
     /* Ändert sich die Liste, während das Fenster offen ist (jemand schreibt etwas dazu, hakt ab oder teilt am anderen Handy um), zieht der Zettel nach */
     const kenn = o => o.map(i => [i.id, i.t, i.q, i.wer].join('|')).join('\n'); let warte = 0;
@@ -10401,7 +10428,8 @@ const Bz = {
     const p = a ? 'bz/a/' + a.k : 'bz/e/' + Ls.hkey(t), e = { ...(getP(S(), p) || {}) }, wort = a ? a.n.split(' & ')[0] : t, jetzt = a ? LPlan.em(a) : (b => b ? '<img data-blob="' + b + '" alt="">' : Ekb.svg(Ekb.strich(t)))(Ekb.blob(Ekb.info(t)));
     const s = Sheet.open({ title: 'Bild für „' + esc(t) + '“', cls: 'rcimgs bzimgs', wide: UI.wide, html: '<div class="bz-jz"><span class="ag-b">' + jetzt + '</span><div><label class="btn ghost sm">📷 Foto machen<input type="file" accept="image/*" capture="environment" hidden></label><label class="btn ghost sm">🖼️ Aus meinen Fotos<input type="file" accept="image/*" hidden></label>' + (e.h || e.z || a && e.b || !a && Object.values((S().bz || {}).k || {}).some(k => k && k[Ls.hkey(t)]) ? '<button type="button" class="btn ghost sm" data-x="ur">↺ Wieder wie vorher</button>' : '') + '</div></div><form class="row rcis-q"><input class="inp" name="q" value="' + esc(wort) + '" autocomplete="off" enterkeyhint="search"><button class="btn pri">Suchen</button></form><h5 class="rcis-h">Zeichnungen</h5><div class="bz-zs"></div><p class="hint rcis-st"></p><div class="bz-g"></div>' });
     const fm = $('form', s.el), st = $('.rcis-st', s.el), box = $('.bz-g', s.el), zs = $('.bz-zs', s.el); let res = [], run = 0, zu = false; s.onClose = () => { zu = true; }; UI.blobs(s.el);
-    const nimm = o => { if (!a) Packung.leer(t); Store.upd(p, { b: null, q: null, s: null, z: null, ...(a ? {} : { d: null, h: null }), ...o }); if (e.b && e.b !== o.b) Blobs.del(e.b); s.close(); if (fertig) fertig(); UI.refresh(); }, leg = async (u, o) => { const id = 'e' + uid(); await Blobs.put(id, u); nimm({ b: id, ...o, ...(a ? {} : { h: 1 }) }); };
+    const nimm = o => { if (!a) Packung.leer(t); Store.upd(p, { b: null, q: null, s: null, z: null, ...(a ? {} : { d: null, h: null }), ...o }); if (e.b && e.b !== o.b) Blobs.del(e.b); s.close(); if (fertig) fertig(); UI.refresh(); }, leg = async (u, o, gr) => { const id = 'e' + uid(); await Blobs.put(id, u); if (gr) IDB.put('gr_' + id, gr);      // groß bleibt ein eigenes Foto nur auf diesem Gerät, für den Druck
+      nimm({ b: id, ...o, ...(a ? {} : { h: 1 }) }); };
     const tile = (x, n) => '<button type="button" class="rcis-it" data-i="' + n + '" title="' + esc(x.t || '') + '"><img src="' + esc(x.th || x.u) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.remove()">' + (x.n ? '<span class="bz-n">' + esc(x.t) + '</span>' : '') + '</button>';
     /* Zeichnungen der App: die übliche zuerst, dann was zum Wort passt, dann was in derselben Abteilung steht */
     const zeichne = q => {
@@ -10416,7 +10444,7 @@ const Bz = {
       const da = (l, g, vorn) => { if (my !== run || zu) return; n--; let h = ''; for (const x of l) if (x && x.u && !res.some(y => y.u === x.u)) { res.push(x); h += tile(x, res.length - 1); } if (h) $('[data-h="' + g + '"]', box).hidden = false; $('[data-g="' + g + '"]', box).insertAdjacentHTML(vorn ? 'afterbegin' : 'beforeend', h); st.textContent = res.length ? 'Tipp das Bild an, das am besten passt.' : n ? st.textContent : navigator.onLine === false ? 'Fotos gibt es nur mit Internet. Die Zeichnungen gehen immer.' : 'Keine Fotos gefunden. Versuch ein anderes Wort.'; };
       Ekb.vorschlag(q).then(l => da(l, 'f', true), () => da([], 'f')); imgSearch(q).then(l => da(l.map(x => ({ u: x.th || x.u, th: x.th, q: [x.by, x.lic].filter(Boolean).join(' · '), s: x.src || '', t: x.t })), 'f'), () => da([], 'f')); Ekb.packung(q).then(l => da(l, 'l'), () => da([], 'l'));
     };
-    s.el.addEventListener('change', async e => { const i = e.target, f = i.type === 'file' && i.files[0]; if (!f) return; st.textContent = 'Lade das Bild …'; try { const u = Ekb.frei(await loadImg(f)); if (!zu) await leg(u, { q: 'eigenes Foto' }); } catch (x) { st.textContent = 'Dieses Bild lässt sich nicht lesen – nimm ein anderes.'; } i.value = ''; });
+    s.el.addEventListener('change', async e => { const i = e.target, f = i.type === 'file' && i.files[0]; if (!f) return; st.textContent = 'Lade das Bild …'; try { const im = await loadImg(f), u = Ekb.frei(im); if (!zu) await leg(u, { q: 'eigenes Foto' }, Ekb.frei(im, false, undefined, Ekb.GR)); } catch (x) { st.textContent = 'Dieses Bild lässt sich nicht lesen – nimm ein anderes.'; } i.value = ''; });
     s.el.addEventListener('click', async e => {
       if (e.target.closest('[data-x="ur"]')) return nimm({}); const b = e.target.closest('.rcis-it'); if (!b || s.el.classList.contains('busy')) return; if (b.dataset.d !== undefined) return nimm(a ? b.dataset.d ? { z: b.dataset.d } : {} : { z: 1, ...(b.dataset.d ? { d: b.dataset.d } : {}) });
       const x = res[+b.dataset.i]; s.el.classList.add('busy'); b.classList.add('on'); st.textContent = 'Lade das Bild …'; const u = await Ekb.hol(x.u, true); if (zu) return; s.el.classList.remove('busy'); if (!u) { b.classList.remove('on'); st.textContent = 'Dieses Bild lässt sich nicht laden – nimm ein anderes.'; return; } await leg(u, { q: x.q || null, s: x.s || null });
@@ -10501,9 +10529,11 @@ const Bz = {
   },
   async druck(st) {
     const kd = st.o.filter(i => i.wer && st.mitF(i)), fehlt = () => kd.some(i => !st.F.has(i.t)); for (let t = 0; t < 200 && fehlt() && !st.zu; t++) await new Promise(z => setTimeout(z, 150)); if (st.zu) return;      // höchstens eine halbe Minute auf Fotos warten, sonst kommt die Zeichnung
-    const lad = u => new Promise(z => { const im = new Image(); im.onload = () => z(im); im.onerror = () => z(null); im.src = u; }); st.B = new Map(); st.W = new Map(); await Promise.all([...new Set(kd.map(i => i.t))].map(async t => { const u = st.F.get(t), im = u && await lad(u); if (im) st.B.set(t, this.rand(im)); }));
+    /* die großen Originale: Was nach ein paar Sekunden nicht da ist, kommt in klein aufs Blatt */
+    const GL = [...new Set(this.gross(st).map(i => i.t))].filter(t => st.F.get(t)); if (GL.length && navigator.onLine !== false) { st.riesig(); for (let t = 0; t < 80 && GL.some(x => !st.G.has(x)) && !st.zu; t++) await new Promise(z => setTimeout(z, 150)); if (st.zu) return; }
+    const lad = u => new Promise(z => { const im = new Image(); im.onload = () => z(im); im.onerror = () => z(null); im.src = u; }); st.B = new Map(); st.W = new Map(); await Promise.all([...new Set(kd.map(i => i.t))].map(async t => { const gr = GL.includes(t) && st.G.get(t), u = st.F.get(t), im = gr && await lad(gr) || u && await lad(u); if (im) st.B.set(t, this.rand(im)); }));
     for (const k of M.kids()) { const i = Pet.info(k.id), d = i && !i.egg && i.p && FW_DATA[i.p.e], im = d && await lad(d.f); if (im) { const s = 400 / Math.max(d.W, d.H), c = Bv.lein(d.W * s, d.H * s); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); st.W.set(k.id, c); } }
-    Prn.show([0], 0, { cvs: this.seiten(st), name: 'Bilder-Zettel' });
+    Prn.show([0], 0, { cvs: this.seiten(st), name: 'Bilder-Zettel' }); for (const p of st.B.values()) if (p.im instanceof HTMLCanvasElement) p.im.width = p.im.height = 0; st.B = new Map(); Ekb.putz();
   }
 };
 ACT.bzOpen = a => Lock.need('ls', () => { Sheet.closeAll(); Bz.open(a.dataset.l); });
@@ -10641,6 +10671,9 @@ const Reg = {
   /* Packungen eines Ladens zu ein paar Wörtern, ohne Netz (null = seine Liste ist nicht geladen) */
   async such(W, k = 'l') { const w = W.map(norm).filter(Boolean), L = w.length ? await this.off(k).catch(() => []) : []; return L.length ? L.filter(x => w.every(y => x.x.includes(y))).slice(0, 24).map(x => ({ u: x.g, th: x.u, q: x.y, s: x.w, t: x.t, n: x.n, g: 1, l: 1 })) : null; },
 
+  /* das Foto zu einem Strichcode, wenn das Produkt in einer der geladenen Listen steht ('' = unbekannt) */
+  async foto(c) { for (const [k] of RG_LAD) { if (!getP(S(), 'bz/r/' + k)) continue; const x = (await this.off(k).catch(() => [])).find(y => String(y.w || '').endsWith('/' + c)); if (x) return x.g || ''; } return ''; },
+
   /* ---- Bild ---- */
   bild(x, l) {
     const i = Ekb.info(x.t, l); if (x.u && !i.e.h && !i.e.z) return '<img src="' + esc(x.u) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">';
@@ -10652,7 +10685,7 @@ const Reg = {
   _bq: new Map(),
   merk(x) {
     if (!x.g) return; const h = Ls.hkey(x.t), e = getP(S(), 'bz/e/' + h) || {}; if (e.h || e.z || e.b && e.s === x.w || this._bq.has(h)) return;
-    this._bq.set(h, setTimeout(async () => { this._bq.delete(h); const u = await this.hole(x); if (!u) return; const b = 'e' + uid(), alt = (getP(S(), 'bz/e/' + h) || {}).b; await Blobs.put(b, u); Store.upd('bz/e/' + h, { b, q: x.y || null, s: x.w || null, z: null }); if (alt) Blobs.del(alt); }, 1800));
+    this._bq.set(h, setTimeout(async () => { this._bq.delete(h); const u = await this.hole(x); if (!u) return; const b = 'e' + uid(), alt = (getP(S(), 'bz/e/' + h) || {}).b; await Blobs.put(b, u); Store.upd('bz/e/' + h, { b, q: x.y || null, s: x.w || null, z: null, u: /^https:\/\/images\.openfoodfacts/.test(x.g || '') ? x.g : null }); if (alt) Blobs.del(alt); }, 1800));
   },
   weg(x) { const h = Ls.hkey(x.t); clearTimeout(this._bq.get(h)); this._bq.delete(h); },
 
@@ -13773,8 +13806,8 @@ const HELP = [
     kw: 'packung packungen lidl penny original originale produkt produkte marke fleischwurst foto bild vergleichen kinder bilder-zettel aussuchen genau richtige', to: ['Einkaufsliste', 'go', 'einkauf'],
     b: '<p>Auf dem Bilder-Zettel soll euer Kind das sehen, was wirklich im Regal steht:</p><ol><li>Einkaufsliste → <b>🖼️ Bilder-Zettel</b> → <b>📦 Aussuchen</b>.</li><li>Zu jeder Sache, zum Beispiel Fleischwurst, stehen die Packungen da, die es in eurem Laden gibt. Tipp eure an, dann kommt die nächste.</li><li>Fertig. Ab jetzt steht genau diese Packung auf jedem Zettel, im Regal und im Ladenplan, bei allen.</li></ol><ul><li><b>Am Stück oder in Scheiben?</b> Viele Sachen gibt es in mehreren Formen. Die Knöpfe oben zeigen nur die eine: Fleischwurst „In Scheiben“, Käse „Gerieben“, Kaffee „Bohnen“, Mais „Aus der Dose“.</li><li><b>Egal welche:</b> Es bleibt beim allgemeinen Bild, und die App fragt nicht mehr.</li><li><b>Nicht dabei?</b> Oben suchen, unten im Internet weitersuchen oder ein eigenes Foto nehmen.</li><li><b>Ändern:</b> auf dem Bilder-Zettel auf das Bild tippen.</li><li><b>Alles auf einmal:</b> Ist für heute alles ausgesucht, bietet der Zettel an, gleich mit dem weiterzumachen, was ihr sonst oft kauft.</li><li><b>Jeder Laden für sich:</b> Bei Penny merkt sich die App andere Packungen als bei Lidl.</li></ul><p class="hint">Die Fotos der Lidl-Packungen kommen aus Open Food Facts und sind von Freiwilligen gemacht. Lidl selbst zeigt im Internet fast nur Angebote. Klopapier, Waschmittel und andere Drogeriesachen sind deshalb selten dabei. Gefragt wird nur mit dem Namen der Sache, private Einträge bleiben außen vor.</p>' },
   { g: 'essen', k: 'bzettel', e: '🖼️', t: 'Bilder-Zettel – die Kinder kaufen mit ein',
-    kw: 'schatzkarte karte plan weg zahlen pfeile lidl einkaufszettel einkaufsliste bilder fotos kinder drucken ausdrucken kärtchen karten ausschneiden ausmalen abhaken laden supermarkt helfen holen einteilung einteilen verteilen aufteilen speichern gespeichert wer holt was', to: ['Einkaufsliste', 'go', 'einkauf'],
-    b: '<p>Essen → <b>Einkaufsliste</b> → <b>🖼️ Bilder-Zettel</b> (auch unter Mehr → 🖨️ Ausdrucken). Aus der Einkaufsliste wird ein Blatt mit großen Bildern: Jedes Kind bekommt seine Hälfte, sucht die Sachen im Laden und hakt sie ab.</p><ul><li><b>Zettel oder Kärtchen:</b> ein Blatt zum Durchschneiden – oder je Sache eine Karte zum Ausschneiden.</li><li><b>Fotos oder Zum Ausmalen:</b> echte Fotos oder Umrisse für die Buntstifte.</li><li><b>Wer holt was?</b> Die Sachen sind schon verteilt; jüngere Kinder bekommen weniger und größere Bilder. Tipp neben einer Sache auf ein Kind oder auf <b>wir</b>, wenn es anders sein soll. Zerbrechliches, Putzmittel, Alkohol, Schweres und mögliche Überraschungen bleiben erst einmal bei euch.</li><li><b>Bleibt gespeichert:</b> Die Einteilung ist auch nach dem Drucken und Schließen noch da, auf allen euren Geräten. Kommt etwas Neues auf die Liste, verteilt die App nur das dazu. <b>🔀 Anders verteilen</b> mischt alles neu, mit <b>Zurück</b> holst du die alte Einteilung wieder.</li><li><b>📦 Genau eure Packungen:</b> Tipp auf <b>Aussuchen</b> und einmal bei jeder Sache an, was ihr kauft. Dann sieht euer Kind auf dem Blatt dieselbe Packung wie im Regal. Eure Wahl bleibt für das nächste Mal.</li><li><b>Anderes Bild:</b> Tipp auf das Bild einer Sache. Erst kommen die Packungen aus eurem Laden, unter „Anderes Bild“ auch Zeichnungen, andere Fotos und eigene.</li><li><b>🗺️ Karte vom Laden:</b> Habt ihr einen Ladenplan, kommt eine Schatzkarte dazu. Die Zahl am Bild steht auch auf der Karte, die Pfeile zeigen den Weg vom Eingang bis zur letzten Sache. <b>Große Karte</b> ist ein ganzes Blatt für jedes Kind, bei <b>Kleine Karte</b> passen zwei Kinder auf ein Blatt zum Durchschneiden.</li><li><b>Zählen ohne Lesen:</b> „3 Bananen“ sind drei kleine Bananen neben der Zahl. Die Reihenfolge ist der Weg durch den Laden.</li></ul><p>Die Fotos werden beim ersten Mal aus dem Internet geladen (Wikimedia Commons, Openverse, Open Food Facts) und liegen danach bei euren Familiendaten. Gesucht wird nur mit dem Namen der Sache. Private Einträge kommen nicht aufs Blatt.</p>' },
+    kw: 'schatzkarte karte plan weg zahlen pfeile lidl einkaufszettel einkaufsliste bilder fotos kinder drucken ausdrucken kärtchen karten ausschneiden ausmalen abhaken laden supermarkt helfen holen einteilung einteilen verteilen aufteilen speichern gespeichert wer holt was farben scharf unscharf qualität', to: ['Einkaufsliste', 'go', 'einkauf'],
+    b: '<p>Essen → <b>Einkaufsliste</b> → <b>🖼️ Bilder-Zettel</b> (auch unter Mehr → 🖨️ Ausdrucken). Aus der Einkaufsliste wird ein Blatt mit großen Bildern: Jedes Kind bekommt seine Hälfte, sucht die Sachen im Laden und hakt sie ab.</p><ul><li><b>Zettel oder Kärtchen:</b> ein Blatt zum Durchschneiden – oder je Sache eine Karte zum Ausschneiden.</li><li><b>Fotos oder Zum Ausmalen:</b> echte Fotos oder Umrisse für die Buntstifte.</li><li><b>Wer holt was?</b> Die Sachen sind schon verteilt; jüngere Kinder bekommen weniger und größere Bilder. Tipp neben einer Sache auf ein Kind oder auf <b>wir</b>, wenn es anders sein soll. Zerbrechliches, Putzmittel, Alkohol, Schweres und mögliche Überraschungen bleiben erst einmal bei euch.</li><li><b>Bleibt gespeichert:</b> Die Einteilung ist auch nach dem Drucken und Schließen noch da, auf allen euren Geräten. Kommt etwas Neues auf die Liste, verteilt die App nur das dazu. <b>🔀 Anders verteilen</b> mischt alles neu, mit <b>Zurück</b> holst du die alte Einteilung wieder.</li><li><b>📦 Genau eure Packungen:</b> Tipp auf <b>Aussuchen</b> und einmal bei jeder Sache an, was ihr kauft. Dann sieht euer Kind auf dem Blatt dieselbe Packung wie im Regal. Eure Wahl bleibt für das nächste Mal.</li><li><b>Groß und in echten Farben:</b> Zum Drucken holt die App die Fotos noch einmal in voller Größe, damit man auch die Schrift auf der Packung erkennt. Beim ersten Mal braucht das Internet und ein paar Sekunden.</li><li><b>Anderes Bild:</b> Tipp auf das Bild einer Sache. Erst kommen die Packungen aus eurem Laden, unter „Anderes Bild“ auch Zeichnungen, andere Fotos und eigene.</li><li><b>🗺️ Karte vom Laden:</b> Habt ihr einen Ladenplan, kommt eine Schatzkarte dazu. Die Zahl am Bild steht auch auf der Karte, die Pfeile zeigen den Weg vom Eingang bis zur letzten Sache. <b>Große Karte</b> ist ein ganzes Blatt für jedes Kind, bei <b>Kleine Karte</b> passen zwei Kinder auf ein Blatt zum Durchschneiden.</li><li><b>Zählen ohne Lesen:</b> „3 Bananen“ sind drei kleine Bananen neben der Zahl. Die Reihenfolge ist der Weg durch den Laden.</li></ul><p>Die Fotos werden beim ersten Mal aus dem Internet geladen (Wikimedia Commons, Openverse, Open Food Facts) und liegen danach bei euren Familiendaten. Gesucht wird nur mit dem Namen der Sache. Private Einträge kommen nicht aufs Blatt.</p>' },
   { g: 'essen', k: 'backen', e: '🧁', t: 'Backen & Nachtisch',
     kw: 'kuchen kekse dessert getränke soßen dips brot plätzchen', to: ['Rezepte', 'go', 'essen', {tab: 'rez'}],
     b: '<p>Rezepte haben eine Art: 🍽️ Essen, 🍮 Nachtisch, 🧁 Backen (Kuchen, Kekse, Brot), 🍹 Getränke oder 🥣 Soßen / Dips – unter Essen → Rezepte oben filtern. Neue Rezepte bekommen die Art automatisch, wenn der Name es verrät („Zimtsterne“, „Vanillepudding“).</p><p><b>Nachtisch:</b> im Wochenplan auf eine Mahlzeit tippen → oben „🍮 Nachtisch“. <b>Backen:</b> unter dem Wochenplan „🧁 Backen planen“, Tag wählen, Rezept antippen. „Was fehlt?“ sammelt die Zutaten für alles zusammen.</p>' },
