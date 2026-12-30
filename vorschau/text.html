@@ -1,4 +1,4 @@
-<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Probe Text</title><style>body{font:13px/1.35 system-ui;margin:10px}p{margin:2px 0}b.k{color:#a33}</style></head><body><div id="l"></div><p id="e">läuft</p><script>
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Probe Text</title><style>body{font:13px/1.35 system-ui;margin:10px}p{margin:2px 0}b.k{color:#a33}</style></head><body><div id="l" aria-hidden="true" style="columns:2;font-size:11.5px;line-height:1.3"></div><p id="e">läuft</p><script>
 const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ß/g, 'ss').trim();
 const pad = n => String(n).padStart(2, '0');
 /* ===== PDF in der App: ansehen und als Text lesen =====
@@ -29,17 +29,19 @@ const Zt = {
   KAP: /^\s*([1-6])\s*[.)]?\s*(was\s+(ist|sind|enth|sollten|m(ü|ue)ssen|in)|wie\s+(ist|sind|wird|werden|soll)|wof(ü|ue)r|welche\s+nebenwirkungen|nebenwirkungen|inhalt\s+der|weitere\s+(info|ang)|aufbewahrung|anwendung)/i,
   async stuecke(p, n) {
     const v = p.getViewport({ scale: 1 }), T = v.transform, tc = await p.getTextContent(), F = {}, o = []; try { await p.getOperatorList(); } catch (e) { }
-    const fett = f => { if (f in F) return F[f]; let r = false; try { const x = p.commonObjs.get(f); r = !!(x && (x.bold || x.black || /bold|black|heavy|demi|-bd|fett|\bmedium\b/i.test(x.name || ''))); } catch (e) { } return F[f] = r; };
+    const fett = f => { if (f in F) return F[f]; let r = [false, f]; try { const x = p.commonObjs.get(f); if (x) r = [!!(x.bold || x.black || /bold|black|heavy|demi|-bd|fett|medium/i.test(x.name || '')), String(x.name || f).replace(/^[A-Z]{6}\+/, '')]; } catch (e) { } return F[f] = r; };
     let leer = false; for (const i of tc.items) {
       if (!i.str) { if (i.hasEOL) leer = true; continue; } if (!i.str.trim()) { leer = true; continue; } const l = leer || /^\s/.test(i.str); leer = !!i.hasEOL || /\s$/.test(i.str); const t = i.transform, a = T[0] * t[0] + T[2] * t[1], b = T[1] * t[0] + T[3] * t[1], c = T[0] * t[2] + T[2] * t[3], d = T[1] * t[2] + T[3] * t[3], s = Math.hypot(c, d); if (a <= 0 || Math.abs(b) > Math.abs(a) * .2 || s < 2) continue;
-      const x = T[0] * t[4] + T[2] * t[5] + T[4], y = T[1] * t[4] + T[3] * t[5] + T[5]; o.push({ p: n, x0: x, x1: x + i.width, y, s, t: i.str.replace(/[\u00a0\u2000-\u200b\u202f]/g, ' ').replace(/\u00ad/g, ''), f: fett(i.fontName), i: o.length, l });
+      const x = T[0] * t[4] + T[2] * t[5] + T[4], y = T[1] * t[4] + T[3] * t[5] + T[5]; o.push({ p: n, x0: x, x1: x + i.width, y, s, t: i.str.replace(/[\u00a0\u2000-\u200b\u202f]/g, ' ').replace(/\u00ad/g, ''), f: fett(i.fontName)[0], fn: fett(i.fontName)[1], i: o.length, l });
     }
     return { S: o, W: v.width, H: v.height };
   },
+  /* Manche Zettel sind ganz in einer kräftigen Schrift gesetzt: Fett ist nur, was fetter ist als die Grundschrift */
+  grund(S) { const n = {}; let a = 0, f = 0; for (const s of S) for (const x of s.S) { a += x.t.length; if (x.f) f += x.t.length; n[x.fn] = (n[x.fn] || 0) + x.t.length; } if (f < a * .6) return; const g = Object.keys(n).sort((x, y) => n[y] - n[x])[0]; for (const s of S) for (const x of s.S) if (x.fn === g || n[x.fn] > a * .3) x.f = false; },
   /* Stücke, die auf einer Höhe dicht nebeneinander liegen, werden ein Zeilenstück */
   stuecke2(S) {
     const L = S.slice().sort((a, b) => a.y - b.y || a.x0 - b.x0), Z = []; let R = [];
-    const raus = () => { R.sort((a, b) => a.x0 - b.x0); let z = null; for (const q of R) { const g = z ? q.x0 - z.x1 : 0, s = z ? Math.max(z.s, q.s) : 0; if (z && g < s * (q.i === z.i + 1 ? 1.5 : 1) && g > -s * 3) { const luft = (q.i === z.i + 1 ? q.l || g > s * .5 : g > s * .14) && !/\s$/.test(z.t) && !/^\s/.test(q.t); z.T.push([(luft ? ' ' : '') + q.t, q.f]); z.t += (luft ? ' ' : '') + q.t; z.x1 = Math.max(z.x1, q.x1); if (q.t.length > z.n) { z.n = q.t.length; z.y = q.y; } z.s = Math.max(z.s, q.s); z.i = q.i; } else { z = { ...q, T: [[q.t, q.f]], n: q.t.length, j: q.i }; Z.push(z); } } R = []; };
+    const raus = () => { R.sort((a, b) => a.x0 - b.x0); let z = null; for (const q of R) { const g = z ? q.x0 - z.x1 : 0, s = z ? Math.max(z.s, q.s) : 0; if (z && g < s * (q.i === z.i + 1 ? 1.5 : 1) && g > -s * 3 && !(Math.max(z.s, q.s) > Math.min(z.s, q.s) * 1.5 && /^\s*[1-6]\.?\s*$/.test(z.s > q.s ? z.t : q.t))) { const luft = (q.i === z.i + 1 ? q.l || g > s * .5 : g > s * .14) && !/\s$/.test(z.t) && !/^\s/.test(q.t); z.T.push([(luft ? ' ' : '') + q.t, q.f]); z.t += (luft ? ' ' : '') + q.t; z.x1 = Math.max(z.x1, q.x1); if (q.t.length > z.n) { z.n = q.t.length; z.y = q.y; } z.s = Math.max(z.s, q.s); z.i = q.i; } else { z = { ...q, T: [[q.t, q.f]], n: q.t.length, j: q.i }; Z.push(z); } } R = []; };
     for (const q of L) { const r = R[0]; if (r && Math.abs(q.y - R[R.length - 1].y) > Math.max(1, Math.min(q.s, r.s) * .32)) raus(); R.push(q); } raus(); return Z;
   },
   /* Zeichen am Anfang (Punkt, Strich, „1.“) gehört zu dem, was daneben steht */
@@ -73,7 +75,7 @@ const Zt = {
     for (let i = 0; i < R.length; i++) {
       if (!viel[i]) continue; let e = i, n = 1; for (let j = i + 1; j < R.length && j - e < 5; j++) { if (R[j][0].p !== R[i][0].p || R[j][0].k !== R[i][0].k || R[j][0].y - R[j - 1][0].y > R[j][0].s * 3.4) break; if (viel[j]) { e = j; n++; } else if (R[j][0].x1 - R[j][0].x0 > (R[j][0].k[1] - R[j][0].k[0]) * .86) break; } if (n < 2) continue;
       /* angefangene Zellen vor der ersten und nach der letzten Zeile gehören dazu */
-      const sp = R.slice(i, e + 1).flatMap(r => r.slice(1).map(z => z.x0)), zelle = r => r.every(z => sp.some(x => Math.abs(x - z.x0) < 5)); let a = i, b = e; while (a > 0 && R[a - 1][0].p === R[i][0].p && R[a - 1][0].k === R[i][0].k && zelle(R[a - 1]) && R[a][0].y - R[a - 1][0].y < R[a][0].s * 2.4) a--; while (b < R.length - 1 && R[b + 1][0].p === R[i][0].p && R[b + 1][0].k === R[i][0].k && zelle(R[b + 1]) && R[b + 1][0].y - R[b][0].y < R[b + 1][0].s * 2.4) b++;
+      const sp = R.slice(i, e + 1).flatMap(r => r.slice(1).map(z => z.x0)), li = Math.min(...R.slice(i, e + 1).map(r => r[0].x0)), re = R.slice(i, e + 1).map(r => r[r.length - 1].x1), zelle = r => r.every(z => sp.some(x => Math.abs(x - z.x0) < 5)) || r.length === 1 && Math.abs(r[0].x0 - li) < 4 && re.some(x => Math.abs(x - r[0].x1) < 4) && !/[.:]\s*$/.test(r[0].t); let a = i, b = e; while (a > 0 && R[a - 1][0].p === R[i][0].p && R[a - 1][0].k === R[i][0].k && zelle(R[a - 1]) && R[a][0].y - R[a - 1][0].y < R[a][0].s * 2.4) a--; while (b < R.length - 1 && R[b + 1][0].p === R[i][0].p && R[b + 1][0].k === R[i][0].k && zelle(R[b + 1]) && R[b + 1][0].y - R[b][0].y < R[b + 1][0].s * 2.4) b++;
       const A = R.slice(a, b + 1).flat(), q = A[0], x0 = Math.min(q.k[0], ...A.map(z => z.x0)), x1 = Math.max(q.k[1], ...A.map(z => z.x1)), y0 = Math.min(...A.map(z => z.y - z.s)), y1 = Math.max(...A.map(z => z.y + z.s * .35)), T = { k: 'b', s: q.p, y: y0, r: [x0 - 4, y0 - 4, x1 - x0 + 8, y1 - y0 + 8], t: A.map(z => z.t).join(' ') }; for (const z of A) aus.set(z, T); i = b;
     }
     return aus;
@@ -98,10 +100,17 @@ const Zt = {
     const K = [{ nr: 0, t: '', P: [] }]; let l = 0; P.forEach((p, i) => { if (echt.includes(i) && p.nr >= l) { l = p.nr; const d = K[K.length - 1]; if (d.nr === p.nr) { p.k = 'u'; d.P.push(p); return; } K.push({ nr: p.nr, t: p.t.replace(/[\u0001\u0002]/g, '').replace(/^\s*\d\s*[.)]?\s*/, ''), P: [], s: p.s, y: p.y }); } else { if (p.k === 'h') p.k = 'u'; K[K.length - 1].P.push(p); } });
     return K.filter(k => k.nr || k.P.length);
   },
+  /* Manche Zettel wiederholen alles auf Englisch oder Türkisch. Gezeigt wird Deutsch, der Rest steht im Original → { P, mehr: 1 } */
+  DE: /\b(und|der|die|das|ist|sie|oder|bei|nicht|wenn|mit|eine?[rmns]?|von|zur?|sind|kann|wird|werden)\b/g,
+  deutsch(P) {
+    const de = t => { const w = t.toLowerCase().split(/\s+/).length; return (t.toLowerCase().match(this.DE) || []).length / w; }, lang = P.map((p, i) => [i, p.t.replace(/[\u0001\u0002]/g, '')]).filter(x => P[x[0]].k !== 'b' && x[1].length > 80); let ab = -1, n = 0; if (lang.length < 12 || de(lang.map(x => x[1]).join(' ')) < .04) return { P, mehr: 0 };
+    for (const [i, t] of lang) { if (de(t) < .045) { if (!n) ab = i; n++; } else if (n < 5) n = 0; if (n >= 5) break; } if (n < 5) return { P, mehr: 0 }; while (ab > 0 && P[ab - 1].k !== 'b' && P[ab - 1].t.length < 81 && de(P[ab - 1].t) < .02 && P[ab - 1].k !== 'p') ab--;
+    const spaet = P.slice(ab).filter(p => p.k !== 'b' && p.t.length > 80 && de(p.t) > .09).length; return ab > P.length * .2 && spaet < 4 ? { P: P.slice(0, ab), mehr: 1 } : { P, mehr: 0 };
+  },
   /* alles zusammen → { K: Kapitel, P: Absätze, n: Seiten, z: Zeichen, st: 'JJJJ-MM', t: der ganze Text } */
   async lies(d) {
-    const S = []; for (let i = 1; i <= d.numPages; i++) S.push(await this.stuecke(await d.getPage(i), i)); const Z = S.map(s => this.marken(this.stuecke2(s.S))), wdh = new Set(), da = new Map(); Z.forEach((l, i) => l.forEach(z => { const k = norm(z.t.trim()).replace(/\d+/g, '#') + '|' + Math.round(z.y / 6); if (z.y < S[i].H * .09 || z.y > S[i].H * .9) da.set(k, (da.get(k) || new Set()).add(i)); })); for (const [k, v] of da) if (v.size > 2 || v.size > 1 && d.numPages < 4) wdh.add(k);
-    const sauber = (l, i) => l.filter(z => !this.rand(z, S[i].W, S[i].H, wdh)), bau = f => { const P = this.absaetze(Z.flatMap((l, i) => f(sauber(l, i)))); return { P, K: this.kapitel(P) }; };
+    const S = []; for (let i = 1; i <= d.numPages; i++) S.push(await this.stuecke(await d.getPage(i), i)); this.grund(S); const Z = S.map(s => this.marken(this.stuecke2(s.S))), wdh = new Set(), da = new Map(); Z.forEach((l, i) => l.forEach(z => { const k = norm(z.t.trim()).replace(/\d+/g, '#') + '|' + Math.round(z.y / 6); if (z.y < S[i].H * .09 || z.y > S[i].H * .9) da.set(k, (da.get(k) || new Set()).add(i)); })); for (const [k, v] of da) if (v.size > 2 || v.size > 1 && d.numPages < 4) wdh.add(k);
+    const sauber = (l, i) => l.filter(z => !this.rand(z, S[i].W, S[i].H, wdh)), bau = f => { const { P, mehr } = this.deutsch(this.absaetze(Z.flatMap((l, i) => f(sauber(l, i))))); return { P, K: this.kapitel(P), mehr }; };
     /* Spalten nach der Lage. Kommen die Kapitel so nicht der Reihe nach, gilt die Reihenfolge, in der sie im PDF stehen */
     let r = bau(l => this.ordnen(l)); const gut = x => x.K.filter(k => k.nr).length; if (gut(r) < 6) { const r2 = bau(l => { const L = l.slice().sort((a, b) => a.j - b.j), k = L.length ? [Math.min(...L.map(z => z.x0)), Math.max(...L.map(z => z.x1))] : [0, 0]; for (const z of L) z.k = k; return L; }); if (gut(r2) > gut(r)) r = r2; }
     const t = r.P.map(p => p.t).join('\n').replace(/[\u0001\u0002]/g, ''); return { ...r, n: d.numPages, z: t.length, st: this.stand(t), t };
