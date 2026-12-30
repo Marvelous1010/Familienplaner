@@ -2830,7 +2830,7 @@ body.wide .bu-tab{max-width:780px}.bu-tab button{letter-spacing:-.01em}@media (m
 </style>
 </head>
 <body>
-<!-- Familienplaner · Version 1.94.1 · Stand 30.12.2026 07:36 -->
+<!-- Familienplaner · Version 1.94.2 · Stand 30.12.2026 08:05 -->
 <div class="app"><nav id="rail"></nav><div id="main"><header id="top"></header><section id="view"></section><nav id="tabs"></nav></div></div>
 <button id="fab" aria-label="Neu" style="display:none"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
 <div id="sheets"></div><div id="toasts"></div>
@@ -2951,7 +2951,7 @@ Huelle.vorab();
 
 'use strict';
 /* ===== Familienplaner · Kern ===== */
-const APP_V = '1.94.1', APP_STAND = '30.12.2026 07:36', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
+const APP_V = '1.94.2', APP_STAND = '30.12.2026 08:05', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -10439,27 +10439,35 @@ const Bz = {
   /* der Teil des Fotos, auf dem wirklich etwas ist (ohne weißen Rand): so wird es auf dem Blatt so groß wie möglich */
   rand(im) {
     const N = 120, c = Bv.lein(N, N), g = c.getContext('2d', { willReadFrequently: true }); g.fillStyle = '#fff'; g.fillRect(0, 0, N, N); g.drawImage(im, 0, 0, N, N); const d = g.getImageData(0, 0, N, N).data; let a = N, b = N, e = 0, f = 0; for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const i = (y * N + x) * 4; if (Math.min(d[i], d[i + 1], d[i + 2]) < 246) { a = Math.min(a, x); e = Math.max(e, x + 1); b = Math.min(b, y); f = Math.max(f, y + 1); } }
-    c.width = c.height = 0; if (e - a < 12 || f - b < 12) { a = b = 0; e = f = N; } const k = im.width / N, l = im.height / N; return { im, x: a * k, y: b * l, w: (e - a) * k, h: (f - b) * l };
+    if (e - a < 12 || f - b < 12) { a = b = 0; e = f = N; }
+    /* voll = ein Foto mit seinem eigenen Hintergrund bis zum Rand (freigestellte Sachen lassen am Rand fast überall Weiß) */
+    let r = 0, v = 0; const px = (x, y) => { const i = (y * N + x) * 4; r++; if (Math.min(d[i], d[i + 1], d[i + 2]) < 240) v++; }; for (let x = a + 8; x < e - 8; x += 2) { px(x, b + 1); px(x, f - 2); } for (let y = b + 8; y < f - 8; y += 2) { px(a + 1, y); px(e - 2, y); }
+    c.width = c.height = 0; const k = im.width / N, l = im.height / N, o = { im, x: a * k, y: b * l, w: (e - a) * k, h: (f - b) * l, voll: r > 0 && v > r * .8 }; if (o.voll) return o;
+    /* freigestellt: Fast-Weiß (zarte Schatten, graue Schleier) wird ganz weiß, sonst druckt es als blasser Kasten */
+    const m = Bv.lein(im.width, im.height), z = m.getContext('2d', { willReadFrequently: true }); z.fillStyle = '#fff'; z.fillRect(0, 0, m.width, m.height); z.drawImage(im, 0, 0); const I = z.getImageData(0, 0, m.width, m.height), q = I.data;
+    for (let i = 0; i < q.length; i += 4) { const u = Math.min(q[i], q[i + 1], q[i + 2]); if (u > 224) { const s = Math.min(1, (u - 224) / 15), t = s * s * (3 - 2 * s); for (let j = 0; j < 3; j++) q[i + j] += (255 - q[i + j]) * t; } } z.putImageData(I, 0, 0); o.im = m; return o;
   },
+  /* im Kreis auf der Karte: Ein Foto mit Hintergrund füllt den ganzen Kreis, statt als kleines Kästchen darin zu stehen */
+  rundum(g, i, x, y, d, st) { const p = st.B.get(i.t); if (!p || !p.voll) return false; const k = d / Math.min(p.w, p.h) * 1.02, a = p.w * k, b = p.h * k; g.drawImage(p.im, p.x, p.y, p.w, p.h, x - a / 2, y - b / 2, a, b); return true; },
   /* Bild einer Sache in ein Feld einpassen: Foto, Zeichnung oder Umriss zum Ausmalen */
   pic(g, i, x, y, w, h, st) { const p = st.B.get(i.t); if (p) { const k = Math.min(w / p.w, h / p.h, .82), a = p.w * k, b = p.h * k; g.drawImage(p.im, p.x, p.y, p.w, p.h, x + (w - a) / 2, y + (h - b) / 2, a, b); } else { const s = Math.min(w, h, 330); Ekb.mal(g, Ekb.strich(i.t), x + (w - s) / 2, y + (h - s) / 2, s, !st.foto); } },
   /* ein Feld: großes Bild, darunter die Anzahl zum Zählen, das Wort für die Großen und das Kästchen */
   feld(g, i, x, y, w, h, c, st, haken, wer, nr) {
-    const hs = Math.max(32, Math.min(46, h * .2)), yb = y + h - hs - 5, bw = haken ? hs - 2 : 0, mitte = !haken, wl = w - bw - (haken ? 28 : 20) - (mitte && st.karte ? 72 : 0), n = Math.min(i.n, 10), z = i.n > 1;
-    g.strokeStyle = st.foto ? this.hell(c, .45) : '#9a9a9a'; g.lineWidth = 2; this.rahmen(g, x, y, w, h, 13); g.stroke(); this.pic(g, i, x + 9, y + 9, w - 18, h - hs - 19, st); if (nr) LPlan.zahl(g, nr, x + 21, y + 21, 15, c, st.foto);
+    const hs = Math.max(32, Math.min(42, h * .19)), yb = y + h - hs - 6, bw = haken ? hs - 2 : 0, mitte = !haken, wl = w - bw - (haken ? 28 : 20) - (mitte ? (st.karte ? 72 : 0) + (wer ? 46 : 0) : 0), n = Math.min(i.n, 10), z = i.n > 1;
+    g.strokeStyle = st.foto ? this.hell(c, .45) : '#9a9a9a'; g.lineWidth = 2; this.rahmen(g, x, y, w, h, 13); g.stroke(); this.pic(g, i, x + 8, y + 8, w - 16, h - hs - 17, st); if (nr) LPlan.zahl(g, nr, x + 21, y + 21, 15, c, st.foto);
     if (haken) { g.fillStyle = '#fff'; g.strokeStyle = '#222'; g.lineWidth = 3; this.rahmen(g, x + w - bw - 9, yb - 1, bw, bw, 8); g.fill(); g.stroke(); }
-    const kl = mitte && st.karte ? 72 : 0; if (kl) LPlan.mini(g, x + w - 73, y + h - 55, 66, 49, st.l, i.t, st.foto);
+    const kl = mitte && st.karte ? 72 : 0, lk = mitte && wer ? 46 : 0, wm = w - kl - lk, xm = x + lk + wm / 2; if (kl) LPlan.mini(g, x + w - 73, y + h - 55, 66, 49, st.l, i.t, st.foto);
     if (wer) { const k = Math.min(44 / wer.width, (hs + 2) / wer.height); g.drawImage(wer, x + 9, y + h - 6 - wer.height * k, wer.width * k, wer.height * k); }
-    const lw = 11.5, zz = n > 5 ? 2 : 1, hm = hs - lw - 4, je = Math.ceil(n / zz), m = Math.min(hm / zz - (zz > 1 ? 1 : 0), 27, (wl - 24) / je - 2);
-    if (z) { const bm = je * (m + 2), x0 = mitte ? x + (w - kl - bm - 22) / 2 : x + 10; if (i.n <= 10) for (let q = 0; q < n; q++) this.pic(g, i, x0 + (q % je) * (m + 2), yb + Math.floor(q / je) * (m + 1) + (zz > 1 ? 0 : (hm - m) / 2), m, m, st); g.fillStyle = '#222'; this.ft(g, 21, 800); g.fillText(i.n, (i.n <= 10 ? x0 + bm + 4 : x0), yb + hm / 2 + 7.5); }
-    g.fillStyle = '#8a8a8a'; const ty = z ? yb + hs - 3 : yb + hs / 2 + 2.5; if (mitte) { g.textAlign = 'center'; this.text(g, i.t, x + (w - kl) / 2, ty, w - kl - 20, z ? lw : 13, 600, 9); g.textAlign = 'left'; } else this.text(g, i.t, x + 10, ty, wl, z ? lw : 13, 600, 9);
+    const lw = 12, zz = n > 5 ? 2 : 1, hm = hs - lw - 4, je = Math.ceil(n / zz), m = Math.min(hm / zz - (zz > 1 ? 1 : 0), 27, (wl - 24) / je - 2);
+    if (z) { const bm = je * (m + 2), x0 = mitte ? xm - (bm + 22) / 2 : x + 10; if (i.n <= 10) for (let q = 0; q < n; q++) this.pic(g, i, x0 + (q % je) * (m + 2), yb + Math.floor(q / je) * (m + 1) + (zz > 1 ? 0 : (hm - m) / 2), m, m, st); g.fillStyle = '#222'; this.ft(g, 21, 800); g.fillText(i.n, (i.n <= 10 ? x0 + bm + 4 : x0), yb + hm / 2 + 7.5); }
+    g.fillStyle = '#3a3a3a'; const ty = z ? yb + hs - 3 : yb + hs / 2 + 4; if (mitte) { g.textAlign = 'center'; this.text(g, i.t, xm, ty, wm - 14, z ? lw : 15, 650, 9); g.textAlign = 'left'; } else this.text(g, i.t, x + 11, ty, wl, z ? lw : 15, 650, 9);
   },
   raster(n) { return n < 2 ? [1, 1] : n < 3 ? [1, 2] : n < 5 ? [2, 2] : n < 7 ? [2, 3] : n < 10 ? [3, 3] : n < 13 ? [3, 4] : [4, 4]; },
   /* oben: Fabelwesen, Name, Wagen */
   kopf(g, x, y, b, st, wo) {
     const k = b.kid, W = 500, im = st.W.get(k.id), c = k.c || '#888'; if (im) { const s = Math.min(88 / im.width, 84 / im.height); g.drawImage(im, x + (92 - im.width * s) / 2, y + (86 - im.height * s) / 2, im.width * s, im.height * s); }
     else { g.fillStyle = c; g.beginPath(); g.arc(x + 44, y + 42, 38, 0, 7); g.fill(); g.fillStyle = '#fff'; g.textAlign = 'center'; this.ft(g, 40, 800); g.fillText((k.n || '?')[0].toUpperCase(), x + 44, y + 56); g.textAlign = 'left'; }
-    Ekb.mal(g, 'wagen', x + W - 84, y + 4, 84, !st.foto); g.fillStyle = '#222'; this.text(g, k.n, x + 106, y + 50, W - 200, 40, 800, 22); g.fillStyle = '#8a8a8a'; this.text(g, plural(b.i.length, 'Sache', 'Sachen') + ' · ' + wo, x + 107, y + 72, W - 200, 13, 500);
+    Ekb.mal(g, 'wagen', x + W - 84, y + 4, 84, !st.foto); g.fillStyle = '#222'; this.text(g, k.n, x + 106, y + 50, W - 200, 40, 800, 22); g.fillStyle = '#555'; this.text(g, plural(b.i.length, 'Sache', 'Sachen') + ' · ' + wo, x + 107, y + 72, W - 200, 13, 500);
   },
   schere(g) { this.schnitt(g, PRN.W / 2, 12, PRN.W / 2, PRN.H - 12); g.fillStyle = '#8a8a8a'; this.ft(g, 17, 400); g.save(); g.translate(PRN.W / 2, 26); g.rotate(Math.PI / 2); g.fillText('✂\uFE0E', 0, 6); g.restore(); },
   /* halbes Blatt für ein Kind */
@@ -11185,9 +11193,9 @@ const Grund = {
   /* ---- Zeichnen ---- G = Maße: sx, sy Bildpunkte je Einheit (dürfen verschieden sein, dann ist der Plan gestaucht) */
   eck(S, a, b, d, sx, sy) { const p = (t, q) => [(S.x + S.ux * (t - .5) * S.l + S.nx * q) * sx, (S.y + S.uy * (t - .5) * S.l + S.ny * q) * sy]; return [p(a, -d / 2), p(b, -d / 2), p(b, d / 2), p(a, d / 2)]; },
   kasten(P, S, j, sx, sy) { const n = Math.max(1, S.k.length), E = j == null ? this.eck(S, 0, 1, this.tief(P, S), sx, sy) : this.eck(S, j / n, (j + 1) / n, this.tief(P, S), sx, sy), X = E.map(p => p[0]), Y = E.map(p => p[1]); return { E, x: Math.min(...X), y: Math.min(...Y), w: Math.max(...X) - Math.min(...X), h: Math.max(...Y) - Math.min(...Y), mx: X.reduce((a, b) => a + b) / 4, my: Y.reduce((a, b) => a + b) / 4 }; },
-  /* o: Z = Weg, wf = seine Farbe, akt = Nummer des hervorgehobenen Gangs, stil 'karte' = Schatzkarte, 'umriss' = zum Ausmalen, klein, dunkel, text: false = ohne Schrift, an = im Editor angetippt, nur = Menge „Regal:Abschnitt“, der Rest wird blass, ruhig = Aktionsware ohne Bild, dick = Breite des Wegs, spur = so viele Bildpunkte rückt der Weg nach rechts, namen = Namen dazu, wo sie hinpassen, neu = noch einmal zeichnen, sobald ein Foto da ist */
+  /* o: Z = Weg, wf = seine Farbe, akt = Nummer des hervorgehobenen Gangs, stil 'karte' = Schatzkarte fürs Papier (weißer Grund: spart Tinte und bleibt weiß, auch wenn dem Drucker eine Farbe fehlt), 'umriss' = zum Ausmalen, klein, dunkel, text: false = ohne Schrift, an = im Editor angetippt, nur = Menge „Regal:Abschnitt“, der Rest wird blass, ruhig = Aktionsware ohne Bild, dick = Breite des Wegs, spur = so viele Bildpunkte rückt der Weg nach rechts, namen = Namen dazu, wo sie hinpassen, neu = noch einmal zeichnen, sobald ein Foto da ist */
   mal(g, P, W, H, o = {}) {
-    const sx = W / P.b, sy = H / P.h, G = { P, sx, sy, W, H }, K = o.stil === 'karte', U = o.stil === 'umriss', F = U ? { b: '#fff', r: '#fff', l: '#777', t: '#555', w: '#999' } : K ? { b: '#F8EBCB', r: '#E9D3A4', l: '#B98F55', t: '#7A5A2C', w: '#B98F55' } : o.dunkel ? { b: '#1B2433', r: '#2A3548', l: '#3B4860', t: '#A9B4C6', w: '#55637C' } : { b: '#F6F2E9', r: '#E7E1D4', l: '#D8D0C0', t: '#7D766A', w: '#C3B8A3' }, hat = LPlan.hat(P);
+    const sx = W / P.b, sy = H / P.h, G = { P, sx, sy, W, H }, K = o.stil === 'karte', U = o.stil === 'umriss', F = U ? { b: '#fff', r: '#fff', l: '#777', t: '#555', w: '#999' } : K ? { b: '#fff', r: '#EFECE6', l: '#A9A398', t: '#5A554C', w: '#8F897E' } : o.dunkel ? { b: '#1B2433', r: '#2A3548', l: '#3B4860', t: '#A9B4C6', w: '#55637C' } : { b: '#F6F2E9', r: '#E7E1D4', l: '#D8D0C0', t: '#7D766A', w: '#C3B8A3' }, hat = LPlan.hat(P);
     const rund = (x, y, w, h, r) => { if (w > 0 && h > 0) Bz.rahmen(g, x, y, w, h, Math.min(r, w / 2, h / 2)); }, flaeche = (E, c, r) => { g.beginPath(); E.forEach((p, i) => i ? g.lineTo(...p) : g.moveTo(...p)); g.closePath(); g.fillStyle = c; g.fill(); if (r) { g.strokeStyle = c; g.lineWidth = r; g.stroke(); } }, rand = (E, c, b) => { g.beginPath(); E.forEach((p, i) => i ? g.lineTo(...p) : g.moveTo(...p)); g.closePath(); g.strokeStyle = c; g.lineWidth = b; g.stroke(); };
     g.save(); g.lineJoin = g.lineCap = 'round'; g.fillStyle = F.b; rund(0, 0, W, H, o.klein ? 6 : 14); g.fill(); if (K || U) { g.strokeStyle = F.l; g.lineWidth = o.klein ? 1.2 : 2; rund(1, 1, W - 2, H - 2, o.klein ? 6 : 14); g.stroke(); }
     if (o.akt) { const A = P.R.filter(S => S.g === o.akt && Math.abs(S.uy) > .7); if (A.length) { const x0 = Math.min(...A.map(S => S.x)) * sx - 6, x1 = Math.max(...A.map(S => S.x)) * sx + 6; g.fillStyle = o.dunkel ? 'rgba(255,255,255,.1)' : 'rgba(224,97,62,.16)'; rund(x0 - sx * 2, 9 * sy, x1 - x0 + sx * 4, H - 9.6 * sy, 8); g.fill(); } }
@@ -11206,9 +11214,9 @@ const Grund = {
       if (!L.length) return null; const b = L.sort((x, y) => y.v - x.v)[0]; g.fillStyle = '#33291E'; g.textAlign = 'center'; g.textBaseline = 'middle'; Bz.ft(g, b.px, 700); return b.f();
     };
     for (const S of P.R) {
-      const A = S.k.map(k => LPlan.art(k.replace('?', ''))).filter(Boolean), d = this.tief(P, S), matt = o.akt && !(S.g === o.akt || S.g === 'R' + o.akt); if (o.klein) { const E = this.eck(S, 0, 1, d, sx, sy); flaeche(E, U ? '#fff' : '#CFA76A'); if (U) rand(E, '#777', .8); continue; }
+      const A = S.k.map(k => LPlan.art(k.replace('?', ''))).filter(Boolean), d = this.tief(P, S), matt = o.akt && !(S.g === o.akt || S.g === 'R' + o.akt); if (o.klein) { const E = this.eck(S, 0, 1, d, sx, sy); flaeche(E, U ? '#fff' : '#D8D2C6'); if (U) rand(E, '#777', .8); continue; }
       g.globalAlpha = matt ? .38 : 1; if (!A.length) { const E = this.eck(S, .004, .996, d - .5, sx, sy); flaeche(E, F.r, 3); if (U) rand(E, '#bbb', 1); g.globalAlpha = 1; continue; }
-      A.forEach((a, i) => { if (o.nur) g.globalAlpha = o.nur.has(S.i + ':' + i) ? 1 : a.k === 'aktion' ? .4 : .6; const n = A.length, f = Math.min(.45 / S.l, .04 / n), E = this.eck(S, i / n + f, (i + 1) / n - f, d - .5, sx, sy), B = this.kasten(P, S, i, sx, sy); flaeche(E, U ? '#fff' : a.f, U ? 0 : 3); if (U || K) rand(E, F.l, 1); if (U || o.ruhig && a.k === 'aktion') return; const q = o.namen && (S.w % 90 ? schraeg(a, S, B, n, d) : name(a, B)), len = Math.hypot(S.ux * sx, S.uy * sy) * S.l / n, dk = Math.hypot(S.nx * sx, S.ny * sy) * d; LPlan.malArt(g, a, q && q.x || B.mx, q && q.y || B.my, q ? q.s : Math.min(len * .84, dk * .8, o.gr || 26), o.neu); }); g.globalAlpha = 1;
+      A.forEach((a, i) => { if (o.nur) g.globalAlpha = o.nur.has(S.i + ':' + i) ? 1 : a.k === 'aktion' ? .5 : .82; const n = A.length, f = Math.min(.45 / S.l, .04 / n), E = this.eck(S, i / n + f, (i + 1) / n - f, d - .5, sx, sy), B = this.kasten(P, S, i, sx, sy); flaeche(E, U ? '#fff' : a.f, U ? 0 : 3); if (U || K) rand(E, F.l, 1); if (U || o.ruhig && a.k === 'aktion') return; const q = o.namen && (S.w % 90 ? schraeg(a, S, B, n, d) : name(a, B)), len = Math.hypot(S.ux * sx, S.uy * sy) * S.l / n, dk = Math.hypot(S.nx * sx, S.ny * sy) * d; LPlan.malArt(g, a, q && q.x || B.mx, q && q.y || B.my, q ? q.s : Math.min(len * .84, dk * .8, o.gr || 26), o.neu); }); g.globalAlpha = 1;
     }
     if (o.text !== false) {
       const s = clamp(Math.min(sx, sy) * (P.frei ? 4.6 : 5.2), 9, o.namen ? 22 : 16); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = F.t;
@@ -11690,9 +11698,13 @@ const LPlan = {
     const G = Grund.mal(g, P, w, h, { stil: st.foto ? 'karte' : 'umriss', Z: W.bis(), text: false, gr: gross ? 34 : 21, nur, ruhig: 1, dick: gross ? 5 : 3.2, spur: gross ? 6.5 : 4 }), d = gross ? clamp(Math.sqrt(w * h / Math.max(7, O.length)) * .3, 46, 70) : clamp(Math.sqrt(w * h / Math.max(6, O.length)) * .34, 26, 42), L = Grund.verteil(G, W.R, d);
     /* Start: das Fabelwesen. Der Weg endet bei der letzten Sache – zur Kasse geht es zusammen mit den Eltern */
     const im = st.W.get(k.id), s = gross ? 80 : Math.min(h * .17, 46), y0 = h - s - 3, ex = W.Z[0][0] * G.sx, kx = W.Z[W.Z.length - 1][0] * G.sx, r = kx >= ex ? -1 : 1, xs = clamp(ex + r * s * .62, s / 2 + 3, w - s / 2 - 3), start = () => { if (im) { const z = Math.min(s / im.width, s / im.height); g.drawImage(im, xs - im.width * z / 2, y0 + s - im.height * z, im.width * z, im.height * z); } else { g.fillStyle = c; g.beginPath(); g.arc(xs, y0 + s / 2, s * .4, 0, 7); g.fill(); g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; Bz.ft(g, s * .42, 800); g.fillText((k.n || '?')[0].toUpperCase(), xs, y0 + s * .52); g.textAlign = 'left'; g.textBaseline = 'alphabetic'; } };
-    if (gross) start(); for (const p of L) { p.x = clamp(p.x, d / 2 + 4, w - d / 2 - 4); p.y = clamp(p.y, d / 2 + 4, h - d / 2 - 4); }
-    Grund.pfeile(g, G.L || [], gross ? 88 : 70, gross ? 11 : 7, st.foto ? '#C0392B' : '#333', st.foto ? '#F8EBCB' : '#fff', (x, y) => L.every(p => Math.hypot(p.x - x, p.y - y) > d / 2 + (gross ? 15 : 9)) && Math.hypot(xs - x, y0 + s / 2 - y) > s * .55);
-    for (const p of L) { const q = d * .76, ring = () => { g.beginPath(); g.arc(p.x, p.y, d / 2, 0, 7); }; g.save(); ring(); g.fillStyle = '#fff'; g.fill(); g.clip(); Bz.pic(g, p.o.i, p.x - q / 2, p.y - q / 2, q, q, st); g.restore(); ring(); g.strokeStyle = st.foto ? c : '#333'; g.lineWidth = gross ? 3.4 : 2.4; g.stroke(); }
+    if (gross) start(); const rein = p => { p.x = clamp(p.x, d / 2 + 4, w - d / 2 - 4); p.y = clamp(p.y, d / 2 + 4, h - d / 2 - 4); }; L.forEach(rein);
+    /* liegen zwei Bilder übereinander (ein kleiner Tisch, zwei Regale Rücken an Rücken), rücken sie auseinander, bis man beide ganz sieht */
+    { const A = L.map(p => [p.x, p.y]); for (let v = 0; v < 90; v++) { let ruhe = true; for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) { const a = L[i], b = L[j]; let dx = b.x - a.x, dy = b.y - a.y, m = Math.hypot(dx, dy); if (m >= d * 1.03) continue; ruhe = false; if (m < 1) { dx = 1; dy = .3; m = 1.05; } const s = (d * 1.04 - m) / 2 * .6; a.x -= dx / m * s; a.y -= dy / m * s; b.x += dx / m * s; b.y += dy / m * s; } L.forEach(rein); if (ruhe) break; }
+      /* wer weit rücken musste, zeigt mit einem Strich auf seinen Platz */
+      L.forEach((p, i) => { const [x, y] = A[i]; if (Math.hypot(p.x - x, p.y - y) < d * .56) return; g.strokeStyle = st.foto ? c : '#333'; g.lineWidth = gross ? 3 : 2; g.beginPath(); g.moveTo(p.x, p.y); g.lineTo(x, y); g.stroke(); g.beginPath(); g.arc(x, y, gross ? 5 : 3.4, 0, 7); g.fillStyle = st.foto ? c : '#333'; g.fill(); }); }
+    Grund.pfeile(g, G.L || [], gross ? 88 : 70, gross ? 11 : 7, st.foto ? '#C0392B' : '#333', '#fff', (x, y) => L.every(p => Math.hypot(p.x - x, p.y - y) > d / 2 + (gross ? 15 : 9)) && Math.hypot(xs - x, y0 + s / 2 - y) > s * .55);
+    for (const p of L) { const q = d * .78, ring = () => { g.beginPath(); g.arc(p.x, p.y, d / 2, 0, 7); }; g.save(); ring(); g.fillStyle = '#fff'; g.fill(); g.clip(); if (!Bz.rundum(g, p.o.i, p.x, p.y, d, st)) Bz.pic(g, p.o.i, p.x - q / 2, p.y - q / 2, q, q, st); g.restore(); ring(); g.strokeStyle = st.foto ? c : '#333'; g.lineWidth = gross ? 3.4 : 2.4; g.stroke(); }
     for (const p of L) { const n = N.get(p.o.i); if (n) this.zahl(g, n, clamp(p.x - d * .4, 9, w - 9), clamp(p.y - d * .4, 9, h - 9), gross ? 13 : 8.5, c, st.foto); }
     if (!gross) start(); g.restore();
   },
@@ -28009,7 +28021,7 @@ ACT.bhSet = () => Url.gate(() => {
    „Drucken“ ruft den Druck-Dialog des Geräts. Die iPhone-App vom Home-Bildschirm hat keinen (der Aufruf verpufft dort ohne Meldung):
    dort geht das fertige PDF ins Teilen-Menü, in dem „Drucken“ steht. „Teilen“ gibt das PDF auch sonst weiter (Familie, Dateien).
    Beim Drucken ist alles andere ausgeblendet (@media print in style.css). */
-const PRN = { W: 1123, H: 794, M: 38, S: 2.2 };          // A4 quer in Bildpunkten (96 je Zoll), Rand 10 mm, Schärfe der Bilder
+const PRN = { W: 1123, H: 794, M: 38, S: 3 };          // A4 quer in Bildpunkten (96 je Zoll), Rand 10 mm, Schärfe: 3 = 288 Punkte je Zoll
 const Prn = {
   mon(off) { return Dt.add(Dt.weekStart(Dt.today()), 7 * (off || 0)); },
   days(mon) { return [0, 1, 2, 3, 4, 5, 6].map(i => Dt.add(mon, i)); },
@@ -28135,7 +28147,7 @@ const Prn = {
     { let fx = X0; const fy = YB - 17; ft(11); x.fillStyle = '#777'; x.textAlign = 'right'; x.fillText('Stand ' + Dt.fmt(Dt.today(), 'dm') + ' ' + Dt.today().slice(0, 4), X0 + W, fy + 12.5); x.textAlign = 'left'; for (const f of pg.foot || []) { if (f.dot) { disc(fx + 7.5, fy + 8, 7.5, f.dot, 9.5); fx += 20; } ft(12); x.fillStyle = '#333'; x.fillText(f.t, fx, fy + 12.5); fx += x.measureText(f.t).width + 14; } }
     return cv;
   },
-  jpeg(cv) { return new Promise(res => { try { cv.toBlob(b => { if (!b) { res(null); return; } b.arrayBuffer().then(a => res({ bytes: new Uint8Array(a), w: cv.width, h: cv.height }), () => res(null)); }, 'image/jpeg', .92); } catch (e) { res(null); } }); },
+  jpeg(cv) { return new Promise(res => { try { cv.toBlob(b => { if (!b) { res(null); return; } b.arrayBuffer().then(a => res({ bytes: new Uint8Array(a), w: cv.width, h: cv.height }), () => res(null)); }, 'image/jpeg', .93); } catch (e) { res(null); } }); },
   /* PDF im Gerät bauen: je Seite ein Bild auf A4 quer (oder hoch) – ein paar Zeilen PDF um die Bilddaten, keine Bibliothek nötig */
   pdf(js, title, hoch) {
     const enc = new TextEncoder(), parts = [], offs = []; let len = 0;
