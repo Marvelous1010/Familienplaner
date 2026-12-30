@@ -1,4 +1,4 @@
-<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Probe Text</title><style>body{font:13px/1.35 system-ui;margin:10px}p{margin:2px 0}b.k{color:#a33}</style></head><body><div id="l" aria-hidden="true" style="columns:2;font-size:11.5px;line-height:1.3"></div><p id="e">läuft</p><script>
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Probe Text</title><style>body{margin:6px;font:12px system-ui}canvas{display:block}</style></head><body><canvas id="c"></canvas><p id="e">läuft</p><script>
 const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ß/g, 'ss').trim();
 const pad = n => String(n).padStart(2, '0');
 /* ===== PDF in der App: ansehen und als Text lesen =====
@@ -24,17 +24,44 @@ const Pdf = {
    Tabellen bleiben ein Bild aus dem Original ({ k: 'b' }), damit in keiner Dosierung etwas verrutscht.
    Ein Absatz: { k: 'h' Kapitel, 'u' Zwischenüberschrift, 'l' Aufzählung, 'p' Text, 'b' Bild, t: Text (fett zwischen \u0001 und \u0002), s: Seite, y: Höhe, r: Ausschnitt } */
 const Zt = {
-  PUNKT: /^([•●▪■◦○◆►▸‣∙·–—\-*➢➔→]|\uf0b7|\uf0a7|\u2022|o(?=\s*$))\s*$/,
+  PUNKT: /^([•●▪■◦○◆►▸‣∙·–—−‒⁃\-*➢➔→]|\uf0b7|\uf0a7|\u2022|o(?=\s*$))\s*$/,
   /* Kapitel 1 bis 6, so wie es die EU-Vorlage festlegt */
   KAP: /^\s*([1-6])\s*[.)]?\s*(was\s+(ist|sind|enth|sollten|m(ü|ue)ssen|in)|wie\s+(ist|sind|wird|werden|soll)|wof(ü|ue)r|welche\s+nebenwirkungen|nebenwirkungen|inhalt\s+der|weitere\s+(info|ang)|aufbewahrung|anwendung)/i,
   async stuecke(p, n) {
-    const v = p.getViewport({ scale: 1 }), T = v.transform, tc = await p.getTextContent(), F = {}, o = []; try { await p.getOperatorList(); } catch (e) { }
+    const v = p.getViewport({ scale: 1 }), T = v.transform, tc = await p.getTextContent(), F = {}, o = []; let li = { H: [], V: [] }; try { li = this.linien(await p.getOperatorList(), T); } catch (e) { }
     const fett = f => { if (f in F) return F[f]; let r = [false, f]; try { const x = p.commonObjs.get(f); if (x) r = [!!(x.bold || x.black || /bold|black|heavy|demi|-bd|fett|medium/i.test(x.name || '')), String(x.name || f).replace(/^[A-Z]{6}\+/, '')]; } catch (e) { } return F[f] = r; };
     let leer = false; for (const i of tc.items) {
       if (!i.str) { if (i.hasEOL) leer = true; continue; } if (!i.str.trim()) { leer = true; continue; } const l = leer || /^\s/.test(i.str); leer = !!i.hasEOL || /\s$/.test(i.str); const t = i.transform, a = T[0] * t[0] + T[2] * t[1], b = T[1] * t[0] + T[3] * t[1], c = T[0] * t[2] + T[2] * t[3], d = T[1] * t[2] + T[3] * t[3], s = Math.hypot(c, d); if (a <= 0 || Math.abs(b) > Math.abs(a) * .2 || s < 2) continue;
       const x = T[0] * t[4] + T[2] * t[5] + T[4], y = T[1] * t[4] + T[3] * t[5] + T[5]; o.push({ p: n, x0: x, x1: x + i.width, y, s, t: i.str.replace(/[\u00a0\u2000-\u200b\u202f]/g, ' ').replace(/\u00ad/g, ''), f: fett(i.fontName)[0], fn: fett(i.fontName)[1], i: o.length, l });
     }
-    return { S: o, W: v.width, H: v.height };
+    return { S: o, W: v.width, H: v.height, T: this.gitter(li) };
+  },
+  /* waagerechte und senkrechte Linien einer Seite, in Punkten von oben links */
+  linien(L, T) {
+    const O = { save: 10, restore: 11, transform: 12, ende: 28, form: 74, formz: 75, pfad: 91 }, H = [], V = [], mal = (a, b) => [a[0] * b[0] + a[2] * b[1], a[1] * b[0] + a[3] * b[1], a[0] * b[2] + a[2] * b[3], a[1] * b[2] + a[3] * b[3], a[0] * b[4] + a[2] * b[5] + a[4], a[1] * b[4] + a[3] * b[5] + a[5]]; let m = T, K = [];
+    const strich = (a, b, c, d) => { const x0 = m[0] * a + m[2] * b + m[4], y0 = m[1] * a + m[3] * b + m[5], x1 = m[0] * c + m[2] * d + m[4], y1 = m[1] * c + m[3] * d + m[5]; if (Math.abs(y0 - y1) < .9 && Math.abs(x0 - x1) > 9) H.push([(y0 + y1) / 2, Math.min(x0, x1), Math.max(x0, x1)]); else if (Math.abs(x0 - x1) < .9 && Math.abs(y0 - y1) > 5) V.push([(x0 + x1) / 2, Math.min(y0, y1), Math.max(y0, y1)]); };
+    for (let i = 0; i < L.fnArray.length; i++) {
+      const f = L.fnArray[i], a = L.argsArray[i]; if (f === O.save) K.push(m); else if (f === O.restore) m = K.pop() || T; else if (f === O.transform) m = mal(m, a); else if (f === O.form) { K.push(m); if (a && a[0]) m = mal(m, a[0]); } else if (f === O.formz) m = K.pop() || T;
+      else if (f === O.pfad && a[0] !== O.ende && a[1] && a[1][0] && a[1][0].length && H.length + V.length < 6000) { const D = a[1][0]; let x = 0, y = 0, sx = 0, sy = 0; for (let j = 0; j < D.length;) { const c = D[j++]; if (c === 0) { x = sx = D[j++]; y = sy = D[j++]; } else if (c === 1) { const u = D[j++], w = D[j++]; strich(x, y, u, w); x = u; y = w; } else if (c === 2) { j += 4; x = D[j++]; y = D[j++]; } else if (c === 3) { j += 2; x = D[j++]; y = D[j++]; } else if (c === 4) { strich(x, y, sx, sy); x = sx; y = sy; } else break; } }
+    }
+    return { H, V };
+  },
+  /* Tabellen mit Linien: zusammenhängende Striche, die mindestens zwei Spalten bilden → [x0, y0, x1, y1] */
+  gitter({ H, V }) {
+    if (V.length < 2 || H.length < 2) return []; const eins = (L, z) => { const o = []; for (const l of L.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1])) { const v = o.find(q => Math.abs(q[0] - l[0]) < 2.2 && l[1] < q[2] + 3.5 && l[2] > q[1] - 3.5); if (v) { v[1] = Math.min(v[1], l[1]); v[2] = Math.max(v[2], l[2]); } else o.push([...l]); } return o; }, h = eins(H), v = eins(V), n = h.length + v.length; if (n > 700) return [];
+    const eltern = [...Array(n).keys()], wurzel = i => { while (eltern[i] !== i) i = eltern[i] = eltern[eltern[i]]; return i; }; h.forEach((a, i) => v.forEach((b, j) => { if (b[0] > a[1] - 3 && b[0] < a[2] + 3 && a[0] > b[1] - 3 && a[0] < b[2] + 3) eltern[wurzel(i)] = wurzel(h.length + j); })); const G = new Map(); for (let i = 0; i < n; i++) { const w = wurzel(i); if (!G.has(w)) G.set(w, { h: [], v: [] }); if (i < h.length) G.get(w).h.push(h[i]); else G.get(w).v.push(v[i - h.length]); }
+    const o = []; for (const g of G.values()) { if (g.h.length < 2 || g.v.length < 1) continue; const x0 = Math.min(...g.h.map(a => a[1])), x1 = Math.max(...g.h.map(a => a[2])), y0 = Math.min(...g.h.map(a => a[0]), ...g.v.map(a => a[1])), y1 = Math.max(...g.h.map(a => a[0]), ...g.v.map(a => a[2])); if (x1 - x0 < 60 || y1 - y0 < 14) continue; const innen = g.v.filter(a => a[0] > x0 + 12 && a[0] < x1 - 12 && a[2] - a[1] > Math.min(16, (y1 - y0) * .5)); if (innen.length) o.push([x0, y0, x1, y1]); }
+    return o.filter(a => !o.some(b => b !== a && b[0] <= a[0] + 1 && b[1] <= a[1] + 1 && b[2] >= a[2] - 1 && b[3] >= a[3] - 1 && (b[2] - b[0]) * (b[3] - b[1]) > (a[2] - a[0]) * (a[3] - a[1]) + 1));
+  },
+  /* Text, der in einer solchen Tabelle steht, wird ein einziges Stück: ein Ausschnitt aus dem Original */
+  bilden(Z, p, T) {
+    let o = Z; for (const g of T) { const d = o.filter(z => !z.b && (z.x0 + z.x1) / 2 > g[0] - 1 && (z.x0 + z.x1) / 2 < g[2] + 1 && z.y > g[1] - 1 && z.y < g[3] + 2); if (d.length < 4 || d.reduce((n, z) => n + z.t.length, 0) > 5000 || g[3] - g[1] > 780 && g[2] - g[0] > 500) continue; const weg = new Set(d); o = o.filter(z => !weg.has(z)).concat(this.ausschnitt(d, p, g)); } return o;
+  },
+  ausschnitt(d, p, g) { const x0 = Math.min(...d.map(z => z.mx == null ? z.x0 : Math.min(z.mx, z.x0)), g ? g[0] : 1e9), x1 = Math.max(...d.map(z => z.x1), g ? g[2] : 0), y0 = Math.min(...d.map(z => z.y - z.s), g ? g[1] : 1e9), y1 = Math.max(...d.map(z => z.y + z.s * .35), g ? g[3] : 0), t = this.hoch(d).map(z => z.t).join(' '); return { p, x0, x1, y: y0 + d[0].s, s: d[0].s, t, T: [[t, false]], j: Math.min(...d.map(z => z.j)), i: d[0].i, b: { k: 'b', s: p, y: y0, r: [x0 - 4, y0 - 4, x1 - x0 + 8, y1 - y0 + 8], t } }; },
+  /* Stehen links und rechts immer auf derselben Höhe neue Absätze, ist es keine Seite mit zwei Spalten, sondern eine Tabelle ohne Linien */
+  reihen(l, r) {
+    if (l.length < 3 || r.length < 3) return false; const luecken = A => { const y = this.hoch(A).map(z => z.y), d = y.slice(1).map((v, i) => v - y[i]).filter(v => v > 2).sort((a, b) => a - b), p = d[Math.floor(d.length * .25)] || 10, o = []; for (let i = 1; i < y.length; i++) if (y[i] - y[i - 1] > p * 1.32) o.push([y[i - 1], y[i]]); return o; }, a = luecken(l), b = luecken(r); if (a.length + b.length < 5) return false;
+    const n = a.filter(x => b.some(y => Math.abs(x[1] - y[1]) < 2.5)).length; return n >= 3 && n >= Math.max(a.length, b.length) * .7;
   },
   /* Manche Zettel sind ganz in einer kräftigen Schrift gesetzt: Fett ist nur, was fetter ist als die Grundschrift */
   grund(S) { const n = {}; let a = 0, f = 0; for (const s of S) for (const x of s.S) { a += x.t.length; if (x.f) f += x.t.length; n[x.fn] = (n[x.fn] || 0) + x.t.length; } if (f < a * .6) return; const g = Object.keys(n).sort((x, y) => n[y] - n[x])[0]; for (const s of S) for (const x of s.S) if (x.fn === g || n[x.fn] > a * .3) x.f = false; },
@@ -48,7 +75,7 @@ const Zt = {
   marken(Z) {
     const o = [], weg = new Set(); for (const z of Z) if (/^[®™*]$/.test(z.t.trim())) weg.add(z); else if (/^\s*[1-6]\.?\s*$/.test(z.t)) { const r = Z.filter(q => q !== z && q.x0 > z.x0 && q.x0 - z.x1 < 60 && q.s < z.s * .8 && q.y > z.y - z.s * 1.25 && q.y < z.y + q.s * .6 && /\p{L}/u.test(q.t)).sort((a, b) => a.y - b.y || a.x0 - b.x0)[0]; if (r) { r.T.unshift([z.t.trim().replace('.', '') + '. ', r.f]); r.t = z.t.trim().replace('.', '') + '. ' + r.t; weg.add(z); } }
     for (const z of Z) if (!weg.has(z)) if (this.PUNKT.test(z.t) || /^\s*(\d{1,2}\s*[.)]|[a-z]\))\s*$/.test(z.t)) { const r = Z.filter(q => q !== z && Math.abs(q.y - z.y) < z.s * .45 && q.x0 > z.x0 && q.x0 - z.x1 < Math.max(46, z.s * 5)).sort((a, b) => a.x0 - b.x0)[0]; if (r && !weg.has(r) && !r.m) { r.m = (this.PUNKT.test(z.t) ? '•' : z.t.trim()); r.mx = z.x0; if (r.m !== '•') { r.T.unshift([r.m + ' ', r.f]); r.t = r.m + ' ' + r.t; } weg.add(z); } }
-    for (const z of Z) if (!weg.has(z)) { const m = /^\s*([•●▪■◦○◆►▸‣∙➢➔]|\uf0b7|\uf0a7|[–—-](?=\s))\s*/.exec(z.t); if (m && !z.m && z.t.length > m[0].length) { z.m = '•'; let k = m[0].length; z.t = z.t.slice(k); while (k > 0 && z.T.length) { const e = z.T[0]; if (e[0].length <= k) { k -= e[0].length; z.T.shift(); } else { e[0] = e[0].slice(k); k = 0; } } } o.push(z); } return o;
+    for (const z of Z) if (!weg.has(z)) { const m = /^\s*([•●▪■◦○◆►▸‣∙➢➔⁃]|\uf0b7|\uf0a7|[–—−‒-](?=\s))\s*/.exec(z.t); if (m && !z.m && z.t.length > m[0].length) { z.m = '•'; let k = m[0].length; z.t = z.t.slice(k); while (k > 0 && z.T.length) { const e = z.T[0]; if (e[0].length <= k) { k -= e[0].length; z.T.shift(); } else { e[0] = e[0].slice(k); k = 0; } } } o.push(z); } return o;
   },
   hoch(Z) { return Z.slice().sort((a, b) => Math.abs(a.y - b.y) < Math.min(a.s, b.s) * .4 ? a.x0 - b.x0 : a.y - b.y); },
   /* Spalten finden und nacheinander lesen: eine Lücke von oben nach unten, die rechts und links genug Zeilen hat. Was darüber hinweggeht (Titel, Kästen), teilt die Seite in Abschnitte */
@@ -58,7 +85,7 @@ const Zt = {
       const l = [], r = [], q = []; for (const z of Z) (Math.min(z.x0, z.mx == null ? 1e9 : z.mx) < x - 1.5 && z.x1 > x + 1.5 ? q : z.x1 <= x + 1.5 ? l : r).push(z); if (l.length < 6 || r.length < 6) continue; const zl = A => A.reduce((n, z) => n + z.t.length, 0) / A.length; if (zl(l) < 13 || zl(r) < 13) continue;
       const o = Math.max(Math.min(...l.map(z => z.y)), Math.min(...r.map(z => z.y))), u = Math.min(Math.max(...l.map(z => z.y)), Math.max(...r.map(z => z.y))); if (u - o < 60) continue; const D = A => A.filter(z => z.y >= o - 2 && z.y <= u + 2).length, w = Math.min(D(l), D(r)) - D(q) * 1.2 - q.length * .05; if (w < 5) continue; if (!G || w > G.w + .01) G = { w, x, e: x }; else if (Math.abs(w - G.w) <= .01 && x - G.e < 3) G.e = x;
     }
-    if (!G) return einz(); const x = (G.x + G.e) / 2, o = [], quer = z => Math.min(z.x0, z.mx == null ? 1e9 : z.mx) < x - 1.5 && z.x1 > x + 1.5; let li = [], re = [], Q = []; const spalten = () => { if (li.length) o.push(...this.ordnen(li, tief + 1)); if (re.length) o.push(...this.ordnen(re, tief + 1)); li = []; re = []; }, breit = () => { if (Q.length) o.push(...this.ordnen(Q, 9)); Q = []; };
+    if (!G) return einz(); const x = (G.x + G.e) / 2, o = [], quer = z => Math.min(z.x0, z.mx == null ? 1e9 : z.mx) < x - 1.5 && z.x1 > x + 1.5; let li = [], re = [], Q = []; const spalten = () => { if (this.reihen(li, re)) { o.push(...this.ordnen([this.ausschnitt(li.concat(re), li[0].p)], 9)); li = []; re = []; return; } if (li.length) o.push(...this.ordnen(li, tief + 1)); if (re.length) o.push(...this.ordnen(re, tief + 1)); li = []; re = []; }, breit = () => { if (Q.length) o.push(...this.ordnen(Q, 9)); Q = []; };
     /* Zeilen, die nur bis zur Mitte reichen, aber zu einem breiten Absatz gehören (letzte Zeile, Aufzählung), bleiben beim Absatz */
     const L = this.hoch(Z), oben = L.filter(z => !quer(z) && z.x0 > x).map(z => z.y);
     for (const z of L) { if (quer(z)) { spalten(); Q.push(z); continue; } const v = Q[Q.length - 1]; if (v && z.x0 < x && z.y - v.y < z.s * 2.1 && !oben.some(y => Math.abs(y - z.y) < z.s * 1.2)) { Q.push(z); continue; } breit(); (z.x0 >= x - 1.5 ? re : li).push(z); } spalten(); breit(); return o;
@@ -67,11 +94,11 @@ const Zt = {
   rand(z, W, H, wdh) { const t = z.t.trim(); return wdh.has(norm(t).replace(/\d+/g, '#') + '|' + Math.round(z.y / 6)) || (z.y < H * .06 || z.y > H * .93) && /^(seite\s*)?\d{1,3}(\s*(von|\/|\|)\s*\d{1,3})?$/i.test(t) || /^[\d\s\-_/.|]{6,}$/.test(t) && t.replace(/\D/g, '').length > 5 && !/\d{2,5}\s*[-/]\s*\d{4,}|^0\d+/.test(t) || /^[A-Z]{0,3}\d{4,}[A-Z]{0,3}([-/ ][A-Z\d]{1,6}){0,3}$/.test(t) && !/^\d{5}$/.test(t) || /^(fortsetzung|bitte wenden|(siehe )?r(ü|ue)ckseite|weiter auf)\b.{0,40}$/i.test(t); },
   fett(T) { let s = '', an = false; for (const [t, f] of T) { if (f !== an && t.trim()) { s += f ? '\u0001' : '\u0002'; an = f; } s += t; } return s + (an ? '\u0002' : ''); },
   /* zwei Zeilen zusammensetzen: Trennstrich am Ende weg, außer es ist ein echter („Schmerz- und“, „E-“) */
-  an(a, b) { const m = /(\p{L}+)-(\u0002?)\s*$/u.exec(a), n = /^\u0001?\s*(\p{L}+)/u.exec(b); if (m && n) { if (/^(und|oder|bzw|sowie|noch|als)$/i.test(n[1])) return a.trimEnd() + ' ' + b.trimStart(); if (/^\p{Ll}/u.test(n[1]) && m[1].length > 1) return a.replace(/-(\u0002?)\s*$/, '$1') + b.trimStart(); return a.trimEnd() + b.trimStart(); } return a.trimEnd() + (/[/–]$/.test(a) && !/\s[/–]$/.test(a) ? '' : ' ') + b.trimStart(); },
+  an(a, b) { const m = /(\p{L}+)-(\u0002?)\s*$/u.exec(a), n = /^\u0001?\s*(\p{L}+)/u.exec(b); if (m && n) { if (/^(und|oder|bzw|sowie|noch|als)$/i.test(n[1])) return a.trimEnd() + ' ' + b.trimStart(); if (/^\p{Ll}/u.test(n[1]) && m[1].length > 1) return a.replace(/-(\u0002?)\s*$/, '$1') + b.trimStart(); return a.trimEnd() + b.trimStart(); } return a.trimEnd() + (/[\d)]-$/.test(a) && /^\p{Lu}/u.test(b) || /[/–]$/.test(a) && !/\s[/–]$/.test(a) ? '' : ' ') + b.trimStart(); },
   /* Tabellen: mehrere Zeilen nacheinander mit großen Lücken darin → ein Ausschnitt */
   tafeln(L) {
     const R = []; for (const z of L) { const r = R[R.length - 1]; if (r && r[0].p === z.p && r[0].k === z.k && Math.abs(r[0].y - z.y) < Math.min(r[0].s, z.s) * .45) r.push(z); else R.push([z]); }
-    const viel = R.map(r => r.length > 1 && r.some((z, i) => i && z.x0 - r[i - 1].x1 > Math.max(9, z.s * 1.5))), aus = new Map();
+    const viel = R.map(r => r.length > 1 && !r.some(z => z.b) && r.some((z, i) => i && z.x0 - r[i - 1].x1 > Math.max(9, z.s * 1.5))), aus = new Map();
     for (let i = 0; i < R.length; i++) {
       if (!viel[i]) continue; let e = i, n = 1; for (let j = i + 1; j < R.length && j - e < 5; j++) { if (R[j][0].p !== R[i][0].p || R[j][0].k !== R[i][0].k || R[j][0].y - R[j - 1][0].y > R[j][0].s * 3.4) break; if (viel[j]) { e = j; n++; } else if (R[j][0].x1 - R[j][0].x0 > (R[j][0].k[1] - R[j][0].k[0]) * .86) break; } if (n < 2) continue;
       /* angefangene Zellen vor der ersten und nach der letzten Zeile gehören dazu */
@@ -84,14 +111,15 @@ const Zt = {
   absaetze(L) {
     const T = this.tafeln(L), P = []; let v = null, q = null, drin = null;
     for (const z of L) {
-      const ta = T.get(z); if (ta) { if (ta !== drin) { P.push(ta); drin = ta; } v = null; q = null; continue; } drin = null; const t = this.fett(z.T), voll = z.T.filter(x => x[0].trim()), f = voll.length > 0 && voll.every(x => x[1]), kap = this.KAP.exec(z.t), w = z.k[1] - z.k[0];
+      const ta = z.b || T.get(z); if (ta) { if (ta !== drin) { P.push(ta); drin = ta; } v = null; q = null; continue; } drin = null; const t = this.fett(z.T), voll = z.T.filter(x => x[0].trim()), f = voll.length > 0 && voll.every(x => x[1]), kap = this.KAP.exec(z.t), w = z.k[1] - z.k[0];
       let neu = !v || !q; if (!neu) {
-        const nah = z.p === v.p && z.k === v.k, dy = nah ? z.y - v.y : 0, satz = /[.:!?)]\s*\u0002?$/.test(q.t), kurz = v.x1 < v.k[1] - w * .16;
+        const nah = z.p === v.p && z.k === v.k, dy = nah ? z.y - v.y : 0, satz = /[.:!?)]\s*\u0002?$/.test(q.t), kurz = v.x1 < v.k[1] - w * .16, gr = /^[\p{Lu}\d(„]/u.test(z.t.trim()); if (nah && dy > 0 && dy < z.s * 1.62 && w > 90 && v.x1 < v.k[0] + w * .6 && gr && !satz && !z.m && !kap && q.k === 'p' && f === q.f && !/[-,]\u0002?$/.test(q.t)) { if (q.n > 1 && q.br || z.x1 < z.k[0] + w * .6 && q.n < 2) { q.t += '\n' + t; q.br = 1; q.n++; v = z; continue; } if (q.n < 2) q.kurz = 1; neu = true; }
+        if (!neu)
         neu = !!z.m || !!kap || nah && dy > Math.max(z.s, v.s) * 1.62 || nah && dy < -1 || Math.abs(z.s - v.s) > v.s * .16 || nah && Math.abs(dy) < z.s * .5 && z.x0 - v.x1 > z.s * 1.5 || f !== q.f && (q.f ? kurz || satz || q.n < 3 && !/[a-zäöüß,-]\u0002?$/.test(q.t) : f && (kurz || satz)) || satz && kurz || !nah && (satz || /^\p{Lu}/u.test(z.t.trim()) && !/[-,]\u0002?$/.test(q.t) && f !== q.f) || q.k === 'l' && z.x0 < q.x - 6 && (satz || /^\p{Lu}/u.test(z.t.trim()));
       }
       if (neu) { q = { k: kap ? 'h' : z.m === '•' ? 'l' : 'p', t, s: z.p, y: z.y - z.s, f, n: 1, x: z.x0, g: z.s, nr: kap ? +kap[1] : 0 }; P.push(q); } else { q.t = this.an(q.t, t); q.f = q.f && f; q.n++; } v = z;
     }
-    for (const p of P) if (p.k !== 'b') { p.t = p.t.replace(/\u0002(\s*)\u0001/g, '$1').replace(/[ \t]+/g, ' ').replace(/ ([,.;:!?)])(?=\s|\u0002|$)/g, '$1').trim(); const s = p.t.replace(/[\u0001\u0002]/g, ''); if (p.k === 'p' && p.f && s.length < 130 && !/[.,;]$/.test(s) && /\p{L}{3}/u.test(s)) p.k = 'u'; if (p.k === 'h' && (s.length > 170 || !p.f && /[.;]$/.test(s) && s.length > 110)) p.k = 'p'; }
+    for (const p of P) if (p.k !== 'b') { p.t = p.t.replace(/\u0002(\s*)\u0001/g, '$1').replace(/[ \t]+/g, ' ').replace(/ ?\n ?/g, '\n').replace(/ ([,.;:!?)])(?=\s|\u0002|$)/g, '$1').trim(); const s = p.t.replace(/[\u0001\u0002]/g, ''); if (p.k === 'p' && (p.f || p.kurz && s.length < 70) && s.length < 130 && !/[.,;]$/.test(s) && /\p{L}{3}/u.test(s)) p.k = 'u'; if (p.k === 'h' && (s.length > 170 || !p.f && /[.;]$/.test(s) && s.length > 110)) p.k = 'p'; }
     return P.filter(p => p.k === 'b' || p.t.replace(/[\u0001\u0002\s]/g, '').length > 1);
   },
   /* Die Kapitel stehen zweimal da, zuerst als Verzeichnis. Es zählt die Fundstelle, nach der wirklich Text kommt */
@@ -109,7 +137,7 @@ const Zt = {
   },
   /* alles zusammen → { K: Kapitel, P: Absätze, n: Seiten, z: Zeichen, st: 'JJJJ-MM', t: der ganze Text } */
   async lies(d) {
-    const S = []; for (let i = 1; i <= d.numPages; i++) S.push(await this.stuecke(await d.getPage(i), i)); this.grund(S); const Z = S.map(s => this.marken(this.stuecke2(s.S))), wdh = new Set(), da = new Map(); Z.forEach((l, i) => l.forEach(z => { const k = norm(z.t.trim()).replace(/\d+/g, '#') + '|' + Math.round(z.y / 6); if (z.y < S[i].H * .09 || z.y > S[i].H * .9) da.set(k, (da.get(k) || new Set()).add(i)); })); for (const [k, v] of da) if (v.size > 2 || v.size > 1 && d.numPages < 4) wdh.add(k);
+    const S = []; for (let i = 1; i <= d.numPages; i++) S.push(await this.stuecke(await d.getPage(i), i)); this.grund(S); const Z = S.map((s, i) => this.bilden(this.marken(this.stuecke2(s.S)), i + 1, s.T)), wdh = new Set(), da = new Map(); Z.forEach((l, i) => l.forEach(z => { const k = norm(z.t.trim()).replace(/\d+/g, '#') + '|' + Math.round(z.y / 6); if (z.y < S[i].H * .09 || z.y > S[i].H * .9) da.set(k, (da.get(k) || new Set()).add(i)); })); for (const [k, v] of da) if (v.size > 2 || v.size > 1 && d.numPages < 4) wdh.add(k);
     const sauber = (l, i) => l.filter(z => !this.rand(z, S[i].W, S[i].H, wdh)), bau = f => { const { P, mehr } = this.deutsch(this.absaetze(Z.flatMap((l, i) => f(sauber(l, i))))); return { P, K: this.kapitel(P), mehr }; };
     /* Spalten nach der Lage. Kommen die Kapitel so nicht der Reihe nach, gilt die Reihenfolge, in der sie im PDF stehen */
     let r = bau(l => this.ordnen(l)); const gut = x => x.K.filter(k => k.nr).length; if (gut(r) < 6) { const r2 = bau(l => { const L = l.slice().sort((a, b) => a.j - b.j), k = L.length ? [Math.min(...L.map(z => z.x0)), Math.max(...L.map(z => z.x1))] : [0, 0]; for (const z of L) z.k = k; return L; }); if (gut(r2) > gut(r)) r = r2; }
@@ -119,22 +147,23 @@ const Zt = {
   /* „zuletzt überarbeitet im November 2025“ → '2025-11' */
   stand(t) {
     const n = norm(t).replace(/\s+/g, ' '), D = [], such = (s, g) => { const w = n.slice(s, s + 90); let m = /(\d{1,2})?[. ]*(januar|februar|marz|maerz|april|mai|juni|juli|august|september|oktober|november|dezember|jan|feb|mrz|apr|jun|jul|aug|sep|sept|okt|nov|dez)\.? ?((?:19|20)\d\d)/.exec(w), y, o; if (m) { o = this.MON.findIndex(x => x.startsWith(m[2].replace('mae', 'ma').replace('mrz', 'mar').slice(0, 3))); y = +m[3]; } else if ((m = /(?:(\d{1,2})[./])?(0?[1-9]|1[0-2])[./-]((?:19|20)\d\d)/.exec(w))) { o = +m[2] - 1; y = +m[3]; } else if ((m = /((?:19|20)\d\d)[-/.](0[1-9]|1[0-2])/.exec(w))) { o = +m[2] - 1; y = +m[1]; } if (y > 1995 && y < 2100 && o >= 0 && m.index < 60) D.push([g, y + '-' + pad(o + 1)]); };
-    for (const m of n.matchAll(/zuletzt (uberarbeitet|ueberarbeitet|genehmigt|aktualisiert|gepruft|geandert)/g)) such(m.index + m[0].length, 2); if (!D.length) for (const m of n.matchAll(/\bstand( der information)?\b/g)) such(m.index + m[0].length, 1); return D.length ? D.sort((a, b) => b[0] - a[0] || (a[1] < b[1] ? 1 : -1))[0][1] : '';
+    for (const m of n.matchAll(/zuletzt (uberarbeitet|ueberarbeitet|bearbeitet|genehmigt|aktualisiert|gepruft|geandert)/g)) such(m.index + m[0].length, 2); if (!D.length) for (const m of n.matchAll(/\bstand( der information)?\b/g)) such(m.index + m[0].length, 1); return D.length ? D.sort((a, b) => b[0] - a[0] || (a[1] < b[1] ? 1 : -1))[0][1] : '';
   },
   /* Ist das wirklich eine Gebrauchsinformation? Wie viele der üblichen Fragen stehen drin (0 bis 7) */
   echt(t) { const n = norm(t); return [/gebrauchsinformation|packungsbeilage/, /wof(u|ue)r wird|anwendungsgebiet/, /(nicht|keinesfalls) (ein|an)(genommen|gewendet|zuwenden|zunehmen)|gegenanzeigen/, /nebenwirkungen/, /aufzubewahren|aufbewahrung|unzuganglich/, /wirkstoff|bestandteil/, /pharmazeutischer unternehmer|hersteller|zulassung/].filter(r => r.test(n)).length; }
 };
 
-/* feste Adressen; aus der Adresszeile nur Quelle, Packungsnummer (8 Ziffern) und Kapitel */
-const W = 'https://familienplaner.unlegal.workers.dev/laden?u=', L = document.getElementById('l'), fertig = t => document.getElementById('e').textContent = t;
+/* feste Adressen; aus der Adresszeile nur Quelle, Packungsnummern (8 Ziffern) */
+const W = 'https://familienplaner.unlegal.workers.dev/laden?u=', B = [], fertig = t => { malen(); document.getElementById('e').textContent = t; };
 const hol = async u => new Uint8Array(await (await fetch(W + encodeURIComponent(u))).arrayBuffer());
 const Q = { d: p => 'https://das.docmorris.de/catalog/leaflets/' + p + '-beipackzettel.pdf', a: p => 'https://www.apondo.de/images/products/apondo/beipackzettel/' + p + '.pdf' };
 const PZ = ['d01430346','d16538227','a16538227','d09440195','d01126111','a01126111','d00010808','d00999848','d01578675','a01578675','d00514644','d07463832','a07463832','d10192710','d10203603','a10203603'];
-const zeig = (t, c) => { const p = document.createElement('p'); if (c) p.className = c; p.textContent = t; L.appendChild(p); };
+const zeig = (t, f) => B.push([t, f]);
+function malen() { const c = document.getElementById('c'), g = c.getContext('2d'), SP = 3, BR = 640, F = 12, H = 14.5; const hoehe = b => b[0] instanceof HTMLCanvasElement ? b[0].height * Math.min(1, (BR - 20) / b[0].width) + 6 : H, ges = B.reduce((n, b) => n + hoehe(b), 0), je = Math.max(300, ges / SP + 60); c.width = SP * BR; c.height = Math.ceil(je) + 40; g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.font = F + 'px system-ui, sans-serif'; let x = 6, y = 14; for (const b of B) { const h = hoehe(b); if (y + h > je + 20) { x += BR; y = 14; } if (b[0] instanceof HTMLCanvasElement) { const k = Math.min(1, (BR - 20) / b[0].width); g.drawImage(b[0], x + 8, y - 8, b[0].width * k, b[0].height * k); g.strokeStyle = '#c33'; g.strokeRect(x + 8, y - 8, b[0].width * k, b[0].height * k); } else { g.fillStyle = b[1] || '#000'; g.fillText(b[0], x, y, BR - 14); } y += h; } }
 (async () => { try {
-  const h = /^#([kv])([da])(\d{8})$/.exec(location.hash), zu = [];
-  if (h) { const t0 = Date.now(), d = await Pdf.auf(await hol(Q[h[2]](h[3]))), r = await Zt.lies(d); zeig(h[2] + h[3] + ' · ' + r.n + ' Seiten · ' + r.z + ' Zeichen · Stand ' + r.st + ' · echt ' + Zt.echt(r.t) + '/7 · ' + (Date.now() - t0) + ' ms'); for (const k of r.K) { zeig('=== ' + k.nr + ' ' + k.t + ' (' + k.P.length + ')'); for (const p of k.P) { const t = p.t.replace(/\u0001/g, '‹').replace(/\u0002/g, '›'); zeig(p.k + p.s + '| ' + (h[1] === 'v' || t.length < 110 ? t : t.slice(0, 62) + ' … ' + t.slice(-40) + ' [' + t.length + ']')); } } return fertig('fertig'); }
-  for (const x of PZ) { try { const t0 = Date.now(), u8 = await hol(Q[x[0]](x.slice(1))); if (String.fromCharCode(...u8.slice(0, 4)) !== '%PDF') { zeig(x + ' kein PDF'); continue; } const d = await Pdf.auf(u8), r = await Zt.lies(d); zeig(x + ' · ' + r.n + ' S. · ' + Math.round(u8.length / 1024) + ' KB · ' + r.z + ' Z. · Stand ' + (r.st || '?') + ' · echt ' + Zt.echt(r.t) + ' · Kapitel ' + r.K.map(k => k.nr + ':' + k.P.length).join(' ') + ' · Bilder ' + r.P.filter(p => p.k === 'b').length + ' · ' + (Date.now() - t0) + ' ms'); } catch (e) { zeig(x + ' Fehler ' + e.message); } }
+  const h = /^#([kv])([da])(\d{8})$/.exec(location.hash);
+  if (h) { const t0 = Date.now(), d = await Pdf.auf(await hol(Q[h[2]](h[3]))), r = await Zt.lies(d); zeig(h[2] + h[3] + ' · ' + r.n + ' Seiten · ' + r.z + ' Zeichen · Stand ' + r.st + ' · echt ' + Zt.echt(r.t) + '/7 · mehr ' + r.mehr + ' · ' + (Date.now() - t0) + ' ms', '#06c'); for (const k of r.K) { zeig('=== ' + k.nr + ' ' + k.t + ' (' + k.P.length + ')', '#c33'); for (const p of k.P) { if (p.k === 'b') { zeig('b' + p.s + '| Ausschnitt ' + p.r.map(Math.round), '#a0a'); zeig(await Pdf.bild(d, p.s, 1.35, p.r)); continue; } const t = p.t.replace(/\u0001/g, '‹').replace(/\u0002/g, '›').replace(/\n/g, ' ⏎ '); zeig(p.k + p.s + '| ' + (h[1] === 'v' || t.length < 104 ? t : t.slice(0, 58) + ' … ' + t.slice(-38) + ' [' + t.length + ']'), p.k === 'u' ? '#085' : p.k === 'l' ? '#555' : '#000'); } } return fertig('fertig'); }
+  for (const x of PZ) { try { const t0 = Date.now(), u8 = await hol(Q[x[0]](x.slice(1))); if (String.fromCharCode(...u8.slice(0, 4)) !== '%PDF') { zeig(x + ' kein PDF'); continue; } const d = await Pdf.auf(u8), r = await Zt.lies(d); zeig(x + ' · ' + r.n + ' S. · ' + Math.round(u8.length / 1024) + ' KB · ' + r.z + ' Z. · Stand ' + (r.st || '?') + ' · echt ' + Zt.echt(r.t) + ' · ' + r.K.map(k => k.nr + ':' + k.P.length).join(' ') + ' · Bilder ' + r.P.filter(p => p.k === 'b').length + (r.mehr ? ' · mehr' : '') + ' · ' + (Date.now() - t0) + ' ms · ' + (r.P.find(p => p.k !== 'b' && !/gebrauchsinfo|packungsbeilage/i.test(p.t)) || { t: '' }).t.replace(/[\u0001\u0002]/g, '').slice(0, 40)); } catch (e) { zeig(x + ' Fehler ' + e.message, '#c00'); } }
   fertig('fertig');
 } catch (e) { fertig('fertig mit Fehler: ' + e.message + ' ' + (e.stack || '').slice(0, 300)); } })();
 </script></body></html>
