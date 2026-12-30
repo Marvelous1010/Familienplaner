@@ -30,13 +30,19 @@ const Zt = {
   /* Kapitel 1 bis 6, so wie es die EU-Vorlage festlegt */
   KAP: /^\s*([1-6])\s*[.)]?\s*(was\s+(ist|sind|enth|sollten|m(ü|ue)ssen|in)|wie\s+(ist|sind|wird|werden|soll)|wof(ü|ue)r|welche\s+nebenwirkungen|nebenwirkungen|inhalt\s+der|weitere\s+(info|ang)|aufbewahrung|anwendung)/i,
   async stuecke(p, n) {
-    const v = p.getViewport({ scale: 1 }), T = v.transform, tc = await p.getTextContent(), F = {}, o = []; let li = { H: [], V: [] }; try { li = this.linien(await p.getOperatorList(), T); } catch (e) { }
+    const v = p.getViewport({ scale: 1 }), T = v.transform, tc = await p.getTextContent({ disableNormalization: true }), F = {}, o = []; let li = { H: [], V: [] }; try { li = this.linien(await p.getOperatorList(), T); } catch (e) { }
     const fett = f => { if (f in F) return F[f]; let r = [false, f]; try { const x = p.commonObjs.get(f); if (x) r = [!!(x.bold || x.black || /bold|black|heavy|demi|-bd|fett|medium/i.test(x.name || '')), String(x.name || f).replace(/^[A-Z]{6}\+/, '')]; } catch (e) { } return F[f] = r; };
     let leer = false; for (const i of tc.items) {
       if (!i.str) { if (i.hasEOL) leer = true; continue; } if (!i.str.trim()) { leer = true; continue; } const l = leer || /^\s/.test(i.str); leer = !!i.hasEOL || /\s$/.test(i.str); const t = i.transform, a = T[0] * t[0] + T[2] * t[1], b = T[1] * t[0] + T[3] * t[1], c = T[0] * t[2] + T[2] * t[3], d = T[1] * t[2] + T[3] * t[3], s = Math.hypot(c, d); if (a <= 0 || Math.abs(b) > Math.abs(a) * .2 || s < 2) continue;
       const x = T[0] * t[4] + T[2] * t[5] + T[4], y = T[1] * t[4] + T[3] * t[5] + T[5]; o.push({ p: n, x0: x, x1: x + i.width, y, s, t: i.str.replace(/[\u00a0\u2000-\u200b\u202f]/g, ' ').replace(/\u00ad/g, ''), f: fett(i.fontName)[0], fn: fett(i.fontName)[1], i: o.length, l });
     }
     return { S: o, W: v.width, H: v.height, T: this.gitter(li) };
+  },
+  /* In manchen PDF sind die Umlaute falsch verschlüsselt („f¸r“, „Lˆsung“). Es verrät sich je Schrift an Zeichen, die in deutschen Wörtern nicht vorkommen. Verbundene Buchstaben (ﬁ, ﬂ) werden wieder zwei */
+  UML: { '¸': 'ü', 'ˆ': 'ö', '‰': 'ä', '‹': 'Ü', '÷': 'Ö', 'ƒ': 'Ä', 'ﬂ': 'ß', 'È': 'é', 'Ë': 'è', 'Í': 'ê', '‡': 'à', 'Æ': '®', '∞': '°', '≤': '²' }, LIG: { 'ﬀ': 'ff', 'ﬁ': 'fi', 'ﬂ': 'fl', 'ﬃ': 'ffi', 'ﬄ': 'ffl', 'ﬅ': 'st', 'ﬆ': 'st' },
+  umlaute(S) {
+    const T = {}, kaputt = new Set(); for (const s of S) for (const x of s.S) T[x.fn] = (T[x.fn] || '') + ' ' + x.t; for (const f in T) if (/\p{L}[¸ˆ‰]\p{Ll}|(^|[\s("„])[¸ˆ]\p{Ll}{2}|\p{Ll}[¸ˆ](?=[\s,.)-]|$)|\p{Lu}[‹÷ƒ]\p{Lu}/u.test(T[f])) kaputt.add(f);
+    for (const s of S) for (const x of s.S) { if (kaputt.has(x.fn)) x.t = x.t.replace(/[¸ˆ‰‹÷ƒﬂÈËÍ‡Æ∞≤]/g, m => this.UML[m]); if (/[\ufb00-\ufb06\u00a8\u0308]/.test(x.t)) x.t = x.t.replace(/[\ufb00-\ufb06]/g, m => this.LIG[m]).replace(/\u00a8\s?([aouAOU])/g, '$1\u0308').normalize('NFC'); }
   },
   /* waagerechte und senkrechte Linien einer Seite, in Punkten von oben links */
   linien(L, T) {
@@ -147,7 +153,7 @@ const Zt = {
   },
   /* alles zusammen → { K: Kapitel, P: Absätze, n: Seiten, z: Zeichen, st: 'JJJJ-MM', t: der ganze Text } */
   async lies(d) {
-    const S = []; for (let i = 1; i <= d.numPages; i++) S.push(await this.stuecke(await d.getPage(i), i)); this.grund(S); const Z0 = S.map(s => this.marken(this.stuecke2(s.S))), wdh = new Set(), da = new Map(); Z0.forEach((l, i) => l.forEach(z => { const k = norm(z.t.trim()).replace(/\d+/g, '#') + '|' + Math.round(z.y / 6); if (z.y < S[i].H * .09 || z.y > S[i].H * .9) da.set(k, (da.get(k) || new Set()).add(i)); })); for (const [k, v] of da) if (v.size > 2 || v.size > 1 && d.numPages < 4) wdh.add(k);
+    const S = []; for (let i = 1; i <= d.numPages; i++) S.push(await this.stuecke(await d.getPage(i), i)); this.umlaute(S); this.grund(S); const Z0 = S.map(s => this.marken(this.stuecke2(s.S))), wdh = new Set(), da = new Map(); Z0.forEach((l, i) => l.forEach(z => { const k = norm(z.t.trim()).replace(/\d+/g, '#') + '|' + Math.round(z.y / 6); if (z.y < S[i].H * .09 || z.y > S[i].H * .9) da.set(k, (da.get(k) || new Set()).add(i)); })); for (const [k, v] of da) if (v.size > 2 || v.size > 1 && d.numPages < 4) wdh.add(k);
     const Z = Z0.map((l, i) => this.bilden(l.filter(z => !this.rand(z, S[i].W, S[i].H, wdh)), i + 1, S[i].T)), bau = f => { const A = this.absaetze(Z.flatMap(f)), { P, mehr } = this.deutsch(A); return { P, K: this.kapitel(P), mehr, A }; };
     /* Spalten nach der Lage. Kommen die Kapitel so nicht der Reihe nach, gilt die Reihenfolge, in der sie im PDF stehen */
     let r = bau(l => this.ordnen(l)); const gut = x => x.K.filter(k => k.nr).length; if (gut(r) < 6) { const r2 = bau(l => { const L = l.slice().sort((a, b) => a.j - b.j), k = L.length ? [Math.min(...L.map(z => z.x0)), Math.max(...L.map(z => z.x1))] : [0, 0]; for (const z of L) z.k = k; return L; }); if (gut(r2) > gut(r)) r = r2; }
