@@ -1,5 +1,5 @@
-/* Familienplaner · Offline-Speicher & Mitteilungen · Version 1.96.0 · Stand 30.12.2026 10:43 */
-const V = '1.96.0', C = 'fp-' + V, POST = 'post-1';
+/* Familienplaner · Offline-Speicher & Mitteilungen · Version 1.96.1 · Stand 30.12.2026 11:12 */
+const V = '1.96.1', C = 'fp-' + V, POST = 'post-1';
 const SHELL = ['./index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: 'no-cache' })))).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => (k.startsWith('fp-') && k !== C) || k === 'tierfotos-1').map(k => caches.delete(k)))).then(() => self.clients.claim())); });

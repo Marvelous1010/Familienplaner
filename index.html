@@ -2831,7 +2831,7 @@ body.wide .bu-tab{max-width:780px}.bu-tab button{letter-spacing:-.01em}@media (m
 </style>
 </head>
 <body>
-<!-- Familienplaner · Version 1.96.0 · Stand 30.12.2026 10:43 -->
+<!-- Familienplaner · Version 1.96.1 · Stand 30.12.2026 11:12 -->
 <div class="app"><nav id="rail"></nav><div id="main"><header id="top"></header><section id="view"></section><nav id="tabs"></nav></div></div>
 <button id="fab" aria-label="Neu" style="display:none"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
 <div id="sheets"></div><div id="toasts"></div>
@@ -2952,7 +2952,7 @@ Huelle.vorab();
 
 'use strict';
 /* ===== Familienplaner · Kern ===== */
-const APP_V = '1.96.0', APP_STAND = '30.12.2026 10:43', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
+const APP_V = '1.96.1', APP_STAND = '30.12.2026 11:12', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -8938,7 +8938,11 @@ medizin|-||pD|medizin medikament medikamente nurofen hustenlöser augentropfen s
 hygiene|-||pD|tampons tampon binden damenbinden slipeinlagen kondome schwangerschaftstest gleitgel stilleinlagen tena always o.b. periodenunterwäsche menstruationstasse intimpflege o+b tampax|Tampons
 messer|-||p|messer küchenmesser cuttermesser
 zigaretten|-|tasche|a|zigaretten zigarette tabak kippen e-zigarette vape liquids|-
-feuerwerk|-|stern|p|feuerwerk böller raketen silvesterraketen wunderkerzen knallerbsen *weco kanonenschläge wunschrakete
+feuerwerk|-|rakete|p|feuerwerk böller raketen silvesterraketen knallerbsen *weco kanonenschläge wunschrakete
+wunderkerzen|-|wunderkerze|pX|wunderkerze wunderkerzen|Wunderkerzen
+knallbonbon|-||pX|knallbonbon knallbonbons tischfeuerwerk tischbombe tischbomben|Knallbonbons
+bleigiessen|-||X|bleigießen wachsgießen zinngießen bleigießset wachsgießset|Bleigießen
+gluecksschwein|-||X|glücksschwein glücksschweine glücksschweinchen marzipanschwein marzipanschweine marzipanschweinchen glücksbringer|Glücksschweinchen
 streusalz|-|salz|sX|streusalz
 pfand|Sprudelkasten_(fcm).jpg|wasserkasten|sG|pfand pfandflaschen pfandflasche leergut|-
 vogelfutter|Parus_caeruleus_5_Luc_Viatour.jpg|||vogelfutter meisenknödel
@@ -9789,6 +9793,11 @@ const EKB = {
     waermflasche: 'fE5463C M26 34C20 34 18 40 20 46L24 80C24 90 34 94 50 94C66 94 76 90 76 80L80 46C82 40 80 34 74 34H60V22H40V34Z|r4A4A52 38 8 24 14 4|lF6B7AE,3 M34 46V80M44 46V84M56 46V84M66 46V80',
     /* ---------- Dies und das ---------- */
     adventskranz: 'e3F8F4A 50 70 44 20|eF6F2E9 50 68 22 8|' + viele([[24, 1], [42, 1], [60, 0], [78, 0]], ([x, an]) => 'fD8322A M' + (x - 6) + ' 34H' + (x + 6) + 'V64H' + (x - 6) + 'Z|l M' + x + ' 34V28' + (an ? '|fFFB33C M' + x + ' 12C' + (x + 7) + ' 20 ' + (x + 6) + ' 28 ' + x + ' 28C' + (x - 6) + ' 28 ' + (x - 7) + ' 20 ' + x + ' 12Z' : '')) + '|kD8322A 32 80 3.400|kD8322A 50 84 3.400|kD8322A 68 80 3.400',
+    bleigiessen: 'fD5DCE3 M17 2L21 12L32 13L24 20L26 31L17 25L8 31L10 20L2 13L13 12Z|fD5DCE3 M50 30C39 21 37 17 37 12C37 4 47 3 50 10C53 3 63 4 63 12C63 17 61 21 50 30Z|fD5DCE3 M94 24C88 32 72 31 70 18C69 9 76 2 84 2C79 8 80 20 94 24Z|s8C97A3,5 M58 46L96 36|fAEB8C2 M12 42H64C62 57 52 62 38 62C24 62 14 57 12 42Z|eF4F7FA 38 42 26 6|fF9A22E M38 63C46 71 47 77 43 81C40 84 36 84 33 81C29 77 30 71 38 63Z|nFFE96B M38 70C42 75 42 78 40 80C39 81 37 81 36 80C34 78 34 75 38 70Z|fE5463C M29 84H47V98H29Z',
+    gluecksschwein: 'fF6A5B8 M22 36L15 10L42 22Z|fF6A5B8 M78 36L85 10L58 22Z|cF6A5B8 50 52 37|eF07F98 50 62 17 12|k8A3B52 44 62 3|k8A3B52 56 62 3|k3A2A25 35 45 4|k3A2A25 65 45 4|l,2.6 M40 80C46 84 54 84 60 80|l2E7D3A,3.600 M82 82L88 98|c4FAE5A 76 80 7|c4FAE5A 88 80 7|c4FAE5A 82 73 7|c4FAE5A 82 86 7',
+    wunderkerze: 's9AA3AC,3 M26 98L56 42|lF9A22E,3.400 M56 38V4M56 38L80 14M56 38L92 34M56 38L86 60M56 38L64 74M56 38L34 62M56 38L22 42M56 38L30 14|lF9C22E,2.600 M56 38L69 7M56 38L89 23M56 38L92 48M56 38L77 69M56 38L49 72M56 38L25 53M56 38L22 28M56 38L43 6|cFFF3B0 56 38 9|kF9C22E 94 14 3|kF9C22E 14 20 3|kE5463C 96 62 3|kE5463C 74 86 3',
+    rakete: 'sB98B5A,4 M50 66V98|fE5463C M37 30H63V72H37Z|nFFFFFF M38 40H62V47H38ZM38 55H62V62H38Z|l M37 40H63M37 47H63M37 55H63M37 62H63|fF9C22E M32 31L50 3L68 31Z|f3C8DDB M37 58L24 76H37ZM63 58L76 76H63Z',
+    knallbonbon: 'fF9C22E M31 38L6 24L15 50L6 76L31 62Z|fF9C22E M69 38L94 24L85 50L94 76L69 62Z|fE5463C M29 34H71V66H29Z|l,4 M29 34V66M71 34V66|mstern 37 37 26',
     weihnachtsstern: viele([0, 72, 144, 216, 288], w => 'e5FA845 ' + z1(50 + 30 * Math.sin(rad(w + 36))) + ' ' + z1(42 - 30 * Math.cos(rad(w + 36))) + ' 9 17 ' + (w + 36)) + '|' + viele([0, 60, 120, 180, 240, 300], w => 'eD8322A ' + z1(50 + 20 * Math.sin(rad(w))) + ' ' + z1(42 - 20 * Math.cos(rad(w))) + ' 9 18 ' + w) + '|cF9C22E 47 40 4|cF9C22E 54 44 4|fC98A5A M34 78H66L61 96H39Z',
     rosen: 'l5FA845,4 M50 94V52M50 78C40 76 34 70 32 64M50 70C60 68 66 62 68 56|f6BBF4B M32 64C24 62 20 56 22 48C32 50 36 56 32 64ZM68 56C76 54 80 48 78 40C68 42 64 48 68 56Z|cD8273A 50 30 24|lF7A9B2,2.600 M50 30C54 26 48 20 42 24C34 30 40 42 50 42C62 42 66 28 58 18C50 10 34 12 30 26',
     tulpen: 'l5FA845,4 M30 94L34 46M52 94V40M74 94L68 46|f6BBF4B M52 92C40 80 40 68 42 58C52 66 54 80 52 92Z|fE5463C M22 26L30 34L36 22L42 34L50 28C50 46 44 54 36 54C26 54 20 44 22 26Z|fF9C22E M40 14L48 22L52 10L58 22L66 16C66 34 60 44 52 44C44 44 38 32 40 14Z|fC98FE0 M56 28L62 36L68 24L74 36L82 30C82 48 76 56 68 56C60 56 54 44 56 28Z',
@@ -9845,7 +9854,9 @@ const Ekb = {
   },
   /* alles zu einer Sache: k Schlüssel ('' = unbekannt), si sicher erkannt, m ein Markenname (Foto von genau dieser Packung), e eigenes Bild, p eure Packung im Laden der Liste l, w für die Kinder (1/0) */
   info(t, l) {
-    const e = getP(S(), 'bz/e/' + Ls.hkey(t)) || {}, f = this.finde(t), k = (f && f.k) || '', z = this.tab().T.get(k);
+    const e0 = getP(S(), 'bz/e/' + Ls.hkey(t)) || {}, f = this.finde(t), k = (f && f.k) || '', z = this.tab().T.get(k);
+    /* bevor die App diese Sache kannte, hat sie vielleicht ein Foto aus dem Internet geholt, das gar nicht passt. Hat sie jetzt eine Zeichnung, gilt die; selbst ausgesuchte Fotos und Packungen bleiben */
+    const e = z && z.f === '-' && f.n >= 600 && e0.b && !e0.h && !/openfoodfacts/.test(e0.s || '') ? { ...e0, b: '' } : e0;
     return { t, h: Ls.hkey(t), k, si: !!(f && f.n >= 600), m: !!(f && (f.m || f.d)), e, p: Packung.von(t, l), z, g: z ? z.g : '', w: e.w != null ? +e.w : z && z.g ? 0 : 1 };
   },
   /* in welcher Abteilung steht das? '' = nicht in der Tabelle */
@@ -10484,7 +10495,7 @@ const Bz = {
   pic(g, i, x, y, w, h, st) { const p = st.B.get(i.t); if (p) { const k = Math.min(w / p.w, h / p.h, .82), a = p.w * k, b = p.h * k; g.drawImage(p.im, p.x, p.y, p.w, p.h, x + (w - a) / 2, y + (h - b) / 2, a, b); } else { const s = Math.min(w, h, 330); Ekb.mal(g, Ekb.strich(i.t), x + (w - s) / 2, y + (h - s) / 2, s, !st.foto); } },
   /* ein Feld: großes Bild, darunter die Anzahl zum Zählen, das Wort für die Großen und das Kästchen */
   feld(g, i, x, y, w, h, c, st, haken, wer, nr) {
-    const hs = Math.max(32, Math.min(42, h * .19)), yb = y + h - hs - 6, bw = haken ? hs - 2 : 0, mitte = !haken, wl = w - bw - (haken ? 28 : 20) - (mitte ? (st.karte ? 72 : 0) + (wer ? 46 : 0) : 0), n = Math.min(i.n, 10), z = i.n > 1;
+    const hs = Math.max(32, Math.min(42, h * .19)), yb = y + h - hs - 6, bw = haken ? hs - 2 : 0, mitte = !haken, wl = w - bw - (haken ? w < 130 ? 21 : 28 : 20) - (mitte ? (st.karte ? 72 : 0) + (wer ? 46 : 0) : 0), n = Math.min(i.n, 10), z = i.n > 1;
     g.strokeStyle = st.foto ? this.hell(c, .45) : '#9a9a9a'; g.lineWidth = 2; this.rahmen(g, x, y, w, h, 13); g.stroke(); this.pic(g, i, x + 8, y + 8, w - 16, h - hs - 17, st); if (nr) LPlan.zahl(g, nr, x + 21, y + 21, 15, c, st.foto);
     if (haken) { g.fillStyle = '#fff'; g.strokeStyle = '#222'; g.lineWidth = 3; this.rahmen(g, x + w - bw - 9, yb - 1, bw, bw, 8); g.fill(); g.stroke(); }
     const kl = mitte && st.karte ? 72 : 0, lk = mitte && wer ? 46 : 0, wm = w - kl - lk, xm = x + lk + wm / 2; if (kl) LPlan.mini(g, x + w - 73, y + h - 55, 66, 49, st.l, i.t, st.foto);
@@ -10493,21 +10504,26 @@ const Bz = {
     if (z) { const bm = je * (m + 2), x0 = mitte ? xm - (bm + 22) / 2 : x + 10; if (i.n <= 10) for (let q = 0; q < n; q++) this.pic(g, i, x0 + (q % je) * (m + 2), yb + Math.floor(q / je) * (m + 1) + (zz > 1 ? 0 : (hm - m) / 2), m, m, st); g.fillStyle = '#222'; this.ft(g, 21, 800); g.fillText(i.n, (i.n <= 10 ? x0 + bm + 4 : x0), yb + hm / 2 + 7.5); }
     g.fillStyle = '#3a3a3a'; const ty = z ? yb + hs - 3 : yb + hs / 2 + 4; if (mitte) { g.textAlign = 'center'; this.text(g, i.t, xm, ty, wm - 14, z ? lw : 15, 650, 9); g.textAlign = 'left'; } else this.text(g, i.t, x + 11, ty, wl, z ? lw : 15, 650, 9);
   },
-  raster(n) { return n < 2 ? [1, 1] : n < 3 ? [1, 2] : n < 5 ? [2, 2] : n < 7 ? [2, 3] : n < 10 ? [3, 3] : n < 13 ? [3, 4] : [4, 4]; },
+  /* n Bilder auf W × H: die Aufteilung [Spalten, Zeilen], bei der sie am größten werden. Schmaler als 112 wird kein Feld, sonst passt das Wort nicht mehr */
+  raster(n, W = 500, H = 636, l = 9) { let b = null; for (let sp = 1; sp <= Math.max(1, Math.min(n, 5, Math.floor((W + l) / (112 + l)))); sp++) { const ze = Math.ceil(n / sp), w = (W - (sp - 1) * l) / sp, h = (H - (ze - 1) * l) / ze, m = Math.min(w - 16, h - Math.max(32, Math.min(42, h * .19)) - 17); if (!b || m > b[2] + 3) b = [sp, ze, m]; } return b; },
   /* oben: Fabelwesen, Name, Wagen */
-  kopf(g, x, y, b, st, wo) {
-    const k = b.kid, W = 500, im = st.W.get(k.id), c = k.c || '#888'; if (im) { const s = Math.min(88 / im.width, 84 / im.height); g.drawImage(im, x + (92 - im.width * s) / 2, y + (86 - im.height * s) / 2, im.width * s, im.height * s); }
+  kopf(g, x, y, b, st, wo, W = 500) {
+    const eng = W < 440, wg = eng ? 58 : 84, k = b.kid, im = st.W.get(k.id), c = k.c || '#888'; if (im) { const s = Math.min(88 / im.width, 84 / im.height); g.drawImage(im, x + (92 - im.width * s) / 2, y + (86 - im.height * s) / 2, im.width * s, im.height * s); }
     else { g.fillStyle = c; g.beginPath(); g.arc(x + 44, y + 42, 38, 0, 7); g.fill(); g.fillStyle = '#fff'; g.textAlign = 'center'; this.ft(g, 40, 800); g.fillText((k.n || '?')[0].toUpperCase(), x + 44, y + 56); g.textAlign = 'left'; }
-    Ekb.mal(g, 'wagen', x + W - 84, y + 4, 84, !st.foto); g.fillStyle = '#222'; this.text(g, k.n, x + 106, y + 50, W - 200, 40, 800, 22); g.fillStyle = '#555'; this.text(g, plural(b.i.length, 'Sache', 'Sachen') + ' · ' + wo, x + 107, y + 72, W - 200, 13, 500);
+    Ekb.mal(g, 'wagen', x + W - wg, y + (eng ? 14 : 4), wg, !st.foto); g.fillStyle = '#222'; this.text(g, k.n, x + 106, y + 50, W - 116 - wg, 40, 800, 22); g.fillStyle = '#555'; this.text(g, plural(b.i.length, 'Sache', 'Sachen') + ' · ' + (eng ? Dt.fmt(Dt.today(), 'dm') + ' ' + Dt.today().slice(0, 4) : wo), x + 107, y + 72, W - 116 - wg, 13, 500);
   },
   schere(g) { this.schnitt(g, PRN.W / 2, 12, PRN.W / 2, PRN.H - 12); g.fillStyle = '#8a8a8a'; this.ft(g, 17, 400); g.save(); g.translate(PRN.W / 2, 26); g.rotate(Math.PI / 2); g.fillText('✂\uFE0E', 0, 6); g.restore(); },
   /* so hoch wird die kleine Karte, wenn sie in 3D ist: Je weniger Bilder, desto mehr Platz für den Laden */
-  kh: n => n < 7 ? 344 : n < 10 ? 306 : 268,
+  kh: n => n < 5 ? 430 : n < 9 ? 350 : n < 10 ? 306 : 268,
+  /* ein Blatt je Kind: links die Bilder (l breit), rechts der Laden, so groß es geht. Er bekommt die ganze Höhe des Blatts; die Bilder rücken dafür so weit zusammen, dass ein Kind sie noch gut erkennt */
+  teilung(st, n, haus = st.R3 ? st.R3.size > 0 : !!st.haus && Drei.kann()) {
+    const H = PRN.H - 60, M = PRN.W - 60 - 26, P = LPlan.von(st.l), l0 = n < 3 ? 330 : n < 5 ? 372 : n < 7 ? 330 : n < 10 ? 424 : n < 13 ? 356 : 476, v = haus ? Raum.schau(P, 1000, 56, [.04, .005, .01, .005]) : null, q = v ? v.H / v.W : P.h / P.b, w = Math.round(Math.min(M - l0, H / q * 1.03)); return { l: Math.min(560, M - w), w, h: haus ? H : Math.round(LPlan.hoch(st.l, w, H)) };
+  },
   /* halbes Blatt für ein Kind */
-  halb(g, x, b, st) {
-    const k = b.kid, y = 30, H = PRN.H - 60, W = 500, kopf = 90, c = k.c || '#888'; this.kopf(g, x, y, b, st, b.wo);
+  halb(g, x, b, st, W = 500) {
+    const k = b.kid, y = 30, H = PRN.H - 60, kopf = 90, c = k.c || '#888'; this.kopf(g, x, y, b, st, b.wo, W);
     /* mit Ladenplan: unten die Schatzkarte, die Bilder rücken zusammen */
-    const N = b.i.length, kh = st.karte === 1 ? st.R3 && st.R3.has(b.i) ? this.kh(N) : 236 : 0, [sp, ze] = kh ? (N < 3 ? [2, 1] : N < 5 ? [2, 2] : N < 7 ? [3, 2] : N < 10 ? [3, 3] : N < 13 ? [4, 3] : [4, 4]) : this.raster(N), l = 9, w = (W - (sp - 1) * l) / sp, h = (H - kopf - 8 - (ze - 1) * l - (kh ? kh + 12 : 0)) / ze; if (kh) LPlan.karte(g, x, y + H - kh, W, kh, st.l, b.i, st, k, b.N); b.i.forEach((i, n) => this.feld(g, i, x + (n % sp) * (w + l), y + kopf + 8 + Math.floor(n / sp) * (h + l), w, h, c, st, true, null, b.N && b.N.get(i)));
+    const N = b.i.length, kh = st.karte === 1 ? st.R3 && st.R3.has(b.i) ? this.kh(N) : 236 : 0, [sp, ze] = this.raster(N, W, H - kopf - 8 - (kh ? kh + 12 : 0)), l = 9, w = (W - (sp - 1) * l) / sp, h = (H - kopf - 8 - (ze - 1) * l - (kh ? kh + 12 : 0)) / ze; if (kh) LPlan.karte(g, x, y + H - kh, W, kh, st.l, b.i, st, k, b.N); b.i.forEach((i, n) => this.feld(g, i, x + (n % sp) * (w + l), y + kopf + 8 + Math.floor(n / sp) * (h + l), w, h, c, st, true, null, b.N && b.N.get(i)));
   },
   /* halbes Blatt für die Eltern: der Rest der Liste als Text */
   wir(g, x, L, wo) {
@@ -10531,7 +10547,7 @@ const Bz = {
       return o;
     }
     /* große Karte: ein ganzes Blatt je Kind, links die Bilder, rechts der Laden */
-    if (gross) { for (const b of B) { const [cv, g] = this.blatt(), H = PRN.H - 60, h = st.R3 && st.R3.size ? H : LPlan.hoch(st.l, 500, H); this.halb(g, 30, b, st); LPlan.karte(g, PRN.W / 2 + 31, 30 + (H - h) / 2, 500, h, st.l, b.i, st, b.kid, b.N, true); fuss(g, 32); o.push(cv); } return o; }
+    if (gross) { for (const b of B) { const [cv, g] = this.blatt(), m = this.teilung(st, b.i.length); this.halb(g, 30, b, st, m.l); LPlan.karte(g, PRN.W - 30 - m.w, 30 + (PRN.H - 60 - m.h) / 2, m.w, m.h, st.l, b.i, st, b.kid, b.N, true); fuss(g, 32); o.push(cv); } return o; }
     if (B.length % 2) B.push({ wir: 1 });
     for (let p = 0; p < B.length; p += 2) { const [cv, g] = this.blatt(); [0, 1].forEach(s => { const b = B[p + s], x = s ? PRN.W / 2 + 31 : 30; if (b.wir) this.wir(g, x, rest, wo); else this.halb(g, x, b, st); }); this.schere(g); fuss(g, 32); o.push(cv); }
     return o;
@@ -10543,7 +10559,7 @@ const Bz = {
     const lad = u => new Promise(z => { const im = new Image(); im.onload = () => z(im); im.onerror = () => z(null); im.src = u; }); st.B = new Map(); st.W = new Map(); await Promise.all([...new Set(kd.map(i => i.t))].map(async t => { const gr = GL.includes(t) && st.G.get(t), u = st.F.get(t), im = gr && await lad(gr) || u && await lad(u); if (im) st.B.set(t, this.rand(im)); }));
     for (const k of M.kids()) { const i = Pet.info(k.id), d = i && !i.egg && i.p && FW_DATA[i.p.e], im = d && await lad(d.f); if (im) { const s = 400 / Math.max(d.W, d.H), c = Bv.lein(d.W * s, d.H * s); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); st.W.set(k.id, c); } }
     /* die große Karte als eingeräumter Laden; geht das auf diesem Gerät nicht, kommt die flache */
-    st.bl = this.bloecke(st); st.R3 = null; if (st.karte > 1 || st.karte && st.art !== 'k') { st.R3 = await LPlan.raum(st.l, st.art === 'k' ? st.bl.ks.map(b => ({ i: b.i, w: 500, h: PRN.H - 154 })) : st.bl.B.map(b => ({ i: b.i, w: 500, h: st.karte > 1 ? PRN.H - 60 : this.kh(b.i.length) })), st, st.melde); if (st.zu) return; }
+    st.bl = this.bloecke(st); st.R3 = null; if (st.karte > 1 || st.karte && st.art !== 'k') { st.R3 = await LPlan.raum(st.l, st.art === 'k' ? st.bl.ks.map(b => ({ i: b.i, w: 500, h: PRN.H - 154 })) : st.bl.B.map(b => ({ i: b.i, ...(st.karte > 1 ? this.teilung(st, b.i.length, true) : { w: 500, h: this.kh(b.i.length) }) })), st, st.melde); if (st.zu) return; }
     Prn.show([0], 0, { cvs: this.seiten(st), name: 'Bilder-Zettel' }); st.R3 = st.bl = null; for (const p of st.B.values()) if (p.im instanceof HTMLCanvasElement) p.im.width = p.im.height = 0; st.B = new Map(); Ekb.putz();
   }
 };
@@ -11626,7 +11642,7 @@ const Raum = {
   },
 
   /* ---- Einräumen ---- P = Grundriss. o: gr = Größe der Ware (1 wie echt, 1.6 für die Karte), stufen = Bretter wie eine Treppe, damit man von oben alles sieht, H Höhe der Regale, wand Höhe der Wände, nacht = dunkle Wände und dunkler Boden, innen = man steht im Laden (Decke, Preisschilder, hohe Vorderwand),
-     boden: false = den Boden bekommt jede Ansicht selbst, Z = Weg auf dem Boden, spur = Farbe der Hufspuren statt der Linie, nur = Menge „Regal:Abschnitt“, die farbig bleibt, sachen = [{ S, f, t }], die an ihrem Platz stehen sollen (bekommen wo = { p Mitte, b, h }), leute, bk = Feinheit des Bodens */
+     boden: false = den Boden bekommt jede Ansicht selbst, Z = Weg auf dem Boden, pf = wie groß Linie und Pfeile sind, spur = Farbe der Hufspuren statt der Linie, nur = Menge „Regal:Abschnitt“, die farbig bleibt, sachen = [{ S, f, t }], die an ihrem Platz stehen sollen (bekommen wo = { p Mitte, b, h }), leute, bk = Feinheit des Bodens */
   bau(P, o = {}) {
     const sz = Drei.szene(), W = Drei.zufall(11), R = (a, b) => a + W() * (b - a), gr = o.gr || 1.6, Hh = o.H || 6, wh = o.wand == null ? 9 : o.wand, add = sz.add, nur = o.nur, B = P.b, pick = l => l[Math.floor(W() * l.length)], hoch = o.innen ? 1 : 0, nacht = o.nacht;
     const helle = c => { const v = parseInt(c, 16); return (v >> 16 & 255) * .3 + (v >> 8 & 255) * .59 + (v & 255) * .11; }, kappe = c => helle(c) > 190 ? pick(['2F74C0', 'C62828', '3E8E5A', 'F28C28']) : pick(['FFFFFF', 'F6E7C1', 'F2C230']);
@@ -11726,7 +11742,7 @@ const Raum = {
     const m = 3, w = P.b + 2 * m, h = P.h + 2 * m, k = Math.min(o.bk || 26, 4000 / Math.max(w, h)), c = Bv.lein(w * k, h * k), W = Drei.zufall(3), g = c.getContext('2d'), f = 3.2; g.scale(k, k); g.translate(m, m); g.fillStyle = o.nacht ? '#56627A' : '#E9E9E6'; g.fillRect(-m, -m, w, h);
     for (let y = -f; y < P.h + m; y += f) for (let x = -f; x < P.b + m; x += f) { const t = Math.round(236 + W() * 9); g.fillStyle = o.nacht ? 'rgb(' + (t - 142) + ',' + (t - 130) + ',' + (t - 106) + ')' : 'rgb(' + t + ',' + t + ',' + (t - 3) + ')'; g.fillRect(x + .04, y + .04, f - .08, f - .08); }
     if (front < P.h - 1) { const s = front; g.fillStyle = o.nacht ? '#3E4A60' : '#B9BCC0'; g.fillRect(-m, s, w, P.h + m - s); for (let i = 0; i < 700; i++) { g.fillStyle = W() < .5 ? 'rgba(255,255,255,.12)' : 'rgba(0,0,0,.06)'; g.fillRect(-m + W() * w, s + W() * (P.h + m - s), .5, .5); } } g.fillStyle = '#6E747B'; g.fillRect(P.E[0] - 4, Math.min(front + .5, P.h - 1), 8, 3);
-    if (o.Z && o.Z.length > 1) { if (o.spur) this.hufe(g, o.Z, o.spur, o.sg || 1.25); else { g.lineJoin = g.lineCap = 'round'; for (const [b, q] of [[1.9, '#fff'], [1.15, o.wf || '#E0402F']]) { g.strokeStyle = q; g.lineWidth = b; g.beginPath(); o.Z.forEach((p, i) => i ? g.lineTo(...p) : g.moveTo(...p)); g.stroke(); } for (const [x, y, v] of this.punkte(o.Z, 9, 6)) { g.save(); g.translate(x, y); g.rotate(v); g.fillStyle = '#fff'; g.beginPath(); g.moveTo(.75, 0); g.lineTo(-.45, -.55); g.lineTo(-.15, 0); g.lineTo(-.45, .55); g.fill(); g.restore(); } } } return c;
+    if (o.Z && o.Z.length > 1) { if (o.spur) this.hufe(g, o.Z, o.spur, o.sg || 1.25); else { const Z = LHaus.rund(o.Z), t = o.pf || 1.5; g.lineJoin = g.lineCap = 'round'; for (const [b, q] of [[t * .9 + .75, '#fff'], [t * .9, o.wf || '#E0402F']]) { g.strokeStyle = q; g.lineWidth = b; g.beginPath(); Z.forEach((p, i) => i ? g.lineTo(...p) : g.moveTo(...p)); g.stroke(); } for (const [x, y, v] of this.punkte(Z, 11.5, 7)) { g.save(); g.translate(x, y); g.rotate(v); g.scale(t, t); g.beginPath(); g.moveTo(1.1, 0); g.lineTo(-.8, -.95); g.lineTo(-.35, 0); g.lineTo(-.8, .95); g.closePath(); g.strokeStyle = '#fff'; g.lineWidth = .62; g.stroke(); g.fillStyle = o.wf || '#E0402F'; g.fill(); g.restore(); } } } return c;
   },
   /* Punkte im Abstand s entlang eines Weges: [x, y, Richtung] */
   punkte(Z, s, a = 0) { const o = []; let r = a; for (let i = 1; i < Z.length; i++) { const [x0, y0] = Z[i - 1], [x1, y1] = Z[i], l = Math.hypot(x1 - x0, y1 - y0); while (r <= l) { const t = l ? r / l : 0; o.push([x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, Math.atan2(y1 - y0, x1 - x0)]); r += s; } r -= l; } return o; },
@@ -11748,7 +11764,7 @@ const Raum = {
   kamera(P, W, H, luft = [.02, .02, .02, .02], grad = 0) {
     const f = 22, Q = []; for (const x of [-3, P.b + 3]) for (const y of [-3, P.h + 3]) Q.push([x, -1.5, y]); for (const x of [-.7, P.b + .7]) Q.push([x, 9, -.7]); const messe = (n, a, cx, cz) => { const v = { e: [cx, Math.sin(n) * a, cz + Math.cos(n) * a], c: [cx, 0, cz], f, W, H }, M = Drei.matrix(v), L = Q.map(p => Drei.ort(M, p)), X = L.map(p => p[0]), Y = L.map(p => p[1]); return { v, x0: Math.min(...X), x1: Math.max(...X), y0: Math.min(...Y), y1: Math.max(...Y) }; };
     const passt = n => { let a = 300, cx = P.b / 2, cz = P.h / 2, m; for (let i = 0; i < 40; i++) { m = messe(n, a, cx, cz); const bx = (m.x1 - m.x0) / (1 - luft[1] - luft[3]), by = (m.y1 - m.y0) / (1 - luft[0] - luft[2]), k = Math.max(bx, by); a *= 1 + (k - 1) * .8; const my = (m.y0 + m.y1) / 2 - (luft[0] + 1 - luft[2]) / 2; cz += my * a * .32 / Math.sin(n); if (Math.abs(k - 1) < .002 && Math.abs(my) < .002) break; } return { m, voll: (m.x1 - m.x0) * (m.y1 - m.y0) }; };
-    let b = null; for (let g = grad || 46; g <= (grad || 60); g += 2) { const r = passt(g * Math.PI / 180); if (!b || r.voll > b.voll + .004) b = r; } b.m.v.rand = [b.m.x1 - b.m.x0, b.m.y1 - b.m.y0]; return b.m.v;
+    let b = null; for (let g = grad || 42; g <= (grad || 64); g += 2) { const r = passt(g * Math.PI / 180); if (!b || r.voll > b.voll + .004) b = r; } b.m.v.rand = [b.m.x1 - b.m.x0, b.m.y1 - b.m.y0]; return b.m.v;
   },
   /* dasselbe mit festem Blickwinkel für ein Bild, das W breit ist: Wie hoch es wird, ergibt sich aus dem Laden */
   schau(P, W, grad = 54, luft = [.03, .012, .012, .012]) { let H = W * P.h / P.b * .85, v = null; for (let i = 0; i < 5; i++) { v = this.kamera(P, W, Math.round(H), luft, grad); const q = v.rand[1] / (1 - luft[0] - luft[2]) / (v.rand[0] / (1 - luft[1] - luft[3])); if (Math.abs(q - 1) < .004) break; H *= q; } return v; }
@@ -12235,15 +12251,16 @@ const LPlan = {
   async raum(l, L, st, melde) {
     const o = new Map(), foto = st.foto, P = this.von(l); if (!P || !L.length || !st.haus || !Drei.kann()) return o; LS.set('fp_d3', LS.get('fp_d3', 0) + 1); try {      // bricht die App dabei zweimal ab, nimmt der Zettel beim nächsten Öffnen den einfachen Plan
       const X = L.map(b => ({ ...b, W: Grund.weg(P, b.i.map(i => { const q = this.ort(l, i.t, P); return q && { ...q, i }; }).filter(Boolean)) })), SA = this.sachen(X.flatMap(b => b.W.R), st), sz = Raum.bau(P, { stufen: 1, gr: foto ? 1.6 : 2.4, boden: false, sachen: SA }), wf = '#D93A2B';
-      const V = X.map(b => { const W = Math.round(b.w * PRN.S), H = Math.round(b.h * PRN.S); return { ...Raum.kamera(P, W, H, [b.h < 400 ? .115 : .05, .005, .01, .005]), W, H, boden: Raum.boden(P, sz.front, { Z: b.W.bis(), wf, bk: clamp(W / (P.b + 6) * 1.2, 8, 26) }) }; }), C = await Drei.bilder(sz, V, { mitte: [P.b / 2, 0, P.h / 2], r: Math.hypot(P.b, P.h) * .57, zeit: 8, melde, ...(foto ? {} : { umriss: 2.4, malen: 1, n: 1 }) }); X.forEach((b, i) => o.set(b.i, { c: C[i], W: b.W, wo: new Map(SA.filter(s => s.wo).map(s => [s.i, s.wo])) }));
+      const V = X.map(b => { const s = Math.min(PRN.S, 1800 / b.w), W = Math.round(b.w * s), H = Math.round(b.h * s);      // große Bilder nicht feiner als 1800 Punkte: das Auge sieht auf Papier keinen Unterschied, das Gerät braucht viel weniger Speicher
+        return { ...Raum.kamera(P, W, H, [b.h < 440 ? 42 / b.h : .04, .005, .01, .005]), W, H, boden: Raum.boden(P, sz.front, { Z: b.W.bis(), wf, pf: b.h < 440 ? 1.9 : 1.5, bk: clamp(W / (P.b + 6) * 1.2, 8, 26) }) }; }), C = await Drei.bilder(sz, V, { mitte: [P.b / 2, 0, P.h / 2], r: Math.hypot(P.b, P.h) * .57, zeit: 8, melde, ...(foto ? {} : { umriss: 2.4, malen: 1, n: 1 }) }); X.forEach((b, i) => o.set(b.i, { c: C[i], W: b.W, wo: new Map(SA.filter(s => s.wo).map(s => [s.i, s.wo])) }));
     } catch (e) { Log.add('Karte in 3D: ' + (e.message || e)); o.clear(); } finally { LS.del('fp_d3'); } return o;
   },
   /* was wo im Regal stehen soll (Raum.bau): mit eurem Foto, sonst als Packung mit der Zeichnung der Sache */
   sachen(R, st) { return R.map(o => { const p = st.B && st.B.get(o.i.t), k = Ekb.info(o.i.t).k, a = this.art(o.a), lose = a && /^(obst|gemuese|kartoffel|blumen|back)$/.test(a.k), z = Ekb.strich(o.i.t); return { S: o.S, f: o.f, i: o.i, key: k, st: 1, k: '~' + z, foto: p && !lose ? Raum.ausschnitt(p) : null }; }); },
   /* die große Karte in 3D: das Bild vom Laden, darauf Schilder über allen Regalen, die Sachen des Kindes groß mit ihrer Zahl und das Fabelwesen am Eingang */
   karte3(g, x, y, w, h, P, st, k, N, D3) {
-    const c = k.c || '#888', T = D3.c, kl = h < 400, pkt = p => { const q = Drei.ort(T._M, p); return [q[0] * w, q[1] * h]; }, d = kl ? clamp(Math.sqrt(h * h / Math.max(7, D3.W.R.length)) * .3, 30, 40) : clamp(Math.sqrt(w * h / Math.max(7, D3.W.R.length)) * .27, 44, 62), oben = (S, f, a) => { const [mx, my] = Grund.mitte(S, f), q = Grund.tief(P, S) * (S.z ? 0 : .28); return pkt([mx + S.nx * q, /^(obst|gemuese|kartoffel|blumen|tk\w*|eis|aktion)$/.test(a) ? 3 : 6, my + S.ny * q]); };
-    g.save(); g.translate(x, y); g.drawImage(T, 0, 0, w, h); const farbe = st.foto ? c : '#333', E = pkt([P.E[0], 0, P.h - (P.W.length ? 4 : -1)]), im = st.W.get(k.id), s = kl ? 46 : 84, ys = Math.min(h - 3, E[1] + s * .34), xs = clamp(E[0] - s * .1, s / 2 + 3, w - s / 2 - 3);
+    const c = k.c || '#888', T = D3.c, kl = h < 440, pkt = p => { const q = Drei.ort(T._M, p); return [q[0] * w, q[1] * h]; }, d = kl ? clamp(Math.sqrt(h * h / Math.max(7, D3.W.R.length)) * .3, 30, 46) : clamp(Math.sqrt(w * h / Math.max(7, D3.W.R.length)) * .27, 44, 74), oben = (S, f, a) => { const [mx, my] = Grund.mitte(S, f), q = Grund.tief(P, S) * (S.z ? 0 : .28); return pkt([mx + S.nx * q, /^(obst|gemuese|kartoffel|blumen|tk\w*|eis|aktion)$/.test(a) ? 3 : 6, my + S.ny * q]); };
+    g.save(); g.translate(x, y); g.drawImage(T, 0, 0, w, h); const farbe = st.foto ? c : '#333', E = pkt([P.E[0], 0, P.h - (P.W.length ? 4 : -1)]), im = st.W.get(k.id), s = kl ? clamp(h * .135, 46, 58) : clamp(w * .16, 84, 104), ys = Math.min(h - 3, E[1] + s * .34), xs = clamp(E[0] - s * .1, s / 2 + 3, w - s / 2 - 3);
     if (im) { const z = Math.min(s / im.width, s / im.height); g.fillStyle = 'rgba(0,0,0,.16)'; g.beginPath(); g.ellipse(xs, ys - 2, im.width * z * .36, 4.5, 0, 0, 7); g.fill(); g.drawImage(im, xs - im.width * z / 2, ys - im.height * z, im.width * z, im.height * z); } else { g.fillStyle = farbe; g.beginPath(); g.arc(xs, ys - s * .4, s * .36, 0, 7); g.fill(); g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; Bz.ft(g, s * .4, 800); g.fillText((k.n || '?')[0].toUpperCase(), xs, ys - s * .38); g.textAlign = 'left'; g.textBaseline = 'alphabetic'; }
     /* zum Ausmalen gibt es keinen roten Boden: der Weg als gestrichelte Linie */
     if (!st.foto) { const Z = D3.W.bis().map(p => pkt([p[0], 0, p[1]])); g.save(); g.lineJoin = g.lineCap = 'round'; for (const [b, f] of [[kl ? 4.5 : 7, '#fff'], [kl ? 1.8 : 3, '#444']]) { g.strokeStyle = f; g.lineWidth = b; g.setLineDash(f === '#fff' ? [] : [b * 3, b * 2.6]); g.beginPath(); Z.forEach((p, i) => i ? g.lineTo(...p) : g.moveTo(...p)); g.stroke(); } g.restore(); }
