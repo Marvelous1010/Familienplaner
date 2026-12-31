@@ -2934,7 +2934,7 @@ body.oma #rail,body.oma #tabs,body.oma #top,body.oma #fab,body.oma #netpill{disp
 </style>
 </head>
 <body>
-<!-- Familienplaner · Version 2.10.7 · Stand 31.12.2026 12:46 -->
+<!-- Familienplaner · Version 2.10.8 · Stand 31.12.2026 12:52 -->
 <div class="app"><nav id="rail"></nav><div id="main"><header id="top"></header><section id="view"></section><nav id="tabs"></nav></div></div>
 <button id="fab" aria-label="Neu" style="display:none"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
 <div id="sheets"></div><div id="toasts"></div>
@@ -3056,7 +3056,7 @@ Huelle.vorab();
 
 'use strict';
 /* ===== Familienplaner · Kern ===== */
-const APP_V = '2.10.7', APP_STAND = '31.12.2026 12:46', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
+const APP_V = '2.10.8', APP_STAND = '31.12.2026 12:52', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -35402,19 +35402,30 @@ const Kto = {
   werte(T) {
     const G = new Map(), td = Dt.today(); for (const x of T) { const di = x.b < 0 && !x.pp ? this.dienst(x) : null, kl = di ? null : KT_KLAR.find(q => q[0].test(x.n + ' ' + x.z)), n = di ? di.n : kl && kl[1] || x.n || this.sauber(x.z.split(/[,;:]/)[0]), k = (x.b > 0 ? '+' : '-') + norm(n).replace(/[^a-z0-9]+/g, ' ').trim().split(' ').slice(0, di ? 6 : 3).join(' '); if (k.length < 3) continue; if (!G.has(k)) G.set(k, { n, L: [], hi: di ? (di.ohne ? 'Jedes Mal derselbe Betrag über ' + di.d + '. Wofür, steht in eurem ' + di.d + '-Konto. Gib ihm oben einen Namen.' : 'Bezahlt über ' + di.d + ', abgebucht von eurem Konto.') : kl ? kl[2] : '', di: !!di, ohne: !!(di && di.ohne) }); G.get(k).L.push(x); }
     const F = [], L0 = Ausg.laufend(), E0 = this.einnahmen(); let da = 0;
+    /* eine Reihe von Buchungen: Kommt sie regelmäßig? → { r, s, med } oder null */
+    const pruef = (L, g) => {
+      const c = L.length, ein = L[0].b > 0, le = L[c - 1], B = L.map(x => Math.abs(x.b)), gaps = L.slice(1).map((x, i) => Dt.diff(L[i].d, x.d)).filter(d => d > 3), med = gaps.length ? [...gaps].sort((a, b) => a - b)[Math.floor((gaps.length - 1) / 2)] : 0, last = /lastschrift|dauerauftrag|sepa/i.test(le.a + ' ' + le.z), wort = g.n + ' ' + le.z; let r = 0, s = false;
+      if (c >= 3 && med) { r = med >= 26 && med <= 35 ? 1 : med >= 80 && med <= 100 ? 3 : med >= 170 && med <= 195 ? 6 : med >= 340 && med <= 390 ? 12 : 0; const treu = gaps.filter(d => Math.abs(d - med) <= med * .35).length / gaps.length, wild = Math.max(...B) / Math.min(...B) > 1.7; if (!r || treu < .6 || wild && !last && !ein || wild && (g.di || le.pp)) return null; s = true; }
+      else if (c === 2 && med) { r = med >= 340 && med <= 390 ? 12 : med >= 170 && med <= 195 ? 6 : med >= 80 && med <= 100 ? 3 : 0; if (!r || Math.max(...B) / Math.min(...B) > 1.5) return null; s = true; }
+      else if (c === 1) { if (ein || g.di || le.pp || B[0] < 15 || Dt.diff(le.d, td) < 45 || !(KT_JAHR.test(wort) || last)) return null; r = 12; s = KT_JAHR.test(wort); }
+      else return null;
+      if (Dt.diff(le.d, td) > (r === 12 ? 400 : r * 31 + 50)) return null;                                       /* läuft wohl nicht mehr */
+      return { r, s, med, wort, B, le, c, ein };
+    };
     for (const g of G.values()) {
-      const L = g.L.sort((a, b) => a.d < b.d ? -1 : 1), c = L.length, ein = L[0].b > 0, le = L[c - 1], B = L.map(x => Math.abs(x.b)), gaps = L.slice(1).map((x, i) => Dt.diff(L[i].d, x.d)).filter(d => d > 3), med = gaps.length ? [...gaps].sort((a, b) => a - b)[Math.floor(gaps.length / 2)] : 0, last = /lastschrift|dauerauftrag|sepa/i.test(le.a + ' ' + le.z), wort = g.n + ' ' + le.z;
-      let r = 0, s = false;
-      if (c >= 3 && med) { r = med >= 26 && med <= 35 ? 1 : med >= 80 && med <= 100 ? 3 : med >= 170 && med <= 195 ? 6 : med >= 340 && med <= 390 ? 12 : 0; const treu = gaps.filter(d => Math.abs(d - med) <= med * .25).length / gaps.length, wild = Math.max(...B) / Math.min(...B) > 1.7; if (!r || treu < .6 || wild && !last && !ein || wild && g.di) continue; s = true; }
-      else if (c === 2 && med) { r = med >= 340 && med <= 390 ? 12 : med >= 170 && med <= 195 ? 6 : med >= 80 && med <= 100 ? 3 : 0; if (!r || Math.max(...B) / Math.min(...B) > 1.5) continue; s = true; }
-      else if (c === 1) { if (ein || g.di || B[0] < 15 || Dt.diff(le.d, td) < 45 || !(KT_JAHR.test(wort) || last)) continue; r = 12; s = KT_JAHR.test(wort); }
-      else continue;
-      if (Dt.diff(le.d, td) > (r === 12 ? 400 : r * 31 + 50)) continue;                                       /* läuft wohl nicht mehr */
-      /* was hereinkommt, schwankt (Weihnachtsgeld, Erstattung): Dann zählt der übliche Betrag, nicht der letzte */
-      const mitte = [...B].sort((a, b) => a - b)[Math.floor((c - 1) / 2)], aus = ein && c >= 3 && Math.abs(B[c - 1] - mitte) > mitte * .05;
-      const f = { ein, aus, t: g.di ? g.n.replace(/^(PayPal|Klarna|Riverty|Amazon Pay) [\d.,]+\s?€$/, '$1-Abbuchung') : g.n, hi: g.hi, z: [le.n !== g.n ? le.n : '', le.z].filter(Boolean).join(' · ').replace(/\b[A-Z]{2}\d{2}[ ]?(?:[A-Z0-9]{4}[ ]?){2,7}[A-Z0-9]{0,4}\b/g, '…').replace(/\d{7,}/g, '…').slice(0, 90), b: Math.round((aus ? mitte : B[c - 1]) * 100) / 100, b1: Math.round(B[c - 1] * 100) / 100, r, ez: le.d, c, s, w: wort };
-      if (ein ? E0.some(e => this.gleich(e.t, f.t)) : L0.some(x => this.gleich(x.t, f.t) || this.gleich(x.h, f.t) || g.ohne && x.p != null && String(x.r) === String(f.r) && Math.abs(x.p - f.b) < .011)) { da++; continue; }      /* eine namenlose PayPal-Abbuchung, die auf den Cent zu etwas Eingetragenem passt, ist dasselbe */
-      F.push(f);
+      const L = g.L.sort((a, b) => a.d < b.d ? -1 : 1); let R1 = [[L, pruef(L, g), false]];
+      /* ein Anbieter, mehrere Abos (Apple) oder zwei Tipps (Lotto): Dann kommt jeder Betrag für sich regelmäßig */
+      const lz = L[L.length - 1], abo = !!lz.pp || g.di || /lastschrift|dauerauftrag/i.test(lz.a + ' ' + lz.z) && !/karte|girocard/i.test(lz.a + ' ' + lz.z);      /* nicht bei Kartenzahlungen: Zweimal 20 € an der Kasse ist kein Abo */
+      if (!R1[0][1] && L.length >= 4 && abo) { const nach = new Map(); for (const x of L) { const k = Math.round(Math.abs(x.b) * 100); if (!nach.has(k)) nach.set(k, []); nach.get(k).push(x); } R1 = [...nach.values()].filter(l => l.length >= 3).map(l => [l, pruef(l, g), true]).filter(x => x[1] && (x[1].r === 1 || x[1].r === 12)); }
+      for (const [l, q, teil] of R1) {
+        if (!q) continue; const { r, s, B, le, c, ein } = q;
+        /* was hereinkommt, schwankt (Weihnachtsgeld, Erstattung): Dann zählt der übliche Betrag, nicht der letzte */
+        const mitte = [...B].sort((a, b) => a - b)[Math.floor((c - 1) / 2)], aus = ein && c >= 3 && Math.abs(B[c - 1] - mitte) > mitte * .05, bb = Math.round((aus ? mitte : B[c - 1]) * 100) / 100, name = g.di ? g.n.replace(/^(PayPal|Klarna|Riverty|Amazon Pay) [\d.,]+\s?€$/, '$1-Abbuchung') : g.n;
+        const f = { ein, aus, teil, t: teil ? (name + ' ' + eur(bb)).slice(0, 44) : name, hi: [g.hi, r === 1 && q.med <= 29 ? 'Kommt alle vier Wochen, also 13-mal im Jahr.' : ''].filter(Boolean).join(' '), z: [le.n !== g.n ? le.n : '', le.z].filter(Boolean).join(' · ').replace(/\b[A-Z]{2}\d{2}[ ]?(?:[A-Z0-9]{4}[ ]?){2,7}[A-Z0-9]{0,4}\b/g, '…').replace(/\d{7,}/g, '…').slice(0, 90), b: bb, b1: Math.round(B[c - 1] * 100) / 100, r, ez: le.d, c, s, w: q.wort };
+        const cent = x => x.p != null && Math.abs(x.p - f.b) < .011;
+        if (ein ? E0.some(e => this.gleich(e.t, f.t)) : L0.some(x => teil ? (this.gleich(x.t, name) || this.gleich(x.h, name) || this.kern(x.t).startsWith(this.kern(name))) && cent(x) : this.gleich(x.t, f.t) || this.gleich(x.h, f.t) || g.ohne && cent(x) && String(x.r) === String(f.r))) { da++; continue; }
+        F.push(f);
+      }
     }
     const D1 = T.map(x => x.d).sort(); return { F: F.sort((a, b) => a.ein - b.ein || b.r - a.r || b.b / b.r - a.b / a.r), von: D1[0], bis: D1[D1.length - 1], n: T.length, da };
   },
