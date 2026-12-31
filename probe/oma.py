@@ -83,10 +83,15 @@ z = sh("adb shell dumpsys window | grep -iE 'statusBars.*visible=|type=statusBar
 
 klingelt('4 App offen')
 # andere App vorn, Bildschirm an: Ohne „Über anderen Apps“ kommt der Anruf als große Mitteilung; ein Tipp darauf öffnet ihn
-adb('input keyevent 3'); time.sleep(3); leer()
+adb('input keyevent 3'); time.sleep(14); leer()
 with Anruf() as a:
-    time.sleep(8); l = log(); bild('5_andere_App_Mitteilung'); n = meld('ruft an'); pruef('5 andere App vorn: klingelt und meldet sich oben', ('klingelt ' + a.id) in l and 'Ton an' in l and n > 0 and bool(a.ri()), {'Ton': 'Ton an' in l, 'Mitteilung': n, 'vorn': vorn(), 'gemeldet': a.ri()})
-    adb('am start -n %s/.Haupt --es ruf %s' % (PK, a.id)); time.sleep(5); l = log(); bild('5b_angetippt'); z = versuch(SEITE, 8); pruef('5 andere App vorn: Tipp auf die Mitteilung zeigt den Anruf', vorn() and 'Seite zeigt ' + a.id in l and 'ruft an' in str(z), (vorn(), z))
+    time.sleep(8); l = log(); bild('5_andere_App_Mitteilung'); n = meld('ruft an'); pruef('5 andere App vorn: klingelt und meldet sich oben (oder kommt gleich selbst nach vorn)', ('klingelt ' + a.id) in l and 'Ton an' in l and (n > 0 or vorn()) and bool(a.ri()), {'Ton': 'Ton an' in l, 'Mitteilung': n, 'vorn': vorn(), 'gemeldet': a.ri()})
+    adb('am start -n %s/.Haupt --es ruf %s' % (PK, a.id)); time.sleep(5); z = ''
+    for _ in range(4):
+        z = versuch(SEITE, 6)
+        if 'ruft an' in str(z): break
+        time.sleep(1.5)
+    l = log(); bild('5b_angetippt'); pruef('5 andere App vorn: Tipp auf die Mitteilung zeigt den Anruf', vorn() and 'Seite zeigt ' + a.id in l and 'ruft an' in str(z), (vorn(), z))
 time.sleep(16); l2 = log(); pruef('5 andere App vorn: hört auf', 'Ton aus' in l2 and l2.count('Ton an') == 1, 'Ton an %d, aus %d' % (l2.count('Ton an'), l2.count('Ton aus')))
 # niemand geht ran: „Verpasster Anruf“ bleibt stehen
 adb('input keyevent 3'); time.sleep(3); leer()

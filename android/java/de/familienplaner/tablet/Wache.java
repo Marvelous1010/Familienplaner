@@ -76,6 +76,7 @@ public class Wache extends Service {
   private Wand wand;                                           // nur am Tablet an der Wand
   Ein ein() { return ein; }
   static boolean klingeltGerade() { Wache w = ich; return w != null && !w.ruf.isEmpty(); }
+  static String rufJetzt() { Wache w = ich; return w == null ? "" : w.ruf; }
 
   @Override public IBinder onBind(Intent i) { return null; }
 

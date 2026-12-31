@@ -182,7 +182,7 @@ public class Haupt extends Activity {
   }
 
   @Override public void onWindowFocusChanged(boolean da) { super.onWindowFocusChanged(da); if (da) voll(); }
-  @Override protected void onResume() { super.onResume(); offen = this; vorn = true; oben = gegangen = false; an(); voll(); br.melde(); if (gast) Wache.verpasstWeg(this); }
+  @Override protected void onResume() { super.onResume(); offen = this; vorn = true; oben = gegangen = false; an(); voll(); br.melde(); if (gast) { Wache.verpasstWeg(this); final String r = Wache.rufJetzt(); if (!r.isEmpty()) rahmen.postDelayed(() -> { if (vorn && geladen && r.equals(Wache.rufJetzt())) schau(r); }, 1500); } }      // am Handy kommt die App oft erst durch den Tipp auf die Mitteilung nach vorn: Dann den Anruf gleich zeigen
   @Override protected void onUserLeaveHint() { super.onUserLeaveHint(); gegangen = true; }
   @Override protected void onPause() { vorn = false; wachVor = wachAn; oben = !gegangen && !bildschirm(); super.onPause(); }
   /* im Hintergrund ruht die Seite (auf Anrufe passt der Dienst auf) – außer mitten in einem Gespräch und am Tablet an der Wand */
