@@ -17,6 +17,8 @@ final class Ein {
   static final String TAG = "Familienplaner";
   String db = "", fk = "", id = "", m = "";
   boolean wand, an;
+  /* das Handy von jemandem, der nur anrufen kann (Oma): klingelt wie ein Telefon – in der Lautstärke für Anrufe, mit den Leisten des Handys, und meldet verpasste Anrufe */
+  boolean gast;
   /* nur an der Wand: nach wie vielen Minuten der Planer von selbst zurückkommt (0 = nie), Bildschirm anlassen, Bildschirm nachts aus und von wann bis wann */
   int zur = 5;
   boolean hell = true, aus;
@@ -28,7 +30,7 @@ final class Ein {
     SharedPreferences p = p(c);
     Ein e = new Ein();
     e.db = p.getString("db", ""); e.fk = p.getString("fk", ""); e.id = p.getString("id", ""); e.m = p.getString("m", "");
-    e.wand = p.getBoolean("w", false); e.an = p.getBoolean("an", false);
+    e.wand = p.getBoolean("w", false); e.an = p.getBoolean("an", false); e.gast = p.getBoolean("g", false) && !e.wand;
     e.zur = p.getInt("zur", 5); e.hell = p.getBoolean("hell", true); e.aus = p.getBoolean("aus", false); e.von = p.getString("von", "22:00"); e.bis = p.getString("bis", "06:00");
     return e;
   }
@@ -52,7 +54,7 @@ final class Ein {
 
   static void setz(Context c, JSONObject j) {
     p(c).edit().putString("db", j.optString("db")).putString("fk", j.optString("fk")).putString("id", j.optString("id")).putString("m", j.optString("m"))
-      .putBoolean("w", j.optInt("w") == 1).putBoolean("an", j.optInt("an") == 1)
+      .putBoolean("w", j.optInt("w") == 1).putBoolean("an", j.optInt("an") == 1).putBoolean("g", j.optInt("g") == 1)
       .putInt("zur", Math.max(0, Math.min(240, j.optInt("zur", 5)))).putBoolean("hell", j.optInt("hell", 1) == 1).putBoolean("aus", j.optInt("aus") == 1)
       .putString("von", uhr(j.optString("von"), "22:00")).putString("bis", uhr(j.optString("bis"), "06:00")).commit();
     Haupt a = Haupt.offen; if (a != null) a.wand(lies(c)); wache(c, true);

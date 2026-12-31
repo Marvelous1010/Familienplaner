@@ -48,6 +48,7 @@ public class Haupt extends Activity {
   volatile boolean wachVor;                                    // wollte die Seite den Bildschirm anlassen, als er ausging? Dann war es jemand mit der Taste
   volatile boolean oben;                                       // der Planer liegt obenauf, nur der Bildschirm ist aus
   boolean wand;                                                // Tablet an der Wand: Die Seite läuft auch im Hintergrund weiter und liegt über dem Sperrbildschirm
+  boolean gast;                                                // ein Handy (Oma): Die Leisten des Handys bleiben stehen, damit man wie gewohnt hinaus- und zurückfindet
   private boolean gegangen, fotoWartet;
   private volatile long antwort;                               // letztes Lebenszeichen der Seite
   private long ladeSeit, absturzSeit;
@@ -68,12 +69,16 @@ public class Haupt extends Activity {
 
   @SuppressLint({"SetJavaScriptEnabled", "AddJavascriptInterface"})
   @Override protected void onCreate(Bundle b) {
-    super.onCreate(b); offen = this; Ein e = Ein.lies(this); wand = e.wand && e.an; if (wand) sperre(false); Ablage.raeume(this);
+    super.onCreate(b); offen = this; Ein e = Ein.lies(this); wand = e.wand && e.an; gast = e.gast; if (wand) sperre(false); Ablage.raeume(this);
     if (Build.VERSION.SDK_INT >= 28) getWindow().getAttributes().layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
     rahmen = new FrameLayout(this); rahmen.setBackgroundColor(0xFFF6F2EC); setContentView(rahmen); baue();
     if (Build.VERSION.SDK_INT >= 30) getWindow().setDecorFitsSystemWindows(false); else getWindow().getDecorView().setOnSystemUiVisibilityChangeListener(v -> { if ((v & View.SYSTEM_UI_FLAG_FULLSCREEN) == 0) rahmen.postDelayed(this::voll, 1200); });
     /* die Seite selbst erfährt von der Tastatur nichts mehr, sonst würde sie zweimal kürzer */
-    rahmen.setOnApplyWindowInsetsListener((v, i) -> { v.setPadding(0, 0, 0, tasten(i)); return Build.VERSION.SDK_INT >= 30 ? new WindowInsets.Builder(i).setInsets(WindowInsets.Type.ime(), Insets.NONE).build() : i; });
+    rahmen.setOnApplyWindowInsetsListener((v, i) -> {
+      int l = 0, o = 0, r = 0, u = tasten(i);
+      if (gast && Build.VERSION.SDK_INT >= 30) { Insets s = i.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout()); l = s.left; o = s.top; r = s.right; u = Math.max(u, s.bottom); }
+      v.setPadding(l, o, r, u); return Build.VERSION.SDK_INT >= 30 ? new WindowInsets.Builder(i).setInsets(WindowInsets.Type.ime(), Insets.NONE).build() : i;
+    });
     if (Build.VERSION.SDK_INT >= 33) getOnBackInvokedDispatcher().registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::zurueck);
     String r = nimm(getIntent()); laden(r);
     Ein.wache(this, false);
@@ -134,7 +139,7 @@ public class Haupt extends Activity {
   /** geht der Planer gleich nach vorn, soll dabei auch der Bildschirm angehen – danach gilt das nicht mehr */
   void licht(boolean an) { if (!an) return; sperre(true); rahmen.postDelayed(() -> { if (!Wache.klingeltGerade()) sperre(false); }, 12000); }
 
-  void wand(final Ein e) { runOnUiThread(() -> { boolean neu = e.wand && e.an; if (neu == wand) return; wand = neu; if (!Wache.klingeltGerade()) sperre(false); }); }
+  void wand(final Ein e) { runOnUiThread(() -> { if (e.gast != gast) { gast = e.gast; voll(); rahmen.requestApplyInsets(); } boolean neu = e.wand && e.an; if (neu == wand) return; wand = neu; if (!Wache.klingeltGerade()) sperre(false); }); }
 
   /** Helligkeit nur für den Planer: 0 bis 1, darunter = wie am Tablet eingestellt */
   void hell(final float v) { runOnUiThread(() -> { WindowManager.LayoutParams p = getWindow().getAttributes(); p.screenBrightness = v < 0 ? WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE : Math.max(.004f, Math.min(1f, v)); getWindow().setAttributes(p); }); }
@@ -167,12 +172,17 @@ public class Haupt extends Activity {
 
   @SuppressWarnings("deprecation")
   void voll() {
+    if (gast) {      // am Handy bleiben Uhr, Akku und die Tasten unten stehen (dunkle Zeichen auf hellem Grund)
+      if (Build.VERSION.SDK_INT >= 30) { WindowInsetsController c = getWindow().getInsetsController(); if (c != null) { c.show(WindowInsets.Type.systemBars()); int hellm = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS; c.setSystemBarsAppearance(hellm, hellm); } }
+      else getWindow().getDecorView().setSystemUiVisibility(Build.VERSION.SDK_INT >= 26 ? View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR : View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR);
+      return;
+    }
     if (Build.VERSION.SDK_INT >= 30) { WindowInsetsController c = getWindow().getInsetsController(); if (c != null) { c.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE); c.hide(WindowInsets.Type.systemBars()); } return; }
     getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY);
   }
 
   @Override public void onWindowFocusChanged(boolean da) { super.onWindowFocusChanged(da); if (da) voll(); }
-  @Override protected void onResume() { super.onResume(); offen = this; vorn = true; oben = gegangen = false; an(); voll(); br.melde(); }
+  @Override protected void onResume() { super.onResume(); offen = this; vorn = true; oben = gegangen = false; an(); voll(); br.melde(); if (gast) Wache.verpasstWeg(this); }
   @Override protected void onUserLeaveHint() { super.onUserLeaveHint(); gegangen = true; }
   @Override protected void onPause() { vorn = false; wachVor = wachAn; oben = !gegangen && !bildschirm(); super.onPause(); }
   /* im Hintergrund ruht die Seite (auf Anrufe passt der Dienst auf) – außer mitten in einem Gespräch und am Tablet an der Wand */
