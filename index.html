@@ -2930,10 +2930,11 @@ body.oma #rail,body.oma #tabs,body.oma #top,body.oma #fab,body.oma #netpill{disp
 .kt-ein{padding:0;margin:10px 0}.kt-ein summary{display:flex;gap:8px;padding:13px 16px;cursor:pointer;list-style:none}.kt-ein summary::-webkit-details-marker{display:none}.kt-ein summary span{flex:1;display:flex;flex-direction:column}.kt-ein summary small{color:var(--ink2);font-size:12.5px}.kt-ein summary b{font-size:18px}.kt-ein b.g{color:var(--ok)}.kt-ein b.r{color:var(--bad)}.kt-er{display:flex;align-items:center;gap:10px;padding:9px 16px;border-top:1px solid var(--line)}.kt-er b{flex:1;min-width:0}.kt-er small{color:var(--ink2)}.kt-ein .hint{padding:8px 16px 12px;margin:0}.kt-r{margin-top:4px;max-width:170px;min-height:34px;padding:4px 8px}.kt-sh .mx-z{align-items:flex-start}.kt-sh .mx-z input[type=checkbox]{margin-top:4px}
 .kt-n{font-weight:650;font-size:16px;min-height:36px;padding:4px 8px;margin:-4px 0 2px -8px;border-color:transparent;background:transparent}.kt-n:focus{border-color:var(--acc);background:var(--card)}.mx-t .kt-z{color:var(--ink3);font-size:12.5px;overflow-wrap:anywhere}.mx-t .kt-hi{background:var(--bg2);border-radius:10px;padding:6px 9px;margin:3px 0;color:var(--ink);font-size:13px;line-height:1.4}
 .kt-b{width:96px;text-align:right;font-weight:700;font-size:16px;min-height:36px;padding:4px 8px}.kt-eb{font-size:13.5px;flex:none}
+.kt-sh .mx-z{flex-wrap:wrap}.kt-sh .mx-t{flex:1 1 0;min-width:0}.kt-sh .mx-g{flex:0 0 104px;width:104px}.kt-sh input.kt-b{width:100px;max-width:100px;flex:none}.kt-sh input.kt-n{width:100%;min-width:0}.kt-sh select.kt-r{width:auto;min-width:150px;max-width:100%}
 </style>
 </head>
 <body>
-<!-- Familienplaner · Version 2.10.6 · Stand 31.12.2026 12:39 -->
+<!-- Familienplaner · Version 2.10.7 · Stand 31.12.2026 12:46 -->
 <div class="app"><nav id="rail"></nav><div id="main"><header id="top"></header><section id="view"></section><nav id="tabs"></nav></div></div>
 <button id="fab" aria-label="Neu" style="display:none"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
 <div id="sheets"></div><div id="toasts"></div>
@@ -3055,7 +3056,7 @@ Huelle.vorab();
 
 'use strict';
 /* ===== Familienplaner · Kern ===== */
-const APP_V = '2.10.6', APP_STAND = '31.12.2026 12:39', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
+const APP_V = '2.10.7', APP_STAND = '31.12.2026 12:46', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -35362,11 +35363,12 @@ const Kto = {
     const alles = Z.join('\n'), kl = /klarna/i.test(alles), J = (alles.match(/\b20\d\d\b/g) || []).reduce((m, y) => m.set(y, (m.get(y) || 0) + 1), new Map()), jahr = [...J].sort((a, b) => b[1] - a[1]).map(x => x[0])[0] || Dt.today().slice(0, 4), MO = { jan: 1, feb: 2, mär: 3, mar: 3, mrz: 3, apr: 4, mai: 5, jun: 6, jul: 7, aug: 8, sep: 9, okt: 10, nov: 11, dez: 12 }, O = [];
     for (const z of Z) {
       let m = /^(\d{1,2})\.\s?(\d{1,2})\.\s?(\d{4}|\d{2})?(?!\d)/.exec(z), d = '', rest = ''; if (m) { d = (m[3] ? (m[3].length === 2 ? '20' + m[3] : m[3]) : jahr) + '-' + pad(+m[2]) + '-' + pad(+m[1]); rest = z.slice(m[0].length); } else if ((m = /^(\d{1,2})\.?\s+(jan|feb|mär|mar|mrz|apr|mai|jun|jul|aug|sep|okt|nov|dez)[a-zä]*\.?\s*(\d{4})?/i.exec(z))) { d = (m[3] || jahr) + '-' + pad(MO[m[2].toLowerCase()]) + '-' + pad(+m[1]); rest = z.slice(m[0].length); }
+      if (!d && (m = /^(\d{4})-(\d\d)-(\d\d)\b/.exec(z))) { d = m[0]; rest = z.slice(10); }      /* so schreibt Klarna das Datum */
       if (!d || !Hf.ok(d)) continue; const b = /([-−–+])?\s?(\d{1,3}(?:\.\d{3})*,\d{2})\s?(?:€|EUR)?\s?([-−–+SH])?\s*$/.exec(rest); if (!b) continue; let v = this.zahl(b[2]); if (!v) continue;
       const name = rest.slice(0, b.index).replace(/^\s*\d{1,2}\.\s?\d{1,2}\.\s?(\d{2,4})?/, '').replace(/\s+/g, ' ').trim(); if (name.length < 2 || /^(summe|saldo|gesamt|übertrag|uebertrag|kontostand|zwischensumme|alter|neuer)\b/i.test(name)) continue;
       if (kl) { if (/zahlung erhalten|deine zahlung|gutschrift|erstattung|r(ü|ue)ckzahlung|lastschrift|eingegangen/i.test(name)) continue; v = -Math.abs(v); }      /* bei Klarna zählt der Kauf, nicht das Begleichen: Das steht schon bei der Bank */
       else v = /[-−–S]/.test((b[1] || '') + (b[3] || '')) ? -Math.abs(v) : Math.abs(v);
-      O.push({ d, b: v, n: this.sauber(name.replace(/\b(rate|teilzahlung)\s*\d+\s*(von|\/)\s*\d+\b/i, '').replace(/\b(bezahlt|offen|f(ä|ae)llig|abgeschlossen)\b/gi, '')), z: name.slice(0, 140), a: '', ...(kl ? { pp: 1 } : {}) });
+      O.push({ d, b: v, n: this.sauber(name.replace(/\s+(sofort|sp(ä|ae)ter|in \d+ raten|ratenkauf|rechnung|in 30 tagen|monatlich|finanzierung)\s*$/i, '').replace(/^(sumup|zettle|paypal|izettle)\s*\*\s*/i, '').replace(/\b(rate|teilzahlung)\s*\d+\s*(von|\/)\s*\d+\b/i, '').replace(/\b(bezahlt|offen|f(ä|ae)llig|abgeschlossen)\b/gi, '')), z: name.slice(0, 140), a: '', ...(kl ? { pp: 1 } : {}) });
     }
     O.pp = kl; O.kl = kl; return O;
   },
