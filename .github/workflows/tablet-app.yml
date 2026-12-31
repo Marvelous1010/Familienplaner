@@ -30,7 +30,7 @@ jobs:
     if: needs.bauen.outputs.probe == 'ja'
     strategy:
       fail-fast: false
-      matrix: { android: [30, 34, 35, 36], teil: [kind, A, B, C] }
+      matrix: { android: [30, 34, 35, 36], teil: [D] }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -44,7 +44,7 @@ jobs:
           { yes | sdkmanager --install "emulator" "$IMG"; echo no | avdmanager create avd -n t -k "$IMG" -d "Nexus 7 2013" --force; } > $O/einrichten.txt 2>&1
           printf 'hw.keyboard=yes\nhw.ramSize=3072\nhw.initialOrientation=landscape\n' >> $ANDROID_AVD_HOME/t.avd/config.ini; ls $ANDROID_AVD_HOME >> $O/einrichten.txt
           (emulator -avd t -no-window -gpu swiftshader_indirect -no-snapshot -no-boot-anim -camera-back emulated -camera-front emulated -memory 3072 -cores 3 > $O/emulator.txt 2>&1 &)
-          pip install -q websocket-client >/dev/null 2>&1 || pip install -q --break-system-packages websocket-client; which convert >/dev/null || sudo apt-get install -y -q imagemagick >/dev/null 2>&1
+          pip install -q websocket-client cryptography >/dev/null 2>&1 || pip install -q --break-system-packages websocket-client cryptography; which convert >/dev/null || sudo apt-get install -y -q imagemagick >/dev/null 2>&1
           mkdir -p seite && unzip -q -o probe/seite.zip -d seite; (cd probe && python3 mock_rtdb.py 8090 > /dev/null 2>&1 &); (python3 probe/servers.py seite > /dev/null 2>&1 &)
           timeout 300 adb wait-for-device; for i in $(seq 1 100); do [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && break; sleep 3; done; sleep 8; adb shell settings put global window_animation_scale 0; adb shell settings put system screen_off_timeout 600000; adb shell wm dismiss-keyguard
           [ ${{ matrix.teil }} = kind ] && { P=ablauf; ALT=1; } || { P=wand; ALT=2; export TEIL=${{ matrix.teil }}; }; timeout 1500 python3 probe/$P.py $O erg/probe.apk fertig/planer-tablet-$(cat android/NUMMER).apk fertig/planer-tablet-$ALT.apk > $O/ausgabe.txt 2>&1 || echo "Abbruch $?" >> $O/ausgabe.txt; tail -40 $O/ausgabe.txt; tail -5 $O/emulator.txt

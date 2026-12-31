@@ -2,7 +2,7 @@
 """Probe im Android-Emulator für das Tablet an der Wand: Bildschirm bleibt an, zurück aus einer anderen App (Hinweis, „Noch nicht“), Haustür bei anderer App, bei dunklem Bildschirm und bei geschlossenem Planer, Nachtruhe und Morgen, Wecker,
 Absturz, hängende Seite, Neustart – dazu drucken, teilen, sichern, fotografieren, zuhören. Beispielfamilie und nachgebaute Datenbank, nichts Echtes."""
 import os, re, sys
-if os.environ.get('TEIL') and not os.environ.get('IN_TEIL'):                                     # nur ein Teil (A, B oder C): Kopf + Teil + Ende – so laufen die Teile auf mehreren Rechnern gleichzeitig
+if os.environ.get('TEIL') and not os.environ.get('IN_TEIL'):                                     # nur ein Teil (A, B, C oder D): Kopf + Teil + Ende – so laufen die Teile auf mehreren Rechnern gleichzeitig
     _p = re.split(r'^#@(\w+)$', open(os.path.abspath(__file__), encoding='utf-8').read(), flags=re.M); _d = dict(zip(['KOPF'] + _p[1::2], [_p[0]] + _p[2::2])); os.environ['IN_TEIL'] = '1'; exec(compile(_d['KOPF'] + _d[os.environ['TEIL']] + _d['ENDE'], 'wand.py', 'exec')); sys.exit()
 NRN = int(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../android/NUMMER')).read()) if '__file__' in globals() else 3
 H = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'ablauf.py'), encoding='utf-8').read(); exec(compile(H[:H.index("sag('Android'")], 'ablauf.py', 'exec'))
@@ -96,5 +96,39 @@ for _ in range(80):
 tunnel(); t = bis(vorn, 100, 3); time.sleep(20); bild('13_neustart'); z = versuch('JSON.stringify([D.id, Store.ready, Huelle.wand()])', 30); pruef('nach dem Neustart steht der Planer von selbst da', t is not None and wach() and vorn() and '"wand",true,true' in str(z), (t, z, oben())); zeile(8)
 if len(sys.argv) > 3 and os.path.exists(sys.argv[3]) and os.path.exists(ALT):                      # Fassung 1 liegt schon auf dem Tablet: Lässt sich 2 darüber einspielen?
     adb('input keyevent 3'); sh('adb uninstall ' + PK); r = sh('adb install ' + ALT, 120); q = sh('adb install -r ' + sys.argv[3], 120); pruef('Fassung 2 geht über Fassung 1', 'Success' in r and 'Success' in q, (r[-80:], q[-160:])); leer(); adb('am start -n %s/.Haupt' % PK); time.sleep(25); bild('14_fertige_App'); pruef('startet', vorn() and 'AndroidRuntime' not in log(), log()[-300:])
+#@D
+# Tapo-Lampen: anmelden im Fenster der App, suchen, schalten – gegen nachgebaute Lampen am Rechner (lampe.py). Vom Tablet aus gesehen stehen sie unter 10.0.2.2 im selben Netz
+P_ = os.path.join(os.path.dirname(os.path.abspath(sys.argv[0])), 'lampe.py'); subprocess.Popen([sys.executable, P_], stdout=open(OUT + '/lampen.txt', 'w'), stderr=subprocess.STDOUT); time.sleep(3); st = 'http://127.0.0.1:8799'
+lampe = lambda n: next(l for l in http('GET', st + '/stand')['l'] if l['n'] == n); setz = lambda **k: http('POST', st + '/setz', k); A_, B_, C_ = 'a1' * 16, 'b2' * 16, 'c3' * 16
+def fenster():
+    for _ in range(6):
+        for c in ('uiautomator dump /sdcard/u.xml', 'uiautomator dump --windows /sdcard/u.xml'):
+            adb(c, 25); x = adb('cat /sdcard/u.xml')
+            if 'Tapo-Konto' in x: return x
+        time.sleep(2)
+    return x
+def tippe(muster, x=None):
+    m = re.search(r'<node[^>]*%s[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"' % muster, x or fenster()); m and adb('input tap %d %d' % ((int(m[1]) + int(m[3])) // 2, (int(m[2]) + int(m[4])) // 2)); time.sleep(1.5); return bool(m)
+def eintippen(mail, pw):
+    x = fenster(); f = re.findall(r'<node[^>]*class="android.widget.EditText"[^>]*>', x); sag('Felder', len(f), [re.search(r'text="([^"]*)"', y)[1][:40] for y in f]); gut_ = len(f) == 2
+    if mail: tippe('class="android.widget.EditText"', x); adb("input text '%s'" % mail); time.sleep(1)
+    x = fenster(); g = [m for m in re.finditer(r'<node[^>]*class="android.widget.EditText"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', x)][-1]; adb('input tap %d %d' % ((int(g[1]) + int(g[3])) // 2, (int(g[2]) + int(g[4])) // 2)); time.sleep(1); adb("input text '%s'" % pw.replace(' ', '%s')); time.sleep(1); bild('L_fenster_%d' % len(pw)); x = fenster()
+    if not tippe('text="(?:Verbinden|VERBINDEN)"', x): adb('input keyevent 4'); tippe('text="(?:Verbinden|VERBINDEN)"')
+    return gut_
+sheet = "(() => { const s = $$('.sheet'); return s.length ? s[s.length - 1].innerText.replace(/\\s+/g, ' ') : 'nichts'; })()"
+versuch("(UI.go('shelly'), Tp.einrichten(), 1)", 8); time.sleep(3); z = versuch(sheet, 6); pruef('Lampen: Angebot am Tablet', 'Anmelden' in str(z), z); versuch("($('.sheet [data-x=\"konto\"]').click(), 1)", 4); time.sleep(4); x = fenster(); bild('L1_konto'); pruef('Lampen: eigenes Fenster fürs Passwort', 'Tapo-Konto' in x and 'bleibt auf diesem Tablet' in x, x[-600:] if 'Tapo-Konto' not in x else '')
+eintippen('Probe@example.org', 'falsch'); t = bis(lambda: 'nimmt die Anmeldung nicht an' in str(versuch(sheet, 4)), 50, 3); bild('L2_falsch'); pruef('Lampen: falsches Passwort wird erklärt', t is not None, versuch(sheet, 4)); sag('   ', {l['n']: l['anmeldungen'] for l in http('GET', st + '/stand')['l']}); setz(id=B_, fehl=0)
+versuch("($('.sheet [data-x=\"konto\"]').click(), 1)", 4); time.sleep(4); eintippen('', 'Probe-Passwort 1'); t = bis(lambda: 'hinzufügen' in str(versuch(sheet, 4)), 50, 3); bild('L3_gefunden'); z = versuch("JSON.stringify($$('.sheet .shy-fr .inp').map(x => x.value).sort())", 6); pruef('Lampen: alle drei gefunden, groß geschriebene E-Mail still berichtigt', z == '["Flur","Leselampe","Stehlampe"]', (t, z, versuch(sheet, 4)))
+versuch("($('.sheet [data-x=\"rein\"]').click(), 1)", 4); time.sleep(4); bild('L4_seite'); td = {v['n']: k for k, v in (http('GET', DB + '/sh/td.json') or {}).items()}; pruef('Lampen: stehen in den Familiendaten', sorted(td) == ['Flur', 'Leselampe', 'Stehlampe'], td); ts = lambda n: ((http('GET', DB + '/sh/ts/s.json') or {}).get(td.get(n)) or {})
+def wunsch(n, **k): http('PUT', DB + '/sh/tc/%s.json' % td[n], {**k, 't': int(time.time() * 1000), 'by': 'papa'}); a = time.time(); w = bis(lambda: http('GET', DB + '/sh/tc/%s.json' % td[n]) is None, 14, .2); return round(time.time() - a, 1) if w is not None else None
+d = wunsch('Stehlampe', on=True, br=35); l = lampe('Stehlampe'); pruef('Lampen: Wunsch vom Handy, KLAP', d is not None and l['z']['device_on'] and l['z']['brightness'] == 35 and ts('Stehlampe').get('br') == 35, (d, l['z'], ts('Stehlampe')))
+d = wunsch('Leselampe', hu=230, sa=100); l = lampe('Leselampe'); pruef('Lampen: Farbe, TPAP', d is not None and l['z']['hue'] == 230 and l['z']['color_temp'] == 0 and ts('Leselampe').get('hu') == 230, (d, l['z'], ts('Leselampe'))); bild('L5_bunt')
+heim(); time.sleep(4); d = wunsch('Flur', on=True); pruef('Lampen: schaltet auch, wenn eine andere App vorn ist', d is not None and lampe('Flur')['z']['device_on'], (d, oben())); dunkel(); time.sleep(6); d = wunsch('Flur', on=False); pruef('Lampen: schaltet auch bei dunklem Bildschirm', d is not None and not lampe('Flur')['z']['device_on'], d); adb('input keyevent 224'); time.sleep(2)
+setz(id=A_, sprache='TPAP', vergiss=1); d = wunsch('Stehlampe', on=False); pruef('Lampen: in der Tapo-App umgestellt, geht weiter', d is not None and not lampe('Stehlampe')['z']['device_on'], (d, ts('Stehlampe'))); setz(id=C_, strom=False); d = wunsch('Flur', on=True); pruef('Lampen: ohne Strom', d is not None and ts('Flur').get('e') == 'weg' and ts('Flur').get('o') == 0, (d, ts('Flur'))); setz(id=C_, strom=True)
+z = versuch("(async () => { const id = Tp.devs().find(d => d.n === 'Flur').id, g = [], f = async o => { try { return JSON.stringify(await Tp.ruf(o)); } catch (e) { return 'nein:' + e.k; } }; g.push(await f({ a: 'frage', id, m: 'get_device_info' })); g.push(await f({ a: 'frage', id, m: 'device_reset' })); g.push(await f({ a: 'frage', id, m: 'set_device_info', p: { nickname: 'x' } })); g.push(await f({ a: 'was' })); return g.join(' | '); })()", 12); pruef('Lampen: die Seite sieht weder WLAN-Namen noch Standort und darf nur schalten', all(w not in str(z) for w in ('ssid', 'latitude', 'mac', '"ip"')) and str(z).count('nein:verboten') == 2 and 'nein:unbekannt' in str(z) and 'Flur' in str(z), z)
+s = adb('cat /data/data/%s/shared_prefs/lampen.xml' % PK); a = json.dumps(http('GET', DB + '.json')) + str(versuch('Planer.stand() + JSON.stringify(localStorage)', 6)); pruef('Lampen: Konto liegt verschlüsselt auf dem Tablet und nirgends sonst', 'name="k"' in s and 'example' not in s.lower() and 'Passwort' not in s and 'example.org' not in a and 'Probe-Passwort' not in a, s[:300])
+leer(); adb('kill -9 ' + adb('pidof ' + PK)); time.sleep(4); t = bis(vorn, 90, 3); time.sleep(16); n0 = {l['n']: l['anmeldungen'] for l in http('GET', st + '/stand')['l']}; d = wunsch('Leselampe', on=False); pruef('Lampen: nach einem Absturz ohne neues Passwort', d is not None and not lampe('Leselampe')['z']['device_on'], (t, d, n0)); w = http('GET', st + '/stand'); pruef('Lampen: keine falsche Nummer, kein Unsinn', not w['unsinn'] and 'FEHLER' not in json.dumps(w), [p for l in w['l'] for p in l['protokoll'] if p[0] == 'FEHLER'][:3] + w['unsinn'])
+http('PATCH', DB + '.json', {'set/tp': None}); http('DELETE', DB + '/sh.json'); time.sleep(12); z = versuch('Planer.stand()', 6); pruef('Lampen: am Handy getrennt, Konto auch hier weg', '"tapo":false' in str(z), str(z)[-80:]); [sag('   ', x[-170:]) for x in log().split('\n') if 'Lampe' in x or 'Such' in x][-12:]
+
 #@ENDE
 r = sh('adb logcat -d -b crash'); pruef('auch danach kein Absturz', PK not in r, r[-900:] if PK in r else ''); sag('GUT %d, SCHLECHT %d %s' % (len(gut), len(schlecht), schlecht))
