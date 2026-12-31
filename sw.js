@@ -1,5 +1,5 @@
-/* Familienplaner · Offline-Speicher & Mitteilungen · Version 2.6.0 · Stand 31.12.2026 06:46 */
-const V = '2.6.0', C = 'fp-' + V, POST = 'post-1';
+/* Familienplaner · Offline-Speicher & Mitteilungen · Version 2.7.0 · Stand 31.12.2026 08:03 */
+const V = '2.7.0', C = 'fp-' + V, POST = 'post-1';
 const SHELL = ['./index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: 'no-cache' })))).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => (k.startsWith('fp-') && k !== C) || k === 'tierfotos-1').map(k => caches.delete(k)))).then(() => self.clients.claim())); });
@@ -39,7 +39,8 @@ self.addEventListener('fetch', e => {
 self.addEventListener('push', e => {
   let d = {}; try { d = e.data ? e.data.json() : {}; } catch (x) { d = { t: 'Familienplaner', b: e.data ? e.data.text() : '' }; }
   /* anzeigen und der offenen App Bescheid geben (für „Test senden“: kam die Mitteilung auf dem Gerät an?) */
-  const o = { body: d.b || '', tag: d.tag || undefined, renotify: !!d.tag, icon: 'icon-192.png', badge: 'icon-192.png', data: { url: d.url || './', tag: d.tag || '', at: Date.now() } };
+  const bild = /[?&]o=1\b/.test(d.url || '') ? 'i-oma-192.png' : 'icon-192.png';      // auf Omas Handy trägt die Mitteilung das Zeichen von ihrem Startbildschirm
+  const o = { body: d.b || '', tag: d.tag || undefined, renotify: !!d.tag, icon: bild, badge: bild, data: { url: d.url || './', tag: d.tag || '', at: Date.now() } };
   /* Anruf: Die Mitteilung kommt ein paarmal wieder, damit es wie Klingeln ist. Android wiederholt Ton und Vibration von selbst (renotify). Das iPhone nicht: Dort bekommt jede
      ein eigenes Etikett – und die vorige verschwindet, sobald die neue da ist. */
   let weg = null, gemerkt = null;
