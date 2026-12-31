@@ -2932,7 +2932,7 @@ body.oma #rail,body.oma #tabs,body.oma #top,body.oma #fab,body.oma #netpill{disp
 </style>
 </head>
 <body>
-<!-- Familienplaner · Version 2.10.1 · Stand 31.12.2026 12:09 -->
+<!-- Familienplaner · Version 2.10.2 · Stand 31.12.2026 12:13 -->
 <div class="app"><nav id="rail"></nav><div id="main"><header id="top"></header><section id="view"></section><nav id="tabs"></nav></div></div>
 <button id="fab" aria-label="Neu" style="display:none"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
 <div id="sheets"></div><div id="toasts"></div>
@@ -3054,7 +3054,7 @@ Huelle.vorab();
 
 'use strict';
 /* ===== Familienplaner · Kern ===== */
-const APP_V = '2.10.1', APP_STAND = '31.12.2026 12:09', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
+const APP_V = '2.10.2', APP_STAND = '31.12.2026 12:13', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -35333,8 +35333,6 @@ const KT_KLAR = [
   [/rundfunk|beitragsservice/i, 'Rundfunkbeitrag', 'Der Beitrag für ARD, ZDF und Deutschlandradio, meist alle drei Monate.'],
   [/hauptzollamt|kfz-?steuer|bundeskasse/i, 'Kfz-Steuer', 'Die Steuer fürs Auto, einmal im Jahr vom Zoll abgebucht.'],
   [/familienkasse|kindergeld/i, 'Kindergeld', ''],
-  [/paypal/i, '', 'PayPal: Dahinter steckt ein Kauf oder ein Abo. Welches, steht in eurem PayPal-Konto.'],
-  [/klarna|riverty|afterpay/i, '', 'Ein Bezahldienst: Dahinter steckt ein Kauf auf Rechnung oder in Raten.'],
   [/grundbesitzabgaben|stadtkasse|gemeindekasse|verbandsgemeinde/i, '', 'Abgaben an die Stadt: Grundsteuer, Müll, Abwasser, Straßenreinigung.']
 ];
 const Kto = {
@@ -35356,19 +35354,26 @@ const Kto = {
   /* ein Name ohne Kontonummern, in normaler Schreibweise */
   sauber(n) { let t = String(n || '').replace(/\b[A-Z]{2}\d{2}[ ]?(?:[A-Z0-9]{4}[ ]?){2,7}[A-Z0-9]{0,4}\b/g, ' ').replace(/\d{6,}/g, ' ').replace(/[*/\\|]+/g, ' ').replace(/\s+/g, ' ').trim(); if (t && t === t.toUpperCase()) t = t.toLowerCase().replace(/(^|[\s.-])(\p{L})/gu, (m, a, b) => a + b.toUpperCase()).replace(/\b(Gmbh|Ag|Se|Kg|Ev|E\.v\.)\b/g, m => ({ Gmbh: 'GmbH', Ag: 'AG', Se: 'SE', Kg: 'KG', Ev: 'e. V.', 'E.v.': 'e. V.' })[m]); return t.slice(0, 44); },
 
+  /* Bezahldienste (PayPal, Klarna …): Wer das Geld wirklich bekommt, steht im Verwendungszweck. → { n: Name, d: Dienst } oder null */
+  dienst(x) {
+    const d = /paypal/i.test(x.n + ' ' + x.z.slice(0, 40)) ? 'PayPal' : /klarna/i.test(x.n) ? 'Klarna' : /riverty|afterpay/i.test(x.n) ? 'Riverty' : /amazon pay(?!ments)/i.test(x.n) ? 'Amazon Pay' : ''; if (!d) return null;
+    const m = /(?:ihr\s+einkauf\s+bei|einkauf\s+bei|zahlung\s+an|abbuchung\s+f(?:ü|ue)r|bestellung\s+bei|kauf\s+bei)\s+([^,;/]{2,40})/i.exec(x.z) || /(?:^|[.\s])\s*([A-Za-zÄÖÜäöüß0-9][^,;/]{1,38}?)\s*,\s*Ihr\s+Einkauf/i.exec(x.z);
+    let n = m ? this.sauber(m[1].replace(/\b(PP|AWV-MELDEPFLICHT|EREF|MREF|CRED|SVWZ)\b.*$/i, '')) : ''; if (n.length < 2 || /^(paypal|klarna)$/i.test(n)) n = '';
+    return { d, n: n ? n + ' (über ' + d + ')' : d + ' ' + eur(Math.abs(x.b)), ohne: !n };
+  },
   /* ---- Auswerten ---- → { F: Funde, von, bis, n: Buchungen, da: wie viele schon im Büro stehen } · Fund: { ein, t, b, r, ez, c: wie oft, s: sicher, w: Wörter zum Einordnen } */
   werte(T) {
-    const G = new Map(), td = Dt.today(); for (const x of T) { const kl = KT_KLAR.find(q => q[0].test(x.n + ' ' + x.z)), n = kl && kl[1] || x.n || this.sauber(x.z.split(/[,;:]/)[0]), k = (x.b > 0 ? '+' : '-') + norm(n).replace(/[^a-z0-9]+/g, ' ').trim().split(' ').slice(0, 3).join(' '); if (k.length < 3) continue; if (!G.has(k)) G.set(k, { n, L: [], hi: kl ? kl[2] : '' }); G.get(k).L.push(x); }
+    const G = new Map(), td = Dt.today(); for (const x of T) { const di = x.b < 0 ? this.dienst(x) : null, kl = di ? null : KT_KLAR.find(q => q[0].test(x.n + ' ' + x.z)), n = di ? di.n : kl && kl[1] || x.n || this.sauber(x.z.split(/[,;:]/)[0]), k = (x.b > 0 ? '+' : '-') + norm(n).replace(/[^a-z0-9]+/g, ' ').trim().split(' ').slice(0, di ? 6 : 3).join(' '); if (k.length < 3) continue; if (!G.has(k)) G.set(k, { n, L: [], hi: di ? (di.ohne ? 'Jedes Mal derselbe Betrag über ' + di.d + '. Wofür, steht in eurem ' + di.d + '-Konto. Gib ihm oben einen Namen.' : 'Bezahlt über ' + di.d + ', abgebucht von eurem Konto.') : kl ? kl[2] : '', di: !!di }); G.get(k).L.push(x); }
     const F = [], L0 = Ausg.laufend(), E0 = this.einnahmen(); let da = 0;
     for (const g of G.values()) {
       const L = g.L.sort((a, b) => a.d < b.d ? -1 : 1), c = L.length, ein = L[0].b > 0, le = L[c - 1], B = L.map(x => Math.abs(x.b)), gaps = L.slice(1).map((x, i) => Dt.diff(L[i].d, x.d)).filter(d => d > 3), med = gaps.length ? [...gaps].sort((a, b) => a - b)[Math.floor(gaps.length / 2)] : 0, last = /lastschrift|dauerauftrag|sepa/i.test(le.a + ' ' + le.z), wort = g.n + ' ' + le.z;
       let r = 0, s = false;
-      if (c >= 3 && med) { r = med >= 26 && med <= 35 ? 1 : med >= 80 && med <= 100 ? 3 : med >= 170 && med <= 195 ? 6 : med >= 340 && med <= 390 ? 12 : 0; const treu = gaps.filter(d => Math.abs(d - med) <= med * .25).length / gaps.length, wild = Math.max(...B) / Math.min(...B) > 1.7; if (!r || treu < .6 || wild && !last && !ein) continue; s = true; }
+      if (c >= 3 && med) { r = med >= 26 && med <= 35 ? 1 : med >= 80 && med <= 100 ? 3 : med >= 170 && med <= 195 ? 6 : med >= 340 && med <= 390 ? 12 : 0; const treu = gaps.filter(d => Math.abs(d - med) <= med * .25).length / gaps.length, wild = Math.max(...B) / Math.min(...B) > 1.7; if (!r || treu < .6 || wild && !last && !ein || wild && g.di) continue; s = true; }
       else if (c === 2 && med) { r = med >= 340 && med <= 390 ? 12 : med >= 170 && med <= 195 ? 6 : med >= 80 && med <= 100 ? 3 : 0; if (!r || Math.max(...B) / Math.min(...B) > 1.5) continue; s = true; }
-      else if (c === 1) { if (ein || B[0] < 15 || Dt.diff(le.d, td) < 45 || !(KT_JAHR.test(wort) || last)) continue; r = 12; s = KT_JAHR.test(wort); }
+      else if (c === 1) { if (ein || g.di || B[0] < 15 || Dt.diff(le.d, td) < 45 || !(KT_JAHR.test(wort) || last)) continue; r = 12; s = KT_JAHR.test(wort); }
       else continue;
       if (Dt.diff(le.d, td) > (r === 12 ? 400 : r * 31 + 50)) continue;                                       /* läuft wohl nicht mehr */
-      const f = { ein, t: g.n, hi: g.hi, z: [le.n !== g.n ? le.n : '', le.z].filter(Boolean).join(' · ').replace(/\b[A-Z]{2}\d{2}[ ]?(?:[A-Z0-9]{4}[ ]?){2,7}[A-Z0-9]{0,4}\b/g, '…').replace(/\d{7,}/g, '…').slice(0, 90), b: Math.round(B[c - 1] * 100) / 100, r, ez: le.d, c, s, w: wort };
+      const f = { ein, t: g.di ? g.n.replace(/^(PayPal|Klarna|Riverty|Amazon Pay) [\d.,]+\s?€$/, '$1-Abbuchung') : g.n, hi: g.hi, z: [le.n !== g.n ? le.n : '', le.z].filter(Boolean).join(' · ').replace(/\b[A-Z]{2}\d{2}[ ]?(?:[A-Z0-9]{4}[ ]?){2,7}[A-Z0-9]{0,4}\b/g, '…').replace(/\d{7,}/g, '…').slice(0, 90), b: Math.round(B[c - 1] * 100) / 100, r, ez: le.d, c, s, w: wort };
       if (ein ? E0.some(e => Po.gleich(e.t, f.t) >= .6) : L0.some(x => Ausg.passt({ t: f.t, h: f.t }, x) >= .6)) { da++; continue; }
       F.push(f);
     }
