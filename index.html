@@ -1626,6 +1626,14 @@ body.wide .wk-list{display:grid;grid-template-columns:1fr 1fr}body.wide .wk-list
 .shy-fn{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.shy-fn .inp{min-height:40px;padding:7px 11px}.shy-fn small{font-size:12.5px;color:var(--ink3)}.shy-fk{flex:none}.shy-fr .shy-win{width:30px;height:30px;border-width:2px}
 .shy-load{padding:22px 0;text-align:center;color:var(--ink2)}
 @media(min-width:900px){.shy-g{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}.shy-m{min-height:124px}}
+/* Tapo-Lampen: die Kachel leuchtet in der Farbe der Lampe */
+.shy-t.on.tp-f{background:linear-gradient(rgba(var(--tp),.3),rgba(var(--tp),.3)),#fff}.shy-t.on.tp-f .shy-m small{color:#33302C}[data-theme=dark] .shy-t.on.tp-f{background:linear-gradient(rgba(var(--tp),.3),rgba(var(--tp),.3)),#17171B;border-color:rgba(var(--tp),.6)}[data-theme=dark] .shy-t.on.tp-f .shy-m small{color:#F3EDE4}
+.shy-m .tp-b{display:block;width:46px;height:46px;margin:-7px 0 -9px -7px;overflow:visible}.shy-t:not(.on) .tp-b{opacity:1}.shy-t.tp-f .shy-ic,.shy-ic:has(.tp-b){filter:none;opacity:1}
+.tp-kopf{display:flex;align-items:center;gap:14px;margin:8px 0 12px}.tp-kopf .tp-b{display:block;width:112px;height:112px;overflow:visible}.tp-kopf b{font-size:20px;line-height:1.25}
+.tp-r{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 6px}.tp-p{width:46px;height:46px;border-radius:50%;padding:4px;background:none;border:3px solid transparent;cursor:pointer}.tp-p i{display:block;width:100%;height:100%;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.18)}.tp-p[aria-pressed=true]{border-color:var(--acc)}
+.tp-hue{-webkit-appearance:none;appearance:none;width:100%;height:30px;border-radius:15px;margin:4px 0 8px;background:linear-gradient(90deg,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00);outline-offset:3px}.tp-hue::-webkit-slider-thumb{-webkit-appearance:none;width:34px;height:34px;border-radius:50%;background:#fff;border:3px solid var(--ink);box-shadow:0 2px 6px rgba(0,0,0,.35)}.tp-hue::-moz-range-thumb{width:30px;height:30px;border-radius:50%;background:#fff;border:3px solid var(--ink)}
+.tp-such{position:relative;width:170px;height:170px;margin:14px auto 0;display:flex;align-items:center;justify-content:center}.tp-such span{font-size:52px;line-height:1;position:relative}.tp-such i{position:absolute;top:0;right:0;bottom:0;left:0;border-radius:50%;border:3px solid var(--acc);opacity:0;animation:tpw 2.1s ease-out infinite}.tp-such i:nth-child(2){animation-delay:.7s}.tp-such i:nth-child(3){animation-delay:1.4s}@keyframes tpw{0%{transform:scale(.3);opacity:.7}100%{transform:scale(1);opacity:0}}
+@media(prefers-reduced-motion:reduce){.tp-such i{animation:none;opacity:.35}}
 /* Claude (Chat unter „Mehr“) */
 .clx{flex:1;display:flex;flex-direction:column;min-height:0;max-width:860px;width:100%;margin:0 auto}.clx.off{display:block}
 .clx-msgs{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:4px 2px 12px;display:flex;flex-direction:column;gap:12px;min-height:0}
@@ -2901,7 +2909,7 @@ body.wide .bu-tab{max-width:780px}.bu-tab button{letter-spacing:-.01em}@media (m
 </style>
 </head>
 <body>
-<!-- Familienplaner · Version 2.5.0 · Stand 30.12.2026 23:22 -->
+<!-- Familienplaner · Version 2.6.0 · Stand 31.12.2026 06:46 -->
 <div class="app"><nav id="rail"></nav><div id="main"><header id="top"></header><section id="view"></section><nav id="tabs"></nav></div></div>
 <button id="fab" aria-label="Neu" style="display:none"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
 <div id="sheets"></div><div id="toasts"></div>
@@ -2948,7 +2956,7 @@ body.wide .bu-tab{max-width:780px}.bu-tab button{letter-spacing:-.01em}@media (m
    Am Tablet an der Wand (ab Fassung 2) startet sie nach einem Neustart von selbst, holt den Planer bei Haustür, Wecker und Timer nach vorn und kommt zurück, wenn jemand eine andere App offen gelassen hat.
    Vom Browser in die App zieht ein Tablet mit einem Tipp um: Es nimmt seinen Eintrag (D) mit und bleibt für die Familie dasselbe Gerät. dev/<Gerät>/hu = Nummer der App – der Browser weiß dann, dass er dort abgelöst ist –, …/hz = was ihr noch fehlt.
    Diese Datei kommt als erste dran: Der Umzug muss fertig sein, bevor der Kern liest, wer dieses Gerät ist. */
-const HU_NR = 4, HU_DATEI = 'planer-tablet-4.apk', HU_PAKET = 'de.familienplaner.tablet';
+const HU_NR = 5, HU_DATEI = 'planer-tablet-5.apk', HU_PAKET = 'de.familienplaner.tablet';
 /* so neu muss die App mindestens sein, sonst bietet der Planer die neue Fassung an: Am Tablet der Kinder reicht die erste, an der Wand braucht es die zweite */
 const HU_MIN = { k: 1, w: 2 };
 const Huelle = {
@@ -3015,14 +3023,14 @@ const Huelle = {
   drucke(f, quer) { if (!this.da || this.nr < 2) return false; this.b64(f).then(b => window.Planer.drucke(f.name, b, !!quer)); return true; },
   vorab() {
     if (!this.da) return; try { this.nr = JSON.parse(window.Planer.stand()).nr || 1; } catch (e) { this.nr = 1; } try { this.umzug(); } catch (e) { console.warn('Umzug: ' + e.message); } const S = this.stimme(), O = this.ohr(); this.wach(); this.dateien();
-    window.PlanerApp = (was, id, x) => { if (was === 'takt') return this.takt && this.takt(); if (was === 'stand') return this.neu(); if (was === 'gehtnicht') return this.gehtNicht(id); if (was === 'ohr') return O(id, x); S.melde(was, id); };
+    window.PlanerApp = (was, id, x) => { if (was === 'takt') return this.takt && this.takt(); if (was === 'stand') return this.neu(); if (was === 'gehtnicht') return this.gehtNicht(id); if (was === 'ohr') return O(id, x); if (was === 'tapo') return Tp.antwort(id); S.melde(was, id); };
   }
 };
 Huelle.vorab();
 
 'use strict';
 /* ===== Familienplaner · Kern ===== */
-const APP_V = '2.5.0', APP_STAND = '30.12.2026 23:22', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
+const APP_V = '2.6.0', APP_STAND = '31.12.2026 06:46', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -4567,7 +4575,7 @@ const UI = {
     if (typeof p === 'string' && /^\/?pt(\/|$)/.test(p)) { for (const s of Sheet.stack) s.onData && s.onData(p); return; }          // verbrauchte Spielzeit: sieht man nur in „Tablet steuern“ (zeichnet sich selbst) und im Einstell-Blatt
     /* im Chat mit Claude zeichnet die Seite sich selbst neu – Änderungen bei der Familie sollen nicht dazwischenfunken (außer es geht um Claude oder die Sperre) */
     if (this.cur === 'chat' && typeof p === 'string' && p !== '/' && !/^\/?set\/(ai|worker|pin|kids)(\/|$)/.test(p)) { for (const s of Sheet.stack) s.onData && s.onData(p); return; }
-    if (typeof p === 'string' && /^\/?sh\/st(\/|$)/.test(p)) { if (this.cur === 'shelly' || (typeof Sh !== 'undefined' && Sh.sheet)) Sh.paint(); return; }   // Zustand der Shelly-Geräte: nur dort neu zeichnen, wo man ihn sieht
+    if (typeof p === 'string' && /^\/?sh(\/(st|ts|tc|tw)(\/|$)|$)/.test(p)) { if (this.cur === 'shelly' || (typeof Sh !== 'undefined' && Sh.sheet)) Sh.paint(); return; }   // Zustand der Shelly-Geräte: nur dort neu zeichnen, wo man ihn sieht
     this.refresh();
     for (const s of Sheet.stack) s.onData && s.onData(p);
   },
@@ -14663,12 +14671,12 @@ const HELP = [
   { g: 'haus', k: 'steuer', e: '🧾', t: 'Steuer – Belege sammeln, ab zu Buhl, Kita-Zähler',
     kw: 'steuer steuererklärung beleg belege quittung bon rechnung absetzen absetzbar handwerker haushaltshilfe kita kinderbetreuung werbungskosten spende buhl wiso steuer-box finanzamt elster sammeln fotografieren', to: ['Steuer', 'beSeite', ''],
     b: '<p>Mehr → <b>🗂️ Familien-Büro</b> → <b>🧾 Steuer</b> (nur für die Eltern, am Tablet hinter der Eltern-PIN).</p><ul><li><b>⚡ Beleg-Blitz:</b> Bon, Rechnung oder Bescheinigung fotografieren. Die App sagt, ob es bei der Steuer zählt, und legt den Beleg ins richtige Fach. Bei Handwerkern zählt nur der Arbeitslohn, und nur wenn ihr überwiesen habt. <b>Mehrere Belege</b> gehen in einem Rutsch: Tipp an, wie viele Seiten jeder hat, dann liest die App jeden für sich. Ohne KI geht es von Hand.</li><li><b>📮 Ab zu Buhl:</b> schickt den Beleg als PDF an die Steuer-Box von WISO Steuer. Einmal einrichten: die Mail-Adresse der Steuer-Box einfügen (in der WISO-Steuer-App in den Einstellungen unter „Steuer-Box Einstellungen“) und Gmail das Senden erlauben. Danach reicht ein Tipp. Ohne Gmail öffnet sich das Teilen-Menü, und du wählst dort die WISO-App.</li><li><b>🧸 Kita-Zähler:</b> rechnet aus dem Kita-Vertrag und den Belegen zusammen, was ihr im Jahr für jedes Kind bezahlt habt und was davon zählt. Steckt Essensgeld im Beitrag, tippst du den Beitrag an und trägst die Summe ohne Essen ein. <b>Für WISO kopieren</b> gibt dir den Text zum Übertragen.</li><li><b>📄 Aus euren Verträgen:</b> Versicherungen, Wartung, Internet und mehr mit der Summe fürs Jahr. ✅ heißt zählt, 🤔 heißt es kommt darauf an, antippen erklärt es.</li><li><b>Schnell zur Hand:</b> Startseite einrichten → Eigene Knöpfe → <b>🧾 Beleg-Blitz</b>. Für Briefe gibt es dort <b>📬 Brief scannen</b>.</li></ul><p class="hint">Es geht nie etwas von selbst raus. Die Fotos liegen verschlüsselt, lesen können sie nur eure Geräte. Die App ist kein Steuerberater: Was wirklich zählt, sagen WISO und das Finanzamt.</p>' },
-  { g: 'haus', k: 'shelly', e: '💡', t: 'Licht & Rollläden – Shelly schalten',
-    kw: 'lampe rolladen rollo jalousie markise smart home szene licht an aus', to: ['Licht & Rollläden', 'go', 'shelly'],
-    b: '<p>Mehr → <b>💡 Licht & Rollläden</b>. Einmal verbinden: In der Shelly-App unter Einstellungen → Benutzereinstellungen → <b>Autorisierungs-Cloud-Schlüssel</b> stehen die Server-Adresse und der Schlüssel – beides im Familienplaner eintragen. Der Schlüssel wird versiegelt gespeichert. Danach <b>Geräte suchen</b>: ankreuzen, was dazukommen soll, und rechts antippen, was es ist: Licht oder etwas anderes (zum Beispiel eine Steckdose), Rollladen oder <b>Markise</b>.</p><p><b>Licht:</b> antippen schaltet um. <b>Rollladen:</b> ▲ hoch, ■ Stopp, ▼ runter – ein Tipp auf den Namen oder auf ⋯ öffnet die Höhe (Regler oder ¼, halb, ¾). <b>Umbenennen:</b> in diesem Fenster oben auf den Stift ✏️ – bei Lichtern genauso über ⋯. Dort stellt ihr auch um, ob etwas eine <b>Markise</b> ist (dann heißt es „raus“ und „rein“, und „Alle Rollläden“ lässt sie in Ruhe) oder ob es verkehrt herum fährt. Eine bestimmte Höhe geht nur, wenn der Rollladen in der Shelly-App eingemessen ist. Oben stehen Knöpfe für alle auf einmal.</p><p>Unter ⚙️ stellt ihr ein, ob beim Knopf <b>„Wir sind weg“</b> alle Lichter ausgehen und die Rollläden herunterfahren, und ob am Wand-Tablet ohne Eltern-PIN geschaltet werden darf. Geschaltet wird über Shellys Internet-Dienst – ohne Internet geht es nur an den Schaltern selbst. Nach einem neuen Shelly-Passwort braucht es einen neuen Schlüssel.</p>' },
+  { g: 'haus', k: 'shelly', e: '💡', t: 'Licht & Rollläden – Shelly und Tapo schalten',
+    kw: 'lampe rolladen rollo jalousie markise smart home szene licht an aus tapo tp-link birne glühbirne farbe bunt dimmen heller dunkler warmweiß lichtband led', to: ['Licht & Rollläden', 'go', 'shelly'],
+    b: '<p><b>Tapo-Lampen:</b> Mehr → <b>💡 Licht & Rollläden</b> → <b>Tapo-Lampen verbinden</b> (später unter <b>Geräte hinzufügen</b>). Eingerichtet wird einmal am Tablet an der Wand: mit der E-Mail und dem Passwort der Tapo-App anmelden, Lampen ankreuzen, fertig. Das Tablet schaltet sie direkt über euer WLAN, und die Handys schalten über das Tablet mit, auch unterwegs. Antippen schaltet um, <b>⋯</b> öffnet Helligkeit, Weiß und Farbe. Das Passwort bleibt auf dem Tablet. Ist das Tablet aus, lassen sich die Tapo-Lampen vom Handy nicht schalten. Habt ihr das Passwort in der Tapo-App geändert, meldet ihr euch am Tablet einmal neu an.</p><p><b>Shelly:</b> Einmal verbinden: In der Shelly-App unter Einstellungen → Benutzereinstellungen → <b>Autorisierungs-Cloud-Schlüssel</b> stehen die Server-Adresse und der Schlüssel – beides im Familienplaner eintragen. Der Schlüssel wird versiegelt gespeichert. Danach <b>Geräte hinzufügen</b> → <b>Shelly-Geräte</b>: ankreuzen, was dazukommen soll, und rechts antippen, was es ist: Licht oder etwas anderes (zum Beispiel eine Steckdose), Rollladen oder <b>Markise</b>.</p><p><b>Licht:</b> antippen schaltet um. <b>Rollladen:</b> ▲ hoch, ■ Stopp, ▼ runter – ein Tipp auf den Namen oder auf ⋯ öffnet die Höhe (Regler oder ¼, halb, ¾). <b>Umbenennen:</b> in diesem Fenster oben auf den Stift ✏️ – bei Lichtern genauso über ⋯. Dort stellt ihr auch um, ob etwas eine <b>Markise</b> ist (dann heißt es „raus“ und „rein“, und „Alle Rollläden“ lässt sie in Ruhe) oder ob es verkehrt herum fährt. Eine bestimmte Höhe geht nur, wenn der Rollladen in der Shelly-App eingemessen ist. Oben stehen Knöpfe für alle auf einmal.</p><p>Unter ⚙️ stellt ihr ein, ob beim Knopf <b>„Wir sind weg“</b> alle Lichter ausgehen und die Rollläden herunterfahren, und ob am Wand-Tablet ohne Eltern-PIN geschaltet werden darf. Shelly-Geräte schaltet Shellys Internet-Dienst – ohne Internet geht es bei ihnen nur an den Schaltern selbst. Nach einem neuen Shelly-Passwort braucht es einen neuen Schlüssel.</p>' },
   { g: 'haus', k: 'schein', e: '🏝️', t: 'Urlaubs-Schein – Licht und Rollläden wie bewohnt',
     kw: 'urlaub verreist verreisen anwesenheit anwesenheitssimulation einbrecher einbruch simulation licht abends automatisch von selbst rollläden zeitplan dämmerung sonnenuntergang weg zeitschaltuhr', to: ['Urlaubs-Schein', 'shuOpen', ''],
-    b: '<p>Mehr → <b>💡 Licht &amp; Rollläden</b> → oben <b>🏝️ Urlaubs-Schein</b> (nur für Eltern). Seid ihr verreist, gehen abends die gewählten Lichter an und aus, und die Rollläden fahren morgens hoch und abends herunter – als wäre jemand zu Hause.</p><ul><li><b>Wann:</b> einschalten und – wenn ihr mögt – <b>Von</b> und <b>Bis</b> eintragen. Einen Urlaub aus dem Kalender übernehmt ihr mit einem Tipp. Nach dem letzten Tag schaltet er sich von selbst aus. Oder: <b>Auch immer, wenn „Wir sind weg“ an ist</b>.</li><li><b>Lichter:</b> welche mitmachen, welches das Hauptlicht ist, ab wann (bei Dämmerung oder zu einer festen Uhrzeit), bis wann und wie viel los sein soll (ruhig, normal, lebhaft).</li><li><b>Rollläden:</b> welche mitmachen, morgens hoch und abends runter – mit Uhrzeit oder bei Dämmerung.</li><li><b>So sieht ein Abend aus:</b> Der Zeitstrahl zeigt ein Beispiel. Läuft der Schein, steht dort der echte Plan von heute. Jeder Abend fällt etwas anders aus.</li><li><b>Lichter kurz testen:</b> Die gewählten Lichter gehen zehn Sekunden an.</li></ul><p>Steckdosen und Markisen machen nie mit. Geschaltet wird von der Zwischenstation aus – auch wenn Tablet und Handys aus sind. Wer zu Hause von Hand schaltet, wird nicht überstimmt. Schaltet ihr den Schein aus, gehen die Lichter aus, die er eingeschaltet hat; tippt ihr „Wir sind wieder da“, bleibt das Licht an. Erreicht er ein Gerät nicht, bekommen die Eltern eine Mitteilung (höchstens eine am Tag). Unter <b>Was der Urlaubs-Schein getan hat</b> steht der Verlauf.</p>' },
+    b: '<p>Mehr → <b>💡 Licht &amp; Rollläden</b> → oben <b>🏝️ Urlaubs-Schein</b> (nur für Eltern). Seid ihr verreist, gehen abends die gewählten Lichter an und aus, und die Rollläden fahren morgens hoch und abends herunter – als wäre jemand zu Hause.</p><ul><li><b>Wann:</b> einschalten und – wenn ihr mögt – <b>Von</b> und <b>Bis</b> eintragen. Einen Urlaub aus dem Kalender übernehmt ihr mit einem Tipp. Nach dem letzten Tag schaltet er sich von selbst aus. Oder: <b>Auch immer, wenn „Wir sind weg“ an ist</b>.</li><li><b>Lichter:</b> welche mitmachen, welches das Hauptlicht ist, ab wann (bei Dämmerung oder zu einer festen Uhrzeit), bis wann und wie viel los sein soll (ruhig, normal, lebhaft).</li><li><b>Rollläden:</b> welche mitmachen, morgens hoch und abends runter – mit Uhrzeit oder bei Dämmerung.</li><li><b>So sieht ein Abend aus:</b> Der Zeitstrahl zeigt ein Beispiel. Läuft der Schein, steht dort der echte Plan von heute. Jeder Abend fällt etwas anders aus.</li><li><b>Lichter kurz testen:</b> Die gewählten Lichter gehen zehn Sekunden an.</li></ul><p>Steckdosen und Markisen machen nie mit. Geschaltet wird von der Zwischenstation aus – auch wenn Tablet und Handys aus sind. Nur für Tapo-Lampen muss das Tablet an der Wand an sein, denn das schaltet sie. Wer zu Hause von Hand schaltet, wird nicht überstimmt. Schaltet ihr den Schein aus, gehen die Lichter aus, die er eingeschaltet hat; tippt ihr „Wir sind wieder da“, bleibt das Licht an. Erreicht er ein Gerät nicht, bekommen die Eltern eine Mitteilung (höchstens eine am Tag). Unter <b>Was der Urlaubs-Schein getan hat</b> steht der Verlauf.</p>' },
   { g: 'haus', k: 'cam', e: '📷', t: 'Kameras (EZVIZ)',
     kw: 'kamera video live überwachung appkey appsecret verifizierungscode stream', to: ['Kameras', 'go', 'kameras'],
     b: '<p>Links im Menü unter <b>Kameras</b>. Einmal AppKey und AppSecret von der EZVIZ-Entwicklerplattform eintragen (Anleitung steht dort), dann erscheinen alle Kameras mit Standbild. Antippen = Live-Bild, es endet von selbst nach ein paar Minuten (einstellbar).</p><p>Verschlüsselte Kameras brauchen ihren Verifizierungscode (6 Großbuchstaben auf dem Aufkleber). <b>Achtung:</b> EZVIZ gibt den Entwickler-Zugang nur 120 Tage kostenlos.</p>' },
@@ -25893,6 +25901,7 @@ const Fern = {
     if (f.ka && f.ka > (m.ka || 0)) { m.ka = f.ka; neu = true; if (frisch(f.ka) && !!f.k !== Kids.on()) { if (f.k) { Sheet.closeAll(); if (typeof Koch !== 'undefined' && Koch.el) Koch.zu(true); Kids.enable(); } else { D.kids = 0; saveDev(); Kids.hide(); } } }
     const ga = m.ga || (m.ga = {}); let ein = false; for (const [k, c] of Object.entries(f.g || {})) if (FERN_G[k] && c && c.a > (ga[k] || 0)) { ga[k] = c.a; neu = ein = true; if (FERN_G[k][2](c.v)) FERN_G[k][1](c.v); }
     if (f.ap && f.ap > (m.ap || 0)) { m.ap = f.ap; neu = true; if (now - f.ap < 15 * 60000) setTimeout(() => Huelle.zeig(), 300); }
+    if (f.tp && f.tp > (m.tp || 0)) { m.tp = f.tp; neu = true; if (now - f.tp < 15 * 60000) setTimeout(() => { UI.go('shelly'); Tp.einrichten(); }, 300); }
     if (ein) { saveDev(); try { Wake.sync(); Night.check(); } catch (e) { } if (UI.cur === 'einstellungen' || UI.cur === 'kids') UI.refresh(); }
     if (neu) LS.set('fp_fs', m);
     const e = +f.e || 0, p = this.hier() && this.pause(f, now), z = !p && this.hier() ? Zeit.zu() : '', aus = p || !!z, gr = p ? 'p' : z, rest = this.hier() ? this.rest(f, now) : 0, zr = aus ? 0 : Zeit.rest();
@@ -31042,7 +31051,7 @@ ACT.ptyAdd = () => Lock.need('ls', () => {
 });
 
 
-/* ===== Licht & Rollläden (Shelly) – unter „Mehr“. =====
+/* ===== Licht & Rollläden (Shelly) – unter „Mehr“. Tapo-Lampen kommen aus 89ha_tapo.js dazu (d.tp): gleiche Seite, gleiche Kacheln, anderer Weg zum Gerät. =====
    Geschaltet wird über Shellys Internet-Dienst. Den Schlüssel dafür kennt nur die Zwischenstation (versiegelt unter set/sh.s) – in der App steht er nirgends.
    Geräte: sh/d/<key> { n Name, id Geräte-Nummer, ch Kanal, k 'l' Licht | 's' anderes (Steckdose …) | 'c' Rollladen, lt 1 = braucht den Licht-Befehl (Dimmer),
      aw 1 = der „Rollladen“ ist eine Markise (eigener Abschnitt, raus/rein, zählt nicht zu „alle Rollläden“), inv 1 = fährt andersherum (auf ↔ zu getauscht) }.
@@ -31056,14 +31065,17 @@ const Sh = {
   pend: {}, loc: null, err: '', est: '', nCmd: 0, _q: Promise.resolve(), _ref: null, _loop: false, _t: 0, _s: 0, sheet: null,
   cfg() { return setting('sh', null); },
   on() { const c = this.cfg(); return !!(c && c.s) && !!Push.worker(); },
+  /* gibt es überhaupt etwas zu schalten – über Shelly oder über Tapo? */
+  da() { return this.on() || Tp.da(); },
   /* Schlüssel abgelehnt? Gemerkt wird das nur für den Schlüssel, mit dem gefragt wurde – trägt jemand auf einem anderen Gerät einen neuen ein, ist der Hinweis hier sofort weg */
   keyBad() { const c = this.cfg(); if (this.est === 'key' && c && this.estAt != null && c.at !== this.estAt) { this.est = ''; this.err = ''; this.soon(300); } return !!(c && c.st === 'key') || this.est === 'key'; },
   mark(e) { this.est = (e && e.st) || 'err'; this.estAt = e ? e.at0 : null; },
   canSet() { return Url.canEdit(); },
-  devs() {
+  devs() { const o = this.on() ? this.eig() : []; return (Tp.da() ? o.concat(Tp.devs()) : o).sort((a, b) => a.n.localeCompare(b.n, 'de', { numeric: true }) || a.key.localeCompare(b.key)); },
+  /* nur die Geräte von Shelly */
+  eig() {
     const o = getP(S(), 'sh/d') || {};
-    return Object.entries(o).filter(([, d]) => d && d.id).map(([key, d]) => ({ key, n: String(d.n || 'Gerät'), id: String(d.id), ch: +d.ch || 0, k: d.k === 'c' ? (d.aw ? 'm' : 'c') : d.k === 's' ? 's' : 'l', lt: !!d.lt, inv: d.k === 'c' && !!d.inv }))
-      .sort((a, b) => a.n.localeCompare(b.n, 'de', { numeric: true }) || a.key.localeCompare(b.key));
+    return Object.entries(o).filter(([, d]) => d && d.id).map(([key, d]) => ({ key, n: String(d.n || 'Gerät'), id: String(d.id), ch: +d.ch || 0, k: d.k === 'c' ? (d.aw ? 'm' : 'c') : d.k === 's' ? 's' : 'l', lt: !!d.lt, inv: d.k === 'c' && !!d.inv }));
   },
   dev(key) { return this.devs().find(d => d.key === key) || null; },
   of(k) { return this.devs().filter(d => d.k === k); },
@@ -31092,13 +31104,13 @@ const Sh = {
   raw() { const db = getP(S(), 'sh/st'), a = db && db.s ? db : null, b = this.loc; return a && b ? ((+a.at || 0) >= (+b.at || 0) ? a : b) : a || b || { at: 0, s: {} }; },
   /* Zustand eines Geräts – solange ein eigener Befehl unterwegs ist, zeigt die Kachel schon das Ziel */
   st(key, dv) {
-    const r = this.raw(), s = Object.assign({}, r.s && r.s[key]), p = this.pend[key], d = dv || this.dev(key);
+    const p = this.pend[key], d = dv || this.dev(key), r = d && d.tp ? Tp.raw() : this.raw(), s = Object.assign({}, r.s && r.s[key]);
     if (d && d.inv) { if (s.pos != null) s.pos = 100 - s.pos; if (s.mv) s.mv = s.mv === 'up' ? 'down' : 'up'; }
     if (p) { if (Date.now() > p.until) delete this.pend[key]; else Object.assign(s, p.v, { wait: 1 }); }
     return s;
   },
   refresh(force) {
-    if (!this.on() || !this.devs().length) return Promise.resolve();
+    if (Tp.host()) Tp.gelesen = 0; else Tp.schau(force); if (!this.on() || !this.eig().length) return Promise.resolve();
     if (this._ref) return this._ref;
     const mark = this.nCmd;                                                // alle Befehle bis hierher sind in der Antwort schon enthalten
     this._ref = this.call({ a: 'state', ...(force ? { force: 1 } : {}) }, 40000).then(r => {
@@ -31115,7 +31127,7 @@ const Sh = {
   loop() {
     if (this._loop) return; this._loop = true; this.touch(); let left = 0;
     const step = async () => {
-      if (UI.cur !== 'shelly' || !this.on()) { this._loop = false; return; }
+      if (UI.cur !== 'shelly' || !this.da()) { this._loop = false; return; }
       if (left <= 0 && !document.hidden) { await this.refresh(); left = this.devs().some(d => this.st(d.key, d).mv) ? 2 : performance.now() - (this._use || 0) > 5 * 60000 ? 30 : 10; }
       left--; this._t = setTimeout(step, 2000);
     };
@@ -31124,14 +31136,14 @@ const Sh = {
   fail(e) { if (e && e.st === 'key') this.mark(e); toast(esc((e && e.message) || 'Das hat nicht geklappt'), { bad: true, ms: 6500 }); },
   /* ein Gerät schalten: body = { on } | { br } | { pos }, v = was die Kachel bis zur Bestätigung zeigt */
   async cmd(key, body, v, ms) {
-    if (!this.dev(key)) return false; this.touch();
+    const d = this.dev(key); if (!d) return false; this.touch(); if (d.tp) return Tp.cmd(d, body, v);
     const p = { v, n: ++this.nCmd, until: Date.now() + (ms || 12000) }; this.pend[key] = p; this.paint();
     try { await this.call({ a: 'do', d: key, ...body }); p.ok = 1; this.soon(); return true; }
     catch (e) { if (this.pend[key] === p) delete this.pend[key]; this.fail(e); this.paint(); return false; }
   },
   /* mehrere auf einmal (ein einziger Befehl an Shelly) */
   async all(body, keys, vOf) {
-    if (!keys.length) return null; this.touch();
+    if (!keys.length) return null; this.touch(); const tp = typeof body.on === 'boolean' ? keys.filter(k => (this.dev(k) || {}).tp) : []; if (tp.length) { Tp.viele(tp, body); keys = keys.filter(k => !tp.includes(k)); if (!keys.length) return { ok: true, n: tp.length, failed: [] }; }
     const n = ++this.nCmd, mine = {}; for (const k of keys) { mine[k] = this.pend[k] = { v: vOf(this.dev(k) || {}), n, until: Date.now() + 14000 }; } this.paint();
     try {
       const r = await this.call({ a: 'all', ds: keys, ...body }), bad = r.failed || [];
@@ -31158,12 +31170,12 @@ const Sh = {
         '<button type="button" class="shy-x" data-act="shDev" data-k="' + d.key + '" aria-label="' + esc(d.n + ' – mehr (Höhe, umbenennen)') + '">⋯</button>' +
         '<div class="shy-b">' + [['open', w[5], w[7]], ['stop', '■', 'Stopp'], ['close', w[6], w[8]]].map(([p, g, l]) => '<button type="button" data-act="shCov" data-k="' + d.key + '" data-p="' + p + '" aria-label="' + esc(d.n + ': ' + l) + '">' + g + '</button>').join('') + '</div></div>';
     }
-    const t = this.lightText(s), on = !!s.on && !na;
-    return '<div class="' + cls + (on ? ' on' : '') + '" data-k="' + d.key + '"><button type="button" class="shy-m" data-act="shTog" data-k="' + d.key + '" aria-pressed="' + on + '" aria-label="' + esc(d.n + ': ' + t) + '"><span class="shy-ic">' + SHY_KIND[d.k][0] + '</span><b>' + esc(d.n) + '</b><small>' + t + '</small></button>' +
+    const t = d.tp ? Tp.text(d, s) : this.lightText(s), on = !!s.on && !na, fa = d.tp && d.k === 'l' && on ? Tp.farbe(d, s).join(',') : '';
+    return '<div class="' + cls + (on ? ' on' : '') + (fa ? ' tp-f' : '') + '"' + (fa ? ' style="--tp:' + fa + '"' : '') + ' data-k="' + d.key + '"><button type="button" class="shy-m" data-act="shTog" data-k="' + d.key + '" aria-pressed="' + on + '" aria-label="' + esc(d.n + ': ' + t) + '"><span class="shy-ic">' + (d.tp && d.k === 'l' ? Tp.bild(d, s) : SHY_KIND[d.k][0]) + '</span><b>' + esc(d.n) + '</b><small>' + t + '</small></button>' +
       '<button type="button" class="shy-x" data-act="shDev" data-k="' + d.key + '" aria-label="' + esc(d.n + ' – mehr') + '">⋯</button></div>';
   },
   /* „Wir sind weg“: was dabei mitgeschaltet wird (stellen die Eltern ein) */
-  wegPlan() { const w = setting('shw', null) || {}; if (!this.on()) return null; const l = w.l ? this.of('l') : [], c = w.c ? this.of('c') : [], m = w.m ? this.of('m') : []; return l.length || c.length || m.length ? { l, c, m } : null; },
+  wegPlan() { const w = setting('shw', null) || {}; if (!this.da()) return null; const l = w.l ? this.of('l') : [], c = w.c ? this.of('c') : [], m = w.m ? this.of('m') : []; return l.length || c.length || m.length ? { l, c, m } : null; },
   wegLine() { const p = this.wegPlan(); return p ? '<p class="hint wg-s">💡 Dabei ' + joinDe([p.l.length ? 'gehen alle Lichter aus' : '', p.c.length ? 'fahren alle Rollläden herunter' : '', p.m.length ? 'fahren alle Markisen ein' : ''].filter(Boolean)) + '.</p>' : ''; },
   onWeg() { const p = this.wegPlan(); if (!p) return; return this.covAll([...p.c, ...p.m], 'close', p.l.length ? { keys: p.l.map(d => d.key), body: { on: false }, v: () => ({ on: 0 }) } : null); },
   /* Zeilen für „Geräte suchen“ und „von Hand hinzufügen“ */
@@ -31177,7 +31189,7 @@ const Sh = {
   },
   rowsHtml(rows) {
     return rows.map((x, i) => '<div class="shy-fr' + (x.dup ? ' dup' : '') + '" data-i="' + i + '" data-kind="' + x.k + '"><label class="shy-fc"><input type="checkbox"' + (x.dup || x.amb ? '' : ' checked') + (x.dup ? ' disabled' : '') + ' aria-label="' + esc(x.n) + ' hinzufügen"><i></i></label>' +
-      '<div class="shy-fn"><input class="inp" maxlength="40" value="' + esc(x.n) + '" placeholder="Name" aria-label="Name"' + (x.dup ? ' disabled' : '') + '><small>' + (x.dup ? 'schon dabei' : (this.cov(x) ? 'fährt auf und zu' : 'Schalter') + (x.amb ? ' – nur ankreuzen, wenn es das ist' : '') + (x.on ? '' : ' · gerade nicht erreichbar')) + '</small></div>' +
+      '<div class="shy-fn"><input class="inp" maxlength="40" value="' + esc(x.n) + '" placeholder="Name" aria-label="Name"' + (x.dup ? ' disabled' : '') + '><small>' + (x.dup ? 'schon dabei' : (this.cov(x) ? 'fährt auf und zu' : x.mo ? 'Tapo ' + esc(x.mo) + (x.f === 'c' ? ' · Farben und Weiß' : x.f === 'b' ? ' · Farben' : '') : 'Schalter') + (x.amb ? ' – nur ankreuzen, wenn es das ist' : '') + (x.on ? '' : ' · gerade nicht erreichbar')) + '</small></div>' +
       (x.dup ? '' : '<button type="button" class="chip shy-fk" data-fk aria-label="' + (this.cov(x) ? 'Rollladen oder Markise' : 'Licht oder etwas anderes') + '">' + (SHY_KIND[x.k][0] + ' ' + SHY_KIND[x.k][1]).trim() + '</button>') + '</div>').join('');
   },
   /* in der Liste umschalten: Licht ↔ Anderes bzw. Rollladen ↔ Markise */
@@ -31197,32 +31209,33 @@ const Sh = {
 
 V.shelly = {
   title() { return backBtn() + '<h2>Licht & Rollläden</h2>'; },
-  tools() { return Sh.on() && Sh.canSet() ? '<button class="ib" data-act="shSet" aria-label="Einstellungen für Licht und Rollläden">' + ic('gear') + '</button>' : ''; },
+  tools() { return Sh.da() && Sh.canSet() ? '<button class="ib" data-act="shSet" aria-label="Einstellungen für Licht und Rollläden">' + ic('gear') + '</button>' : ''; },
   render() {
-    if (!Sh.on()) {
-      return '<div class="shy"><div class="card shy-intro"><h4>💡 Lichter und Rollläden von Shelly</h4>' +
+    if (!Sh.da()) {
+      return '<div class="shy">' + (Sh.canSet() ? '<div class="card shy-intro"><h4>💡 Tapo-Lampen</h4><p>An und aus, heller und dunkler, bunt oder weiß. Das Tablet an der Wand schaltet sie über euer WLAN, die Handys schalten mit.</p><div class="row end"><button class="btn pri" data-act="tpSetup">Tapo-Lampen verbinden</button></div></div>' : '') + '<div class="card shy-intro"><h4>💡 Lichter und Rollläden von Shelly</h4>' +
         '<p>Hier schaltet ihr eure Shelly-Geräte: Licht an und aus, Rollläden hoch, runter oder auf eine bestimmte Höhe – am Tablet und am Handy, auch von unterwegs.</p>' +
         (!Push.worker() ? '<p class="hint">Dafür braucht es die Zwischenstation (Mehr → Einstellungen).</p>'
-          : Sh.canSet() ? '<p class="hint">Einmal verbinden: Ihr braucht dafür zwei Angaben aus der Shelly-App. Welche und wo sie stehen, zeigt der nächste Schritt.</p><div class="row end"><button class="btn pri" data-act="shSetup">Mit Shelly verbinden</button></div>'
+          : Sh.canSet() ? '<p class="hint">Einmal verbinden: Ihr braucht dafür zwei Angaben aus der Shelly-App. Welche und wo sie stehen, zeigt der nächste Schritt.</p><div class="row end"><button class="btn ' + (Sh.canSet() ? 'ghost' : 'pri') + '" data-act="shSetup">Mit Shelly verbinden</button></div>'
             : '<p class="hint">Das richten die Eltern einmal ein.</p>') + '</div></div>';
     }
     const ds = Sh.devs(), L = ds.filter(d => d.k === 'l'), C = ds.filter(d => d.k === 'c'), A = ds.filter(d => d.k === 'm'), O = ds.filter(d => d.k === 's'), r = Sh.raw(), set = Sh.canSet();
     let h = '<div class="shy">';
     if (Sh.keyBad()) h += '<div class="card shy-warn"><p>⚠️ Shelly nimmt den Schlüssel nicht mehr an. Das passiert, wenn das Shelly-Passwort geändert wurde – dann gibt es in der Shelly-App einen neuen Schlüssel.</p>' + (set ? '<div class="row end"><button class="btn pri" data-act="shSetup">Schlüssel neu eintragen</button></div>' : '') + '</div>';
     else if (Sh.err) h += '<div class="card shy-warn"><p>' + esc(Sh.err) + ' Die Anzeige ist vielleicht nicht aktuell.</p><div class="row end"><button class="btn ghost" data-act="shRefresh">' + ic('refresh') + ' Noch einmal</button></div></div>';
+    if (Tp.da()) h += Tp.hinweis();
     if (!ds.length) {
-      return h + '<div class="card shy-intro"><h4>✓ Mit Shelly verbunden</h4><p>Jetzt fehlen noch eure Geräte.</p>' + (set ? '<div class="row end"><button class="btn ghost" data-act="shAdd">Von Hand hinzufügen</button><button class="btn pri" data-act="shFind">' + ic('search') + ' Geräte suchen</button></div>' : '<p class="hint">Die Geräte fügen die Eltern hinzu.</p>') + '</div></div>';
+      return h + '<div class="card shy-intro"><h4>✓ Mit Shelly verbunden</h4><p>Jetzt fehlen noch eure Geräte.</p>' + (set ? '<div class="row end wrap"><button class="btn ghost" data-act="tpSetup">💡 Tapo-Lampen</button><button class="btn ghost" data-act="shAdd">Von Hand hinzufügen</button><button class="btn pri" data-act="shFind">' + ic('search') + ' Geräte suchen</button></div>' : '<p class="hint">Die Geräte fügen die Eltern hinzu.</p>') + '</div></div>';
     }
     /* Knöpfe für alle auf einmal stehen gleich an der Überschrift */
     const all = (w, t, lab) => '<button type="button" class="chip" data-act="shAll" data-w="' + w + '" aria-label="' + lab + '">' + t + '</button>';
     const sec = (t, list, btn) => (list.length ? '<div class="shy-h"><h5 class="mh">' + t + '</h5>' + (list.length > 1 ? btn : '') + '</div><div class="shy-g">' + list.map(d => Sh.tile(d)).join('') + '</div>' : '');
     h += sec('Lichter', L, all('loff', 'Alle aus', 'Alle Lichter aus')) + sec('Rollläden', C, all('cup', '▲ Alle hoch', 'Alle Rollläden hoch') + all('cdown', '▼ Alle runter', 'Alle Rollläden runter')) +
       sec('Markisen', A, all('mout', 'Alle raus', 'Alle Markisen ausfahren') + all('min', 'Alle rein', 'Alle Markisen einfahren')) + sec('Sonstiges', O, '');
-    h += '<div class="shy-ft">' + (set ? '<button class="btn ghost" data-act="shFind">' + ic('search') + ' Geräte suchen</button>' : '') +
-      '<span class="hint">' + (+r.at > 1 ? 'Stand ' + Dt.hm(new Date(+r.at)) + ' Uhr' : '') + '</span><button class="ib" data-act="shRefresh" aria-label="Neu laden">' + ic('refresh') + '</button></div>';
+    h += '<div class="shy-ft">' + (set ? '<button class="btn ghost" data-act="shNeu">' + ic('plus') + ' Geräte hinzufügen</button>' : '') +
+      '<span class="hint">' + (Sh.on() && +r.at > 1 ? 'Stand ' + Dt.hm(new Date(+r.at)) + ' Uhr' : '') + '</span><button class="ib" data-act="shRefresh" aria-label="Neu laden">' + ic('refresh') + '</button></div>';
     return h + '</div>';
   },
-  after() { if (Sh.on() && Sh.devs().length) Sh.loop(); }
+  after() { if (Sh.da() && Sh.devs().length) Sh.loop(); }
 };
 
 ACT.shRefresh = () => { Sh.err = ''; Sh.touch(); Sh.refresh(true); };
@@ -31240,9 +31253,12 @@ ACT.shAll = a => Lock.need('sh', () => {
   }
 });
 
+/* neue Geräte: Shelly oder Tapo? */
+ACT.shNeu = () => Url.gate(async () => { const v = await UI.choose('Was soll dazukommen?', [{ t: '💡 Tapo-Lampen', v: 'tp' }, { t: Sh.on() ? 'Shelly-Geräte' : 'Shelly verbinden', v: 'sh' }]); if (v) setTimeout(() => v === 'tp' ? ACT.tpSetup() : Sh.on() ? ACT.shFind() : ACT.shSetup(), 250); });
+
 /* Fenster zu einem Gerät: Rollladen-Höhe bzw. Licht (und Helligkeit); Eltern können hier umbenennen und entfernen */
 ACT.shDev = a => {
-  const key = a.dataset.k, d0 = Sh.dev(key); if (!d0) return;
+  const key = a.dataset.k, d0 = Sh.dev(key); if (!d0) return; if (d0.tp) return Tp.blatt(key);
   const cov = Sh.cov(d0), W = SHY_W[d0.k === 'm' ? 'm' : 'c'], set = Sh.canSet();
   const html = '<div class="frm shy-dv">' + (cov
     ? '<div class="shy-big"><span data-win></span><b data-t></b></div>' +
@@ -31384,8 +31400,8 @@ ACT.shSet = () => Url.gate(() => {
     '<label class="lbl">Beim Knopf „Wir sind weg“</label>' + F.sw('wl', !!w.l, '💡 Alle Lichter ausschalten') + F.sw('wc', !!w.c, '▼ Alle Rollläden herunterfahren') + (Sh.of('m').length ? F.sw('wm', !!w.m, '⛱️ Alle Markisen einfahren') : '') +
     (weg ? '' : '<p class="hint">Den Knopf „Wir sind weg“ gibt es, sobald die Kameras eingerichtet sind (Mehr → Kameras).</p>') +
     '<label class="lbl">Kinder</label>' + (Lock.on() ? F.sw('k_sh', kids.sh !== false, 'Ohne Eltern-PIN schalten', 'am Wand-Tablet und auf Kinder-Geräten') : '<p class="hint">Mit einer Eltern-PIN (Mehr → Einstellungen) lässt sich das Schalten am Wand-Tablet sperren.</p>') +
-    '<label class="lbl">Verbindung</label><p class="hint">' + (Sh.keyBad() ? '⚠️ Shelly nimmt den Schlüssel nicht mehr an.' : '✓ Verbunden' + (c.at ? ' seit ' + Dt.fmt(Dt.ymd(new Date(+c.at)), 'dm') : '') + ' · ' + plural(Sh.devs().length, 'Gerät', 'Geräte')) + '</p>' +
-    '<div class="row wrap"><button type="button" class="btn ghost" data-x="find">' + ic('search') + ' Geräte suchen</button><button type="button" class="btn ghost" data-x="hand">' + ic('plus') + ' Von Hand</button><button type="button" class="btn ghost" data-x="key">Schlüssel neu eintragen</button><button type="button" class="btn ghost" data-x="off">Trennen</button></div>' +
+    Tp.einst() + (!Sh.on() ? '<label class="lbl">Shelly</label><div class="row wrap"><button type="button" class="btn ghost" data-x="key">Mit Shelly verbinden</button></div>' : '<label class="lbl">Shelly</label><p class="hint">' + (Sh.keyBad() ? '⚠️ Shelly nimmt den Schlüssel nicht mehr an.' : '✓ Verbunden' + (c.at ? ' seit ' + Dt.fmt(Dt.ymd(new Date(+c.at)), 'dm') : '') + ' · ' + plural(Sh.eig().length, 'Gerät', 'Geräte')) + '</p>' +
+    '<div class="row wrap"><button type="button" class="btn ghost" data-x="find">' + ic('search') + ' Geräte suchen</button><button type="button" class="btn ghost" data-x="hand">' + ic('plus') + ' Von Hand</button><button type="button" class="btn ghost" data-x="key">Schlüssel neu eintragen</button><button type="button" class="btn ghost" data-x="off">Trennen</button></div>') +
     '<div class="row end"><button type="button" class="btn pri" data-x="0">Fertig</button></div></div>' });
   sh.el.addEventListener('change', e => {
     const t = e.target; if (!t || t.type !== 'checkbox') return;
@@ -31395,12 +31411,217 @@ ACT.shSet = () => Url.gate(() => {
   sh.el.addEventListener('click', async e => {
     const b = e.target.closest('[data-x]'); if (!b) return; const x = b.dataset.x;
     if (x === '0') { sh.close(); return; }
+    if (x === 'tps' || x === 'tpn' || x === 'tpo') { if (x !== 'tpo') sh.close(); setTimeout(() => (x === 'tps' ? ACT.tpSetup() : x === 'tpn' ? ACT.tpNeu() : ACT.tpOff()), x === 'tpo' ? 0 : 250); return; }
     if (x === 'find' || x === 'hand' || x === 'key') { sh.close(); setTimeout(() => (x === 'find' ? ACT.shFind() : x === 'hand' ? ACT.shAdd() : ACT.shSetup()), 250); return; }
     if (x === 'off') {
       if (!(await UI.confirm('Die Verbindung zu Shelly trennen? Der Schlüssel wird gelöscht. Eure Geräte-Liste bleibt gespeichert – nach dem erneuten Verbinden ist alles wieder da.', { title: 'Shelly trennen', ok: 'Trennen', no: 'Abbrechen', danger: true }))) return;
       try { await Sh.call({ a: 'off' }); if (Sh.on()) Store.set('set/sh', null); Sh.loc = null; Sh.pend = {}; Sh.err = ''; Sh.est = ''; sh.close(); toast('Shelly ist getrennt'); UI.render(); } catch (err) { toast(esc(err.message), { bad: true }); }
     }
   });
+});
+
+/* ===== Tapo-Lampen – gehören zu „Licht & Rollläden“ (89h_shelly.js) =====
+   Tapo hat keinen offenen Internet-Dienst für zu Hause. Geschaltet wird darum im eigenen WLAN, und zwar vom Tablet an der Wand: Seine App (ab Fassung 5, Lampen.java) spricht die Lampen direkt an, ohne Internet und ohne Kosten.
+   Die Handys schreiben ihren Wunsch in die Familiendaten, das Tablet erledigt ihn und schreibt zurück, wie es jetzt aussieht.
+   Das Tapo-Passwort tippt man in ein Fenster dieser App. Die Seite bekommt es nie zu sehen, und in den Familiendaten steht davon nichts.
+   set/tp { d Tablet, at }  ·  sh/td/<key> { n Name, id Nummer der Lampe, ci Nummer am Hub oder in der Leiste, mo Modell, k 'l' Licht | 's' anderes,
+               f 'c' Farbe und Weiß | 'b' nur Farbe | 'w' nur heller und dunkler | '' nur an und aus, a, b Weißton von bis (Kelvin), p 1 = kann Party und Entspannt, o }
+   sh/tc/<key> { on, br, ct, hu, sa, ef, t Zeit, by } = Wunsch, wartet aufs Tablet  ·  sh/ts { at, s: { <key>: { o erreichbar, on, br, ct, hu, sa, ef Lichteffekt (L1 Party, L2 Entspannt), e was nicht ging } } } = Zustand  ·  sh/tw = zuletzt schaut jemand zu
+   Der Schlüssel einer Lampe ist überall derselbe wie bei Shelly: So machen sie bei „Alle aus“, „Wir sind weg“ und beim Urlaubs-Schein von selbst mit. */
+const TP_FARBEN = [['Rot', 0, 100], ['Orange', 28, 100], ['Gelb', 52, 100], ['Grün', 120, 100], ['Türkis', 172, 100], ['Hellblau', 200, 85], ['Blau', 230, 100], ['Lila', 272, 100], ['Pink', 310, 90], ['Rosa', 340, 60]];
+const TP_WEISS = [['Kerzenlicht', 0], ['Warm', .1], ['Neutral', .38], ['Tageslicht', .7], ['Kalt', 1]];
+/* was eine Lampe nicht mitmacht: [kurz, lang, für Eltern: was hilft] */
+const TP_E = {
+  weg: ['nicht erreichbar', 'antwortet nicht. Ist sie am Lichtschalter ausgeschaltet?'], pw: ['braucht das Passwort', 'nimmt die Anmeldung nicht an. E-Mail oder Passwort sind anders geschrieben als in der Tapo-App.', 1], mail: ['anderes Konto', 'gehört zu einem anderen Tapo-Konto. Nehmt die E-Mail, mit der die Lampe in der Tapo-App eingerichtet ist.', 1],
+  konto: ['braucht das Passwort', 'wartet auf die Anmeldung am Tablet.', 1], voll: ['kurz gesperrt', 'hat sich nach zu vielen falschen Versuchen für eine Weile gesperrt. In einer Stunde noch einmal.'], alt: ['braucht ein Update', 'braucht erst ein Update. In der Tapo-App: Lampe antippen, Zahnrad oben rechts, Firmware aktualisieren.'],
+  aus: ['lässt niemanden ran', 'nimmt gerade nur Befehle der Tapo-App an. Dort hilft: Ich → Drittanbieter-Dienste → Kompatibilität mit Drittanbietern (Third-Party Compatibility) einmal umschalten, eine Minute warten, noch einmal suchen.'],
+  neu: ['zu neu', 'spricht schon eine neuere Sprache, als der Planer kann. In der Tapo-App unter Ich → Drittanbieter-Dienste → Kompatibilität mit Drittanbietern (Third-Party Compatibility) einschalten, dann geht es.'], stumm: ['Tablet antwortet nicht', 'ließ sich nicht schalten, das Tablet antwortet nicht.'], err: ['Fehler', 'hat den Befehl nicht angenommen.']
+};
+const Tp = {
+  offen: {}, zahl: 0, lauf: {}, wart: {}, frisch: {}, gelesen: 0, schau0: 0, fehlt: {}, sh: null,
+  cfg() { return setting('tp', null); },
+  roh() { return getP(S(), 'sh/td') || {}; },
+  devs() { return Object.entries(this.roh()).filter(([, d]) => d && d.id).map(([key, d]) => ({ key, tp: 1, n: String(d.n || 'Lampe'), id: String(d.id), ci: d.ci ? String(d.ci) : '', p: !!d.p, ch: 0, k: d.k === 's' ? 's' : 'l', mo: String(d.mo || ''), f: String(d.f || ''), a: +d.a || 2500, b: +d.b || 6500 })); },
+  da() { return this.devs().length > 0; },
+  dev(k) { return this.devs().find(d => d.key === k) || null; },
+  raw() { const r = getP(S(), 'sh/ts'); return r && r.s ? r : { at: 0, s: {} }; },
+  e(k) { const x = String(k || ''); return TP_E[x] || TP_E[x.split(':')[0]] || TP_E.err; },
+  /* das Tablet, das schaltet: noch da? (sein Lebenszeichen kommt alle paar Minuten) */
+  tab() { const c = this.cfg(), d = c && getP(S(), 'dev/' + c.d); return d ? { id: c.d, n: d.cn && d.nm ? '„' + d.nm + '“' : 'Das Tablet an der Wand', da: Date.now() - (+d.seen || 0) < 12 * 60000, nr: +d.hu || 0 } : null; },
+  host() { const c = this.cfg(); return Huelle.da && Huelle.nr >= 5 && isWall() && !Huelle.ab && !!c && c.d === D.id; },
+
+  /* ---------- Farben ---------- */
+  kann(mo, z) { const M = String(mo).toUpperCase(), r = Array.isArray(z.color_temp_range) ? z.color_temp_range : null, farbe = z.hue != null || /^L(43|53|63|9)/.test(M); return z.brightness == null ? '' : !farbe ? 'w' : r && r[0] === r[1] || /^L9[02]/.test(M) ? 'b' : 'c'; },
+  rgb(h, s) { const f = n => { const k = (n + h / 60) % 6; return Math.round(255 * (1 - s / 100 * Math.max(0, Math.min(k, 4 - k, 1)))); }; return [f(5), f(3), f(1)]; },
+  /* Weißton als Farbe auf dem Bildschirm: von Kerzenlicht bis bläulich */
+  weiss(k) { const P = [[2200, 255, 170, 85], [2700, 255, 196, 120], [4000, 255, 228, 196], [5000, 255, 243, 230], [6500, 222, 235, 255]]; k = clamp(k || 2700, 2200, 6500); const i = Math.max(1, P.findIndex(p => p[0] >= k)), a = P[i - 1], b = P[i], t = (k - a[0]) / (b[0] - a[0]); return [1, 2, 3].map(j => Math.round(a[j] + (b[j] - a[j]) * t)); },
+  bunt(s) { return !s.ct && s.hu != null && (s.sa == null || s.sa > 3); },
+  farbe(d, s) { return this.bunt(s) ? this.rgb(+s.hu, s.sa == null ? 100 : +s.sa) : d.f === 'w' ? this.weiss(2700) : this.weiss(s.ct > 8000 ? 5000 : s.ct || 5000); },
+  name(d, s) { if (s.ef) return { L1: 'Party', L2: 'entspannt' }[s.ef] || 'Lichteffekt'; if (this.bunt(s)) { const h = +s.hu, x = TP_FARBEN.reduce((m, f) => { const u = Math.min(Math.abs(f[1] - h), 360 - Math.abs(f[1] - h)); return u < m[1] ? [f[0], u] : m; }, ['', 999]); return x[0].toLowerCase(); } return d.f === 'c' && s.ct ? (s.ct < 3300 ? 'warmweiß' : s.ct < 5000 ? 'neutralweiß' : 'kaltweiß') : ''; },
+  text(d, s) { if (s.wait) return s.on ? 'an' : 'aus'; if (s.o === 0) return this.e(s.e || 'weg')[0]; if (s.on == null) return '–'; if (!s.on) return 'aus'; return ['an', s.br != null && d.f ? s.br + ' %' : '', this.name(d, s)].filter(Boolean).join(' · '); },
+  /* eine Glühlampe, die in ihrer Farbe leuchtet – oder ein Lichtband */
+  bild(d, s) {
+    const an = !!s.on && s.o !== 0, c = this.farbe(d, s), f = 'rgb(' + c.join(',') + ')', g = an ? .35 + .65 * (s.br == null ? 100 : s.br) / 100 : 0, i = 'tp' + d.key.replace(/\W/g, ''), glas = an ? 'url(#' + i + 'g)' : 'var(--bg2)', hell = c.map(v => Math.round(v + (255 - v) * (.55 + g * .3))).join(',');
+    const schein = '<defs><radialGradient id="' + i + '"><stop offset="0" stop-color="' + f + '" stop-opacity=".95"/><stop offset=".45" stop-color="' + f + '" stop-opacity=".45"/><stop offset="1" stop-color="' + f + '" stop-opacity="0"/></radialGradient><radialGradient id="' + i + 'g" cx=".5" cy=".44" r=".62"><stop offset="0" stop-color="rgb(' + hell + ')"/><stop offset=".3" stop-color="rgb(' + hell + ')"/><stop offset="1" stop-color="' + f + '"/></radialGradient></defs>';
+    if (/^L9/.test(d.mo)) return '<svg class="tp-b" viewBox="0 0 160 160" aria-hidden="true">' + schein + (an ? '<circle cx="80" cy="80" r="80" fill="url(#' + i + ')" opacity="' + g.toFixed(2) + '"/>' : '') + '<path d="M14 104c34-46 58 26 84-14 16-24 30-26 48-18" fill="none" stroke="var(--ink3)" stroke-width="19" stroke-linecap="round"/><path d="M14 104c34-46 58 26 84-14 16-24 30-26 48-18" fill="none" stroke="' + (an ? f : 'var(--bg2)') + '" stroke-width="13" stroke-linecap="round"/><path d="M14 104c34-46 58 26 84-14 16-24 30-26 48-18" fill="none" stroke="#fff" stroke-width="5" stroke-dasharray="1 15" stroke-linecap="round" opacity="' + (an ? .95 : .5) + '"/></svg>';
+    return '<svg class="tp-b" viewBox="0 0 160 160" aria-hidden="true">' + schein + (an ? '<circle cx="80" cy="66" r="80" fill="url(#' + i + ')" opacity="' + g.toFixed(2) + '"/>' : '') + '<path d="M80 22c-25 0-43 18-43 42 0 17 9 27 16 36 5 7 7 11 8 17h38c1-6 3-10 8-17 7-9 16-19 16-36 0-24-18-42-43-42z" fill="' + glas + '" stroke="var(--ink3)" stroke-width="2.5"/>' + (an ? '' : '<path d="M66 72c4-9 8-9 10 0 2 8 6 8 8 0 2-9 6-9 10 0" fill="none" stroke="var(--ink3)" stroke-width="2.5" stroke-linecap="round"/>') + '<path d="M50 52c3-10 10-16 19-18" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".7"/><path d="M62 121h36v16c0 5-4 9-9 9H71c-5 0-9-4-9-9z" fill="#A9AFB8"/><path d="M62 127h36M62 134h36M64 141h32" stroke="#7D8490" stroke-width="2.4"/><path d="M73 146h14l-3 6h-8z" fill="#5E6570"/></svg>';
+  },
+
+  /* ---------- Schalten: am Tablet direkt, sonst über die Familiendaten ---------- */
+  cmd(d, body, v) {
+    const p = { v, n: ++Sh.nCmd, until: Date.now() + 13000 }; Sh.pend[d.key] = p; Sh.paint(); const b = { ...body, t: Date.now(), by: D.m || 'wall' };
+    if (this.host()) { this.wunsch(d.key, b, p); return true; } Store.set('sh/tc/' + d.key, b); this.warte(d.key, b.t, p); return true;
+  },
+  viele(keys, body) { const t = Date.now(), v = { on: body.on ? 1 : 0 }, u = {}; for (const k of keys) { const p = Sh.pend[k] = { v, n: ++Sh.nCmd, until: t + 16000 }; u[k] = { on: !!body.on, t, by: D.m || 'wall' }; this.warte(k, t, p, 1); if (this.host()) this.wunsch(k, u[k], p); } if (!this.host()) Store.upd('sh/tc', u); Sh.paint(); },
+  /* wartet, bis das Tablet den Wunsch abgeholt hat; sagt Bescheid, wenn nichts passiert */
+  warte(k, t, p, still) { if (this.host()) return; const w = this.wart[k]; if (w) clearTimeout(w.z); this.wart[k] = { t, p, still, z: setTimeout(() => { const x = getP(S(), 'sh/tc/' + k); if (!this.wart[k] || this.wart[k].t !== t) return; delete this.wart[k]; if (Sh.pend[k] === p) delete Sh.pend[k]; if (x && x.t === t) Store.del('sh/tc/' + k); this.klage(k, 'stumm'); Sh.paint(); }, 11500) }; },
+  pruefe() {
+    for (const [k, w] of Object.entries(this.wart)) { const x = getP(S(), 'sh/tc/' + k); if (x && x.t === w.t) continue; clearTimeout(w.z); delete this.wart[k]; if (Sh.pend[k] === w.p) delete Sh.pend[k]; if (x) continue; const s = this.raw().s[k] || {}; if (s.e && !w.still) this.klage(k, s.e); }
+    Sh.paint();
+  },
+  klage(k, e) {
+    const d = this.dev(k), x = this.e(e); if (!d) return; if (e === 'stumm') { const t = this.tab(); if (Date.now() - (this._kl || 0) < 4000) return; this._kl = Date.now(); toast(esc(t ? t.n : 'Das Tablet') + ' antwortet nicht. Es schaltet die Tapo-Lampen über euer WLAN, dafür muss es an sein.', { bad: true, ms: 8000 }); return; }
+    toast('„' + esc(d.n) + '“ ' + x[1], { bad: true, ms: 8000, ...(x[2] && Sh.canSet() ? { act: 'Neu anmelden', fn: () => ACT.tpNeu() } : {}) });
+  },
+
+  /* ---------- Auf dem Tablet: erledigen, was gewünscht ist, und regelmäßig nachsehen ---------- */
+  losung() { return this.k ? Promise.resolve(this.k) : this.frag({ a: 'hallo' }, 8000).then(r => this.k = r.k); },
+  async ruf(o, ms = 40000) { const k = await this.losung(); return this.frag({ k, ...o }, ms); },      // das Losungswort gibt die App nur an den Planer selbst, nicht an eingebettete fremde Seiten
+  frag(o, ms) {
+    return new Promise((ja, nein) => { const i = 't' + ++this.zahl, z = setTimeout(() => { delete this.offen[i]; nein({ k: 'stumm' }); }, ms); this.offen[i] = r => { clearTimeout(z); if (r.e) nein({ k: r.e }); else ja(r); }; try { window.Planer.tapo(JSON.stringify({ i, ...o })); } catch (e) { clearTimeout(z); delete this.offen[i]; nein({ k: 'err:app' }); } });
+  },
+  antwort(s) { let r; try { r = JSON.parse(s); } catch (e) { return; } const f = this.offen[r.i]; if (f) { delete this.offen[r.i]; f(r); } },
+  zustand(z) { const ef = z.lighting_effect && z.lighting_effect.enable ? 1 : z.dynamic_light_effect_enable ? String(z.dynamic_light_effect_id || 1) : null, o = { o: 1, on: z.device_on ? 1 : 0, br: z.brightness, ct: z.color_temp, hu: z.hue, sa: z.saturation, ef }; for (const k of Object.keys(o)) if (o[k] == null) delete o[k]; return o; },
+  /* wie sieht es gerade aus? Schalter am Hub und Steckdosen einer Leiste stehen in der Liste ihres Geräts */
+  async frageZ(d, leise) { const r = (await this.ruf({ a: 'frage', id: d.id, m: d.ci ? 'get_child_device_list' : 'get_device_info', ...(d.ci ? { p: { start_index: 0 } } : {}), ...(leise ? { leise: 1 } : {}) })).r || {}; if (!d.ci) return this.zustand(r); const c = (r.child_device_list || []).find(x => x.device_id === d.ci); if (!c || c.status === 'offline') throw { k: 'weg' }; return this.zustand(c); },
+  async schalte(d, b) {
+    const s = this.raw().s[d.key] || {}, p = {}, fr = (m, q) => this.ruf({ a: 'frage', id: d.id, m, p: q }); if (typeof b.on === 'boolean') p.device_on = b.on;
+    if (d.ci) { if (p.device_on == null) throw { k: 'err' }; await fr('control_child', { device_id: d.ci, requestData: { method: 'set_device_info', params: p } }); return this.frageZ(d); }
+    if (d.p && b.ef) { await fr('set_device_info', { device_on: true }); await fr('set_dynamic_light_effect_rule_enable', { enable: true, id: String(b.ef) }); return this.frageZ(d); }
+    if (d.f) { if (b.br != null) { p.brightness = clamp(Math.round(+b.br) || 1, 1, 100); p.device_on = true; } if ((d.f === 'c' || d.f === 'b') && b.hu != null) { p.hue = clamp(Math.round(+b.hu) || 0, 0, 360); p.saturation = clamp(Math.round(+b.sa ?? 100), 0, 100); p.color_temp = 0; p.device_on = true; } else if (d.f === 'c' && b.ct) { p.color_temp = clamp(Math.round(+b.ct), d.a, d.b); p.device_on = true; } }
+    if (!Object.keys(p).length) throw { k: 'err' };
+    if (s.ef && /^L9/.test(d.mo) && p.brightness && p.hue == null) await fr('set_lighting_effect', { brightness: p.brightness, bAdjusted: true });      // läuft auf dem Lichtband ein Effekt, hat er seine eigene Helligkeit
+    if (s.ef && d.p && (p.hue != null || p.color_temp)) await fr('set_dynamic_light_effect_rule_enable', { enable: false });
+    await fr('set_device_info', p); return this.frageZ(d);
+  },
+  /* ein Wunsch am Tablet selbst geht ohne Umweg; für jede Lampe immer nur einer, und nur der neueste zählt */
+  wunsch(k, b, p) { this.eigen = this.eigen || {}; this.eigen[k] = { b, p }; this.dran(k); },
+  async dran(k) {
+    if (this.lauf[k]) return; const ei = this.eigen && this.eigen[k], b = ei ? ei.b : getP(S(), 'sh/tc/' + k), d = this.dev(k); if (!b) return; if (!d) { if (!ei) Store.del('sh/tc/' + k); return; } this.lauf[k] = 1; let st, e = '';
+    try { st = await this.schalte(d, b); } catch (x) { e = (x && x.k) || 'err'; const s = { ...(this.raw().s[k] || {}) }; st = e === 'weg' ? { ...s, o: 0, e } : { ...s, o: /^(pw|mail|konto|voll|alt|aus|neu)/.test(e) ? 0 : 1, e: String(e).slice(0, 20) }; }
+    const u = { ['ts/s/' + k]: st, 'ts/at': Date.now() }; if (ei) { if (this.eigen[k] === ei) delete this.eigen[k]; if (Sh.pend[k] === ei.p) delete Sh.pend[k]; if (e) this.klage(k, e); } else { const j = getP(S(), 'sh/tc/' + k); if (j && j.t === b.t) u['tc/' + k] = null; }
+    delete this.lauf[k]; this.fehlt[k] = e === 'weg' ? Date.now() : 0; Store.upd('sh', u); Sh.paint(); if ((this.eigen && this.eigen[k]) || getP(S(), 'sh/tc/' + k)) this.dran(k);
+  },
+  /* Wünsche der anderen Geräte. War das Tablet eine Weile weg, wird nichts Altes nachgeholt – sonst ginge mitten in der Nacht ein Licht an */
+  arbeite(sofort) { if (!this.host()) return; for (const [k, b] of Object.entries(getP(S(), 'sh/tc') || {})) { if (this.lauf[k]) continue; if (!b || !sofort && Date.now() - (+b.t || 0) > 90000) Store.del('sh/tc/' + k); else this.dran(k); } },
+  async lies(alle) {
+    if (this.liest) return; this.liest = 1; const u = {}, alt = this.raw().s, jetzt = Date.now();
+    await Promise.all(this.devs().map(async d => {
+      if (this.lauf[d.key] || !alle && this.fehlt[d.key] && jetzt - this.fehlt[d.key] < 25000) return; let st; try { st = await this.frageZ(d, 1); this.fehlt[d.key] = 0; } catch (x) { const e = (x && x.k) || 'err'; if (e === 'stumm') return; if (e === 'weg') this.fehlt[d.key] = Date.now(); st = { ...(alt[d.key] || {}), o: 0, e: String(e).slice(0, 20) }; }
+      if (!this.lauf[d.key] && !getP(S(), 'sh/tc/' + d.key) && stable(st) !== stable(alt[d.key] || null)) u['ts/s/' + d.key] = st;
+    }));
+    for (const k of Object.keys(alt)) if (!this.roh()[k]) u['ts/s/' + k] = null; this.liest = 0; if (Object.keys(u).length || jetzt - (+this.raw().at || 0) > 15 * 60000) { Store.upd('sh', { ...u, 'ts/at': Date.now() }); Sh.paint(); }
+  },
+  takt() {
+    if (!Store.ready) return; if (this.host()) { if (!LS.get('fp_tp', 0)) LS.set('fp_tp', 1); } else if (LS.get('fp_tp', 0) && !this.cfg()) { LS.del('fp_tp'); this.ruf({ a: 'weg' }).catch(() => { }); }      // am Handy getrennt: Die Anmeldung auf diesem Tablet verschwindet mit
+    if (!this.host() || !this.da()) return; this.arbeite(); const t = Date.now(), nah = document.visibilityState === 'visible' && (UI.cur === 'shelly' || !!Sh.sheet) || t - (+getP(S(), 'sh/tw') || 0) < 30000;
+    if (t - this.gelesen >= (nah ? 4000 : 60000)) { this.gelesen = t; this.lies(); }
+  },
+  /* jemand schaut auf die Lichter: Das Tablet sieht dann öfter nach */
+  schau(sofort) { if (!this.da() || this.host()) return; const t = Date.now(); if (t - this.schau0 > (sofort ? 3000 : 20000)) { this.schau0 = t; Store.set('sh/tw', t); } },
+
+  /* oben auf der Seite: was gerade nicht geht (eine Zeile, höchstens eine) */
+  hinweis() {
+    const t = this.tab(), s = this.raw().s, l = this.devs(), f = l.filter(d => /^(pw|mail|konto)$/.test((s[d.key] || {}).e || '')), x = l.map(d => [d, s[d.key] || {}]).find(([, z]) => /^(voll|alt|aus|neu)/.test(z.e || ''));
+    if (!this.host() && (!t || !t.da)) return '<div class="card shy-warn"><p>⚠️ ' + (t ? esc(t.n) + ' meldet sich gerade nicht. Es schaltet die Tapo-Lampen über euer WLAN, dafür muss es an sein.' : 'Das Tablet, das die Tapo-Lampen geschaltet hat, gibt es nicht mehr. Bitte am neuen Tablet einmal einrichten.') + '</p>' + (!t && Sh.canSet() ? '<div class="row end"><button class="btn pri" data-act="tpSetup">Einrichten</button></div>' : '') + '</div>';
+    if (f.length) return '<div class="card shy-warn"><p>⚠️ ' + (f.length > 1 ? 'Die Tapo-Lampen nehmen' : '„' + esc(f[0].n) + '“ nimmt') + ' die Anmeldung nicht mehr an. Das passiert, wenn das Tapo-Passwort geändert wurde.</p>' + (Sh.canSet() ? '<div class="row end"><button class="btn pri" data-act="tpNeu">Neu anmelden</button></div>' : '') + '</div>';
+    return x ? '<div class="card shy-warn"><p>⚠️ „' + esc(x[0].n) + '“ ' + this.e(x[1].e)[1] + '</p></div>' : '';
+  },
+  /* Abschnitt in den Einstellungen */
+  einst() {
+    const t = this.tab(), n = this.devs().length; if (!n) return '<label class="lbl">Tapo</label><div class="row wrap"><button type="button" class="btn ghost" data-x="tps">💡 Tapo-Lampen verbinden</button></div>';
+    return '<label class="lbl">Tapo</label><p class="hint">' + (t ? (t.da || this.host() ? '✓ ' + plural(n, 'Lampe', 'Lampen') + ' · ' + esc(t.n) + ' schaltet sie' : '⚠️ ' + esc(t.n) + ' meldet sich gerade nicht') : '⚠️ Das Tablet dafür fehlt') + '</p><div class="row wrap"><button type="button" class="btn ghost" data-x="tps">' + ic('search') + ' Lampen suchen</button><button type="button" class="btn ghost" data-x="tpn">Neu anmelden</button><button type="button" class="btn ghost" data-x="tpo">Trennen</button></div>';
+  },
+
+  /* ---------- Einrichten: am Tablet an der Wand ---------- */
+  tablets() { return Object.entries(S().dev || {}).filter(([, d]) => d && d.ro === 'wall' && Date.now() - (+d.seen || 0) < 60 * 864e5).sort((a, b) => (+b[1].seen || 0) - (+a[1].seen || 0)).map(([id, d]) => ({ id, n: d.cn && d.nm ? '„' + d.nm + '“' : 'das Tablet an der Wand', nr: +d.hu || 0 })); },
+  einrichten() {
+    if (this.sh) return; if (!isWall()) return this.zumTablet();
+    if (!Huelle.da) { Sheet.open({ title: '💡 Tapo-Lampen', small: true, html: '<p>Tapo-Lampen lassen sich nur aus dem eigenen WLAN schalten. Das kann der Browser nicht, wohl aber die eigene App für dieses Tablet.</p><div class="row end">' + (Huelle.geht() ? '<button type="button" class="btn pri" data-act="huHier">📱 App einrichten</button>' : '') + '</div>' }); return; }
+    if (Huelle.nr < 5) { LS.set('fp_tpneu', Date.now()); Huelle.neuere('Für die Tapo-Lampen braucht dieses Tablet die neue Fassung seiner App.'); return; }
+    LS.del('fp_tpneu'); const sh = this.sh = Sheet.open({ title: '💡 Tapo-Lampen', cls: 'shysheet', html: '<div class="frm tp-e"></div>', onClose: () => { if (this.sh === sh) this.sh = null; } });
+    sh.el.addEventListener('click', e => { const fk = e.target.closest('[data-fk]'); if (fk) return Sh.flip(fk); const b = e.target.closest('[data-x]'), x = b && b.dataset.x; if (x === 'konto') this.anmelden(); else if (x === 'suche') this.suchen(); else if (x === 'zu') sh.close(); else if (x === 'rein') this.rein(); }); sh.el.addEventListener('change', () => this.zaehle());
+    if (Huelle.stand().tapo) this.suchen(); else this.zeig('<p>Dieses Tablet schaltet die Lampen direkt über euer WLAN, ohne Internet und ohne Kosten. Von den Handys geht es dann genauso.</p><ol class="shy-steps"><li>Lasst die Lampen am Lichtschalter an.</li><li>Meldet euch einmal mit der E-Mail und dem Passwort aus der Tapo-App an. Beides bleibt auf diesem Tablet.</li></ol><div class="row end"><button type="button" class="btn ghost" data-x="zu">Abbrechen</button><button type="button" class="btn pri" data-x="konto">Anmelden</button></div>');
+  },
+  zeig(h) { const e = this.sh && $('.tp-e', this.sh.el); if (e) e.innerHTML = h; },
+  zumTablet() {
+    const t = this.tablets(), T = t.find(x => x.nr > 0) || t[0];
+    const sh = Sheet.open({ title: '💡 Tapo-Lampen', small: true, html: '<p>Tapo-Lampen lassen sich nur aus eurem WLAN schalten. Das übernimmt das Tablet an der Wand, danach geht es von jedem Handy, auch unterwegs.</p>' + (T ? '<p>Einrichten müsst ihr es einmal dort: E-Mail und Passwort der Tapo-App eintippen, Lampen ankreuzen, fertig.' + (T.nr && T.nr < 5 ? ' Vorher braucht es die neue Fassung seiner App, das zeigt es euch an.' : '') + '</p><div class="row end"><button type="button" class="btn ghost" data-x="0">Später</button><button type="button" class="btn pri" data-x="1">Am Tablet öffnen</button></div>' : '<p class="hint">In eurer Familie ist noch kein Tablet an der Wand angemeldet.</p><div class="row end"><button type="button" class="btn pri" data-x="0">OK</button></div>') });
+    sh.el.addEventListener('click', e => { const b = e.target.closest('[data-x]'); if (!b) return; if (b.dataset.x === '1') { Store.set('fs/' + T.id + '/tp', Date.now()); Fern.ping(T.id); toast('💡 Schau auf ' + esc(T.n) + ', dort geht es weiter.', { ms: 6000 }); } sh.close(); });
+  },
+  async anmelden() { try { await this.ruf({ a: 'konto' }, 30 * 60000); } catch (e) { if (e.k !== 'ab') toast('Das Tablet konnte die Anmeldung nicht speichern. Bitte noch einmal versuchen.', { bad: true }); return; } if (!this.sh) this.einrichten(); else this.suchen(); },
+  async suchen() {
+    this.zeig('<div class="tp-such"><i></i><i></i><i></i><span>💡</span></div><p class="shy-load">Ich suche eure Lampen im WLAN …</p>'); let r; try { r = await this.ruf({ a: 'suche' }, 60000); } catch (e) { r = { l: [], x: 1 }; } if (!this.sh) return;
+    /* Lichtschalter am Tapo-Hub und Steckdosen einer Leiste: jede für sich */
+    for (const x of [...(r.l || [])]) if (x.z && x.z.device_on == null) { r.l.splice(r.l.indexOf(x), 1); try { for (const c of (await this.ruf({ a: 'frage', id: x.id, m: 'get_child_device_list', p: { start_index: 0 } })).r.child_device_list || []) if (typeof c.device_on === 'boolean') r.l.push({ id: x.id, ci: c.device_id, mo: c.model, ty: /SWITCH/.test(c.type || '') ? 'SWITCH' : 'PLUG', z: c }); } catch (e) { } } if (!this.sh) return;
+    const have = this.devs(), gl = (d, x) => d.id === x.id && d.ci === (x.ci || ''), da = (r.l || []).filter(x => !x.e && x.z), bad = (r.l || []).filter(x => x.e), z = { BULB: 'Lampe', PLUG: 'Steckdose', SWITCH: 'Schalter' };
+    this.rows = da.map(x => { const alt = have.find(d => gl(d, x)); return { id: x.id, ci: x.ci || '', p: 'dynamic_light_effect_enable' in x.z, ch: 0, k: alt ? alt.k : x.ty === 'PLUG' ? 's' : 'l', n: alt ? alt.n : (x.z.nickname || '').trim() || z[x.ty] || 'Lampe', dup: !!alt, on: 1, mo: String(x.z.model || x.mo || '').replace(/\s.*/, ''), f: x.ty === 'BULB' ? this.kann(x.z.model || x.mo, x.z) : x.z.brightness != null ? 'w' : '', r: x.z.color_temp_range, z: x.z }; });
+    if (have.length && da.some(x => have.some(d => gl(d, x))) && !this.host()) Store.set('set/tp', { d: D.id, at: Date.now() });                     // dieses Tablet übernimmt (neues Tablet, oder neu eingerichtet)
+    const neu = this.rows.filter(x => !x.dup).length, anm = bad.some(x => /^(pw|mail|konto)$/.test(x.e)), hin = [...new Map(bad.map(x => [String(x.e).split(':')[0], x])).values()].map(x => { const wer = bad.filter(y => String(y.e).split(':')[0] === String(x.e).split(':')[0]); return '<div class="card shy-warn"><p>⚠️ ' + (wer.length > 1 ? wer.length + ' Lampen: Jede ' : 'Die Lampe ' + esc(x.mo || '') + ' ') + this.e(x.e)[1] + '</p></div>'; }).join('');
+    const kopf = this.rows.length ? '<p class="hint">' + (neu ? 'Gefunden! Angekreuzt ist, was dazukommt. Die Namen kommen aus der Tapo-App, ihr könnt sie hier ändern.' : 'Alle gefundenen Lampen sind schon dabei.') + '</p><div class="shy-fl">' + Sh.rowsHtml(this.rows) + '</div>' : '';
+    const nix = !(r.l || []).length ? (r.w === -1 ? '<p>Android lässt die App nicht in euer WLAN. Bitte in den Einstellungen des Tablets bei der App „Familienplaner“ die Berechtigung <b>Geräte in der Nähe</b> erlauben.</p>' : '<p><b>Keine Tapo-Lampe gefunden.</b></p><ul class="shy-steps"><li>Sind die Lampen am Lichtschalter an?</li><li>Ist das Tablet im selben WLAN wie die Lampen? Ein Gäste-WLAN zählt nicht.</li><li>Lassen sie sich in der Tapo-App schalten?</li></ul>') : '';
+    this.zeig(kopf + hin + nix + '<div class="row end wrap">' + (anm ? '<button type="button" class="btn ' + (neu ? 'ghost' : 'pri') + '" data-x="konto">Neu anmelden</button>' : '') + '<button type="button" class="btn ghost" data-x="suche">' + ic('refresh') + ' Noch einmal suchen</button>' + (neu ? '<button type="button" class="btn pri" data-x="rein"></button>' : '<button type="button" class="btn ' + (anm ? 'ghost' : 'pri') + '" data-x="zu">Fertig</button>') + '</div>'); this.zaehle(); if (neu) Snd.ok();
+  },
+  zaehle() { const e = this.sh && $('.tp-e', this.sh.el), b = e && $('[data-x="rein"]', e), n = e ? $$('.shy-fr:not(.dup) input[type=checkbox]:checked', e).length : 0; if (b) { b.disabled = !n; b.textContent = n ? plural(n, 'Lampe', 'Lampen') + ' hinzufügen' : 'Nichts angekreuzt'; } },
+  rein() {
+    const up = {}, st = {}; let n = 0; for (const el of $$('.shy-fr', this.sh.el)) { const x = this.rows[+el.dataset.i]; if (!x || x.dup || !$('input[type=checkbox]', el).checked) continue; const k = uid() + n, r = Array.isArray(x.r) && x.r[0] < x.r[1] ? x.r : [2500, 6500]; up[k] = { n: ($('.shy-fn input', el).value.trim() || x.n).slice(0, 40), id: x.id, ...(x.ci ? { ci: x.ci } : {}), ...(x.p ? { p: 1 } : {}), mo: x.mo, k: el.dataset.kind === 's' ? 's' : 'l', f: x.f || null, ...(x.f === 'c' ? { a: r[0], b: r[1] } : {}), o: Date.now() + n }; st['s/' + k] = this.zustand(x.z); n++; }
+    if (!n) return; Store.set('set/tp', { d: D.id, at: Date.now() }); Store.upd('sh/td', up); Store.upd('sh/ts', { ...st, at: Date.now() }); this.sh.close(); Snd.ok(); toast('💡 ' + plural(n, 'Lampe', 'Lampen') + ' hinzugefügt. Ab jetzt schaltet ihr sie auch vom Handy.', { ms: 6000 }); UI.go('shelly');
+  },
+
+  /* ---------- Fenster zu einer Lampe ---------- */
+  blatt(key) {
+    const d0 = this.dev(key); if (!d0) return; const set = Sh.canSet(), voll = d0.f === 'c' || d0.f === 'b', ro = isCar(), W = d0.f === 'b' ? [['Weiß', null]] : TP_WEISS.map(([n, t]) => [n, Math.round((d0.a + (d0.b - d0.a) * t) / 100) * 100]);
+    const punkt = (c, t, a) => '<button type="button" class="tp-p" ' + a + ' aria-label="' + t + '" title="' + t + '"><i style="background:rgb(' + c.join(',') + ')"></i></button>';
+    const html = '<div class="frm shy-dv tp-dv"><div class="tp-kopf"><span data-ic></span><b data-t></b></div><div class="shy-b big two"><button type="button" data-on="1"><span>●</span>An</button><button type="button" data-on="0"><span>○</span>Aus</button></div>' +
+      (d0.f ? '<label class="lbl">Helligkeit<input type="range" class="shy-rg" min="1" max="100" step="1" value="50" aria-label="Helligkeit in Prozent"></label><div class="shy-rl"><span>dunkel</span><span>hell</span></div>' : '') +
+      (voll ? '<label class="lbl">Weiß</label><div class="tp-r">' + W.map(([n, k]) => punkt(this.weiss(k || 5000), n, k ? 'data-ct="' + k + '"' : 'data-hu="0" data-sa="0"')).join('') + '</div><label class="lbl">Farbe</label><div class="tp-r">' + TP_FARBEN.map(([n, h, s]) => punkt(this.rgb(h, s), n, 'data-hu="' + h + '" data-sa="' + s + '"')).join('') + '</div><input type="range" class="tp-hue" min="0" max="359" step="1" value="0" aria-label="Eigene Farbe">' : '') + (d0.p ? '<div class="shy-ps tp-ef"><button type="button" class="chip" data-ef="L1">🎉 Party</button><button type="button" class="chip" data-ef="L2">😌 Entspannt</button></div>' : '') +
+      (set && !ro ? '<div class="row end wrap shy-ed"><button type="button" class="btn ghost" data-x="del">' + ic('trash') + ' Entfernen</button><button type="button" class="btn ghost" data-x="kind"></button></div>' : '') + '</div>';
+    const sh = Sheet.open({ title: esc(d0.n), small: true, cls: 'shysheet', html, tools: set && !ro ? '<button type="button" class="ib shy-ren" data-x="name" aria-label="Umbenennen" title="Umbenennen">' + ic('edit') + '</button>' : '', onClose: () => { if (Sh.sheet === sh) Sh.sheet = null; } });
+    const rg = $('.shy-rg', sh.el), hue = $('.tp-hue', sh.el); let zieh = 0;
+    const tu = (b, v) => Lock.need('sh', () => { const d = this.dev(key); if (d) this.cmd(d, b, { on: 1, ...v }); });
+    sh.paint = () => {
+      const d = this.dev(key); if (!d) { sh.close(); return; } const s = Sh.st(key, d), an = !!s.on && s.o !== 0, kb = $('[data-x="kind"]', sh.el); $('h3', sh.el).textContent = d.n; $('[data-t]', sh.el).textContent = this.text(d, s); const b = $('[data-ic]', sh.el), h = this.bild(d, s); if (b._h !== h) { b._h = h; b.innerHTML = h; }
+      for (const x of $$('[data-on]', sh.el)) x.setAttribute('aria-pressed', String((x.dataset.on === '1') === an && s.on != null)); if (rg && !zieh && s.br != null) rg.value = String(s.br); if (hue && !zieh && this.bunt(s)) hue.value = String(s.hu); if (kb) kb.textContent = d.k === 'l' ? '🔌 Ist kein Licht' : '💡 Ist ein Licht';
+      for (const x of $$('[data-ef]', sh.el)) x.setAttribute('aria-pressed', String(an && s.ef === x.dataset.ef));
+      for (const x of $$('.tp-p', sh.el)) { const q = x.dataset; x.setAttribute('aria-pressed', String(an && !s.ef && (q.ct ? !this.bunt(s) && Math.abs((s.ct || 0) - +q.ct) < 200 : !s.ct && s.hu != null && Math.abs(s.hu - +q.hu) < 4 && Math.abs((s.sa ?? 100) - +q.sa) < 6))); }
+    };
+    Sh.sheet = sh; sh.paint(); this.schau(1); this.gelesen = 0;
+    if (rg) { rg.addEventListener('input', () => { zieh = 1; }); rg.addEventListener('change', () => { zieh = 0; tu({ br: +rg.value }, { br: +rg.value }); }); }
+    if (hue) { hue.addEventListener('input', () => { zieh = 1; }); hue.addEventListener('change', () => { zieh = 0; tu({ hu: +hue.value, sa: 100 }, { hu: +hue.value, sa: 100, ct: 0, ef: null }); }); }
+    sh.el.addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b || !(sh.body.contains(b) || b.classList.contains('shy-ren'))) return; const q = b.dataset;
+      if (q.on != null) { const on = q.on === '1'; Lock.need('sh', () => { const d = this.dev(key); if (d) this.cmd(d, { on }, { on: on ? 1 : 0 }); }); return; } if (q.ef) return tu({ ef: q.ef }, { ef: q.ef }); if (q.ct) return tu({ ct: +q.ct }, { ct: +q.ct, ef: null }); if (q.hu != null) return tu({ hu: +q.hu, sa: +q.sa }, { hu: +q.hu, sa: +q.sa, ct: 0, ef: null });
+      const d = this.dev(key); if (!q.x || !d) return; Url.gate(async () => {
+        if (q.x === 'name') { const n = await UI.prompt('Wie soll sie heißen?', d.n, { max: 40, ok: 'Speichern' }); if (n) { Store.set('sh/td/' + key + '/n', n); sh.paint(); } }
+        else if (q.x === 'kind') { Store.set('sh/td/' + key + '/k', d.k === 'l' ? 's' : 'l'); toast(d.k === 'l' ? '„' + esc(d.n) + '“ zählt nicht mehr zu den Lichtern. „Alle Lichter aus“ lässt es in Ruhe.' : '„' + esc(d.n) + '“ ist jetzt ein Licht', { ms: 5000 }); sh.paint(); }
+        else if (q.x === 'del') { const alt = this.roh()[key]; Store.set('sh/td/' + key, null); sh.close(); toast('„' + esc(d.n) + '“ entfernt', { act: 'Rückgängig', fn: () => Store.set('sh/td/' + key, alt) }); }
+      });
+    });
+  },
+
+  init() {
+    Store.on(p => { if (typeof p !== 'string' || p !== '/' && !/^\/?sh(\/|$)/.test(p)) return; if (this.host()) this.arbeite(p !== '/'); if (Object.keys(this.wart).length) this.pruefe(); });
+    if (!Huelle.da) return; setInterval(() => this.takt(), 2000);
+    const t = LS.get('fp_tpneu', 0); if (t && Huelle.nr >= 5) { LS.del('fp_tpneu'); if (Date.now() - t < 6 * 36e5) setTimeout(() => { if (Store.ready && isWall() && !Sheet.stack.length) { UI.go('shelly'); this.einrichten(); } }, 4000); }      // gleich weitermachen, wo es wegen der neuen Fassung unterbrochen war
+  }
+};
+Tp.init();
+ACT.tpSetup = () => Url.gate(() => Tp.einrichten());
+/* neu anmelden (Passwort geändert): am Tablet gleich das Fenster, sonst dorthin schicken */
+ACT.tpNeu = () => Url.gate(() => { if (isWall() && Huelle.da && Huelle.nr >= 5) { if (!Tp.sh) Tp.einrichten(); Tp.anmelden(); } else Tp.einrichten(); });
+ACT.tpOff = () => Url.gate(async () => {
+  if (!(await UI.confirm('Die Tapo-Lampen aus dem Planer nehmen? Am Tablet wird die Anmeldung gelöscht. In der Tapo-App ändert sich nichts.', { title: 'Tapo trennen', ok: 'Trennen', no: 'Abbrechen', danger: true }))) return;
+  if (Tp.host()) Tp.ruf({ a: 'weg' }).catch(() => { }); Store.set('set/tp', null); Store.upd('sh', { td: null, ts: null, tc: null, tw: null }); Sh.pend = {}; Sheet.closeAll(); toast('Tapo ist getrennt'); UI.render();
 });
 
 
@@ -32246,7 +32467,7 @@ const Schein = {
   demo: null, demoN: 0, busy: false, wait: false, _t: 0, _test: 0,
   cfg() { const c = setting('shu', null); return c && typeof c === 'object' ? c : {}; },
   /* gibt es etwas, das mitmachen kann? */
-  can() { return typeof Sh !== 'undefined' && Sh.on() && (Sh.of('l').length > 0 || Sh.of('c').length > 0); },
+  can() { return typeof Sh !== 'undefined' && Sh.da() && !!Push.worker() && (Sh.of('l').length > 0 || Sh.of('c').length > 0); },
   canSet() { return Sh.canSet(); },
   tm(v) { return /^([01]\d|2[0-3]):[0-5]\d$/.test(String(v == null ? '' : v)); },
   /* die Einstellungen mit den Vorgaben für alles, was noch nie gewählt wurde */
@@ -32275,12 +32496,12 @@ const Schein = {
   /* nach einer Änderung: die Zwischenstation gleich nachsehen lassen (sonst wirkt es erst zur nächsten vollen Minute) und das Beispiel neu holen */
   soon() {
     clearTimeout(this._t); this.wait = true;
-    this._t = setTimeout(() => { this.wait = false; if (!Sh.on()) return; Sh.call({ a: 'unow' }).catch(() => { }).then(() => { if (UI.cur !== 'schein') return; if (this.real()) this.paint(); else this.load(); }); }, 1200);
+    this._t = setTimeout(() => { this.wait = false; if (!Sh.da()) return; Sh.call({ a: 'unow' }).catch(() => { }).then(() => { if (UI.cur !== 'schein') return; if (this.real()) this.paint(); else this.load(); }); }, 1200);
   },
   /* der echte Plan von heute – den gibt es, sobald der Schein läuft */
   real() { const p = getP(S(), 'sh/up'); return p && p.g && p.d === Dt.today() && this.active() ? p : null; },
   async load(next) {
-    if (this.busy || !Sh.on()) return; this.busy = true; if (next) this.demoN++;
+    if (this.busy || !Sh.da()) return; this.busy = true; if (next) this.demoN++;
     try { const r = await Sh.call({ a: 'uplan', n: this.demoN, cfg: this.planCfg() }, 20000); this.demo = { l: r.l || {}, cu: r.cu, cd: r.cd, ss: r.ss }; }
     catch (e) { this.demo = { err: (e && e.message) || 'Das Beispiel ließ sich nicht laden' }; }
     this.busy = false; this.paint();
@@ -32542,6 +32763,12 @@ const Zs = {
       else add('cam', lim ? 1 : 0, '📷', 'Kameras', lim ? 'EZVIZ nimmt heute keine Abfragen mehr an (Tagesgrenze) – morgen geht es von selbst weiter.' : 'Eingerichtet.', { fix: ['Kameras', 'go', 'kameras'] });
     }
     if (typeof Sh !== 'undefined' && Sh.on()) { if (Sh.keyBad()) add('sh', 2, '💡', 'Licht & Rollläden', 'Shelly nimmt den Schlüssel nicht mehr an (nach einer Passwort-Änderung gibt es in der Shelly-App einen neuen).', { fam: 1, fix: ['Neu eintragen', 'go', 'shelly'] }); else add('sh', 0, '💡', 'Licht & Rollläden', 'Verbunden.'); }
+    if (Tp.da()) {
+      const t = Tp.tab(), z = Tp.raw().s, zu = Tp.devs().some(d => /^(pw|mail|konto)$/.test((z[d.key] || {}).e || ''));
+      if (zu) add('tp', 2, '💡', 'Tapo-Lampen', 'Sie nehmen die Anmeldung nicht mehr an (nach einer Passwort-Änderung in der Tapo-App). Am Tablet an der Wand einmal neu anmelden.', { fam: 1, fix: ['Ansehen', 'go', 'shelly'] });
+      else if (!Tp.host() && (!t || !t.da)) add('tp', 1, '💡', 'Tapo-Lampen', 'Das Tablet an der Wand meldet sich gerade nicht. Solange lassen sie sich vom Handy nicht schalten.', { fix: ['Ansehen', 'go', 'shelly'] });
+      else add('tp', 0, '💡', 'Tapo-Lampen', 'Verbunden.');
+    }
     if (typeof AI !== 'undefined' && AI.on()) {
       const st = AI.st(), ml = (AI.cfg() || {}).ml, sw = ml && ml.m && typeof ml.m === 'object' ? Object.entries(ml.m) : [];
       if (st === 'key') add('ai', 2, '✨', 'KI', 'Der Schlüssel gilt nicht mehr. Bitte neu eintragen.', { fam: 1, fix: ['Schlüssel', 'go', 'claude'] });
@@ -35533,7 +35760,7 @@ Object.assign(Huelle, {
   /* für wen dieses Gerät klingelt: Der Dienst der App hört nur auf „wer ruft gerade wen an“. An der Wand dazu: wann der Planer von selbst zurückkommt und ob der Bildschirm anbleibt */
   melden() {
     if (!this.da || !D.fk) return; const wa = isWall(), n = D.night || {}, c = JSON.stringify({ db: DB_URL, fk: D.fk, id: D.id, m: wa ? '' : D.m || '', w: wa ? 1 : 0, an: wa || (D.horch !== false && !isCar() && D.m) ? 1 : 0, ...(wa ? { zur: Sperre.el ? 1 : D.zur ?? 5, hell: D.keep !== false ? 1 : 0, aus: n.on && n.off && !Sperre.wach() ? 1 : 0, von: n.a || '22:00', bis: n.b || '06:00' } : {}) });
-    if (c !== this.sig) { this.sig = c; Planer.einrichten(c); } const k = !!Kids.on(); if (k !== this.kd) { this.kd = k; Planer.kids(k); }
+    if (c !== this.sig) { this.sig = c; if (this.nr < 5) Planer.einrichten(c); else Tp.losung().catch(() => '').then(k => Planer.einrichten(JSON.stringify({ ...JSON.parse(c), k }))); } const k = !!Kids.on(); if (k !== this.kd) { this.kd = k; Planer.kids(k); }
     if (!Store.ready) return; if (D.pushOn) { D.pushOn = false; saveDev(); } if (getP(S(), 'push/subs/' + D.id)) Store.del('push/subs/' + D.id);      // Mitteilungen des alten Browsers: Hier meldet jetzt die App
     const hz = this.kurz(), d = getP(S(), 'dev/' + D.id) || {}; if (d.hu !== hz.n || stable(d.hz || {}) !== stable(hz)) Store.upd('dev/' + D.id, { hu: hz.n, hz });
   },
@@ -35586,8 +35813,8 @@ Object.assign(Huelle, {
 
 
   /* Die App selbst gibt es in einer neuen Fassung (selten: Der Planer darin hält sich von allein aktuell) */
-  neuere() {
-    if (this.el) return; const el = this.el = document.createElement('div'); el.className = 'hu-voll'; el.setAttribute('role', 'dialog'); el.innerHTML = '<div class="hu-k"><div class="hu-top"><span>📱</span><div><h2>Neue Fassung der App</h2><p>Laden, die Datei antippen und auf <b>Aktualisieren</b> oder <b>Installieren</b> tippen. Es bleibt alles, wie es ist.</p></div></div><div class="row end"><button type="button" class="btn ghost" data-x="zu">Später</button><a class="btn pri big" href="./' + HU_DATEI + '">⬇️ Laden</a></div></div>';
+  neuere(wozu) {
+    if (this.el) return; const el = this.el = document.createElement('div'); el.className = 'hu-voll'; el.setAttribute('role', 'dialog'); el.innerHTML = '<div class="hu-k"><div class="hu-top"><span>📱</span><div><h2>Neue Fassung der App</h2><p>' + (wozu ? esc(wozu) + ' ' : '') + 'Laden, die Datei antippen und auf <b>Aktualisieren</b> oder <b>Installieren</b> tippen. Es bleibt alles, wie es ist.</p></div></div><div class="row end"><button type="button" class="btn ghost" data-x="zu">Später</button><a class="btn pri big" href="./' + HU_DATEI + '">⬇️ Laden</a></div></div>';
     document.body.appendChild(el); el.addEventListener('click', e => { if (e.target.closest('[data-x="zu"]')) { el.remove(); this.el = null; } });
   },
 
