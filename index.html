@@ -2605,6 +2605,8 @@ html.nozoom{touch-action:pan-x pan-y}
 .esseg u{display:inline-block;min-width:18px;height:18px;margin-left:1px;padding:0 5px;box-sizing:border-box;border-radius:9px;background:var(--acc);color:var(--accon);font-size:11.5px;font-weight:800;line-height:18px;text-align:center;text-decoration:none;vertical-align:1px}.es-k{display:none}
 body:not(.wide) .subbar .esseg button{flex:1 1 auto;padding:9px 4px;font-size:14px;letter-spacing:-.15px;white-space:nowrap}@media (max-width:389px){body:not(.wide) .subbar .esseg button{font-size:13.2px;padding:9px 2px;letter-spacing:-.25px}.esseg u{margin-left:0;padding:0 4px;min-width:17px}}@media (max-width:359px){body:not(.wide) .es-l{display:none}body:not(.wide) .es-k{display:inline}}
 body:not(.wide) .wf{flex-direction:column;gap:1px;min-width:56px;padding:4px 8px;line-height:1.05}body:not(.wide) .wf>span{font-size:11.5px;font-weight:750;white-space:nowrap}body:not(.wide) .wf .ic{width:21px;height:21px}@media (max-width:389px){body:not(.wide) .wf{padding:4px 5px}#top .calt.zwei small{font-size:12px;letter-spacing:-.25px}}@media (max-width:374px){body:not(.wide) .wf{min-width:46px;padding:4px}body:not(.wide) .wf>span{display:none}}
+.rg-fz{display:flex;gap:7px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:none}.rg-fz::-webkit-scrollbar{display:none}.rg-fz .chip{flex:none}.rg-fz .chip u{text-decoration:none;display:inline-block;min-width:18px;padding:0 5px;border-radius:9px;background:var(--acc);color:#fff;font-size:12px;text-align:center}.rg-fz .rg-li b{font-weight:650}
+.ek-wahl .chip.ex{font-size:13px;padding:5px 11px;opacity:.86}.ek-wahl .chip.ex::before{content:'Extra · ';font-size:11px;opacity:.7}.ek-lad{display:inline-flex;align-items:center;gap:5px;margin:0 0 10px;padding:7px 13px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-size:14px;color:var(--ink2)}.ek-lad b{color:var(--ink)}.ek-ex{padding:14px 16px;margin:10px 0}.ek-ex p{margin:0 0 10px;line-height:1.45}
 .ek-wahl{display:flex;gap:7px;overflow-x:auto;margin:0 -2px 10px;padding:2px;scrollbar-width:none}.ek-wahl::-webkit-scrollbar{display:none}.ek-wahl .chip{flex:none}.ek-um{display:flex;align-items:center;gap:12px;width:100%;margin:2px 0 0;padding:11px 14px;border-radius:18px;background:var(--acc2);color:var(--ink);text-align:left}.ek-um i{font-style:normal;font-size:26px;line-height:1}.ek-um span{flex:1;display:flex;flex-direction:column}.ek-um small{color:var(--ink2)}.ek-um .ic{color:var(--acc)}
 @media (max-width:1640px){.kwx{display:none}}@media (min-width:900px){.ek-ganz .litems.zwei{columns:2;column-gap:34px}.ek-ganz .li{break-inside:avoid}.ek-ganz .lgrp h5{break-after:avoid}.ek-ganz .lgrp:first-child h5{margin-top:0}}
 body.wide .subbar .esseg{flex:none}body.wide .subbar .esseg button{flex:none;padding:7px 15px;font-size:14px}
@@ -2931,7 +2933,7 @@ body.oma #rail,body.oma #tabs,body.oma #top,body.oma #fab,body.oma #netpill{disp
 </style>
 </head>
 <body>
-<!-- Familienplaner · Version 2.7.0 · Stand 31.12.2026 08:03 -->
+<!-- Familienplaner · Version 2.8.0 · Stand 31.12.2026 08:28 -->
 <div class="app"><nav id="rail"></nav><div id="main"><header id="top"></header><section id="view"></section><nav id="tabs"></nav></div></div>
 <button id="fab" aria-label="Neu" style="display:none"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
 <div id="sheets"></div><div id="toasts"></div>
@@ -3053,7 +3055,7 @@ Huelle.vorab();
 
 'use strict';
 /* ===== Familienplaner · Kern ===== */
-const APP_V = '2.7.0', APP_STAND = '31.12.2026 08:03', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
+const APP_V = '2.8.0', APP_STAND = '31.12.2026 08:28', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -4043,7 +4045,9 @@ const Ls = {
     return false;
   },
   visible() { return this.all().filter(l => this.canSee(l)); },
-  shop() { return this.visible().filter(l => l.k === 'shop'); },
+  /* die Einkaufslisten, die Hauptliste zuerst: Dorthin gehen Zutaten, Angebote und alles, was nicht eigens fragt (set/ekh, sonst die erste) */
+  shop() { const L = this.visible().filter(l => l.k === 'shop'), h = setting('ekh', ''), i = L.findIndex(l => l.id === h); if (i > 0) L.unshift(L.splice(i, 1)[0]); return L; },
+  haupt() { return this.shop()[0] || null; },
   items(l) { return Object.entries(l.i || {}).map(([id, v]) => ({ id, ...v })); },
   open(l) { return this.items(l).filter(i => !i.x && Priv.ok(i.vis)).length; },
   add(lid, raw, extra = {}) { const { q, t } = splitQty(raw); return this.neu(lid, t, q, extra); },
@@ -8242,7 +8246,7 @@ ACT.ekNeu = a => Lock.need('ls', () => PlanEk.zeig(a.dataset.l));
    Eine Seite, zwei Plätze: Einkaufslisten stehen als Reiter bei „Essen“, alle anderen bei „Aufgaben → Listen“.
    Wohin es gerade gehört, sagt die offene Liste; ist keine offen, UI.p.ek (gesetzt von UI.go('einkauf')) */
 const ekSeite = () => { const l = UI.p.l && Ls.get(UI.p.l); return l && Ls.canSee(l) ? l.k === 'shop' : !!UI.p.ek; };
-const lsHier = ek => Ls.visible().filter(l => (l.k === 'shop') === !!ek);
+const lsHier = ek => ek ? Ls.shop() : Ls.visible().filter(l => l.k !== 'shop');
 const LK = [['shop', '🛒 Einkauf'], ['list', '📝 Checkliste'], ['gift', '🎁 Geschenkliste (geheim)']];
 function curList() { const ek = ekSeite(), vis = lsHier(ek), id = UI.p.l && vis.find(l => l.id === UI.p.l) ? UI.p.l : (UI.wide || ek ? (vis[0] || {}).id : null); return id ? Ls.get(id) : null; }
 /* Karten der Einkaufslisten (ek) oder aller anderen */
@@ -8278,6 +8282,9 @@ function lsLeiste(l) {
 const ekPlan = () => !isCar() && shopTage(Array.from({ length: 14 }, (_, i) => Dt.add(Dt.today(), i))).size > 0;
 /* Sortieren (Tablet) und ⋮ einer Liste. Bei der Einkaufsliste am Handy und am Tablet, wenn es nur eine gibt, stehen sie samt Namen oben in der Kopfzeile (ekOben) – die Karte beginnt dann gleich mit dem Eingabefeld */
 const lsKnopf = l => { const so = l.so || (l.k === 'shop' ? 'cat' : 'man'); return (UI.wide ? '<select class="inp sm" data-act-change="lsSort" data-l="' + l.id + '" aria-label="Sortieren">' + lsSorts(l).map(([v, t]) => '<option value="' + v + '"' + (so === v ? ' selected' : '') + '>' + t[0].toUpperCase() + t.slice(1) + '</option>').join('') + '</select>' : '') + '<button class="ib" data-act="lsMenu" data-l="' + l.id + '" aria-label="Liste bearbeiten, teilen, löschen">' + ic('more') + '</button>'; };
+/* eine leere zweite Einkaufsliste: sagen, wohin alles geht, und anbieten, sie zu löschen. Heißt sie wie ein Laden, ist sie meist ein Versehen */
+const ekLaden = t => { const n = norm(t); return !!n && (RG_LAD.some(z => norm(z[2]) === n) || Ls.shop().some(l => LWeg.laeden(l).some(w => norm(w.n || '') === n))); };
+const ekExtra = (l, hl, erl) => isCar() ? '' : '<div class="card ek-ex"><p>' + (ekLaden(l.t) ? '<b>„' + esc(l.t) + '“ ist hier eine zweite Liste, nicht der Laden.</b> Den Laden wählst du in „' + esc(hl.t) + '“ beim Knopf <b>Einkaufen</b>. ' : '<b>Das ist eine Extra-Liste.</b> ') + 'Zutaten aus dem Essensplan, Angebote und Sprachbefehle gehen auf „' + esc(hl.t) + '“.</p><div class="row wrap"><button type="button" class="btn ghost sm" data-act="lsOpen" data-l="' + hl.id + '">Zu „' + esc(hl.t) + '“</button>' + (l.ext ? '' : '<button type="button" class="btn ' + (erl ? 'ghost' : 'pri') + ' sm" data-act="lsWeg" data-l="' + l.id + '">' + ic('trash') + ' Diese Liste löschen</button>') + '</div></div>';
 const ekOben = l => !!l && l.k === 'shop' && (!UI.wide || lsHier(1).length < 2);
 function listPage(l) {
   if (Ang.da(l)) Ang.schau();
@@ -8290,14 +8297,15 @@ function listPage(l) {
   } else if (so === 'abc') body = open.sort((a, b) => a.t.localeCompare(b.t)).map(i => itemRow(l, i)).join('');
   else if (so === 'due') body = open.sort(liByDue).map(i => itemRow(l, i)).join('');
   else body = open.sort((a, b) => (a.o ?? 0) - (b.o ?? 0)).map(i => itemRow(l, i, true)).join('');
-  const fr = Ls.frequent(l, UI.wide ? 14 : 10), ek = ekOben(l), mehr = ek ? lsHier(1) : [];
+  const fr = Ls.frequent(l, UI.wide ? 14 : 10), ek = ekOben(l), mehr = ek ? Ls.shop() : [], hl = Ls.haupt(), extra = l.k === 'shop' && hl && hl.id !== l.id, lad = l.k === 'shop' && LWeg.laeden(l).length > 1;
   return '<div class="lpage" style="--c:' + (l.k === 'gift' ? '#D45AAE' : 'var(--acc)') + '">' +
-    (mehr.length > 1 ? '<div class="ek-wahl">' + mehr.map(x => '<button type="button" class="chip" data-act="lsOpen" data-l="' + x.id + '" aria-pressed="' + (x.id === l.id) + '">' + esc(x.ic || '🛒') + ' ' + esc(x.t) + (Ls.open(x) ? ' <small>' + Ls.open(x) + '</small>' : '') + '</button>').join('') + '</div>' : '') +
+    (mehr.length > 1 ? '<div class="ek-wahl">' + mehr.map((x, n) => '<button type="button" class="chip' + (n ? ' ex' : '') + '" data-act="lsOpen" data-l="' + x.id + '" aria-pressed="' + (x.id === l.id) + '">' + esc(x.ic || '🛒') + ' ' + esc(x.t) + (Ls.open(x) ? ' <small>' + Ls.open(x) + '</small>' : '') + '</button>').join('') + '</div>' : '') +
+    (lad && !isCar() ? '<button type="button" class="ek-lad" data-act="lwOpen" data-l="' + l.id + '">🏪 Heute bei: <b>' + esc(ladenName(l)) + '</b> ▾</button>' : '') +
     (l.k === 'shop' ? Duo.banner(l.id) || Duo.hinweis(l) : '') + (ek ? '' : '<div class="lhead">' + (!UI.wide ? '<button class="ib" data-act="lsBack">' + ic('l') + '</button>' : '') + '<span class="le">' + esc(l.ic || '📝') + '</span><h3>' + esc(l.t) + '</h3>' + (l.sec ? '<span class="pill">' + ic('lock', 'xs') + ' geheim</span>' : '') +
     lsKnopf(l) + '</div>') +
     '<div class="ladd"><input class="inp" data-k="ladd" data-l="' + l.id + '" placeholder="' + (l.k === 'shop' ? 'Was fehlt? z. B. 2 l Milch' : l.k === 'gift' ? 'Geschenkidee …' : 'Neuer Punkt …') + '" enterkeyhint="done" autocomplete="off"><button class="ib pri" data-act="liAdd" data-l="' + l.id + '">' + ic('plus') + '</button></div>' +
     lsLeiste(l) + (fr.length || (l.k === 'shop' && Object.keys(l.h || {}).length) ? '<div class="lsug">' + (l.k === 'shop' ? '<button class="pill all" data-act="liHist" data-l="' + l.id + '">🧾 Alles Gekaufte</button>' : '') + fr.map(h => '<button class="pill" data-act="liSug" data-l="' + l.id + '" data-t="' + esc(h.t) + '">+ ' + esc(h.t) + '</button>').join('') + '</div>' : '') +
-    (l.k === 'shop' ? PlanEk.hinweis(l) : '') + '<div class="litems' + (so === 'man' ? '' : ' zwei') + '" data-l="' + l.id + '">' + (body || '<div class="empty sm">' + (done.length ? 'Alles erledigt 🎉' : 'Noch leer') + '</div>' + (l.k === 'shop' && ekPlan() ? '<div class="row c"><button type="button" class="btn ghost" data-act="esShop">🍽️ Zutaten aus dem Essensplan holen</button></div>' : '')) + '</div>' +
+    (l.k === 'shop' ? PlanEk.hinweis(l) : '') + '<div class="litems' + (so === 'man' ? '' : ' zwei') + '" data-l="' + l.id + '">' + (body || '<div class="empty sm">' + (done.length ? 'Alles erledigt 🎉' : 'Noch leer') + '</div>' + (extra ? ekExtra(l, hl, done.length) : l.k === 'shop' && ekPlan() ? '<div class="row c"><button type="button" class="btn ghost" data-act="esShop">🍽️ Zutaten aus dem Essensplan holen</button></div>' : '')) + '</div>' +
     (done.length ? '<details class="ldone"' + (UI.p.dopen === l.id ? ' open' : '') + '><summary>✓ Erledigt (' + done.length + ')</summary>' + done.map(i => itemRow(l, i)).join('') + '<button class="btn ghost sm" data-act="liClear" data-l="' + l.id + '">' + ic('trash') + ' Erledigte löschen</button></details>' : '') + '</div>';
 }
 V.listen = {
@@ -8319,6 +8327,9 @@ V.listen = {
 /* der Verweis am alten Platz (ekUmzug) verschwindet nach drei Besuchen am neuen */
 const ekGesehen = () => { if ((D.ekz || 0) < 3 && UI._ekz !== UI.p) { UI._ekz = UI.p; D.ekz = (D.ekz || 0) + 1; saveDev(); } };
 ACT.lsOpen = a => { UI.p.l = a.dataset.l; UI.render(); if (!UI.wide) $('#view').scrollTop = 0; };
+/* Liste löschen, mit Rückgängig; sie liegt danach 30 Tage im Papierkorb */
+const lsLoesch = l => { const old = S().ls[l.id]; UI.p.ek = l.k === 'shop' ? 1 : 0; Store.del('ls/' + l.id); if (setting('ekh', '') === l.id) Store.del('set/ekh'); UI.p.l = null; UI.render(); toast('„' + esc(l.t) + '“ gelöscht', { act: 'Rückgängig', ms: 8000, fn: () => Store.set('ls/' + l.id, old) }); };
+ACT.lsWeg = a => Lock.need('x', async () => { const l = Ls.get(a.dataset.l); if (!l) return; const n = Ls.items(l).length; if (!n || await UI.confirm('Liste „' + esc(l.t) + '“ mit allen Einträgen löschen?', { ok: 'Löschen', danger: true })) lsLoesch(l); });
 ACT.lsBack = () => { UI.p.l = null; UI.render(); };
 document.addEventListener('change', e => {
   const el = e.target;
@@ -8464,13 +8475,14 @@ const lsReihe = (l, so) => { const o = Ls.items(l).filter(i => !i.x && Priv.ok(i
 ACT.lsMenu = a => {
   const l = Ls.get(a.dataset.l);
   const so = l.so || (l.k === 'shop' ? 'cat' : 'man'), sorts = lsSorts(l);
-  UI.choose(esc(l.t), (UI.wide ? [] : sorts.map(([v, t]) => ({ t: (so === v ? '✓ ' : '') + 'Sortieren: ' + t, v: 'so:' + v }))).concat([{ t: ic('edit') + ' Bearbeiten / teilen', v: 'edit' }, { t: ic('share') + ' Als Text teilen', v: 'share' }]).concat(l.k === 'shop' ? [{ t: ic('plus') + ' Weitere Einkaufsliste', v: 'neu' }] : []).concat(l.ext ? [{ t: ic('g') + ' Kommt aus Google Aufgaben (Konten verbinden)', v: 'acc' }] : [{ t: ic('trash') + ' Liste löschen', v: 'del', danger: true }])).then(c => {
+  UI.choose(esc(l.t), (UI.wide ? [] : sorts.map(([v, t]) => ({ t: (so === v ? '✓ ' : '') + 'Sortieren: ' + t, v: 'so:' + v }))).concat([{ t: ic('edit') + ' Bearbeiten / teilen', v: 'edit' }, { t: ic('share') + ' Als Text teilen', v: 'share' }]).concat(l.k === 'shop' && Ls.haupt() && Ls.haupt().id !== l.id ? [{ t: '⭐ Zur Hauptliste machen', v: 'haupt' }] : []).concat(l.k === 'shop' ? [{ t: ic('plus') + ' Weitere Einkaufsliste', v: 'neu' }] : []).concat(l.ext ? [{ t: ic('g') + ' Kommt aus Google Aufgaben (Konten verbinden)', v: 'acc' }] : [{ t: ic('trash') + ' Liste löschen', v: 'del', danger: true }])).then(c => {
     if (c && c.startsWith('so:')) Store.set('ls/' + l.id + '/so', c.slice(3));
     if (c === 'edit') Lock.need('x', () => lsForm(l.id));
     if (c === 'neu') ACT.lsNew({ dataset: { k: 'shop' } });
     if (c === 'share') { const txt = l.t + ':\n' + lsReihe(l, so).map(i => '• ' + i.t + (liDue(i) ? ' – ' + liDue(i) : '') + (i.q ? ' (' + i.q + ')' : '')).join('\n'); if (navigator.share) navigator.share({ title: l.t, text: txt }).catch(() => { }); else navigator.clipboard.writeText(txt).then(() => toast('Kopiert')); }
     if (c === 'acc') UI.go('konten', { km: l.ext.m });
-    if (c === 'del') Lock.need('x', async () => { if (await UI.confirm('Liste „' + esc(l.t) + '“ mit allen Einträgen löschen?', { ok: 'Löschen', danger: true })) { const old = S().ls[l.id]; UI.p.ek = l.k === 'shop' ? 1 : 0; Store.del('ls/' + l.id); UI.p.l = null; toast('Gelöscht', { act: 'Rückgängig', fn: () => Store.set('ls/' + l.id, old) }); } });
+    if (c === 'del') Lock.need('x', async () => { if (await UI.confirm('Liste „' + esc(l.t) + '“ mit allen Einträgen löschen?', { ok: 'Löschen', danger: true })) lsLoesch(l); });
+    if (c === 'haupt') Lock.need('x', () => { Store.set('set/ekh', l.id); toast('⭐ „' + esc(l.t) + '“ ist jetzt eure Hauptliste. Zutaten und Angebote gehen ab jetzt dorthin.', { ms: 6000 }); UI.render(); });
   });
 };
 function lsForm(id, art) {
@@ -10838,11 +10850,11 @@ const Reg = {
 
   /* ---- Fenster ---- */
   open(lid) {
-    let l = Ls.get(lid); if (!this.da(l)) return; const w = D.rg || {}, eure = this.eure(l), st = { q: '', s: w.s || '', c: eure.length > 5 ? 'eure' : 'obst', n: this.PORT, neu: 0, R: {}, F: [], zu: false };      // R = Laden → seine Produkte, soweit geladen
+    let l = Ls.get(lid); if (!this.da(l)) return; const w = D.rg || {}, eure = this.eure(l), st = { q: '', s: w.s || '', c: eure.length > 5 ? 'eure' : 'obst', n: this.PORT, neu: 0, R: {}, F: [], zu: false, f: { ...(w.f || {}) } };      // R = Laden → seine Produkte, soweit geladen
     let LAD = this.wahl(l); if (st.s && !LAD.some(z => z[0] === st.s)) st.s = '';
     const lchips = () => [['', 'Alles'], ...LAD.map(z => [z[0], z[2]])].map(([k, n]) => '<button type="button" class="chip" data-s="' + k + '" aria-pressed="' + (k === st.s) + '">' + n + '</button>').join('') + '<button type="button" class="chip rg-lw" data-x="laeden" aria-label="Läden aussuchen">＋</button>';
     const sh = Sheet.open({ title: '🥫 Regal', cls: 'rgsheet', wide: true, html: '<div class="rg"><div class="rg-kopf"><div class="rg-z1"><div class="agsearch"><span>' + ic('search') + '</span><input class="inp" data-x="q" placeholder="Suchen, z. B. Joghurt" autocomplete="off" enterkeyhint="search"></div><div class="chips seg rg-l" role="group">' +
-      lchips() + '</div></div><div class="rg-a" role="group">' +
+      lchips() + '</div></div><div class="rg-fz"></div><div class="rg-a" role="group">' +
       (eure.length ? '<button type="button" class="chip" data-c="eure">⭐ Oft gekauft</button>' : '') + CATS.map(([c, , e]) => '<button type="button" class="chip" data-c="' + c + '">' + e + ' ' + RG_KURZ[c] + '</button>').join('') + '</div></div><p class="hint rg-st" hidden></p><div class="rg-g"></div><div class="row end sticky rg-fuss"><button type="button" class="btn ghost rg-pic" data-x="pic" aria-pressed="false">🖼️ Bild ändern</button><span></span><button type="button" class="btn pri" data-x="fertig">Fertig</button></div></div>' });
     const el = sh.el, g = $('.rg-g', el), roll = sh.body, info = $('.rg-st', el), inp = $('input', el); if (!eure.length && st.c === 'eure') st.c = 'obst';
 
@@ -10866,10 +10878,17 @@ const Reg = {
       const oft = new Map(Ls.bought(l).map(h => [wk.get(norm(h.t)), h.n])), o = [], E = this.eigen().filter(x => x.c === st.c).map((x, i) => [-(oft.get(x.k) || 0), i, x]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(z => z[2]), T = [['', E], ...LAD.map(z => [z[0], st.R[z[0]] || []])];
       for (const [s, X] of T) { if (st.s && s !== st.s) continue; const Y = s ? X.filter(x => x.c === st.c) : X; if (Y.length) { if (s || !st.s) o.push({ h: s ? this.LAD[s] + ' · ' + plural(Y.length, 'Produkt', 'Produkte') : 'Das Übliche' }); o.push(...Y); } } return o;
     };
+    /* Filterzeile: auf welche Liste es geht (nur wenn es mehrere gibt) und was zu sehen ist */
+    const FI = [['auf', '✓ Auf der Liste'], ['eig', 'Eigenmarken'], ['mar', 'Marken'], ['abc', 'A–Z']], fz = $('.rg-fz', el), fzeig = () => { const L = Ls.shop(), n = FI.filter(z => st.f[z[0]]).length; fz.innerHTML = (L.length > 1 ? '<button type="button" class="chip rg-li" data-x="liste">🛒 Auf: <b>' + esc(l ? l.t : '') + '</b> ▾</button>' : '') + '<button type="button" class="chip rg-fb" data-x="filter" aria-expanded="' + !!st.fo + '">' + ic('filter') + ' Filter' + (n ? ' <u>' + n + '</u>' : '') + '</button>' + (st.fo || n ? FI.map(([k, t]) => '<button type="button" class="chip" data-f="' + k + '" aria-pressed="' + !!st.f[k] + '">' + t + '</button>').join('') : ''); };
+    const sieb = o => {
+      const f = st.f; if (!f.auf && !f.eig && !f.mar && !f.abc) return o; const eig = x => !!x.m && this.mk() && this._me.has(x.m), passt = x => (!f.auf || !!drauf(x)) && (!f.eig || eig(x)) && (!f.mar || !!x.m && !eig(x)), G = []; let g = null;
+      for (const x of o) { if (x.h) G.push(g = { h: x, l: [] }); else { if (!g) G.push(g = { h: null, l: [] }); if (passt(x)) g.l.push(x); } }
+      return G.flatMap(g => g.l.length ? [...(g.h ? [{ h: g.h.h.replace(/ · .*$/, '') + (g.h.h.includes(' · ') ? ' · ' + plural(g.l.length, 'Produkt', 'Produkte') : '') }] : []), ...(f.abc ? g.l.slice().sort((a, b) => a.n.localeCompare(b.n, 'de')) : g.l)] : []);
+    };
     const teil = (a, b) => st.F.slice(a, b).map((x, i) => x.h ? '<h5 class="rg-h">' + esc(x.h) + '</h5>' : kachel(x, a + i)).join('');
     const zeig = oben => {
-      st.F = liste(); const q = st.q.trim(); st.n = oben ? this.PORT : Math.max(st.n, this.PORT);
-      g.innerHTML = (q ? '<button type="button" class="rg-so" data-x="so">' + ic('plus') + '<span>„' + esc(q) + '“ so auf die Liste</span></button>' : '') + teil(0, st.n) + (st.F.length ? '' : '<div class="empty sm">' + (q ? 'Dazu gibt es kein Bild im Regal.' : st.s && laed.has(st.s) ? 'Wird gerade eingeräumt …' : st.s ? 'Hier steht von ' + this.LAD[st.s] + ' nichts.' : 'Hier ist noch nichts.') + '</div>');
+      st.F = sieb(liste()); const q = st.q.trim(); fzeig(); st.n = oben ? this.PORT : Math.max(st.n, this.PORT);
+      g.innerHTML = (q ? '<button type="button" class="rg-so" data-x="so">' + ic('plus') + '<span>„' + esc(q) + '“ so auf die Liste</span></button>' : '') + teil(0, st.n) + (st.F.length ? '' : '<div class="empty sm">' + (FI.some(z => st.f[z[0]]) ? 'Mit diesem Filter ist hier nichts. <button type="button" class="lnk" data-x="fweg">Filter aus</button>' : q ? 'Dazu gibt es kein Bild im Regal.' : st.s && laed.has(st.s) ? 'Wird gerade eingeräumt …' : st.s ? 'Hier steht von ' + this.LAD[st.s] + ' nichts.' : 'Hier ist noch nichts.') + '</div>');
       UI.blobs(g); $$('[data-c]', el).forEach(b => b.setAttribute('aria-pressed', !q && b.dataset.c === st.c)); $$('[data-s]', el).forEach(b => b.setAttribute('aria-pressed', b.dataset.s === st.s)); schau(); if (oben) roll.scrollTop = 0; mehr();
     };
     /* Fotos für das Übliche: nur für das, was gerade zu sehen ist, das Neueste zuerst. Einmal geholt, liegen sie bei den Familiendaten – bis dahin steht die Zeichnung da */
@@ -10903,7 +10922,7 @@ const Reg = {
     };
     const alleLad = () => { const e = erst(); for (const z of LAD) lad(z[0], z[0] === e || z[0] === 'l'); if (Push.worker() && LAD.some(z => z[0] === 'p')) this.penny().then(p => { if (st.zu || !p.length) return; PE.a = p; setz('p', PE.b); zeig(); }); };
     /* andere Läden ausgesucht (hier, bei „Sparen“ oder auf einem anderen Gerät) */
-    const neuLad = () => { const v = LAD.map(z => z[0]).join(); LAD = this.wahl(l); if (v === LAD.map(z => z[0]).join()) return; if (st.s && !LAD.some(z => z[0] === st.s)) { st.s = ''; D.rg = { s: '' }; saveDev(); } $('.rg-l', el).innerHTML = lchips(); sagM(); zeig(true); alleLad(); };
+    const neuLad = () => { const v = LAD.map(z => z[0]).join(); LAD = this.wahl(l); if (v === LAD.map(z => z[0]).join()) return; if (st.s && !LAD.some(z => z[0] === st.s)) { st.s = ''; D.rg = { ...(D.rg || {}), s: '' }; saveDev(); } $('.rg-l', el).innerHTML = lchips(); sagM(); zeig(true); alleLad(); };
     stand(); zeig(true); fuss(); alleLad();
     let warte = 0; const off = Store.on(p => { p = String(p || ''); if (/^bz\/r\/\w/.test(p)) { const k = p.split('/')[2]; if (LAD.some(z => z[0] === k)) lad(k); } if (p === '/') alleLad(); if (p === '/' || /^(bz\/rl|ag\/[ep])(\/|$)/.test(p)) neuLad(); if (p !== '/' && !p.startsWith('ls/' + lid)) return; clearTimeout(warte); warte = setTimeout(neuStand, 40); });
     sh.onClose = () => { st.zu = true; if (sicht) sicht.disconnect(); clearTimeout(warte); if (typeof off === 'function') off(); };
@@ -10914,8 +10933,11 @@ const Reg = {
     const dazu = x => { const p = !!this.LAD[x.s]; Ls.neu(lid, x.t, '', { ...(x.c && x.c !== 'sonst' ? { c: x.c } : {}), ...(p ? { n: [x.q, this.LAD[x.s]].filter(Boolean).join(' · ') } : {}) }); st.neu++; this.merk(x); Snd.ok(); };
     el.addEventListener('click', e => {
       const b = e.target.closest('button'); if (!b) return; const k = b.closest('.rg-k'), x = k && st.F[+k.dataset.n], y = b.dataset.x;
+      if (b.dataset.f) { st.f[b.dataset.f] = st.f[b.dataset.f] ? 0 : 1; if (b.dataset.f === 'eig' && st.f.eig) st.f.mar = 0; if (b.dataset.f === 'mar' && st.f.mar) st.f.eig = 0; D.rg = { ...(D.rg || {}), f: { eig: st.f.eig || 0, mar: st.f.mar || 0, abc: st.f.abc || 0 } }; saveDev(); return zeig(true); }
+      if (y === 'filter') { st.fo = !st.fo; return fzeig(); } if (y === 'fweg') { st.f = {}; D.rg = { ...(D.rg || {}), f: {} }; saveDev(); return zeig(true); }
+      if (y === 'liste') return UI.choose('Auf welche Liste?', Ls.shop().map((x, n) => ({ t: esc((x.ic || '🛒') + ' ' + x.t) + (n ? '' : ' <small>Hauptliste</small>'), v: x.id, pri: x.id === lid ? 1 : 0 }))).then(v => { if (!v || v === lid || st.zu) return; lid = v; st.neu = 0; neuStand(); zeig(); toast('🛒 Ab jetzt auf „' + esc(l.t) + '“'); });
       if (b.dataset.c) { st.c = b.dataset.c; st.q = inp.value = ''; zeig(true); b.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' }); return; }
-      if (b.dataset.s !== undefined) { st.s = b.dataset.s; D.rg = { s: st.s }; saveDev(); passC(); sagM(); zeig(true); b.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' }); if (st.s) lad(st.s, 1, 1); return; }
+      if (b.dataset.s !== undefined) { st.s = b.dataset.s; D.rg = { ...(D.rg || {}), s: st.s }; saveDev(); passC(); sagM(); zeig(true); b.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' }); if (st.s) lad(st.s, 1, 1); return; }
       /* Bilder ändern: solange der Knopf an ist, sucht ein Tipp auf eine Sache ein anderes Bild aus, statt sie auf die Liste zu setzen */
       if (y === 'pic') { st.pic = !st.pic; b.setAttribute('aria-pressed', st.pic); g.classList.toggle('pic', st.pic); return sagM(); }
       if (st.pic && x) return (x.u ? Bz.anders.bind(Bz, x.t) : Packung.bild.bind(Packung, x.t, l))(() => { if (!st.zu) { const r = roll.scrollTop; zeig(); roll.scrollTop = r; } });
@@ -14548,7 +14570,7 @@ const HELP = [
     b: '<p><b>Online:</b> Bei „Online suchen“ oder „Link einfügen“ siehst du zuerst eine <b>Vorschau</b>. Nach „Übernehmen“ stehen im Rezept die Fotos und der Text der Seite: anderes Foto antippen, Text markieren → kopieren → bei Zutaten oder Zubereitung auf <b>📋 Einfügen</b>. „🌐 Original“ öffnet die Seite.</p><p><b>Kochbuch:</b> „📷 Kochbuch-Fotos“ – jede Seite nacheinander fotografieren (bis 6), dann „Rezept lesen“. Eine Seite mit Bild vom Gericht kann gleich das Rezeptfoto sein.</p><p><b>Portionen:</b> Änderst du die Zahl, fragt die App, ob alle Mengen umgerechnet werden sollen.</p><p><b>Teilen:</b> im Rezept auf 📤 – mit Foto oder als Text, z. B. per WhatsApp.</p><p><b>🌐 Online-Bild:</b> beim Foto auf „Online-Bild“ – die App sucht freie, schöne Fotos passend zum Namen, du tippst eins an.</p><p><b>🔥 Kalorien:</b> rechnet die App selbst aus den Zutaten (pro Portion). Kennt sie eine Zutat nicht, rechnet Claude nach. Antippen zeigt, was wie viel bringt – dort kannst du den Wert auch selbst eintragen.</p><p><b>Arten:</b> 🍽️ Essen, 🍮 Nachtisch, 🧁 Backen, 🍹 Getränke, 🥣 Soßen. Was du bei „Art“ wählst, bleibt so – auch ein Rezept aus „Backen“ kannst du als Mittagessen einplanen.</p>' },
   { g: 'essen', k: 'einkauf', e: '🛒', t: 'Einkaufsliste',
     kw: 'einkaufsliste einkaufen einkauf supermarkt laden weg reihenfolge rewe aldi lidl edeka dm regal abhaken erledigt gekauft wieder kaufen teilen sortieren lernt drogerie weitere liste wo ist die einkaufsliste', to: ['Einkaufsliste', 'go', 'einkauf'],
-    b: '<p><b>Essen</b> → oben auf <b>Einkaufsliste</b>. Die Zahl daneben sagt, wie viele Sachen noch offen sind.</p><ul><li><b>Eintragen:</b> ins Feld tippen – mehrere Sachen auf einmal mit Komma dazwischen. Oder im <b>🥫 Regal</b> die Bilder antippen. Auf „Heute“ geht es über „Schnell hinzufügen“ – oder per Sprache.</li><li><b>🏪 Die Einkaufsliste lernt euren Laden:</b> Hak beim Einkaufen am Handy ab, wie du durch den Laden läufst. Beim nächsten Mal steht die Liste in genau dieser Reihenfolge, bei allen. Neue Sachen stellt sie zu ihrem Regal. Geht ihr in verschiedene Läden, wählst du sie bei <b>🛒 Einkaufen</b> unter <b>Anderer Laden</b> – jeder hat seinen eigenen Weg. Eine vergessene Sache bringt nichts durcheinander.</li><li><b>Abhaken:</b> Erledigtes rutscht unter „✓ Erledigt“ – dort holst du es zurück oder löschst alles Erledigte.</li><li><b>🧾 Alles Gekaufte:</b> was ihr schon einmal gekauft habt, das Häufigste zuerst – ankreuzen und mit einem Tipp wieder auf die Liste.</li><li><b>Eintrag antippen:</b> Datum geben, ein anderes Bild aussuchen, privat machen oder in eine andere Liste verschieben.</li><li><b>🛒 Einkaufen:</b> der große Knopf über der Liste. Dort steht der Plan vom Laden, und du tippst an, wer mitkommt: der andere aufs Handy, die Kinder auf ihren Bilder-Zettel.</li><li><b>⋮ oben rechts:</b> anders sortieren (feste Regale, A–Z, eigene Reihenfolge), umbenennen, als Text teilen oder eine <b>weitere Einkaufsliste</b> anlegen, zum Beispiel für die Drogerie. Dann wählst du oben, welche du siehst.</li></ul>' },
+    b: '<p><b>Eine Liste, mehrere Läden:</b> Läden sind keine eigenen Listen. Habt ihr mehrere, steht über der Liste <b>🏪 Heute bei: …</b>, dort wechselt ihr den Laden. Legt ihr doch eine zweite Einkaufsliste an (⋯ → Weitere Einkaufsliste), ist sie eine <b>Extra-Liste</b>: Zutaten aus dem Essensplan, Angebote und Sprachbefehle gehen weiter auf die Hauptliste. Im <b>Regal</b> wählt ihr oben, auf welche Liste es geht, und mit <b>Filter</b>, was zu sehen ist. ⋯ → <b>Zur Hauptliste machen</b> tauscht die Rollen.</p><p><b>Essen</b> → oben auf <b>Einkaufsliste</b>. Die Zahl daneben sagt, wie viele Sachen noch offen sind.</p><ul><li><b>Eintragen:</b> ins Feld tippen – mehrere Sachen auf einmal mit Komma dazwischen. Oder im <b>🥫 Regal</b> die Bilder antippen. Auf „Heute“ geht es über „Schnell hinzufügen“ – oder per Sprache.</li><li><b>🏪 Die Einkaufsliste lernt euren Laden:</b> Hak beim Einkaufen am Handy ab, wie du durch den Laden läufst. Beim nächsten Mal steht die Liste in genau dieser Reihenfolge, bei allen. Neue Sachen stellt sie zu ihrem Regal. Geht ihr in verschiedene Läden, wählst du sie bei <b>🛒 Einkaufen</b> unter <b>Anderer Laden</b> – jeder hat seinen eigenen Weg. Eine vergessene Sache bringt nichts durcheinander.</li><li><b>Abhaken:</b> Erledigtes rutscht unter „✓ Erledigt“ – dort holst du es zurück oder löschst alles Erledigte.</li><li><b>🧾 Alles Gekaufte:</b> was ihr schon einmal gekauft habt, das Häufigste zuerst – ankreuzen und mit einem Tipp wieder auf die Liste.</li><li><b>Eintrag antippen:</b> Datum geben, ein anderes Bild aussuchen, privat machen oder in eine andere Liste verschieben.</li><li><b>🛒 Einkaufen:</b> der große Knopf über der Liste. Dort steht der Plan vom Laden, und du tippst an, wer mitkommt: der andere aufs Handy, die Kinder auf ihren Bilder-Zettel.</li><li><b>⋮ oben rechts:</b> anders sortieren (feste Regale, A–Z, eigene Reihenfolge), umbenennen, als Text teilen oder eine <b>weitere Einkaufsliste</b> anlegen, zum Beispiel für die Drogerie. Dann wählst du oben, welche du siehst.</li></ul>' },
   { g: 'essen', k: 'wasfehlt', e: '🛒', t: 'Vom Rezept und vom Essensplan auf die Einkaufsliste',
     kw: 'einkaufen zutaten was fehlt supermarkt laden wo gibts wo gibt es einkaufsliste rezept mengen portionen anpassen essensplan geändert neu im plan', to: ['Essen', 'go', 'essen'],
     b: '<p><b>Im Rezept:</b> „Was fehlt mir? → Einkaufsliste“ zeigt alle Zutaten – antippen, was fehlt, und ab damit auf die Einkaufsliste. Die Mengen passen sich an die Portionen an.</p><p><b>Für den ganzen Essensplan:</b> Essen → oben rechts <b>🛒 Was fehlt?</b> Das sammelt die Zutaten für Essen, Nachtisch und Backen. Ist schon länger im Voraus geplant, fragt die App, bis wann ihr einkaufen wollt. Steht ein Gericht zweimal auf dem Plan, rechnet sie die Zutaten zweimal. Antippen, was fehlt, dann „auf die Einkaufsliste“ – fertig. Was keinen Haken hat, habt ihr zu Hause. Im Laden nehmt ihr die Liste unter Essen → <b>Einkaufsliste</b>.</p><p><b>Der Plan ändert sich?</b> Dann passt sich die Einkaufsliste von selbst an: Was nur für ein gestrichenes Gericht da war, geht herunter, und die Mengen rechnen sich mit den Portionen neu. Für ein neues Gericht fragt die App nach: Über dem Plan und über der Liste steht dann „Zutaten sind neu im Plan“. Was ihr von Hand geändert oder schon abgehakt habt, bleibt, wie es ist.</p><p>Unter <b>Rezepte</b> wählst du mit dem Einkaufswagen oben einzelne Rezepte aus.</p><p><b>🏪 Wo gibt’s das?</b> Die KI sagt bei besonderen Zutaten, wo ihr sie bekommt. Der Hinweis steht unter der Zutat und kommt mit auf die Einkaufsliste.</p>' },
