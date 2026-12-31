@@ -2947,7 +2947,7 @@ body.oma #rail,body.oma #tabs,body.oma #top,body.oma #fab,body.oma #netpill{disp
 </style>
 </head>
 <body>
-<!-- Familienplaner · Version 2.11.3 · Stand 31.12.2026 13:38 -->
+<!-- Familienplaner · Version 2.11.4 · Stand 31.12.2026 14:00 -->
 <div class="app"><nav id="rail"></nav><div id="main"><header id="top"></header><section id="view"></section><nav id="tabs"></nav></div></div>
 <button id="fab" aria-label="Neu" style="display:none"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
 <div id="sheets"></div><div id="toasts"></div>
@@ -3069,7 +3069,7 @@ Huelle.vorab();
 
 'use strict';
 /* ===== Familienplaner · Kern ===== */
-const APP_V = '2.11.3', APP_STAND = '31.12.2026 13:38', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
+const APP_V = '2.11.4', APP_STAND = '31.12.2026 14:00', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -33323,7 +33323,8 @@ Vt.form = function (v, vor, seiten) {
     try { if (seiten && w.auf) { const weg = this.list(alt.ph).concat(alt.pf || []); if (seiten.pdf) { z.pf = 'vp' + uid(); z.pn = String(seiten.n || 'Vertrag.pdf').slice(0, 60); z.ph = null; await Tres.put(z.pf, seiten.pdf); } else { z.ph = []; for (const u of seiten.img) { const b = 'vp' + uid(); await Tres.put(b, u); z.ph.push(b); } z.pf = z.pn = null; } for (const b of weg) Blobs.del(b); } }
     catch (e) { Log.add('Vertrag-Scan: ' + ((e && e.message) || e)); toast('Die Scans ließen sich nicht ablegen, der Vertrag selbst schon', { bad: true }); z.ph = alt.ph || null; z.pf = alt.pf || null; }
     for (const k of Object.keys(z)) if (z[k] == null) delete z[k];
-    Store.set('vt/' + id, JSON.parse(JSON.stringify(z))); const wk = $('.asg-zu .wk-w[data-neu] [aria-pressed=true]', f); if (wk) Ausg.kSetz('v' + id, wk.dataset.m); Snd.ok(); s.close(); const st = this.stand(z); const sg = this.steuer(z); toast((neu ? 'Eingetragen ✓ ' : 'Gespeichert ✓ ') + esc(st.s.charAt(0).toUpperCase() + st.s.slice(1)) + (neu && sg.ok === 'ja' ? '. 🧾 Zählt bei der Steuer.' : ''), { ms: 6000 });
+    Store.set('vt/' + id, JSON.parse(JSON.stringify(z))); const wk = $('.asg-zu .wk-w[data-neu] [aria-pressed=true]', f); if (wk) Ausg.kSetz('v' + id, wk.dataset.m); Snd.ok(); s.close(); if (neu) setTimeout(() => Ausg.nachEintrag('v' + id), 900);      /* liegt dazu schon ein Brief mit anderem Betrag in der Post? */
+    const st = this.stand(z); const sg = this.steuer(z); toast((neu ? 'Eingetragen ✓ ' : 'Gespeichert ✓ ') + esc(st.s.charAt(0).toUpperCase() + st.s.slice(1)) + (neu && sg.ok === 'ja' ? '. 🧾 Zählt bei der Steuer.' : ''), { ms: 6000 });
   });
 };
 
@@ -34281,7 +34282,7 @@ Po.form = function (p, vor, seiten) {
     const dop = neu && !x.frei && this.doppelt({ t, h: w.h.trim(), d: Hf.ok(w.d) ? w.d : null, a: w.a === 'Brief' ? null : w.a, b: w.gi ? Vt.zahl(w.b) : null }); if (dop) { busy = true; const r = await this.schonDa(dop); busy = false; if (r === 'nein') return s.close(); if (r !== 'doch') return; x.frei = 1; }
     const ge = w.gi ? Vt.zahl(w.b) : null, alt = p ? S().po[p.id] || {} : {}, m = (w.m || []).filter(i => i !== '_all'), o = { ...alt, ...Ausg.glatt(alt, ge, +w.r || 0), t, h: w.h.trim(), d: Hf.ok(w.d) ? w.d : null, f: w.f, a: w.a === 'Brief' ? null : w.a, s: w.s.trim(), b: ge, r: ge != null && +w.r > 0 ? +w.r : null, re: ge != null && +w.r > 0 && Hf.ok(w.re) ? w.re : null, ei: ge != null && w.ei ? 1 : null, zg: alt.zg && alt.z === z ? alt.zg : null, z, zw: zz, um: zz === 't' && /^\d\d:\d\d$/.test(w.um) ? w.um : null, m: m.length ? Object.fromEntries(m.map(i => [i, 1])) : null, kw: w.kw.split(/[,;\n]/).map(q => q.trim().slice(0, 40)).filter(Boolean).slice(0, 20), hb: w.hb || (x.hb && !PO_H[x.hb] ? null : w.hb), vis: w.vis ? [D.m] : p && Priv.on(p.vis) && !D.m ? p.vis : null, ko: x.ko || alt.ko || null, dn: alt.dn && alt.z === z && alt.zw === zz ? alt.dn : null, at: alt.at || Date.now(), by: alt.by || D.m || '' };
     busy = true; $('.btn.pri', f).disabled = true; if (zz === 't' && w.kal) o.ev = this.termin(o); let id = ''; try { id = await this.lege(o, seiten, p); } catch (er) { Log.add('Brief ablegen: ' + ((er && er.message) || er)); busy = false; $('.btn.pri', f).disabled = false; return toast('Die Seiten ließen sich nicht ablegen. Bitte noch einmal.', { bad: true }); }
-    Snd.ok(); s.close(); const k = this.kat(o.f); toast((neu ? 'Liegt in ' : 'Gespeichert in ') + esc(k.e + ' ' + k.t) + ' ✓' + (o.ev && neu ? ' Der Termin steht im Kalender.' : ''), { ms: 6000, act: 'Ansehen', fn: () => this.auf(id) }); if (UI.cur === 'buero' && neu) { UI.p.t = 'p'; UI.p.k = ''; UI.p.pq = ''; UI.render(); } if (neu && ge != null && +w.r > 0) setTimeout(() => Ausg.nachBrief(id), 700);
+    Snd.ok(); s.close(); const k = this.kat(o.f); toast((neu ? 'Liegt in ' : 'Gespeichert in ') + esc(k.e + ' ' + k.t) + ' ✓' + (o.ev && neu ? ' Der Termin steht im Kalender.' : ''), { ms: 6000, act: 'Ansehen', fn: () => this.auf(id) }); if (UI.cur === 'buero' && neu) { UI.p.t = 'p'; UI.p.k = ''; UI.p.pq = ''; UI.render(); } if (neu && ge != null) setTimeout(() => Ausg.nachBrief(id), 700);      /* auch die einzelne Rechnung: Steht darauf ein anderer Betrag als im Vertrag, fragt die App gleich */
   });
 };
 
@@ -34915,7 +34916,7 @@ Ausg.form = function (x) {
   f.addEventListener('submit', e => {
     e.preventDefault(); const w = F.read(f), t = w.t.trim(), b = Vt.zahl(w.b); if (!t) { toast('Wofür ist die Ausgabe?', { bad: true }); return f.t.focus(); } if (!(b > 0)) { toast('Wie viel kostet es?', { bad: true }); return f.b.focus(); }
     const m = (w.m || []).filter(i => i !== '_all'), o = { t, e: w.ic || '💶', h: w.h.trim() || null, g: w.g || 'sonst', b, r: w.r === 'w' ? 'w' : +w.r, ...(neu ? {} : { nb: z.nb, hi: z.hi, nk: z.nk, on: z.on, zu: z.zu, ...this.glatt(S().au[z.id] || {}, b, w.r === 'w' ? 'w' : +w.r) }), d: w.r === '0' ? (Hf.ok(w.d) ? w.d : Dt.today()) : null, re: w.r !== '0' && Hf.ok(w.re) ? w.re : null, ez: w.r === '0' ? null : Hf.ok(w.ez) ? w.ez : z.ez === '-' ? '-' : null, m: m.length ? Object.fromEntries(m.map(i => [i, 1])) : null, vis: w.vis ? [D.m] : null, at: z.at || Date.now(), by: z.by || D.m || '' }; for (const k of Object.keys(o)) if (o[k] == null) delete o[k];
-    const id = z.id || uid(), wk = $('.wk-w [aria-pressed=true]', f); Store.set('au/' + id, o); if (wk) this.kSetz('a' + id, wk.dataset.m); Snd.ok(); s.close(); toast(neu ? 'Eingetragen ✓' : 'Gespeichert'); if (UI.cur === 'buero') UI.refresh();
+    const id = z.id || uid(), wk = $('.wk-w [aria-pressed=true]', f); Store.set('au/' + id, o); if (wk) this.kSetz('a' + id, wk.dataset.m); Snd.ok(); s.close(); if (neu) setTimeout(() => this.nachEintrag('a' + id), 900); toast(neu ? 'Eingetragen ✓' : 'Gespeichert'); if (UI.cur === 'buero') UI.refresh();
   });
 };
 
@@ -35062,10 +35063,17 @@ ACT.auDurch = () => Url.gate(() => {
 Ausg.paare = function (L = this.laufend()) {
   const np = getP(S(), 'set/au/np') || {}, A = L.filter(x => x.k[0] === 'a'), V1 = L.filter(x => x.k[0] === 'v'), P = L.filter(x => x.k[0] === 'p'), W = [], neu = (a, b) => !np[a.k + '_' + b.k];
   for (const p of P) for (const v of V1) if (p.h && v.h && neu(v, p) && Po.gleich(p.h, v.h) >= .6 && (Po.gleich(p.t, v.t) >= .6 || p.g === v.g && (v.m == null || Math.abs(p.m - v.m) <= .35 * v.m))) W.push([v, p]);
+  /* ein einzelnes Schreiben (ohne „wie oft“) vom selben Anbieter mit einem anderen Betrag als bisher, zum Beispiel die Beitragsrechnung nach einer Erhöhung: Das ist wohl der neue Betrag */
+  const seit = Dt.add(Dt.today(), -120); for (const p of Po.all()) {
+    if (!(+p.b > 0) || +p.r > 0 || p.vt || AU_NIE.test(p.a || '') || (Hf.ok(p.d) ? p.d : Dt.ymd(new Date(p.at || 0))) < seit) continue; const g = this.gPo(p.f), y = { k: 'p' + p.id, id: p.id, t: p.t, h: p.h || '', p: +p.b, g, eins: 1 };
+    const M0 = V1.concat(A).filter(v => v.p != null && v.r !== 'w' && (Po.gleich(p.t, v.t) >= .6 || !!p.h && Po.gleich(p.h, v.h || v.t) >= .6 && v.g === g)); if (M0.some(v => this.nah(y.p, v.p) || v.nb && this.nah(y.p, v.nb.p))) continue;      /* der Betrag steht schon bei einem von ihnen: nichts zu fragen */
+    const K = M0.filter(v => neu(v, y) && Math.abs(y.p - v.p) <= .4 * v.p).sort((a, b) => Math.abs(y.p - a.p) - Math.abs(y.p - b.p));
+    if (K.length) W.push([K[0], { ...y, r: K[0].r, m: this.mon(y.p, K[0].r) }]);
+  }
   for (const a of A) for (const x of V1.concat(P)) if (neu(x, a) && (Po.gleich(a.t, x.t) >= .6 || this.passt(a, x) >= .6 && a.g === x.g && (a.m == null || x.m == null || Math.abs(a.m - x.m) <= .5 * Math.max(a.m, x.m)))) W.push([x, a]); return W;
 };
 Ausg.paarText = function ([x, y]) {
-  const art = q => ({ v: 'Vertrag', p: 'Brief', a: 'von Hand' })[q.k[0]], w = q => q.m == null ? 'ohne Preis' : auE(q.m) + ' im Monat'; if (y.k[0] === 'p') { const p = Po.get(y.id); return { t: '💶 Neuer Betrag für „' + x.t + '“?', s: 'Im Vertrag stehen ' + w(x) + ', im Brief' + (p && Hf.ok(p.d) ? ' vom ' + Hf.dtx(p.d) : '') + ' ' + w(y) + '.', ja: 'Ja, übernehmen', nein: 'Nein, etwas anderes' }; }
+  const art = q => ({ v: 'Vertrag', p: 'Brief', a: 'von Hand' })[q.k[0]], w = q => q.m == null ? 'ohne Preis' : auE(q.m) + ' im Monat'; if (y.k[0] === 'p') { const p = Po.get(y.id); return { t: '💶 Neuer Betrag für „' + x.t + '“?', s: y.eins ? 'Bisher ' + auE(x.p) + ' ' + this.takt(x.r) + ', im Brief' + (p && Hf.ok(p.d) ? ' vom ' + Hf.dtx(p.d) : '') + ' stehen ' + auE(y.p) + '.' : 'Im Vertrag stehen ' + w(x) + ', im Brief' + (p && Hf.ok(p.d) ? ' vom ' + Hf.dtx(p.d) : '') + ' ' + w(y) + '.', ja: 'Ja, übernehmen', nein: 'Nein, etwas anderes' }; }
   return { t: 'Ist das dasselbe?', s: '„' + y.t + '“ (' + art(y) + ', ' + w(y) + ') und „' + x.t + '“ (' + art(x) + ', ' + w(x) + ').', ja: 'Ja, zählt einmal', nein: 'Nein, sind zwei' };
 };
 Ausg.paarTu = function ([x, y], ja) {
@@ -35076,6 +35084,8 @@ Ausg.paarKarte = function (L) { const w = this.paare(L)[0]; if (!w || isCar()) r
 ACT.auPaar = a => Url.gate(() => { const w = Ausg.paare().find(q => q[0].k === a.dataset.a && q[1].k === a.dataset.b); w ? Ausg.paarTu(w, a.dataset.v === '1') : UI.refresh(); });
 /* gleich nach dem Ablegen eines Briefs mit regelmäßigem Betrag */
 Ausg.nachBrief = async function (id) { const w = this.paare().find(q => q[0].k === 'p' + id || q[1].k === 'p' + id); if (!w) return; const t = this.paarText(w), r = await UI.choose(esc(t.t), [{ t: t.ja, v: 1, pri: 1 }, { t: t.nein, v: 2 }], { msg: esc(t.s) }); if (r) this.paarTu(w, r === 1); };
+/* andersherum: Der Brief lag schon da, jetzt kommt der Vertrag (oder ein Eintrag von Hand) dazu */
+Ausg.nachEintrag = async function (k) { const w = this.paare().find(q => q[0].k === k || q[1].k === k); if (!w || isCar()) return; const t = this.paarText(w), r = await UI.choose(esc(t.t), [{ t: t.ja, v: 1, pri: 1 }, { t: t.nein, v: 2 }], { msg: esc(t.s) }); if (r) this.paarTu(w, r === 1); };
 /* ein Preis-Schreiben, zu dem es keinen Vertrag gibt, aber einen Eintrag von Hand */
 Ausg.vonHand = function (p) { const i = { t: p.t || p.a || '', h: p.a || '' }; if (!i.t) return null; const P = this.laufend().filter(x => x.k[0] === 'a').map(x => ({ x, n: this.passt(i, x) })).filter(q => q.n >= .6).sort((a, b) => b.n - a.n); return P.length && !(P[1] && P[1].n === P[0].n) ? P[0].x : null; };
 
