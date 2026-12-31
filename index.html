@@ -2943,10 +2943,11 @@ body.oma #rail,body.oma #tabs,body.oma #top,body.oma #fab,body.oma #netpill{disp
 .kt-wn{font-style:normal;font-weight:400;color:var(--ink2);font-size:12.5px}
 .asg-zu{display:flex;flex-direction:column;gap:8px;margin:12px 0 4px;padding:10px 12px;border:1px solid var(--line);border-radius:14px}.asg-zu>div{display:flex;align-items:center;gap:10px}.asg-zu>div>span:first-child{flex:1;min-width:0;font-weight:700;font-size:15px}.asg-zu .wk-g{flex:0 1 210px;max-width:210px;margin:0}
 .asg-zu>div>span:first-child small{display:block;font-weight:400;color:var(--ink2);font-size:12.5px;line-height:1.3}
+.asg-zh{color:var(--ink2);font-size:12.5px}
 </style>
 </head>
 <body>
-<!-- Familienplaner · Version 2.11.2 · Stand 31.12.2026 13:20 -->
+<!-- Familienplaner · Version 2.11.3 · Stand 31.12.2026 13:38 -->
 <div class="app"><nav id="rail"></nav><div id="main"><header id="top"></header><section id="view"></section><nav id="tabs"></nav></div></div>
 <button id="fab" aria-label="Neu" style="display:none"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
 <div id="sheets"></div><div id="toasts"></div>
@@ -3068,7 +3069,7 @@ Huelle.vorab();
 
 'use strict';
 /* ===== Familienplaner · Kern ===== */
-const APP_V = '2.11.2', APP_STAND = '31.12.2026 13:20', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
+const APP_V = '2.11.3', APP_STAND = '31.12.2026 13:38', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -33235,7 +33236,7 @@ Vt.auf = function (id) {
       '<div class="vt-tun">' + (v.kd ? '' : '<button type="button" data-x="kuend"><i>✉️</i>Kündigen</button>') + (AI.on() ? '<button type="button" data-x="frag"><i>💬</i>Fragen</button>' : '') + '<button type="button" data-x="spick"><i>🔎</i>Vergleichen</button>' + (isCar() || !this.aktiv(v) || String(v.z) === '0' ? '' : '<button type="button" data-x="betrag"><i>💶</i>Neuer Betrag</button>') + '<button type="button" data-x="scan"><i>📷</i>Rechnung prüfen</button></div><p class="hint nur-auto">Kündigen und Rechnungen prüfen geht am Handy.</p>' +
       '<div class="vt-fakt">' + (String(v.z) === '0' || !this.aktiv(v) ? '' : fakt('Geht ab', this.wann(v) || (isCar() ? '' : 'Tag fehlt noch'), isCar() ? '' : '<button type="button" class="vt-c" data-x="tag" aria-label="Tag ändern">' + ic('edit') + '</button>', 1)) + fakt('Läuft bis', Hf.ok(v.bis) ? Dt.fmt(this.ende(v) || v.bis, 'dm') + ' ' + (this.ende(v) || v.bis).slice(0, 4) : '') + fakt('Kündbar bis', T && T.d ? Dt.fmt(T.d, 'dm') + ' ' + T.d.slice(0, 4) : T && T.frei ? 'jederzeit' : '') + fakt('Kündigungsfrist', esc(this.frist(v))) + fakt('Danach', esc((this.VL.find(x => x[0] === String(v.vl || '') && x[0]) || ['', v.vl ? 'verlängert sich um ' + v.vl + ' Monate' : ''])[1])) +
         fakt('Zahlung', v.p != null && +v.z !== 1 ? eur(j.p) + ' ' + (this.Z.find(x => x[0] === String(j.z)) || ['', ''])[1] : '') + fakt('Arbeitspreis', j.ct ? this.ctx(j.ct) + ' je kWh' : '') + fakt('Grundpreis', j.gp ? eur(j.gp) + ' im Monat' : '') + fakt('Verbrauch', v.kwh ? Hz.num(v.kwh, 0) + ' kWh im Jahr' : '') +
-        fakt('Vertrag von', v.m && M.get(v.m) ? esc(M.name(v.m)) : '') + fakt('Für', v.kid && M.get(v.kid) ? esc(M.name(v.kid)) : '') + fakt('Nummer', v.nr ? esc(v.nr) : '', v.nr ? kopie(v.nr) : '') + fakt('Telefon', ko.tel ? Nf.call(ko.tel) : '') + fakt('E-Mail', ko.m ? esc(ko.m) : '', ko.m ? kopie(ko.m) : '', 1) + '</div>' +
+        fakt('Vertrag von', v.m && M.get(v.m) ? esc(M.name(v.m)) : '') + fakt('Bezahlt', Ausg.kn('v' + v.id) ? esc(M.name(Ausg.kn('v' + v.id))) : '') + fakt('Für', v.kid && M.get(v.kid) ? esc(M.name(v.kid)) : '') + fakt('Nummer', v.nr ? esc(v.nr) : '', v.nr ? kopie(v.nr) : '') + fakt('Telefon', ko.tel ? Nf.call(ko.tel) : '') + fakt('E-Mail', ko.m ? esc(ko.m) : '', ko.m ? kopie(ko.m) : '', 1) + '</div>' +
       this.steuerBox(v) + (L.length ? '<h5 class="mh">Das ist dabei</h5><ul class="vt-ul ja">' + L.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>' : '') + (X.length ? '<h5 class="mh">Nicht dabei</h5><ul class="vt-ul nein">' + X.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>' : '') +
       (E.length ? '<h5 class="mh">Angaben</h5><div class="vt-fakt">' + E.map(x => fakt(esc(x[0]), esc(x[1]), '', x[1].length > 24)).join('') + '</div>' : '') + (v.n ? '<p class="vt-n">' + esc(v.n).replace(/\n/g, '<br>') + '</p>' : '') +
       (v.rp && v.rp.b ? '<button type="button" class="btn ghost wide" data-x="rp">📎 Letzte Rechnung' + (Hf.ok(v.rp.d) ? ' vom ' + Hf.dtx(v.rp.d) : '') + '</button>' : '') + (bild ? '<button type="button" class="btn ghost wide" data-x="orig">📄 Original ansehen</button>' : '<button type="button" class="btn ghost wide" data-x="mehrscan">📷 Vertrag dazu scannen</button>') +
@@ -33282,10 +33283,10 @@ Vt.form = function (v, vor, seiten) {
     '<div class="vt-2"><label class="lbl">Name<input class="inp" name="t" maxlength="40" autocomplete="off" value="' + esc(x.t || '') + '"></label><label class="lbl">Anbieter<input class="inp" name="a" maxlength="60" autocomplete="off" value="' + esc(x.a || '') + '"></label></div>' +
     '<div class="vt-2"><label class="lbl"><span data-l="p"></span><input class="inp" name="p" inputmode="decimal" autocomplete="off" placeholder="0,00" value="' + num(x.p) + '"></label><label class="lbl">Zahlung<select class="inp" name="z">' + sel(this.Z, x.z ?? 1) + '</select></label></div>' +
     '<div class="vt-3" data-b="en"><label class="lbl">Arbeitspreis<input class="inp" name="ct" inputmode="decimal" autocomplete="off" placeholder="ct je kWh" value="' + num(x.ct) + '"></label><label class="lbl">Grundpreis<input class="inp" name="gp" inputmode="decimal" autocomplete="off" placeholder="€ im Monat" value="' + num(x.gp) + '"></label><label class="lbl">Verbrauch<input class="inp" name="kwh" inputmode="decimal" autocomplete="off" placeholder="kWh im Jahr" value="' + num(x.kwh) + '"></label></div>' +
-    '<label class="lbl" data-b="ez">Wann wird abgebucht? <small>(ein Tag genügt, die App rechnet weiter)</small><input class="inp" type="date" name="ez" value="' + (Hf.ok(x.ez) ? x.ez : '') + '"></label>' +
+    '<label class="lbl" data-b="ez">Wann wird abgebucht? <small>(ein Tag genügt, die App rechnet weiter)</small><input class="inp" type="date" name="ez" value="' + (Hf.ok(x.ez) ? x.ez : '') + '"></label>' + (M.parents().length ? '<div class="asg-zu"><div><span>Wer bezahlt es?<small>von wessen Konto es abgeht</small></span>' + Ausg.wahl('', v ? Ausg.kn('v' + v.id) : '', x.t) + '</div></div>' : '') +
     '<div class="vt-2"><label class="lbl">Läuft bis<input class="inp" type="date" name="bis" value="' + (Hf.ok(x.bis) ? x.bis : '') + '"></label><label class="lbl">Kündigungsfrist<select class="inp" name="fr">' + sel(FR, frK) + '</select></label></div><label class="lbl">Danach<select class="inp" name="vl">' + sel(VL, vlK) + '</select></label>' +
     '<label class="lbl" data-b="tf">Oder nur der letzte Kündigungstag<input class="inp" type="date" name="tf" value="' + (Hf.ok(x.tf) ? x.tf : '') + '"></label><p class="hf-res" data-h="r"></p><p class="hf-res vt-stf" data-h="st"></p>' +
-    (ps.length > 1 ? '<label class="lbl">Wessen Vertrag?</label><div class="chips mem" data-f="m" data-multi="0"><button type="button" class="chip" data-v="" aria-pressed="' + !(x.m && M.get(x.m)) + '"><span>Beide</span></button>' + ps.map(m => '<button type="button" class="chip" data-v="' + m.id + '" aria-pressed="' + (x.m === m.id) + '" style="' + mcol(m) + '">' + av(m, 24) + '<span>' + esc(m.n) + '</span></button>').join('') + '</div>' : '') +
+    (ps.length > 1 ? '<label class="lbl">Auf wen läuft der Vertrag? <small>(wer unterschrieben hat)</small></label><div class="chips mem" data-f="m" data-multi="0"><button type="button" class="chip" data-v="" aria-pressed="' + !(x.m && M.get(x.m)) + '"><span>Beide</span></button>' + ps.map(m => '<button type="button" class="chip" data-v="' + m.id + '" aria-pressed="' + (x.m === m.id) + '" style="' + mcol(m) + '">' + av(m, 24) + '<span>' + esc(m.n) + '</span></button>').join('') + '</div>' : '') +
     (kids.length ? '<div data-b="kid"><label class="lbl">Für welches Kind?</label><div class="chips mem" data-f="kid" data-multi="0">' + kids.map(m => '<button type="button" class="chip" data-v="' + m.id + '" aria-pressed="' + (x.kid === m.id) + '" style="' + mcol(m) + '">' + av(m, 24) + '<span>' + esc(m.n) + '</span></button>').join('') + '</div></div>' : '') +
     '<details class="vt-mehr"' + (auf ? ' open' : '') + '><summary>Nummer, Kontakt und Einzelheiten</summary><label class="lbl">Vertrags- oder Kundennummer<input class="inp" name="nr" maxlength="40" autocomplete="off" value="' + esc(x.nr || '') + '"></label>' +
     '<div class="vt-2"><label class="lbl">E-Mail für die Kündigung<input class="inp" name="km" type="email" maxlength="90" autocomplete="off" value="' + esc(ko.m || '') + '"></label><label class="lbl">Telefon<input class="inp" name="kt" type="tel" maxlength="40" autocomplete="off" value="' + esc(ko.tel || '') + '"></label></div>' +
@@ -33306,6 +33307,7 @@ Vt.form = function (v, vor, seiten) {
   };
   f.addEventListener('change', sync); f.addEventListener('input', sync); f.addEventListener('chips', sync); sync();
   f.addEventListener('click', async ev => {
+    const wb = ev.target.closest('.asg-zu .wk-w button'); if (wb) { wb.parentNode.dataset.neu = 1; return $$('button', wb.parentNode).forEach(q => q.setAttribute('aria-pressed', q === wb)); }
     const b = ev.target.closest('[data-x]'); if (!b) return; if (b.dataset.x === '0') s.close();
     if (b.dataset.x === 'del' && v && await UI.confirm('„' + esc(v.t) + '“ löschen?' + (this.list(v.ph).length || v.pf ? ' Die Scans dazu werden mit gelöscht.' : ''), { ok: 'Löschen', danger: true })) { Store.del('vt/' + v.id); Sheet.closeAll(); toast('Gelöscht, liegt 30 Tage im Papierkorb (Einstellungen)'); }
   });
@@ -33321,7 +33323,7 @@ Vt.form = function (v, vor, seiten) {
     try { if (seiten && w.auf) { const weg = this.list(alt.ph).concat(alt.pf || []); if (seiten.pdf) { z.pf = 'vp' + uid(); z.pn = String(seiten.n || 'Vertrag.pdf').slice(0, 60); z.ph = null; await Tres.put(z.pf, seiten.pdf); } else { z.ph = []; for (const u of seiten.img) { const b = 'vp' + uid(); await Tres.put(b, u); z.ph.push(b); } z.pf = z.pn = null; } for (const b of weg) Blobs.del(b); } }
     catch (e) { Log.add('Vertrag-Scan: ' + ((e && e.message) || e)); toast('Die Scans ließen sich nicht ablegen, der Vertrag selbst schon', { bad: true }); z.ph = alt.ph || null; z.pf = alt.pf || null; }
     for (const k of Object.keys(z)) if (z[k] == null) delete z[k];
-    Store.set('vt/' + id, JSON.parse(JSON.stringify(z))); Snd.ok(); s.close(); const st = this.stand(z); const sg = this.steuer(z); toast((neu ? 'Eingetragen ✓ ' : 'Gespeichert ✓ ') + esc(st.s.charAt(0).toUpperCase() + st.s.slice(1)) + (neu && sg.ok === 'ja' ? '. 🧾 Zählt bei der Steuer.' : ''), { ms: 6000 });
+    Store.set('vt/' + id, JSON.parse(JSON.stringify(z))); const wk = $('.asg-zu .wk-w[data-neu] [aria-pressed=true]', f); if (wk) Ausg.kSetz('v' + id, wk.dataset.m); Snd.ok(); s.close(); const st = this.stand(z); const sg = this.steuer(z); toast((neu ? 'Eingetragen ✓ ' : 'Gespeichert ✓ ') + esc(st.s.charAt(0).toUpperCase() + st.s.slice(1)) + (neu && sg.ok === 'ja' ? '. 🧾 Zählt bei der Steuer.' : ''), { ms: 6000 });
   });
 };
 
@@ -34989,7 +34991,8 @@ Ausg.aendern = function (k, vor) {
   f.addEventListener('input', sync); f.addEventListener('change', sync); f.addEventListener('chips', () => { sync(); if (F.read(f).ab === 'x') f.d.focus(); }); sync(); if (vor.b == null) setTimeout(() => f.b.focus(), 350);
   f.addEventListener('click', e => { const b = e.target.closest('[data-x]'); if (!b) return; if (b.dataset.x === '0') s.close(); if (b.dataset.x === 'nb') { s.close(); this.neuWeg(x); } if (b.dataset.x === 'foto') { s.close(); setTimeout(() => this.ablesen(k), 60); } });
   f.addEventListener('submit', e => {
-    e.preventDefault(); const w = lies(); if (w.b == null) { toast('Wie viel kostet es jetzt?', { bad: true }); return f.b.focus(); } if (!Hf.ok(w.d)) { toast('Ab wann gilt der neue Betrag?', { bad: true }); return f.d.focus(); }
+    e.preventDefault(); const w = lies(); if (w.b == null && !leer && f.dataset.zu && !String(f.b.value).trim()) { if (v && w.on !== !!x.on) Store.set({ v: 'vt/', a: 'au/', p: 'po/' }[k[0]] + x.id + '/on', w.on ? 1 : 0); Snd.ok(); s.close(); UI.refresh(); return toast('Gespeichert ✓ Der Betrag bleibt bei ' + auE(x.p) + ' ' + this.takt(x.r) + '.', { id: 'aub' }); }      /* nur Konto oder Bereich geändert: Das ist schon gespeichert, ein neuer Betrag ist nicht nötig */
+    if (w.b == null) { toast('Wie viel kostet es jetzt?', { bad: true }); return f.b.focus(); } if (!Hf.ok(w.d)) { toast('Ab wann gilt der neue Betrag?', { bad: true }); return f.d.focus(); }
     const m = this.mon(w.b, w.r), pf = { v: 'vt/', a: 'au/', p: 'po/' }[k[0]] + x.id + '/'; if (v && w.on !== !!x.on) Store.set(pf + 'on', w.on ? 1 : 0); if (Hf.ok(vor.ez) && !x.ez) this.tagSetz(x, vor.ez); Snd.ok(); s.close();
     if (!vor.po && !x.nb && x.m != null && Math.abs(m - x.m) < .005 && String(w.r) === String(x.r)) { Store.set(pf + 'nk', td); return toast('Stimmt noch ✓ Heute geprüft.', { id: 'aub' }); }
     const zur = this.setz(x, { ...w, me: w.me && !!so, sk: so ? so.d : '', po: vor.po }); toast(w.d > td ? 'Gemerkt ✓ Ab ' + this.tagText(w.d) + ' zählen ' + auE(w.b) + ' ' + this.takt(w.r) + ', bis dahin der alte Betrag.' : 'Angepasst ✓ Jetzt ' + auE(w.b) + ' ' + this.takt(w.r) + '.', { id: 'aub', ms: 7000, act: 'Rückgängig', fn: zur });
@@ -35483,11 +35486,12 @@ ACT.ktEinWeg = a => Url.gate(() => { const id = a.dataset.id, alt = getP(S(), 'a
 document.addEventListener('toggle', e => { const t = e.target; if (t && t.classList && t.classList.contains('kt-ein')) UI.p.kte = t.open ? 1 : 0; }, true);
 
 /* ===== Ausgaben zuordnen: von wessen Konto etwas abgeht, und in welchem Bereich es steht =====
-   set/auk/<k> = Person (ein Elternteil): von wessen Konto es abgeht oder auf wessen es kommt. Fehlt = gemeinsam.
+   set/auk/<k> = Person (ein Elternteil): von wessen Konto es abgeht oder auf wessen es kommt. Fehlt = gemeinsam. Bei einem Vertrag gilt ohne Eintrag, auf wen er läuft (vt/<id>/m); '-' heißt dann ausdrücklich gemeinsam.
    set/aug/<k> = Bereich für Verträge und Briefe, wenn er anders sein soll als ihre Art. Was von Hand oder aus dem Konto kommt, trägt den Bereich selbst (au/<id>/g, gf: von euch so gewählt).
    k wie in Ausg.laufend(): v<id> Vertrag, p<id> Brief, a<id> von Hand, aus dem Konto oder Einnahme. Gespeichert wird nur die Zuordnung, nie eine Kontonummer. */
 Object.assign(Ausg, {
-  kn(k, K = setting('auk', {})) { const m = K[k], p = m && M.get(m); return p && p.r === 'p' ? m : ''; },
+  elt(m) { const p = m && M.get(m); return p && p.r === 'p' ? m : ''; },
+  kn(k, K = setting('auk', {})) { const m = K[k]; return m === '-' ? '' : this.elt(m) || (k[0] === 'v' ? this.elt(((S().vt || {})[k.slice(1)] || {}).m) : ''); },
   knSetz(L) { const K = setting('auk', {}), G = setting('aug', {}), ok = new Set(this.grp().map(g => g[0])); for (const x of L) { x.kn = x.k[0] === 't' ? '' : this.kn(x.k, K); x.g0 = x.g; if (x.k[0] !== 'a' && G[x.k] && ok.has(G[x.k])) x.g = G[x.k]; } return L; },
   /* der Filter: '' alle zusammen, '-' gemeinsames Konto, sonst die Person */
   ak() { const a = UI.p.ak || ''; return a === '-' || a && M.get(a) ? a : ''; },
@@ -35509,14 +35513,14 @@ Object.assign(Ausg, {
     return R ? '<div class="kt-tb"><div class="kt-tz kt-th"><span>Konto</span><span>rein</span><span>ab</span><span>bleibt</span></div>' + R + '</div>' : '';
   },
   /* speichern: wessen Konto, welcher Bereich */
-  kSetz(k, m) { m && M.get(m) ? Store.set('set/auk/' + k, m) : Store.del('set/auk/' + k); },
+  kSetz(k, m) { m && M.get(m) ? Store.set('set/auk/' + k, m) : k[0] === 'v' && this.elt(((S().vt || {})[k.slice(1)] || {}).m) ? Store.set('set/auk/' + k, '-') : Store.del('set/auk/' + k); },
   gSetz(k, v) { const x = this.laufend().find(q => q.k === k); if (!x || !this.grp().some(q => q[0] === v)) return null; if (k[0] === 'a') Store.upd('au/' + x.id, { g: v, gf: 1 }); else v === this.g(x.g0)[0] ? Store.del('set/aug/' + k) : Store.set('set/aug/' + k, v); return x; },
   gWahl(k, g, t) { return '<select class="inp sm wk-g" data-g="' + esc(k) + '" aria-label="Bereich' + (t ? ' von ' + esc(t) : '') + '">' + this.grp().map(q => '<option value="' + esc(q[0]) + '"' + (q[0] === g ? ' selected' : '') + '>' + esc(q[1] + ' ' + q[2]) + '</option>').join('') + '</select>'; },
   /* dieselbe Wahl im Fenster eines einzelnen Eintrags (Betrag ändern): gilt sofort, ohne „Speichern“ */
-  zuTeil(x) { return x.k[0] === 't' || isCar() ? '' : '<div class="asg-zu">' + (M.parents().length ? '<div><span>Wer bezahlt es?<small>von wessen Konto es abgeht</small></span>' + this.wahl('data-k="' + esc(x.k) + '"', x.kn, x.t) + '</div>' : '') + '<div><span>Bereich</span>' + this.gWahl(x.k, this.g(x.g)[0], x.t) + '</div></div>'; },
+  zuTeil(x) { return x.k[0] === 't' || isCar() ? '' : '<div class="asg-zu">' + (M.parents().length ? '<div><span>Wer bezahlt es?<small>von wessen Konto es abgeht</small></span>' + this.wahl('data-k="' + esc(x.k) + '"', x.kn, x.t) + '</div>' : '') + '<div><span>Bereich</span>' + this.gWahl(x.k, this.g(x.g)[0], x.t) + '</div><small class="asg-zh">Gilt sofort beim Antippen.</small></div>'; },
   zuHoer(el) {
-    el.addEventListener('click', e => { const b = e.target.closest('.asg-zu [data-k][data-m]'); if (!b) return; this.kSetz(b.dataset.k, b.dataset.m); $$('button', b.parentNode).forEach(q => q.setAttribute('aria-pressed', q === b)); toast(b.dataset.m ? 'Geht vom Konto von ' + esc(this.wName(b.dataset.m)) + ' ab ✓' : 'Geht vom gemeinsamen Konto ab ✓', { id: 'auk' }); UI.refresh(); });
-    el.addEventListener('change', e => { const g = e.target.closest && e.target.closest('.asg-zu [data-g]'); if (!g) return; e.stopPropagation(); const x = this.gSetz(g.dataset.g, g.value); if (x) toast('„' + esc(x.t) + '“ steht jetzt bei ' + esc(this.g(g.value)[2]) + ' ✓', { id: 'auk' }); UI.refresh(); }, true);
+    el.addEventListener('click', e => { const b = e.target.closest('.asg-zu [data-k][data-m]'); if (!b) return; el.dataset.zu = 1; this.kSetz(b.dataset.k, b.dataset.m); $$('button', b.parentNode).forEach(q => q.setAttribute('aria-pressed', q === b)); toast(b.dataset.m ? 'Geht vom Konto von ' + esc(this.wName(b.dataset.m)) + ' ab ✓' : 'Geht vom gemeinsamen Konto ab ✓', { id: 'auk' }); UI.refresh(); });
+    el.addEventListener('change', e => { const g = e.target.closest && e.target.closest('.asg-zu [data-g]'); if (!g) return; e.stopPropagation(); el.dataset.zu = 1; const x = this.gSetz(g.dataset.g, g.value); if (x) toast('„' + esc(x.t) + '“ steht jetzt bei ' + esc(this.g(g.value)[2]) + ' ✓', { id: 'auk' }); UI.refresh(); }, true);
   },
   /* ---- Das Fenster „Zuordnen“ ---- */
   ordnen() {
