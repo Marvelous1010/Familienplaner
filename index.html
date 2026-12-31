@@ -2959,10 +2959,12 @@ body.oma #rail,body.oma #tabs,body.oma #top,body.oma #fab,body.oma #netpill{disp
 .vg-pu{grid-row:1 / 3;align-self:start;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:800;background:var(--bg2)}.vg-pz.g .vg-pu{background:color-mix(in srgb,var(--ok) 24%,var(--card))}.vg-pz.r .vg-pu{background:color-mix(in srgb,var(--bad) 22%,var(--card))}.vg-pz.y .vg-pu{background:color-mix(in srgb,var(--warn) 30%,var(--card))}.vg-pz.r>span:last-child{color:var(--ink);font-weight:700}
 .vg-kz{margin:10px 2px 12px;font-size:15px;line-height:1.45}.vg-an .vt-gross span+span{margin-top:2px;font-size:13.5px}
 .vg-kd{margin:4px 0 6px}
+/* KI-Stimme (Kids-Modus → Stimme) */
+.kicard .kist{color:var(--warn);font-weight:700}.kicard .kiuse{margin-top:8px}.kicard .row{margin:6px 0 10px}
 </style>
 </head>
 <body>
-<!-- Familienplaner · Version 2.12.1 · Stand 31.12.2026 17:35 -->
+<!-- Familienplaner · Version 2.13.0 · Stand 31.12.2026 19:22 -->
 <div class="app"><nav id="rail"></nav><div id="main"><header id="top"></header><section id="view"></section><nav id="tabs"></nav></div></div>
 <button id="fab" aria-label="Neu" style="display:none"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
 <div id="sheets"></div><div id="toasts"></div>
@@ -3084,7 +3086,7 @@ Huelle.vorab();
 
 'use strict';
 /* ===== Familienplaner · Kern ===== */
-const APP_V = '2.12.1', APP_STAND = '31.12.2026 17:35', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
+const APP_V = '2.13.0', APP_STAND = '31.12.2026 19:22', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -14679,8 +14681,8 @@ const HELP = [
     kw: '112 giftnotruf arzt adresse wlan babysitter oma notruf', to: ['Notfall & Babysitter', 'go', 'notfall'],
     b: '<p>Mehr → <b>🩺 Gesundheit & Notfall</b> → <b>🆘 Notfall</b>: eine Karte für alle, die auf die Kinder aufpassen. Oben stehen 112 und 110 und eure Adresse (das fragt die Leitstelle zuerst), darunter Giftnotruf, ärztlicher Bereitschaftsdienst und Apotheken-Notdienst. Am Handy ruft ein Tipp auf die Nummer direkt an.</p><p>Mit <b>Bearbeiten</b> (nur Eltern) tragt ihr ein, wen man erreicht, was jedes Kind braucht (Schlafenszeit, Essen, Kuscheltier) und was sonst gut zu wissen ist. Wer möchte, hinterlegt das <b>Gäste-WLAN</b> – daraus wird ein Code zum Scannen.</p>' },
   { g: 'kids', k: 'kids', e: '🧒', t: 'Kids-Modus',
-    kw: 'kinder kinderansicht kindermodus vorlesen frag mich sperre schloss einschalten ausschalten tablet der kinder amazon fire silk vollbild vollmodus adressleiste tableiste leiste reiter ausblenden weg zurück taste zoomen zoom vergrößern zwei finger stimme sprechtempo langsam schneller piepsstimme stimmlage abgehackt roboter klingt sprachausgabe', to: ['Kids-Modus', 'go', 'kids'],
-    b: '<p><b>Einschalten</b> geht von jeder Seite: am Tablet links unten das kleine Gesicht 🙂 neben dem Schloss (es bleibt auf jeder Seite im Bild), am Handy klein ganz rechts in der unteren Leiste „Kids“ (oder Mehr → Kids-Modus). <b>Ausschalten:</b> im Kids-Modus das kleine Schloss oben rechts – mit der Eltern-PIN. Dann sehen die Kinder ihre Aufgaben groß zum Abhaken, was als Nächstes kommt und was es zu essen gibt. <b>Vorlesen</b> liest den Tag vor, bei <b>Frag mich!</b> fragen sie per Stimme, zum Beispiel „Wann ist Fußball?“ oder „Wie oft muss ich noch schlafen bis Weihnachten?“. Die Antworten kommen aus eurem Familienplaner, ohne KI und ohne Kosten.</p><p><b>Ausschalten:</b> unten rechts auf „Eltern“ tippen – im Tierzimmer, im Spieltreff und bei den Lernspielen auf das kleine Schloss oben. Mit Eltern-PIN geht das nur mit der PIN. Damit die Kinder auch nicht aus der App herauskommen: App anheften (siehe „So bleibt die App immer vorne“).</p><p><b>Eigenes Tablet der Kinder</b> (zum Beispiel Amazon Fire im Silk-Browser): Im Kids-Modus und bei „Spielzeit um“ verschwinden Adressleiste und Reiter bei der ersten Berührung. Von allein lässt das kein Browser zu, darum sind sie nach dem Einschalten kurz wieder da, bis jemand aufs Bild tippt. Die Zurück-Taste des Tablets führt im Kids-Modus nicht hinaus. Vergrößern mit zwei Fingern ist dort gesperrt. Ohne Vollbild: Mehr → Kids-Modus → <b>📱 Vollbild</b> ausschalten.</p><p><b>Die Stimme:</b> Mehr → Kids-Modus → 🔊 Stimme. Dort stellst du das Sprechtempo ein und suchst die Stimme aus. „Langsam“ heißt vor allem mehr Luft zwischen den Sätzen – die Stimme selbst spricht fast normal weiter, damit nichts zerhackt klingt. Die Fabelwesen sprechen in natürlicher Stimmlage; wer die hohen Piepsstimmen lieber mag, schaltet dort <b>🐭 Fabelwesen mit Piepsstimme</b> ein. <b>Standard-Stimme des Geräts</b> nimmt die Stimme, die am Gerät selbst eingestellt ist. Wie gut eine Stimme klingt, liegt am Gerät: Die App spricht mit der eingebauten Sprachausgabe.</p>' },
+    kw: 'kinder kinderansicht kindermodus vorlesen frag mich sperre schloss einschalten ausschalten tablet der kinder amazon fire silk vollbild vollmodus adressleiste tableiste leiste reiter ausblenden weg zurück taste zoomen zoom vergrößern zwei finger stimme sprechtempo langsam schneller piepsstimme stimmlage abgehackt roboter klingt sprachausgabe ki-stimme ki stimme deepgram echte stimme natürlich realistisch mensch guthaben zeichen obergrenze', to: ['Kids-Modus', 'go', 'kids'],
+    b: '<p><b>Einschalten</b> geht von jeder Seite: am Tablet links unten das kleine Gesicht 🙂 neben dem Schloss (es bleibt auf jeder Seite im Bild), am Handy klein ganz rechts in der unteren Leiste „Kids“ (oder Mehr → Kids-Modus). <b>Ausschalten:</b> im Kids-Modus das kleine Schloss oben rechts – mit der Eltern-PIN. Dann sehen die Kinder ihre Aufgaben groß zum Abhaken, was als Nächstes kommt und was es zu essen gibt. <b>Vorlesen</b> liest den Tag vor, bei <b>Frag mich!</b> fragen sie per Stimme, zum Beispiel „Wann ist Fußball?“ oder „Wie oft muss ich noch schlafen bis Weihnachten?“. Die Antworten kommen aus eurem Familienplaner, ohne KI und ohne Kosten.</p><p><b>Ausschalten:</b> unten rechts auf „Eltern“ tippen – im Tierzimmer, im Spieltreff und bei den Lernspielen auf das kleine Schloss oben. Mit Eltern-PIN geht das nur mit der PIN. Damit die Kinder auch nicht aus der App herauskommen: App anheften (siehe „So bleibt die App immer vorne“).</p><p><b>Eigenes Tablet der Kinder</b> (zum Beispiel Amazon Fire im Silk-Browser): Im Kids-Modus und bei „Spielzeit um“ verschwinden Adressleiste und Reiter bei der ersten Berührung. Von allein lässt das kein Browser zu, darum sind sie nach dem Einschalten kurz wieder da, bis jemand aufs Bild tippt. Die Zurück-Taste des Tablets führt im Kids-Modus nicht hinaus. Vergrößern mit zwei Fingern ist dort gesperrt. Ohne Vollbild: Mehr → Kids-Modus → <b>📱 Vollbild</b> ausschalten.</p><p><b>Die Stimme:</b> Mehr → Kids-Modus → 🔊 Stimme. Dort stellst du das Sprechtempo ein und suchst die Stimme aus. „Langsam“ heißt vor allem mehr Luft zwischen den Sätzen – die Stimme selbst spricht fast normal weiter, damit nichts zerhackt klingt. Die Fabelwesen sprechen in natürlicher Stimmlage; wer die hohen Piepsstimmen lieber mag, schaltet dort <b>🐭 Fabelwesen mit Piepsstimme</b> ein. <b>Standard-Stimme des Geräts</b> nimmt die Stimme, die am Gerät selbst eingestellt ist. Wie gut diese eingebaute Stimme klingt, liegt am Gerät.</p><p><b>✨ KI-Stimme – klingt wie ein Mensch:</b> Auf derselben Seite lässt sich eine KI-Stimme einrichten (Dienst: Deepgram). Dann spricht sie alles, was die App vorliest – Fabelwesen, Lernen, Geschichten, Vorlesen, Ansagen – auf allen Geräten gleich. Dafür legt ein Elternteil dort ein kostenloses Konto an und trägt den Schlüssel in der App ein; zum Start gibt es ein Guthaben geschenkt, eine Kreditkarte ist nicht nötig. Alles, was vorgelesen wird, geht dann als Text an Deepgram und kommt als Ton zurück. Sätze, die schon einmal gesprochen wurden, merkt sich das Gerät: Sie kosten nichts mehr und kommen sofort. Eine Obergrenze im Monat lässt sich einstellen, daneben steht der Verbrauch. Ohne Netz, über der Grenze oder bei leerem Guthaben spricht von selbst wieder die Stimme des Geräts – gekauft wird nie etwas.</p>' },
   { g: 'kids', k: 'tier', e: '🦄', t: 'Fabelwesen füttern, streicheln, spielen',
     kw: 'tierzimmer haustier einhorn drache phönix pegasus greif yeti seedrache zauberfuchs flügelkatze hase spieltreff ball bälle baden schwimmen trinken futter welt welten see strand zauberwald antippen bauernhof schneeland dschungel jahrmarkt wolkenschloss zuckerland dracheninsel mond rakete drache märchengarten schaukel wichtel ritterburg ritter burg schloss unterwasser krake weltraum roboter', to: ['Kids-Modus', 'go', 'kids'],
     b: '<p>Im Kids-Modus aufs Tier tippen – es hat ein eigenes Zimmer. Dort lebt es: atmet, hüpft, läuft herum, gähnt abends und schläft nachts.</p><ul><li><b>Unten steht immer nur eine Reihe</b>, damit viel von der Welt zu sehen ist. Die runden Bilder schalten um: 🍎 Essen und Trinken, ❤️ Kuscheln, Baden und Schlafen, ⚽ Spielen, 🎓 Lernen und Malen, 🎀 Welten, Fotos und Anziehen. Oben auf Apfel, Herz oder Ball tippen geht auch. Fehlt dem Tier etwas, pulsiert das passende Bild.</li><li><b>Füttern:</b> Essen aufs Tier ziehen oder antippen. Jeden Tag 2 Portionen, für jede erledigte Aufgabe eine mehr. Jedes Tier hat ein Lieblingsessen.</li><li><b>Streicheln:</b> mit dem Finger übers Tier – Herzchen und sein eigenes Geräusch. Dreimal schnell tippen kitzelt.</li><li><b>Ball:</b> werfen oder antippen – das Tier holt ihn. Der Korb 🧺 daneben zeigt sechs Bälle (Fußball, Tennisball, Wasserball, Basketball, Flummi, Wollknäuel); jeder springt und rollt anders.</li><li><b>Welten:</b> Der Knopf mit dem kleinen Bild öffnet die Auswahl mit 15 Welten – Märchengarten, Am See, Strand und Zauberwald sind sofort da; Bauernhof (Level 2), Ritterburg (3), Schneeland (4), Unterwasser (5), Dschungel (6), Jahrmarkt (7), Weltraum (8), Wolkenschloss (9), Zuckerland (10), Dracheninsel (11) und Mond (12) kommen mit den Leveln. Eltern können in den Einstellungen zum Kids-Modus mit „Alle Welten sofort frei“ auch gleich alle freigeben. In den Welten lässt sich vieles antippen: Frosch, Enten, Boot, Krabbe, Schatzkiste, Laternen, Pilze, die wie ein Xylofon klingen, die Kuh in der Scheune, Windmühle, Traktor, Schneemann, Pinguine, Papagei, Äffchen, Riesenrad, Karussell, Zirkuszelt, Regenbogen, Lebkuchenhaus, Vulkan, Drachenei, Rakete, Ufo, der Wichtel im Pilzhaus, Zugbrücke, Ritter, Krake, U-Boot, Sternenwal … Am See, am Strand, im Gartenteich, im Burggraben, im Teich auf dem Bauernhof, im Becken unter dem Wasserfall, in der heißen Quelle, im Limo-See und im Sternensee geht das Tier baden (Baden-Knopf oder aufs Wasser tippen); am Wasser, am Trog, am Eisloch und am Brunnen trinkt es. Hochkant stehen Dinge aus der Welt größer vorn auf dem Boden.</li><li><b>Baden, Bürsten, Tricks</b> – neue Tricks und Kleidung kommen mit den Leveln, ohne Sterne auszugeben.</li><li><b>Hunger, Liebe, Spaß</b> sinken tagsüber langsam. Das Tier wird nie krank – es vermisst die Kinder höchstens.</li><li><b>Spieltreff:</b> alle Tiere zusammen auf der Wiese.</li></ul>' },
@@ -16558,8 +16560,11 @@ const KSUG = ['Was mache ich heute?', 'Was gibt es zu essen?', 'Welche Aufgaben 
    während des Sprechens die Audio-Sitzung auf „Wiedergabe“ stellen. */
 const Say = {
   on: false, _t: null, _n: 0, _c: -1e9,
-  ok() { return !isCar() && typeof speechSynthesis !== 'undefined' && typeof SpeechSynthesisUtterance !== 'undefined'; },   // im Auto wird nichts vorgelesen
-  voices() { try { return speechSynthesis.getVoices().filter(v => /^de([-_]|$)/i.test(v.lang || '')); } catch (e) { return []; } },
+  /* kann = die eingebaute Stimme des Geräts ist da · ok = die App kann vorlesen (mit der KI-Stimme auch ohne eingebaute) · busy = es wird gerade gesprochen, auch in der Luft zwischen zwei Sätzen */
+  kann() { return typeof speechSynthesis !== 'undefined' && typeof SpeechSynthesisUtterance !== 'undefined'; },
+  ok() { return !isCar() && (this.kann() || (typeof Tts !== 'undefined' && Tts.an())); },   // im Auto wird nichts vorgelesen
+  busy() { try { return !!(this.on || this.kette || (this.kann() && speechSynthesis.speaking)); } catch (e) { return !!(this.on || this.kette); } },
+  voices() { try { return !this.kann() ? [] : speechSynthesis.getVoices().filter(v => /^de([-_]|$)/i.test(v.lang || '')); } catch (e) { return []; } },
   /* natürlich klingende Stimmen bevorzugen, Spaß-/Roboterstimmen meiden */
   score(v) {
     const n = (v.name + ' ' + v.voiceURI).toLowerCase(); let s = 0;
@@ -16605,50 +16610,63 @@ const Say = {
   session(on, spaet) { try { clearTimeout(this._s); const a = navigator.audioSession; if (a && /iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent) && 'ontouchend' in document) { if (spaet && (this.on || a.type !== 'playback')) return; const t = typeof Hsu !== 'undefined' && Hsu.mk || this.mik ? 'play-and-record' : on || this.fest ? 'playback' : 'auto'; if (a.type !== t) a.type = t; } } catch (e) { } },
   /* Stimmlage: Hoch gestellt klingt die eingebaute Sprachausgabe auf vielen Geräten kratzig und abgehackt. Darum bleibt sie nah an der natürlichen Lage; wer die Piepsstimmen mag, schaltet sie auf dem Gerät wieder ein */
   lage(p) { p = +p || 1; return D.kHoch ? p : Math.round((1 + (p - 1) * .3) * 100) / 100; },
+  /* Stücke für die KI-Stimme: Sätze, kurze zusammen; ein einzelner Riesensatz wird an Kommas geteilt (der Dienst nimmt höchstens 1.000 Zeichen auf einmal) */
+  stuecke(txt) { return this.pack(this.saetze(txt), 30).flatMap(x => x.length <= 600 ? [x] : this.pack(x.match(/[^,;:]+[,;:]?/g) || [x], 400, 600).flatMap(y => y.length <= 900 ? [y] : y.match(/.{1,800}(\s|$)/g) || [y])).map(x => x.trim()).filter(Boolean); },
+  /* vorab holen (nur KI-Stimme): für Sätze, die gleich auf den Punkt kommen müssen, wie der Name mitten im Geburtstagslied. Kostet nichts extra – gesprochen würden sie ohnehin */
+  vor(t, o = {}) { try { if (typeof Tts === 'undefined' || !Tts.an() || navigator.onLine === false) return; const sp = Tts.tempo(this.rate() * (o.rateMul || 1)), v = Tts.stimme(); for (const p of this.stuecke(this.clean(t))) Tts.hol(p, v, sp).catch(() => { }); } catch (e) { } },
   say(t, fertig, o = {}) {
     const txt = this.clean(t); if (!txt || !this.ok()) { fertig && fertig(); return false; }
     try {
-      const ss = speechSynthesis, busy = ss.speaking || ss.pending, my = ++this._n; clearTimeout(this._p); clearTimeout(this._w); this.kette = 0; this._u = [];   // _u hält die Sätze fest: Räumt der Browser sie vorher weg, meldet er ihr Ende nie
+      const ss = this.kann() ? speechSynthesis : null, ki = !o.geraet && typeof Tts !== 'undefined' && Tts.an(), busy = !!ss && (ss.speaking || ss.pending), my = ++this._n; clearTimeout(this._p); clearTimeout(this._w); this.kette = 0; this._u = [];   // _u hält die Sätze fest: Räumt der Browser sie vorher weg, meldet er ihr Ende nie
+      if (typeof Tts !== 'undefined') Tts.still();
       if (busy) { ss.cancel(); this._c = performance.now(); }
-      const wait = busy ? 250 : Math.max(0, 300 - (performance.now() - this._c));   // gleich nach cancel() verschluckt Safari Neues
+      const wait = ki ? 0 : busy ? 250 : Math.max(0, 300 - (performance.now() - this._c));   // gleich nach cancel() verschluckt Safari Neues
       const go = () => {
         if (my !== this._n) return;
         this.session(true);
-        const r0 = this.rate() * (o.rateMul || 1), rate = this.tempo(r0), luft = this.luft(r0), v = this.voice(), frei = D.kVoice === '-' && !this.ohne;
-        const parts = luft ? this.pack(this.saetze(txt), 30) : this.chunks(txt), ende = () => { if (my === this._n) { this.kette = 0; this.done(); fertig && fertig(); } };
-        let los = false;
-        const mk = (p, i) => {
-          const u = new SpeechSynthesisUtterance(p); this._u.push(u); u.lang = 'de-DE'; if (v) u.voice = v; u.rate = rate; u.pitch = this.lage(o.pitch || 1.05); u.volume = o.voll ? Math.min(1, +o.voll) : (o.volume || 1) * this.laut();
-          u.onstart = () => { los = u.los = true; if (i === 0 && my === this._n) this.state(true); };
-          u.onerror = e => { const er = e && e.error; if (er === 'interrupted' || er === 'canceled' || my !== this._n) return; if (frei && !los) return void zurueck(); if (er === 'language-unavailable' || er === 'voice-unavailable') toast('Auf diesem Gerät fehlt die deutsche Stimme. In den Geräte-Einstellungen unter Sprachausgabe Deutsch laden.', { ms: 7000 }); clearTimeout(this._p); clearTimeout(this._w); ende(); };
-          return u;
-        };
-        /* Die Stimme des Geräts war gewünscht, aber es kommt nichts: wieder die beste aus der Liste, und denselben Text noch einmal */
-        const zurueck = () => { if (my !== this._n || this.ohne) return; this.ohne = 1; Log.add('Vorlesen: Die Standard-Stimme des Geräts kommt nicht an, die App nimmt wieder eine aus der Liste'); try { ss.cancel(); } catch (e) { } this._c = performance.now(); this.say(t, fertig, o); };
-        if (frei) setTimeout(() => { let spricht = false; try { spricht = ss.speaking; } catch (e) { } if (my === this._n && !los && !spricht) zurueck(); }, 3000);
-        if (!luft || parts.length < 2) {
-          parts.forEach((p, i) => { const u = mk(p, i); if (i === parts.length - 1) u.onend = () => { los = true; ende(); }; ss.speak(u); });
-        } else {
-          /* Satz für Satz, mit Luft dazwischen. Meldet das Gerät ein Ende nicht, geht es trotzdem weiter, sobald es still ist */
-          const satz = i => {
-            if (my !== this._n) return; const u = mk(parts[i], i); let zu = false;
-            const weiter = () => { if (zu) return; zu = true; clearTimeout(this._w); los = true; if (my !== this._n) return; if (i === parts.length - 1) return ende(); this._p = setTimeout(() => satz(i + 1), luft); };
-            const spaet = Date.now() + 2500 + parts[i].length * 130 / rate;
-            const wache = ms => { clearTimeout(this._w); this._w = setTimeout(() => { if (zu || my !== this._n) return; let laeuft = false; try { laeuft = ss.speaking || ss.pending; } catch (e) { } if (!laeuft && (u.los || Date.now() >= spaet)) weiter(); else wache(700); }, ms); };
-            u.onend = weiter; wache(1500); ss.speak(u);
+        const r0 = this.rate() * (o.rateMul || 1), rate = this.tempo(r0), luft = this.luft(r0), laut = o.voll ? Math.min(1, +o.voll) : (o.volume || 1) * this.laut();
+        const ende = () => { if (my === this._n) { this.kette = 0; this.done(); fertig && fertig(); } };
+        /* die Stimme des Geräts – für alles, oder für den Rest, wenn die KI-Stimme mittendrin nicht weiterkann */
+        const geraet = text => {
+          if (my !== this._n) return; if (!ss) return ende();
+          const v = this.voice(), frei = D.kVoice === '-' && !this.ohne, parts = luft ? this.pack(this.saetze(text), 30) : this.chunks(text);
+          let los = false;
+          const mk = (p, i) => {
+            const u = new SpeechSynthesisUtterance(p); this._u.push(u); u.lang = 'de-DE'; if (v) u.voice = v; u.rate = rate; u.pitch = this.lage(o.pitch || 1.05); u.volume = laut;
+            u.onstart = () => { los = u.los = true; if (i === 0 && my === this._n) this.state(true); };
+            u.onerror = e => { const er = e && e.error; if (er === 'interrupted' || er === 'canceled' || my !== this._n) return; if (frei && !los) return void zurueck(); if (er === 'language-unavailable' || er === 'voice-unavailable') toast('Auf diesem Gerät fehlt die deutsche Stimme. In den Geräte-Einstellungen unter Sprachausgabe Deutsch laden.', { ms: 7000 }); clearTimeout(this._p); clearTimeout(this._w); ende(); };
+            return u;
           };
-          this.kette = my; satz(0);   // kette: Es wird noch gesprochen, auch in der Luft zwischen zwei Sätzen
-        }
-        try { if (ss.paused) ss.resume(); } catch (e) { }
-        /* Wächter: hängt die Warteschlange (Safari), wieder freigeben */
-        clearTimeout(this._t); this._t = setTimeout(() => { try { if (my === this._n && !ss.speaking && ss.pending) { ss.cancel(); clearTimeout(this._p); clearTimeout(this._w); this.done(); fertig && fertig(); } } catch (e) { } }, 5000);
+          /* Die Stimme des Geräts war gewünscht, aber es kommt nichts: wieder die beste aus der Liste, und denselben Text noch einmal */
+          const zurueck = () => { if (my !== this._n || this.ohne) return; this.ohne = 1; Log.add('Vorlesen: Die Standard-Stimme des Geräts kommt nicht an, die App nimmt wieder eine aus der Liste'); try { ss.cancel(); } catch (e) { } this._c = performance.now(); this.say(text, fertig, { ...o, geraet: 1 }); };
+          if (frei) setTimeout(() => { let spricht = false; try { spricht = ss.speaking; } catch (e) { } if (my === this._n && !los && !spricht) zurueck(); }, 3000);
+          if (!luft || parts.length < 2) {
+            parts.forEach((p, i) => { const u = mk(p, i); if (i === parts.length - 1) u.onend = () => { los = true; ende(); }; ss.speak(u); });
+          } else {
+            /* Satz für Satz, mit Luft dazwischen. Meldet das Gerät ein Ende nicht, geht es trotzdem weiter, sobald es still ist */
+            const satz = i => {
+              if (my !== this._n) return; const u = mk(parts[i], i); let zu = false;
+              const weiter = () => { if (zu) return; zu = true; clearTimeout(this._w); los = true; if (my !== this._n) return; if (i === parts.length - 1) return ende(); this._p = setTimeout(() => satz(i + 1), luft); };
+              const spaet = Date.now() + 2500 + parts[i].length * 130 / rate;
+              const wache = ms => { clearTimeout(this._w); this._w = setTimeout(() => { if (zu || my !== this._n) return; let laeuft = false; try { laeuft = ss.speaking || ss.pending; } catch (e) { } if (!laeuft && (u.los || Date.now() >= spaet)) weiter(); else wache(700); }, ms); };
+              u.onend = weiter; wache(1500); ss.speak(u);
+            };
+            this.kette = my; satz(0);   // kette: Es wird noch gesprochen, auch in der Luft zwischen zwei Sätzen
+          }
+          try { if (ss.paused) ss.resume(); } catch (e) { }
+          /* Wächter: hängt die Warteschlange (Safari), wieder freigeben */
+          clearTimeout(this._t); this._t = setTimeout(() => { try { if (my === this._n && !ss.speaking && ss.pending) { ss.cancel(); clearTimeout(this._p); clearTimeout(this._w); this.kette = 0; this.done(); fertig && fertig(); } } catch (e) { } }, 5000);
+        };
+        /* KI-Stimme: Satz für Satz als Ton. Kann sie nicht (oder nicht weiter), übernimmt ab da die Stimme des Geräts */
+        if (ki) { this.kette = my; return void Tts.sag(this.stuecke(txt), { vol: laut, luft, sp: Tts.tempo(r0), gilt: () => my === this._n }, { los: () => { if (my === this._n) this.state(true); }, ende, geraet: R => { this.kette = 0; setTimeout(() => geraet(R.join(' ')), Math.max(0, 300 - (performance.now() - this._c))); } }); }
+        geraet(txt);
       };
       if (wait > 0) setTimeout(go, wait); else go();
       return true;
     } catch (e) { Log.add('Vorlesen: ' + e.message); return false; }
   },
   done() { this.state(false); clearTimeout(this._s); this._s = setTimeout(() => this.session(false, true), 4000); },
-  stop() { this._n++; this.kette = 0; clearTimeout(this._p); clearTimeout(this._w); try { if (this.ok() && (speechSynthesis.speaking || speechSynthesis.pending)) { speechSynthesis.cancel(); this._c = performance.now(); } } catch (e) { } this.done(); },
+  stop() { this._n++; this.kette = 0; clearTimeout(this._p); clearTimeout(this._w); if (typeof Tts !== 'undefined') Tts.still(); try { if (this.kann() && (speechSynthesis.speaking || speechSynthesis.pending)) { speechSynthesis.cancel(); this._c = performance.now(); } } catch (e) { } this.done(); },
   state(on) { this.on = on; document.body.classList.toggle('kspeak', on); }
 };
 
@@ -17165,7 +17183,7 @@ V.kids = {
       (typeof Pet !== 'undefined' && setting('pets', true) && M.kids().length ? '<div class="pet-adm"><label class="lbl">Die Tiere der Kinder</label>' + M.kids().map(k => { const p = Pet.get(k.id); if (!p) return '<button class="btn ghost" data-act="petPick" data-m="' + k.id + '">' + esc(k.n) + ': Tier aussuchen</button>'; const i = Pet.info(k.id); return '<button class="btn ghost" data-act="petInfo" data-m="' + k.id + '">' + (p.e || '🥚') + ' ' + esc(k.n) + ': ' + esc(p.n || 'Tier') + ' · Level ' + i.L + '</button>'; }).join('') + '<p class="hint">Name, Level und Abzeichen ansehen, Fabelwesen oder Name ändern. Bei den Kindern selbst gibt es bei den Tieren keine Schrift – die Tiere sprechen alles.</p></div>' : '') + '</div>' +
       Rufname.card() + Gb.karte() +
       '<div class="card set"><h4>🔊 Stimme</h4><label class="lbl">Sprechtempo<select class="inp" name="krate">' + RATES.map(([v, t]) => '<option value="' + v + '"' + (v === cur ? ' selected' : '') + '>' + t + '</option>').join('') + '</select></label><p class="hint">Gilt für alle Geräte – Tablet und Handys. Auch die Tiere sprechen so schnell.</p>' +
-      '<label class="lbl">Stimme<select class="inp" id="kvoice">' + Kids.voiceOpts() + '</select></label>' +
+      '<label class="lbl">Stimme<select class="inp" id="kvoice">' + Kids.voiceOpts() + '</select></label>' + (typeof Tts !== 'undefined' && Tts.an() ? '<p class="hint">Gerade spricht die KI-Stimme (weiter unten). Diese Auswahl gilt, wenn sie einmal nicht kann.</p>' : '') +
       (Voll.kann ? F.sw('voll', D.voll !== false, '📱 Vollbild', 'Im Kids-Modus verschwinden Adressleiste und Reiter bei der ersten Berührung. Gilt für dieses Gerät') : '') +
       F.sw('khoch', !!D.kHoch, '🐭 Fabelwesen mit Piepsstimme', 'Aus klingt die Stimme natürlicher. Hoch gestellt kratzt sie auf vielen Geräten. Gilt für dieses Gerät') +
       F.sw('ksay', D.ksay !== false, 'Erinnerungen und Lob ansagen', 'Im Kids-Modus sagt das Gerät Erinnerungen an und lobt beim Abhaken') +
@@ -17173,7 +17191,7 @@ V.kids = {
       '<button class="btn ghost" data-act="kidsTest">🔊 Stimme testen</button><p class="hint">Nichts zu hören? Am iPhone den Stummmodus ausschalten und lauter stellen, am Tablet die Medien-Lautstärke hochdrehen.</p>' +
       '<details class="vhelp"><summary>Bessere, natürlichere Stimme laden</summary><p><b>iPhone und iPad:</b> In der Liste oben stehen nur die Stimmen, die fest eingebaut sind. Nachgeladene Stimmen (Premium, Erweitert) gibt Apple an Web-Apps nicht in die Liste. Einen Versuch ist es trotzdem wert: In den iPhone-Einstellungen unter Bedienungshilfen bei den Stimmen für Deutsch eine Stimme mit „Premium“ oder „Erweitert“ laden und auswählen, dann hier oben <b>Standard-Stimme des Geräts</b> wählen. Je nach iOS-Version spricht die App dann mit dieser Stimme. Kommt nichts an, nimmt sie von selbst wieder eine aus der Liste.</p><p><b>Android-Tablet:</b> Einstellungen → Sprachausgabe (bei Samsung: Allgemeine Verwaltung → Text-zu-Sprache), als Engine Google wählen und bei Deutsch eine Stimme in hoher Qualität herunterladen.</p><p>Am Android-Tablet danach die App einmal neu öffnen und oben die Stimme wählen.</p></details>' +
       (Say.ok() ? '' : '<p class="hint">Dieser Browser kann leider nicht vorlesen.</p>') + (Ear.ok() ? '' : '<p class="hint">Spracheingabe gibt es in diesem Browser nicht. „Frag mich!“ geht dann mit Antippen und Eintippen.</p>') + '</div>' +
-      (typeof aiCard === 'function' ? aiCard() : '') +
+      (typeof Tts !== 'undefined' ? Tts.karte() : '') + (typeof aiCard === 'function' ? aiCard() : '') +
       '<div class="card set"><h4>🎤 So fragen die Kinder</h4><p>„Was mache ich heute?“ · „Was gibt es zu essen?“ · „Welche Aufgaben habe ich noch?“ · „Wann ist Fußball?“ · „Wie oft muss ich noch schlafen bis Weihnachten?“ · „Wie wird das Wetter morgen?“ · „Wie viele Sterne habe ich?“ · „Was habe ich morgen in der Schule?“ · „Wann hat Papa Geburtstag?“</p>' +
       '<p class="hint">Familienfragen beantwortet die App selbst aus eurem Familienplaner, ohne KI und ohne Kosten.' + (typeof AI !== 'undefined' && AI.on() ? ' Alles andere beantwortet Claude kindgerecht.' : '') + ' Vorlesen und Zuhören macht das Gerät selbst mit seiner eingebauten Sprachausgabe und Spracheingabe. Damit „Mama“ und „Papa“ verstanden werden, oben bei „Wie nennen euch die Kinder?“ antippen.</p></div>' +
       '<div class="card set"><h4>📌 Tipp fürs Tablet</h4><p>Mit <b>App anheften</b> in Android kommen die Kinder nicht aus dem Familienplaner heraus.</p><button class="btn ghost" data-act="go" data-v="hilfe" data-p=\'{"open":"kiosk"}\'>So geht das</button></div></div>';
@@ -17184,6 +17202,10 @@ V.kids = {
       if (t.name === 'ksay') { D.ksay = t.checked; saveDev(); }
       if (t.name === 'voll') { D.voll = t.checked; Voll.nein = Voll.ab = 0; saveDev(); }
       if (t.name === 'ktalk') { D.kTalk = t.checked; saveDev(); }
+      if (t.name === 'ttson') { Store.set('set/ttsOn', t.checked ? 1 : null); Tts.aus = 0; Tts.fehl = 0; Snd.ensure(); if (t.checked) setTimeout(() => Say.say('Hallo! So klinge ich jetzt. Hörst du mich gut?'), 500); else Tts.still(); }
+      if (t.name === 'ttsaus') { D.ttsAus = t.checked ? 1 : 0; saveDev(); Tts.still(); }
+      if (t.name === 'ttsv') { Store.set('set/ttsV', t.value); Tts.probe(t.value); }
+      if (t.name === 'ttsmx') { Store.set('set/ttsMx', +t.value); }
       if (t.name === 'khoch') { D.kHoch = t.checked ? 1 : 0; saveDev(); Say.say('Hallo! So klinge ich jetzt.', null, { pitch: 1.5 }); }
       if (t.name === 'krate') { const v = +t.value; D.kRate = v; saveDev(); Store.set('set/kRate', v); Say.say('So schnell spreche ich jetzt. Ist das gut so?'); }
       if (t.id === 'kvoice') { D.kVoice = t.value || null; Say.ohne = 0; saveDev(); Say.say('Hallo! So klinge ich jetzt. Hörst du mich gut?'); }
@@ -17192,6 +17214,195 @@ V.kids = {
     if (Say.ok() && !Say.voices().length) { try { speechSynthesis.addEventListener('voiceschanged', () => { const s = $('#kvoice'); if (s) s.innerHTML = Kids.voiceOpts(); }, { once: true }); } catch (e) { } }
   }
 };
+
+/* ===== KI-Stimme (freiwillig): klingt wie ein Mensch =====
+   Jeder Satz wird über die Zwischenstation bei Deepgram als Ton geholt und abgespielt – für alles, was die App spricht.
+   Einmal geholte Sätze merkt sich das Gerät: Sie kosten dann nichts mehr und kommen sofort, auch ohne Netz.
+   Klappt etwas nicht (kein Netz, Grenze erreicht, Guthaben leer, Dienst zu langsam), spricht ohne Nachfrage die Stimme des Geräts. Gekauft wird nie etwas.
+   Familie: set/tts { s versiegelter Schlüssel, st, sa, g { n Guthaben, at } } · set/ttsOn · set/ttsV Stimme · set/ttsMx Zeichen im Monat. Gerät: D.ttsAus. */
+const TTS_V = [
+  ['flux-janine-de', 'Janine', 'klar, warm, lebhaft'], ['flux-verena-de', 'Verena', 'klar, warm'], ['flux-leonie-de', 'Leonie', 'jung, warm, freundlich · Schweizer Klang'], ['flux-sonja-de', 'Sonja', 'klar, ruhig'],
+  ['flux-nadine-de', 'Nadine', 'klar, höflich'], ['flux-magdalena-de', 'Magdalena', 'klar, warm · österreichischer Klang'], ['flux-moritz-de', 'Moritz', 'klar, ruhig'], ['flux-tobias-de', 'Tobias', 'ruhig, klar'],
+  ['flux-benjamin-de', 'Benjamin', 'ruhig, klar'], ['flux-sven-de', 'Sven', 'klar, ruhig'], ['flux-rolf-de', 'Rolf', 'tief, rau'], ['flux-christian-de', 'Christian', 'klar, offen · österreichischer Klang'], ['flux-yannick-de', 'Yannick', 'warm, klar · Schweizer Klang'],
+  ['aura-2-lara-de', 'Lara', 'fröhlich, herzlich, lebendig'], ['aura-2-viktoria-de', 'Viktoria', 'fröhlich, begeistert, warm'], ['aura-2-aurelia-de', 'Aurelia', 'locker, natürlich'], ['aura-2-kara-de', 'Kara', 'einfühlsam, warm'],
+  ['aura-2-elara-de', 'Elara', 'ruhig, geduldig'], ['aura-2-julius-de', 'Julius', 'fröhlich, freundlich'], ['aura-2-fabian-de', 'Fabian', 'sicher, sachlich']
+];
+const TTS_MX = [150000, 300000, 600000], TTS_TAG = 25000, TTS_PROBE = 'Hallo! Ich bin dein Fabelwesen. Wollen wir zusammen etwas lernen?';
+const Tts = {
+  M: new Map(), L: new Map(), W: [], I: null, Ip: null, n: 0, q: null, t: 0, aus: 0, fehl: 0, lauf: 0, gesagt: '', putzAt: 0,
+  cfg() { return setting('tts', null); },
+  da() { const c = this.cfg(); return !!(c && c.s) && !!Push.worker(); },                       // eingerichtet
+  kann() { return !!(window.AudioContext || window.webkitAudioContext); },
+  /* spricht auf diesem Gerät gerade die KI-Stimme? Sonst spricht das Gerät selbst */
+  an() {
+    if (!this.da() || !setting('ttsOn', 0) || D.ttsAus || isCar() || !this.kann() || Date.now() < this.aus) return false;
+    const c = this.cfg(); if (c.st === 'key') return false; if (c.st === 'leer' && Date.now() - (+c.sa || 0) < 6 * 3600e3) return false;        // Guthaben leer: alle paar Stunden einmal nachsehen, ob wieder etwas da ist
+    return !this.voll();
+  },
+  stimme() { const v = setting('ttsV', ''); return TTS_V.some(x => x[0] === v) ? v : TTS_V[0][0]; },
+  mx() { const m = +setting('ttsMx', 0); return TTS_MX.includes(m) ? m : 300000; },
+  heute() { return +(((S().aiuse || {})[Dt.today()] || {}).tts) || 0; },
+  monat() { return +((S().ttsuse || {})[Dt.today().slice(0, 7)]) || 0; },
+  voll() { return this.monat() >= this.mx() || this.heute() >= TTS_TAG; },
+  /* Preis für 1.000 Zeichen in Dollar (Preisliste von Deepgram, Stand Dezember 2026): neue Stimmen 0,045 · ältere 0,03 */
+  preis(v) { return (v || this.stimme()).startsWith('flux-') ? .045 : .03; },
+  dollar(z, v) { return (z / 1000 * this.preis(v)).toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' $'; },
+  /* Die KI-Stimme spricht von sich aus in natürlichem Tempo. Nur wo langsam gesprochen werden soll, etwas ruhiger */
+  tempo(r) { return r >= .8 ? 0 : r >= .65 ? .9 : .85; },
+  key(v, sp, t) {
+    let a = 1779033703, b = 3144134277; const s = v + '|' + (sp || 1) + '|' + t;
+    for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); a = Math.imul(a ^ c, 2654435761); b = Math.imul(b ^ c, 1597334677); }
+    a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909); b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909);
+    return 'kv_' + (b >>> 0).toString(36) + (a >>> 0).toString(36) + '_' + s.length;
+  },
+
+  /* ---- gemerkte Sätze auf dem Gerät: kv_<Kennung> → { t Text, a Ton }; kv_i = Verzeichnis { Kennung: [zuletzt gebraucht, Größe] } ---- */
+  index() { if (this.I) return Promise.resolve(this.I); if (!this.Ip) this.Ip = IDB.get('kv_i').then(t => { let o = null; try { o = JSON.parse(t); } catch (e) { } this.I = o && typeof o === 'object' && !Array.isArray(o) ? o : {}; return this.I; }); return this.Ip; },
+  merk: debounce(() => { if (Tts.I) IDB.put('kv_i', JSON.stringify(Tts.I)); }, 400),
+  async ausSpeicher(k, t) {
+    const e = await IDB.get(k); if (!e || e.t !== t || !e.a || !e.a.byteLength) return null;
+    const I = await this.index(), x = I[k]; if (!x || Date.now() - x[0] > 864e5) { I[k] = [Date.now(), e.a.byteLength]; this.merk(); }
+    return e.a;
+  },
+  async ablegen(k, t, a) {
+    if (!await IDB.put(k, { t, a })) return; const I = await this.index(); I[k] = [Date.now(), a.byteLength]; this.merk();
+    if (Date.now() - this.putzAt > 10 * 60000) { this.putzAt = Date.now(); setTimeout(() => this.putz(), 20000); }
+  },
+  /* Platz halten: höchstens 2.500 Sätze oder 60 MB – die am längsten nicht gebrauchten gehen zuerst. Tonstücke, die im Verzeichnis fehlen (die App wurde mitten im Merken geschlossen), kommen wieder hinein */
+  async putz() {
+    try {
+      const I = await this.index(), E = Object.entries(I).sort((x, y) => x[1][0] - y[1][0]); let n = E.length, g = E.reduce((s, x) => s + (+x[1][1] || 0), 0);
+      for (const [k, x] of E) { if (n <= 2500 && g <= 60e6) break; delete I[k]; IDB.del(k); n--; g -= +x[1] || 0; if (n <= 2200 && g <= 50e6) break; }
+      for (const k of await IDB.keys()) if (/^kv_/.test(String(k)) && k !== 'kv_i' && !I[k]) I[k] = [Date.now() - 30 * 864e5, 30000];
+      this.merk();
+    } catch (e) { }
+  },
+  async leeren() { const I = await this.index(); for (const k of Object.keys(I)) { delete I[k]; IDB.del(k); } this.M.clear(); await IDB.put('kv_i', '{}'); },
+  async gemerkt() { const I = await this.index(), E = Object.values(I); return { n: E.length, mb: E.reduce((s, x) => s + (+x[1] || 0), 0) / 1e6 }; },
+
+  /* ---- holen: erst Arbeitsspeicher, dann Gerät, dann Netz (höchstens drei Abrufe gleichzeitig) ---- */
+  ruf(body, ms = 20000) {
+    const w = Push.worker(), ctl = typeof AbortController !== 'undefined' ? new AbortController() : null, tm = ctl && setTimeout(() => ctl.abort(), ms);
+    return fetch(w + '/tts', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ f: D.fk, ...body }), signal: ctl ? ctl.signal : undefined })
+      .then(r => r, e => { throw Object.assign(new Error(e && e.name === 'AbortError' ? 'Die KI-Stimme antwortet gerade nicht' : 'Keine Verbindung zur Zwischenstation'), { st: e && e.name === 'AbortError' ? 'zeit' : 'net' }); })
+      .finally(() => tm && clearTimeout(tm));
+  },
+  async frage(body, ms) { const r = await this.ruf(body, ms); let j = {}; try { j = await r.json(); } catch (e) { } if (!r.ok || j.err) throw Object.assign(new Error(j.err || 'Die KI-Stimme antwortet gerade nicht'), { st: j.st || 'err' }); return j; },
+  async netz(t, v, sp) {
+    const r = await this.ruf({ a: 'say', t, v, sp: sp || undefined }, 12000);
+    if (!r.ok) { let j = {}; try { j = await r.json(); } catch (e) { } throw Object.assign(new Error(j.err || 'Die KI-Stimme antwortet gerade nicht'), { st: j.st || 'err' }); }
+    if (!/^audio\//.test(r.headers.get('Content-Type') || '')) throw Object.assign(new Error('Die Zwischenstation kennt die KI-Stimme noch nicht'), { st: 'alt' });
+    const a = await r.arrayBuffer(); if (!a || a.byteLength < 64) throw Object.assign(new Error('Es kam kein Ton zurück'), { st: 'err' }); return a;
+  },
+  platz() { return new Promise(r => { const los = () => { this.lauf++; r(() => { this.lauf--; const n = this.W.shift(); if (n) n(); }); }; if (this.lauf < 3) los(); else this.W.push(los); }); },
+  dekod(c, a) { return new Promise((res, rej) => { try { const p = c.decodeAudioData(a.slice(0), res, rej); if (p && p.catch) p.catch(rej); } catch (e) { rej(e); } }); },
+  hol(t, v, sp) {
+    const k = this.key(v, sp, t), c = Snd.ensure(); if (!c) return Promise.reject(Object.assign(new Error('Dieses Gerät kann gerade keinen Ton machen'), { st: 'ton' }));
+    if (this.M.has(k)) { const b = this.M.get(k); this.M.delete(k); this.M.set(k, b); return Promise.resolve(b); }
+    if (this.L.has(k)) return this.L.get(k);
+    const p = (async () => {
+      let a = await this.ausSpeicher(k, t).catch(() => null), neu = false;
+      if (!a) { if (navigator.onLine === false) throw Object.assign(new Error('Kein Netz'), { st: 'offline' }); const frei = await this.platz(); try { a = await this.netz(t, v, sp); } finally { frei(); } neu = true; }
+      let b; try { b = await this.dekod(c, a); } catch (e) { if (!neu) IDB.del(k); throw Object.assign(new Error('Der Ton lässt sich nicht abspielen'), { st: 'err' }); }
+      if (neu) this.ablegen(k, t, a);
+      this.M.set(k, b); while (this.M.size > 14) this.M.delete(this.M.keys().next().value);
+      return b;
+    })();
+    this.L.set(k, p); const weg = () => this.L.delete(k); p.then(weg, weg); return p;
+  },
+  /* Störung: erst einmal spricht das Gerät. Wie lange, hängt vom Grund ab – damit nicht bei jedem Satz wieder gewartet wird */
+  pech(e) {
+    const st = e && e.st; if (st === 'offline' || st === 'ton') return;
+    if (st === 'cap') { this.aus = Date.now() + 10 * 60000; return; }
+    if (st === 'key' || st === 'leer' || st === 'off' || st === 'alt' || st === 'stimme') { this.aus = Date.now() + 30 * 60000; const m = 'KI-Stimme: ' + ((e && e.message) || st) + ' Solange spricht die Stimme des Geräts.'; if (m !== this.gesagt) { this.gesagt = m; try { Log.add(m); } catch (x) { } } return; }
+    if (++this.fehl >= 2) { this.fehl = 0; this.aus = Date.now() + 3 * 60000; }
+  },
+
+  /* ---- sprechen: P = Stücke (Sätze). o: { vol, luft, sp, gilt() } · cb: { los(), ende(), geraet(Rest) } – geraet: ab hier spricht die Stimme des Geräts ---- */
+  sag(P, o, cb) {
+    const my = ++this.n, v = o.v || this.stimme(), c = Snd.ensure(), ok = () => my === this.n && o.gilt(); clearTimeout(this.t);
+    const geraet = (i, e) => { if (!ok()) return; this.q = null; cb.geraet(P.slice(i), e); };
+    if (!c) return geraet(0);
+    const B = [], lade = i => { if (i >= P.length) return null; if (!B[i]) B[i] = this.hol(P[i], v, o.sp).then(b => ({ b }), e => ({ e })); return B[i]; };
+    const warte = (p, ms) => new Promise(r => { const t = setTimeout(() => r({ e: { st: 'zeit' } }), ms); p.then(x => { clearTimeout(t); r(x); }); });
+    /* Darf dieses Gerät gerade Ton machen? Wenn nicht, wird gar nicht erst geholt (und nichts verbraucht) – dann spricht gleich das Gerät. Mit Zeitgrenze: Am iPhone bleibt die Antwort sonst manchmal aus */
+    const bereit = async () => { if (c.state === 'running') return true; try { await Promise.race([c.resume(), new Promise(r => setTimeout(r, 450))]); } catch (e) { } return c.state === 'running'; };
+    const schritt = async i => {
+      if (!ok()) return;
+      if (i >= P.length) { this.q = null; return cb.ende(); }
+      if (!(await bereit())) { if (ok()) geraet(i); return; } if (!ok()) return;
+      const p = lade(i); lade(i + 1); lade(i + 2);                                // die nächsten Sätze kommen schon, während dieser läuft
+      const r = await warte(p, i ? 5000 : 3000); if (!ok()) return;
+      if (!r.b) { this.pech(r.e); return geraet(i, r.e); }
+      this.fehl = 0;
+      const s = c.createBufferSource(), g = c.createGain(); s.buffer = r.b; g.gain.value = Math.max(0, Math.min(1, +o.vol || 0)) * .92; s.connect(g);
+      g.connect(typeof GbTon !== 'undefined' && Say.fest && GbTon.g && GbTon.g.c === c ? GbTon.g.k : c.destination);        // in der Geburtstags-Show durch deren Begrenzer, damit Musik und Stimme zusammen nicht kratzen
+      let zu = false; const weiter = () => { if (zu) return; zu = true; clearTimeout(w); if (!ok()) return; this.q = null; if (i === P.length - 1) return schritt(i + 1); this.t = setTimeout(() => schritt(i + 1), Math.max(90, +o.luft || 0)); };
+      const w = setTimeout(weiter, r.b.duration * 1000 + 700);                  // meldet der Browser das Ende nicht, geht es trotzdem weiter
+      s.onended = weiter; this.q = s; try { s.start(); } catch (e) { clearTimeout(w); return geraet(i); }
+      if (i === 0) cb.los();
+    };
+    schritt(0);
+  },
+  still() { this.n++; clearTimeout(this.t); const s = this.q; this.q = null; if (s) { try { s.onended = null; s.stop(); } catch (e) { } } },
+
+  /* ---- Einstellungen (Mehr → Kids-Modus) ---- */
+  /* eine Stimme zur Probe hören – auch bevor die KI-Stimme eingeschaltet ist */
+  probe(v) {
+    if (typeof Say !== 'undefined') Say.stop(); Snd.ensure();
+    this.sag([TTS_PROBE], { v, vol: typeof Say !== 'undefined' ? Say.laut() : 1, luft: 0, sp: 0, gilt: () => true }, { los: () => { this.aus = 0; this.fehl = 0; }, ende() { }, geraet: (R, e) => toast(esc(e && e.message && e.st !== 'zeit' ? e.message : 'Die Probe kommt gerade nicht an. Bitte gleich noch einmal versuchen.'), { bad: true, ms: 6000 }) });
+  },
+  /* Guthaben bei Deepgram: höchstens einmal in der Stunde nachsehen, und nur wenn die Seite offen ist */
+  geld() { const c = this.cfg(); if (!this.da() || navigator.onLine === false || this.geldAt && Date.now() - this.geldAt < 60000 || c.g && Date.now() - (+c.g.at || 0) < 3600e3) return; this.geldAt = Date.now(); this.frage({ a: 'geld' }).catch(() => { }); },
+  stText() {
+    const c = this.cfg() || {};
+    return c.st === 'key' ? 'Der Schlüssel stimmt nicht mehr. Bitte neu eintragen – solange spricht die Stimme des Geräts.' : c.st === 'leer' ? 'Das Guthaben bei Deepgram ist aufgebraucht. Es spricht wieder die Stimme des Geräts, abgebucht wird nichts.'
+      : this.monat() >= this.mx() ? 'Die Monatsgrenze ist erreicht. Bis zum Monatsende spricht die Stimme des Geräts.' : this.heute() >= TTS_TAG ? 'Die Tagesgrenze ist erreicht. Ab Mitternacht spricht wieder die KI-Stimme.'
+      : Date.now() < this.aus ? 'Die KI-Stimme macht auf diesem Gerät gerade eine kurze Pause, weil sie nicht schnell genug geantwortet hat. Solange spricht die Stimme des Geräts. „Probe hören“ versucht es gleich noch einmal.' : '';
+  },
+  opts() {
+    const v = this.stimme(), o = x => '<option value="' + x[0] + '"' + (x[0] === v ? ' selected' : '') + '>' + esc(x[1] + ' – ' + x[2]) + '</option>';
+    return '<optgroup label="Neueste Stimmen">' + TTS_V.filter(x => x[0].startsWith('flux-')).map(o).join('') + '</optgroup><optgroup label="Ältere Stimmen (ein Drittel günstiger)">' + TTS_V.filter(x => !x[0].startsWith('flux-')).map(o).join('') + '</optgroup>';
+  },
+  karte() {
+    const w = Push.worker(), c = this.cfg() || {};
+    if (!this.da()) return '<div class="card set kicard"><h4>✨ KI-Stimme – klingt wie ein Mensch</h4><p>Statt der eingebauten Stimme des Geräts spricht eine KI-Stimme: Fabelwesen, Lernen, Geschichten, Vorlesen und Ansagen – auf allen Geräten gleich.</p>' +
+      (w ? '<button class="btn pri" data-act="ttsSetup">KI-Stimme einrichten</button>' : '<p class="hint">Dafür muss zuerst die Zwischenstation eingerichtet sein (Mehr → Einstellungen).</p>') +
+      '<p class="hint">Der Dienst heißt Deepgram. Zum Start gibt es dort ein Guthaben geschenkt, eine Kreditkarte braucht es nicht. Ist es aufgebraucht, spricht wieder das Gerät – abgebucht wird nichts.</p></div>';
+    const on = !!setting('ttsOn', 0), t = this.stText(), mx = this.mx(), mon = this.monat(), g = c.g && isFinite(+c.g.n) ? c.g : null; this.geld();
+    return '<div class="card set kicard"><h4>✨ KI-Stimme</h4>' + (t ? '<p class="hint kist">' + esc(t) + '</p>' : '') +
+      F.sw('ttson', on, 'KI-Stimme benutzen', 'Für alle Geräte der Familie. Alles, was die App vorliest, geht dafür als Text an Deepgram und kommt als Ton zurück') +
+      '<label class="lbl">Stimme<select class="inp" name="ttsv">' + this.opts() + '</select></label><div class="row"><button type="button" class="btn ghost" data-act="ttsProbe">▶ Probe hören</button></div>' +
+      '<label class="lbl">Höchstens im Monat<select class="inp" name="ttsmx">' + TTS_MX.map(m => '<option value="' + m + '"' + (m === mx ? ' selected' : '') + '>' + zahlDe(m) + ' Zeichen (bis etwa ' + this.dollar(m) + ')</option>').join('') + '</select></label>' +
+      '<p class="hint kiuse">Diesen Monat: <b>' + zahlDe(mon) + ' Zeichen</b> (etwa ' + this.dollar(mon) + ') · heute ' + zahlDe(this.heute()) + '.' + (g ? ' Guthaben bei Deepgram: <b>' + (+g.n).toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' $</b>.' : '') + '</p>' +
+      F.sw('ttsaus', !!D.ttsAus, 'Auf diesem Gerät nicht', 'Hier spricht dann weiter die Stimme des Geräts') +
+      '<div class="row"><button type="button" class="btn ghost" data-act="ttsSetup">Schlüssel ändern</button><button type="button" class="btn ghost" data-act="ttsOff">Trennen</button></div>' +
+      '<p class="hint">Sätze, die schon einmal gesprochen wurden, merkt sich das Gerät: Sie kosten nichts mehr und kommen sofort. Ohne Netz, über der Grenze oder bei leerem Guthaben spricht von selbst die Stimme des Geräts. Gekauft wird nie etwas. Die Preise sind die von Deepgram im Dezember 2026.</p></div>';
+  }
+};
+ACT.ttsSetup = () => Lock.need('x', () => {
+  const s = Sheet.open({ title: '✨ KI-Stimme einrichten', small: true, html: '<ol class="steps"><li>Bei <b>Deepgram</b> ein kostenloses Konto anlegen. Eine Kreditkarte ist dafür nicht nötig – und ohne Karte kann nichts abgebucht werden.</li>' +
+    '<li>Dort im Menü <b>API Keys</b> einen neuen Schlüssel erstellen (Name z. B. „Familienplaner“, ohne Ablaufdatum) und kopieren. Er wird nur einmal angezeigt.</li><li>Hier einfügen.</li></ol>' +
+    '<p><a class="btn ghost" href="https://console.deepgram.com/signup" target="_blank" rel="noopener">Deepgram öffnen</a></p>' +
+    '<form class="frm"><label class="lbl">Deepgram-Schlüssel<input class="inp" name="k" type="password" autocomplete="off" autocapitalize="off" spellcheck="false"></label>' +
+    '<p class="hint">Ab dem Speichern geht alles, was die App vorliest, als Text an Deepgram (ein Dienst in den USA) und kommt als Ton zurück – auch Namen, Aufgaben und Termine, wenn sie vorgelesen werden. Die App gibt jedes Mal mit, dass Deepgram die Sätze nicht aufbewahren und nicht zum Lernen verwenden soll. Der Schlüssel wird versiegelt gespeichert.</p>' +
+    '<p class="hint kierr" hidden></p><div class="row end"><button type="button" class="btn ghost" data-x="0">Abbrechen</button><button class="btn pri">Prüfen und speichern</button></div></form>' });
+  const f = $('form', s.el), er = $('.kierr', s.el), btn = $('button.pri', f);
+  $('[data-x="0"]', s.el).onclick = () => s.close();
+  f.addEventListener('submit', async e => {
+    e.preventDefault(); const k = f.k.value.trim(); if (!k) return; Snd.ensure();
+    btn.disabled = true; btn.textContent = 'Prüfe …'; er.hidden = true;
+    try { const j = await Tts.frage({ a: 'setup', k }); Tts.aus = 0; Tts.fehl = 0; if (!setting('ttsOn', 0)) Store.set('set/ttsOn', 1); if (j.v && !String(j.v).startsWith('flux-') && Tts.stimme().startsWith('flux-') && TTS_V.some(x => x[0] === j.v)) Store.set('set/ttsV', j.v);   /* die neuen Stimmen gehen mit diesem Konto nicht: dann eine der älteren */ s.close(); toast('Die KI-Stimme ist eingerichtet ✓'); UI.render(); setTimeout(() => Tts.probe(), 900); }
+    catch (x) { er.hidden = false; er.textContent = x.message; btn.disabled = false; btn.textContent = 'Prüfen und speichern'; }
+  });
+  setTimeout(() => f.k.focus(), 250);
+});
+ACT.ttsOff = () => Lock.need('x', async () => {
+  if (!await UI.confirm('KI-Stimme trennen? Der Schlüssel wird gelöscht, es spricht wieder die Stimme des Geräts. Die gemerkten Sätze auf diesem Gerät werden entfernt.', { ok: 'Trennen', danger: true })) return;
+  Tts.still(); try { await Tts.frage({ a: 'off' }); } catch (e) { Store.del('set/tts'); }
+  Store.set('set/ttsOn', null); Tts.leeren(); toast('KI-Stimme getrennt'); UI.render();
+});
+ACT.ttsProbe = () => { const s = $('select[name="ttsv"]'); Tts.probe(s ? s.value : Tts.stimme()); };
 
 /* ===== Claude (freiwillig): erklärt Kindern allgemeine Fragen und liest Rezeptfotos aus.
    Der Schlüssel liegt verschlüsselt in der Zwischenstation. Ohne Guthaben/Schlüssel läuft alles ohne KI weiter – gekauft wird nie etwas. ===== */
@@ -18759,7 +18970,8 @@ V.claude = {
       '<li><b>Beträge ablesen</b> (nur Eltern): nur die Bilder, die jemand dafür aussucht, zum Beispiel ein Bildschirmfoto vom Kundenkonto. Schwärzen geht vorher. Was in euren Ausgaben steht, geht nicht mit, verglichen wird auf dem Gerät.</li>' +
       '<li><b>Hausapotheke</b> (nur Eltern): die Fotos der Packungen, die jemand erkennen lässt, und einmal der Name von jedem Mittel, damit es im richtigen Fach liegt. Hat keine Seite im Netz den Beipackzettel, sucht die KI danach, mit Name, Hersteller und PZN (beides abschaltbar unter ⚙️ in der Hausapotheke). Nie dabei: für wen ein Mittel ist, wer krank ist, Mittel mit 🔒 und eure Fotos von Beipackzetteln. Die Suche nach Namen oder PZN und die Preise laufen ohne KI.</li>' +
       '<li><b>KI-Assistent unter „Mehr“</b>: was du dort schreibst und anhängst (Fotos, PDF, Textdateien, bei Word und Excel der Text daraus) und der bisherige Chat. Nur mit dem Schalter „📅 Unser Plan“ zusätzlich: eure Termine der nächsten 14 Tage, die offenen Aufgaben von heute, die Einkaufsliste und der Essensplan – mit Vornamen.</li></ul>' +
-      '<p class="hint">Termine und Aufgaben gehen nur an Claude, wenn jemand im Chat „Unser Plan“ einschaltet – sonst nie. Private Termine und eure Google- oder iCloud-Daten gehen nie an Claude.</p></div>' +
+      '<p class="hint">Termine und Aufgaben gehen nur an Claude, wenn jemand im Chat „Unser Plan“ einschaltet – sonst nie. Private Termine und eure Google- oder iCloud-Daten gehen nie an Claude.</p>' +
+      (typeof Tts !== 'undefined' && Tts.da() ? '<p class="hint"><b>KI-Stimme</b> (Mehr → Kids-Modus, nur wenn eingeschaltet): Alles, was die App vorliest, geht als Text an Deepgram und kommt als Ton zurück – auch Namen, Aufgaben und Termine, wenn sie vorgelesen werden. An Claude geht davon nichts. Deepgram soll die Sätze nicht aufbewahren und nicht daraus lernen; das gibt die App jedes Mal mit.</p>' : '') + '</div>' +
       (Ear.ok() ? '<div class="card set"><h4>🎙️ Sprachbefehle</h4><p>Am Tablet links auf <b>Sprechen</b> tippen, am Handy auf „Heute“ oben auf das Mikrofon.</p><button class="btn ghost" data-act="voice">' + ic('mic') + ' Jetzt ausprobieren</button></div>' : '') + '</div>';
   }
 };
@@ -24581,7 +24793,7 @@ const Gf = {
   },
   stups(R, f, e) {
     if (R.night()) { PetSnd.pock(); return; } f.hopp(.2); f.wink = 1.5; const n = Math.random(); if (n < .5) PetSnd.giggle(); else PetSnd.boing(); R.fx(pick(['💛', '✨', '🎵']), e.clientX, e.clientY - 20, { ms: 1200 });
-    if (Date.now() - (this._say || 0) > 5000 && PetVoice.can() && !speechSynthesis.speaking) { this._say = Date.now(); Say.say(pick(['Huhu!', 'Juhu!', 'Hallo ' + M.name(R.kid) + '!', 'Fang mich!', 'Noch mal!', 'Mal mir einen Freund!']), null, { pitch: 1.85 }); }
+    if (Date.now() - (this._say || 0) > 5000 && PetVoice.can() && !Say.busy()) { this._say = Date.now(); Say.say(pick(['Huhu!', 'Juhu!', 'Hallo ' + M.name(R.kid) + '!', 'Fang mich!', 'Noch mal!', 'Mal mir einen Freund!']), null, { pitch: 1.85 }); }
   },
   /* gerade gemalt: ab in die Welt */
   da1(kid) { if (!PetRoom.isOpen(kid)) PetRoom.open(kid); setTimeout(() => { if (PetRoom.isOpen(kid)) PetRoom.say(pick(['Juhu, ein neuer Freund!', 'Schau mal, wer da kommt!', 'Den hast du aber schön gemalt!'])); }, 900); },
@@ -24772,7 +24984,8 @@ const Gb = {
     const a = o.probe ? this.wird(m) : Math.max(0, this.alter(m)); Object.assign(this, { m, kid, probe: !!o.probe, alt: m.r === 'k' && a < 100 ? a : 0, name: this.ruf(m), D: this.tiere(fuer, kid), mus: null, ev: {}, W: [], S: null, rolle: 'vorhang', nur: o.nur || '', danach: o.danach || null }); const n = ++this.n; this.holeFilme(fuer, o.nur);
     const el = this.el = document.createElement('div'); el.id = 'gb'; el.className = 'gb'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Geburtstags-Show');
     el.innerHTML = '<div class="gb-buehne"></div>' + gbKette() + '<div class="gb-licht"></div><div class="gb-zahl"></div><div class="gb-luft"></div><div class="gb-mitte"></div><div class="gb-vorhang"><i></i><i></i></div><button type="button" class="vs-x" data-x="zu" aria-label="Aufhören">' + ic('x') + '</button>'; document.body.appendChild(el);
-    this.bind(el); if (isWall() && Frame.on) Frame.stop(); Wake.sync(); this.iv = setInterval(() => this.tick(), 700); this.buehne(n); this.lauf(n).catch(e => { if (this.n === n) { Log.add('Geburtstag: ' + (e && e.message || e)); this.zu(); } });
+    this.bind(el); [this.name + '!', 'Hoch!', 'Alles Gute zum Geburtstag, ' + this.name + '!', this.name + ' lebe hoch!'].forEach(t => Say.vor(t));   /* mit der KI-Stimme: Was auf den Takt kommen muss, liegt dann schon bereit */
+    if (isWall() && Frame.on) Frame.stop(); Wake.sync(); this.iv = setInterval(() => this.tick(), 700); this.buehne(n); this.lauf(n).catch(e => { if (this.n === n) { Log.add('Geburtstag: ' + (e && e.message || e)); this.zu(); } });
   },
   zu(still) {
     if (!this.el) return; const el = this.el, kid = this.kid; this.n++; this.el = null; this.rolle = ''; this.T.forEach(clearTimeout); this.T = []; clearInterval(this.iv); this.iv = null; this.mikAus(); this.filmeWeg(); GbTon.aus(); Say.fest = false; const d = this.danach; this.danach = null; if (d && !still) setTimeout(d, 340); try { Say.stop(); } catch (e) { }
@@ -28130,6 +28343,7 @@ const Pflege = {
       for (const [, e] of es) if (e.img && /^kt_/.test(e.img)) { let used = false; for (const [d2, day2] of Object.entries(days)) if (d2 >= cutKt) for (const x of Object.values(day2 || {})) if (x && x.img === e.img) used = true; if (!used) Blobs.del(e.img); }
     }
     for (const d of Object.keys(S().aiuse || {})) if (d < Dt.add(td, -14)) u['aiuse/' + d] = null;                 // Tageszähler der KI
+    for (const m of Object.keys(S().ttsuse || {})) if (m < Dt.add(td, -400).slice(0, 7)) u['ttsuse/' + m] = null;       // Monatszähler der KI-Stimme: gut ein Jahr reicht
     for (const [z, l] of Object.entries(S().vcm || {})) for (const [k, at] of Object.entries(l || {})) if (now - (+at || 0) > 7 * DAY) u['vcm/' + z + '/' + k] = null;      // verpasste Anrufe, die niemand mehr abholt
     for (const [id, z] of Object.entries(S().vs || {})) if (!z || now - (+z.at || 0) > 3 * 36e5) u['vs/' + id] = null;      // Versteckspiel, das niemand beendet hat
     if (S().vh && now - (+S().vh.at || 0) > 3 * 36e5) u.vh = null;
@@ -36676,7 +36890,7 @@ const Frisch = {
   frei() {
     if (Ruf.cur || Ruf._sch || Talk.on() || Rec.cur || Alerts.open || Pick.busy() || phBusy || Blobs.pend.size || Bk.busy || Koch.el || Tim.box || Say.on || Vs.kid || Hsu.el || Gb.el || Gruss.el || PlanW.los || Sheet.stack.length || $('#setup') || document.body.classList.contains('prn-on')) return false;
     if (Cam.live && !Cam.live.paused && !Cam.live.failed && Date.now() - Idle.last < 5 * 60000) return false; const e = document.activeElement; if (e && /^(INPUT|TEXTAREA)$/.test(e.tagName) && e.value) return false;
-    try { if (speechSynthesis.speaking) return false; } catch (x) { } return true;
+    try { if (Say.busy()) return false; } catch (x) { } return true;
   },
   /* eben erst neu gestartet, und es kam doch wieder die alte (Netz zu lahm)? Dann eine halbe Stunde warten */
   eben() { try { const z = JSON.parse(sessionStorage.getItem('fp_frisch') || 'null'); return !!z && z.v === (this.v || 'neu') && Date.now() - z.at < 30 * 60000; } catch (e) { return false; } },
