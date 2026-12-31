@@ -23,6 +23,8 @@ def alarm(n, ty=10002): http('POST', 'http://127.0.0.1:8787/__alarm', {'id': n, 
 def zeile(n): [sag('   ', x[-170:]) for x in log().split('\n')[-n:]]
 
 sag('Android', adb('getprop ro.build.version.release'), 'WebView', adb('dumpsys package com.google.android.webview com.android.webview com.android.chrome | grep -m3 versionName')); sag(sh('adb root')); time.sleep(4); sh('adb wait-for-device', 60)
+# Nachts (23 bis 6 Uhr) fragt der Planer nur jede Minute nach der Haustür, tagsüber alle zehn Sekunden. Teil A prüft den Tag, egal wann die Probe läuft
+if os.environ.get('TEIL') == 'A' and not 7 <= int(adb('date +%H').strip() or 12) <= 20: adb('setprop persist.sys.timezone Etc/GMT%+d' % (time.gmtime().tm_hour - 12)); time.sleep(1); sag('Uhr im Tablet gestellt:', adb('date +%H:%M'))
 fam = {'meta': {'name': 'Beispielfamilie', 'v': 1}, 'mem': {'papa': {'n': 'Papa', 'c': '#E0603F', 'r': 'p', 'o': 0, 'ka': 'papa'}, 'mama': {'n': 'Mama', 'c': '#3F8FE0', 'r': 'p', 'o': 1, 'ka': 'mama'}, 'mia': {'n': 'Mia', 'c': '#3FA05F', 'r': 'k', 'o': 2, 'b': '2021-05-05'}},
        'set': {'worker': 'http://localhost:8787', 'ezviz': {'k': 'x', 's': 'v1.x', 'on': 1}, 'bell': {'on': True, 'c': ['A1_1'], 'all': True, 'sec': 60, 'v': 2}}, 'cam': {'c': {'A1_1': {'s': 'A1', 'ch': 1, 'n': 'Haustür', 'on': 1, 'o': 0, 'code': 'x'}}, 'bell': {'tp': 1}},
        'dev': {'papahandy': {'nm': 'iPhone', 'ty': 'iPhone', 'ro': 'phone', 'm': 'papa', 'seen': int(time.time() * 1000)}}, 'push': {'subs': {'wand': {'s': {'endpoint': 'x'}, 'm': 'wall'}}}}
