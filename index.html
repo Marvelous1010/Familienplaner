@@ -2928,7 +2928,7 @@ body.oma #rail,body.oma #tabs,body.oma #top,body.oma #fab,body.oma #netpill{disp
 </style>
 </head>
 <body>
-<!-- Familienplaner · Version 2.8.1 · Stand 31.12.2026 08:48 -->
+<!-- Familienplaner · Version 2.8.2 · Stand 31.12.2026 08:59 -->
 <div class="app"><nav id="rail"></nav><div id="main"><header id="top"></header><section id="view"></section><nav id="tabs"></nav></div></div>
 <button id="fab" aria-label="Neu" style="display:none"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
 <div id="sheets"></div><div id="toasts"></div>
@@ -3050,7 +3050,7 @@ Huelle.vorab();
 
 'use strict';
 /* ===== Familienplaner · Kern ===== */
-const APP_V = '2.8.1', APP_STAND = '31.12.2026 08:48', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
+const APP_V = '2.8.2', APP_STAND = '31.12.2026 08:59', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -31233,7 +31233,11 @@ const Sh = {
   dose(an) {
     return '<svg class="tp-b shy-do" viewBox="0 0 160 160" aria-hidden="true">' + (an ? '<rect x="14" y="14" width="132" height="132" rx="40" fill="#35B368" opacity=".22"/>' : '') + '<rect x="24" y="24" width="112" height="112" rx="30" fill="var(--card,#fff)" stroke="' + (an ? '#35B368' : 'var(--ink3)') + '" stroke-width="' + (an ? 6 : 3) + '"/><circle cx="80" cy="80" r="38" fill="var(--bg2)" stroke="var(--ink3)" stroke-width="3"/><circle cx="64" cy="80" r="6.500" fill="var(--ink2)"/><circle cx="96" cy="80" r="6.500" fill="var(--ink2)"/><path d="M74 45h12M74 115h12" stroke="var(--ink3)" stroke-width="6" stroke-linecap="round"/></svg>';
   },
-  bild(d, s) { const an = !!s.on && s.o !== 0; return d.k === 'h' ? this.heiz(an) : d.k === 's' ? this.dose(an) : d.tp ? Tp.bild(d, s) : SHY_KIND.l[0]; },
+  /* Deckenlampe: an wirft sie einen Lichtkegel in ihrer Farbe (f), g = wie hell */
+  lampe(an, f, g, schirm) {
+    return '<svg class="tp-b shy-la" viewBox="0 0 120 120" aria-hidden="true"><path d="M60 6v26" stroke="var(--ink3)" stroke-width="4"/>' + (an ? '<path d="M22 70L10 114h100L98 70z" fill="' + f + '" opacity="' + (.3 + .45 * g).toFixed(2) + '"/>' : '') + '<path d="M60 30c-22 0-38 16-40 40h80c-2-24-18-40-40-40z" fill="' + (an ? schirm || '#F2994A' : 'var(--shy-h2,#AEB6C2)') + '" stroke="var(--ink3)" stroke-width="3"/><ellipse cx="60" cy="72" rx="16" ry="9" fill="' + (an ? f : 'var(--bg2)') + '" stroke="var(--ink3)" stroke-width="2.500"/></svg>';
+  },
+  bild(d, s) { const an = !!s.on && s.o !== 0; return d.k === 'h' ? this.heiz(an) : d.k === 's' ? this.dose(an) : d.tp ? Tp.bild(d, s) : this.lampe(an, '#FFD24A', s.br == null ? 1 : s.br / 100); },
   tile(d) {
     const s = this.st(d.key, d), na = (s.o === 0 || s.nf) && !s.wait, cls = 'shy-t shy-' + (d.k === 'm' ? 'c shy-aw' : d.k === 'h' ? 'hei' : d.k) + (na ? ' na' : '') + (s.wait ? ' wait' : '');
     if (this.cov(d)) {
@@ -31549,7 +31553,7 @@ const Tp = {
     const an = !!s.on && s.o !== 0, c = this.farbe(d, s), f = 'rgb(' + c.join(',') + ')', g = an ? .35 + .65 * (s.br == null ? 100 : s.br) / 100 : 0, i = 'tp' + d.key.replace(/\W/g, ''), glas = an ? 'url(#' + i + 'g)' : 'var(--bg2)', hell = c.map(v => Math.round(v + (255 - v) * (.55 + g * .3))).join(',');
     const schein = '<defs><radialGradient id="' + i + '"><stop offset="0" stop-color="' + f + '" stop-opacity=".95"/><stop offset=".45" stop-color="' + f + '" stop-opacity=".45"/><stop offset="1" stop-color="' + f + '" stop-opacity="0"/></radialGradient><radialGradient id="' + i + 'g" cx=".5" cy=".44" r=".62"><stop offset="0" stop-color="rgb(' + hell + ')"/><stop offset=".3" stop-color="rgb(' + hell + ')"/><stop offset="1" stop-color="' + f + '"/></radialGradient></defs>';
     if (/^L9/.test(d.mo)) return '<svg class="tp-b" viewBox="0 0 160 160" aria-hidden="true">' + schein + (an ? '<circle cx="80" cy="80" r="80" fill="url(#' + i + ')" opacity="' + g.toFixed(2) + '"/>' : '') + '<path d="M14 104c34-46 58 26 84-14 16-24 30-26 48-18" fill="none" stroke="var(--ink3)" stroke-width="19" stroke-linecap="round"/><path d="M14 104c34-46 58 26 84-14 16-24 30-26 48-18" fill="none" stroke="' + (an ? f : 'var(--bg2)') + '" stroke-width="13" stroke-linecap="round"/><path d="M14 104c34-46 58 26 84-14 16-24 30-26 48-18" fill="none" stroke="#fff" stroke-width="5" stroke-dasharray="1 15" stroke-linecap="round" opacity="' + (an ? .95 : .5) + '"/></svg>';
-    return '<svg class="tp-b" viewBox="0 0 160 160" aria-hidden="true">' + schein + (an ? '<circle cx="80" cy="66" r="80" fill="url(#' + i + ')" opacity="' + g.toFixed(2) + '"/>' : '') + '<path d="M80 22c-25 0-43 18-43 42 0 17 9 27 16 36 5 7 7 11 8 17h38c1-6 3-10 8-17 7-9 16-19 16-36 0-24-18-42-43-42z" fill="' + glas + '" stroke="var(--ink3)" stroke-width="2.5"/>' + (an ? '' : '<path d="M66 72c4-9 8-9 10 0 2 8 6 8 8 0 2-9 6-9 10 0" fill="none" stroke="var(--ink3)" stroke-width="2.5" stroke-linecap="round"/>') + '<path d="M50 52c3-10 10-16 19-18" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".7"/><path d="M62 121h36v16c0 5-4 9-9 9H71c-5 0-9-4-9-9z" fill="#A9AFB8"/><path d="M62 127h36M62 134h36M64 141h32" stroke="#7D8490" stroke-width="2.4"/><path d="M73 146h14l-3 6h-8z" fill="#5E6570"/></svg>';
+    return Sh.lampe(an, f, s.br == null ? 1 : s.br / 100, '#5E6672');
   },
 
   /* ---------- Schalten: am Tablet direkt, sonst über die Familiendaten ---------- */
