@@ -77,8 +77,8 @@ final class Bruecke {
     return j.toString();
   }
 
-  /** { db, fk, id, m, w, an }: für wen dieses Gerät klingelt */
-  @JavascriptInterface public void einrichten(String j) { try { JSONObject o = new JSONObject(j); if (!o.optString("db").startsWith(BuildInfo.PROBE ? "http" : "https://")) return; Ein.setz(a.getApplicationContext(), o); } catch (Exception e) { Log.w(Ein.TAG, "einrichten: " + e); } }
+  /** { db, fk, id, m, w, an }: für wen dieses Gerät klingelt. Auf eine andere Familie umstellen kann es nur die Seite selbst (k: Losungswort, siehe Lampen.java) */
+  @JavascriptInterface public void einrichten(String j) { try { JSONObject o = new JSONObject(j); if (!o.optString("db").startsWith(BuildInfo.PROBE ? "http" : "https://")) return; Ein alt = Ein.lies(a); if (!alt.fk.isEmpty() && (!alt.fk.equals(o.optString("fk")) || !alt.db.equals(o.optString("db"))) && !Lampen.echt(o.optString("k"))) return; Ein.setz(a.getApplicationContext(), o); } catch (Exception e) { Log.w(Ein.TAG, "einrichten: " + e); } }
 
   /** Die Seite zeigt den Anruf: Der Dienst klingelt dazu, und die Ansage („Papa ruft an!“) ist laut genug */
   @JavascriptInterface public void klingelt(String id) { if (id == null || !id.matches("\\w{4,60}")) return; Wache w = Wache.ich; if (w != null) w.klingelt(id); lauter(true); a.sperre(true); }

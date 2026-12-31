@@ -55,11 +55,13 @@ import javax.crypto.spec.GCMParameterSpec;
 /**
  * Die Tapo-Lampen der Familie: das Konto (nur Prüfwerte, verschlüsselt, bleibt auf diesem Tablet), die Suche im eigenen WLAN und die Aufträge der Seite.
  * Die Seite sieht weder Passwort noch Prüfwerte noch Adressen, und sie kann nur, was hier erlaubt ist: den Zustand lesen und schalten.
+ * Eingebettete fremde Seiten (zum Beispiel ein Prospekt) sehen die Brücke ebenfalls. Darum braucht jeder Auftrag das Losungswort K: Es geht auf Anfrage nur an die oberste Seite, also an den Planer selbst.
  */
 final class Lampen {
   private static final Set<String> LESEN = new HashSet<>(Arrays.asList("get_device_info", "get_lighting_effect", "get_dynamic_light_effect_rules", "get_child_device_list")), WERTE = new HashSet<>(Arrays.asList("device_on", "brightness", "hue", "saturation", "color_temp"));
   private static final List<String> PRIVAT = Arrays.asList("ssid", "latitude", "longitude", "mac", "ip", "hw_id", "fw_id", "oem_id", "region", "lang", "specs", "time_diff", "has_set_location_info", "default_states");
-  private static final String AL = "planer-lampen";
+  private static final String AL = "planer-lampen", K = Krypto.hex(Lampe.zufall(16));
+  static boolean echt(String k) { return K.equals(k); }
   private static Lampen eine;
   static synchronized Lampen von(Context c) { if (eine == null) eine = new Lampen(c.getApplicationContext()); return eine; }
 
@@ -137,7 +139,7 @@ final class Lampen {
         }
         try {
           DatagramPacket p = new DatagramPacket(b, b.length); s.receive(p); if (p.getLength() <= 16) continue; JSONObject x = new JSONObject(new String(b, 16, p.getLength() - 16, "UTF-8")).optJSONObject("result"); String id = x == null ? "" : x.optString("device_id").toLowerCase();
-          if (id.matches("[0-9a-f]{8,64}") && x.optString("device_type").matches("SMART\\.(TAPO|KASA)(BULB|PLUG|SWITCH)") && !x.optBoolean("factory_default") && Lampe.daheim(p.getAddress().getHostAddress()) && !r.containsKey(id)) r.put(id, x.put("ip", p.getAddress().getHostAddress()));
+          if (id.matches("[0-9a-f]{8,64}") && x.optString("device_type").matches("SMART\\.(TAPO|KASA)(BULB|PLUG|SWITCH|HUB)") && !x.optBoolean("factory_default") && Lampe.daheim(p.getAddress().getHostAddress()) && !r.containsKey(id)) r.put(id, x.put("ip", p.getAddress().getHostAddress()));
         } catch (SocketTimeoutException e) { /* weiter lauschen */ } catch (org.json.JSONException e) { /* keine Lampe */ }
       }
     } catch (Exception e) { Log.w(Ein.TAG, "Suche: " + e); }
@@ -191,6 +193,7 @@ final class Lampen {
 
   void auftrag(final Haupt h, String j) {
     final JSONObject o; try { o = new JSONObject(j); } catch (Exception e) { return; } final String i = o.optString("i"), a = o.optString("a"); if (!i.matches("\\w{1,40}")) return;
+    if ("hallo".equals(a)) { sag(i, antwort("k", K)); return; } if (!echt(o.optString("k"))) return;
     if ("konto".equals(a)) h.runOnUiThread(() -> { try { fenster(h, i); } catch (Exception e) { Log.w(Ein.TAG, "Fenster: " + e); sag(i, antwort("e", "err:fenster")); } });
     else if ("weg".equals(a)) { sp.edit().clear().apply(); da.clear(); besitzer.clear(); synchronized (this) { konto = null; } sag(i, antwort("ok", 1)); }
     else if ("suche".equals(a)) pool.execute(() -> suche(i));

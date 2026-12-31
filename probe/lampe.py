@@ -37,6 +37,9 @@ class Lampe:
         s.id, s.name, s.modell, s.port, s.sprache, s.s = id, name, modell, port, sprache, threading.Lock(); s.mail, s.pw, s.fehl, s.strom, s.protokoll, s.k, s.t, s.offen, s.anmeldungen, s.faul = MAIL, PASSWORT, 0, True, [], {}, {}, None, 0, 0
         farbe = modell[:3] in ('L53', 'L63', 'L43', 'L90', 'L92', 'L93'); s.z = {'device_on': False, 'brightness': 60, **({'hue': 0, 'saturation': 100, 'color_temp': 2700} if farbe else {}), 'color_temp_range': [2500, 6500] if farbe else [2700, 2700], **z}; s.art = 'SMART.TAPOPLUG' if modell[0] == 'P' else 'SMART.TAPOBULB'
         if modell[0] == 'P': s.z = {'device_on': False}
+        if modell == 'L530': s.z.update(dynamic_light_effect_enable=False, dynamic_light_effect_id='L1')
+        s.kinder = None
+        if modell == 'H100': s.art = 'SMART.TAPOHUB'; s.z = {}; s.kinder = [{'device_id': 'kind1', 'model': 'S220', 'type': 'SMART.TAPOSWITCH', 'category': 'subg.plugswitch.switch', 'nickname': b64(b'Bad'), 'device_on': False, 'mac': 'AABBCC', 'status': 'online'}, {'device_id': 'kind2', 'model': 'T310', 'type': 'SMART.TAPOSENSOR', 'category': 'subg.trigger.temp-hmdt-sensor', 'nickname': b64(b'Klima'), 'status': 'online'}]
         if modell.startswith('L9'): s.z['color_temp_range'] = [9000, 9000]; s.z['lighting_effect'] = {'brightness': 100, 'custom': 0, 'display_colors': [[198, 84, 100]], 'enable': 1, 'id': 'TapoStrip_x', 'name': 'Ocean'}
     def auth(s): return sha256(sha1(s.mail.encode()), sha1(s.pw.encode()))
     def meldung(s):
@@ -53,6 +56,9 @@ class Lampe:
             if 'hue' in p and 'lighting_effect' in s.z: s.z['lighting_effect']['enable'] = 0
             return {}
         if m == 'set_lighting_effect': s.z['lighting_effect'].update(p); return {}
+        if m == 'set_dynamic_light_effect_rule_enable' and 'dynamic_light_effect_enable' in s.z: s.z['dynamic_light_effect_enable'] = p['enable']; s.z['dynamic_light_effect_id'] = p.get('id', 'L1'); return {}
+        if m == 'get_child_device_list' and s.kinder: return {'child_device_list': s.kinder, 'start_index': 0, 'sum': len(s.kinder)}
+        if m == 'control_child' and s.kinder: k = next(x for x in s.kinder if x['device_id'] == p['device_id']); q2 = p['requestData']; assert q2['method'] == 'set_device_info'; k.update(q2['params']); return {'responseData': {'result': {}, 'error_code': 0}}
         return -1002
     def antwort(s, text): r = s.tu(json.loads(text)); return json.dumps({'error_code': r} if isinstance(r, int) else {'result': r, 'error_code': 0}).encode()
 
@@ -92,7 +98,7 @@ class Lampe:
         z = b[:4]; q = struct.unpack('>i', z)[0]; assert q == k['seq'], 'falsche Nummer'; k['seq'] += 1; c = AESCCM(k['key'], tag_length=16); return 200, z + c.encrypt(k['iv'] + z, s.antwort(c.decrypt(k['iv'] + z, b[4:], None)), None)
 
 LAMPEN = [Lampe('a1' * 16, 'Stehlampe', 'L530', 8101, 'KLAP'), Lampe('b2' * 16, 'Leselampe', 'L535', 8102, 'TPAP', device_on=True, brightness=80), Lampe('c3' * 16, 'Flur', 'L510', 8103, 'KLAP')]
-MEHR = {'streifen': ('d4' * 16, 'Lichtband', 'L920', 8104, 'TPAP'), 'dose': ('e5' * 16, 'Kaffeemaschine', 'P110', 8105, 'KLAP'), 'alt': ('f6' * 16, 'Alte Lampe', 'L900', 8106, 'AES')}
+MEHR = {'streifen': ('d4' * 16, 'Lichtband', 'L920', 8104, 'TPAP'), 'dose': ('e5' * 16, 'Kaffeemaschine', 'P110', 8105, 'KLAP'), 'alt': ('f6' * 16, 'Alte Lampe', 'L900', 8106, 'AES'), 'hub': ('d7' * 16, 'Hub', 'H100', 8107, 'KLAP')}
 RUFE = []
 def starte(l, wo):
     class H(BaseHTTPRequestHandler):
@@ -128,7 +134,7 @@ def suche(wo):
         except Exception as e: RUFE.append('Unsinn ' + repr(e)[:80]); continue
         RUFE.append(von[0])
         for l in LAMPEN:
-            if l.strom: s.sendto(b[:16] + json.dumps(l.meldung()).encode(), von)
+            if l.strom: s.sendto(b[:16] + json.dumps(l.meldung()).encode(), von); time.sleep(.02)
 class Steuer(BaseHTTPRequestHandler):
     def log_message(self, *a): pass
     def raus(self, o): b = json.dumps(o).encode(); self.send_response(200); self.send_header('Content-Type', 'application/json'); self.send_header('Content-Length', str(len(b))); self.end_headers(); self.wfile.write(b)
