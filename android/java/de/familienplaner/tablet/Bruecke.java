@@ -72,7 +72,7 @@ final class Bruecke {
         .put("vorn", Build.VERSION.SDK_INT < 23 || Settings.canDrawOverlays(a)).put("akku", Build.VERSION.SDK_INT < 23 || p.isIgnoringBatteryOptimizations(a.getPackageName()))
         .put("meld", Build.VERSION.SDK_INT < 24 || ((NotificationManager) a.getSystemService(Haupt.NOTIFICATION_SERVICE)).areNotificationsEnabled())
         .put("an", e.an).put("dienst", Wache.laeuft).put("seit", Wache.laeuft && Wache.verbunden > 0 ? (SystemClock.elapsedRealtime() - Wache.verbunden) / 1000 : -1).put("sprache", sprache)
-        .put("ohr", Ohr.da(a)).put("sperre", ((KeyguardManager) a.getSystemService(Haupt.KEYGUARD_SERVICE)).isDeviceSecure()).put("ton", ton()).put("wand", a.wand).put("zur", e.zur).put("web", a.fassung());
+        .put("ohr", Ohr.da(a)).put("sperre", ((KeyguardManager) a.getSystemService(Haupt.KEYGUARD_SERVICE)).isDeviceSecure()).put("ton", ton()).put("wand", a.wand).put("zur", e.zur).put("web", a.fassung()).put("tapo", Lampen.von(a).hatKonto());
     } catch (Exception x) { Log.w(Ein.TAG, "Stand: " + x); }
     return j.toString();
   }
@@ -89,6 +89,9 @@ final class Bruecke {
     AudioManager m = (AudioManager) a.getSystemService(Haupt.AUDIO_SERVICE); int max = m.getStreamMaxVolume(AudioManager.STREAM_MUSIC), v = m.getStreamVolume(AudioManager.STREAM_MUSIC), soll = Math.round(max * .8f);
     try { if (an && musik < 0 && v < soll) { musik = v; m.setStreamVolume(AudioManager.STREAM_MUSIC, soll, 0); } else if (!an && musik >= 0) { m.setStreamVolume(AudioManager.STREAM_MUSIC, musik, 0); musik = -1; } } catch (Exception e) { Log.i(Ein.TAG, "Lautstärke: " + e); }
   }
+
+  /** Tapo-Lampen im eigenen WLAN: ein Auftrag der Seite, { i Nummer, a: konto | suche | frage | weg, … }. Die Antwort kommt als PlanerApp('tapo', …) – was die Seite darf und was sie nie zu sehen bekommt, steht in Lampen.java */
+  @JavascriptInterface public void tapo(String j) { Lampen.von(a).auftrag(a, j); }
 
   @JavascriptInterface public void wach(boolean an) { a.wach(an); }
   /** Haustür, Wecker, Timer: den Planer nach vorn holen und den Bildschirm einschalten. Gibt es nur am Tablet an der Wand. nurDunkel: nicht, wenn gerade jemand etwas anderes anschaut */
