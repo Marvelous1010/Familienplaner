@@ -1,5 +1,5 @@
-/* Familienplaner · Offline-Speicher & Mitteilungen · Version 2.13.0 · Stand 31.12.2026 19:22 */
-const V = '2.13.0', C = 'fp-' + V, POST = 'post-1';
+/* Familienplaner · Offline-Speicher & Mitteilungen · Version 2.14.0 · Stand 31.12.2026 20:55 */
+const V = '2.14.0', C = 'fp-' + V, POST = 'post-1';
 const SHELL = ['./index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: 'no-cache' })))).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => (k.startsWith('fp-') && k !== C) || k === 'tierfotos-1').map(k => caches.delete(k)))).then(() => self.clients.claim())); });
@@ -36,6 +36,24 @@ self.addEventListener('fetch', e => {
   }
   e.respondWith(caches.match(r, { ignoreSearch: true }).then(x => x || fetch(r).then(res => { if (res.ok) { const cp = res.clone(); caches.open(C).then(c => c.put(r, cp)); } return res; })));
 });
+/* Android und Rechner: Nach einer Anruf-Mitteilung klingelt das Gerät selbst noch ein paarmal nach. So braucht ein Anruf nur halb so viele Mitteilungen, und es klingelt weiter, wenn Android die
+   folgenden zurückhält (für Apps, die selten offen sind, lässt es am Tag nur wenige eilige durch). Die Zeiten liegen so, dass eine pünktliche nächste Mitteilung (alle 8 Sekunden) die Runde ablöst.
+   Schluss ist, wenn der Anruf vorbei ist, die Mitteilung angetippt oder weggewischt wurde, die App sichtbar ist oder selbst mit einer Mitteilung klingelt, oder das Gerät zwischendurch geschlafen hat.
+   Die lange Runde gibt es nur, wenn der Anrufer sagt, dass dies das einzige Gerät der Person ist (&e=1): Sonst klingelte ein zweites Gerät noch lange weiter, nachdem am ersten angenommen wurde. */
+let runde = 0;
+const NACH = [4000, 9000, 13000, 17000];
+const rufStand = () => caches.open(POST).then(c => c.match('./ruf-post')).then(r => r ? r.json() : null).catch(() => null);
+const nachklingeln = async (id, t, o, lang) => {
+  const my = ++runde, t0 = Date.now(); let war = 0, p = await rufStand(); if (!p || p.zu || p.id !== id) return;
+  for (const ms of lang ? NACH : NACH.slice(0, 1)) {
+    await new Promise(z => setTimeout(z, ms - war)); war = ms;
+    if (my !== runde || Date.now() - t0 > ms + 2500) return;
+    p = await rufStand(); if (!p || p.zu || p.id !== id) return;
+    const l = await self.registration.getNotifications({ tag: 'ruf' }).catch(() => []); if (!l.length || l.some(n => n.data && n.data.hier)) return;
+    const w = await self.clients.matchAll({ type: 'window', includeUncontrolled: true }).catch(() => []); if (w.some(c => c.visibilityState === 'visible')) return;
+    try { await self.registration.showNotification(t, o); } catch (x) { return; }
+  }
+};
 self.addEventListener('push', e => {
   let d = {}; try { d = e.data ? e.data.json() : {}; } catch (x) { d = { t: 'Familienplaner', b: e.data ? e.data.text() : '' }; }
   /* anzeigen und der offenen App Bescheid geben (für „Test senden“: kam die Mitteilung auf dem Gerät an?) */
@@ -43,18 +61,18 @@ self.addEventListener('push', e => {
   const o = { body: d.b || '', tag: d.tag || undefined, renotify: !!d.tag, icon: bild, badge: bild, data: { url: d.url || './', tag: d.tag || '', at: Date.now() } };
   /* Anruf: Die Mitteilung kommt ein paarmal wieder, damit es wie Klingeln ist. Android wiederholt Ton und Vibration von selbst (renotify). Das iPhone nicht: Dort bekommt jede
      ein eigenes Etikett – und die vorige verschwindet, sobald die neue da ist. */
-  let weg = null, gemerkt = null;
+  let weg = null, gemerkt = null, nach = null;
   if (d.tag === 'ruf') {
     const id = (/[?]ruf=(\w+)/.exec(d.url || '') || [])[1]; gemerkt = merk(id ? { id, t: d.t || '', at: Date.now() } : { zu: 1, at: Date.now() });
     if (/[?]ruf=/.test(d.url || '')) { o.requireInteraction = true; o.vibrate = [500, 250, 500, 250, 500]; }
     if (/iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && !/Chrome|Firefox/.test(navigator.userAgent))) {
       o.tag = 'ruf-' + Date.now();
       weg = () => self.registration.getNotifications().then(l => l.forEach(n => { if (/^ruf/.test(n.tag || '') && n.tag !== o.tag) n.close(); })).catch(() => { });
-    }
+    } else if (id && /[?]ruf=/.test(d.url || '')) nach = () => nachklingeln(id, d.t || 'Familienplaner', o, /[?&]e=1\b/.test(d.url)); else runde++;
   }
   const zeig = self.registration.showNotification(d.t || 'Familienplaner', o);
   e.waitUntil(Promise.all([
-    weg ? zeig.then(weg) : zeig, gemerkt,
+    weg ? zeig.then(weg) : nach ? Promise.all([zeig, gemerkt]).then(nach) : zeig, gemerkt,
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(l => l.forEach(c => { try { c.postMessage({ fp: 'push', t: d.t || '', tag: d.tag || '', url: d.url || '' }); } catch (x) { } })).catch(() => { })
   ]));
 });
