@@ -133,11 +133,11 @@ final class Lampen {
       while ((t = (System.nanoTime() - t0) / 1000000) < ms && !(nur != null && r.containsKey(nur))) {
         if (t >= runde * 1300) {
           runde++; schick(s, f, InetAddress.getByName("255.255.255.255")); for (InterfaceAddress a : netze) schick(s, f, a.getBroadcast()); if (Lampe.daheim(dort)) schick(s, f, InetAddress.getByName(dort));
-          if (runde == 2) for (InterfaceAddress a : netze) { int w = Math.max(22, a.getNetworkPrefixLength()), ich = zahl(a.getAddress()), anfang = ich & -1 << 32 - w; if (w < 31) for (int i = 1; i < (1 << 32 - w) - 1; i++) { if (anfang + i != ich) schick(s, f, InetAddress.getByAddress(Krypto.zahl(anfang + i))); if (i % 32 == 0) Thread.sleep(4); } }
+          if (runde == 2 || runde == 4) for (InterfaceAddress a : netze) { int w = Math.max(22, a.getNetworkPrefixLength()), ich = zahl(a.getAddress()), anfang = ich & -1 << 32 - w; if (w < 31) for (int i = 1; i < (1 << 32 - w) - 1; i++) { if (anfang + i != ich) schick(s, f, InetAddress.getByAddress(Krypto.zahl(anfang + i))); if (i % 32 == 0) Thread.sleep(4); } }
         }
         try {
           DatagramPacket p = new DatagramPacket(b, b.length); s.receive(p); if (p.getLength() <= 16) continue; JSONObject x = new JSONObject(new String(b, 16, p.getLength() - 16, "UTF-8")).optJSONObject("result"); String id = x == null ? "" : x.optString("device_id").toLowerCase();
-          if (id.matches("[0-9a-f]{8,64}") && x.optString("device_type").matches("SMART\\.(TAPO|KASA)(BULB|PLUG|SWITCH)") && !x.optBoolean("factory_default") && Lampe.daheim(p.getAddress().getHostAddress())) r.put(id, x.put("ip", p.getAddress().getHostAddress()));
+          if (id.matches("[0-9a-f]{8,64}") && x.optString("device_type").matches("SMART\\.(TAPO|KASA)(BULB|PLUG|SWITCH)") && !x.optBoolean("factory_default") && Lampe.daheim(p.getAddress().getHostAddress()) && !r.containsKey(id)) r.put(id, x.put("ip", p.getAddress().getHostAddress()));
         } catch (SocketTimeoutException e) { /* weiter lauschen */ } catch (org.json.JSONException e) { /* keine Lampe */ }
       }
     } catch (Exception e) { Log.w(Ein.TAG, "Suche: " + e); }
@@ -182,7 +182,8 @@ final class Lampen {
       Lampe l = da.get(id); JSONObject r;
       try { if (l == null) throw new Lampe.Fehler("weg"); r = l.frage(k, was, p); }
       catch (Lampe.Fehler f) {      // hat sie eine neue Adresse bekommen oder schläft ihr Netzteil noch? Einmal nach ihr rufen – im Hintergrund (leise) nur alle fünf Minuten
-        long t = System.nanoTime() / 1000000000L; Long z = gerufen.get(id); if (!"weg".equals(f.k) || z != null && t - z < (o.optBoolean("leise") ? 300 : 10)) throw f; gerufen.put(id, t); if (!rufe(id, l == null ? null : l.ip, o.optBoolean("leise") ? 2200 : 3400).containsKey(id)) throw f; r = da.get(id).frage(k, was, p);
+        long t = System.nanoTime() / 1000000000L; Long z = gerufen.get(id); if (!"weg".equals(f.k) || z != null && t - z < (o.optBoolean("leise") ? 300 : 10)) throw f; gerufen.put(id, t); if (!rufe(id, l == null ? null : l.ip, 2600).containsKey(id)) throw f;
+        for (int n = 0; ; n++) try { r = da.get(id).frage(k, was, p); break; } catch (Lampe.Fehler g) { if (!"weg".equals(g.k) || n > 2) throw g; Thread.sleep(500); }      // manche öffnen ihre Tür erst nach dem Ruf
       }
       sag(i, new JSONObject().put("id", id).put("r", sauber(r)));
     } catch (Lampe.Fehler f) { sag(i, antwort("e", fehler(f, id, k))); } catch (Exception e) { sag(i, antwort("e", "err:" + e.getClass().getSimpleName())); }

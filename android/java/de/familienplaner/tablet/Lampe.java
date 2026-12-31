@@ -24,6 +24,7 @@ final class Lampe {
   /** weg = antwortet nicht · pw = E-Mail oder Passwort stimmt nicht · voll = nach zu vielen Fehlversuchen gesperrt · aus = nimmt keine fremde App an · alt = braucht ein Update · neu:… = spricht etwas, das wir noch nicht können · err:… = anderes */
   static final class Fehler extends Exception { final String k; Fehler(String k) { super(k); this.k = k; } }
   private static final class Sitzung extends Exception { }
+  private static final class Weg extends IOException { }      // unter dieser Adresse ist niemand
 
   /** das Konto der Tapo-App, nur als Prüfwerte: SHA-1 der E-Mail und des Passworts, MD5 der E-Mail (so nennt eine Lampe ihren Besitzer) */
   static final class Konto {
@@ -56,7 +57,7 @@ final class Lampe {
   private Antwort post(int port, String pfad, String art, String keks, byte[] inhalt) throws Exception {
     if (!daheim(ip)) throw new Fehler("weg"); Antwort a = new Antwort();
     try (Socket s = new Socket()) {
-      s.connect(new InetSocketAddress(ip, port), 2500); s.setSoTimeout(WARTE); s.setTcpNoDelay(true);
+      try { s.connect(new InetSocketAddress(ip, port), 2500); } catch (IOException e) { throw new Weg(); } s.setSoTimeout(WARTE); s.setTcpNoDelay(true);
       s.getOutputStream().write(Krypto.zu(Krypto.utf("POST " + pfad + " HTTP/1.1\r\nHost: " + ip + (port == 80 ? "" : ":" + port) + "\r\nAccept: */*\r\nContent-Type: " + art + "\r\n" + (keks == null ? "" : "Cookie: " + keks + "\r\n") + "Content-Length: " + inhalt.length + "\r\nConnection: close\r\n\r\n"), inhalt)); s.getOutputStream().flush();
       InputStream e = s.getInputStream(); ByteArrayOutputStream k = new ByteArrayOutputStream(); int c, z = 0; while (z < 4 && (c = e.read()) >= 0) { k.write(c); z = c == (z % 2 == 0 ? 13 : 10) ? z + 1 : c == 13 ? 1 : 0; if (k.size() > 16384) throw new IOException("Kopf zu lang"); }
       if (z < 4) throw new IOException("keine Antwort"); a.kopf = k.toString("ISO-8859-1"); String[] t = a.kopf.split("[ \r]", 3); a.code = Integer.parseInt(t[1]); String kl = a.kopf.toLowerCase(); int lang = -1; for (String l : kl.split("\r\n")) if (l.startsWith("content-length:")) lang = Integer.parseInt(l.substring(15).trim());
@@ -120,7 +121,7 @@ final class Lampe {
         JSONObject a = new JSONObject(sende(q.toString())); int c = a.optInt("error_code"); if (c == 9999 || c == -2402 || c == -40401) throw new Sitzung(); if (c != 0) throw new Fehler("err:" + c); JSONObject r = a.optJSONObject("result"); return r == null ? new JSONObject() : r;
       } catch (Sitzung s) { key = null; if (mal > 0) throw new Fehler("err:sitzung"); }
       catch (Fehler f) { if (!f.k.startsWith("err:-")) key = null; throw f; }
-      catch (IOException e) { key = null; if (mal > 0 || frisch) throw new Fehler("weg"); }
+      catch (IOException e) { key = null; if (mal > 0 || frisch || e instanceof Weg) throw new Fehler("weg"); }
       catch (Exception e) { key = null; throw new Fehler("err:" + e.getClass().getSimpleName()); }
     }
   }
