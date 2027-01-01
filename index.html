@@ -2998,10 +2998,23 @@ body.oma #rail,body.oma #tabs,body.oma #top,body.oma #fab,body.oma #netpill{disp
 .aw-e.y{border-left-color:var(--warn)}.aw-e.r{border-left-color:var(--bad,#d64545)}.aw-e.r small{color:var(--bad,#d64545);font-weight:600}.aw-neu{margin:0 0 14px}
 .aw-w{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:center;width:100%;text-align:left;padding:10px 12px;border-radius:14px;margin:0 0 8px;background:color-mix(in srgb,var(--warn) 16%,var(--card));font-size:20px}.aw-w.ab{background:color-mix(in srgb,var(--bad,#d64545) 15%,var(--card))}
 .aw-w span{display:flex;flex-direction:column;font-size:13.5px}.aw-w small{color:var(--ink2);font-size:12.5px;line-height:1.35}
+
+/* Jahreszeiten-Liste */
+.jz-c{padding:12px 14px;margin:0 0 14px;display:flex;flex-direction:column;gap:10px}.jz-z{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center}.jz-e{font-size:22px}.jz-t{display:flex;flex-direction:column;min-width:0}.jz-t small{color:var(--ink2);font-size:12.5px}
+.jz-l{display:flex;flex-direction:column;margin:6px 0 10px}.jz-i{display:grid;grid-template-columns:auto 1fr 96px auto;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}.jz-i b{font-size:14px;font-weight:500;line-height:1.3}.jz-i select{padding:6px 8px;font-size:13px}
+.jz-n{display:grid;grid-template-columns:1fr auto;gap:8px;margin:0 0 14px}
+
+/* Garten & Balkon */
+.ga{max-width:760px;margin:0 auto}.ga-g{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center;padding:14px 16px;margin:0 0 12px}.ga-g>span{font-size:34px}.ga-g div{display:flex;flex-direction:column}.ga-g b{font-size:16.5px}.ga-g small{color:var(--ink2);font-size:13.5px;line-height:1.4}
+.ga-l{padding:4px 14px;margin:0 0 12px}.ga-z{display:grid;grid-template-columns:auto auto 1fr;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.ga-z:last-child{border-bottom:0}div.ga-z{grid-template-columns:auto 1fr}.ga-z input{width:21px;height:21px}
+.ga-ze{font-size:21px}.ga-zt{display:flex;flex-direction:column;min-width:0}.ga-zt b{font-size:14.5px;font-weight:600;line-height:1.3}.ga-zt small{color:var(--ink3);font-size:12px}.ga-z.dn b{text-decoration:line-through;color:var(--ink3);font-weight:500}
+.ga-nx{margin:0 0 12px}.ga-nx summary{cursor:pointer;font-weight:600;font-size:13.5px;padding:6px 2px;color:var(--ink2)}.ga-p,.ga-w{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 12px}.ga-w{margin:12px 0;max-height:46vh;overflow:auto}
+.ga-e{display:grid;grid-template-columns:1fr auto;gap:8px;margin:0 0 8px}.ga-j{display:flex;flex-direction:column;gap:2px;margin:4px 0 12px}.ga-j div{display:grid;grid-template-columns:44px 1fr;gap:8px;padding:6px 8px;border-radius:10px;font-size:13.5px;line-height:1.35}.ga-j div.on{background:var(--bg2)}.ga-j b{color:var(--ink2)}
+.ga-h{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center;width:100%;text-align:left}.ga-he{font-size:28px}.ga-ht{display:flex;flex-direction:column}.ga-ht small{color:var(--ink2);font-size:13px}
 </style>
 </head>
 <body>
-<!-- Familienplaner · Version 2.18.0 · Stand 01.01.2027 08:11 -->
+<!-- Familienplaner · Version 2.19.0 · Stand 01.01.2027 08:29 -->
 <div class="app"><nav id="rail"></nav><div id="main"><header id="top"></header><section id="view"></section><nav id="tabs"></nav></div></div>
 <button id="fab" aria-label="Neu" style="display:none"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
 <div id="sheets"></div><div id="toasts"></div>
@@ -3124,7 +3137,7 @@ Huelle.vorab();
 
 'use strict';
 /* ===== Familienplaner · Kern ===== */
-const APP_V = '2.18.0', APP_STAND = '01.01.2027 08:11', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
+const APP_V = '2.19.0', APP_STAND = '01.01.2027 08:29', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -14235,7 +14248,7 @@ setInterval(() => Wake.sync(), 30000);
 /* ===== Mehr: Stundenplan, Wecker, Erinnerungen, Familie, Kalender verbinden, Handys verbinden, Einstellungen (die Anleitung liegt in 57h_hilfe.js) ===== */
 /* Mehr: nur noch die Sachen für die Familie – alles zum Einrichten liegt unter Einstellungen */
 const MORE_FAM = [['jeck', 'Jeck-Modus', '🎭'], ['punkte', 'Punkte & Belohnungen', '⭐', 1], ['fotos', 'Fotos & Bilderrahmen', '🖼️', 1], ['kameras', 'Kameras', '📷', 1], ['pinnwand', 'Pinnwand', '📝'], ['abstimmen', 'Abstimmungen', '🗳️'], ['kids', 'Kids-Modus', '🧒'], ['steuern', 'Tablet steuern', '🎛️', 0, 'fsOpen'], ['hsu', 'Handy verstecken', '🙈', 0, 'hsuOpen'], ['basteln', 'Malen & Basteln', '🖍️'], ['muell', 'Müllkalender', '🗑️'], ['buero', 'Familien-Büro', '🗂️', 0, 'hfOpen'],
-  ['stundenplan', 'Stundenplan', '🗓️'], ['ruf', 'Anrufen', '📞'], ['bringen', 'Bringen & Holen', '🚸'], ['drucken', 'Ausdrucken', '🖨️', 0, 'prnOpen'], ['gesund', 'Gesundheit & Notfall', '🩺', 0, 'geOpen'], ['bericht', 'Eltern-Bericht', '📊', 0, 'ebOpen'], ['sparen', 'Sparen & Prospekte', '🏷️'], ['party', 'Party-Rechner', '🎉'], ['shelly', 'Licht & Rollläden', '💡'], ['chat', 'KI-Assistent', '🤖', 0, 'clOpen'], ['wecker', 'Wecker', '⏰'], ['erinnerungen', 'Erinnerungen', '🔔'], ['neu', 'Was ist neu', '✨']];
+  ['stundenplan', 'Stundenplan', '🗓️'], ['ruf', 'Anrufen', '📞'], ['bringen', 'Bringen & Holen', '🚸'], ['drucken', 'Ausdrucken', '🖨️', 0, 'prnOpen'], ['gesund', 'Gesundheit & Notfall', '🩺', 0, 'geOpen'], ['bericht', 'Eltern-Bericht', '📊', 0, 'ebOpen'], ['sparen', 'Sparen & Prospekte', '🏷️'], ['party', 'Party-Rechner', '🎉'], ['shelly', 'Licht & Rollläden', '💡'], ['garten', 'Garten & Balkon', '🌿'], ['chat', 'KI-Assistent', '🤖', 0, 'clOpen'], ['wecker', 'Wecker', '⏰'], ['erinnerungen', 'Erinnerungen', '🔔'], ['neu', 'Was ist neu', '✨']];
 const SET_HUB = [['Familie', [['familie', '👨‍👩‍👧‍👦', 'Familie & Profile', 'Namen, Farben, Geburtstage'], ['kids', '🧒', 'Kids-Modus & Eltern-PIN', 'Große Ansicht für die Kinder'], ['steuern', '🎛️', 'Tablet steuern', 'Spielzeit, Pause, Spiele, Ton'], ['symbol', '🖼️', 'App-Symbol', 'Motiv oder eigenes Foto']]],
   ['Verbinden', [['handy', '📱', 'Handys verbinden', 'iPhone per QR-Code'], ['konten', '🔗', 'Konten verbinden', 'Google, iCloud, E-Mail'], ['kalverb', '📅', 'Kalender verbinden', 'Abos und Feiertage'],
     ['apple', '🍎', 'iPhone-Erinnerungen', 'Kurzbefehl & Automation'], ['kameras', '📷', 'Kameras (EZVIZ)', 'Zugang & Klingel'], ['claude', '✨', 'Claude (KI)', 'Schlüssel & Sprachbefehle']]]];
@@ -14800,6 +14813,12 @@ const HELP = [
   { g: 'haus', k: 'shelly', e: '💡', t: 'Licht & Rollläden – Shelly und Tapo schalten',
     kw: 'zeitplan heizplan heizung zeiten wochentag uhrzeit zeitschaltuhr frost frostwache temperatur draußen heizung heizkörper heizen steckdose sonstiges lampe rolladen rollo jalousie markise smart home szene licht an aus tapo tp-link birne glühbirne farbe bunt dimmen heller dunkler warmweiß lichtband led', to: ['Licht & Rollläden', 'go', 'shelly'],
     b: '<p><b>🗓️ Zeitplan für Heizungen:</b> Heizung antippen (⋯) → <b>Zeitplan</b>. Jede Heizung bekommt eigene Zeiten nach Wochentag und Uhrzeit (auch über Mitternacht). Dazu wählbar: nur heizen, wenn es draußen kälter als eine gewählte Temperatur ist, und eine <b>Frost-Wache</b>, die bei Frost auch außerhalb der Zeiten einschaltet. Solange „Wir sind weg“ an ist oder der Urlaubs-Schein läuft, bleiben geplante Heizungen aus. Geschaltet wird vom Tablet an der Wand – es muss dafür laufen. Der Plan schaltet nur beim Wechsel; wer dazwischen von Hand schaltet, behält das bis zum nächsten Wechsel. Bitte nur für Heizungen nutzen, die ohne Aufsicht laufen dürfen.</p><p><b>Tapo-Lampen:</b> Mehr → <b>💡 Licht & Rollläden</b> → <b>Tapo-Lampen verbinden</b> (später unter <b>Geräte hinzufügen</b>). Eingerichtet wird einmal am Tablet an der Wand: mit der E-Mail und dem Passwort der Tapo-App anmelden, Lampen ankreuzen, fertig. Das Tablet schaltet sie direkt über euer WLAN, und die Handys schalten über das Tablet mit, auch unterwegs. Antippen schaltet um, <b>⋯</b> öffnet Helligkeit, Weiß und Farbe. Das Passwort bleibt auf dem Tablet. Ist das Tablet aus, lassen sich die Tapo-Lampen vom Handy nicht schalten. Habt ihr das Passwort in der Tapo-App geändert, meldet ihr euch am Tablet einmal neu an.</p><p><b>Shelly:</b> Einmal verbinden: In der Shelly-App unter Einstellungen → Benutzereinstellungen → <b>Autorisierungs-Cloud-Schlüssel</b> stehen die Server-Adresse und der Schlüssel – beides im Familienplaner eintragen. Der Schlüssel wird versiegelt gespeichert. Danach <b>Geräte hinzufügen</b> → <b>Shelly-Geräte</b>: ankreuzen, was dazukommen soll, und rechts antippen, was es ist: Licht, Heizung oder Steckdose, Rollladen oder <b>Markise</b>.</p><p><b>Heizung:</b> Schaltet eine Steckdose eine Heizung, bekommt sie ein eigenes Bild und steht unter „Heizung“. Heißt sie schon so, passiert das von selbst, sonst fragt die Seite einmal. Ändern: <b>⋯</b> → <b>Art ändern</b>. „Alle Lichter aus“ und der Urlaubs-Schein lassen Heizungen in Ruhe.</p><p><b>Licht:</b> antippen schaltet um. <b>Rollladen:</b> ▲ hoch, ■ Stopp, ▼ runter – ein Tipp auf den Namen oder auf ⋯ öffnet die Höhe (Regler oder ¼, halb, ¾). <b>Umbenennen:</b> in diesem Fenster oben auf den Stift ✏️ – bei Lichtern genauso über ⋯. Dort stellt ihr auch um, ob etwas eine <b>Markise</b> ist (dann heißt es „raus“ und „rein“, und „Alle Rollläden“ lässt sie in Ruhe) oder ob es verkehrt herum fährt. Eine bestimmte Höhe geht nur, wenn der Rollladen in der Shelly-App eingemessen ist. Oben stehen Knöpfe für alle auf einmal.</p><p>Unter ⚙️ stellt ihr ein, ob beim Knopf <b>„Wir sind weg“</b> alle Lichter ausgehen und die Rollläden herunterfahren, und ob am Wand-Tablet ohne Eltern-PIN geschaltet werden darf. Shelly-Geräte schaltet Shellys Internet-Dienst – ohne Internet geht es bei ihnen nur an den Schaltern selbst. Nach einem neuen Shelly-Passwort braucht es einen neuen Schlüssel.</p>' },
+  { g: 'haus', k: 'garten', e: '🌿', t: 'Garten & Balkon – was diesen Monat dran ist, und ob gegossen werden muss',
+    kw: 'garten balkon kräuter pflanzen blumen gießen giessen rasen hecke rosen tomaten basilikum kübel fensterbank gartenkalender monat schneiden düngen säen ernten frost', to: ['Garten & Balkon', 'go', 'garten'],
+    b: '<p>Mehr → <b>🌿 Garten &amp; Balkon</b>. Tippe einmal an, was bei euch wächst – im Garten, auf dem Balkon oder als Kräuter am Fenster. Eigenes lässt sich dazuschreiben.</p><ul><li><b>Diesen Monat:</b> Für jede Pflanze aus der Liste steht da, was jetzt dran ist (schneiden, düngen, säen, ernten). Erledigtes hakst du ab.</li><li><b>Gieß-Hinweis:</b> Oben steht jeden Tag, ob gegossen werden muss – nach Regen, Hitze und Jahreszeit. Ist Frost angesagt, nennt die App, was rein oder abgedeckt werden sollte.</li><li><b>Pflanze antippen:</b> zeigt das ganze Jahr und wo sie steht.</li></ul><p class="hint">Das sind allgemeine Gartenregeln. Je nach Lage und Wetter verschiebt sich alles um ein paar Wochen.</p>' },
+  { g: 'haus', k: 'jahrzeit', e: '🍂', t: 'Jahreszeiten-Liste – winterfest und frühjahrsfit von selbst',
+    kw: 'winter winterfest frost frühjahr frühling herbst außenwasser wasserhahn gartenmöbel winterreifen sommerreifen markise streugut dachrinne saison jahreszeit liste aufgaben haus', to: ['Haus', 'buHaus', ''],
+    b: '<p>Familien-Büro → <b>Haus</b> → <b>Jahreszeiten-Liste</b>. Zweimal im Jahr legt die App die Aufgaben rund ums Haus von selbst an: im Herbst, sobald die Vorhersage den ersten Frost zeigt (spätestens Mitte November), und im Frühjahr, sobald kein Frost mehr angesagt ist (spätestens am 20. April). Sie stehen dann zwei Wochen bei „Aufgaben“.</p><p>Unter <b>Ansehen</b> passt ihr beide Listen an: Aufgaben entfernen, eigene dazuschreiben, eine Person zuteilen – oder die Liste sofort anlegen. Mit dem Schalter lässt sich alles ausschalten.</p>' },
   { g: 'haus', k: 'schein', e: '🏝️', t: 'Urlaubs-Schein – Licht und Rollläden wie bewohnt',
     kw: 'urlaub verreist verreisen anwesenheit anwesenheitssimulation einbrecher einbruch simulation licht abends automatisch von selbst rollläden zeitplan dämmerung sonnenuntergang weg zeitschaltuhr', to: ['Urlaubs-Schein', 'shuOpen', ''],
     b: '<p>Mehr → <b>💡 Licht &amp; Rollläden</b> → oben <b>🏝️ Urlaubs-Schein</b> (nur für Eltern). Seid ihr verreist, gehen abends die gewählten Lichter an und aus, und die Rollläden fahren morgens hoch und abends herunter – als wäre jemand zu Hause.</p><ul><li><b>Wann:</b> einschalten und – wenn ihr mögt – <b>Von</b> und <b>Bis</b> eintragen. Einen Urlaub aus dem Kalender übernehmt ihr mit einem Tipp. Nach dem letzten Tag schaltet er sich von selbst aus. Oder: <b>Auch immer, wenn „Wir sind weg“ an ist</b>.</li><li><b>Lichter:</b> welche mitmachen, welches das Hauptlicht ist, ab wann (bei Dämmerung oder zu einer festen Uhrzeit), bis wann und wie viel los sein soll (ruhig, normal, lebhaft).</li><li><b>Rollläden:</b> welche mitmachen, morgens hoch und abends runter – mit Uhrzeit oder bei Dämmerung.</li><li><b>So sieht ein Abend aus:</b> Der Zeitstrahl zeigt ein Beispiel. Läuft der Schein, steht dort der echte Plan von heute. Jeder Abend fällt etwas anders aus.</li><li><b>Lichter kurz testen:</b> Die gewählten Lichter gehen zehn Sekunden an.</li></ul><p>Steckdosen und Markisen machen nie mit. Geschaltet wird von der Zwischenstation aus – auch wenn Tablet und Handys aus sind. Nur für Tapo-Lampen muss das Tablet an der Wand an sein, denn das schaltet sie. Wer zu Hause von Hand schaltet, wird nicht überstimmt. Schaltet ihr den Schein aus, gehen die Lichter aus, die er eingeschaltet hat; tippt ihr „Wir sind wieder da“, bleibt das Licht an. Erreicht er ein Gerät nicht, bekommen die Eltern eine Mitteilung (höchstens eine am Tag). Unter <b>Was der Urlaubs-Schein getan hat</b> steht der Verlauf.</p>' },
@@ -32904,7 +32923,7 @@ Hf.seite = function () {
     (e.k === 'g' || e.dn ? pill(e) : '<button type="button" class="hf-ok" data-act="hfDone" data-id="' + e.id + '" aria-label="' + esc(e.t) + ': offen, antippen zum Erledigen">' + buZ(this.pill(e).c) + '<span>Erledigen</span></button>') + '</div>';
   const sec = (k, l) => l.length ? '<h5 class="mh">' + this.KIND[k][0] + '</h5><div class="card hf-list" data-k="' + k + '">' + l.map(row).join('') + '</div>' : '';
   const tpl = '<h5 class="mh">Schnell anlegen</h5><div class="hf-tpl">' + this.TPL.map((x, i) => '<button type="button" class="chip" data-act="hfTpl" data-i="' + i + '">' + x[1] + ' ' + x[2] + '</button>').join('') + '</div>';
-  if (!all.length && !zs.length && !awDa) return '<div class="hf-page"><div class="empty big"><div class="hh-ill">🔧</div><p>Hier denkt die App für euch mit: Heizung, Schornsteinfeger, TÜV, Ausweise, Garantien und Zählerstände.</p><p class="hint">Tippe unten auf eine Vorlage, Datum eintragen, fertig. Erinnert wird auf den Handys der Eltern.</p></div>' + tpl + aw + '</div>';
+  if (!all.length && !zs.length && !awDa) return '<div class="hf-page"><div class="empty big"><div class="hh-ill">🔧</div><p>Hier denkt die App für euch mit: Heizung, Schornsteinfeger, TÜV, Ausweise, Garantien und Zählerstände.</p><p class="hint">Tippe unten auf eine Vorlage, Datum eintragen, fertig. Erinnert wird auf den Handys der Eltern.</p></div>' + tpl + aw + (typeof Jz !== 'undefined' ? Jz.teil() : '') + '</div>';
   const meters = '<h5 class="mh">Zählerstände</h5>' + (zs.length ? '<div class="hz-grid">' + zs.map(z => {
     const l = Hz.last(z), u = Hz.use(z), lu = u[u.length - 1];
     return '<div class="card hz-card' + (Hz.due(z) ? ' due' : '') + '"><button type="button" class="hz-top" data-act="hzOpen" data-id="' + z.id + '"><b>' + esc(z.ic || '📟') + ' ' + esc(z.t) + '</b>' + Hz.chart(z) +
@@ -32912,7 +32931,7 @@ Hf.seite = function () {
       '<small class="hz-hint">' + (lu ? esc(Hz.fmt(lu.v, z.u)) + ' seit ' + this.dtx(lu.from) + ' (' + Hz.num(lu.pd, lu.pd < 10 ? 2 : 1) + ' am Tag)' : +z.rd ? 'einmal im Monat ablesen – die App erinnert am ' + (+z.rd) + '.' : 'ab der zweiten Ablesung siehst du den Verbrauch') + '</small>' + Hz.kurz(z) + '</button>' +
       '<button type="button" class="btn ' + (Hz.due(z) ? 'pri' : 'ghost') + ' sm" data-act="hzAdd" data-id="' + z.id + '">' + ic('plus') + ' Stand eintragen</button></div>';
   }).join('') + '</div>' : '<p class="hint hf-none">Noch kein Zähler. Unten bei „Schnell anlegen“ gibt es Strom, Wasser und Gas.</p>');
-  const gs = von('g'), aus = done.filter(e => e.k !== 'g'), a0 = sec('w', von('w')) + sec('f', von('f')), a = a0 && a0 + BU_TIPP, b = meters + aw + sec('g', gs.filter(e => this.days(e) >= 0).concat(gs.filter(e => !(this.days(e) >= 0)).reverse())) + tpl +
+  const gs = von('g'), aus = done.filter(e => e.k !== 'g'), a0 = sec('w', von('w')) + sec('f', von('f')), a = a0 && a0 + BU_TIPP, b = meters + aw + (typeof Jz !== 'undefined' ? Jz.teil() : '') + sec('g', gs.filter(e => this.days(e) >= 0).concat(gs.filter(e => !(this.days(e) >= 0)).reverse())) + tpl +
     (aus.length ? '<details class="hf-done"' + (UI.p.hfd ? ' open' : '') + '><summary>✓ Erledigt (' + aus.length + ')</summary><div class="card hf-list">' + aus.map(row).join('') + '</div></details>' : '') +
     '<div class="card hf-set">' + F.sw('hfwall', this.onWall(), 'Fälliges am Wand-Tablet zeigen', 'Auf „Heute“ und bei den Aufgaben. Aus: Es steht nur auf den Handys der Eltern – am Tablet sehen es sonst auch Kinder und Besuch.') + '</div>' +
     '<p class="hint hf-foot">Erinnert wird morgens um 9 Uhr auf den Handys der Eltern. Die App rechnet nur mit euren Angaben – maßgeblich ist, was auf dem Beleg steht.</p>', two = UI.wide && !!a;
@@ -33170,6 +33189,66 @@ const Aw = {
 };
 ACT.awNeu = () => Url.gate(() => Aw.form(null));
 ACT.awEdit = a => Url.gate(() => { const e = Aw.alle().find(x => x.id === a.dataset.id); if (e) Aw.form(e); });
+
+/* ===== Jahreszeiten-Liste (Abschnitt im Reiter „Haus“ des Familien-Büros): zweimal im Jahr kommen die Aufgaben rund ums Haus von selbst – zum richtigen Wetter =====
+   Winter: sobald die Vorhersage zwischen Oktober und Dezember den ersten Frost zeigt (spätestens am 15. November).
+   Frühjahr: ab Mitte März, sobald in der Vorhersage kein Frost mehr steht (spätestens am 20. April).
+   Die Aufgaben landen als einmalige Aufgaben bei „Aufgaben“ (zu erledigen binnen zwei Wochen). Jede hat eine feste Kennung je Saison: Sehen zwei Geräte den Frost gleichzeitig, entsteht trotzdem nichts doppelt.
+   set/jz { on: 1 | 0, w: { <id>: { t, ic, m: Person | '' } }, f: { … } (fehlt = eingebaute Liste), lw: Jahr, für das der Winter angelegt ist, lf: Jahr fürs Frühjahr } */
+const JZ_DEF = {
+  w: [['🚰', 'Außenwasser abstellen und Leitung leeren'], ['🪣', 'Gartenschlauch und Regentonne leeren'], ['🪑', 'Gartenmöbel und Polster reinholen'], ['⛱️', 'Markisen prüfen und einfahren'], ['🛞', 'Winterreifen aufziehen'], ['❄️', 'Streugut und Schneeschieber bereitstellen'], ['♨️', 'Heizkörper entlüften'], ['🚗', 'Frostschutz und Scheibenwasser im Auto prüfen'], ['🪴', 'Empfindliche Pflanzen reinholen oder abdecken'], ['🍂', 'Dachrinne vom Laub befreien']],
+  f: [['🚰', 'Außenwasser wieder aufdrehen'], ['🪑', 'Gartenmöbel rausstellen und abwischen'], ['🛞', 'Sommerreifen aufziehen'], ['⛱️', 'Markisen prüfen'], ['🧹', 'Terrasse und Wege reinigen'], ['🌱', 'Rasen vertikutieren und düngen'], ['🪟', 'Fenster putzen'], ['🪴', 'Pflanzen wieder rausstellen'], ['🔥', 'Grill startklar machen'], ['🌿', 'Dachrinne prüfen']]
+};
+const JZ_N = { w: ['❄️', 'Winterfest', 'kommt beim ersten Frost im Herbst'], f: ['🌷', 'Frühjahr', 'kommt, wenn kein Frost mehr angesagt ist'] };
+const Jz = {
+  cfg() { const c = setting('jz', null); return c && typeof c === 'object' ? c : {}; },
+  an() { return this.cfg().on !== 0; },
+  liste(k) { const c = this.cfg()[k]; return c && typeof c === 'object' ? Object.entries(c).map(([id, x]) => ({ id, ...x })).filter(x => x && x.t).sort((a, b) => (a.o ?? 0) - (b.o ?? 0)) : JZ_DEF[k].map(([ic, t], i) => ({ id: 'd' + i, ic, t, o: i, m: '' })); },
+  /* Frost in den nächsten Tagen? true / false – oder null, wenn das Wetter nicht bekannt ist */
+  frost(tage, td = Dt.today()) { if (typeof Wx === 'undefined' || !Wx.ok() || Date.now() - (+Wx.d.at || 0) > 12 * 36e5) return null; let n = 0, kalt = false; for (let i = 0; i < tage; i++) { const w = Wx.d.days[Dt.add(td, i)]; if (!w) continue; n++; if (w.lo <= 0) kalt = true; } return n >= Math.min(tage, 5) ? kalt : null; },
+  /* welche Liste ist jetzt fällig? → 'w' | 'f' | '' */
+  faellig(td = Dt.today(), frost7 = this.frost(7, td), frost14 = this.frost(14, td)) {
+    const c = this.cfg(), y = td.slice(0, 4), md = td.slice(5); if (!this.an()) return '';
+    if (md >= '10-01' && md <= '12-31' && String(c.lw || '') !== y && (frost7 === true || md >= '11-15')) return 'w';
+    if (md >= '03-15' && md <= '05-31' && String(c.lf || '') !== y && (frost14 === false || md >= '04-20')) return 'f';
+    return '';
+  },
+  /* legt die Aufgaben an (feste Kennung je Saison) und merkt sich das Jahr */
+  anlegen(k, td = Dt.today()) {
+    const y = td.slice(0, 4), L = this.liste(k), u = { ['set/jz/l' + k]: +y }, ps = M.parents().map(m => m.id);
+    L.forEach((x, i) => { u['tk/jz' + k + y + '_' + x.id] = { t: x.t, ic: x.ic || JZ_N[k][0], k: 'o', d: Dt.add(td, 14), bis: 1, p: 0, m: x.m && M.get(x.m) ? [x.m] : ps, o: 900 + i, jz: k + y, at: Date.now() }; });
+    Store.upd('', u); Log.add('Jahreszeiten-Liste „' + JZ_N[k][1] + '“ angelegt: ' + L.length + ' Aufgaben'); return L.length;
+  },
+  pruef() { if (!Store.ready || !D.fk || (typeof Gast !== 'undefined' && Gast.ich()) || isCar()) return; const k = this.faellig(); if (!k) return; const n = this.anlegen(k); if (!D.kids && !isWall()) toast(JZ_N[k][0] + ' ' + (k === 'w' ? 'Es wird frostig' : 'Der Frost ist vorbei') + ': ' + plural(n, 'Aufgabe', 'Aufgaben') + ' fürs Haus stehen jetzt bei „Aufgaben“.', { ms: 8000 }); },
+  offen(k) { const y = Dt.today().slice(0, 4); return Tk.all().filter(t => t.jz === k + y && !(t.x && Object.keys(t.x).length)).length; },
+  teil() {
+    if (isCar()) return ''; const c = this.cfg(), y = Dt.today().slice(0, 4);
+    return '<h5 class="mh">Jahreszeiten-Liste</h5><div class="card jz-c">' + F.sw('jzon', this.an(), 'Aufgaben kommen von selbst', 'Im Herbst beim ersten Frost, im Frühjahr, wenn er vorbei ist.') +
+      ['w', 'f'].map(k => { const n = this.liste(k).length, da = String(c['l' + k] || '') === y, off = da ? this.offen(k) : 0; return '<div class="jz-z"><span class="jz-e">' + JZ_N[k][0] + '</span><span class="jz-t"><b>' + JZ_N[k][1] + ' · ' + plural(n, 'Aufgabe', 'Aufgaben') + '</b><small>' + (da ? (off ? 'Für ' + y + ' angelegt · noch ' + off + ' offen' : 'Für ' + y + ' angelegt') : JZ_N[k][2]) + '</small></span><button type="button" class="btn ghost sm" data-act="jzAuf" data-k="' + k + '">Ansehen</button></div>'; }).join('') + '</div>';
+  },
+  zeig(k) {
+    const P = M.people(), body = () => { const L = this.liste(k), y = Dt.today().slice(0, 4), da = String(this.cfg()['l' + k] || '') === y;
+      return '<p class="hint">' + JZ_N[k][0] + ' ' + (k === 'w' ? 'Diese Aufgaben kommen im Herbst, sobald die Vorhersage den ersten Frost zeigt – spätestens Mitte November.' : 'Diese Aufgaben kommen im Frühjahr, sobald kein Frost mehr angesagt ist – spätestens am 20. April.') + ' Sie stehen dann zwei Wochen lang bei „Aufgaben“.</p>' +
+        '<div class="jz-l">' + L.map(x => '<div class="jz-i" data-id="' + x.id + '"><span>' + esc(x.ic || JZ_N[k][0]) + '</span><b>' + esc(x.t) + '</b><select class="inp" aria-label="Wer macht das?">' + [['', 'Eltern']].concat(P.map(m => [m.id, m.n])).map(([v, t]) => '<option value="' + v + '"' + ((x.m || '') === v ? ' selected' : '') + '>' + esc(t) + '</option>').join('') + '</select><button type="button" class="ib" data-x="weg" aria-label="' + esc(x.t) + ' entfernen">' + ic('trash') + '</button></div>').join('') + '</div>' +
+        '<form class="jz-n"><input class="inp" name="t" maxlength="60" autocomplete="off" placeholder="Eigene Aufgabe, z. B. Pool abdecken"><button class="btn ghost">' + ic('plus') + '</button></form>' +
+        '<div class="row end wrap"><button type="button" class="btn ghost" data-x="std">Auf Standard zurück</button><button type="button" class="btn pri" data-x="jetzt">' + (da ? 'Noch einmal anlegen' : 'Jetzt schon anlegen') + '</button></div>'; };
+    const sh = Sheet.open({ title: JZ_N[k][0] + ' ' + JZ_N[k][1], cls: 'jz-sh', html: body() }), neu = () => { sh.body.innerHTML = body(); };
+    /* beim ersten Ändern wird aus der eingebauten Liste eine eigene */
+    const eigen = () => { const o = {}; this.liste(k).forEach((x, i) => { o[x.id] = { t: x.t, ic: x.ic || null, m: x.m || null, o: i }; }); return o; }, setz = o => { Store.set('set/jz/' + k, o); setTimeout(neu, 60); };
+    sh.el.addEventListener('click', ev => { const b = ev.target.closest('[data-x]'); if (!b) return; const x = b.dataset.x, row = b.closest('[data-id]');
+      Url.gate(async () => {
+        if (x === 'weg' && row) { const o = eigen(); delete o[row.dataset.id]; if (!Object.keys(o).length) { toast('Eine Aufgabe muss bleiben – oder oben den Schalter ausschalten', { bad: true }); return; } setz(o); }
+        else if (x === 'std') { Store.set('set/jz/' + k, null); setTimeout(neu, 60); toast('Wieder die eingebaute Liste'); }
+        else if (x === 'jetzt') { const n = this.anlegen(k); setTimeout(neu, 60); toast(plural(n, 'Aufgabe steht', 'Aufgaben stehen') + ' jetzt bei „Aufgaben“', { act: 'Ansehen', fn: () => { Sheet.closeAll(); UI.go('aufgaben'); } }); }
+      }); });
+    sh.el.addEventListener('change', ev => { const t = ev.target, row = t.closest('.jz-i'); if (!row || t.tagName !== 'SELECT') return; Url.gate(() => { const o = eigen(); if (o[row.dataset.id]) { o[row.dataset.id].m = t.value || null; setz(o); } }); });
+    sh.el.addEventListener('submit', ev => { ev.preventDefault(); const f = ev.target, t = f.t.value.trim(); if (!t) return; Url.gate(() => { const o = eigen(); o[uid()] = { t, ic: (typeof tkBild === 'function' && tkBild(t)) || null, m: null, o: Object.keys(o).length }; setz(o); }); });
+  },
+  init() { setTimeout(() => this.pruef(), 25000); setInterval(() => { try { this.pruef(); } catch (e) { Log.add('Jahreszeiten-Liste: ' + e.message); } }, 3 * 36e5); }
+};
+ACT.jzAuf = a => Url.gate(() => Jz.zeig(a.dataset.k === 'f' ? 'f' : 'w'));
+document.addEventListener('change', e => { const t = e.target; if (t && t.name === 'jzon' && t.closest('.jz-c')) Url.gate(() => { Store.set('set/jz/on', t.checked ? 1 : 0); toast(t.checked ? 'Die Listen kommen von selbst' : 'Ausgeschaltet – es kommt nichts von selbst'); }); });
+Jz.init();
 
 /* ===== Zähler rechnen (Ergänzung zu 89k_haus.js): Verbrauch in Euro, Vergleich mit dem Vorjahr, Abschlag prüfen, Abrechnung per Foto oder PDF einlesen =====
    Zusätzliche Felder an hz/<id>:
@@ -33500,6 +33579,94 @@ document.addEventListener('chips', e => {
   Sh.wegLine = function () { return w0.call(this) + Schein.wegLine(); };
   if (typeof Weg !== 'undefined') { const b0 = Weg.banner; Weg.banner = function () { return b0.call(this) + (UI.cur === 'heute' ? Schein.banner() : ''); }; }
 }
+
+/* ===== Garten & Balkon (unter „Mehr“): was bei euch wächst – im Garten, auf dem Balkon oder als Kräuter am Fenster – und was diesen Monat dafür zu tun ist. Dazu jeden Tag ein Gieß-Hinweis nach dem Wetter. =====
+   ga/p/<id> { a: Art aus der Liste (GA_P) | '' = eigene, t: eigener Name, o: 'g' Garten | 'b' Balkon & Kübel | 'k' Kräuter & Fensterbank, n: Notiz, at }
+   ga/d/<JJJJ-MM>/<Pflanze>_<Nr> = erledigt am
+   Die Hinweise sind allgemeine Gartenregeln für Mitteleuropa – je nach Lage und Wetter verschiebt sich alles um ein paar Wochen. Gespeichert wird nur, was ihr eintragt. */
+const GA_O = { g: ['🌳', 'Garten'], b: ['🪴', 'Balkon & Kübel'], k: ['🌿', 'Kräuter & Fensterbank'] };
+/* [Schlüssel, Bild, Name, üblicher Ort, Durst 1 wenig … 3 viel, 1 = verträgt keinen Frost, { Monat: [was zu tun ist] }] */
+const GA_P = [
+  ['rasen', '🌱', 'Rasen', 'g', 2, 0, { 3: ['Ersten Schnitt machen, sobald er wächst'], 4: ['Vertikutieren und düngen', 'Kahle Stellen nachsäen'], 5: ['Einmal die Woche mähen'], 6: ['Mähen – bei Hitze etwas länger stehen lassen', 'Bei Trockenheit selten, aber gründlich wässern'], 7: ['Mähen, bei Hitze nicht zu kurz'], 8: ['Mähen, bei Trockenheit gründlich wässern'], 9: ['Herbstdünger geben, kahle Stellen nachsäen'], 10: ['Letzter Schnitt', 'Laub abrechen'], 11: ['Laub vom Rasen holen'] }],
+  ['hecke', '🌳', 'Hecke', 'g', 1, 0, { 2: ['Kräftiger Rückschnitt nur bis Ende Februar (danach brüten Vögel)'], 6: ['Formschnitt nach dem ersten Austrieb – vorher nach Nestern schauen'], 8: ['Zweiter leichter Formschnitt'], 10: ['Laub unter der Hecke liegen lassen'] }],
+  ['rosen', '🌹', 'Rosen', 'g', 2, 0, { 3: ['Zurückschneiden, wenn die Forsythien blühen'], 4: ['Düngen'], 6: ['Verblühtes abschneiden', 'Nach der ersten Blüte noch einmal düngen'], 7: ['Verblühtes abschneiden'], 8: ['Verblühtes abschneiden – ab jetzt nicht mehr düngen'], 11: ['Anhäufeln als Winterschutz'] }],
+  ['lavendel', '💜', 'Lavendel', 'g', 1, 0, { 3: ['Um ein Drittel zurückschneiden – nicht ins alte Holz'], 7: ['Nach der Blüte die Blütenstiele abschneiden'], 8: ['Blütenstiele abschneiden, falls noch nicht geschehen'] }],
+  ['hortensie', '💠', 'Hortensie', 'g', 3, 0, { 3: ['Nur alte Blüten und Erfrorenes abschneiden (Bauernhortensie)'], 4: ['Düngen'], 6: ['Viel gießen'], 7: ['Viel gießen'], 8: ['Viel gießen'], 11: ['Im Kübel: frostgeschützt stellen'] }],
+  ['obst', '🍎', 'Obstbaum', 'g', 1, 0, { 2: ['Winterschnitt an frostfreien Tagen'], 3: ['Baumscheibe lockern, Kompost geben'], 6: ['Zu dichten Fruchtbehang ausdünnen'], 8: ['Frühe Sorten ernten', 'Fallobst aufsammeln'], 9: ['Ernten', 'Fallobst aufsammeln'], 10: ['Späte Sorten ernten und einlagern'], 11: ['Leimringe gegen Frostspanner anbringen'] }],
+  ['beeren', '🫐', 'Beerensträucher', 'g', 2, 0, { 2: ['Alte Triebe bodennah herausschneiden'], 4: ['Mulchen und düngen'], 6: ['Ernten, bei Trockenheit gießen'], 7: ['Ernten', 'Abgetragene Himbeerruten herausschneiden'], 8: ['Nach der Ernte auslichten'] }],
+  ['erdbeere', '🍓', 'Erdbeeren', 'g', 2, 0, { 3: ['Altes Laub entfernen, düngen'], 5: ['Stroh unterlegen, Netz gegen Vögel'], 6: ['Ernten'], 7: ['Nach der Ernte Laub stutzen und düngen', 'Ausläufer für neue Pflanzen abnehmen'], 8: ['Neue Pflanzen setzen'] }],
+  ['tomate', '🍅', 'Tomaten', 'b', 3, 1, { 3: ['Auf der Fensterbank vorziehen'], 4: ['Jungpflanzen umtopfen und hell stellen'], 5: ['Nach den Eisheiligen (Mitte Mai) raus', 'Stützen anbringen'], 6: ['Seitentriebe ausgeizen', 'Wöchentlich düngen, nur unten gießen'], 7: ['Ausgeizen, düngen, gleichmäßig gießen'], 8: ['Ernten', 'Neue Blüten oben ausbrechen – sie reifen nicht mehr'], 9: ['Ernten', 'Grüne Früchte vor dem ersten Frost reinholen'] }],
+  ['gurke', '🥒', 'Gurken', 'g', 3, 1, { 4: ['Drinnen vorziehen'], 5: ['Nach den Eisheiligen auspflanzen'], 6: ['Hochbinden, gleichmäßig gießen'], 7: ['Regelmäßig ernten, düngen'], 8: ['Regelmäßig ernten'] }],
+  ['paprika', '🫑', 'Paprika & Chili', 'b', 2, 1, { 2: ['Auf der Fensterbank aussäen'], 4: ['Umtopfen'], 5: ['Nach den Eisheiligen raus, an einen warmen Platz'], 6: ['Erste Blüte ausbrechen, düngen'], 7: ['Düngen, gleichmäßig gießen'], 8: ['Ernten'], 9: ['Ernten, vor dem Frost reinholen'] }],
+  ['zucchini', '🥬', 'Zucchini & Kürbis', 'g', 3, 1, { 4: ['Drinnen vorziehen'], 5: ['Nach den Eisheiligen auspflanzen'], 6: ['Viel gießen, düngen'], 7: ['Jung ernten – dann kommen mehr'], 8: ['Ernten'], 9: ['Kürbisse ernten, wenn der Stiel verholzt'] }],
+  ['salat', '🥗', 'Salat & Radieschen', 'g', 2, 0, { 3: ['Unter Vlies aussäen'], 4: ['Alle zwei Wochen nachsäen'], 5: ['Nachsäen, ernten'], 6: ['Ernten, bei Hitze schattieren'], 8: ['Herbstsalate und Feldsalat säen'], 9: ['Feldsalat säen'] }],
+  ['moehre', '🥕', 'Möhren & Wurzelgemüse', 'g', 2, 0, { 3: ['Aussäen'], 4: ['Aussäen, feucht halten'], 5: ['Vereinzeln'], 7: ['Ernten'], 8: ['Ernten'], 9: ['Ernten und einlagern'] }],
+  ['hochbeet', '🧺', 'Hochbeet & Gemüsebeet', 'g', 2, 0, { 2: ['Plan machen, Saatgut besorgen'], 3: ['Erde auffüllen, Kompost einarbeiten', 'Erste Aussaaten unter Vlies'], 5: ['Nach den Eisheiligen das Wärmeliebende setzen'], 6: ['Gießen, mulchen, Unkraut zupfen'], 7: ['Ernten und Lücken nachsäen'], 8: ['Ernten, Herbstgemüse säen'], 10: ['Abräumen, mit Laub oder Gründüngung bedecken'] }],
+  ['basilikum', '🌿', 'Basilikum', 'k', 3, 1, { 4: ['Auf der Fensterbank aussäen'], 5: ['Erst ab Mitte Mai nach draußen'], 6: ['Triebspitzen ernten, nicht einzelne Blätter', 'Von unten gießen'], 7: ['Triebspitzen ernten, Blüten ausbrechen'], 8: ['Ernten, Blüten ausbrechen'], 9: ['Vor kühlen Nächten reinholen'] }],
+  ['petersilie', '🌿', 'Petersilie', 'k', 2, 0, { 3: ['Aussäen – sie keimt langsam'], 5: ['Äußere Stiele ernten'], 6: ['Ernten, gleichmäßig feucht halten'], 7: ['Ernten'], 8: ['Für den Winter im Topf aussäen'] }],
+  ['schnittlauch', '🌿', 'Schnittlauch', 'k', 2, 0, { 3: ['Alten Horst teilen und neu setzen'], 4: ['Ernten: zwei Finger über dem Boden abschneiden'], 5: ['Ernten, Blüten sind essbar'], 6: ['Ernten, düngen'], 10: ['Einen Topf für die Fensterbank ausgraben'] }],
+  ['minze', '🌿', 'Minze & Melisse', 'k', 3, 0, { 4: ['Im Topf halten – sie wuchert sonst'], 6: ['Vor der Blüte ernten'], 7: ['Kräftig zurückschneiden, treibt neu aus'], 9: ['Zum Trocknen ernten'] }],
+  ['rosmarin', '🌿', 'Rosmarin & Thymian', 'k', 1, 0, { 4: ['Nach dem Frost leicht zurückschneiden'], 6: ['Ernten, wenig gießen'], 7: ['Ernten'], 8: ['Ernten, nicht mehr düngen'], 11: ['Rosmarin im Topf hell und kühl überwintern'] }],
+  ['geranie', '🌺', 'Geranien & Balkonblumen', 'b', 3, 1, { 2: ['Überwinterte Pflanzen zurückschneiden und heller stellen'], 4: ['Kästen vorbereiten, frische Erde'], 5: ['Nach den Eisheiligen bepflanzen'], 6: ['Verblühtes ausputzen, wöchentlich düngen'], 7: ['Täglich gießen, düngen, ausputzen'], 8: ['Täglich gießen, düngen, ausputzen'], 10: ['Vor dem Frost reinholen oder abräumen'] }],
+  ['kuebel', '🫒', 'Kübelpflanzen (Oleander, Olive, Zitrus)', 'b', 2, 1, { 3: ['Umtopfen, zurückschneiden'], 5: ['Nach den Eisheiligen raus – erst in den Halbschatten'], 6: ['Düngen, regelmäßig gießen'], 7: ['Düngen, bei Hitze täglich gießen'], 8: ['Düngen bis Ende August'], 10: ['Vor dem ersten Frost ins Winterquartier'], 12: ['Im Winterquartier wenig gießen, auf Schädlinge schauen'] }],
+  ['zwiebel', '🌷', 'Tulpen & Frühblüher', 'g', 1, 0, { 4: ['Verblühtes abschneiden, Laub stehen lassen'], 5: ['Laub erst entfernen, wenn es gelb ist'], 9: ['Zwiebeln setzen'], 10: ['Zwiebeln setzen – doppelt so tief, wie sie dick sind'] }],
+  ['stauden', '🌼', 'Stauden & Blumenbeet', 'g', 2, 0, { 3: ['Altes Laub abschneiden, Kompost geben'], 4: ['Zu große Stauden teilen'], 6: ['Verblühtes abschneiden – viele blühen dann noch einmal'], 7: ['Hohe Stauden stützen, gießen'], 9: ['Neue Stauden pflanzen'], 11: ['Samenstände für die Vögel stehen lassen'] }],
+  ['zimmer', '🪴', 'Zimmerpflanzen', 'k', 2, 1, { 3: ['Umtopfen, ab jetzt wieder düngen'], 5: ['Blätter abstauben oder abduschen'], 7: ['Vor praller Mittagssonne schützen'], 10: ['Weniger gießen, nicht mehr düngen'], 12: ['Von der Heizung wegrücken, Luft befeuchten'] }],
+  ['kompost', '♻️', 'Kompost', 'g', 1, 0, { 3: ['Reifen Kompost sieben und verteilen'], 5: ['Rasenschnitt nur dünn und gemischt einfüllen'], 7: ['Bei Trockenheit wässern'], 10: ['Umsetzen, Laub schichtweise dazugeben'] }]
+];
+const Ga = {
+  art(k) { return GA_P.find(x => x[0] === k) || null; },
+  alle() { return Object.entries(getP(S(), 'ga/p') || {}).map(([id, v]) => { const a = v && this.art(v.a); return v ? { id, ...v, e: a ? a[1] : '🌱', nm: v.t || (a ? a[2] : 'Pflanze'), o: GA_O[v.o] ? v.o : a ? a[3] : 'g', durst: a ? a[4] : 2, zart: a ? a[5] : 0 } : null; }).filter(Boolean).sort((a, b) => (a.at || 0) - (b.at || 0)); },
+  /* was in diesem Monat ansteht: [{ p: Pflanze, i: Nummer, t: Text, k: Kennung, dn: erledigt }] */
+  monat(ym = Dt.today().slice(0, 7)) { const m = +ym.slice(5), D1 = getP(S(), 'ga/d/' + ym) || {}, L = []; for (const p of this.alle()) { const a = this.art(p.a); ((a && a[6][m]) || []).forEach((t, i) => L.push({ p, i, t, k: p.id + '_' + i, dn: !!D1[p.id + '_' + i] })); } return L; },
+  /* Gieß-Hinweis für heute nach dem Wetter → { e, t, s } oder null, wenn nichts wächst */
+  giessen(td = Dt.today(), wx) {
+    const P = this.alle(); if (!P.length) return null; const w = wx !== undefined ? wx : (typeof Wx !== 'undefined' && Wx.ok() ? Wx.d.days[td] : null), mo = +td.slice(5, 7), drin = P.filter(p => p.o === 'k'), topf = P.filter(p => p.o === 'b'), beet = P.filter(p => p.o === 'g');
+    const N = l => joinDe(l.slice(0, 3).map(p => p.nm)) + (l.length > 3 ? ' und mehr' : ''), frostN = (() => { if (wx !== undefined) return w && w.frost; if (typeof Wx === 'undefined' || !Wx.ok()) return false; for (let i = 0; i < 3; i++) { const x = Wx.d.days[Dt.add(td, i)]; if (x && x.lo <= 0) return true; } return false; })();
+    const zart = P.filter(p => p.zart && p.o !== 'k');
+    if (frostN && zart.length && mo >= 3 && mo <= 11) return { e: '❄️', t: 'Frost angesagt', s: N(zart) + ' reinholen oder abdecken.' };
+    if (mo <= 2 || mo === 12 || mo === 11) return { e: '🌙', t: 'Winterruhe', s: (drin.length ? N(drin) + ' nur sparsam gießen. ' : '') + (topf.length || beet.length ? 'Draußen höchstens Immergrünes an frostfreien Tagen.' : '') };
+    if (!w) return { e: '💧', t: 'Gießen nach Gefühl', s: 'Das Wetter ist gerade nicht bekannt – Fingerprobe: Ist die Erde zwei Zentimeter tief trocken, gießen.' };
+    if (w.pp != null && w.pp >= 60) return { e: '🌧️', t: 'Heute gießt der Regen', s: (beet.length ? 'Im Garten nichts tun. ' : '') + (topf.length || drin.length ? 'Unter Dach und drinnen trotzdem prüfen: ' + N(topf.concat(drin)) + '.' : '') };
+    if (w.hi >= 28) return { e: '🥵', t: 'Heiß: früh morgens oder abends gießen', s: (topf.length ? N(topf) + ' täglich, bei praller Sonne auch zweimal. ' : '') + (beet.filter(p => p.durst >= 2).length ? 'Im Garten durchdringend: ' + N(beet.filter(p => p.durst >= 2)) + '.' : '') };
+    if (w.hi >= 20 && (w.pp == null || w.pp < 40)) { const d = P.filter(p => p.durst >= 3 || p.o === 'b'); return { e: '💧', t: 'Warm und trocken: heute gießen', s: d.length ? N(d) + '.' : 'Vor allem Töpfe und frisch Gepflanztes.' }; }
+    return { e: '🌤️', t: 'Heute reicht die Fingerprobe', s: (topf.length || drin.length ? 'Töpfe prüfen: ' + N(topf.concat(drin)) + '.' : 'Im Beet ist noch genug Feuchte.') };
+  },
+  kann() { return !isCar() && !Kids.on(); },
+  karte() { const g = this.giessen(); if (!g || !this.kann()) return ''; const off = this.monat().filter(x => !x.dn).length; return '<button type="button" class="card ga-h" data-act="go" data-v="garten"><span class="ga-he">' + g.e + '</span><span class="ga-ht"><b>' + esc(g.t) + '</b><small>' + esc(g.s) + (off ? ' · ' + plural(off, 'Arbeit', 'Arbeiten') + ' diesen Monat' : '') + '</small></span></button>'; },
+  neu() {
+    const body = o => '<p class="hint">Wo wächst es?</p>' + F.seg('o', Object.entries(GA_O).map(([k, v]) => [k, v[0] + ' ' + v[1]]), o) + '<div class="ga-w">' + GA_P.slice().sort((a, b) => (a[3] === o ? 0 : 1) - (b[3] === o ? 0 : 1)).map(a => '<button type="button" class="chip" data-a="' + a[0] + '">' + a[1] + ' ' + esc(a[2]) + '</button>').join('') + '</div>' +
+      '<form class="ga-e"><input class="inp" name="t" maxlength="40" autocomplete="off" placeholder="Etwas anderes, z. B. Feigenbaum"><button class="btn ghost">' + ic('plus') + '</button></form><p class="hint">Antippen fügt hinzu. Für die Arten aus der Liste kennt die App die Arbeiten im Jahr; Eigenes steht dabei und bekommt den Gieß-Hinweis.</p>';
+    let o = 'g'; const sh = Sheet.open({ title: '🌱 Was wächst bei euch?', cls: 'ga-n', html: body(o) }), dazu = (a, t) => { Store.set('ga/p/' + uid(), { a: a || null, t: t || null, o, at: Date.now() }); Snd.ok(); toast((t || this.art(a)[2]) + ' ist dabei ✓', { id: 'gadz' }); };
+    sh.el.addEventListener('click', ev => { const c = ev.target.closest('.chip'); if (!c) return; if (c.dataset.v && c.closest('[data-f="o"]')) { o = c.dataset.v; sh.body.innerHTML = body(o); return; } if (c.dataset.a) dazu(c.dataset.a, ''); });
+    sh.el.addEventListener('submit', ev => { ev.preventDefault(); const t = ev.target.t.value.trim(); if (!t) return; dazu('', t); ev.target.t.value = ''; });
+  },
+  blatt(id) {
+    const p = this.alle().find(x => x.id === id); if (!p) return; const a = this.art(p.a), mo = +Dt.today().slice(5, 7);
+    const jahr = a ? '<div class="ga-j">' + Object.keys(a[6]).map(Number).sort((x, y) => x - y).map(m => '<div class="' + (m === mo ? 'on' : '') + '"><b>' + Dt.MONS[m - 1] + '</b><span>' + a[6][m].map(esc).join(' · ') + '</span></div>').join('') + '</div>' : '<p class="hint">Für Eigenes kennt die App keine Monatsarbeiten. Der Gieß-Hinweis gilt trotzdem.</p>';
+    const sh = Sheet.open({ title: p.e + ' ' + esc(p.nm), small: true, cls: 'ga-b', html: '<label class="lbl">Steht</label>' + F.seg('o', Object.entries(GA_O).map(([k, v]) => [k, v[0] + ' ' + v[1]]), p.o) + '<label class="lbl">Durchs Jahr</label>' + jahr + '<div class="row end"><button type="button" class="btn danger" data-x="del">Entfernen</button></div>' });
+    sh.el.addEventListener('click', ev => { const c = ev.target.closest('[data-f="o"] .chip'); if (c) { Store.set('ga/p/' + id + '/o', c.dataset.v); for (const x of $$('[data-f="o"] .chip', sh.el)) { x.classList.toggle('on', x === c); x.setAttribute('aria-pressed', String(x === c)); } return; }
+      if (ev.target.closest('[data-x="del"]')) { const alt = getP(S(), 'ga/p/' + id); Store.set('ga/p/' + id, null); sh.close(); toast('„' + esc(p.nm) + '“ entfernt', { act: 'Rückgängig', fn: () => Store.set('ga/p/' + id, alt) }); } });
+  }
+};
+V.garten = {
+  title() { return backBtn() + '<h2>Garten & Balkon</h2>'; },
+  tools() { return Ga.kann() ? '<button class="btn pri sm" data-act="gaNeu">' + ic('plus') + ' Pflanze</button>' : ''; },
+  render() {
+    const P = Ga.alle(), td = Dt.today(), ym = td.slice(0, 7);
+    if (!P.length) return '<div class="empty big"><div class="hh-ill">🌿</div><p>Was wächst bei euch – im Garten, auf dem Balkon oder als Kräuter am Fenster?</p><p class="hint">Einmal antippen, was ihr habt. Die App sagt jeden Monat, was dran ist, und jeden Tag, ob gegossen werden muss.</p><button class="btn pri" data-act="gaNeu">' + ic('plus') + ' Pflanzen wählen</button></div>';
+    const g = Ga.giessen(), L = Ga.monat(ym), nx = Hf.addM(ym + '-01', 1).slice(0, 7), N = Ga.monat(nx);
+    const zeile = x => '<label class="ga-z' + (x.dn ? ' dn' : '') + '"><input type="checkbox" data-gk="' + x.k + '"' + (x.dn ? ' checked' : '') + '><span class="ga-ze">' + x.p.e + '</span><span class="ga-zt"><b>' + esc(x.t) + '</b><small>' + esc(x.p.nm) + ' · ' + GA_O[x.p.o][1] + '</small></span></label>';
+    return '<div class="ga">' + (g ? '<div class="card ga-g"><span>' + g.e + '</span><div><b>' + esc(g.t) + '</b><small>' + esc(g.s) + '</small></div></div>' : '') +
+      '<h5 class="mh">Im ' + ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'][+ym.slice(5) - 1] + '</h5>' + (L.length ? '<div class="card ga-l">' + L.filter(x => !x.dn).concat(L.filter(x => x.dn)).map(zeile).join('') + '</div>' : '<p class="hint">Diesen Monat ist für eure Pflanzen nichts Besonderes dran.</p>') +
+      (N.length ? '<details class="ga-nx"><summary>Nächsten Monat (' + N.length + ')</summary><div class="card ga-l">' + N.map(x => '<div class="ga-z"><span class="ga-ze">' + x.p.e + '</span><span class="ga-zt"><b>' + esc(x.t) + '</b><small>' + esc(x.p.nm) + '</small></span></div>').join('') + '</div></details>' : '') +
+      Object.keys(GA_O).map(o => { const l = P.filter(p => p.o === o); return l.length ? '<h5 class="mh">' + GA_O[o][0] + ' ' + GA_O[o][1] + '</h5><div class="ga-p">' + l.map(p => '<button type="button" class="chip" data-act="gaAuf" data-id="' + p.id + '">' + p.e + ' ' + esc(p.nm) + '</button>').join('') + '</div>' : ''; }).join('') +
+      '<p class="hint hf-foot">Allgemeine Gartenregeln – je nach Lage und Wetter verschiebt sich alles um ein paar Wochen. Das Wetter kommt für den Ort aus den Einstellungen.</p></div>';
+  }
+};
+ACT.gaNeu = () => Ga.neu();
+ACT.gaAuf = a => Ga.blatt(a.dataset.id);
+document.addEventListener('change', e => { const t = e.target; if (t && t.dataset && t.dataset.gk && t.closest('.ga-l')) Store.set('ga/d/' + Dt.today().slice(0, 7) + '/' + t.dataset.gk, t.checked ? Date.now() : null); });
 
 /* ===== Zustand der App (Dauerlauf) =====
    Damit der Familienplaner über Jahre läuft, ohne dass jemand nachsehen muss: Diese Prüfung schaut regelmäßig auf alles, was ablaufen, volllaufen oder
