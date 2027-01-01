@@ -2966,7 +2966,7 @@ body.oma #rail,body.oma #tabs,body.oma #top,body.oma #fab,body.oma #netpill{disp
 </style>
 </head>
 <body>
-<!-- Familienplaner · Version 2.15.1 · Stand 01.01.2027 06:34 -->
+<!-- Familienplaner · Version 2.15.2 · Stand 01.01.2027 06:42 -->
 <div class="app"><nav id="rail"></nav><div id="main"><header id="top"></header><section id="view"></section><nav id="tabs"></nav></div></div>
 <button id="fab" aria-label="Neu" style="display:none"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
 <div id="sheets"></div><div id="toasts"></div>
@@ -3089,7 +3089,7 @@ Huelle.vorab();
 
 'use strict';
 /* ===== Familienplaner · Kern ===== */
-const APP_V = '2.15.1', APP_STAND = '01.01.2027 06:34', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
+const APP_V = '2.15.2', APP_STAND = '01.01.2027 06:42', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -4598,6 +4598,8 @@ const UI = {
     if (name === 'krank' || name === 'notfall') { p = { ...p, t: name === 'krank' ? 'k' : 'n' }; name = 'gesund'; }                 // und diese beiden im Bereich Gesundheit
     if (!V[name]) name = 'heute';
     if (name !== 'kameras' && typeof Cam !== 'undefined' && Cam.live) Cam.stop(true);
+    /* der Weg hierher: Der Zurück-Pfeil führt dorthin, wo man herkam – nicht stur zu „Mehr“ */
+    if (this.cur !== name && this.cur && V[this.cur] && !this._rueck) { const vw0 = $('#view'); (this.weg = this.weg || []).push({ n: this.cur, p: this.p, s: vw0 ? vw0.scrollTop : 0, k: typeof Kids !== 'undefined' && Kids.on() ? 1 : 0 }); if (this.weg.length > 30) this.weg.shift(); }
     if (this.cur !== name) { this.p = p; this.cur = name; this._scroll = 0; }
     else this.p = Object.assign(this.p, p);
     D.lastView = name; saveDev();
@@ -4767,12 +4769,18 @@ document.addEventListener('click', e => {
   if (a && !a.disabled) { const fn = ACT[a.dataset.act]; if (fn) { e.preventDefault(); try { fn(a, e); } catch (x) { Log.add('Aktion ' + a.dataset.act + ': ' + x.message); toast('Fehler: ' + esc(x.message), { bad: true }); } } }
 });
 
+/* zurück: die Seite, von der man kam, an der Stelle von vorhin. Ohne Weg (frisch geöffnet): „Mehr“ */
+ACT.zurueck = () => {
+  const w = UI.weg || []; const kid = typeof Kids !== 'undefined' && Kids.on() ? 1 : 0; let e = w.pop(); while (e && (e.n === UI.cur || !V[e.n] || e.k !== kid)) e = w.pop();      // im Kids-Modus nie zurück auf eine Seite der Eltern
+  UI._rueck = 1; try { if (e) { UI.go(e.n, { ...(e.p || {}), keep: 1 }); delete UI.p.keep; const vw = $('#view'); if (vw) vw.scrollTop = e.s || 0; } else UI.go('mehr'); } finally { UI._rueck = 0; }
+};
 ACT.go = a => {
   Sheet.closeAll(); const p = a.dataset.p ? JSON.parse(a.dataset.p) : {};
   if (typeof Bell !== 'undefined' && a.dataset.v !== 'kameras') Bell.userClose();                // wer vom Tür-Bild woanders hin tippt, hat es gesehen
   if (a.dataset.nav === 'kalender' && UI.cur === 'kalender') { p.d = Dt.today(); p.v = ''; UI._tgKey = null; }   // „Kalender“ antippen zeigt immer heute – auch wenn man schon dort ist und weggeblättert hat
   if (a.dataset.nav === 'aufgaben' && UI.cur === 'aufgaben') Object.assign(p, { mode: '', td: '', wk: '', mo: '', sd: '', wm: '' });      // noch mal „Aufgaben“ antippen: zurück zu heute
   UI.go(a.dataset.v, p);
+  if (a.dataset.nav) UI.weg = [];      /* unten oder links angetippt: von vorn */
 };
 ACT.emoPick = a => {
   const set = EMO[a.dataset.set] || EMO.aufgabe, inp = a.nextElementSibling;
@@ -14225,7 +14233,7 @@ function mehrBody() {
     '<p class="hint c">Familienplaner ' + APP_V + ' · Stand ' + APP_STAND + '</p>';
 }
 const backSet = () => '<button class="ib" data-act="go" data-v="einstellungen" aria-label="zurück">' + ic('l') + '</button>';
-const backBtn = () => '<button class="ib" data-act="go" data-v="mehr" aria-label="zurück">' + ic('l') + '</button>';
+const backBtn = () => '<button class="ib" data-act="zurueck" aria-label="zurück">' + ic('l') + '</button>';
 
 /* --- Stundenplan --- */
 V.stundenplan = {
