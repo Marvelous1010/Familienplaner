@@ -3053,10 +3053,11 @@ button.pty-q{border:0;background:none;padding:6px 2px;color:inherit;font-family:
 .kf-ai{margin:12px 0 6px;padding:4px 14px;border-radius:16px;border:1.5px solid color-mix(in srgb,var(--acc) 45%,var(--line));background:color-mix(in srgb,var(--acc) 9%,var(--card))}.kf-ai p{margin:9px 0 8px;display:flex;flex-direction:column;gap:3px}.kf-ai small{color:var(--ink2);font-size:13px;line-height:1.4}.kf-ai .btn{margin:0 0 10px}
 .kf-leer{text-align:center;padding:14px 8px 12px}.kf-leer b{font-size:22px}.kf-leer .hint{max-width:520px;margin:6px auto 0}.kf-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 16px}.kf-ka{display:flex;flex-direction:column;align-items:center;gap:4px;padding:16px 8px 14px;margin:0;text-align:center;hyphens:auto}.kf-ka i{font-style:normal;font-size:38px;line-height:1.1}.kf-ka b{font-size:15px;line-height:1.2}.kf-ka small{color:var(--ink2);font-size:12.5px;line-height:1.3}
 .kf-li em{font-style:normal;font-size:13px;font-weight:700;color:var(--acc);white-space:nowrap}.kf .mh{margin-top:6px}.kf-mit{margin:0 0 11px;font-size:13.5px;line-height:1.4;color:var(--ink2)}.kf-gz.fr small{color:var(--warn);font-weight:700}@media(max-width:560px){.kf-3{grid-template-columns:repeat(2,minmax(0,1fr))}.kf-3 .kf-ka:nth-child(3){grid-column:1/3}}
+#wz{position:fixed;left:-52px;top:0;z-index:93;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;pointer-events:none;opacity:0;background:var(--card);color:var(--ink2);box-shadow:0 4px 18px rgba(0,0,0,.28);border:1px solid var(--line)}#wz svg{width:24px;height:24px}#wz.da{opacity:1}#wz:not(.da){transition:opacity .15s,transform .15s}#wz.an{background:var(--acc);color:var(--accon);border-color:var(--acc)}
 </style>
 </head>
 <body>
-<!-- Familienplaner · Version 2.24.1 · Stand 01.01.2027 11:43 -->
+<!-- Familienplaner · Version 2.24.2 · Stand 01.01.2027 12:21 -->
 <div class="app"><nav id="rail"></nav><div id="main"><header id="top"></header><section id="view"></section><nav id="tabs"></nav></div></div>
 <button id="fab" aria-label="Neu" style="display:none"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
 <div id="sheets"></div><div id="toasts"></div>
@@ -3179,7 +3180,7 @@ Huelle.vorab();
 
 'use strict';
 /* ===== Familienplaner · Kern ===== */
-const APP_V = '2.24.1', APP_STAND = '01.01.2027 11:43', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
+const APP_V = '2.24.2', APP_STAND = '01.01.2027 12:21', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -4694,7 +4695,7 @@ const UI = {
     if (this.cur !== name) { this.p = p; this.cur = name; this._scroll = 0; }
     else this.p = Object.assign(this.p, p);
     D.lastView = name; saveDev();
-    this.render(); const vw = $('#view'); if (vw && !p.keep) vw.scrollTop = 0;
+    this.render(); const vw = $('#view'); if (vw && !p.keep) vw.scrollTop = 0; if (Zur.was()) Zur.halt();
   },
   render() {
     const v = V[this.cur]; if (!v) return; if (typeof Heim !== 'undefined' && Heim.zug && Date.now() - Heim.zug < 15000) { Heim.nach = 1; return; }      // gerade hängt ein Knopf am Finger: danach
@@ -4791,7 +4792,7 @@ const Sheet = {
     $('#sheets').appendChild(wrap); $('#sheets').classList.toggle('hi', !!$('#camlive.max,#camdash.full:not([hidden]),.gss'));      // über dem Kamera-Vollbild (Code eintragen, Eltern-PIN)
     const s = { el: wrap, body: $('.sh-body', wrap), onClose: o.onClose, onData: o.onData, close: (fromPop) => this.close(s, fromPop), set: (html) => { s.body.innerHTML = html; UI.blobs(s.body); } };
     $('.sheet-bg', wrap).onclick = () => s.close(); $('.sh-x', wrap).onclick = () => s.close();
-    this.stack.push(s); if (!(history.state && history.state.fpSheet)) { try { history.pushState({ fpSheet: 1 }, ''); } catch (e) { } }
+    this.stack.push(s); Zur.halt();
     requestAnimationFrame(() => wrap.classList.add('in'));
     UI.blobs(wrap); o.onMount && o.onMount(s);
     return s;
@@ -4805,8 +4806,7 @@ const Sheet = {
   top() { return this.stack[this.stack.length - 1]; },
   closeAll() { this.raus = true; try { while (this.stack.length) this.close(this.top()); } finally { this.raus = false; } }      // raus: Fenster, die sonst zu einem anderen zurückführen, bleiben jetzt zu
 };
-/* Zurück-Taste (Android) schließt das oberste Fenster */
-addEventListener('popstate', () => { const s = Sheet.top(), k = typeof Koch !== 'undefined' && Koch.el; if (s) { s.close(true); if (Sheet.stack.length || k) { try { history.pushState({ fpSheet: 1 }, ''); } catch (e) { } } } else if (k) Koch.zu(); });
+/* Zurück-Taste und Wischen: 40c_zurueck.js */
 addEventListener('keydown', e => { if (e.key === 'Escape' && Sheet.top()) Sheet.top().close(); });
 
 /* ===== Formular-Bausteine ===== */
@@ -4921,6 +4921,50 @@ const Lock = {
   lock() { this.until = 0; UI.status(); UI.refresh(); toast(ic('lock') + ' Gesperrt'); }
 };
 ACT.lockToggle = async () => { if (Lock.unlocked()) Lock.lock(); else await Lock.ask(); };
+
+/* ===== Zurück: vom linken Rand nach rechts wischen – und die Zurück-Taste (Android) =====
+   Beides tut dasselbe: erst schließt es, was obenauf liegt (Druck-Vorschau, Fenster, Kochen), sonst führt es dorthin, wohin auch der Pfeil oben links führt, und ohne Pfeil auf die Seite davor.
+   Im Kids-Modus, im Anruf und dort, wo der Finger schon etwas anderes tut (Regler, Zeichenfläche, Ladenplan, weitergeschobene Leisten), passiert nichts. */
+const Zur = {
+  R: 44, g: null,                                                      // R: so breit ist der Rand, an dem das Wischen anfängt
+  ruhe() { return (typeof Kids !== 'undefined' && Kids.on()) || (typeof Gast !== 'undefined' && Gast.ich()) || (typeof Ruf !== 'undefined' && !!Ruf.cur) || this.zu(); },
+  zu() { return typeof Sperre !== 'undefined' && !!Sperre.el; },                     // das Tablet ist gesperrt: dann auch keine Zurück-Taste
+  /* der sichtbare Pfeil der Seite (nicht der, der im Kalender eine Woche zurückblättert) */
+  pfeil() { return $$('#top .tt button[data-act]').find(b => /^zurück/i.test(b.getAttribute('aria-label') || '') && b.dataset.act !== 'calNav') || $('#view .lhead [data-act="lsBack"]'); },
+  /* was jetzt dran wäre → Funktion oder null */
+  was() {
+    if (this.zu()) return null; const p = document.getElementById('prn'); if (p) return () => p.querySelector('[data-x="0"]').click(); const s = Sheet.top(); if (s) return () => s.close(); if (typeof Koch !== 'undefined' && Koch.el) return () => Koch.zu(); if (this.ruhe()) return null; const b = this.pfeil(); if (b) return () => b.click(); return (UI.weg || []).some(e => e && V[e.n] && e.n !== UI.cur && !e.k) ? () => ACT.zurueck() : null;
+  },
+  tun() { const f = this.was(); if (!f) return false; const seite = !document.getElementById('prn') && !Sheet.top(); try { f(); } catch (e) { Log.add('Zurück: ' + e.message); } if (seite) { const v = $('#view'); try { v && v.animate && v.animate([{ transform: 'translateX(-22px)', opacity: .5 }, { transform: 'none', opacity: 1 }], { duration: 170, easing: 'ease-out' }); } catch (e) { } } return true; },
+  /* Zurück-Taste: Ein Eintrag im Verlauf fängt sie ab, solange es etwas zum Zurückgehen gibt. Als App auf dem iPhone gibt es keinen: Dort wischte das iPhone sonst selbst durch den Verlauf und käme uns in die Quere */
+  halt() { if (isIOS && isStandalone()) return; const s = history.state; if (s && (s.fpSheet || s.fpKids)) return; try { history.pushState({ fpSheet: 1 }, ''); } catch (e) { } },
+  taste() { if (this.zu()) return; const s = Sheet.top(); if (s) s.close(true); else this.tun(); if (this.was()) this.halt(); },
+
+  /* ---- Wischen ---- */
+  darf(z) {
+    if (!z || !z.closest || this.ruhe() || !(z.closest('#view,#top,#tabs,#rail,#sheets,#prn') || (typeof Koch !== 'undefined' && Koch.el && Koch.el.contains(z)))) return false;
+    for (let n = z; n && n !== document.body && n.nodeType === 1; n = n.parentElement) { if (n.matches('input[type=range],[data-nowisch]')) return false; const s = getComputedStyle(n); if (s.touchAction === 'none') return false; if (n.scrollLeft > 2 && n.scrollWidth > n.clientWidth + 2 && /auto|scroll/.test(s.overflowX)) return false; }
+    return true;
+  },
+  blase(y) { let b = document.getElementById('wz'); if (!b) { b = document.createElement('div'); b.id = 'wz'; b.setAttribute('aria-hidden', 'true'); b.innerHTML = ic('l'); document.body.appendChild(b); } b.style.top = Math.round(y - 24) + 'px'; return b; },
+  ab() { const b = document.getElementById('wz'); if (b) { b.classList.remove('da', 'an'); b.style.transform = ''; } this.g = null; },
+  start(e) { if (this.g) this.ab(); if (e.touches.length !== 1) return; const t = e.touches[0]; if (t.clientX > this.R || !this.darf(e.target) || !this.was()) return; this.g = { x: t.clientX, y: t.clientY, at: Date.now(), zieht: false }; },
+  zieh(e) {
+    const g = this.g; if (!g) return; if (e.touches.length !== 1) return this.ab(); const t = e.touches[0], dx = t.clientX - g.x, dy = t.clientY - g.y;
+    if (!g.zieht) { if (Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx)) { this.g = null; return; } if (dx < 12) return; g.zieht = true; this.blase(g.y).classList.add('da'); }
+    const b = document.getElementById('wz'); if (b) { b.style.transform = 'translateX(' + Math.round(Math.min(64, Math.max(0, dx) * .8)) + 'px)'; b.classList.toggle('an', this.reicht(dx, dy)); }
+  },
+  reicht(dx, dy) { return dx > 70 && dx > Math.abs(dy) * 1.2; },
+  los(e) {
+    const g = this.g; if (!g) return; this.ab(); if (!g.zieht) return; const t = e.changedTouches[0], dx = t.clientX - g.x, dy = t.clientY - g.y, flott = dx > 38 && dx > Math.abs(dy) * 1.5 && dx / Math.max(1, Date.now() - g.at) > .45;
+    if (this.reicht(dx, dy) || flott) { e.stopPropagation(); this.tun(); }                                                                                    // damit der Kalender nicht auch noch blättert
+  },
+  init() {
+    const o = { passive: true, capture: true }; document.addEventListener('touchstart', e => this.start(e), o); document.addEventListener('touchmove', e => this.zieh(e), o); document.addEventListener('touchend', e => this.los(e), { capture: true }); document.addEventListener('touchcancel', () => this.ab(), o);
+    addEventListener('popstate', () => this.taste());
+  }
+};
+Zur.init();
 
 /* ===== Ansicht: Heute ===== */
 const LOGO = '<svg viewBox="0 0 48 48" class="logo-svg"><rect width="48" height="48" rx="11" fill="#E0603F"/><g transform="translate(6.2 6.2) scale(.74)"><rect x="3" y="7" width="42" height="38" rx="9" fill="#fff"/><rect x="3" y="7" width="42" height="10" rx="6" fill="#FFD6C8"/><rect x="12" y="2" width="5" height="10" rx="2.5" fill="#1D1F24"/><rect x="31" y="2" width="5" height="10" rx="2.5" fill="#1D1F24"/><circle cx="15" cy="27" r="4.6" fill="#3A9BDC"/><circle cx="33" cy="27" r="4.6" fill="#4FAE62"/><circle cx="24" cy="36.5" r="4.6" fill="#F2A93B"/></g></svg>';
@@ -8097,7 +8141,7 @@ const Koch = {
     el.innerHTML = '<div class="kok-top"><button type="button" class="ib" data-kok="zu" aria-label="Schließen">' + ic('x') + '</button><div class="kok-tt"><b>' + esc((r.ic ? r.ic + ' ' : '') + r.t) + '</b><small></small></div><button type="button" class="ib kok-zb" data-kok="zut" aria-label="Zutaten">🧺</button>' + (Say.ok() ? '<button type="button" class="ib kok-sb" data-kok="sag" aria-label="Vorlesen">🔊</button>' : '') + '</div><div class="kok-dots"></div>' +
       '<div class="kok-mid"><aside class="kok-zut"></aside><div class="kok-main"></div></div><div class="kok-tim"><div class="tmrs" data-tims="1"></div></div><div class="kok-nav"><button type="button" class="btn big" data-kok="vor">' + ic('l') + '<span>Zurück</span></button><button type="button" class="btn big kok-neu" data-kok="neu" aria-label="Eigenen Timer stellen"><i>⏱️</i><span>Timer</span></button><button type="button" class="btn pri big" data-kok="wei"></button></div>';
     document.body.appendChild(el); document.body.classList.add('kochen'); el.addEventListener('click', e => this.klick(e)); this.wisch(el);
-    if (!(history.state && history.state.fpSheet)) { try { history.pushState({ fpSheet: 1 }, ''); } catch (e) { } }
+    Zur.halt();
     requestAnimationFrame(() => el.classList.add('in')); this.draw(); if (typeof Wake !== 'undefined') Wake.sync(); if (typeof Cam !== 'undefined' && Cam.live) Cam.stop(true);
   },
   /* zu = nur weggelegt: Mit „Weiter kochen“ geht es am selben Schritt weiter. Wer noch gar nicht angefangen hat, braucht das nicht. */
@@ -14623,6 +14667,9 @@ const HELP = [
   { g: 'start', k: 'aufbau', e: '🧭', t: 'So ist der Familienplaner aufgebaut',
     kw: 'übersicht überblick menü navigation leiste start anfang erste schritte wo finde ich was ist wo bedienung plus knopf',
     b: '<p>Am <b>Handy</b> steht unten die Leiste: <b>Heute</b>, <b>Kalender</b>, <b>Aufgaben</b> (dort auch die Listen), <b>Essen</b> (dort auch die Einkaufsliste) und <b>Mehr</b>. Am <b>Tablet</b> steht dasselbe links im Menü, dazu Punkte, Fotos und Kameras.</p><ul><li><b>Heute:</b> Termine, Aufgaben, Essen und Wetter für den Tag.</li><li><b>Kalender:</b> Monat, Woche, Tag, Liste und Urlaub.</li><li><b>Aufgaben &amp; Listen:</b> was heute dran ist, dazu Woche und Monat mit Haushalt, Fristen und Müll, und eure Listen, zum Beispiel für Geschenke.</li><li><b>Essen:</b> Wochenplan, Einkaufsliste, Rezepte und Kalorien.</li><li><b>Mehr:</b> alles Weitere – und die Einstellungen.</li></ul><p>Was einer einträgt, sehen sofort alle. Der runde <b>Plus-Knopf</b> unten rechts legt etwas Neues an – auf „Heute“ fragt er, was es sein soll: Termin, Aufgabe, etwas für die Einkaufsliste, Erinnerung oder Fotos.</p><p>Oben auf „Mehr“ findest du mit dem <b>Suchfeld</b> jede Funktion und die passende Erklärung.</p>' },
+  { g: 'start', k: 'zurueck', e: '👈', t: 'Zurück – einfach vom Rand wischen',
+    kw: 'zurück wischen swipen swipe seite davor geste rand links pfeil fenster schließen zurücktaste', to: null,
+    b: '<p>Vom <b>linken Rand nach rechts</b> wischen: Du kommst auf die Seite davor. Ist ein Fenster offen, geht es zu. Dabei erscheint links ein runder Pfeil; wird er farbig, kannst du loslassen. Das macht dasselbe wie der Pfeil oben links.</p><p>Auf Android geht auch die Zurück-Taste. Im Kids-Modus und während eines Anrufs ist das Wischen aus.</p>' },
   { g: 'start', k: 'wand', e: '🖼️', t: 'Tablet als Wandkalender einrichten (Android)',
     kw: 'installieren startbildschirm android chrome vollbild wandtablet küche aufhängen', to: ['Einstellungen', 'go', 'einstellungen'],
     b: '<ol><li>In Chrome die Adresse der App öffnen.</li><li>Menü ⋮ → <b>App installieren</b> (oder „Zum Startbildschirm hinzufügen“).</li><li>App über das neue Symbol starten – sie läuft im Vollbild.</li><li>Unter Mehr → Einstellungen: <b>Tablet an der Wand</b> wählen, „Bildschirm anlassen“ und Nachtruhe einstellen.</li><li>Tablet dauerhaft am Ladekabel lassen und die Schritte unter „So bleibt die App immer vorne“ machen.</li></ol>' },
