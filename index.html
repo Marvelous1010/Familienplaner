@@ -3104,6 +3104,8 @@ body.wide .hf-kn{grid-template-columns:repeat(3,minmax(0,1fr))}.hf-zw.two{displa
 .hzz-b{position:relative;height:15px;margin:13px 0 5px;border-radius:99px;background:color-mix(in srgb,var(--ink3) 22%,transparent)}.hzz-b i{display:block;height:100%;min-width:3px;border-radius:99px;background:var(--hz)}.hzz-b em{position:absolute;top:-4px;bottom:-4px;width:3px;margin-left:-1.5px;border-radius:2px;background:var(--ink)}.hzz-r{display:flex;justify-content:space-between;font-size:12px;color:var(--ink3)}.hzz .hzz-s{font-size:19px;font-weight:800;color:var(--hz)}
 .hzz-m{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-top:11px;padding-top:11px;border-top:1px solid var(--line)}.hzz-m span{font-size:14.5px;font-weight:600;color:var(--ink2)}.hzz-m b{font-size:21px;font-variant-numeric:tabular-nums}.hzz .hint{font-size:13px}
 .hzp .hz-r{grid-template-columns:128px 1fr}.hzp-b{margin:10px 0 4px}.hz-ar small.bad{color:var(--bad)}.hzfund .hz-al{margin-top:4px}@media(max-width:380px){.hzk-seg button{font-size:12.5px}.hzp .hz-r{grid-template-columns:104px 1fr}}
+.mld .mh{margin:16px 0 2px}.mld .sw{padding:9px 0;border-bottom:1px solid var(--line)}.mld .sw:last-child{border-bottom:0}.mld .sw span{min-width:0}.mld-t{font-weight:600}.mld-t em{display:inline-block;width:29px;font-style:normal}.mld .sw small{display:block}.mld-l .sw small{padding-left:29px}.mld .sw[hidden]{display:none}
+.mld .nightrow .lbl{flex:1;min-width:0}.mld .nightrow .inp{width:100%;min-width:0;padding-left:10px;padding-right:6px}.mld-n{gap:7px;margin:5px 0 12px}.mld-n .chip{background:var(--acc2,var(--bg2));font-size:14px}.mld-n.w .chip{background:transparent;color:var(--ink2);border:1px dashed var(--line)}.mld-n .hint{margin:3px 0}
 .hz-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:0 0 9px}.hz-3 button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:17px 6px 14px;border-radius:18px;background:var(--card);border:1px solid var(--line);box-shadow:var(--sh)}.hz-3 button:active{transform:scale(.97)}.hz-3 i{font-style:normal;font-size:34px;line-height:1.1}.hz-3 b{font-size:16px}.hz-3 small{font-size:12px;font-weight:700;color:var(--acc);text-align:center;line-height:1.2}
 .hz-rest{display:flex;align-items:center;gap:11px;width:100%;min-height:56px;padding:8px 14px;border-radius:16px;text-align:left;background:linear-gradient(100deg,#FFD23F,#FFB52E);color:#3A2800;box-shadow:0 3px 0 #D9921A,var(--sh)}.hz-rest:active{transform:translateY(2px);box-shadow:0 1px 0 #D9921A}.hz-rest i{font-style:normal;font-size:25px;line-height:1}.hz-rest span{display:flex;flex-direction:column;gap:1px;min-width:0}.hz-rest b{font-size:16.5px;font-weight:800;line-height:1.2}.hz-rest small{font-size:13px;font-weight:600;opacity:.85}.hzsheet .hz-rest{margin:10px 0 16px}
 .hzq-i{display:flex;gap:9px;align-items:stretch}.hzq-i .inp{flex:1;min-width:0;font-size:24px;font-weight:800;height:58px;text-align:left}.hzq-i .btn{flex:none;width:58px;justify-content:center;font-size:22px;padding:0}.hzq-e{display:block}.hzq-e>span:first-child{display:block;margin-bottom:7px;font-size:16.5px;font-weight:700;color:var(--ink)}
@@ -3141,7 +3143,7 @@ button.pty-q{border:0;background:none;padding:6px 2px;color:inherit;font-family:
 </style>
 </head>
 <body>
-<!-- Familienplaner · Version 2.27.2 · Stand 01.01.2027 19:08 -->
+<!-- Familienplaner · Version 2.28.0 · Stand 01.01.2027 19:45 -->
 <div class="app"><nav id="rail"></nav><div id="main"><header id="top"></header><section id="view"></section><nav id="tabs"></nav></div></div>
 <button id="fab" aria-label="Neu" style="display:none"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
 <div id="sheets"></div><div id="toasts"></div>
@@ -3264,7 +3266,7 @@ Huelle.vorab();
 
 'use strict';
 /* ===== Familienplaner · Kern ===== */
-const APP_V = '2.27.2', APP_STAND = '01.01.2027 19:08', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
+const APP_V = '2.28.0', APP_STAND = '01.01.2027 19:45', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -14672,7 +14674,7 @@ ACT.leave = async () => { if (!await UI.confirm('Dieses Gerät abmelden? Du kann
    Die Seiten dieses Moduls heißen set-<Name>: set-geraet · set-optik · set-meld · set-wand · set-ort · set-pin · set-zwi · set-daten.
    Wer von woanders hierher schickt, nennt gleich die richtige Seite (data-v="set-meld"), nicht nur „einstellungen“. */
 const SET_HUB = [
-  ['Dieses Gerät', [['set-geraet', '📱', 'Gerät & Startseite', 'Besitzer, Startseite, Lautstärke'], ['set-optik', '🎨', 'Aussehen & Farben', 'Hell, dunkel, App-Symbol'], ['set-meld', '🔔', 'Mitteilungen', 'Was auf dieses Gerät kommt'], ['set-wand', '🖼️', 'Tablet an der Wand', 'Bildschirm, Nachtruhe, Vollbild']]],
+  ['Dieses Gerät', [['set-geraet', '📱', 'Gerät & Startseite', 'Besitzer, Startseite, Lautstärke'], ['set-optik', '🎨', 'Aussehen & Farben', 'Hell, dunkel, App-Symbol'], ['set-meld', '🔔', 'Mitteilungen', 'Einzeln wählen, nachts ruhig'], ['set-wand', '🖼️', 'Tablet an der Wand', 'Bildschirm, Nachtruhe, Vollbild']]],
   ['Familie', [['familie', '👨‍👩‍👧‍👦', 'Familie & Profile', 'Namen, Farben, Geburtstage'], ['set-ort', '📍', 'Ort, Ferien & Feiertage', 'Wetter, Bundesland, Karneval'], ['kids', '🧒', 'Kids-Modus', 'Stimme, Tiere und Ansagen'], ['set-pin', '🔒', 'Eltern-PIN', 'Was Kinder ohne PIN dürfen']]],
   ['Verbinden', [['handy', '📲', 'Handys verbinden', 'QR-Code und alle Geräte'], ['konten', '🔗', 'Konten verbinden', 'Google, iCloud, E-Mail'], ['kalverb', '📅', 'Kalender verbinden', 'Abos, iPhone-Erinnerungen'], ['claude', '✨', 'Künstliche Intelligenz', 'Schlüssel und Sprachbefehle'], ['set-zwi', '🛰️', 'Zwischenstation', 'Für Mitteilungen, Konten und KI']]],
   ['Läuft alles?', [['zustand', '🩺', 'Zustand der App', 'Speicher, Sicherung, Zugänge'], ['set-daten', '🛟', 'Sicherung & Papierkorb', 'Zurückholen, neu laden, abmelden']]]
@@ -14684,7 +14686,7 @@ function hubState(k) {
   try {
     if (k === 'set-geraet') return [isWall() ? 'Wand' : isCar() ? 'Auto' : D.m && M.get(D.m) ? esc(M.name(D.m)) : '', 'aus'];
     if (k === 'set-optik') return [({ auto: 'Auto', light: 'Hell', dark: 'Dunkel', night: 'Wechselt' })[D.theme || (isWall() ? 'night' : 'auto')] || '', 'aus'];
-    if (k === 'set-meld') { if (Huelle.da) return Huelle.fehlt(Huelle.stand()).length ? ['⚠️'] : ['✓']; return Push.active() ? ['an ✓'] : ['aus', 'aus']; }
+    if (k === 'set-meld') { if (Huelle.da) return Huelle.fehlt(Huelle.stand()).length ? ['⚠️'] : ['✓']; const n = D.m && !isWall() ? Meld.aus(D.m).length : 0; return Push.active() ? n ? ['an, ' + n + ' aus'] : ['an ✓'] : ['aus', 'aus']; }
     if (k === 'set-ort') { const c = setting('city', null); return [c ? esc(String(c.n).split(',')[0].slice(0, 16)) : 'fehlt', 'aus']; }
     if (k === 'set-pin') return Lock.on() ? ['an ✓'] : ['aus', 'aus'];
     if (k === 'handy') { const n = Object.values(S().dev || {}).filter(x => x && x.ro !== 'wall').length; return n ? [n + ' verbunden'] : ''; }
@@ -14724,7 +14726,7 @@ const SET_S = {
       '<span class="lk-sw"><i' + (k ? ' data-look="' + k + '"' : '') + ' data-theme="light"></i><i' + (k ? ' data-look="' + k + '"' : '') + ' data-theme="dark"></i></span><span class="lk-n">' + n + '</span></button>').join('') + '</div>',
     '<p class="hint">Jede Farbe gibt es hell und dunkel. Gilt nur für dieses Gerät.</p>') +
     '<div class="card list hub"><button class="mrow" data-act="go" data-v="symbol"><span class="hube">🖼️</span><div class="mrow-t"><b>App-Symbol</b><small>Motiv oder eigenes Foto, für alle Geräte</small></div>' + (Sym.get().k ? '<span class="hubst aus">' + esc(Sym.name(Sym.get().k)) + '</span>' : '') + ic('r') + '</button></div>'],
-  meld: ['Mitteilungen', () => setKarte('<h4>' + ic('bell') + ' Auf diesem Gerät</h4>', Push.panel()) + setKarte('<h4>' + ic('users') + ' Für alle</h4>', F.sw('notify', setting('notify', true), 'Bei neuen Terminen die anderen benachrichtigen'))],
+  meld: ['Mitteilungen', () => ''],      // baut 75m_melden.js
   wand: ['Tablet an der Wand', () => { const n = D.night || {}; return setKarte(
     F.sw('keep', D.keep !== false, 'Bildschirm anlassen', 'Damit Kalender, Wecker und Erinnerungen immer laufen'), '<p class="hint wakest">Status: ' + esc(Wake.text()) + '</p>',
     '<label class="lbl">Ohne Berührung zurück zur Startseite nach' + setWahl('home', SET_MIN, D.home ?? 10) + '</label>', '<p class="hint">Einen Bildschirmschoner gibt es nicht mehr von selbst – der Bilderrahmen startet nur, wenn ihr ihn unter Fotos antippt.</p>',
@@ -14768,7 +14770,7 @@ function setNach(el) {
     if (nm === 'keep') { D.keep = t.checked; saveDev(); Wake.sync(); }
     if (nm === 'non' || nm === 'nblack' || nm === 'noff') { D.night = { ...(D.night || {}), [{ non: 'on', nblack: 'black', noff: 'off' }[nm]]: t.checked }; saveDev(); $$('.nightrow', el).forEach(r => r.hidden = !(D.night || {}).on); Night.check(); }
     if (t.dataset.night) { D.night = { ...(D.night || {}), [t.dataset.night]: t.value }; saveDev(); Night.check(); }
-    if (['karn', 'fruh', 'notify', 'ferien'].includes(nm)) Lock.need('x', () => Store.set('set/' + nm, t.checked));
+    if (['karn', 'fruh', 'ferien'].includes(nm)) Lock.need('x', () => Store.set('set/' + nm, t.checked));
     if (/^k_/.test(nm)) Lock.need('x', () => Store.set('set/kids/' + nm.slice(2), t.checked));
     if (t.dataset.devname) { D.nm = t.value.trim(); saveDev(); devBeat(true); }
     if (t.dataset.vol) { D.vol = +t.value; D.snd = +t.value > 0; saveDev(); }
@@ -15069,8 +15071,8 @@ const HELP = [
     kw: 'qr code familiencode zweites handy anmelden beitreten home-bildschirm safari installieren app verbinden', to: ['Handys verbinden', 'go', 'handy'],
     b: '<ol><li>Am Tablet: Mehr → Einstellungen → <b>Handys verbinden</b>.</li><li>Mit der iPhone-Kamera den QR-Code scannen und öffnen.</li><li>In Safari unten auf <b>Teilen</b> → <b>Zum Home-Bildschirm</b> → Hinzufügen.</li><li>App vom Home-Bildschirm öffnen und auswählen, wer du bist.</li></ol><p>Ohne QR-Code: Adresse in Safari öffnen, „Mit Familie verbinden“ und den Familiencode eintippen.</p>' },
   { g: 'verb', k: 'push', e: '🔔', t: 'Mitteilungen aufs Handy',
-    kw: 'push benachrichtigung notification einschalten erlauben ios mitteilung', to: ['Mitteilungen', 'go', 'set-meld'],
-    b: '<p>Wecker, Erinnerungen und „neuer Termin“ kommen als Mitteilung aufs Handy, wenn die <b>Zwischenstation</b> eingerichtet ist. Auf dem iPhone geht das nur in der App vom Home-Bildschirm (nicht in Safari) und ab iOS 16.4.</p><p>Dann: Mehr → Einstellungen → Mitteilungen → <b>Einschalten</b>.</p>' },
+    kw: 'push benachrichtigung notification einschalten erlauben ios mitteilung einzeln auswählen ausschalten abschalten zu viele nervt nachts ruhig ruhe stumm schlafen nachtruhe handy', to: ['Mitteilungen', 'go', 'set-meld'],
+    b: '<p>Wecker, Erinnerungen und „neuer Termin“ kommen als Mitteilung aufs Handy, wenn die <b>Zwischenstation</b> eingerichtet ist. Auf dem iPhone geht das nur in der App vom Home-Bildschirm (nicht in Safari) und ab iOS 16.4.</p><p>Dann: Mehr → Einstellungen → Mitteilungen → <b>Einschalten</b>.</p><p><b>Was soll kommen?</b> Auf derselben Seite hat jede Art ihren eigenen Schalter: Termine, Aufgaben, Anrufe, Haustür, Fristen, Angebote und so weiter. Jeder stellt das für sich ein, der andere bekommt weiter alles, was er will.</p><p><b>🌙 Nachts ruhig:</b> Uhrzeit einstellen, und was warten kann, wartet. Morgens kommt es gesammelt in einer einzigen Mitteilung. Wecker, Anrufe, Haustür und alles, was du selbst auf eine Uhrzeit gelegt hast, kommt auch nachts. Mit einem Tipp schiebst du jede Art auf die andere Seite.</p>' },
   { g: 'verb', k: 'apple', e: '🍎', t: 'Termine & Erinnerungen vom iPhone',
     kw: 'siri kurzbefehl automation apple kalender abgleich synchronisieren sync google icloud fehler rot request to open failed shortcuts öffnen ausführen tageszeit 12 uhr', to: ['Konten verbinden', 'go', 'konten'],
     b: '<p>Alles, was ihr im Familienplaner eintragt, sehen sofort alle – auf dem Tablet erscheint unten kurz, wer was eingetragen hat. Unter Mehr → <b>Was ist neu</b> steht die Liste.</p><p><b>Kalender am Handy:</b> Mehr → Einstellungen → Konten verbinden. Danach stehen alle Familientermine im Kalender „Familienplaner“ am Handy – was ihr dort ändert, löscht oder neu eintragt, kommt in ein paar Minuten zurück. Termine aus euren Google- und iCloud-Kalendern könnt ihr hier antippen und direkt ändern oder löschen. <b>iPhone-Erinnerungen und Siri:</b> Mehr → Einstellungen → Kalender verbinden → iPhone-Erinnerungen (Kurzbefehl einrichten).</p><p><b>Rote Meldung in der Automation</b> („The request to open … failed“): Dort steht „Familienplaner <b>öffnen</b>“ statt „Familienplaner <b>ausführen</b>“. Zeile mit dem X löschen, „Kurzbefehl ausführen“ suchen und Familienplaner wählen.</p>' },
@@ -15197,7 +15199,7 @@ const FIND_KW = {
   bericht: 'eltern bericht wochenbericht lernen lernstand fortschritt üben geübt stufen spiele auswertung statistik kinder', stundenplan: 'schule fächer stunden', bringen: 'abholen kita schule fahren', drucken: 'drucker pdf papier wochenplan drucken', party: 'party-rechner partyrechner gäste mengen feier grillen raclette geburtstag kindergeburtstag einladung einladungskarte hochzeitstag gartenparty einweihung feiern karten karten-werkstatt grußkarte dankeskarte',
   shelly: 'licht lampe rollladen rolladen rollo jalousie markise smart home heizung heizen heizplan zeitplan tapo steckdose frost', garten: 'pflanzen blumen kräuter balkon gießen giessen rasen hecke tomaten gartenkalender düngen schneiden', chat: 'ki claude künstliche intelligenz fragen chat assistent', wecker: 'alarm klingeln aufstehen', erinnerungen: 'erinnern erinnerung', gesund: 'gesundheit krank krankheit notfall notruf hausapotheke medikamente arzt',
   neu: 'neuigkeiten verlauf wer hat was eingetragen', einstellungen: 'einstellung optionen einrichten',
-  'set-geraet': 'gerät gerätename wer bist du startseite beim öffnen lautstärke ton leise laut auto', 'set-optik': 'aussehen dunkel dark mode hell design farben farbe optik theme', 'set-meld': 'push benachrichtigung benachrichtigungen mitteilung test klingeln', 'set-wand': 'wandtablet bildschirm anlassen nachtruhe vollbild schwarz uhr kiosk', 'set-ort': 'wetter ort stadt bundesland feiertage ferien schulferien karneval frühstück', 'set-pin': 'pin sperre kindersicherung code kinder dürfen', 'set-zwi': 'cloudflare worker server adresse', 'set-daten': 'sicherung backup wiederherstellen papierkorb gelöscht fehlerprotokoll neu laden abmelden daten',
+  'set-geraet': 'gerät gerätename wer bist du startseite beim öffnen lautstärke ton leise laut auto', 'set-optik': 'aussehen dunkel dark mode hell design farben farbe optik theme', 'set-meld': 'push benachrichtigung benachrichtigungen mitteilung test klingeln einzeln auswählen ausschalten nachts ruhig ruhezeit stumm schlafen nervt zu viele', 'set-wand': 'wandtablet bildschirm anlassen nachtruhe vollbild schwarz uhr kiosk', 'set-ort': 'wetter ort stadt bundesland feiertage ferien schulferien karneval frühstück', 'set-pin': 'pin sperre kindersicherung code kinder dürfen', 'set-zwi': 'cloudflare worker server adresse', 'set-daten': 'sicherung backup wiederherstellen papierkorb gelöscht fehlerprotokoll neu laden abmelden daten',
   zustand: 'status läuft alles speicher voll abgelaufen prüfen wartung offline ampel gesundheit lebenszeichen haltbar', familie: 'personen person profil geburtstag farbe foto name', symbol: 'icon app-symbol appsymbol logo bild startbildschirm home-bildschirm motiv familienfoto', handy: 'iphone handy qr familiencode gerät verbinden geräte', konten: 'google icloud apple gmail konto', kalverb: 'abo ics webcal link outlook', apple: 'siri kurzbefehl automation iphone', claude: 'ki schlüssel api guthaben sprachbefehle'
 };
 /* Ziele, die keine eigene Kachel haben: [Titel, Symbol, Suchwörter, Aktion, Ansicht, Parameter] */
@@ -29062,6 +29064,7 @@ const Alerts = {
     if (isWall()) return !x.priv;                   // Tablet: alles außer private Termine
     if (x.to === 'wall') return false;
     if (Push.active()) return false;               // Handy mit Push: kommt als Mitteilung
+    if (D.m && !Meld.an(D.m, Meld.art(x))) return false;      // ausgeschaltet (Einstellungen → Mitteilungen)
     if (x.to === '*') return true;
     return !!(D.m && Array.isArray(x.to) && x.to.includes(D.m));
   },
@@ -29107,7 +29110,7 @@ const Push = {
     if (isIOS && !isStandalone()) return '<p>Auf dem iPhone gehen Mitteilungen nur in der App vom Home-Bildschirm: In Safari <b>Teilen → Zum Home-Bildschirm</b>, dann die App von dort öffnen.</p>';
     if (!this.supported()) return '<p class="hint">Dieses Gerät/dieser Browser unterstützt keine Mitteilungen.</p>';
     if (Notification.permission === 'denied') return '<p>Mitteilungen sind für diese App blockiert. Bitte in den Geräte-Einstellungen für die App erlauben.</p>';
-    return this.active() ? '<p>✓ Mitteilungen sind an' + (D.m && !isWall() ? ' für <b>' + esc(M.name(D.m)) + '</b>' : '') + '.</p><div class="row"><button class="btn ghost" data-act="pushTest">Test senden</button><button class="btn ghost" data-act="pushOff">Ausschalten</button></div>' + (typeof Bell !== 'undefined' && Bell.meCan() ? '<div class="row">' + Bell.meBtn() + '</div>' : '') + (Push.lastGot() ? '<p class="hint">Zuletzt hier angekommen: ' + esc(Push.lastGot().t) + ' · ' + esc(Dt.fmt(Dt.ymd(new Date(Push.lastGot().at)), 'rel')) + ', ' + Dt.hm(new Date(Push.lastGot().at)) + ' Uhr</p>' : '')
+    return this.active() ? '<p>✓ Mitteilungen sind an' + (D.m && !isWall() ? ' für <b>' + esc(M.name(D.m)) + '</b>' : '') + '.</p><div class="row"><button class="btn ghost" data-act="pushTest">Test senden</button><button class="btn ghost" data-act="pushOff">Ausschalten</button></div>' + (Push.lastGot() ? '<p class="hint">Zuletzt hier angekommen: ' + esc(Push.lastGot().t) + ' · ' + esc(Dt.fmt(Dt.ymd(new Date(Push.lastGot().at)), 'rel')) + ', ' + Dt.hm(new Date(Push.lastGot().at)) + ' Uhr</p>' : '')
       : '<p>Wecker, Erinnerungen und neue Termine als Mitteilung auf dieses Gerät.</p>' + (!D.m && !isWall() ? '<p class="hint">Tipp: oben zuerst auswählen, wer du bist.</p>' : '') + '<button class="btn pri" data-act="pushOn">' + ic('bell') + ' Mitteilungen einschalten</button>';
   },
   async enable() {
@@ -29230,6 +29233,63 @@ ACT.pushTest = async () => {
   $('.pt-res', s.el).innerHTML = pushAdvice(r);
   Log.add('Mitteilungstest: ' + JSON.stringify(r));
 };
+
+/* ===== Mitteilungen einzeln wählen und nachts ruhig ===== (Mehr → Einstellungen → Mitteilungen, Ergänzung zu 57e_einstellungen.js und 75_push.js)
+   set/meld/<Person>: { z: { <Art>: 1 } = ausgeschaltet, r: { a: '22:00', b: '06:30' } = Ruhe, n: { <Art>: 1 | 0 } = kommt in der Ruhe trotzdem | wartet bis morgens (fehlt: wie unten in der letzten Spalte) }
+   Gilt für die Person, also auf allen ihren Geräten. Ausgesucht wird beim Verschicken, in der Zwischenstation (sendFamily, MELD_T): Welche Art es ist, sagt das Etikett der Mitteilung.
+   Die Haustür hat schon ihren eigenen Schalter (set/bell.ph); hier steht derselbe noch einmal in der Liste. Das Wand-Tablet hat keine Person und bleibt, wie es ist. */
+const MELD_ET = { ev: 'ev', rm: 'rm', tk: 'tk', al: 'al', tim: 'tim', ruf: 'ruf', oma: 'ruf', new: 'new', nt: 'nt', wish: 'nt', pl: 'nt', zu: 'zu', vs: 'sp', vh: 'sp', bd: 'bd', bell: 'bell', hf: 'hf', vt: 'vt', po: 'vt', mu: 'mu', ha: 'ha', ag: 'ag', rr: 'rr', zs: 'zs', shu: 'zs' };
+/* [Art, Zeichen, Name, Erklärung, 1 = kommt auch nachts, 'p' = nur für Eltern] */
+const MELD_G = [
+  ['Pünktlich zur Uhrzeit', [['ev', '📅', 'Termine', 'die Erinnerung davor', 1], ['rm', '🔔', 'Erinnerungen', 'zur eingestellten Zeit', 1], ['tk', '📝', 'Aufgaben', 'wenn eine Uhrzeit dabeisteht', 1], ['al', '⏰', 'Wecker', '', 1], ['tim', '🍳', 'Koch-Timer', '', 1]]],
+  ['Aus der Familie', [['ruf', '📞', 'Anrufe', 'auch verpasste', 1], ['new', '✨', 'Neue Termine', 'wenn jemand anderes etwas einträgt', 0], ['nt', '💌', 'Zettel und Wünsche', 'auch Abstimmungen', 0], ['zu', '🛒', 'Zusammen einkaufen', 'wenn jemand gerade im Laden ist', 0], ['sp', '🙈', 'Spiele mit den Kindern', 'Verstecken, Handy suchen', 0, 'p'], ['bd', '🎂', 'Geburtstage', 'morgens um 8 Uhr', 0]]],
+  ['Haus und Familien-Büro', [['bell', '👀', 'Haustür', 'wenn jemand vor der Kamera steht', 1, 'p'], ['hf', '🔧', 'Haus und Fristen', 'TÜV, Wartung, Zähler ablesen', 0, 'p'], ['vt', '📄', 'Verträge und Post', 'kündigen, bezahlen, antworten', 0, 'p'], ['mu', '🗑️', 'Müllabfuhr', '', 0], ['ha', '💊', 'Hausapotheke', 'läuft ab oder geht zur Neige', 0, 'p'], ['ag', '🔥', 'Angebote', 'Wunschpreise, Sachen von eurer Liste', 0], ['rr', '⚠️', 'Rückrufe', 'Lebensmittel, die ihr gekauft habt', 0], ['zs', '🛠️', 'Störungen', 'Wand-Tablet aus, Urlaubs-Schein', 0, 'p']]]
+];
+const Meld = {
+  alle() { return MELD_G.flatMap(g => g[1]); },
+  /* die Art zu einem Etikett (oder zu einem Eintrag aus dem Zeitplan) */
+  art(x) { return MELD_ET[String(x && typeof x === 'object' ? x.tag || x.kind : x || '').split('_')[0]] || ''; },
+  was(m) { return (m && getP(S(), 'set/meld/' + m)) || {}; },
+  /* will diese Person diese Art überhaupt? */
+  an(m, art) { return !(((this.was(m).z) || {})[art]); },
+  nachts(m, art) { const n = (this.was(m).n || {})[art], d = this.alle().find(x => x[0] === art); return n != null ? !!+n : !!(d && d[4]); },
+  ruhe(m, t = Dt.now().slice(11, 16)) { const r = this.was(m).r; return !!r && r.a !== r.b && (r.a < r.b ? t >= r.a && t < r.b : t >= r.a || t < r.b); },
+  /* kommt so eine Mitteilung bei dieser Person gerade an? */
+  laut(m, art) { return this.an(m, art) && (!this.ruhe(m) || this.nachts(m, art)); },
+  /* was es für diese Person gibt: Kinder sehen nichts aus dem Büro; die Haustür nur, wenn es eine Kamera dafür gibt */
+  liste(m) { const p = (M.get(m) || {}).r === 'p'; return MELD_G.map(([g, l]) => [g, l.filter(x => (p || x[5] !== 'p') && (x[0] !== 'bell' || Bell.meCan()))]).filter(x => x[1].length); },
+  ein(m, art) { return art === 'bell' ? Bell.meOn() : this.an(m, art) && (art !== 'new' || setting('notify', true) !== false); },
+  aus(m) { return this.liste(m).flatMap(g => g[1]).filter(x => x[0] !== 'bell' && !this.ein(m, x[0])); },
+  setz(m, art, an) { const b = 'set/meld/' + m + '/z/' + art; Store.upd('', { [b]: an ? null : 1, ...(art === 'new' && an && setting('notify', true) === false ? { 'set/notify': true } : {}) }); },
+
+  /* auf einer Seite, deren Mitteilungen ausgeschaltet sind, steht das dabei – sonst wundert man sich, dass nichts kommt */
+  hinweis(arten) { const m = D.m; if (isShared() || !m) return ''; const l = this.alle().filter(x => arten.includes(x[0]) && !this.an(m, x[0])); return l.length ? '<button type="button" class="hf-warn" data-act="go" data-v="set-meld">🔕 <span>Mitteilungen zu „' + l.map(x => x[2]).join('“ und „') + '“ hast du ausgeschaltet. <b>Ändern</b></span>' + ic('r') + '</button>' : ''; },
+
+  html(m) {
+    if (!m) return setKarte('<h4>🔔 Was soll kommen?</h4><p class="hint">Sag der App zuerst unter „Gerät &amp; Startseite“, wer du bist. Dann kannst du hier alles einzeln an- und ausschalten.</p><div class="row"><button type="button" class="btn ghost" data-act="go" data-v="set-geraet">Auswählen</button></div>');
+    const A = this.aus(m), w = this.was(m), r = w.r, L = this.liste(m);
+    return '<div class="card set mld mld-l"><h4>🔔 Was soll kommen?</h4><p class="hint">Gilt für <b>' + esc(M.name(m)) + '</b> auf allen eigenen Geräten.' + (A.length ? ' ' + (A.length === 1 ? 'Eine Art ist' : A.length + ' Arten sind') + ' ausgeschaltet. <button type="button" class="lnk" data-act="meldAlle">Alles wieder an</button>' : '') + '</p>' +
+      L.map(([g, l]) => '<h5 class="mh">' + g + '</h5>' + l.map(x => F.sw('md_' + x[0], this.ein(m, x[0]), '<b class="mld-t"><em>' + x[1] + '</em>' + x[2] + '</b>', x[3])).join('')).join('') + '</div>' +
+      '<div class="card set mld"><h4>🌙 Nachts ruhig</h4>' + F.sw('mdr', !!r, 'Ruhe auf dem Handy', 'Was warten kann, kommt morgens in einer einzigen Mitteilung') +
+      (r ? '<div class="row nightrow"><label class="lbl">von<input class="inp" type="time" data-mdr="a" value="' + esc(r.a) + '"></label><label class="lbl">bis<input class="inp" type="time" data-mdr="b" value="' + esc(r.b) + '"></label></div>' + this.nachtHtml(m, L) : '') + '</div>';
+  },
+  nachtHtml(m, L) {
+    const l = L.flatMap(g => g[1]).filter(x => x[0] !== 'bd' && this.ein(m, x[0])), chip = x => '<button type="button" class="chip" data-act="meldN" data-v="' + x[0] + '">' + x[1] + ' ' + x[2] + '</button>', J = l.filter(x => this.nachts(m, x[0])), W = l.filter(x => !this.nachts(m, x[0])), weg = W.filter(x => x[0] === 'sp' || x[0] === 'zu').map(x => x[2]);
+    return '<label class="lbl">Kommt auch nachts</label><div class="chips mld-n">' + (J.map(chip).join('') || '<p class="hint">Nichts. Auch Anrufe nicht.</p>') + '</div><label class="lbl">Wartet bis morgens</label><div class="chips mld-n w">' + (W.map(chip).join('') || '<p class="hint">Nichts</p>') + '</div><p class="hint">Antippen wechselt die Seite.' + (weg.length ? ' „' + weg.join('“ und „') + '“ ' + (weg.length > 1 ? 'entfallen' : 'entfällt') + ' nachts ganz, morgens wäre es vorbei.' : '') + '</p>';
+  },
+  nach(el) {      // an die Karten hängen, nicht an die Seite: #view bleibt beim Neuzeichnen stehen, sonst schaltete die Haustür mehrmals
+    for (const c of $$('.mld', el)) c.addEventListener('change', e => {
+      const t = e.target, n = t.name || '', m = D.m; if (!m) return;
+      if (n === 'md_bell') { ACT.bellMe(t); return; } if (/^md_/.test(n)) { this.setz(m, n.slice(3), t.checked); UI.refresh(); return; }
+      if (n === 'mdr') { Store.set('set/meld/' + m + '/r', t.checked ? { a: '22:00', b: '06:30' } : null); UI.refresh(); return; }
+      if (t.dataset.mdr && /^\d\d:\d\d$/.test(t.value)) { const r = { a: '22:00', b: '06:30', ...(this.was(m).r || {}), [t.dataset.mdr]: t.value }; if (r.a === r.b) { toast('Anfang und Ende sind gleich', { bad: true }); UI.refresh(); return; } Store.set('set/meld/' + m + '/r', r); }
+    });
+  }
+};
+ACT.meldAlle = () => { const m = D.m; if (!m) return; const alt = Meld.was(m).z || null; Store.upd('', { ['set/meld/' + m + '/z']: null, ...(setting('notify', true) === false ? { 'set/notify': true } : {}) }); UI.refresh(); toast('Alles wieder an', { act: 'Rückgängig', fn: () => { Store.set('set/meld/' + m + '/z', alt); UI.refresh(); } }); };
+ACT.meldN = a => { const m = D.m, k = a.dataset.v; if (!m) return; Store.set('set/meld/' + m + '/n/' + k, Meld.nachts(m, k) ? 0 : 1); UI.refresh(); };
+SET_S.meld[1] = () => setKarte('<h4>' + ic('bell') + ' Auf diesem Gerät</h4>', Push.panel()) + (isWall() ? '' : Meld.html(D.m));
+V['set-meld'] = { title() { return backSet() + '<h2>Mitteilungen</h2>'; }, render() { return '<div class="settings">' + SET_S.meld[1]() + '</div>'; }, after(vw) { setNach(vw); Meld.nach(vw); } };
 
 /* ===== QR-Code (Byte-Modus, Fehlerkorrektur M) ===== */
 const QR = (() => {
@@ -31152,7 +31212,7 @@ Ha.seite = function () {
   const A = this.schrank(), D1 = this.dran(), W = this.wunsch(), offen = D1.filter(x => x.c !== 'n'), o = this.cfg().o;
   const will = W.length ? '<h5 class="mh">Will ich kaufen</h5><div class="ha-dl">' + W.map(e => { const al = this.aufListe(e); return this.zeile({ e, c: 'n', al, t: al ? 'steht auf der Liste „' + al.l.t + '“' : e.on && e.on.ab ? 'ab ' + haEu(e.on.ab) + (this.gr(e) ? ' für ' + this.gr(e) : '') : 'noch nicht im Schrank' }); }).join('') + '</div>' : '';
   if (!A.length) return (will ? '<div>' + will + '</div>' : '') + '<div class="card ha-leer"><div class="ha-lb">' + ['saft', 'tab', 'salbe', 'pflaster', 'spray'].map((k, i) => haSvg(k, Object.values(HA_F)[i], [.6, .7, .8, 1, .5][i])).join('') + '</div><h3>Eure Hausapotheke</h3><p>Fotografiere, was im Schrank liegt. Der Planer merkt sich, wie viel noch da ist, wann es abläuft und wie lange es nach dem Öffnen hält, und meldet sich rechtzeitig.</p><button type="button" class="btn pri wide" data-act="haNeu">' + ic('plus') + ' Erstes Mittel aufnehmen</button><button type="button" class="btn ghost wide" data-act="haSerie">📷 Ganze Schublade fotografieren</button><button type="button" class="btn ghost wide" data-act="haShop">🛍️ Etwas kaufen, das fehlt</button></div>' + HA_HINT;
-  const warn = !isShared() && !Push.active() ? '<button type="button" class="hf-warn" data-act="go" data-v="set-meld">🔔 <span>Auf diesem Handy sind die Mitteilungen aus. Erinnert wird dann nur, wenn die App gerade offen ist. <b>Einschalten</b></span>' + ic('r') + '</button>' : '';
+  const warn = !isShared() && !Push.active() ? '<button type="button" class="hf-warn" data-act="go" data-v="set-meld">🔔 <span>Auf diesem Handy sind die Mitteilungen aus. Erinnert wird dann nur, wenn die App gerade offen ist. <b>Einschalten</b></span>' + ic('r') + '</button>' : Meld.hinweis(['ha']);
   const kauf = new Set(D1.filter(x => x.e.mi !== 0).map(x => x.e.id)).size + W.length, dran = (offen.length || D1.length ? '<h5 class="mh">Jetzt dran</h5><div class="ha-dl">' + D1.slice(0, UI.p.hd ? 99 : 5).map(x => this.zeile(x)).join('') + '</div>' + (D1.length > 5 && !UI.p.hd ? '<button type="button" class="btn ghost sm ha-mehr" data-act="haMehr">Alle ' + D1.length + ' zeigen</button>' : '') : '<p class="vt-ok bu-ruhe">✓ Alles da und haltbar.</p>') + will + (kauf > 1 ? '<button type="button" class="card bu-scan ha-ze" data-act="haZettel"><span class="hf-ic">🧾</span><span class="hf-t"><b>Alles zusammen kaufen</b><small>' + kauf + ' Mittel auf einen Zettel, das spart Versand</small></span>' + ic('r') + '</button>' : '') + Entw.karte() + this.beiKarte() + '<button type="button" class="card bu-scan ha-ze" data-act="haShop"><span class="hf-ic">🛍️</span><span class="hf-t"><b>Etwas Neues kaufen</b><small>Suchen, Preise vergleichen, geprüfte Apotheken</small></span>' + ic('r') + '</button>';
   const such = (A.length > 7 ? '<div class="agsearch ha-su"><span>' + ic('search') + '</span><input class="inp" type="search" data-k="haq" placeholder="Suchen – z. B. Husten" value="' + esc(UI.p.hq || '') + '" autocomplete="off" enterkeyhint="search" aria-label="In der Hausapotheke suchen"></div>' : '') + '<div id="hafi">' + this.filter() + '</div>';
   const reg = '<div id="haks">' + this.sortHtml() + '</div><div id="hareg">' + this.regal(this.wahl()) + '</div>', fuss = '<div class="ha-fu"><button type="button" class="btn ghost sm" data-act="haSet">⚙️ ' + (o ? 'Steht: ' + esc(o) : 'Wo steht sie? Wann erinnern?') + '</button></div>' + HA_HINT;
@@ -33757,7 +33817,8 @@ const Hf = {
      Was am selben Morgen dieselben Leute betrifft, kommt als EINE Mitteilung (gleichartige Mitteilungen ersetzen sich auf dem Handy sonst gegenseitig). */
   sched(fromD, toD) {
     const ps = Url.parents().map(m => m.id), grp = new Map();
-    const add = (d, tm, to, x) => { if (d < fromD || d > toD || !to.length) return; const k = d + '_' + tm.replace(':', '') + '_' + to.join('-'); if (!grp.has(k)) grp.set(k, { k, d, tm, to, l: [] }); grp.get(k).l.push(x); };
+    const add = (d, tm, to, x) => { to = to.filter(m => Meld.an(m, x.vt || x.po ? 'vt' : 'hf')); if (d < fromD || d > toD || !to.length) return;      // wer diese Art ausgeschaltet hat, bekommt auch keine gemischte damit
+      const k = d + '_' + tm.replace(':', '') + '_' + to.join('-'); if (!grp.has(k)) grp.set(k, { k, d, tm, to, l: [] }); grp.get(k).l.push(x); };
     for (const e of this.all()) {
       if (e.dn || e.rem == null || +e.rem < 0 || !this.ok(e.d)) continue;
       const to = Priv.on(e.vis) ? visOf(e.vis).filter(x => ps.includes(x)) : e.m && M.get(e.m) ? [e.m] : ps;
@@ -36032,7 +36093,7 @@ const Zs = {
     if (!isCar()) {
       if (Huelle.da) { const f = Huelle.fehlt(Huelle.stand()).length; add('push', f ? 1 : 0, '📱', 'Eigene App auf diesem Gerät', f ? (f > 1 ? 'Es fehlen noch ' + f + ' Erlaubnisse' : 'Es fehlt noch eine Erlaubnis') + ', damit sie sich immer melden kann.' : 'Alles erlaubt – Anrufe' + (isWall() ? ', Haustür und Wecker' : '') + ' kommen auch an, wenn der Planer zu ist.', f ? { fix: ['Ansehen', 'huHier'] } : null); }
       else if (!Push.supported()) add('push', 0, '🔔', 'Mitteilungen auf diesem Gerät', isIOS && !isStandalone() ? 'Gehen am iPhone nur in der App vom Home-Bildschirm.' : 'Dieses Gerät kann keine Mitteilungen.');
-      else if (Push.active()) add('push', 0, '🔔', 'Mitteilungen auf diesem Gerät', 'Eingeschaltet' + (Push.lastGot() ? ' – zuletzt angekommen ' + this.ago(Push.lastGot().at) : '') + '.');
+      else if (Push.active()) add('push', 0, '🔔', 'Mitteilungen auf diesem Gerät', 'Eingeschaltet' + (Push.lastGot() ? ' – zuletzt angekommen ' + this.ago(Push.lastGot().at) : '') + '.' + (D.m && !isWall() && Meld.aus(D.m).length ? ' Von dir ausgeschaltet: ' + joinDe(Meld.aus(D.m).map(x => x[2])) + '.' : ''));
       else if (D.pushOn) add('push', 1, '🔔', 'Mitteilungen auf diesem Gerät', 'Eingeschaltet, aber die Anmeldung fehlt – die App erneuert sie gerade.', { fix: ['Testen', 'pushTest'] });
       else add('push', 0, '🔔', 'Mitteilungen auf diesem Gerät', 'Ausgeschaltet – Erinnerungen kommen hier nur bei offener App.', { fix: ['Mitteilungen', 'go', 'set-meld'] });
     }
@@ -37382,7 +37443,7 @@ const Buero = {
   },
   faellig() {
     const L = this.dran(), W = this.wartet(), r = L.filter(x => x.c === 'r'), y = L.filter(x => x.c === 'y'), g = L.filter(x => x.c !== 'r' && x.c !== 'y'), z = l => l.map(x => this.zeile(x)).join(''), sec = (t, l) => l.length ? '<h5 class="mh">' + t + '</h5><div class="bu-l">' + z(l) + '</div>' : '';
-    const warn = !isShared() && !Push.active() && L.length ? '<button type="button" class="hf-warn" data-act="go" data-v="set-meld">🔔 <span>Auf diesem Handy sind die Mitteilungen aus. Erinnert wird dann nur, wenn die App gerade offen ist. <b>Einschalten</b></span>' + ic('r') + '</button>' : '';
+    const warn = !isShared() && !Push.active() && L.length ? '<button type="button" class="hf-warn" data-act="go" data-v="set-meld">🔔 <span>Auf diesem Handy sind die Mitteilungen aus. Erinnert wird dann nur, wenn die App gerade offen ist. <b>Einschalten</b></span>' + ic('r') + '</button>' : L.length ? Meld.hinweis(['hf', 'vt']) : '';
     const oben = warn + (r.length ? sec('Jetzt dran', r) : '<p class="vt-ok bu-ruhe">✓ Gerade ist nichts dringend.</p>') + sec('In den nächsten Wochen', y) + sec('Wartet noch', W) + sec('Danach', g.slice(0, r.length + y.length > 3 ? 2 : 4)) + (L.some(x => x.k && x.k[0] === 'check') ? BU_TIPP : '');
     const scan = '<button type="button" class="card bu-scan" data-act="vtScan"><span class="hf-ic">📷</span><span class="hf-t"><b>Post bekommen?</b><small>Einmal fotografieren. Die App beschriftet den Brief, legt ihn ins richtige Fach und merkt sich die Frist.</small></span>' + ic('r') + '</button>';
     return UI.wide ? '<div class="vt-two"><div>' + oben + '</div><div>' + this.kacheln() + scan + '</div></div>' : oben + scan + this.kacheln();
@@ -39500,7 +39561,7 @@ const Ruf = {
   draw(c) {
     const el = c.el; if (!el) return; const f = c.from, on = c.st === 'c', t = c.t, oma = Gast.ich(), who = c.role === 'a' ? (t.wall ? 'Tablet' : this.big() ? this.call4(c.to) : t.n) : this.whoName(c);
     const p = c.role === 'a' ? (t.wall ? 'wall' : t.m) : f.w ? (f.k && M.get(f.k)) || 'wall' : this.wer(f.m) || 'wall';
-    const viele = oma && f && f.w && / und /.test(f.n || ''), ton = !c.au ? '' : this.erw() ? ' · nur Ton' : '', st = on ? '' : c.role === 'b' ? (c.acc ? 'Verbinde …' : (viele ? 'rufen an' : f.w && f.k ? 'ruft vom Tablet an' : 'ruft an') + ton) : c.st2 ? 'Verbinde …' : this.still(c) ? (t.gast ? genDe(t.n) + ' Handy bekommt gerade keine Anrufe. Schick den Link noch einmal: Mehr → Anrufen.' : oma ? 'Das Tablet meldet sich nicht. Vielleicht ist es gerade aus.' : 'Das Gerät meldet sich nicht. Ist dort der Familienplaner offen?') : (c.ri || (t.gast || oma) && c.np ? 'Es klingelt …' : c.np && this.erw() && this.weckbar(t.wall ? 'wall' : c.to) ? 'Klingelt dort als Mitteilung …' : 'Rufe an …') + ton;
+    const viele = oma && f && f.w && / und /.test(f.n || ''), ton = !c.au ? '' : this.erw() ? ' · nur Ton' : '', st = on ? '' : c.role === 'b' ? (c.acc ? 'Verbinde …' : (viele ? 'rufen an' : f.w && f.k ? 'ruft vom Tablet an' : 'ruft an') + ton) : c.st2 ? 'Verbinde …' : !t.wall && !t.gast && !oma && !c.ri && !Meld.laut(c.to, 'ruf') ? this.call4(c.to) + ' hat Anrufe gerade stumm gestellt. Es klingelt nur, wenn dort der Planer offen ist.' : this.still(c) ? (t.gast ? genDe(t.n) + ' Handy bekommt gerade keine Anrufe. Schick den Link noch einmal: Mehr → Anrufen.' : oma ? 'Das Tablet meldet sich nicht. Vielleicht ist es gerade aus.' : 'Das Gerät meldet sich nicht. Ist dort der Familienplaner offen?') : (c.ri || (t.gast || oma) && c.np ? 'Es klingelt …' : c.np && this.erw() && this.weckbar(t.wall ? 'wall' : c.to) ? 'Klingelt dort als Mitteilung …' : 'Rufe an …') + ton;
     el.classList.toggle('live', on); el.classList.toggle('noimg', on && (c.au || !!c.th && c.th.v === false));
     const sz = this.big() ? 210 : 150, wh = $('.rf-who', el), ws = '<div class="rf-av">' + (p === 'wall' ? this.face('wall', sz) : av(p, sz)) + '</div><b>' + esc(who) + '</b><span>' + st + '</span>'; if (wh.dataset.h !== ws) { wh.dataset.h = ws; wh.innerHTML = ws; UI.blobs(wh); }
     const top = $('.rf-top', el), ts = on ? '<b>' + esc(who) + '</b><i>' + this.dauer(c) + '</i>' + (c.th && c.th.a === false ? '<em aria-label="Mikrofon ist dort aus">🔇</em>' : '') + (c.weak ? '<em>Verbindung wackelt …</em>' : '') : ''; if (top.dataset.h !== ts) { top.dataset.h = ts; top.innerHTML = ts; }
