@@ -3014,7 +3014,7 @@ body.oma #rail,body.oma #tabs,body.oma #top,body.oma #fab,body.oma #netpill{disp
 </style>
 </head>
 <body>
-<!-- Familienplaner · Version 2.19.0 · Stand 01.01.2027 08:29 -->
+<!-- Familienplaner · Version 2.19.1 · Stand 01.01.2027 08:36 -->
 <div class="app"><nav id="rail"></nav><div id="main"><header id="top"></header><section id="view"></section><nav id="tabs"></nav></div></div>
 <button id="fab" aria-label="Neu" style="display:none"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
 <div id="sheets"></div><div id="toasts"></div>
@@ -3137,7 +3137,7 @@ Huelle.vorab();
 
 'use strict';
 /* ===== Familienplaner · Kern ===== */
-const APP_V = '2.19.0', APP_STAND = '01.01.2027 08:29', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
+const APP_V = '2.19.1', APP_STAND = '01.01.2027 08:36', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -36672,7 +36672,7 @@ const Rl = {
   /* Sonderzahlung heute: wie viel früher fertig, wie viel Zinsen gespart (ohne Zins: so viele Raten weniger) */
   sonder(c, x) {
     if (!(x > 0) || c.n == null) return null; if (x >= c.offen) return { fertig: 1, spar: c.zinsen || 0 };
-    if (!(c.i > 0)) { const w = Math.floor(x / c.p); return { raten: w, monate: w * c.r, spar: 0 }; }
+    if (!(c.i > 0)) { if (c.s > 0) return { schluss: Math.min(c.s, x), spar: 0 }; const w = Math.floor(x / c.p); return { raten: w, monate: w * c.r, spar: 0 }; }      // zinsfrei mit Schlussrate: Die Sonderzahlung geht von der Schlussrate ab
     if (c.s > 0) return { schluss: Math.min(c.s, x * Math.pow(1 + c.i, c.n)), spar: Math.min(c.s, x * Math.pow(1 + c.i, c.n)) - x };
     const neu = c.offen - x, q = 1 - neu * c.i / c.p; if (q <= 0) return null; const n2 = -Math.log(q) / Math.log(1 + c.i), w = Math.max(0, Math.floor(c.n - n2 + 1e-9));
     return { raten: w, monate: w * c.r, spar: Math.max(0, (c.n * c.p - c.offen) - (n2 * c.p - neu)) };
@@ -36687,9 +36687,9 @@ const Rl = {
       const L = this.alle(); if (!L.length) return '<p class="hint">Gerade läuft kein Kredit.</p>';
       return L.map(c => '<div class="kr-c" data-k="' + c.k + '" data-id="' + c.id + '"><div class="kr-h"><span>' + esc(c.e) + '</span><b>' + esc(c.t) + '</b><button type="button" class="ib" data-x="edit" aria-label="Zins, Schlussrate und Ende ändern">' + ic('edit') + '</button></div>' +
         (c.offen == null ? '<p class="hint">' + (c.p > 0 ? 'Rate ' + eur(c.p) + ' ' + esc(Ausg.takt(c.r)) + '. ' : '') + 'Wann ist die letzte Rate? Mit dem Stift eintragen – dann rechnet die App, was noch offen ist.</p>'
-          : '<div class="kr-z"><div><small>' + (c.i > 0 ? 'Restschuld etwa' : 'Noch zu zahlen') + '</small><b>' + this.e0(c.offen) + '</b></div><div><small>Fertig</small><b>' + this.ende(c) + '</b></div><div><small>Noch</small><b>' + plural(c.n, 'Rate', 'Raten') + '</b></div></div>' +
+          : '<div class="kr-z"><div><small>' + (c.i > 0 ? 'Restschuld etwa' : c.s > 0 ? 'Noch zu zahlen (mit Schlussrate)' : 'Noch zu zahlen') + '</small><b>' + this.e0(c.offen) + '</b></div><div><small>Fertig</small><b>' + this.ende(c) + '</b></div><div><small>Noch</small><b>' + plural(c.n, 'Rate', 'Raten') + '</b></div></div>' +
             (c.weg != null ? '<div class="kr-b" role="img" aria-label="' + Math.round(c.weg * 100) + ' Prozent der Laufzeit sind geschafft"><i style="width:' + Math.round(c.weg * 100) + '%"></i></div><small class="kr-bt">' + Math.round(c.weg * 100) + ' % der Laufzeit geschafft</small>' : '') +
-            '<p class="kr-i">Rate ' + eur(c.p) + ' ' + esc(Ausg.takt(c.r)) + (c.i > 0 ? ' · Zins ' + Hz.num(c.z, 2) + ' %' + (c.zAuto ? ' (aus dem Vertrag)' : '') + ' · bis zum Ende noch etwa ' + this.e0(c.zinsen) + ' Zinsen' : ' · Zins nicht eingetragen') + (c.s > 0 ? ' · Schlussrate ' + this.e0(c.s) : '') + '</p>' +
+            '<p class="kr-i">Rate ' + eur(c.p) + ' ' + esc(Ausg.takt(c.r)) + (c.i > 0 ? ' · Zins ' + Hz.num(c.z, 2) + ' %' + (c.zAuto ? ' (aus dem Vertrag)' : '') + ' · bis zum Ende noch etwa ' + this.e0(c.zinsen) + ' Zinsen' : c.z === 0 ? ' · zinsfrei' : ' · Zins nicht eingetragen') + (c.s > 0 ? ' · Schlussrate ' + this.e0(c.s) : '') + '</p>' +
             '<label class="kr-s">Sonderzahlung heute<input class="inp" inputmode="decimal" autocomplete="off" placeholder="z. B. 1.000" data-so></label><p class="kr-e" data-erg></p>') +
         '<button type="button" class="lnk" data-x="auf">Zum ' + (c.k === 'vt' ? 'Vertrag' : 'Eintrag') + '</button></div>').join('') +
         '<p class="hint">Ein Überschlag zum Planen, gerechnet aus Rate, Ende und Zins. Maßgeblich ist der Tilgungsplan der Bank. Ob Sonderzahlungen erlaubt sind und was sie kosten, steht im Vertrag.</p>';
@@ -36697,7 +36697,7 @@ const Rl = {
     const sh = Sheet.open({ title: '🏦 Kredite', cls: 'kr-sh', html: body(), onData: () => { if (!sh.el.contains(document.activeElement) || !document.activeElement.matches('[data-so]')) sh.set(body()); } });
     const finde = el => { const b = el.closest('.kr-c'); return b ? this.alle().find(c => c.k === b.dataset.k && c.id === b.dataset.id) : null; };
     sh.el.addEventListener('input', ev => { const t = ev.target; if (!t.matches('[data-so]')) return; const c = finde(t), e = $('[data-erg]', t.closest('.kr-c')), x = this.betrag(t.value), r = c && x > 0 ? this.sonder(c, x) : null;
-      e.textContent = !t.value.trim() ? '' : !r ? 'Bitte einen Betrag eintragen.' : r.fertig ? '🎉 Damit wäre der Kredit sofort fertig' + (r.spar > 1 ? ' – etwa ' + this.e0(r.spar) + ' Zinsen gespart.' : '.') : r.schluss != null ? 'Die Schlussrate sinkt um etwa ' + this.e0(r.schluss) + ' – das sind rund ' + this.e0(r.spar) + ' Zinsen weniger.' : r.raten > 0 ? '≈ ' + plural(r.raten, 'Rate', 'Raten') + ' früher fertig (' + this.mj(Hf.addM(c.bis, -r.monate)) + ')' + (r.spar > 1 ? ' und etwa ' + this.e0(r.spar) + ' Zinsen gespart.' : '.') : 'Das verkürzt die Laufzeit noch nicht um eine ganze Rate' + (r.spar > 1 ? ', spart aber etwa ' + this.e0(r.spar) + ' Zinsen.' : '.'); });
+      e.textContent = !t.value.trim() ? '' : !r ? 'Bitte einen Betrag eintragen.' : r.fertig ? '🎉 Damit wäre der Kredit sofort fertig' + (r.spar > 1 ? ' – etwa ' + this.e0(r.spar) + ' Zinsen gespart.' : '.') : r.schluss != null ? 'Die Schlussrate sinkt um ' + (r.spar > 1 ? 'etwa ' + this.e0(r.schluss) + ' – das sind rund ' + this.e0(r.spar) + ' Zinsen weniger.' : this.e0(r.schluss) + ' auf ' + this.e0(c.s - r.schluss) + '.') : r.raten > 0 ? '≈ ' + plural(r.raten, 'Rate', 'Raten') + ' früher fertig (' + this.mj(Hf.addM(c.bis, -r.monate)) + ')' + (r.spar > 1 ? ' und etwa ' + this.e0(r.spar) + ' Zinsen gespart.' : '.') : 'Das verkürzt die Laufzeit noch nicht um eine ganze Rate' + (r.spar > 1 ? ', spart aber etwa ' + this.e0(r.spar) + ' Zinsen.' : '.'); });
     sh.el.addEventListener('click', ev => { const b = ev.target.closest('[data-x]'); if (!b) return; const c = finde(b); if (!c) return; if (b.dataset.x === 'auf') { ACT[c.auf]({ dataset: { id: c.id } }); return; } Url.gate(() => this.kForm(c)); });
   },
   kForm(c) {
