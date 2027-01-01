@@ -436,7 +436,7 @@ a.btn{text-decoration:none}
 body:not(.wide) #camdash.full .cd-grid{grid-template-columns:1fr}
 .camgrid.sm{gap:8px}.camcard .camgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
 .chkl{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;font-weight:600;margin-right:10px}
-.privbox{margin:4px 0 2px;padding:8px 10px;border-radius:var(--r2);background:var(--card2);border:1px solid var(--line)}.privbox .pvwho{margin-top:6px}
+.tge{font-style:normal;font-weight:800;color:var(--ink)}.gh-weg[hidden]{display:none}.privbox{margin:4px 0 2px;padding:8px 10px;border-radius:var(--r2);background:var(--card2);border:1px solid var(--line)}.privbox .pvwho{margin-top:6px}
 /* ===== Kids-Modus ===== */
 .kids{position:fixed;top:0;right:0;bottom:0;left:0;z-index:45;display:flex;flex-direction:column;background:linear-gradient(160deg,#FFF6E8 0%,#FDEBDD 45%,#E8F3FF 100%);color:#1D1F24;overflow:hidden;padding:calc(16px + var(--safe-t)) 28px calc(16px + var(--safe-b))}
 [data-theme=dark] .kids{background:linear-gradient(160deg,#1E1B2E 0%,#241A22 50%,#14202E 100%);color:#F1F2F5}
@@ -3177,7 +3177,7 @@ button.pty-q{border:0;background:none;padding:6px 2px;color:inherit;font-family:
 </style>
 </head>
 <body>
-<!-- Familienplaner · Version 2.29.1 · Stand 01.01.2027 21:33 -->
+<!-- Familienplaner · Version 2.29.2 · Stand 01.01.2027 21:56 -->
 <div class="app"><nav id="rail"></nav><div id="main"><header id="top"></header><section id="view"></section><nav id="tabs"></nav></div></div>
 <button id="fab" aria-label="Neu" style="display:none"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
 <div id="sheets"></div><div id="toasts"></div>
@@ -3300,7 +3300,7 @@ Huelle.vorab();
 
 'use strict';
 /* ===== Familienplaner · Kern ===== */
-const APP_V = '2.29.1', APP_STAND = '01.01.2027 21:33', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
+const APP_V = '2.29.2', APP_STAND = '01.01.2027 21:56', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -3934,7 +3934,7 @@ const Priv = {
 const Ev = {
   all() { return Object.entries(S().ev || {}).map(([id, v]) => ({ id, ...v })); },
   /* nur die Termine, die dieses Gerät zeigen darf */
-  seen() { return this.all().filter(e => Priv.ok(e.vis)); },
+  seen() { return this.all().filter(e => geheimOk(e.vis)); },
   get(id) { const v = S().ev && S().ev[id]; return v ? { id, ...v } : null; },
   /* Liefert alle Vorkommen, die den Bereich [from,to] (Tage, inkl.) berühren */
   occ(ev, from, to) {
@@ -4131,10 +4131,16 @@ const tkBild = (() => {
 })();
 /* so steht eine Aufgabe überall da: mit passendem Bild, solange niemand selbst eins ausgesucht hat. Ohne passendes Bild steht dort ein Zettel – kein grüner Haken, der sähe nach „erledigt“ aus (früher gespeicherte zählen als „keins ausgesucht“) */
 const TK_IC = '📝';
-const tkMit = (id, v) => ({ id, ...v, ic: v.ic && v.ic !== '✅' ? v.ic : tkBild(v.t) || TK_IC });
+/* Geheimes: Der echte Text steht in gt (ein selbst gewähltes Bild in gi), in t nur „🤫 Geheim“ – so verrät auch ein Gerät nichts, auf dem noch eine ältere Fassung der App läuft */
+const GEHEIM_T = '🤫 Geheim';
+const tkMit = (id, v) => { const t = v.gt || v.t, b = v.gt ? v.gi : v.ic; return { id, ...v, t, ic: b && b !== '✅' ? b : tkBild(t) || TK_IC }; };
+/* geheim („🤫 Nur ich sehe das“): vis = [ich], wie bei privaten Terminen. Zu sehen ist so etwas nur auf dem eigenen Handy – und auch dort nicht, solange es im Kids-Modus läuft */
+const GEHEIM = '🤫 nur du', geheimOk = v => Priv.ok(v) && !(Priv.on(v) && Kids.on());
 const Tk = {
-  all() { return Object.entries(S().tk || {}).map(([id, v]) => tkMit(id, v)).sort((a, b) => (a.o ?? 0) - (b.o ?? 0) || String(a.t).localeCompare(b.t)); },
-  get(id) { const v = S().tk && S().tk[id]; return v ? tkMit(id, v) : null; },
+  /* alle, auch die geheimen anderer – nur für den Zeitplan der Mitteilungen */
+  roh() { return Object.entries(S().tk || {}).filter(x => x[1]).map(([id, v]) => tkMit(id, v)); },
+  all() { return Object.entries(S().tk || {}).filter(x => x[1] && geheimOk(x[1].vis)).map(([id, v]) => tkMit(id, v)).sort((a, b) => (a.o ?? 0) - (b.o ?? 0) || String(a.t).localeCompare(b.t)); },
+  get(id) { const v = S().tk && S().tk[id]; return v && geheimOk(v.vis) ? tkMit(id, v) : null; },
   /* fortlaufende Wochen-Nummer (Wochen ab Montag) – für „alle 2 Wochen“ und „reihum“ */
   week(d) { return Math.floor(Dt.diff('1970-01-05', d) / 7); },
   /* die Personen, die sich reihum abwechseln (leer = kein Wechsel) */
@@ -4415,7 +4421,10 @@ const Tt = {
 /* --- Wecker & Erinnerungen --- */
 const SOUNDS = [['chime', 'Glockenspiel'], ['birds', 'Vögel'], ['beep', 'Piepen'], ['fanfare', 'Fanfare']];
 const Al = { all() { return Object.entries(S().al || {}).map(([id, v]) => ({ id, ...v })).sort((a, b) => a.h < b.h ? -1 : 1); } };
-const Rm = { all() { return Object.entries(S().rm || {}).map(([id, v]) => ({ id, ...v })).sort((a, b) => a.at < b.at ? -1 : 1); } };
+const Rm = {
+  roh() { return Object.entries(S().rm || {}).filter(x => x[1]).map(([id, v]) => ({ id, ...v, t: v.gt || v.t })).sort((a, b) => a.at < b.at ? -1 : 1); },
+  all() { return this.roh().filter(r => geheimOk(r.vis)); }
+};
 
 /* --- Zeitplan aller Erinnerungen (für Tablet-Ton und Push) --- */
 const Sched = {
@@ -4430,19 +4439,19 @@ const Sched = {
         out.push({ id: 'ev_' + ev.id + '_' + o.d, at, kind: 'ev', t: '📅 ' + ev.t, b: (o.ad ? Dt.fmt(o.d, 'rel') + ' · ganztägig' : Dt.fmt(o.d, 'rel') + ' · ' + o.s.slice(11) + ' Uhr') + (ev.loc ? ' · ' + ev.loc : ''), to: Priv.on(ev.vis) ? ((ev.m || []).filter(x => visOf(ev.vis).includes(x)).length ? (ev.m || []).filter(x => visOf(ev.vis).includes(x)) : visOf(ev.vis)) : ev.m && ev.m.length ? ev.m : '*', snd: 'chime', ...(Priv.on(ev.vis) ? { priv: 1 } : {}) });
       }
     }
-    for (const t of Tk.all()) {
+    for (const t of Tk.roh()) {
       if (!t.rt) continue;
       for (let d = fromD; d <= toD; d = Dt.add(d, 1)) {
         const applies = t.k === 'r' ? Tk.onDay(t, d) : t.d === d;
         if (!applies) continue;
         const at = Dt.ms(d + 'T' + t.rt); if (at < fromMs || at > toMs) continue;
         const who = Tk.members(t, d).filter(x => x !== '_all');                               // bei „reihum“: wer in dieser Woche dran ist
-        out.push({ id: 'tk_' + t.id + '_' + d, at, kind: 'tk', t: (t.ic || TK_IC) + ' ' + t.t, b: 'Aufgabe für ' + (who.length ? who.map(x => M.name(x)).join(', ') : 'alle'), to: who.length ? who : '*', snd: 'pling', task: t.id, d });
+        out.push({ id: 'tk_' + t.id + '_' + d, at, kind: 'tk', t: (t.ic || TK_IC) + ' ' + t.t, b: 'Aufgabe für ' + (who.length ? who.map(x => M.name(x)).join(', ') : 'alle'), to: who.length ? who : '*', snd: 'pling', task: t.id, d, ...(Priv.on(t.vis) ? { to: visOf(t.vis), b: GEHEIM, priv: 1, geh: 'Aufgabe', tag: 'tk_' + t.id } : {}) });
       }
     }
-    for (const r of Rm.all()) {
+    for (const r of Rm.roh()) {
       if (r.dn || !r.at) continue; const at = Dt.ms(r.at); if (at < fromMs || at > toMs) continue;
-      out.push({ id: 'rm_' + r.id, at, kind: 'rm', t: '🔔 ' + r.t, b: 'Erinnerung · ' + r.at.slice(11) + ' Uhr', to: r.m && r.m.length ? r.m : '*', snd: 'chime', rm: r.id });
+      out.push({ id: 'rm_' + r.id, at, kind: 'rm', t: '🔔 ' + r.t, b: 'Erinnerung · ' + r.at.slice(11) + ' Uhr', to: r.m && r.m.length ? r.m : '*', snd: 'chime', rm: r.id, ...(Priv.on(r.vis) ? { to: visOf(r.vis), b: GEHEIM, priv: 1, geh: 'Erinnerung', tag: 'rm_' + r.id } : {}) });
     }
     for (const a of Al.all()) {
       if (!a.on || !a.h) continue;
@@ -5181,7 +5190,7 @@ function rmCard(always) {
   const show = l.filter(r => r.at <= lim).slice(0, 5);
   if (!show.length && !always) return '';
   return '<div class="card rmcard"><h4>' + ic('bell') + ' Erinnerungen' + (l.length ? ' <span class="cnt">' + l.length + '</span>' : '') + '<button class="lnk hlnk" data-act="go" data-v="erinnerungen">alle ›</button></h4>' +
-    (show.length ? show.map(r => '<div class="rmrow' + (r.at < Dt.now() ? ' due' : '') + '"><button class="rmchk" data-act="rmTog" data-id="' + r.id + '" aria-label="erledigt">' + ic('check') + '</button><span class="rmt"><b>' + esc(r.t) + '</b><small>' + esc(rmWhen(r.at)) + (r.src === 'apple' ? ' · vom iPhone' : '') + '</small></span>' + avs(r.m || [], 22) + '</div>').join('') : '<div class="empty sm">Keine offenen Erinnerungen</div>') +
+    (show.length ? show.map(r => '<div class="rmrow' + (r.at < Dt.now() ? ' due' : '') + '"><button class="rmchk" data-act="rmTog" data-id="' + r.id + '" aria-label="erledigt">' + ic('check') + '</button><span class="rmt"><b>' + esc(r.t) + '</b><small>' + esc(rmWhen(r.at)) + (r.src === 'apple' ? ' · vom iPhone' : '') + (Priv.on(r.vis) ? ' · ' + GEHEIM : '') + '</small></span>' + avs(r.m || [], 22) + '</div>').join('') : '<div class="empty sm">Keine offenen Erinnerungen</div>') +
     '<button class="lnk" data-act="rmNew">+ Erinnerung</button></div>';
 }
 
@@ -5884,7 +5893,7 @@ function taskCard(t, d, mid, joint, fut) {
   const done = Tk.isDone(t, d, mid), open = mid === '_all', who = Tk.ge(t, d) || open ? Tk.whoDid(t, d).filter(x => M.get(x)) : [], m = shd ? (done && who.length ? M.get(who[0]) : null) : M.get(mid);
   const overdue = t.k === 'o' && t.d && t.d < d && !done;
   return '<div class="tcw"><button class="tcard' + (done ? ' done' : '') + (overdue ? ' late' : '') + (shd ? ' shd' : '') + (fut ? ' fut' : '') + '" data-act="tick" data-t="' + t.id + '" data-m="' + mid + '" data-d="' + d + '"' + (shd ? ' data-any="1"' : '') + ' style="--c:' + (m ? m.c : '#8C919B') + '">' +
-    '<span class="te">' + esc(t.ic || TK_IC) + '</span><span class="tt"><b>' + esc(t.t) + '</b><small>' + [fut ? '<em class="tfd">' + Dt.fmt(d, 'rel') + '</em>' : overdue ? 'überfällig seit ' + Dt.fmt(t.d, 'dm') : t.k === 'o' && t.d ? (t.bis ? 'bis ' + Dt.fmt(t.d, 'day') : t.d === Dt.today() ? 'heute' : '') : '', shd ? (ms.length >= M.people().length ? '👪 alle – ' : avs(ms, 18) + ' ') + 'einer reicht' : Tk.ge(t, d) && ms.length > 1 ? 'gemeinsam – einer reicht' : '', Tk.rot(t).length > 1 ? '🔁 diese Woche dran' : '', open && Tk.isHH(t) ? 'wer Zeit hat' : '', t.rt ? '⏰ ' + t.rt : ''].filter(Boolean).join(' · ') + '</small></span>' +
+    '<span class="te">' + esc(t.ic || TK_IC) + '</span><span class="tt"><b>' + esc(t.t) + '</b><small>' + [Priv.on(t.vis) ? '<em class="tge">' + GEHEIM + '</em>' : '', fut ? '<em class="tfd">' + Dt.fmt(d, 'rel') + '</em>' : overdue ? 'überfällig seit ' + Dt.fmt(t.d, 'dm') : t.k === 'o' && t.d ? (t.bis ? 'bis ' + Dt.fmt(t.d, 'day') : t.d === Dt.today() ? 'heute' : '') : '', shd ? (ms.length >= M.people().length ? '👪 alle – ' : avs(ms, 18) + ' ') + 'einer reicht' : Tk.ge(t, d) && ms.length > 1 ? 'gemeinsam – einer reicht' : '', Tk.rot(t).length > 1 ? '🔁 diese Woche dran' : '', open && Tk.isHH(t) ? 'wer Zeit hat' : '', t.rt ? '⏰ ' + t.rt : ''].filter(Boolean).join(' · ') + '</small></span>' +
     (+t.p ? '<span class="tp">+' + Pts.short(t.p) + '</span>' : '') + (done && who.length && (shd || who[0] !== mid) ? av(M.get(who[0]), 26) : '') + '<span class="tchk">' + ic('check') + '</span></button>' + tkMore(t, d, mid) + '</div>';
 }
 /* gehört die Aufgabe an dem Tag in die Spalte von mid ('_all' = „Gemeinsam“)? */
@@ -5995,7 +6004,7 @@ function hhCards(t, d, fix) {
 function hhCard(t, d, mid, ms, fix) {
   const td = Dt.today(), done = Tk.isDone(t, d, mid), open = mid === '_all', any = open || ms.length > 1;
   const did = done && any ? Tk.whoDid(t, d).filter(x => M.get(x)) : [], show = did.length ? did : open ? [] : ms, m = M.get(show[0]);
-  const alt = !done && t.k === 'o' && t.d && t.d < d, lbl = alt ? 'überfällig<s> seit ' + Dt.fmt(t.d, 'dm') + '</s>' : t.bis && !done && t.d === d ? 'letzter Tag' : !show.length ? 'offen' : show.length === 1 ? esc(M.name(show[0])) : 'einer reicht';
+  const alt = !done && t.k === 'o' && t.d && t.d < d, lbl = alt ? 'überfällig<s> seit ' + Dt.fmt(t.d, 'dm') + '</s>' : t.bis && !done && t.d === d ? 'letzter Tag' : Priv.on(t.vis) ? GEHEIM : !show.length ? 'offen' : show.length === 1 ? esc(M.name(show[0])) : 'einer reicht';
   return '<div class="tcw hcw"><button class="hcard' + (done ? ' done' : '') + (!done && !fix && (d < td || alt) ? ' late' : '') + (d > td ? ' fut' : '') + (hhNeu && hhNeu.has(t.id) ? ' neu' : '') + '" ' + (fix ? 'disabled' : 'data-act="tick"') + ' data-t="' + t.id + '" data-m="' + mid + '" data-d="' + d + '"' + (any ? ' data-any="1"' : '') + ' style="--c:' + (m ? m.c : '#8C919B') + '">' +
     '<span class="he">' + esc(t.ic || TK_IC) + '</span><b>' + esc(t.t) + '</b><span class="hw' + (show.length > 1 ? ' multi' : '') + '">' + (show.length ? avs(show, 22) : '<i class="hq">?</i>') + '<span><span class="hl">' + lbl + '</span>' + (Tk.rot(t).length > 1 ? ' 🔁' : '') + (+t.p ? ' <i>' + Pts.short(t.p) + '</i>' : '') + '</span></span><span class="tchk">' + ic('check') + '</span></button>' + tkMore(t, d, mid) + '</div>';
 }
@@ -6019,10 +6028,11 @@ function tkMenu(id, d, mid) {
     ? Array.from({ length: 7 }, (_, i) => Dt.add(w, i)).map(x => dchip(x, wdn(x), x === d, x < td && x !== d)).join('') + dchip(Dt.add(d, 7), '+1 Woche')
     : tkTage(td).map(([x, n]) => dchip(x, n, t.d === x)).join('')) + '</div>' +
     (rout ? '' : '<label class="lbl">oder ein Datum<input class="inp" type="date" data-k="tmd" value="' + (t.d || '') + '"></label>');
-  const html = '<div class="tmenu"><p class="hint">' + esc(Tk.when(t)) + ' · ' + (cur.length ? esc(joinDe(cur.map(x => M.name(x)))) + (t.sw && t.sw[d] ? ' (nur dieses Mal)' : Tk.rot(t).length > 1 ? ' (reihum)' : ge0 && cur.length > 1 ? ' (einer reicht)' : '') : 'offen – wer Zeit hat') + '</p>' +
+  const geh = Priv.on(t.vis);
+  const html = '<div class="tmenu' + (geh ? ' geh' : '') + '"><p class="hint">' + esc(Tk.when(t)) + ' · ' + (geh ? '🤫 nur du siehst diese Aufgabe' : cur.length ? esc(joinDe(cur.map(x => M.name(x)))) + (t.sw && t.sw[d] ? ' (nur dieses Mal)' : Tk.rot(t).length > 1 ? ' (reihum)' : ge0 && cur.length > 1 ? ' (einer reicht)' : '') : 'offen – wer Zeit hat') + '</p>' +
     (rout ? F.seg('sc', [['1', 'Nur am ' + Dt.fmt(d, 'dm')], ['a', 'Immer']], '1') : '') +
-    '<label class="lbl">Wer macht das?</label><div class="chips mem tm-m">' + M.people().map(m => '<button type="button" class="chip" data-to="' + m.id + '" style="' + mcol(m) + '">' + av(m, 24) + '<span>' + esc(m.n) + '</span></button>').join('') +
-    '<button type="button" class="chip" data-to="_all">' + av({ id: '_all' }, 24) + '<span>Offen</span></button></div><div class="tm-g" hidden>' + F.seg('tg', [['1', 'Einer reicht'], ['0', 'Jeder für sich']], '1') + '</div><p class="hint tm-h"></p><button type="button" class="btn pri wide tm-s" data-x="save" hidden>Speichern</button>' + dayRow +
+    (geh ? '<div hidden>' : '<div>') + '<label class="lbl">Wer macht das?</label><div class="chips mem tm-m">' + M.people().map(m => '<button type="button" class="chip" data-to="' + m.id + '" style="' + mcol(m) + '">' + av(m, 24) + '<span>' + esc(m.n) + '</span></button>').join('') +
+    '<button type="button" class="chip" data-to="_all">' + av({ id: '_all' }, 24) + '<span>Offen</span></button></div><div class="tm-g" hidden>' + F.seg('tg', [['1', 'Einer reicht'], ['0', 'Jeder für sich']], '1') + '</div><p class="hint tm-h"></p></div><button type="button" class="btn pri wide tm-s" data-x="save" hidden>Speichern</button>' + dayRow +
     '<div class="row tm-b"><button class="btn ghost" data-x="edit">' + ic('edit') + ' Alles bearbeiten</button><button class="btn ghost" data-x="del">' + ic('trash') + ' Löschen</button></div></div>';
   const sh = Sheet.open({ title: (t.ic || TK_IC) + ' ' + esc(t.t), html, small: true }), old = JSON.parse(JSON.stringify(S().tk[id]));
   const once = () => rout && F.read(sh.el).sc !== 'a';
@@ -6150,6 +6160,9 @@ ACT.tick = a => {
 ACT.tkNew = () => Lock.need('x', () => tkForm(null, null));
 ACT.tkEdit = a => Lock.need('x', () => tkForm(a.dataset.t));
 ACT.tkDel = a => Lock.need('x', async () => { const t = Tk.get(a.dataset.t); if (!t) return; if (await UI.confirm('Aufgabe „' + esc(t.t) + '“ löschen? Gesammelte Punkte bleiben.', { ok: 'Löschen', danger: true })) { const old = S().tk[t.id]; Store.del('tk/' + t.id); toast('Gelöscht', { act: 'Rückgängig', fn: () => Store.set('tk/' + t.id, old) }); } });
+/* Schalter „Nur ich sehe das“ – auf dem eigenen Handy. Am Tablet und im Auto gibt es kein „ich“ */
+const gehSw = (vis, was) => isShared() || !D.m || !M.get(D.m) ? '' : '<div class="privbox">' + F.sw('gh', Priv.on(vis), '🤫 Nur ich sehe das', 'Geheim: Am Tablet und bei allen anderen taucht die ' + was + ' nicht auf') + '</div>';
+const gehAn = f => !!(f.gh && f.gh.checked);
 function tkForm(id, pre) {
   const t = id ? Tk.get(id) : null, src = t || { k: 'r', p: 3, tod: '', wd: [], ...(pre || {}) };
   const td = Dt.today(), wk = Tk.week(td), rot0 = Tk.rot(src).length > 1 ? Tk.rot(src) : [], hh0 = t ? Tk.isHH(t) : !!src.hh;
@@ -6157,11 +6170,11 @@ function tkForm(id, pre) {
   const ph0 = iv0 > 1 && src.from ? (((Tk.week(src.from) - wk) % iv0) + iv0) % iv0 : 0;          // in wie vielen Wochen ist die Aufgabe das nächste Mal dran?
   /* sind die Tage dieser Woche schon vorbei? Dann ist „das nächste Mal“ bei „alle 2 Wochen“ nicht mehr diese Woche */
   const vorbei = T => T.length > 0 && Math.max(...T) < Dt.dow(td), rn0 = rot0.length ? Tk.rotAt(src, Dt.add(td, 7 * (ph0 || (iv0 > 1 && vorbei(src.wd || []) ? iv0 : 0)))) : '';       // wer ist beim nächsten Mal dran?
-  const html = '<form class="frm">' + '<div class="row">' + F.emoji(src.ic || TK_IC, 'aufgabe') + '<input class="inp big" name="t" placeholder="' + (hh0 ? 'Aufgabe, z. B. Staubsaugen' : 'Aufgabe, z. B. Zähne putzen') + '" value="' + esc(src.t || '') + '" maxlength="80"></div>' +
-    '<label class="lbl">Wer macht das?</label>' + F.members(rot0.length ? rot0 : (src.m || []), { people: true }) + '<p class="hint" data-h="who"></p>' +
+  const html = '<form class="frm">' + '<div class="row">' + F.emoji(src.ic || TK_IC, 'aufgabe') + '<input class="inp big" name="t" placeholder="' + (hh0 ? 'Aufgabe, z. B. Staubsaugen' : 'Aufgabe, z. B. Zähne putzen') + '" value="' + esc(src.t || '') + '" maxlength="80"></div>' + gehSw(src.vis, 'Aufgabe') +
+    '<div class="gh-weg"><label class="lbl">Wer macht das?</label>' + F.members(rot0.length ? rot0 : (src.m || []), { people: true }) + '<p class="hint" data-h="who"></p>' +
     '<div class="mmrow"><label class="lbl">Wie teilt ihr euch die Aufgabe?</label>' + F.seg('mm', [['one', 'Gemeinsam – einer reicht'], ['each', 'Jeder für sich'], ['rot', '🔁 Reihum']], mm0) + '<p class="hint" data-h="mm"></p>' +
     '<div class="rotrow"><label class="lbl" data-h="rn">Diese Woche ist dran</label><div class="seg chips mem" data-f="rn" data-multi="0"></div></div></div>' +
-    '<label class="lbl">' + (Pts.money() ? 'Sterne <small class="tk-geld">1 Stern = ' + Pts.short(1) + '</small>' : 'Sterne') + '</label><div class="row stepper"><button type="button" class="ib" data-st="-1">−</button><input class="inp num" type="number" name="p" min="0" max="500" value="' + (+src.p || 0) + '"><button type="button" class="ib" data-st="1">+</button><span class="hint">⭐ · 0 = keine</span></div>' +
+    '<label class="lbl">' + (Pts.money() ? 'Sterne <small class="tk-geld">1 Stern = ' + Pts.short(1) + '</small>' : 'Sterne') + '</label><div class="row stepper"><button type="button" class="ib" data-st="-1">−</button><input class="inp num" type="number" name="p" min="0" max="500" value="' + (+src.p || 0) + '"><button type="button" class="ib" data-st="1">+</button><span class="hint">⭐ · 0 = keine</span></div></div>' +
     '<label class="lbl">Art</label>' + F.seg('k', [['r', 'Routine (wiederkehrend)'], ['o', 'Einmalig']], src.k || 'r') +
     '<div class="k-r"><label class="lbl">An welchen Tagen?</label>' + F.days(src.wd && src.wd.length ? src.wd : [1, 2, 3, 4, 5, 6, 7]) +
     '<label class="lbl">Wie oft?</label>' + F.seg('iv', [['1', 'Jede Woche'], ['2', 'Alle 2 Wochen'], ['3', 'Alle 3'], ['4', 'Alle 4']], String(iv0)) +
@@ -6169,8 +6182,8 @@ function tkForm(id, pre) {
     '<label class="lbl">Tageszeit</label>' + F.seg('tod', TOD.map(([v, n, e]) => [v, e + ' ' + n]), src.tod || '') + '</div>' +
     '<div class="k-o"><label class="lbl">Wann?</label>' + F.seg('dq', [['', 'Ohne Datum']].concat(tkTage(td).slice(0, 6)), src.d || '') + '<label class="lbl">oder ein Datum<input class="inp" type="date" name="d" value="' + (src.d || '') + '"></label>' +
     '<div class="bisrow"><label class="lbl">Wann ist sie dran?</label>' + F.seg('bis', [['0', ''], ['1', '']], src.bis ? 1 : 0) + '</div><p class="hint" data-h="tag"></p></div>' +
-    F.sw('hh', hh0, '🧹 Gehört zum Haushalt', 'Steht beim Haushalt und auf dem Haushaltsplan zum Ausdrucken') +
-    '<label class="lbl">Erinnerung (optional)<input class="inp" type="time" name="rt" value="' + (src.rt || '') + '"></label><p class="hint">Ton am Tablet, Mitteilung aufs Handy der Person.</p>' +
+    '<div class="gh-weg">' + F.sw('hh', hh0, '🧹 Gehört zum Haushalt', 'Steht beim Haushalt und auf dem Haushaltsplan zum Ausdrucken') + '</div>' +
+    '<label class="lbl">Erinnerung (optional)<input class="inp" type="time" name="rt" value="' + (src.rt || '') + '"></label><p class="hint" data-h="rt"></p>' +
     '<div class="row end sticky"><button type="button" class="btn ghost" data-x="0">Abbrechen</button><button class="btn pri">' + (t ? 'Speichern' : 'Anlegen') + '</button></div></form>';
   const sh = Sheet.open({ title: t ? 'Aufgabe bearbeiten' : hh0 ? 'Neue Haushalts-Aufgabe' : 'Neue Aufgabe', html, wide: UI.wide }), f = $('form', sh.el);
   const chip = (v, txt, on) => '<button type="button" class="chip" data-v="' + v + '" aria-pressed="' + !!on + '">' + txt + '</button>';
@@ -6182,7 +6195,8 @@ function tkForm(id, pre) {
     let v = F.read(f); const ms = (v.m || []).filter(x => x !== '_all'), rout = v.k !== 'o';
     if (!mmT && ms.length > 1) { const want = ms.some(x => (M.get(x) || {}).r === 'p') ? 'one' : 'each'; if (v.mm !== want) { for (const b of $$('[data-f="mm"] .chip', f)) b.setAttribute('aria-pressed', String(b.dataset.v === want)); v = F.read(f); } }
     if (v.rn != null) rn = v.rn; if (v.ph != null) ph = +v.ph; const vb = vorbei((v.wd || []).map(Number)); if (!phT) ph = vb ? 1 : 0;
-    $('.k-r', f).hidden = !rout; $('.k-o', f).hidden = rout;
+    $('.k-r', f).hidden = !rout; $('.k-o', f).hidden = rout; const geh = gehAn(f); for (const x of $$('.gh-weg', f)) x.hidden = geh;
+    $('[data-h="rt"]', f).textContent = geh ? 'Mitteilung nur auf dein Handy – ohne den Text, damit niemand mitliest.' : 'Ton am Tablet, Mitteilung aufs Handy der Person.';
     const hw = $('[data-h="who"]', f); hw.textContent = !ms.length ? 'Niemand ausgewählt = offen: Wer Zeit hat, macht es (steht bei „Gemeinsam“).' : ms.length === 1 ? 'Tipp: Tippe mehrere Personen an, um die Aufgabe zu teilen.' : ''; hw.hidden = ms.length > 1;
     $('.mmrow', f).hidden = ms.length < 2;
     const rb = $('[data-f="mm"] [data-v="rot"]', f); rb.hidden = !rout; if (!rout && v.mm === 'rot') { rb.setAttribute('aria-pressed', 'false'); $('[data-f="mm"] [data-v="one"]', f).setAttribute('aria-pressed', 'true'); }
@@ -6201,6 +6215,7 @@ function tkForm(id, pre) {
   };
   f.addEventListener('chips', e => { const g = e.target && e.target.dataset ? e.target.dataset.f : ''; if (g === 'mm') mmT = true; if (g === 'ph') phT = true; if (g === 'dq') f.d.value = ($('.chip[aria-pressed="true"]', e.target) || { dataset: {} }).dataset.v || ''; sync(); }); sync();
   for (const n of ['input', 'change']) f.d.addEventListener(n, sync);
+  if (f.gh) f.gh.addEventListener('change', sync);
   /* neue Aufgabe: der Schalter „Haushaltsplan“ folgt dem Namen (Staubsaugen → an), bis man ihn selbst umlegt */
   let hhT = !!t, auto = f.ic.value; f.hh.addEventListener('change', () => { hhT = true; });
   f.t.addEventListener('input', () => {
@@ -6211,9 +6226,10 @@ function tkForm(id, pre) {
   $('[data-x="0"]', f).onclick = () => sh.close();
   f.addEventListener('submit', e => {
     e.preventDefault(); const v = F.read(f); if (!v.t.trim()) { f.t.focus(); return; }
-    const ms = (v.m || []).filter(x => x !== '_all'), rout = (v.k || 'r') === 'r', mm = ms.length > 1 ? (!rout && v.mm === 'rot' ? 'one' : v.mm || 'each') : 'each';
-    const ic0 = t && (S().tk[t.id] || {}).ic, out = { t: v.t.trim(), ic: v.ic && v.ic !== auto ? v.ic : t ? (ic0 && ic0 !== '✅' ? ic0 : undefined) : auto !== TK_IC ? auto : undefined, m: ms, p: clamp(+v.p || 0, 0, 500), k: v.k || 'r', o: t ? t.o : Date.now() % 1e7, hh: v.hh ? 1 : 0 };
+    const geh = gehAn(f), ms = geh ? [D.m] : (v.m || []).filter(x => x !== '_all'), rout = (v.k || 'r') === 'r', mm = ms.length > 1 ? (!rout && v.mm === 'rot' ? 'one' : v.mm || 'each') : 'each';
+    const ic0 = t && (x => x.gt ? x.gi : x.ic)(S().tk[t.id] || {}), titel = v.t.trim(), out = { t: v.t.trim(), ic: v.ic && v.ic !== auto ? v.ic : t ? (ic0 && ic0 !== '✅' ? ic0 : undefined) : auto !== TK_IC ? auto : undefined, m: ms, p: clamp(+v.p || 0, 0, 500), k: v.k || 'r', o: t ? t.o : Date.now() % 1e7, hh: v.hh ? 1 : 0 };
     if (mm === 'one') out.sh = true;
+    if (geh) { out.vis = [D.m]; out.p = 0; out.hh = 0; out.gt = titel; out.t = GEHEIM_T; if (out.ic) out.gi = out.ic; delete out.ic; }
     if (rout) {
       out.wd = (v.wd || []).map(Number).sort(); if (out.wd.length === 7 || !out.wd.length) delete out.wd; out.tod = v.tod || '';
       const iv = clamp(+v.iv || 1, 1, 4);
@@ -6230,8 +6246,9 @@ function tkForm(id, pre) {
     }
     const wo = tkHier(), nid = id || uid(); if (wo && !t) { tkZeig([{ id: nid, ...out }]); if (UI.p.wm && !(out.m || []).includes(UI.p.wm)) UI.p.wm = ''; }
     Store.set('tk/' + nid, JSON.parse(JSON.stringify(out))); sh.close(); Snd.ok(); if (wo && !t) { if (out.d) UI.p.sd = out.d; UI.render(); tkHin(); }
-    toast((t ? 'Gespeichert' : 'Aufgabe angelegt ✓') + (wo && out.k === 'o' && (!out.d || out.d > td) ? !out.d ? wo === 'woche' ? ' – steht oben unter „Ohne Datum“' : ' – ohne Datum steht sie unter „Heute“' : (out.bis ? ' – bis ' : ' – steht am ') + Dt.fmt(out.d, 'day') + tkDa(out.d) : out.k === 'o' && out.d > td ? out.bis ? ' – steht ab heute in der Liste, bis ' + Dt.fmt(out.d, 'day') : ' – kommt ' + tkWann(out.d) + ' dran, steht unter „Demnächst“' : !t && rout && !Tk.onDay(out, td) && Tk.erst(out) ? ' – los geht es ' + tkAb(Tk.erst(out)) : ''));
-    if (!t) Act.log('tk', 'hat die Aufgabe „' + out.t + '“ angelegt' + ((out.m || []).length ? ' (für ' + joinDe(out.m.map(x => M.name(x)).filter(Boolean)) + ')' : ''));
+    toast((geh && !(t && Priv.on(t.vis)) ? '🤫 Nur du siehst das' : t ? 'Gespeichert' + (!geh && Priv.on(t.vis) ? ' – jetzt sehen es wieder alle' : '') : 'Aufgabe angelegt ✓') + (wo && out.k === 'o' && (!out.d || out.d > td) ? !out.d ? wo === 'woche' ? ' – steht oben unter „Ohne Datum“' : ' – ohne Datum steht sie unter „Heute“' : (out.bis ? ' – bis ' : ' – steht am ') + Dt.fmt(out.d, 'day') + tkDa(out.d) : out.k === 'o' && out.d > td ? out.bis ? ' – steht ab heute in der Liste, bis ' + Dt.fmt(out.d, 'day') : ' – kommt ' + tkWann(out.d) + ' dran, steht unter „Demnächst“' : !t && rout && !Tk.onDay(out, td) && Tk.erst(out) ? ' – los geht es ' + tkAb(Tk.erst(out)) : ''));
+    if (geh && t && !Priv.on(t.vis)) Act.hide(t.t, out.vis);      // eben noch für alle da: Auch im Verlauf sieht sie jetzt niemand mehr
+    if (!t && !geh) Act.log('tk', 'hat die Aufgabe „' + out.t + '“ angelegt' + ((out.m || []).length ? ' (für ' + joinDe(out.m.map(x => M.name(x)).filter(Boolean)) + ')' : ''));
   });
 }
 ACT.tkTpl = () => Lock.need('x', () => {
@@ -6275,7 +6292,7 @@ const Woche = {
     return { id: e.id, k: 'hf', r: late ? 2 : 3, m: wer.length ? wer : Url.parents().map(m => m.id), offen: e.k !== 'g', late, e: e.ic || '🏠', t: e.t, c: '#E8A23A', html: this.karte({ k: 'hf', e: e.ic || '🏠', t: e.t, s: late ? Hf.late(e) : e.k === 'g' ? 'Garantie läuft ab' : e.vt ? 'Vertrag' : e.po ? (e.zw === 'z' ? 'Zahlen' : 'Post') : e.k === 'f' ? 'Stichtag' : +e.iv ? Hf.ivText(e.iv) : 'Haus', m: wer, late, info: e.k === 'g' || !!e.vt, act: e.k === 'g' || e.vt ? 'hfEdit' : 'hfDone', mehr: 'hfEdit', d: { id: e.id } }) };
   },
   zaehler(z) { const t = z.t + ' ablesen'; return { k: 'hf', r: 3, m: Url.parents().map(m => m.id), offen: true, e: z.ic || '📟', t, c: '#E8A23A', html: this.karte({ k: 'hf', e: z.ic || '📟', t, s: 'Zählerstand', act: 'hzAdd', mehr: 'hzOpen', d: { id: z.id } }) }; },
-  erinnerung(r) { const m = r.m || []; return { id: r.id, k: 'rm', r: 4, m, offen: !r.dn, e: '🔔', t: r.t, c: '#7B6CD9', z: r.at.slice(11), html: this.karte({ k: 'rm', e: '🔔', t: r.t, s: (r.at.slice(0, 10) < Dt.today() ? Dt.fmt(r.at.slice(0, 10), 'day') + ', ' : '') + r.at.slice(11) + ' Uhr', m, done: !!r.dn, act: 'rmTog', d: { id: r.id } }) }; },
+  erinnerung(r) { const m = r.m || []; return { id: r.id, k: 'rm', r: 4, m, offen: !r.dn, e: '🔔', t: r.t, c: '#7B6CD9', z: r.at.slice(11), html: this.karte({ k: 'rm', e: '🔔', t: r.t, s: (r.at.slice(0, 10) < Dt.today() ? Dt.fmt(r.at.slice(0, 10), 'day') + ', ' : '') + r.at.slice(11) + ' Uhr' + (Priv.on(r.vis) ? ' · ' + GEHEIM : ''), m, done: !!r.dn, act: 'rmTog', d: { id: r.id } }) }; },
   liste(l, i) { const e = l.k !== 'shop' && tkBild(i.t) || l.ic || '🛒'; return { k: 'ls', r: 7, m: [], offen: true, late: liLate(i), e, t: i.t, c: '#8C919B', z: i.tm || '', html: this.karte({ k: 'ls', e, t: i.t, s: (i.tm ? i.tm + ' Uhr · ' : '') + l.t, late: liLate(i), act: 'liTog', mehr: 'woListe', d: { l: l.id, i: i.id } }) }; },
   muell(f) { const s = Muell.sty(f); return { k: 'mu', r: 0, m: [], e: s.ic, t: s.n, c: s.c, html: '<div class="hmu" style="--c:' + s.c + '">' + s.ic + ' ' + esc(s.n) + '</div>' }; },
 
@@ -14571,15 +14588,16 @@ V.erinnerungen = {
   tools() { return '<button class="btn pri" data-act="rmNew">' + ic('plus') + (UI.wide ? ' Erinnerung' : '') + '</button>'; },
   render() {
     const l = Rm.all(), open = l.filter(r => !r.dn), done = l.filter(r => r.dn).reverse().slice(0, 20);
-    const row = r => '<div class="mrow' + (r.dn ? ' off' : '') + '"><button class="rmchk" data-act="rmTog" data-id="' + r.id + '">' + ic('check') + '</button><div class="mrow-t"><b>' + esc(r.t) + '</b><small>' + Dt.fmt(r.at, 'rel') + ' · ' + r.at.slice(11) + ' Uhr' + (r.at < Dt.now() && !r.dn ? ' · fällig' : '') + '</small></div>' + avs(r.m || [], 22) + '<button class="ib" data-act="rmDel" data-id="' + r.id + '">' + ic('trash') + '</button></div>';
+    const row = r => '<div class="mrow' + (r.dn ? ' off' : '') + '"><button class="rmchk" data-act="rmTog" data-id="' + r.id + '">' + ic('check') + '</button><div class="mrow-t"><b>' + esc(r.t) + '</b><small>' + Dt.fmt(r.at, 'rel') + ' · ' + r.at.slice(11) + ' Uhr' + (r.at < Dt.now() && !r.dn ? ' · fällig' : '') + (Priv.on(r.vis) ? ' · ' + GEHEIM : '') + '</small></div>' + avs(r.m || [], 22) + '<button class="ib" data-act="rmDel" data-id="' + r.id + '">' + ic('trash') + '</button></div>';
     return (open.length ? '<div class="card list">' + open.map(row).join('') + '</div>' : '<div class="empty big">' + ic('bell') + '<p>Keine offenen Erinnerungen.</p></div>') + (done.length ? '<h4>Erledigt</h4><div class="card list">' + done.map(row).join('') + '</div>' : '');
   }
 };
 ACT.rmNew = a => {
   const n = new Date(Date.now() + 3600e3), tag = a && a.dataset && a.dataset.d || Dt.ymd(n);
-  const sh = Sheet.open({ title: 'Neue Erinnerung', small: true, html: '<form class="frm"><input class="inp big" name="t" placeholder="Woran erinnern?" maxlength="100"><div class="row"><input class="inp" type="date" name="d" value="' + tag + '"><input class="inp" type="time" name="h" value="' + (tag === Dt.ymd(n) ? pad(n.getHours()) : '09') + ':00"></div><label class="lbl">Für wen?</label>' + F.members(D.m && !isWall() ? [D.m] : []) + '<p class="hint">Ton am Tablet; Mitteilung auf die Handys (mit Zwischenstation).</p><div class="row end"><button class="btn pri">Erinnern</button></div></form>' });
+  const sh = Sheet.open({ title: 'Neue Erinnerung', small: true, html: '<form class="frm"><input class="inp big" name="t" placeholder="Woran erinnern?" maxlength="100"><div class="row"><input class="inp" type="date" name="d" value="' + tag + '"><input class="inp" type="time" name="h" value="' + (tag === Dt.ymd(n) ? pad(n.getHours()) : '09') + ':00"></div>' + gehSw(null, 'Erinnerung') + '<div class="gh-weg"><label class="lbl">Für wen?</label>' + F.members(D.m && !isWall() ? [D.m] : []) + '</div><p class="hint" data-h="rt">Ton am Tablet, Mitteilung auf die Handys.</p><div class="row end"><button class="btn pri">Erinnern</button></div></form>' });
   const f = $('form', sh.el); setTimeout(() => f.t.focus(), 60);
-  f.addEventListener('submit', e => { e.preventDefault(); const v = F.read(f); if (!v.t.trim()) return; const id = uid(); Store.set('rm/' + id, { t: v.t.trim(), at: v.d + 'T' + v.h, m: (v.m || []).filter(x => x !== '_all'), by: D.m || '' }); sh.close(); toast('Erinnerung gespeichert ✓' + tkSteht(id, v.d)); Act.log('rm', 'hat die Erinnerung „' + v.t.trim() + '“ für ' + rmWhen(v.d + 'T' + v.h).replace(' · fällig', '') + ' angelegt'); });
+  if (f.gh) f.gh.addEventListener('change', () => { $('.gh-weg', f).hidden = gehAn(f); $('[data-h="rt"]', f).textContent = gehAn(f) ? 'Mitteilung nur auf dein Handy – ohne den Text, damit niemand mitliest.' : 'Ton am Tablet, Mitteilung auf die Handys.'; });
+  f.addEventListener('submit', e => { e.preventDefault(); const v = F.read(f), geh = gehAn(f); if (!v.t.trim()) return; const id = uid(); Store.set('rm/' + id, { t: geh ? GEHEIM_T : v.t.trim(), at: v.d + 'T' + v.h, m: geh ? [D.m] : (v.m || []).filter(x => x !== '_all'), by: D.m || '', ...(geh ? { vis: [D.m], gt: v.t.trim() } : {}) }); sh.close(); toast((geh ? '🤫 Nur du siehst das' : 'Erinnerung gespeichert ✓') + tkSteht(id, v.d)); if (!geh) Act.log('rm', 'hat die Erinnerung „' + v.t.trim() + '“ für ' + rmWhen(v.d + 'T' + v.h).replace(' · fällig', '') + ' angelegt'); });
 };
 ACT.rmTog = a => { const r = (S().rm || {})[a.dataset.id]; if (r) Store.set('rm/' + a.dataset.id + '/dn', r.dn ? null : Date.now()); };
 ACT.rmDel = a => Store.del('rm/' + a.dataset.id);
@@ -14859,9 +14877,9 @@ const HELP = [
   { g: 'kal', k: 'termin', e: '📅', t: 'Termin eintragen, ändern, wiederholen',
     kw: 'neuer termin kalender eintrag eintragen serie wiederholung erinnerung ganztägig ort notiz countdown löschen bearbeiten plus monat woche tag liste suchen', to: ['Kalender', 'go', 'kalender'],
     b: '<p>Im <b>Kalender</b> unten rechts auf den Plus-Knopf tippen. Titel eintragen und bei <b>Für wen?</b> die Personen antippen – der Termin bekommt ihre Farbe. Dazu nach Wunsch Beginn und Ende oder <b>Ganztägig</b>, Ort und Notiz.</p><ul><li><b>Wiederholen:</b> jeden Tag, jede Woche, alle 2 Wochen, jeden Monat, jedes Jahr oder benutzerdefiniert – mit oder ohne Ende.</li><li><b>Erinnerung:</b> von „zur Startzeit“ bis „2 Tage vorher“.</li><li><b>Countdown anzeigen:</b> zählt auf der Startseite die Tage herunter.</li><li><b>🚪 Kita oder Schule ist zu:</b> im Stundenplan steht an dem Tag „frei“.</li><li><b>🔒 Privat:</b> nur die gewählten Personen sehen ihn.</li></ul><p><b>Ändern oder löschen:</b> den Termin antippen. Bei einer Serie fragt die App, ob nur dieser Termin oder die ganze Serie gemeint ist – beim Löschen auch „dieser und alle folgenden“.</p><p>Oben wechselst du zwischen <b>Monat, Woche, Tag, Liste</b> und <b>Urlaub</b>. In der Liste steht ein Suchfeld für Termine. Statt zu tippen kannst du auch einen Zettel fotografieren – die KI liest die Termine heraus.</p>' },
-  { g: 'kal', k: 'privat', e: '🔒', t: 'Private Termine und Einträge',
-    kw: 'privat geheim versteckt nur ich unsichtbar überraschung verbergen sichtbar wer sieht', to: ['Kalender', 'go', 'kalender'],
-    b: '<p>Beim Termin – und bei Einträgen in Listen – den Schalter <b>🔒 Privat</b> einschalten und antippen, wer ihn sehen darf. Am Wand-Tablet und bei allen anderen ist er dann unsichtbar, auch unter „Was ist neu“.</p><p>Private Termine kommen nicht aufs ausgedruckte Blatt und gehen nie an die KI.</p>' },
+  { g: 'kal', k: 'privat', e: '🔒', t: 'Privates: Termine, Aufgaben, Einträge',
+    kw: 'privat geheim geheime aufgabe versteckt nur ich unsichtbar überraschung verbergen sichtbar wer sieht', to: ['Kalender', 'go', 'kalender'],
+    b: '<p>Beim Termin – und bei Einträgen in Listen – den Schalter <b>🔒 Privat</b> einschalten und antippen, wer ihn sehen darf. Am Wand-Tablet und bei allen anderen ist er dann unsichtbar, auch unter „Was ist neu“.</p><p><b>🤫 Nur ich sehe das:</b> So heißt der Schalter bei <b>Aufgaben</b> und <b>Erinnerungen</b>, zum Beispiel für eine Überraschung. Es gibt ihn auf deinem eigenen Handy, nicht am Tablet. Dann siehst nur du die Aufgabe, und eine Erinnerung kommt nur auf dein Handy – ohne den Text, damit auf dem Sperrbildschirm niemand mitliest.</p><p>Private Termine und geheime Aufgaben kommen nicht aufs ausgedruckte Blatt und gehen nie an die KI.</p>' },
   { g: 'kal', k: 'filter', e: '🔎', t: 'Kalender-Filter',
     kw: 'ausblenden einblenden nur meine personen arten anzeigen verstecken', to: ['Kalender', 'go', 'kalender'],
     b: '<p>Im Kalender steht vor den Personen der Knopf <b>Filter</b>. Dort wählst du, was der Kalender zeigt: <b>Alle</b> oder <b>Nur meine</b> Einträge, einzelne Personen – und welche Arten: Termine, Urlaub, Homeoffice, Betreuung, Geburtstage, Müll, iPhone- und Google-Kalender. Der Knopf zeigt, wenn etwas ausgeblendet ist. Der Filter gilt nur auf diesem Gerät; „Heute“ zeigt weiter alles. Feiertage und Ferien bleiben immer markiert.</p>' },
@@ -15526,7 +15544,7 @@ const Fund = {
       const M1 = new Map(); for (const it of Cal.items(Dt.add(td, -400), Dt.add(td, 540), { all: true })) { const id = it.src === 'fam' ? 'f' + it.id : it.src === 'bday' ? 'b' + it.m[0] : 'x' + (it.cal || it.src) + '|' + it.t, z = it.e.slice(0, 10) >= td; if ((M1.get(id) || {}).z) continue; M1.set(id, { it, z }); }
       for (const { it, z } of M1.values()) { const d = it.s.slice(0, 10), w = this.wer(it.m), em = /^\p{Extended_Pictographic}/u.exec(it.t); n('ev', em ? em[0] : '📅', em ? it.t.slice(em[0].length).replace(/^[\u200d\ufe0f\s]+/, '') : it.t, [this.tx(d) + (it.ad ? '' : ', ' + it.s.slice(11) + ' Uhr'), it.loc, joinDe(w)].filter(Boolean).join(' · '), 0, { it, x: [it.no, this.mon(d), it.calName].filter(Boolean).join(' '), o: z ? Dt.diff(td, d) : 1e4 - Dt.diff(td, d), alt: z ? 0 : 1 }); }
     });
-    teil(() => { for (const t of Tk.all()) { if (!Priv.ok(t.vis)) continue; const m = Tk.members(t, td).filter(x => x !== '_all'), zu = t.k === 'o' && Object.keys(t.x || {}).length > 0; n('tk', t.ic, t.t, [zu ? '✓ erledigt' : Tk.when(t), joinDe(this.wer(m))].filter(Boolean).join(' · '), this.dt('tkMenu', { t: t.id, d: t.d || td, m: m[0] || '' }), { alt: zu ? 1 : 0, o: zu ? 9 : t.d ? 1 : 2, x: t.no || '' }); } });
+    teil(() => { for (const t of Tk.all()) { const m = Tk.members(t, td).filter(x => x !== '_all'), zu = t.k === 'o' && Object.keys(t.x || {}).length > 0; n('tk', t.ic, t.t, [zu ? '✓ erledigt' : Tk.when(t), joinDe(this.wer(m))].filter(Boolean).join(' · '), this.dt('tkMenu', { t: t.id, d: t.d || td, m: m[0] || '' }), { alt: zu ? 1 : 0, o: zu ? 9 : t.d ? 1 : 2, x: t.no || '' }); } });
     teil(() => { for (const l of Ls.visible()) {
       const ek = l.k === 'shop' ? 1 : 0, a = this.dt('go', { v: 'listen', p: { l: l.id, ek } }), e = l.ic || (ek ? '🛒' : '📝'); n('ls', e, l.t, plural(Ls.open(l), 'offener Eintrag', 'offene Einträge'), a, { o: -1 });
       for (const i of Ls.items(l)) if (i.t && Priv.ok(i.vis)) n('ls', e, i.t, [i.x ? (ek ? '✓ gekauft' : '✓ erledigt') : '', l.t, i.q, i.d ? this.tx(String(i.d).slice(0, 10)) : ''].filter(Boolean).join(' · '), a, { alt: i.x ? 1 : 0, o: i.x ? 9 : 0 });
@@ -15534,7 +15552,7 @@ const Fund = {
     teil(() => { for (const r of Rc.all()) { const ing = Rc.ings(r); n('rc', r.ic || '🍽️', r.t, 'Rezept' + (r.min ? ' · ' + r.min + ' Min.' : ''), this.dt('rcOpen', { r: r.id }), { x: ing.join(' | '), ing }); } });
     teil(() => { for (const z of Note.list()) if (z.t) n('nt', '📝', z.t.length > 70 ? z.t.slice(0, 68) + ' …' : z.t, 'Zettel von ' + Note.who(z), this.dt('ntOpen', { n: z.id }), { x: z.t }); });
     teil(() => { for (const c of Nf.contacts()) n('nf', '☎️', c.n, [c.tel, c.x].filter(Boolean).join(' · '), c.tel && !isShared() && !isCar() ? 'href="tel:' + esc(Nf.tel(c.tel)) + '"' : this.dt('go', { v: 'notfall' }), { link: c.tel && !isShared() && !isCar() ? 1 : 0 }); });
-    teil(() => { for (const [, r] of Object.entries(S().rm || {})) if (r && r.t) n('mh', '🔔', r.t, 'Erinnerung' + (Hf.ok(String(r.at).slice(0, 10)) ? ' · ' + this.tx(r.at.slice(0, 10)) + ', ' + r.at.slice(11, 16) + ' Uhr' : '') + (r.dn ? ' · ✓ erledigt' : ''), this.dt('go', { v: 'erinnerungen' }), { alt: r.dn ? 1 : 0 }); });
+    teil(() => { for (const r of Rm.all()) if (r.t) n('mh', '🔔', r.t, 'Erinnerung' + (Hf.ok(String(r.at).slice(0, 10)) ? ' · ' + this.tx(r.at.slice(0, 10)) + ', ' + r.at.slice(11, 16) + ' Uhr' : '') + (r.dn ? ' · ✓ erledigt' : ''), this.dt('go', { v: 'erinnerungen' }), { alt: r.dn ? 1 : 0 }); });
     teil(() => { for (const p of Vote.all()) n('mh', '🗳️', p.q, 'Abstimmung', this.dt('go', { v: 'abstimmen' }), { alt: p.done ? 1 : 0 }); });
     teil(() => { for (const p of Pack.all()) { const i = Object.values(p.i || {}).map(x => x && x.t).filter(Boolean); n('mh', '🧳', p.t || 'Packliste', 'Packliste · ' + plural(i.length, 'Sache', 'Sachen'), this.dt('pkOpen', { id: p.id }), { x: i.join(' | ') }); } });
     teil(() => { for (const p of Ga.alle()) n('mh', p.e, p.nm, 'Garten & Balkon', this.dt('gaAuf', { id: p.id })); });
@@ -15925,7 +15943,7 @@ const AppleIn = {
       else msg = 'hat „' + t + '“ geschickt – stand schon im Kalender (' + when + ')' + (r.ex ? (r.dated ? ', Datum ' + on + ' ergänzt' : '') : ', jetzt auch ' + on);
     } else if (isTk) {
       target = 'tk:' + dd;
-      if (Tk.all().some(x => x.k !== 'r' && norm(x.t) === norm(t) && !Tk.allDone(x))) msg = 'hat „' + t + '“ geschickt – stand schon bei den Aufgaben';
+      if (Tk.all().some(x => x.k !== 'r' && !Priv.on(x.vis) && norm(x.t) === norm(t) && !Tk.allDone(x))) msg = 'hat „' + t + '“ geschickt – stand schon bei den Aufgaben';
       else {
         const tk = { t, m: [], p: 0, k: 'o', o: Date.now() % 1e7, by: who, at: Date.now(), src: 'apple' };
         if (dd) tk.d = dd; if (tm) tk.rt = tm;
@@ -29453,6 +29471,7 @@ const Alerts = {
     if (x.kind === 'tim') return false;             // Koch-Timer haben ihr eigenes Fenster (Tim)
     if (isWall()) return !x.priv;                   // Tablet: alles außer private Termine
     if (x.to === 'wall') return false;
+    if (x.priv && Kids.on()) return false;          // Privates und Geheimes nicht vor den Kindern aufmachen
     if (Push.active()) return false;               // Handy mit Push: kommt als Mitteilung
     if (D.m && !Meld.an(D.m, Meld.art(x))) return false;      // ausgeschaltet (Einstellungen → Mitteilungen)
     if (x.to === '*') return true;
@@ -29535,7 +29554,7 @@ const Push = {
   sync: debounce(function (force) {
     if (!Push.worker() || !D.fk || !Store.ready) return;
     const now = Date.now(), list = Sched.compute(now - 30 * 60000, now + 7 * 864e5).filter(x => x.to !== 'wall'), ps = {};
-    for (const x of list) ps[x.at + '_' + x.id.replace(/[.#$\[\]\/]/g, '_')] = { at: x.at, t: x.t, b: x.b, to: x.to, tag: x.tag || x.kind };
+    for (const x of list) ps[x.at + '_' + x.id.replace(/[.#$\[\]\/]/g, '_')] = { at: x.at, t: x.geh ? '🤫 Nur für dich' : x.t, b: x.geh ? 'Eine geheime ' + x.geh + ' – antippen zum Ansehen' : x.b, to: x.to, tag: x.tag || x.kind };      // Geheimes ohne Text: Die Mitteilung liegt auf dem Sperrbildschirm
     const cur = getP(S(), 'push/ps') || {};
     if (force || stable(cur) !== stable(ps)) Store.set('push/ps', Object.keys(ps).length ? ps : null);
   }, 4000)
@@ -29552,7 +29571,7 @@ Push.gotMs = 20000; Push.waiters = [];
 Push.lastGot = () => LS.get('fp_pushgot', null);
 if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => {
   const d = e.data;
-  if (d && d.fp === 'nclick') { if (d.tag === 'bell' && typeof Bell !== 'undefined') Bell.open(); if (/^hf/.test(d.tag || '') && ACT.hfOpen) ACT.hfOpen(); if (/^ha_/.test(d.tag || '')) ACT.haOpen(); if (/^vt_/.test(d.tag || '')) ACT.vtOpen(); if (/^po_/.test(d.tag || '')) ACT.hfOpen(); if (d.tag === 'vs') { const m = /[?&]vs=([^&]+)/.exec(d.url || ''); if (m) Vs.auf(decodeURIComponent(m[1])); } if (d.tag === 'vh') Hsu.auf(); if (d.tag === 'zu') { const m = /[?&]zu=([^&]+)/.exec(d.url || ''); if (m) Duo.auf(decodeURIComponent(m[1])); } if (d.tag === 'ag') Ang.auf(); if (d.tag === 'rr') Rr.auf(); if (/^tim_/.test(d.tag || '')) { Tim.tick(); if (!Tim.box) ACT.timOpen(); } if (d.tag === 'ruf') { const m = /[?]ruf=(\w+)/.exec(d.url || ''); if (m) Ruf.schau(m[1], d.t); else UI.go('ruf'); } return; }   // Haustür-Mitteilung angetippt → Kamera zeigen · Familien-Büro → die Seite
+  if (d && d.fp === 'nclick') { if (d.tag === 'bell' && typeof Bell !== 'undefined') Bell.open(); if (/^hf/.test(d.tag || '') && ACT.hfOpen) ACT.hfOpen(); if (/^ha_/.test(d.tag || '')) ACT.haOpen(); if (/^vt_/.test(d.tag || '')) ACT.vtOpen(); if (/^po_/.test(d.tag || '')) ACT.hfOpen(); if (d.tag === 'vs') { const m = /[?&]vs=([^&]+)/.exec(d.url || ''); if (m) Vs.auf(decodeURIComponent(m[1])); } if (d.tag === 'vh') Hsu.auf(); if (d.tag === 'zu') { const m = /[?&]zu=([^&]+)/.exec(d.url || ''); if (m) Duo.auf(decodeURIComponent(m[1])); } if (/^tk_/.test(d.tag || '') && !Kids.on()) UI.go('aufgaben'); if (/^rm_/.test(d.tag || '') && !Kids.on()) UI.go('erinnerungen'); if (d.tag === 'ag') Ang.auf(); if (d.tag === 'rr') Rr.auf(); if (/^tim_/.test(d.tag || '')) { Tim.tick(); if (!Tim.box) ACT.timOpen(); } if (d.tag === 'ruf') { const m = /[?]ruf=(\w+)/.exec(d.url || ''); if (m) Ruf.schau(m[1], d.t); else UI.go('ruf'); } return; }   // Haustür-Mitteilung angetippt → Kamera zeigen · Familien-Büro → die Seite
   if (!d || d.fp !== 'push') return;
   LS.set('fp_pushgot', { t: String(d.t || '').slice(0, 80), at: Date.now() });
   if (d.tag === 'ruf' && /[?]ruf=/.test(d.url || '')) Ruf.schau();                    // jemand ruft an: gleich selbst nachsehen, nicht auf den Live-Strom warten
@@ -29910,7 +29929,7 @@ const Trash = {
   DAYS: 30,
   RX: /^(ev|tk|rc|rm|rw|al|mem|ls|pk|hf|hz|vt|be|po|au|ha|kf|krt)\/[^/]+$/,                      // Zettel und Abstimmungen sind von sich aus kurzlebig – die kommen nicht hinein
   LBL: { ev: ['Termin', '📅'], tk: ['Aufgabe', '📌'], rc: ['Rezept', '🍽️'], rm: ['Erinnerung', '🔔'], rw: ['Belohnung', '🎁'], al: ['Wecker', '⏰'], nt: ['Zettel', '📝'], mem: ['Person', '🙂'], pl: ['Abstimmung', '🗳️'], ls: ['Liste', '🛒'], pk: ['Packliste', '🧳'], hf: ['Haus: Termin', '🔧'], hz: ['Zähler', '📟'], vt: ['Vertrag', '📄'], be: ['Beleg', '🧾'], po: ['Brief', '📬'], au: ['Ausgabe', '💸'], ha: ['Mittel', '💊'], kf: ['Feier', '🎉'], krt: ['Karte', '💌'] },
-  name(k, v) { return String(v.t || v.n || v.q || (k === 'krt' ? v.ti || 'Karte' : k === 'al' ? (v.h || '') + ' Uhr' : k === 'kf' ? (v.kind === '_' ? v.name || 'Feier' : 'Feier von ' + ((M.get(v.kind) || {}).n || '?')) : '') || '').replace(/\s+/g, ' ').trim().slice(0, 80); },
+  name(k, v) { return String(v.gt || v.t || v.n || v.q || (k === 'krt' ? v.ti || 'Karte' : k === 'al' ? (v.h || '') + ' Uhr' : k === 'kf' ? (v.kind === '_' ? v.name || 'Feier' : 'Feier von ' + ((M.get(v.kind) || {}).n || '?')) : '') || '').replace(/\s+/g, ' ').trim().slice(0, 80); },
   /* vor dem Löschen eine Kopie ablegen */
   keep(path) {
     if (!this.RX.test(path)) return; const v = getP(S(), path); if (v == null || typeof v !== 'object') return;
@@ -31091,7 +31110,7 @@ const Prn = {
   /* Haushalt: wer macht was an welchem Tag – zum Abhaken */
   choreRows(mon) {
     const ds = this.days(mon), by = {};
-    for (const t of Tk.all()) { if (t.k !== 'r' || !Tk.isHH(t)) continue; ds.forEach((d, i) => { if (!Tk.onDay(t, d)) return;
+    for (const t of Tk.all()) { if (t.k !== 'r' || !Tk.isHH(t) || Priv.on(t.vis)) continue; ds.forEach((d, i) => { if (!Tk.onDay(t, d)) return;
       if (Tk.shared(t, d)) { ((by._sh = by._sh || {})[i] = by._sh[i] || []).push({ ...t, t: t.t + ' (' + Tk.members(t, d).map(x => M.name(x)).join(', ') + ')' }); return; }      // „einer reicht“: einmal, mit den Namen
       for (const id of Tk.members(t, d)) { const k = id === '_all' || !M.get(id) ? '_all' : id; ((by[k] = by[k] || {})[i] = by[k][i] || []).push(t); } }); }
     return by;
@@ -33771,7 +33790,7 @@ const Cl = {
       L.push('Familie: ' + M.people().map(m => m.n + (m.r === 'k' ? ' (Kind)' : '')).join(', ') + '.', '', 'Termine der nächsten 14 Tage:'); let n = 0;
       for (let i = 0; i < 14 && n < 70; i++) { const d = Dt.add(td, i); for (const it of Cal.day(d, { all: true })) { if (it.src === 'ics' || (it.ev && Priv.on(it.ev.vis))) continue; if (n++ >= 70) break; L.push('- ' + Dt.fmt(d) + ', ' + Cal.timeText(it, d) + ': ' + it.t + (it.loc ? ' (' + it.loc + ')' : '') + (who(it.m) ? ' – ' + who(it.m) : '')); } }
       if (!n) L.push('- keine');
-      const tk = []; for (const m of M.people()) for (const t of Tk.own(m.id, td)) if (!Tk.isDone(t, td, m.id)) tk.push('- ' + t.t + ' (' + m.n + ')');
+      const tk = []; for (const m of M.people()) for (const t of Tk.own(m.id, td)) if (!Priv.on(t.vis) && !Tk.isDone(t, td, m.id)) tk.push('- ' + t.t + ' (' + m.n + ')');
       for (const t of Tk.joint(td)) { const ms = Tk.members(t, td); if (Tk.shared(t, td) && !Tk.isDone(t, td, ms[0])) tk.push('- ' + t.t + ' (gemeinsam: ' + ms.map(x => M.name(x)).join(', ') + ' – einer reicht)'); }
       if (tk.length) L.push('', 'Offene Aufgaben heute:', ...tk.slice(0, 30));
       for (const l of Ls.shop()) { const its = Ls.items(l).filter(i => !i.x && Priv.ok(i.vis)).map(i => i.t).filter(Boolean); if (its.length) L.push('', (l.t || 'Einkaufsliste') + ': ' + its.slice(0, 60).join(', ')); }
