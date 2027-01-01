@@ -2975,10 +2975,15 @@ body.oma #rail,body.oma #tabs,body.oma #top,body.oma #fab,body.oma #netpill{disp
 .hz-ai{font-weight:600;font-size:13.5px;margin:0 0 6px}.hz-al{display:flex;flex-direction:column;margin:8px 0 12px}.hz-ar{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:10px 2px;border-bottom:1px solid var(--line)}
 .hz-ar span{display:flex;flex-direction:column}.hz-ar small{font-size:12px;color:var(--ink3)}.hz-ar em{font-style:normal;font-weight:700;white-space:nowrap}.hz-ar.aus{opacity:.55}.hz-ar input{width:20px;height:20px}
 @media(max-width:380px){.hz-ks{grid-template-columns:1fr 1fr}}
+
+/* Heiz-Plan */
+.hp-kn{margin-top:10px;width:100%;justify-content:center}.hp-st{margin:2px 0 6px;padding:9px 11px;border-radius:12px;background:var(--bg2);font-weight:600;font-size:13.5px}
+.hp-z{border:1px solid var(--line);border-radius:14px;padding:10px;margin-bottom:8px;display:flex;flex-direction:column;gap:8px}.hp-w{display:flex;gap:4px;flex-wrap:wrap}.hp-w .chip{min-width:38px;padding:6px 0;justify-content:center;text-align:center}
+.hp-w .chip.on{background:var(--acc);color:var(--accink);border-color:var(--acc)}.hp-t{display:flex;gap:8px;align-items:flex-end}.hp-t label{flex:1;display:flex;flex-direction:column;font-size:12px;color:var(--ink3);gap:2px}.hp-neu{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 6px}
 </style>
 </head>
 <body>
-<!-- Familienplaner · Version 2.16.0 · Stand 01.01.2027 07:50 -->
+<!-- Familienplaner · Version 2.17.0 · Stand 01.01.2027 08:02 -->
 <div class="app"><nav id="rail"></nav><div id="main"><header id="top"></header><section id="view"></section><nav id="tabs"></nav></div></div>
 <button id="fab" aria-label="Neu" style="display:none"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
 <div id="sheets"></div><div id="toasts"></div>
@@ -3101,7 +3106,7 @@ Huelle.vorab();
 
 'use strict';
 /* ===== Familienplaner · Kern ===== */
-const APP_V = '2.16.0', APP_STAND = '01.01.2027 07:50', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
+const APP_V = '2.17.0', APP_STAND = '01.01.2027 08:02', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -14775,8 +14780,8 @@ const HELP = [
     kw: 'steuer steuererklärung beleg belege quittung bon rechnung absetzen absetzbar handwerker haushaltshilfe kita kinderbetreuung werbungskosten spende buhl wiso steuer-box finanzamt elster sammeln fotografieren', to: ['Steuer', 'beSeite', ''],
     b: '<p>Mehr → <b>🗂️ Familien-Büro</b> → <b>🧾 Steuer</b> (nur für die Eltern, am Tablet hinter der Eltern-PIN).</p><ul><li><b>⚡ Beleg-Blitz:</b> Bon, Rechnung oder Bescheinigung fotografieren. Die App sagt, ob es bei der Steuer zählt, und legt den Beleg ins richtige Fach. Bei Handwerkern zählt nur der Arbeitslohn, und nur wenn ihr überwiesen habt. <b>Mehrere Belege</b> gehen in einem Rutsch: Tipp an, wie viele Seiten jeder hat, dann liest die App jeden für sich. Ohne KI geht es von Hand.</li><li><b>📮 Ab zu Buhl:</b> schickt den Beleg als PDF an die Steuer-Box von WISO Steuer. Einmal einrichten: die Mail-Adresse der Steuer-Box einfügen (in der WISO-Steuer-App in den Einstellungen unter „Steuer-Box Einstellungen“) und Gmail das Senden erlauben. Danach reicht ein Tipp. Ohne Gmail öffnet sich das Teilen-Menü, und du wählst dort die WISO-App.</li><li><b>🧸 Kita-Zähler:</b> rechnet aus dem Kita-Vertrag und den Belegen zusammen, was ihr im Jahr für jedes Kind bezahlt habt und was davon zählt. Steckt Essensgeld im Beitrag, tippst du den Beitrag an und trägst die Summe ohne Essen ein. <b>Für WISO kopieren</b> gibt dir den Text zum Übertragen.</li><li><b>📄 Aus euren Verträgen:</b> Versicherungen, Wartung, Internet und mehr mit der Summe fürs Jahr. ✅ heißt zählt, 🤔 heißt es kommt darauf an, antippen erklärt es.</li><li><b>Schnell zur Hand:</b> Startseite einrichten → Eigene Knöpfe → <b>🧾 Beleg-Blitz</b>. Für Briefe gibt es dort <b>📬 Brief scannen</b>.</li></ul><p class="hint">Es geht nie etwas von selbst raus. Die Fotos liegen verschlüsselt, lesen können sie nur eure Geräte. Die App ist kein Steuerberater: Was wirklich zählt, sagen WISO und das Finanzamt.</p>' },
   { g: 'haus', k: 'shelly', e: '💡', t: 'Licht & Rollläden – Shelly und Tapo schalten',
-    kw: 'heizung heizkörper heizen steckdose sonstiges lampe rolladen rollo jalousie markise smart home szene licht an aus tapo tp-link birne glühbirne farbe bunt dimmen heller dunkler warmweiß lichtband led', to: ['Licht & Rollläden', 'go', 'shelly'],
-    b: '<p><b>Tapo-Lampen:</b> Mehr → <b>💡 Licht & Rollläden</b> → <b>Tapo-Lampen verbinden</b> (später unter <b>Geräte hinzufügen</b>). Eingerichtet wird einmal am Tablet an der Wand: mit der E-Mail und dem Passwort der Tapo-App anmelden, Lampen ankreuzen, fertig. Das Tablet schaltet sie direkt über euer WLAN, und die Handys schalten über das Tablet mit, auch unterwegs. Antippen schaltet um, <b>⋯</b> öffnet Helligkeit, Weiß und Farbe. Das Passwort bleibt auf dem Tablet. Ist das Tablet aus, lassen sich die Tapo-Lampen vom Handy nicht schalten. Habt ihr das Passwort in der Tapo-App geändert, meldet ihr euch am Tablet einmal neu an.</p><p><b>Shelly:</b> Einmal verbinden: In der Shelly-App unter Einstellungen → Benutzereinstellungen → <b>Autorisierungs-Cloud-Schlüssel</b> stehen die Server-Adresse und der Schlüssel – beides im Familienplaner eintragen. Der Schlüssel wird versiegelt gespeichert. Danach <b>Geräte hinzufügen</b> → <b>Shelly-Geräte</b>: ankreuzen, was dazukommen soll, und rechts antippen, was es ist: Licht, Heizung oder Steckdose, Rollladen oder <b>Markise</b>.</p><p><b>Heizung:</b> Schaltet eine Steckdose eine Heizung, bekommt sie ein eigenes Bild und steht unter „Heizung“. Heißt sie schon so, passiert das von selbst, sonst fragt die Seite einmal. Ändern: <b>⋯</b> → <b>Art ändern</b>. „Alle Lichter aus“ und der Urlaubs-Schein lassen Heizungen in Ruhe.</p><p><b>Licht:</b> antippen schaltet um. <b>Rollladen:</b> ▲ hoch, ■ Stopp, ▼ runter – ein Tipp auf den Namen oder auf ⋯ öffnet die Höhe (Regler oder ¼, halb, ¾). <b>Umbenennen:</b> in diesem Fenster oben auf den Stift ✏️ – bei Lichtern genauso über ⋯. Dort stellt ihr auch um, ob etwas eine <b>Markise</b> ist (dann heißt es „raus“ und „rein“, und „Alle Rollläden“ lässt sie in Ruhe) oder ob es verkehrt herum fährt. Eine bestimmte Höhe geht nur, wenn der Rollladen in der Shelly-App eingemessen ist. Oben stehen Knöpfe für alle auf einmal.</p><p>Unter ⚙️ stellt ihr ein, ob beim Knopf <b>„Wir sind weg“</b> alle Lichter ausgehen und die Rollläden herunterfahren, und ob am Wand-Tablet ohne Eltern-PIN geschaltet werden darf. Shelly-Geräte schaltet Shellys Internet-Dienst – ohne Internet geht es bei ihnen nur an den Schaltern selbst. Nach einem neuen Shelly-Passwort braucht es einen neuen Schlüssel.</p>' },
+    kw: 'zeitplan heizplan heizung zeiten wochentag uhrzeit zeitschaltuhr frost frostwache temperatur draußen heizung heizkörper heizen steckdose sonstiges lampe rolladen rollo jalousie markise smart home szene licht an aus tapo tp-link birne glühbirne farbe bunt dimmen heller dunkler warmweiß lichtband led', to: ['Licht & Rollläden', 'go', 'shelly'],
+    b: '<p><b>🗓️ Zeitplan für Heizungen:</b> Heizung antippen (⋯) → <b>Zeitplan</b>. Jede Heizung bekommt eigene Zeiten nach Wochentag und Uhrzeit (auch über Mitternacht). Dazu wählbar: nur heizen, wenn es draußen kälter als eine gewählte Temperatur ist, und eine <b>Frost-Wache</b>, die bei Frost auch außerhalb der Zeiten einschaltet. Solange „Wir sind weg“ an ist oder der Urlaubs-Schein läuft, bleiben geplante Heizungen aus. Geschaltet wird vom Tablet an der Wand – es muss dafür laufen. Der Plan schaltet nur beim Wechsel; wer dazwischen von Hand schaltet, behält das bis zum nächsten Wechsel. Bitte nur für Heizungen nutzen, die ohne Aufsicht laufen dürfen.</p><p><b>Tapo-Lampen:</b> Mehr → <b>💡 Licht & Rollläden</b> → <b>Tapo-Lampen verbinden</b> (später unter <b>Geräte hinzufügen</b>). Eingerichtet wird einmal am Tablet an der Wand: mit der E-Mail und dem Passwort der Tapo-App anmelden, Lampen ankreuzen, fertig. Das Tablet schaltet sie direkt über euer WLAN, und die Handys schalten über das Tablet mit, auch unterwegs. Antippen schaltet um, <b>⋯</b> öffnet Helligkeit, Weiß und Farbe. Das Passwort bleibt auf dem Tablet. Ist das Tablet aus, lassen sich die Tapo-Lampen vom Handy nicht schalten. Habt ihr das Passwort in der Tapo-App geändert, meldet ihr euch am Tablet einmal neu an.</p><p><b>Shelly:</b> Einmal verbinden: In der Shelly-App unter Einstellungen → Benutzereinstellungen → <b>Autorisierungs-Cloud-Schlüssel</b> stehen die Server-Adresse und der Schlüssel – beides im Familienplaner eintragen. Der Schlüssel wird versiegelt gespeichert. Danach <b>Geräte hinzufügen</b> → <b>Shelly-Geräte</b>: ankreuzen, was dazukommen soll, und rechts antippen, was es ist: Licht, Heizung oder Steckdose, Rollladen oder <b>Markise</b>.</p><p><b>Heizung:</b> Schaltet eine Steckdose eine Heizung, bekommt sie ein eigenes Bild und steht unter „Heizung“. Heißt sie schon so, passiert das von selbst, sonst fragt die Seite einmal. Ändern: <b>⋯</b> → <b>Art ändern</b>. „Alle Lichter aus“ und der Urlaubs-Schein lassen Heizungen in Ruhe.</p><p><b>Licht:</b> antippen schaltet um. <b>Rollladen:</b> ▲ hoch, ■ Stopp, ▼ runter – ein Tipp auf den Namen oder auf ⋯ öffnet die Höhe (Regler oder ¼, halb, ¾). <b>Umbenennen:</b> in diesem Fenster oben auf den Stift ✏️ – bei Lichtern genauso über ⋯. Dort stellt ihr auch um, ob etwas eine <b>Markise</b> ist (dann heißt es „raus“ und „rein“, und „Alle Rollläden“ lässt sie in Ruhe) oder ob es verkehrt herum fährt. Eine bestimmte Höhe geht nur, wenn der Rollladen in der Shelly-App eingemessen ist. Oben stehen Knöpfe für alle auf einmal.</p><p>Unter ⚙️ stellt ihr ein, ob beim Knopf <b>„Wir sind weg“</b> alle Lichter ausgehen und die Rollläden herunterfahren, und ob am Wand-Tablet ohne Eltern-PIN geschaltet werden darf. Shelly-Geräte schaltet Shellys Internet-Dienst – ohne Internet geht es bei ihnen nur an den Schaltern selbst. Nach einem neuen Shelly-Passwort braucht es einen neuen Schlüssel.</p>' },
   { g: 'haus', k: 'schein', e: '🏝️', t: 'Urlaubs-Schein – Licht und Rollläden wie bewohnt',
     kw: 'urlaub verreist verreisen anwesenheit anwesenheitssimulation einbrecher einbruch simulation licht abends automatisch von selbst rollläden zeitplan dämmerung sonnenuntergang weg zeitschaltuhr', to: ['Urlaubs-Schein', 'shuOpen', ''],
     b: '<p>Mehr → <b>💡 Licht &amp; Rollläden</b> → oben <b>🏝️ Urlaubs-Schein</b> (nur für Eltern). Seid ihr verreist, gehen abends die gewählten Lichter an und aus, und die Rollläden fahren morgens hoch und abends herunter – als wäre jemand zu Hause.</p><ul><li><b>Wann:</b> einschalten und – wenn ihr mögt – <b>Von</b> und <b>Bis</b> eintragen. Einen Urlaub aus dem Kalender übernehmt ihr mit einem Tipp. Nach dem letzten Tag schaltet er sich von selbst aus. Oder: <b>Auch immer, wenn „Wir sind weg“ an ist</b>.</li><li><b>Lichter:</b> welche mitmachen, welches das Hauptlicht ist, ab wann (bei Dämmerung oder zu einer festen Uhrzeit), bis wann und wie viel los sein soll (ruhig, normal, lebhaft).</li><li><b>Rollläden:</b> welche mitmachen, morgens hoch und abends runter – mit Uhrzeit oder bei Dämmerung.</li><li><b>So sieht ein Abend aus:</b> Der Zeitstrahl zeigt ein Beispiel. Läuft der Schein, steht dort der echte Plan von heute. Jeder Abend fällt etwas anders aus.</li><li><b>Lichter kurz testen:</b> Die gewählten Lichter gehen zehn Sekunden an.</li></ul><p>Steckdosen und Markisen machen nie mit. Geschaltet wird von der Zwischenstation aus – auch wenn Tablet und Handys aus sind. Nur für Tapo-Lampen muss das Tablet an der Wand an sein, denn das schaltet sie. Wer zu Hause von Hand schaltet, wird nicht überstimmt. Schaltet ihr den Schein aus, gehen die Lichter aus, die er eingeschaltet hat; tippt ihr „Wir sind wieder da“, bleibt das Licht an. Erreicht er ein Gerät nicht, bekommen die Eltern eine Mitteilung (höchstens eine am Tag). Unter <b>Was der Urlaubs-Schein getan hat</b> steht der Verlauf.</p>' },
@@ -31799,7 +31804,7 @@ ACT.shDev = a => {
       '<p class="hint" data-cal hidden>Eine bestimmte ' + (d0.k === 'm' ? 'Weite' : 'Höhe') + ' geht nur, wenn ' + (d0.k === 'm' ? 'die Markise' : 'der Rollladen') + ' in der Shelly-App eingemessen (kalibriert) ist. ' + W[7] + ', ' + W[8] + ' und Stopp gehen immer.</p>'
     : '<div class="shy-big"><span class="shy-ic" data-ic></span><b data-t></b></div>' +
       '<div class="shy-b big two"><button type="button" data-on="1"><span>●</span>An</button><button type="button" data-on="0"><span>○</span>Aus</button></div>' +
-      '<div data-brw hidden><label class="lbl">Helligkeit<input type="range" class="shy-rg" min="5" max="100" step="5" value="50" aria-label="Helligkeit in Prozent"></label><div class="shy-rl"><span>dunkel</span><span>hell</span></div></div>') +
+      '<div data-brw hidden><label class="lbl">Helligkeit<input type="range" class="shy-rg" min="5" max="100" step="5" value="50" aria-label="Helligkeit in Prozent"></label><div class="shy-rl"><span>dunkel</span><span>hell</span></div></div>' + (d0.k === 'h' && typeof Hp !== 'undefined' && !isCar() ? Hp.knopf(key) : '')) +
     (set ? '<div class="row end wrap shy-ed"><button type="button" class="btn ghost" data-x="del">' + ic('trash') + ' Entfernen</button>' + (cov ? '<button type="button" class="btn ghost" data-x="inv">⇅ Fährt verkehrt herum</button>' : '') + '<button type="button" class="btn ghost" data-x="kind"></button></div>' : '') + '</div>';
   /* der Stift steht oben gleich neben dem Namen – so findet man das Umbenennen sofort */
   const sh = Sheet.open({ title: esc(d0.n), small: true, cls: 'shysheet', html, tools: set ? '<button type="button" class="ib shy-ren" data-x="name" aria-label="Umbenennen" title="Umbenennen">' + ic('edit') + '</button>' : '', onClose: () => { if (Sh.sheet === sh) Sh.sheet = null; } });
@@ -31831,7 +31836,7 @@ ACT.shDev = a => {
     if (b.dataset.p) { ACT.shCov({ dataset: { k: key, p: b.dataset.p } }); return; }
     if (b.dataset.pos != null) { const v = +b.dataset.pos; Lock.need('sh', () => toPos(v)); return; }
     if (b.dataset.on != null) { const on = b.dataset.on === '1'; Lock.need('sh', () => Sh.cmd(key, { on }, { on: on ? 1 : 0 })); return; }
-    const x = b.dataset.x, d = Sh.dev(key); if (!x || !d) return;
+    const x = b.dataset.x, d = Sh.dev(key); if (!x || !d) return; if (x === 'plan') { Hp.blatt(key); return; }
     Url.gate(async () => {
       if (x === 'name') { const n = await UI.prompt('Wie soll es heißen?', d.n, { max: 40, ok: 'Speichern' }); if (n) { Store.set('sh/d/' + key + '/n', n); sh.paint(); } }
       else if (x === 'kind' && Sh.cov(d)) { Store.set('sh/d/' + key + '/aw', d.k === 'm' ? null : 1); toast(d.k === 'm' ? '„' + esc(d.n) + '“ ist jetzt ein Rollladen' : '⛱️ „' + esc(d.n) + '“ ist jetzt eine Markise – „Alle Rollläden“ lässt sie in Ruhe', { ms: 5000 }); sh.close(); setTimeout(() => ACT.shDev({ dataset: { k: key } }), 260); }
@@ -32113,7 +32118,7 @@ const Tp = {
   blatt(key) {
     const d0 = this.dev(key); if (!d0) return; const set = Sh.canSet(), voll = d0.f === 'c' || d0.f === 'b', ro = isCar(), W = d0.f === 'b' ? [['Weiß', null]] : TP_WEISS.map(([n, t]) => [n, Math.round((d0.a + (d0.b - d0.a) * t) / 100) * 100]);
     const punkt = (c, t, a) => '<button type="button" class="tp-p" ' + a + ' aria-label="' + t + '" title="' + t + '"><i style="background:rgb(' + c.join(',') + ')"></i></button>';
-    const html = '<div class="frm shy-dv tp-dv"><div class="tp-kopf"><span data-ic></span><b data-t></b></div><div class="shy-b big two"><button type="button" data-on="1"><span>●</span>An</button><button type="button" data-on="0"><span>○</span>Aus</button></div>' +
+    const html = '<div class="frm shy-dv tp-dv"><div class="tp-kopf"><span data-ic></span><b data-t></b></div><div class="shy-b big two"><button type="button" data-on="1"><span>●</span>An</button><button type="button" data-on="0"><span>○</span>Aus</button></div>' + (d0.k === 'h' && typeof Hp !== 'undefined' && !ro ? Hp.knopf(key) : '') +
       (d0.f ? '<label class="lbl">Helligkeit<input type="range" class="shy-rg" min="1" max="100" step="1" value="50" aria-label="Helligkeit in Prozent"></label><div class="shy-rl"><span>dunkel</span><span>hell</span></div>' : '') +
       (voll ? '<label class="lbl">Weiß</label><div class="tp-r">' + W.map(([n, k]) => punkt(this.weiss(k || 5000), n, k ? 'data-ct="' + k + '"' : 'data-hu="0" data-sa="0"')).join('') + '</div><label class="lbl">Farbe</label><div class="tp-r">' + TP_FARBEN.map(([n, h, s]) => punkt(this.rgb(h, s), n, 'data-hu="' + h + '" data-sa="' + s + '"')).join('') + '</div><input type="range" class="tp-hue" min="0" max="359" step="1" value="0" aria-label="Eigene Farbe">' : '') + (d0.p ? '<div class="shy-ps tp-ef"><button type="button" class="chip" data-ef="L1">🎉 Party</button><button type="button" class="chip" data-ef="L2">😌 Entspannt</button></div>' : '') +
       (set && !ro ? '<div class="row end wrap shy-ed"><button type="button" class="btn ghost" data-x="del">' + ic('trash') + ' Entfernen</button><button type="button" class="btn ghost" data-x="kind"></button></div>' : '') + '</div>';
@@ -32132,7 +32137,7 @@ const Tp = {
     sh.el.addEventListener('click', e => {
       const b = e.target.closest('button'); if (!b || !(sh.body.contains(b) || b.classList.contains('shy-ren'))) return; const q = b.dataset;
       if (q.on != null) { const on = q.on === '1'; Lock.need('sh', () => { const d = this.dev(key); if (d) this.cmd(d, { on }, { on: on ? 1 : 0 }); }); return; } if (q.ef) return tu({ ef: q.ef }, { ef: q.ef }); if (q.ct) return tu({ ct: +q.ct }, { ct: +q.ct, ef: null }); if (q.hu != null) return tu({ hu: +q.hu, sa: +q.sa }, { hu: +q.hu, sa: +q.sa, ct: 0, ef: null });
-      const d = this.dev(key); if (!q.x || !d) return; Url.gate(async () => {
+      const d = this.dev(key); if (!q.x || !d) return; if (q.x === 'plan') { Hp.blatt(key); return; } Url.gate(async () => {
         if (q.x === 'name') { const n = await UI.prompt('Wie soll sie heißen?', d.n, { max: 40, ok: 'Speichern' }); if (n) { Store.set('sh/td/' + key + '/n', n); sh.paint(); } }
         else if (q.x === 'kind') { await Sh.fragArt(d); sh.paint(); }
         else if (q.x === 'del') { const alt = this.roh()[key]; Store.set('sh/td/' + key, null); sh.close(); toast('„' + esc(d.n) + '“ entfernt', { act: 'Rückgängig', fn: () => Store.set('sh/td/' + key, alt) }); }
@@ -32154,6 +32159,108 @@ ACT.tpOff = () => Url.gate(async () => {
   if (!(await UI.confirm('Die Tapo-Lampen aus dem Planer nehmen? Am Tablet wird die Anmeldung gelöscht. In der Tapo-App ändert sich nichts.', { title: 'Tapo trennen', ok: 'Trennen', no: 'Abbrechen', danger: true }))) return;
   if (Tp.host()) Tp.ruf({ a: 'weg' }).catch(() => { }); Store.set('set/tp', null); Store.upd('sh', { td: null, ts: null, tc: null, tw: null }); Sh.pend = {}; Sheet.closeAll(); toast('Tapo ist getrennt'); UI.render();
 });
+
+/* ===== Heiz-Plan (gehört zu „Licht & Rollläden“): jede Heizung bekommt ihre eigenen Zeiten – nach Wochentag und Uhrzeit an und aus.
+   Dazu: nur heizen, wenn es draußen kalt genug ist · Frost-Wache · aus, solange die Familie weg ist („Wir sind weg“ oder Urlaubs-Schein). =====
+   sh/hp/<Gerät> { an: 1 = Plan gilt, z: { <id>: { w: 'Wochentage' (1 = Mo … 7 = So, z. B. '12345'), a: 'HH:MM' an, b: 'HH:MM' aus } },
+                   tm: nur heizen, wenn es draußen kälter ist als so viel Grad (fehlt = immer), fr: Frost-Wache – an, wenn es draußen so kalt oder kälter ist (fehlt = aus), fw: 1 = Frost-Wache auch, wenn wir weg sind }
+   sh/hs/<Gerät> { s: 1 an | 0 aus, at, g: Grund } = was der Plan zuletzt geschaltet hat (schreibt das Tablet)
+   Geschaltet wird vom Tablet an der Wand (bei Tapo von dem Tablet, das die Lampen schaltet) – es muss dafür laufen.
+   Der Plan schaltet nur, wenn sich etwas ändert (Zeit beginnt oder endet, es wird kalt oder warm, ihr geht oder kommt). Wer dazwischen von Hand schaltet, behält das bis zum nächsten Wechsel.
+   Die Außentemperatur kommt vom Wetter für den eingestellten Ort. Ist sie nicht bekannt, gilt der Zeitplan ohne Wetter – und die Frost-Wache schaltet dann nichts. */
+const HP_TAGE = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
+const HP_G = { plan: 'nach Plan', zeit: 'außerhalb der Zeiten', warm: 'draußen ist es warm genug', frost: 'Frost-Wache', weg: 'ihr seid weg' };
+const Hp = {
+  nach: {},
+  alle() { const o = getP(S(), 'sh/hp'); return o && typeof o === 'object' ? o : {}; },
+  get(k) { const p = this.alle()[k]; return p && typeof p === 'object' ? p : {}; },
+  zeiten(p) { return Object.entries((p && p.z) || {}).map(([id, z]) => ({ id, ...z })).filter(z => z && this.tm(z.a) && this.tm(z.b) && z.a !== z.b && /^[1-7]{1,7}$/.test(String(z.w || ''))).sort((x, y) => x.a < y.a ? -1 : x.a > y.a ? 1 : String(x.w) < String(y.w) ? -1 : 1); },
+  tm(v) { return /^([01]\d|2[0-3]):[0-5]\d$/.test(String(v == null ? '' : v)); },
+  heiz() { return typeof Sh !== 'undefined' ? Sh.of('h') : []; },
+  /* wer schaltet? das Tablet, das auch die Tapo-Lampen schaltet – gibt es keine, das Tablet an der Wand */
+  chef() { return typeof Tp !== 'undefined' && Tp.cfg() ? Tp.host() : isWall(); },
+  weg() { if (typeof Weg !== 'undefined' && Weg.on()) return true; if (typeof Schein === 'undefined') return false; const c = Schein.full(), td = Dt.today(); return !!(c.on && c.f && c.t && c.f <= td && td <= c.t); },
+  /* Außentemperatur – nur, wenn das Wetter nicht älter als drei Stunden ist */
+  temp() { const n = typeof Wx !== 'undefined' && Wx.ok() && Date.now() - (+Wx.d.at || 0) < 3 * 36e5 ? Wx.now() : null; return n && isFinite(+n.t) ? +n.t : null; },
+  /* läuft gerade eine Zeit? (auch über Mitternacht: 22:00 bis 06:00 gehört zum Tag, an dem sie anfängt) → die Zeit, sonst null */
+  inZeit(p, jetzt) {
+    const d = jetzt || new Date(), hm = pad(d.getHours()) + ':' + pad(d.getMinutes()), wt = String(((d.getDay() + 6) % 7) + 1), gestern = String(((d.getDay() + 5) % 7) + 1);
+    for (const z of this.zeiten(p)) { if (z.a < z.b) { if (z.w.includes(wt) && hm >= z.a && hm < z.b) return z; } else if ((z.w.includes(wt) && hm >= z.a) || (z.w.includes(gestern) && hm < z.b)) return z; }
+    return null;
+  },
+  /* was soll die Heizung jetzt? → { s: 1 | 0, g: Grund, z: laufende Zeit } */
+  soll(p, jetzt, weg = this.weg(), t = this.temp()) {
+    const frost = p.fr != null && p.fr !== '' && t != null && t <= +p.fr;
+    if (weg) return frost && p.fw ? { s: 1, g: 'frost' } : { s: 0, g: 'weg' };
+    if (frost) return { s: 1, g: 'frost' };
+    const z = this.inZeit(p, jetzt); if (!z) return { s: 0, g: 'zeit' };
+    if (p.tm != null && p.tm !== '' && t != null && t >= +p.tm) return { s: 0, g: 'warm', z };
+    return { s: 1, g: 'plan', z };
+  },
+  /* das Tablet sieht alle 20 Sekunden nach. Geschaltet wird beim Wechsel; kommt der Befehl nicht an, drei Minuten lang noch einmal – danach gehört die Heizung wieder der Hand. */
+  takt() {
+    if (!Store.ready || !D.fk || !this.chef()) return; const P = this.alle(), jetzt = Date.now();
+    if (typeof Wx !== 'undefined' && jetzt - (this.wx0 || 0) > 10 * 60000 && Object.values(P).some(p => p && p.an && (p.tm != null || p.fr != null))) { this.wx0 = jetzt; Wx.refresh(); }      // das Tablet hält die Außentemperatur selbst frisch
+    for (const d of this.heiz()) {
+      const p = P[d.key]; if (!p || !p.an) continue; const so = this.soll(p), alt = getP(S(), 'sh/hs/' + d.key), st = Sh.st(d.key, d), ist = st.o === 0 || st.on == null ? null : st.on ? 1 : 0;
+      if (!alt || alt.s !== so.s) { this.nach[d.key] = jetzt; Store.set('sh/hs/' + d.key, { s: so.s, at: jetzt, g: so.g }); if (ist !== so.s) Sh.cmd(d.key, { on: !!so.s }, { on: so.s }); continue; }
+      if (alt.g !== so.g) Store.set('sh/hs/' + d.key + '/g', so.g);
+      if (jetzt - (+alt.at || 0) < 180000 && ist != null && ist !== so.s && !st.wait && jetzt - (this.nach[d.key] || 0) > 40000) { this.nach[d.key] = jetzt; Sh.cmd(d.key, { on: !!so.s }, { on: so.s }); }
+    }
+    for (const k of Object.keys(getP(S(), 'sh/hs') || {})) if (!P[k] || !P[k].an) Store.del('sh/hs/' + k);      // Plan aus oder Heizung entfernt: Der Zustand gehört dazu
+  },
+  tage(w) { const s = String(w || ''); return s === '1234567' ? 'jeden Tag' : s === '12345' ? 'Mo–Fr' : s === '67' ? 'Sa, So' : s.split('').map(x => HP_TAGE[+x - 1]).join(', '); },
+  /* ein Satz: was der Plan gerade will */
+  stand(k) {
+    const p = this.get(k); if (!p.an) return ''; const n = this.zeiten(p).length, so = this.soll(p), t = this.temp();
+    if (!n && (p.fr == null || p.fr === '')) return 'Noch keine Zeit eingetragen.';
+    return so.s ? (so.g === 'frost' ? '❄️ An – Frost-Wache (draußen ' + t + '°)' : '♨️ An nach Plan bis ' + so.z.b + ' Uhr') : so.g === 'weg' ? '🚪 Aus – ihr seid weg' : so.g === 'warm' ? '🌤️ Aus – draußen sind es ' + t + '°, geheizt wird erst unter ' + (+p.tm) + '°' : '⏸️ Aus – ' + this.naechste(p);
+  },
+  naechste(p) {
+    const d = new Date();
+    for (let i = 0; i < 8; i++) { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate() + i), wt = String(((x.getDay() + 6) % 7) + 1), hm = i ? '00:00' : pad(d.getHours()) + ':' + pad(d.getMinutes()), z = this.zeiten(p).filter(q => q.w.includes(wt) && q.a > hm)[0]; if (z) return 'wieder an ' + (i === 0 ? 'heute' : i === 1 ? 'morgen' : 'am ' + HP_TAGE[+wt - 1]) + ' um ' + z.a + ' Uhr'; }
+    return 'keine Zeit geplant';
+  },
+  /* kleine Zeile auf der Kachel und der Knopf im Fenster der Heizung */
+  knopf(k) { const p = this.get(k); return '<button type="button" class="btn ghost hp-kn" data-x="plan">🗓️ Zeitplan' + (p.an ? ' · an' : '') + '</button>'; },
+  kann() { return typeof Sh !== 'undefined' && Sh.canSet() && !isCar(); },
+  blatt(key) {
+    const d0 = Sh.dev(key); if (!d0) return; const darf = this.kann();
+    const TM = [['', 'immer – egal wie warm'], ...[5, 8, 10, 12, 15, 18].map(v => [v, 'nur unter ' + v + '° draußen'])], FR = [['', 'aus'], ...[0, 2, 4].map(v => [v, 'ab ' + v + '° oder kälter'])];
+    const sel = (n, L, cur) => '<select class="inp" name="' + n + '"' + (darf ? '' : ' disabled') + '>' + L.map(([v, t]) => '<option value="' + v + '"' + (String(cur == null ? '' : cur) === String(v) ? ' selected' : '') + '>' + t + '</option>').join('') + '</select>';
+    const zeile = z => '<div class="hp-z" data-z="' + z.id + '"><div class="hp-w">' + HP_TAGE.map((t, i) => '<button type="button" class="chip' + (String(z.w).includes(String(i + 1)) ? ' on' : '') + '" data-w="' + (i + 1) + '" aria-pressed="' + String(z.w).includes(String(i + 1)) + '"' + (darf ? '' : ' disabled') + '>' + t + '</button>').join('') + '</div>' +
+      '<div class="hp-t"><label>an<input type="time" class="inp" data-f="a" value="' + z.a + '"' + (darf ? '' : ' disabled') + '></label><label>aus<input type="time" class="inp" data-f="b" value="' + z.b + '"' + (darf ? '' : ' disabled') + '></label>' + (darf ? '<button type="button" class="ib" data-x="weg" aria-label="Zeit löschen">' + ic('trash') + '</button>' : '') + '</div></div>';
+    const body = () => {
+      const p = this.get(key), Z = this.zeiten(p), chef = typeof Tp !== 'undefined' && Tp.cfg() ? Tp.tab() : null, t = this.temp();
+      return '<div class="frm hp-f">' + F.sw('hpan', !!p.an, 'Zeitplan für diese Heizung', 'Aus: Die Heizung wird nur von Hand geschaltet.') + (p.an ? '<p class="hp-st">' + esc(this.stand(key)) + '</p>' : '') +
+        '<label class="lbl">Zeiten</label>' + (Z.length ? Z.map(zeile).join('') : '<p class="hint">Noch keine Zeit. Tippe auf eine Vorlage – Tage und Uhrzeit kannst du danach ändern.</p>') +
+        (darf ? '<div class="hp-neu"><button type="button" class="chip" data-neu="12345">+ Mo–Fr</button><button type="button" class="chip" data-neu="67">+ Sa, So</button><button type="button" class="chip" data-neu="1234567">+ jeden Tag</button></div>' : '') +
+        '<label class="lbl">Heizen</label>' + sel('tm', TM, p.tm) + '<label class="lbl">❄️ Frost-Wache – einschalten, auch außerhalb der Zeiten</label>' + sel('fr', FR, p.fr) +
+        (p.fr != null && p.fr !== '' ? F.sw('hpfw', !!p.fw, 'Frost-Wache auch, wenn wir weg sind', 'Sonst bleibt die Heizung aus, solange „Wir sind weg“ oder der Urlaubs-Schein läuft.') : '') +
+        '<p class="hint">🚪 Solange „Wir sind weg“ an ist oder der Urlaubs-Schein läuft, bleibt die Heizung aus. ' + (t != null ? 'Draußen sind es gerade ' + t + '°. ' : 'Die Außentemperatur ist gerade nicht bekannt – dann gilt nur die Uhrzeit. ') +
+        esc(chef && chef.n ? chef.n : 'Das Tablet an der Wand') + ' schaltet – es muss dafür laufen. Schaltest du zwischendurch von Hand, bleibt das so bis zum nächsten Wechsel im Plan.</p>' +
+        '<p class="hint">Bitte nur für Heizungen nutzen, die ohne Aufsicht laufen dürfen.</p></div>';
+    };
+    const sh = Sheet.open({ title: '🗓️ ' + esc(d0.n), small: true, cls: 'hpsheet', html: body(), onClose: () => clearInterval(uhr) }), neu = ruhig => { const f = document.activeElement; if (ruhig && f && sh.el.contains(f) && f.type === 'time') return; sh.body.innerHTML = body(); };
+    const uhr = setInterval(() => { if (sh.el.isConnected) neu(1); }, 30000), setz = (pfad, v) => { Store.set('sh/hp/' + key + (pfad ? '/' + pfad : ''), v); setTimeout(neu, 60); };
+    sh.el.addEventListener('click', ev => {
+      const b = ev.target.closest('button'); if (!b || !sh.body.contains(b) || !darf) return; const q = b.dataset, zr = b.closest('[data-z]'), p = this.get(key);
+      if (q.neu) Url.gate(() => { const n = this.zeiten(p).length; setz('z/' + uid(), { w: q.neu, a: n ? '17:00' : '06:00', b: n ? '21:00' : '08:00' }); if (!p.an && !n) Store.set('sh/hp/' + key + '/an', 1); });
+      else if (q.w && zr) Url.gate(() => { const z = (p.z || {})[zr.dataset.z]; if (!z) return; const s = new Set(String(z.w).split('')); s.has(q.w) ? s.delete(q.w) : s.add(q.w); if (!s.size) { toast('Mindestens ein Tag – oder die Zeit mit dem Papierkorb löschen', { bad: true }); return; } setz('z/' + zr.dataset.z + '/w', [...s].sort().join('')); });
+      else if (q.x === 'weg' && zr) Url.gate(() => { const alt = (p.z || {})[zr.dataset.z]; setz('z/' + zr.dataset.z, null); toast('Zeit gelöscht', { act: 'Rückgängig', fn: () => setz('z/' + zr.dataset.z, alt) }); });
+    });
+    sh.el.addEventListener('change', ev => {
+      const t = ev.target; if (!darf || !sh.body.contains(t)) return; const zr = t.closest('[data-z]');
+      Url.gate(() => {
+        if (t.name === 'hpan') setz('an', t.checked ? 1 : null); else if (t.name === 'hpfw') setz('fw', t.checked ? 1 : null);
+        else if (t.name === 'tm' || t.name === 'fr') setz(t.name, t.value === '' ? null : +t.value);
+        else if (zr && t.dataset.f && this.tm(t.value)) { const z = (this.get(key).z || {})[zr.dataset.z] || {}, a = t.dataset.f === 'a' ? t.value : z.a, b = t.dataset.f === 'b' ? t.value : z.b; if (a === b) { toast('An und aus zur selben Minute geht nicht', { bad: true }); neu(); return; } Store.set('sh/hp/' + key + '/z/' + zr.dataset.z + '/' + t.dataset.f, t.value); }
+      });
+    });
+  },
+  init() { setInterval(() => { try { this.takt(); } catch (e) { Log.add('Heiz-Plan: ' + e.message); } }, 20000); }
+};
+Hp.init();
 
 
 /* ===== Claude unter „Mehr“: ein richtiger Chat – Text, Foto/Scan, PDF, auf Wunsch mit Internet-Suche. =====
