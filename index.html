@@ -3051,7 +3051,7 @@ body.wide .hf-kn{grid-template-columns:repeat(3,minmax(0,1fr))}.hf-zw.two{displa
 </style>
 </head>
 <body>
-<!-- Familienplaner · Version 2.22.0 · Stand 01.01.2027 10:02 -->
+<!-- Familienplaner · Version 2.22.1 · Stand 01.01.2027 10:47 -->
 <div class="app"><nav id="rail"></nav><div id="main"><header id="top"></header><section id="view"></section><nav id="tabs"></nav></div></div>
 <button id="fab" aria-label="Neu" style="display:none"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
 <div id="sheets"></div><div id="toasts"></div>
@@ -3174,7 +3174,7 @@ Huelle.vorab();
 
 'use strict';
 /* ===== Familienplaner · Kern ===== */
-const APP_V = '2.22.0', APP_STAND = '01.01.2027 10:02', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
+const APP_V = '2.22.1', APP_STAND = '01.01.2027 10:47', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -15134,6 +15134,11 @@ const Sym = {
     const n = $('#setup .su-sym'); if (n) { n.hidden = !s.k; $('b', n).textContent = this.name(s.k); }           // Hinweis „Zum Home-Bildschirm“: welches Symbol gleich kommt
   },
   init() { Store.on(p => { if (p === '/' || /^set(\/|$)/.test(p)) this.apply(); }); this.apply(); },
+  /* nach dem Ändern: In der App ist das Symbol sofort neu, auf dem Startbildschirm erst nach dem neuen Hinzufügen – das gehört genau hier gesagt, sonst wundert man sich später */
+  geaendert(text) {
+    const iph = isIOS, da = iph || /Android/.test(navigator.userAgent); if (!da) return toast(text);
+    toast(text + ' Auf dem ' + (iph ? 'Home-Bildschirm' : 'Startbildschirm') + ' steht noch das alte.', { act: 'So geht’s', ms: 12000, id: 'sym', fn: () => Sheet.open({ title: '🖼️ So kommt es auf ' + (iph ? 'dieses iPhone' : 'dieses Gerät'), cls: 'sy-wie', html: '<p class="hint">Ein Gerät übernimmt das Symbol nur in dem Moment, in dem die App hinzugefügt wird. Also einmal neu hinzufügen, auf jedem Gerät, etwa zwei Minuten. Eure Daten bleiben, wie sie sind.</p><div class="sy-how">' + V.symbol.schritte(iph) + '</div>' }) });
+  },
   /* Foto (Daten-URL) → quadratisches PNG in der gewünschten Größe */
   png(url, size) {
     return new Promise((res, rej) => {
@@ -15214,7 +15219,7 @@ const Sym = {
         const c = document.createElement('canvas'); c.width = c.height = N; clamp(); drawTo(c.getContext('2d'), N); const url = c.toDataURL('image/jpeg', .9); c.width = c.height = 0;
         const old = Sym.get().b, id = 'y' + uid(); await Blobs.put(id, url);
         Store.set('set/icon', { k: 'foto', b: id, at: Date.now() }); if (old && old !== id) Blobs.del(old);
-        sh.close(); toast('Euer Foto ist jetzt das App-Symbol ✓');
+        sh.close(); Sym.geaendert('Euer Foto ist jetzt das App-Symbol ✓');
       } catch (x) { b.disabled = false; toast('Das Foto ließ sich nicht speichern (' + esc(x.message || x) + ')', { bad: true }); }
     });
     return sh;
@@ -15223,9 +15228,21 @@ const Sym = {
 
 const symPick = () => Pick.input('symfoto', { accept: 'image/*' }, fs => Lock.need('x', () => Sym.edit(fs[0])));
 V.symbol = {
+  /* die Schritte für iPhone (1) oder Android (0) – auf der Seite und im Fenster „Fast fertig“ nach dem Ändern */
+  schritte(iph) {
+    const base = location.host + location.pathname.replace(/index\.html$/, '').replace(/\/$/, '');
+    return iph ? '<ol><li><button class="btn ghost sm" data-act="symLink">' + ic('copy') + ' Link kopieren</button> – oder am Tablet unter <b>Handys verbinden</b> den QR-Code scannen.</li>' +
+        '<li><b>Safari</b> öffnen, in die Adresszeile tippen, <b>Einsetzen</b> und öffnen.</li><li>In Safari: <b>Teilen</b> ' + ic('share', 'xs') + ' (je nach iOS hinter den drei Punkten) → <b>Zum Home-Bildschirm</b>. Dort steht schon das neue Symbol – dann <b>Hinzufügen</b>.</li>' +
+        '<li>Die neue App öffnen, deinen Namen antippen und unter Einstellungen die <b>Mitteilungen</b> wieder einschalten.</li><li>Das alte Symbol gedrückt halten → <b>App entfernen</b>.</li></ol>' +
+        '<p class="hint">Steht im Fenster „Zum Home-Bildschirm“ noch das alte Symbol: abbrechen, kurz warten, noch einmal auf Teilen tippen.</p>'
+      : '<ol><li><b>Chrome</b> öffnen und <b>' + esc(base) + '</b> aufrufen. <button class="btn ghost sm" data-act="symLink" data-plain="1">' + ic('copy') + ' Adresse kopieren</button></li>' +
+        '<li>Das alte Symbol gedrückt halten → <b>Deinstallieren</b>. Den Haken „Daten löschen“ dabei <b>nicht</b> setzen – sonst muss das Gerät neu verbunden werden.</li>' +
+        '<li>In Chrome: Menü <b>⋮</b> → <b>Zum Startbildschirm hinzufügen</b> → <b>Installieren</b>. Dort steht schon das neue Symbol.</li></ol>' +
+        '<p class="hint">Mit einem eigenen Foto bleibt hier das klassische Symbol. Die fertigen Motive gehen.</p>';
+  },
   title() { return backSet() + '<h2>App-Symbol</h2>'; },
   render() {
-    const s = Sym.get(), pick = symPick(), android = /Android/.test(navigator.userAgent), base = location.host + location.pathname.replace(/index\.html$/, '').replace(/\/$/, '');
+    const s = Sym.get(), pick = symPick(), android = /Android/.test(navigator.userAgent);
     const tile = (k, name, art, on) => '<button type="button" class="sy" data-act="symSet" data-k="' + k + '" aria-pressed="' + on + '" aria-label="App-Symbol: ' + name + '"><span class="sy-i">' + art + '</span><span class="sy-n">' + name + '</span></button>';
     const det = (open, t, body) => '<details class="card help sy-how"' + (open ? ' open' : '') + '><summary><b>' + t + '</b></summary>' + body + '</details>';
     return '<div class="symbol"><div class="card sy-top"><span class="sy-big">' + Sym.art(s.k, s.b) + '</span><div class="mrow-t"><b>' + Sym.name(s.k) + '</b><small>Gilt für die ganze Familie. In der App seht ihr es sofort, auf dem Startbildschirm nach dem neuen Hinzufügen.</small></div></div>' +
@@ -15234,21 +15251,15 @@ V.symbol = {
       (s.b ? '<div class="row wrap sy-ft"><label class="btn ghost" for="' + pick + '">' + ic('photo') + ' Anderes Foto</label><button class="btn ghost" data-act="symFotoDel">' + ic('trash') + ' Foto entfernen</button></div>' : '') +
       '<p class="hint">Beim eigenen Foto rückst du das Bild selbst zurecht. Es bleibt in euren Familiendaten.' + (s.k === 'foto' && android ? ' <b>An diesem Android-Gerät</b> bleibt auf dem Startbildschirm das klassische Symbol – in der App seht ihr euer Foto.' : '') + '</p>' +
       '<h4>So kommt das Symbol auf den Startbildschirm</h4><p class="hint">Ein Gerät übernimmt das Symbol nur in dem Moment, in dem die App hinzugefügt wird. Darum: einmal neu hinzufügen (etwa zwei Minuten je Gerät). Das alte Symbol erst löschen, wenn das neue da ist.</p>' +
-      det(isIOS, 'iPhone und iPad', '<ol><li><button class="btn ghost sm" data-act="symLink">' + ic('copy') + ' Link kopieren</button> – oder am Tablet unter <b>Handys verbinden</b> den QR-Code scannen.</li>' +
-        '<li><b>Safari</b> öffnen, in die Adresszeile tippen, <b>Einsetzen</b> und öffnen.</li><li>In Safari: <b>Teilen</b> ' + ic('share', 'xs') + ' → <b>Zum Home-Bildschirm</b>. Dort steht schon das neue Symbol – dann <b>Hinzufügen</b>.</li>' +
-        '<li>Die neue App öffnen, deinen Namen antippen und unter Einstellungen die <b>Mitteilungen</b> wieder einschalten.</li><li>Das alte Symbol gedrückt halten → <b>App entfernen</b>.</li></ol>' +
-        '<p class="hint">Steht im Fenster „Zum Home-Bildschirm“ noch das alte Symbol: abbrechen, kurz warten, noch einmal auf Teilen tippen.</p>') +
-      det(android, 'Android-Tablet und -Handy', '<ol><li><b>Chrome</b> öffnen und <b>' + esc(base) + '</b> aufrufen. <button class="btn ghost sm" data-act="symLink" data-plain="1">' + ic('copy') + ' Adresse kopieren</button></li>' +
-        '<li>Das alte Symbol gedrückt halten → <b>Deinstallieren</b>. Den Haken „Daten löschen“ dabei <b>nicht</b> setzen – sonst muss das Gerät neu verbunden werden.</li>' +
-        '<li>In Chrome: Menü <b>⋮</b> → <b>Zum Startbildschirm hinzufügen</b> → <b>Installieren</b>. Dort steht schon das neue Symbol.</li></ol>' +
-        '<p class="hint">Mit einem eigenen Foto bleibt hier das klassische Symbol. Die fertigen Motive gehen.</p>') +
+      det(isIOS, 'iPhone und iPad', this.schritte(1)) +
+      det(android, 'Android-Tablet und -Handy', this.schritte(0)) +
       det(!isIOS && !android, 'Computer und Auto', '<p>Im Browser gibt es kein eigenes App-Symbol. Dort ändert sich nur das kleine Bild am Reiter und am Lesezeichen.</p>') + '</div>';
   }
 };
 ACT.symSet = a => Lock.need('x', () => {
   const k = a.dataset.k || '', cur = Sym.get(); if (k === cur.k) return;
   if (!k && !cur.b) Store.del('set/icon'); else Store.set('set/icon', JSON.parse(JSON.stringify({ k: k || undefined, b: cur.b || undefined, at: Date.now() })));
-  toast('App-Symbol: ' + esc(Sym.name(k)) + ' ✓');
+  Sym.geaendert('App-Symbol: ' + esc(Sym.name(k)) + ' ✓');
 });
 ACT.symFotoDel = () => Lock.need('x', async () => {
   const cur = Sym.get(); if (!cur.b || !await UI.confirm('Das Foto entfernen? Als Symbol gilt dann wieder „' + (cur.k === 'foto' ? 'Klassisch' : esc(Sym.name(cur.k))) + '“.', { ok: 'Entfernen', danger: true })) return;
