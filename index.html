@@ -2963,10 +2963,22 @@ body.oma #rail,body.oma #tabs,body.oma #top,body.oma #fab,body.oma #netpill{disp
 .vg-kd{margin:4px 0 6px}
 /* KI-Stimme (Kids-Modus → Stimme) */
 .kicard .kist{color:var(--warn);font-weight:700}.kicard .kiuse{margin-top:8px}.kicard .row{margin:6px 0 10px}
+
+/* Zähler: Kosten, Vorjahr, Abrechnung */
+.hz-geld{display:block;margin-top:2px;font-size:12.5px;font-weight:600;color:var(--ink2)}.hz-geld.hoch,.hz-k.hoch b,.hz-mt .hoch,.hz-ab.hoch b{color:var(--warn,#d98200)}.hz-geld.tief,.hz-k.tief b,.hz-mt .tief,.hz-ab.tief b{color:var(--ok,#2e9e5b)}
+.hz-bl{margin:4px 0 14px}.hz-ks{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.hz-k{background:var(--bg2,rgba(127,127,127,.09));border-radius:12px;padding:9px 10px;display:flex;flex-direction:column;gap:1px;min-width:0}
+.hz-k small{font-size:11.5px;color:var(--ink3)}.hz-k b{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hz-k em{font-style:normal;font-size:11.5px;color:var(--ink2);line-height:1.3}
+.hz-ab{margin:10px 0 0;padding:9px 11px;border-radius:12px;background:var(--bg2,rgba(127,127,127,.09));font-size:13.5px;line-height:1.4}.hz-ab small{color:var(--ink3)}.hz-tip{margin-top:8px}
+.hz-mo{margin-top:10px}.hz-mo summary{cursor:pointer;font-weight:600;font-size:13.5px;padding:6px 0}.hz-mt{display:grid;grid-template-columns:1.1fr 1.3fr 1fr .7fr;gap:6px 8px;font-size:13px;align-items:baseline}
+.hz-mt .k{font-size:11.5px;color:var(--ink3)}.hz-mt small{display:block;font-size:11.5px;color:var(--ink3)}.hz-mt i{font-style:normal;color:var(--ink3);font-size:11px}.hz-mt span:nth-child(4n){text-align:right;font-weight:600}
+.hz-pr{margin:6px 0 2px}.hz-pr summary{cursor:pointer;font-weight:600;padding:8px 0}
+.hz-ai{font-weight:600;font-size:13.5px;margin:0 0 6px}.hz-al{display:flex;flex-direction:column;margin:8px 0 12px}.hz-ar{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:10px 2px;border-bottom:1px solid var(--line)}
+.hz-ar span{display:flex;flex-direction:column}.hz-ar small{font-size:12px;color:var(--ink3)}.hz-ar em{font-style:normal;font-weight:700;white-space:nowrap}.hz-ar.aus{opacity:.55}.hz-ar input{width:20px;height:20px}
+@media(max-width:380px){.hz-ks{grid-template-columns:1fr 1fr}}
 </style>
 </head>
 <body>
-<!-- Familienplaner · Version 2.15.2 · Stand 01.01.2027 06:42 -->
+<!-- Familienplaner · Version 2.16.0 · Stand 01.01.2027 07:50 -->
 <div class="app"><nav id="rail"></nav><div id="main"><header id="top"></header><section id="view"></section><nav id="tabs"></nav></div></div>
 <button id="fab" aria-label="Neu" style="display:none"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
 <div id="sheets"></div><div id="toasts"></div>
@@ -3089,7 +3101,7 @@ Huelle.vorab();
 
 'use strict';
 /* ===== Familienplaner · Kern ===== */
-const APP_V = '2.15.2', APP_STAND = '01.01.2027 06:42', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
+const APP_V = '2.16.0', APP_STAND = '01.01.2027 07:50', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -14754,8 +14766,8 @@ const HELP = [
     kw: 'brief briefe post papier papiere scannen einscannen stapel sortieren beschriften kategorie kategorien ordner ablage ablegen suchen wiederfinden behörde stadt finanzamt bank rente schule kita arzt frist antworten antwort schreiben widerspruch pdf altpapier wegwerfen aufheben aufbewahren aufbewahrungsfrist schreddern doppelt', to: ['Post', 'poOpen', ''],
     b: '<p>Mehr → <b>🗂️ Familien-Büro</b> → <b>📬 Post</b> (nur für die Eltern, am Tablet hinter der Eltern-PIN).</p><ul><li><b>📷 Scannen:</b> Brief fotografieren oder als PDF nehmen. Die App zieht ihn gerade, nimmt die Schatten weg und schreibt Name, Absender, Datum und Kategorie dazu. Ist sie unsicher, tippst du eine von zwei Kategorien an. Gelb heißt: bitte kurz vergleichen. Den Absender merkt sie sich fürs nächste Mal.</li><li><b>📚 Ganzer Stapel:</b> Leg ein Blatt nach dem anderen hin. Die Kamera löst selbst aus, sobald ein neues Blatt ruhig daliegt, am besten auf einem dunkleren Tisch. Oben tippst du an, <b>wie viele Seiten der Brief hat</b>, und siehst immer, welcher Brief und welche Seite gerade dran ist. Sind die Briefe verschieden lang, ändere die Zahl zwischendurch oder tipp auf <b>Brief fertig, nächster</b>.</li><li><b>Welche Seite gehört wozu?</b> Nach dem Fotografieren liegt jeder Brief als eigener Stapel da. Stimmt eine Zahl nicht, tipp sie an, und die folgenden Seiten rutschen nach. Erst dann wird gelesen, jeder Brief für sich. Das geht genauso mit Fotos aus deiner Fotosammlung und mit Belegen.</li><li><b>Ein Satz statt Amtsdeutsch:</b> Bei jedem Brief steht, was ihr tun sollt. Zahlen und Antworten stehen mit Tag unter <b>Fällig</b>, Termine kommen in den Kalender.</li><li><b>Doppelte:</b> Hat einer von euch den Brief schon gescannt, sagt die App, wer und wann.</li><li><b>✍️ Antworten:</b> Brief öffnen, in einem Satz sagen, was du willst, und die App schreibt ihn. Du liest ihn durch und schickst ihn selbst: per Mail, als Brief oder als PDF. <b>Von selbst geht nie etwas raus.</b></li><li><b>🔍 Suchen:</b> Name, Absender, Stichwort, Jahr, Monat oder Betrag. Verträge und Belege werden mit durchsucht.</li><li><b>🗑️ Kann weg:</b> welches Papier ins Altpapier darf. Der Scan bleibt.</li><li><b>📄 Ordner als PDF:</b> eine ganze Kategorie als eine Datei, mit Inhaltsverzeichnis. Unten auf der Seite sicherst du alle Ordner auf einmal, zum Beispiel einmal im Jahr auf den PC.</li></ul><p><b>Kategorien ändern:</b> antippen → <b>Ändern</b>. Neue legst du mit <b>Eigene</b> an. Mit <b>🔒 Nur ich darf das sehen</b> bleibt ein Brief auch vor dem Partner verborgen, und <b>🔒 Ohne KI</b> legt ihn ab, ohne dass ihn jemand liest.</p><p class="hint">Die Scans liegen verschlüsselt bei euren Familiendaten, lesen können sie nur eure Geräte. In der nächtlichen Sicherung stehen Namen und Fristen, nicht die Seiten selbst. Wie lange ihr Papier aufheben solltet, richtet sich nach den Empfehlungen der Verbraucherzentrale. Maßgeblich ist immer der Brief selbst.</p>' },
   { g: 'haus', k: 'haus', e: '🔧', t: 'Haus – Wartung, Termine, Garantien, Zähler',
-    kw: 'tüv heizung schornsteinfeger garantie kassenbon beleg zählerstand strom wasser gas wartung rauchmelder ausweis frist fristen haus & fristen', to: ['Haus', 'buHaus', ''],
-    b: '<p>Mehr → <b>🗂️ Familien-Büro</b> → <b>🔧 Haus</b>. Was ansteht, siehst du auch im Reiter <b>Fällig</b> und unter Aufgaben → Woche und Monat in Orange an seinem Tag.</p><ul><li><b>Wartung:</b> Heizung, Schornsteinfeger, Rauchmelder, Wasserfilter … Ist es gemacht, tippst du rechts auf das Zeichen (Stoppschild, Sanduhr oder Kreis): Das Datum wird festgehalten und der Eintrag rückt weiter (jedes Jahr, alle 6 Monate …). Das nächste Datum lässt sich dabei ändern.</li><li><b>Termine &amp; Fristen:</b> ein Stichtag wie TÜV oder Ausweis. Verträge mit Preis und Laufzeit gehören in den Reiter <b>Verträge</b>.</li><li><b>Zählerstände:</b> Strom, Wasser, Gas. Einmal im Monat erinnert die App ans Ablesen; die Balken zeigen den Verbrauch. Mit KI genügt ein <b>Foto vom Zähler</b>, die Zahl wird vorgeschlagen, du bestätigst sie. Das Foto wird nicht gespeichert.</li><li><b>Garantien:</b> Kaufdatum und Dauer eintragen, Kassenbon fotografieren. Die App zeigt, wie lange die Garantie noch läuft, und erinnert vor dem Ende.</li></ul><p><b>Erinnert</b> wird morgens um 9 Uhr auf den Handys der Eltern (so viele Tage vorher, wie beim Eintrag gewählt, und am Tag selbst), an die Person, die sich kümmert, sonst an beide. Am Wand-Tablet klingelt dafür nichts; ob Fälliges dort auf „Heute“ steht, bestimmt der Schalter unten auf der Seite.</p><p class="hint">Bitte keine Passwörter, Ausweis-, Karten- oder Kontonummern eintragen oder fotografieren, fürs Erinnern reicht das Datum. Gelöschtes liegt 30 Tage im Papierkorb.</p>' },
+    kw: 'tüv heizung schornsteinfeger garantie kassenbon beleg zählerstand strom wasser gas wartung verbrauch kosten euro vorjahr vergleich abschlag nachzahlung abrechnung jahresabrechnung pdf arbeitspreis grundpreis rauchmelder ausweis frist fristen haus & fristen', to: ['Haus', 'buHaus', ''],
+    b: '<p>Mehr → <b>🗂️ Familien-Büro</b> → <b>🔧 Haus</b>. Was ansteht, siehst du auch im Reiter <b>Fällig</b> und unter Aufgaben → Woche und Monat in Orange an seinem Tag.</p><ul><li><b>Wartung:</b> Heizung, Schornsteinfeger, Rauchmelder, Wasserfilter … Ist es gemacht, tippst du rechts auf das Zeichen (Stoppschild, Sanduhr oder Kreis): Das Datum wird festgehalten und der Eintrag rückt weiter (jedes Jahr, alle 6 Monate …). Das nächste Datum lässt sich dabei ändern.</li><li><b>Termine &amp; Fristen:</b> ein Stichtag wie TÜV oder Ausweis. Verträge mit Preis und Laufzeit gehören in den Reiter <b>Verträge</b>.</li><li><b>Zählerstände:</b> Strom, Wasser, Gas. Einmal im Monat erinnert die App ans Ablesen; die Balken zeigen den Verbrauch. Mit KI genügt ein <b>Foto vom Zähler</b>, die Zahl wird vorgeschlagen, du bestätigst sie. Das Foto wird nicht gespeichert.</li><li><b>Kosten und Vorjahr:</b> Trag beim Zähler unter „Zähler bearbeiten“ → Preise den Arbeitspreis, den Grundpreis und euren Abschlag ein (bei Gas auch den Faktor m³ → kWh von der Abrechnung). Dann zeigt die App den Verbrauch der letzten zwölf Monate in Euro, vergleicht ihn mit den zwölf Monaten davor und mit jedem einzelnen Monat des Vorjahres – und sagt, ob der Abschlag reicht. Bleibt ein Stand monatelang gleich, ist der Verbrauch dort einfach 0.</li><li><b>Abrechnung einlesen:</b> Beim Zähler auf „📄 Abrechnung einlesen“ tippen und die Abrechnung fotografieren oder als PDF wählen. Die KI liest Zeitraum, Anfangs- und Endstand, Preise und den neuen Abschlag heraus. Du hakst an, was übernommen wird. Die Abrechnung selbst wird nicht gespeichert.</li><li><b>Garantien:</b> Kaufdatum und Dauer eintragen, Kassenbon fotografieren. Die App zeigt, wie lange die Garantie noch läuft, und erinnert vor dem Ende.</li></ul><p><b>Erinnert</b> wird morgens um 9 Uhr auf den Handys der Eltern (so viele Tage vorher, wie beim Eintrag gewählt, und am Tag selbst), an die Person, die sich kümmert, sonst an beide. Am Wand-Tablet klingelt dafür nichts; ob Fälliges dort auf „Heute“ steht, bestimmt der Schalter unten auf der Seite.</p><p class="hint">Bitte keine Passwörter, Ausweis-, Karten- oder Kontonummern eintragen oder fotografieren, fürs Erinnern reicht das Datum. Gelöschtes liegt 30 Tage im Papierkorb.</p>' },
   { g: 'haus', k: 'vertrag', e: '📄', t: 'Verträge – scannen, Preise prüfen, kündigen',
     kw: 'vertrag verträge versicherung police strom gas internet handy abo kündigen kündigung kündigungsfrist laufzeit preiserhöhung teurer rechnung scannen einscannen doppelt versichert vergleichen vergleich wechseln günstiger billiger angebot angebote prüfen marktcheck tarif tarife anbieter check24 verivox portal spickzettel mappe todesfall notfall ordner', to: ['Verträge', 'vtOpen', 'vertrag'],
     b: '<p>Mehr → <b>🗂️ Familien-Büro</b> → <b>📄 Verträge</b> (nur für die Eltern, am Tablet und im Auto hinter der Eltern-PIN). Oben steht, was ihr im Monat und im Jahr zahlt und was <b>jetzt wichtig</b> ist. Der Punkt vor jeder Zeile ist die Ampel: rot = in den nächsten zwei Wochen, gelb = in den nächsten zehn Wochen, grün = Zeit genug.</p><ul><li><b>📷 Scannen:</b> Vertrag, Rechnung oder Brief fotografieren oder als PDF nehmen. Die App merkt selbst, was es ist, und füllt alles aus. Du vergleichst kurz und speicherst. Kontonummern kannst du vorher schwärzen: auf das Foto tippen, dann <b>⬛ Schwärzen</b>. Ohne KI trägst du es von Hand ein.</li><li><b>🧾 Steuer:</b> Die App prüft jeden Vertrag gleich beim Eintragen: zählt, zählt vielleicht oder zählt nicht, mit Grund. Was zählt, steht auch im Reiter Steuer. Weißt du es besser, stell es beim Vertrag um.</li><li><b>Wird es teurer?</b> Die neue Rechnung oder den Brief scannen: Die App vergleicht mit dem alten Preis und nennt den letzten Tag zum Kündigen.</li><li><b>✉️ Kündigen:</b> Das Schreiben ist fertig. Du verschickst es per Mail, auf der Kündigungsseite des Anbieters oder als Brief. <b>Von selbst schickt die App nie etwas ab.</b> Danach auf „Ja, abgeschickt“ tippen: Fehlt nach zwei Wochen die Bestätigung, meldet sie sich.</li><li><b>💬 Fragen:</b> „Zahlt die Hausrat ein geklautes Fahrrad?“ Die KI liest im gescannten Vertrag nach und zeigt die Stelle.</li><li><b>☂️ Doppelt versichert?</b> vergleicht eure Versicherungen: was doppelt ist und was fehlt.</li><li><b>🔎 Vergleichen:</b> Gibt es denselben Inhalt woanders günstiger? In jedem Vertrag auf <b>Vergleichen</b>. <b>✨ Im Internet suchen</b>: Die KI sucht aktuelle Tests und passende Tarife, jeder steht mit seiner Quelle da. Darunter öffnest du die Vergleichsrechner; <b>Eure Daten zum Eintippen</b> stehen zum Kopieren daneben (den Verbrauch rechnet die App aus euren Zählerständen). Hast du ein Angebot vor dir, tipp auf <b>📷 Angebot prüfen</b> und nimm ein Bildschirmfoto, das PDF oder ein Foto: Die App vergleicht Punkt für Punkt mit eurem Vertrag (✓ gleich, ▲ besser, ▼ schlechter, ? steht nicht da) und rechnet aus, was es im Jahr ausmacht. „Gleicher Inhalt“ steht nur da, wenn kein Punkt schlechter und keiner unklar ist. Alle geprüften Angebote stehen nach Preis sortiert da. Den verbindlichen Preis nennt nur der Anbieter; die App schließt nichts ab und kündigt nichts von selbst.</li><li><b>📁 Falls-was-ist-Mappe:</b> wen man zuerst anruft, wo was liegt und welche Verträge laufen. Lässt sich ausdrucken.</li></ul><p><b>Erinnert</b> wird morgens um 9 Uhr auf den Handys der Eltern: vier Wochen und eine Woche vor dem letzten Kündigungstag und am Tag selbst. Die Tage stehen auch in Aufgaben → Woche und Monat. Entschieden, dass er weiterläuft? Dann auf <b>Läuft weiter</b> tippen, und es ist Ruhe bis zum nächsten Mal.</p><p class="hint">Die Scans liegen verschlüsselt bei euren Familiendaten, lesen können sie nur eure Geräte. Gerechnet wird mit dem, was eingetragen ist. Maßgeblich ist immer der Vertrag, und eine Rechtsberatung ist das nicht.</p>' },
@@ -17567,7 +17579,7 @@ const AI = {
 };
 
 /* Tagesgrenzen der Zwischenstation (Schutz vor Kosten) – was heute schon genutzt wurde */
-const AI_CAPS = { ask: [600, '„Frag mich!“'], rezept: [150, 'Rezepte lesen'], suche: [150, 'Rezepte suchen'], laden: [150, '„Wo gibt’s das?“'], plan: [100, 'Woche planen'], kuehl: [100, '„Was koche ich?“'], befehl: [600, 'Sprachbefehle'], kcal: [400, 'Kalorien'], bilder: [150, 'Rezeptfotos suchen'] , mahl: [200, 'Essen-Fotos'], mahlt: [300, 'Essen eintippen'], gericht: [100, 'Rezept aus Essensfoto'], zaehler: [60, 'Zähler-Fotos'], story: [6, 'Gute-Nacht-Geschichten'], oval: [60, 'Marken-Detektiv'], papier: [40, 'Papiere lesen'], frage: [40, '„Frag den Vertrag“'], angebot: [15, 'Angebote prüfen'], markt: [6, 'Marktcheck'], policen: [8, 'Versicherungen vergleichen'], kontakt: [20, 'Kündigungsadresse suchen'] };
+const AI_CAPS = { ask: [600, '„Frag mich!“'], rezept: [150, 'Rezepte lesen'], suche: [150, 'Rezepte suchen'], laden: [150, '„Wo gibt’s das?“'], plan: [100, 'Woche planen'], kuehl: [100, '„Was koche ich?“'], befehl: [600, 'Sprachbefehle'], kcal: [400, 'Kalorien'], bilder: [150, 'Rezeptfotos suchen'] , mahl: [200, 'Essen-Fotos'], mahlt: [300, 'Essen eintippen'], gericht: [100, 'Rezept aus Essensfoto'], zaehler: [60, 'Zähler-Fotos'], story: [6, 'Gute-Nacht-Geschichten'], oval: [60, 'Marken-Detektiv'], papier: [40, 'Papiere lesen'], frage: [40, '„Frag den Vertrag“'], angebot: [15, 'Angebote prüfen'], markt: [6, 'Marktcheck'], policen: [8, 'Versicherungen vergleichen'], kontakt: [20, 'Kündigungsadresse suchen'], abrech: [20, 'Abrechnungen für die Zähler'] };
 function aiUse() {
   const use = ((S().aiuse || {})[Dt.today()]) || {}, l = Object.entries(use).filter(([k, n]) => AI_CAPS[k] && +n > 0);
   return l.length ? '<p class="hint aiuse">Heute genutzt: ' + l.map(([k, n]) => esc(AI_CAPS[k][1]) + ' ' + n + (+n >= AI_CAPS[k][0] ? ' 🔒' : '')).join(' · ') + '. Die Tagesgrenzen schützen vor Kosten und gelten bis Mitternacht.</p>' : '';
@@ -32772,7 +32784,7 @@ Hf.seite = function () {
     const l = Hz.last(z), u = Hz.use(z), lu = u[u.length - 1];
     return '<div class="card hz-card' + (Hz.due(z) ? ' due' : '') + '"><button type="button" class="hz-top" data-act="hzOpen" data-id="' + z.id + '"><b>' + esc(z.ic || '📟') + ' ' + esc(z.t) + '</b>' + Hz.chart(z) +
       '<span class="hz-val">' + (l ? '<b>' + esc(Hz.fmt(l.v, z.u)) + '</b><small>am ' + this.dtx(l.d) + '</small>' : '<small>noch kein Stand eingetragen</small>') + '</span>' +
-      '<small class="hz-hint">' + (lu ? esc(Hz.fmt(lu.v, z.u)) + ' seit ' + this.dtx(lu.from) + ' (' + Hz.num(lu.pd, lu.pd < 10 ? 2 : 1) + ' am Tag)' : +z.rd ? 'einmal im Monat ablesen – die App erinnert am ' + (+z.rd) + '.' : 'ab der zweiten Ablesung siehst du den Verbrauch') + '</small></button>' +
+      '<small class="hz-hint">' + (lu ? esc(Hz.fmt(lu.v, z.u)) + ' seit ' + this.dtx(lu.from) + ' (' + Hz.num(lu.pd, lu.pd < 10 ? 2 : 1) + ' am Tag)' : +z.rd ? 'einmal im Monat ablesen – die App erinnert am ' + (+z.rd) + '.' : 'ab der zweiten Ablesung siehst du den Verbrauch') + '</small>' + Hz.kurz(z) + '</button>' +
       '<button type="button" class="btn ' + (Hz.due(z) ? 'pri' : 'ghost') + ' sm" data-act="hzAdd" data-id="' + z.id + '">' + ic('plus') + ' Stand eintragen</button></div>';
   }).join('') + '</div>' : '<p class="hint hf-none">Noch kein Zähler. Unten bei „Schnell anlegen“ gibt es Strom, Wasser und Gas.</p>');
   const gs = von('g'), aus = done.filter(e => e.k !== 'g'), a0 = sec('w', von('w')) + sec('f', von('f')), a = a0 && a0 + BU_TIPP, b = meters + sec('g', gs.filter(e => this.days(e) >= 0).concat(gs.filter(e => !(this.days(e) >= 0)).reverse())) + tpl +
@@ -32900,6 +32912,13 @@ function hzForm(z, pre) {
   const src = z || { ic: '📟', u: 'kWh', rd: 1, ...(pre || {}) }, days = [[0, 'nicht erinnern'], [1, 'am 1.'], [5, 'am 5.'], [10, 'am 10.'], [15, 'am 15.'], [20, 'am 20.'], [25, 'am 25.'], [28, 'am 28.']];
   const s = Sheet.open({ title: z ? esc(z.t) + ' – Zähler' : 'Neuer Zähler', small: true, cls: 'hzform', html: '<form class="frm"><div class="row">' + F.emoji(src.ic || '📟', 'haus') + '<input class="inp big" name="t" maxlength="30" autocomplete="off" placeholder="z. B. Strom" value="' + esc(src.t || '') + '"></div>' +
     '<label class="lbl">Einheit</label>' + F.seg('u', Hz.UNITS.map(u => [u, u || 'ohne']), Hz.UNITS.includes(src.u) ? src.u : '') +
+    '<label class="lbl">Art</label>' + F.seg('k', Hz.ARTEN, z ? (z.k || Hz.art(z) || 'x') : (src.k || Hz.art(src) || 'x')) +
+    '<details class="hz-pr"' + (z && (+z.ap > 0 || +z.ab > 0) ? ' open' : '') + '><summary>💶 Preise – für Kosten in Euro</summary>' +
+    '<label class="lbl">Arbeitspreis<input class="inp" name="ap" inputmode="decimal" autocomplete="off" placeholder="Strom und Gas: Cent je kWh · Wasser: Euro je m³" value="' + (+src.ap > 0 ? Hz.num(src.ap, 4) : '') + '"></label>' +
+    '<label class="lbl">Grundpreis im Jahr (Euro)<input class="inp" name="gp" inputmode="decimal" autocomplete="off" placeholder="alle festen Entgelte zusammen" value="' + (+src.gp > 0 ? Hz.num(src.gp, 2) : '') + '"></label>' +
+    '<label class="lbl">Nur Gas: Faktor m³ → kWh<input class="inp" name="fk" inputmode="decimal" autocomplete="off" placeholder="steht auf der Abrechnung (Zustandszahl × Brennwert)" value="' + (+src.fk > 0 ? Hz.num(src.fk, 4) : '') + '"></label>' +
+    '<label class="lbl">Abschlag im Monat (Euro)<input class="inp" name="ab" inputmode="decimal" autocomplete="off" placeholder="was ihr monatlich zahlt" value="' + (+src.ab > 0 ? Hz.num(src.ab, 2) : '') + '"></label>' +
+    '<p class="hint">Alle Preise brutto, so wie sie auf der Abrechnung stehen. Am schnellsten: beim Zähler „Abrechnung einlesen“.</p></details>' +
     '<label class="lbl">Ans Ablesen erinnern – jeden Monat<select class="inp" name="rd">' + days.map(([v, t]) => '<option value="' + v + '"' + ((+src.rd || 0) === v ? ' selected' : '') + '>' + t + '</option>').join('') + '</select></label><p class="hint">Um 18 Uhr auf den Handys der Eltern – nur wenn in dem Monat noch nichts eingetragen ist.</p>' +
     '<div class="row end">' + (z ? '<button type="button" class="btn danger" data-x="del">Löschen</button>' : '') + '<button type="button" class="btn ghost" data-x="0">Abbrechen</button><button class="btn pri">' + (z ? 'Speichern' : 'Anlegen') + '</button></div></form>' });
   const f = $('form', s.el);
@@ -32907,7 +32926,8 @@ function hzForm(z, pre) {
     if (b.dataset.x === 'del' && z && await UI.confirm('Zähler „' + esc(z.t) + '“ mit allen ' + Hz.reads(z).length + ' Ständen löschen?', { ok: 'Löschen', danger: true })) { Store.del('hz/' + z.id); Sheet.closeAll(); toast('Gelöscht – liegt 30 Tage im Papierkorb (Einstellungen)'); } });
   f.addEventListener('submit', ev => {
     ev.preventDefault(); const v = F.read(f), t = v.t.trim(); if (!t) { toast('Bitte einen Namen eintragen', { bad: true }); f.t.focus(); return; }
-    const id = z ? z.id : uid(), u = { ['hz/' + id + '/t']: t, ['hz/' + id + '/ic']: v.ic || '📟', ['hz/' + id + '/u']: v.u || null, ['hz/' + id + '/rd']: +v.rd || null };
+    const id = z ? z.id : uid(), u = { ['hz/' + id + '/t']: t, ['hz/' + id + '/ic']: v.ic || '📟', ['hz/' + id + '/u']: v.u || null, ['hz/' + id + '/rd']: +v.rd || null, ['hz/' + id + '/k']: v.k || null };
+    for (const [k, n, mx] of [['ap', 'Arbeitspreis', 500], ['gp', 'Grundpreis', 5000], ['fk', 'Faktor', 20], ['ab', 'Abschlag', 5000]]) { const q = Hz.zahl(f[k].value); if (q !== null && (isNaN(q) || q > mx)) { toast('Bitte bei „' + n + '“ nur eine Zahl eintragen', { bad: true }); $('.hz-pr', f).open = true; f[k].focus(); return; } u['hz/' + id + '/' + k] = q || null; }
     if (!z) u['hz/' + id + '/at'] = Date.now();
     Store.upd('', u); Snd.ok(); s.close(); if (z) toast('Gespeichert'); else { toast('Zähler angelegt ✓'); hzRead(id, null); }
   });
@@ -32918,12 +32938,12 @@ function hzSheet(id) {
   const body = () => {
     const z = Hz.get(id); if (!z) return '<p class="hint">Diesen Zähler gibt es nicht mehr.</p>';
     const l = Hz.reads(z), use = new Map(Hz.use(z).map(x => [x.to + '|' + x.from, x]));
-    return '<div class="row wrap hz-acts"><button class="btn pri" data-x="add">' + ic('plus') + ' Stand eintragen</button><button class="btn ghost" data-x="edit">' + ic('edit') + ' Zähler bearbeiten</button></div>' + Hz.chart(z) +
+    return '<div class="row wrap hz-acts"><button class="btn pri" data-x="add">' + ic('plus') + ' Stand eintragen</button><button class="btn ghost" data-x="edit">' + ic('edit') + ' Zähler bearbeiten</button><label class="btn ghost" for="' + Pick.input('hz-abr', { accept: 'image/*,application/pdf', multiple: true }, fs => Hz._abr && Hz.abrech(Hz._abr, fs)) + '">📄 Abrechnung einlesen</label></div>' + Hz.chart(z) + Hz.blickHtml(z) +
       (l.length ? '<div class="hz-list">' + l.map((r, i) => { const x = i ? use.get(r.d + '|' + l[i - 1].d) : null; return '<button type="button" class="hz-r" data-x="rd" data-r="' + r.id + '"><time>' + Dt.fmt(r.d, 'dm') + ' ' + r.d.slice(0, 4) + '</time><b>' + esc(Hz.fmt(r.v, z.u)) + '</b><small>' + (r.nz ? 'neuer Zähler' : x ? '+ ' + esc(Hz.fmt(x.v, z.u)) + ' in ' + plural(x.days, 'Tag', 'Tagen') : '') + '</small></button>'; }).reverse().join('') + '</div>'
         : '<p class="hint">Noch kein Stand. Trag den ersten ein – ab dem zweiten siehst du den Verbrauch.</p>');
   };
   const z0 = Hz.get(id); if (!z0) return;
-  const s = Sheet.open({ title: esc((z0.ic || '📟') + ' ' + z0.t), cls: 'hzsheet', html: body(), onData: () => s.set(body()) });
+  Hz._abr = id; const s = Sheet.open({ title: esc((z0.ic || '📟') + ' ' + z0.t), cls: 'hzsheet', html: body(), onData: () => s.set(body()) });
   s.el.addEventListener('click', ev => { const b = ev.target.closest('[data-x]'); if (!b) return; const z = Hz.get(id); if (!z) return;
     if (b.dataset.x === 'add') hzRead(id, null); if (b.dataset.x === 'edit') hzForm(z); if (b.dataset.x === 'rd') hzRead(id, b.dataset.r); });
 }
@@ -32973,6 +32993,103 @@ function hzRead(id, rid) {
   });
   setTimeout(() => { if (!isShared() && !r) f.v.focus(); }, 250);
 }
+
+/* ===== Zähler rechnen (Ergänzung zu 89k_haus.js): Verbrauch in Euro, Vergleich mit dem Vorjahr, Abschlag prüfen, Abrechnung per Foto oder PDF einlesen =====
+   Zusätzliche Felder an hz/<id>:
+     k: Art ('s' Strom, 'g' Gas, 'w' Wasser, '' anderes) · ap: Arbeitspreis (Strom und Gas: Cent je kWh, sonst Euro je Einheit) · gp: Grundpreis in Euro im Jahr
+     fk: nur Gas – Faktor m³ → kWh (Zustandszahl mal Brennwert) · ab: Abschlag in Euro im Monat
+   Gerechnet wird zwischen zwei Ablesungen gleichmäßig verteilt: So lassen sich beliebige Zeiträume vergleichen, auch wenn unregelmäßig abgelesen wird
+   oder ein Stand monatelang gleich bleibt (dann ist der Verbrauch dort eben 0). Ein getauschter Zähler zählt von vorn, der Verbrauch davor bleibt erhalten. */
+Object.assign(Hz, {
+  ARTEN: [['s', '⚡ Strom'], ['g', '🔥 Gas'], ['w', '🚿 Wasser'], ['x', 'anderes']],
+  art(z) { return z.k ? (z.k === 'x' ? '' : z.k) : /gas/i.test(z.t || '') ? 'g' : /wasser/i.test(z.t || '') ? 'w' : /strom/i.test(z.t || '') || z.u === 'kWh' || z.u === 'MWh' ? 's' : ''; },
+  /* wird nach kWh abgerechnet? (Strom immer, Gas über den Faktor) */
+  inKwh(z) { const a = this.art(z); return a === 's' || a === 'g' || z.u === 'kWh' || z.u === 'MWh'; },
+  zahl(s) { let t = String(s == null ? '' : s).replace(/[\s\u00a0€]/g, ''); if (!t) return null; if (t.includes(',')) t = t.replace(/\./g, '').replace(',', '.'); const v = parseFloat(t); return /^\d*\.?\d+$/.test(t) && isFinite(v) && v >= 0 ? v : NaN; },
+  /* aufgelaufener Verbrauch an jedem Ablesetag */
+  kum(z) { const l = this.reads(z), out = []; let c = 0; for (let i = 0; i < l.length; i++) { if (i) { const dv = +l[i].v - +l[i - 1].v; if (!l[i].nz && dv > 0) c += dv; } if (out.length && out[out.length - 1].d === l[i].d) out[out.length - 1].c = c; else out.push({ d: l[i].d, c }); } return out; },
+  bis(K, d) { if (!K.length || d < K[0].d || d > K[K.length - 1].d) return null; for (let i = 1; i < K.length; i++) if (d <= K[i].d) { const a = K[i - 1], b = K[i], n = Dt.diff(a.d, b.d); return n > 0 ? a.c + (b.c - a.c) * Dt.diff(a.d, d) / n : b.c; } return K[0].c; },
+  zw(K, a, b) { const x = this.bis(K, a), y = this.bis(K, b); return x == null || y == null ? null : Math.max(0, y - x); },
+  vorJahr(d) { const y = +d.slice(0, 4) - 1, md = d.slice(4); return md === '-02-29' ? y + '-02-28' : y + md; },
+  /* Euro für v Einheiten in so vielen Tagen (mit anteiligem Grundpreis); null, solange kein Preis eingetragen ist */
+  euro(z, v, tage) { if (!(+z.ap > 0) || v == null) return null; const kwh = this.inKwh(z), menge = v * (z.u === 'MWh' ? 1000 : 1) * (this.art(z) === 'g' && z.u !== 'kWh' && z.u !== 'MWh' ? (+z.fk > 0 ? +z.fk : 0) : 1); if (this.art(z) === 'g' && z.u === 'm³' && !(+z.fk > 0)) return null; return menge * (kwh ? +z.ap / 100 : +z.ap) + (+z.gp || 0) * tage / 365; },
+  pct(a, b) { return b > 0 ? Math.round((a / b - 1) * 100) : null; },
+  /* Der Blick aufs Jahr: die letzten zwölf Monate gegen die zwölf davor, die Monate einzeln, Hochrechnung und Abschlag */
+  blick(z) {
+    const K = this.kum(z); if (K.length < 2) return null;
+    const a0 = K[0].d, end = K[K.length - 1].d, ein = this.vorJahr(end), zwei = this.vorJahr(ein), tage = Dt.diff(a0, end), o = { end, a0, tage, ges: K[K.length - 1].c };
+    o.m12 = a0 <= ein ? this.zw(K, ein, end) : null; o.m24 = a0 <= zwei ? this.zw(K, zwei, ein) : null;
+    /* weniger als ein Jahr Daten: aufs Jahr hochgerechnet – bei Heizung und Gas nur ein grober Anhalt, das steht dann dabei */
+    o.hoch = o.m12 != null ? o.m12 : tage >= 28 ? o.ges / tage * 365 : null; o.grob = o.m12 == null;
+    o.p = o.m12 != null && o.m24 != null ? this.pct(o.m12, o.m24) : null;
+    o.eu = o.hoch != null ? this.euro(z, o.hoch, 365) : null; o.euVor = o.m24 != null ? this.euro(z, o.m24, 365) : null;
+    o.soll = +z.ab > 0 ? +z.ab * 12 : null; o.diff = o.eu != null && o.soll != null ? o.eu - o.soll : null;
+    /* die letzten zwölf Monate einzeln (der laufende nur bis zur letzten Ablesung – und das Vorjahr dann genauso weit) */
+    o.mon = []; let y = +end.slice(0, 4), m = +end.slice(5, 7);
+    for (let i = 0; i < 12; i++) {
+      const a = y + '-' + pad(m) + '-01', nx = m === 12 ? (y + 1) + '-01-01' : y + '-' + pad(m + 1) + '-01', b = nx > end ? end : nx, teil = nx > end;
+      if (a < a0 && b <= a0) break; const von = a < a0 ? a0 : a;
+      if (von < b) { const v = this.zw(K, von, b), vv = this.vorJahr(von) >= a0 ? this.zw(K, this.vorJahr(von), this.vorJahr(b)) : null; if (v != null) o.mon.push({ ym: y + '-' + pad(m), v, vv, teil: teil || von !== a, p: vv != null ? this.pct(v, vv) : null }); }
+      if (--m < 1) { m = 12; y--; }
+    }
+    return o;
+  },
+  ton(p) { return p == null ? '' : p > 5 ? 'hoch' : p < -5 ? 'tief' : 'gleich'; },
+  wort(p) { return p == null ? '' : Math.abs(p) <= 5 ? 'wie im Vorjahr' + (p ? ' (' + (p > 0 ? '+' : '−') + Math.abs(p) + ' %)' : '') : Math.abs(p) + ' % ' + (p > 0 ? 'mehr' : 'weniger') + ' als im Vorjahr'; },
+  /* eine Zeile für die Karte im Reiter „Haus“ */
+  eu(v) { const n = Math.round(+v || 0); return (n < 0 ? '−' : '') + Math.abs(n).toLocaleString('de-DE') + ' €'; },
+  kurz(z) { const o = this.blick(z); if (!o || o.hoch == null) return ''; return '<small class="hz-geld ' + this.ton(o.p) + '">' + (o.eu != null ? '≈ ' + this.eu(o.eu) + ' im Jahr' : esc(this.fmt(Math.round(o.hoch), z.u)) + ' im Jahr') + (o.p != null ? ' · ' + this.wort(o.p) : o.grob ? ' (hochgerechnet)' : '') + '</small>'; },
+  blickHtml(z) {
+    const o = this.blick(z), preis = +z.ap > 0, gasOhne = this.art(z) === 'g' && z.u === 'm³' && preis && !(+z.fk > 0);
+    if (!o) return '<div class="hz-bl leer"><p class="hint">Ab der zweiten Ablesung rechnet die App: Verbrauch, Kosten und den Vergleich mit dem Vorjahr.</p></div>';
+    const R = (t, v, s, c) => '<div class="hz-k' + (c ? ' ' + c : '') + '"><small>' + t + '</small><b>' + v + '</b>' + (s ? '<em>' + s + '</em>' : '') + '</div>', V = v => esc(this.fmt(v >= 100 ? Math.round(v) : Math.round(v * 10) / 10, z.u));
+    let h = '<div class="hz-bl"><div class="hz-ks">';
+    if (o.m12 != null) h += R('Letzte 12 Monate', V(o.m12), o.eu != null ? '≈ ' + this.eu(o.eu) : '') + (o.m24 != null ? R('12 Monate davor', V(o.m24), o.euVor != null ? '≈ ' + this.eu(o.euVor) + ' zum heutigen Preis' : '') + R('Vergleich', o.p == null ? '–' : (o.p > 0 ? '+' : o.p < 0 ? '−' : '±') + Math.abs(o.p) + ' %', this.wort(o.p), this.ton(o.p)) : R('Vorjahr', '–', 'Vergleich ab ' + Hf.dtx(this.vorJahr((+o.a0.slice(0, 4) + 3) + o.a0.slice(4))), ''));
+    else h += R('Seit ' + Hf.dtx(o.a0), V(o.ges), plural(o.tage, 'Tag', 'Tage')) + (o.hoch != null ? R('Aufs Jahr gerechnet', '≈ ' + V(o.hoch), o.eu != null ? '≈ ' + this.eu(o.eu) : 'grober Anhalt') : '') + R('Vorjahr', '–', 'Vergleich, sobald ein Jahr voll ist');
+    h += '</div>';
+    if (o.diff != null) { const n = Math.round(o.diff); h += '<p class="hz-ab ' + (n > 25 ? 'hoch' : n < -25 ? 'tief' : 'gleich') + '">' + (Math.abs(n) <= 25 ? '✓ Der Abschlag von ' + this.eu(z.ab) + ' im Monat passt.' : n > 0 ? '⚠️ Der Abschlag von ' + this.eu(z.ab) + ' reicht voraussichtlich nicht: etwa <b>' + this.eu(n) + ' Nachzahlung</b> im Jahr. Passend wären rund ' + this.eu(Math.ceil(o.eu / 12)) + ' im Monat.' : '💶 Mit dem Abschlag von ' + this.eu(z.ab) + ' zahlt ihr voraussichtlich zu viel: etwa <b>' + this.eu(-n) + ' Guthaben</b> im Jahr.') + (o.grob ? ' <small>(aus weniger als einem Jahr hochgerechnet)</small>' : '') + '</p>'; }
+    if (!preis) h += '<p class="hint hz-tip">💶 Für Kosten in Euro: unter „Zähler bearbeiten“ den Preis eintragen – oder unten die letzte Abrechnung einlesen.</p>';
+    else if (gasOhne) h += '<p class="hint hz-tip">Für Gas in Euro fehlt noch der Faktor m³ → kWh (steht auf der Abrechnung, „Zustandszahl × Brennwert“).</p>';
+    if (o.mon.length > 1) h += '<details class="hz-mo"' + (o.m24 != null ? ' open' : '') + '><summary>Monat für Monat</summary><div class="hz-mt"><span class="k">Monat</span><span class="k">Verbrauch</span><span class="k">Vorjahr</span><span class="k"></span>' + o.mon.map(x => { const e = this.euro(z, x.v, 0); return '<span>' + Dt.MONS[+x.ym.slice(5) - 1] + ' ' + x.ym.slice(2, 4) + (x.teil ? ' <i>(Teil)</i>' : '') + '</span><span><b>' + V(x.v) + '</b>' + (e != null ? '<small>' + this.eu(e) + '</small>' : '') + '</span><span>' + (x.vv != null ? V(x.vv) : '–') + '</span><span class="' + this.ton(x.p) + '">' + (x.p == null ? '' : (x.p > 0 ? '+' : x.p < 0 ? '−' : '±') + Math.abs(x.p) + ' %') + '</span>'; }).join('') + '</div><p class="hint">Zwischen zwei Ablesungen verteilt die App den Verbrauch gleichmäßig. Je öfter ihr ablest, desto genauer werden die Monate. Euro-Beträge je Monat ohne Grundpreis.</p></details>';
+    return h + '</div>';
+  },
+  /* ---------- Abrechnung einlesen (Foto oder PDF) ---------- */
+  async abrech(id, files) {
+    const z = this.get(id); if (!z || !files || !files.length) return;
+    if (typeof AI === 'undefined' || !AI.on()) { toast('Das Einlesen läuft über die KI – die ist noch nicht verbunden. Stände und Preise kannst du auch eintippen.', { act: 'Einrichten', fn: () => { Sheet.closeAll(); UI.go('claude'); }, ms: 7000 }); return; }
+    const req = { a: 'abrech', x: z.t }, pdf = files.find(f => f.type === 'application/pdf' || /\.pdf$/i.test(f.name || ''));
+    toast('📄 Lese die Abrechnung …', { id: 'hzabr', ms: 90000 });
+    try {
+      if (pdf) { if (pdf.size > 4.4e6) { toast('Das PDF ist zu groß (höchstens etwa 4 MB). Fotografiere die Seiten mit Zählerstand und Preisen.', { bad: true, id: 'hzabr', ms: 8000 }); return; } req.pdf = 'data:application/pdf;base64,' + await Tres.b64(new Uint8Array(await pdf.arrayBuffer())); }
+      else { req.img = []; for (const f of files.slice(0, 6)) { const im = await loadImg(f); req.img.push(shrink(im, 1600, .8).url); try { im.src = ''; } catch (x) { } } }
+      const j = await AI.call(req, 110000); for (const t of $$('.toast[data-id="hzabr"]')) t.remove(); this.abrZeig(id, j.a || {});
+    } catch (x) { toast((x && x.message) || 'Das hat nicht geklappt – bitte von Hand eintragen.', { bad: true, id: 'hzabr', ms: 8000 }); }
+  },
+  /* zeigt, was gelesen wurde – gespeichert wird erst nach dem Antippen, und nur was angehakt ist. Die Abrechnung selbst wird nicht aufbewahrt. */
+  abrZeig(id, a) {
+    const z = this.get(id); if (!z) return; const art = { strom: 's', gas: 'g', wasser: 'w' }[a.art] || '', meine = this.art(z), L = [], hat = d => this.reads(z).some(r => r.d === d), N = (v, n = 3) => this.num(v, n);
+    const kwhAbr = art === 's' || art === 'g', einheit = a.u && z.u && a.u !== z.u;
+    if (a.st0 != null && a.von && !einheit) L.push({ k: 'st0', t: 'Stand am ' + Hf.dtx(a.von), v: this.fmt(a.st0, z.u), aus: hat(a.von) ? 'für diesen Tag steht schon ein Stand da' : '' });
+    if (a.st1 != null && a.bis && !einheit) L.push({ k: 'st1', t: 'Stand am ' + Hf.dtx(a.bis), v: this.fmt(a.st1, z.u), aus: hat(a.bis) ? 'für diesen Tag steht schon ein Stand da' : '' });
+    if (a.ap != null) L.push({ k: 'ap', t: 'Arbeitspreis', v: N(a.ap, 4) + (kwhAbr ? ' Cent je kWh' : ' € je m³'), alt: +z.ap > 0 ? N(z.ap, 4) : '' });
+    if (a.gp != null) L.push({ k: 'gp', t: 'Grundpreis im Jahr', v: eur(a.gp), alt: +z.gp > 0 ? eur(z.gp) : '' });
+    if (a.f != null) L.push({ k: 'fk', t: 'Faktor m³ → kWh', v: N(a.f, 4), alt: +z.fk > 0 ? N(z.fk, 4) : '' });
+    if (a.ab != null) L.push({ k: 'ab', t: 'Abschlag im Monat', v: eur(a.ab), alt: +z.ab > 0 ? eur(z.ab) : '' });
+    const info = [a.von && a.bis ? 'Zeitraum ' + Hf.dtx(a.von) + ' bis ' + Hf.dtx(a.bis) : '', a.v != null ? 'Verbrauch ' + this.fmt(a.v, a.u || '') : '', a.sum != null ? 'Rechnung ' + eur(a.sum) : '', a.nach != null ? (a.nach >= 0 ? 'Nachzahlung ' + eur(a.nach) : 'Guthaben ' + eur(-a.nach)) : ''].filter(Boolean);
+    const warn = [art && meine && art !== meine ? 'Das sieht nach einer Abrechnung für ' + ({ s: 'Strom', g: 'Gas', w: 'Wasser' })[art] + ' aus – dieser Zähler ist für ' + ({ s: 'Strom', g: 'Gas', w: 'Wasser' })[meine] + '.' : '', einheit ? 'Die Abrechnung nennt ' + a.u + ', der Zähler ist in ' + z.u + ' angelegt – die Stände lasse ich deshalb weg.' : '', a.wechsel ? 'Im Zeitraum wurde der Zähler getauscht – die Stände trägst du am besten von Hand ein.' : '', a.hint || ''].filter(Boolean);
+    const s = Sheet.open({ title: '📄 Aus der Abrechnung', small: true, cls: 'hzabr', html: (info.length ? '<p class="hz-ai">' + esc(info.join(' · ')) + '</p>' : '') + warn.map(w => '<p class="hint bad">⚠️ ' + esc(w) + '</p>').join('') +
+      (L.length ? '<p class="hint">Bitte kurz mit dem Papier vergleichen. Übernommen wird, was angehakt ist.</p><div class="hz-al">' + L.map(x => '<label class="hz-ar' + (x.aus ? ' aus' : '') + '"><input type="checkbox" data-k="' + x.k + '"' + (x.aus ? ' disabled' : ' checked') + '><span><b>' + esc(x.t) + '</b><small>' + esc(x.aus || (x.alt ? 'bisher ' + x.alt : '')) + '</small></span><em>' + esc(x.v) + '</em></label>').join('') + '</div><div class="row end"><button type="button" class="btn ghost" data-x="0">Abbrechen</button><button type="button" class="btn pri" data-x="ok">Übernehmen</button></div>'
+        : '<p class="hint">Darauf stand nichts, was sich für diesen Zähler übernehmen lässt.</p><div class="row end"><button type="button" class="btn pri" data-x="0">Schließen</button></div>') });
+    s.el.addEventListener('click', ev => { const b = ev.target.closest('[data-x]'); if (!b) return; if (b.dataset.x === '0') { s.close(); return; }
+      const an = new Set($$('input[data-k]:checked', s.el).map(i => i.dataset.k)), u = {}, P = 'hz/' + id + '/'; if (!an.size) { toast('Nichts angehakt', { bad: true }); return; }
+      if (an.has('st0')) u[P + 'r/' + uid()] = { d: a.von, v: a.st0, by: D.m || '', at: Date.now(), ab: 1 };
+      if (an.has('st1')) u[P + 'r/' + uid()] = { d: a.bis, v: a.st1, by: D.m || '', at: Date.now() + 1, ab: 1 };
+      if (an.has('ap')) u[P + 'ap'] = a.ap; if (an.has('gp')) u[P + 'gp'] = a.gp; if (an.has('fk')) u[P + 'fk'] = a.f; if (an.has('ab')) u[P + 'ab'] = a.ab;
+      if (art && !z.k) u[P + 'k'] = art;
+      Store.upd('', u); Snd.ok(); s.close(); toast('Übernommen ✓');
+    });
+  }
+});
 
 
 /* ===== Urlaubs-Schein (gehört zu „Licht & Rollläden“): Seid ihr verreist, gehen abends die gewählten Lichter an und aus,
