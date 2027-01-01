@@ -3056,7 +3056,7 @@ button.pty-q{border:0;background:none;padding:6px 2px;color:inherit;font-family:
 </style>
 </head>
 <body>
-<!-- Familienplaner · Version 2.24.0 · Stand 01.01.2027 11:33 -->
+<!-- Familienplaner · Version 2.24.1 · Stand 01.01.2027 11:43 -->
 <div class="app"><nav id="rail"></nav><div id="main"><header id="top"></header><section id="view"></section><nav id="tabs"></nav></div></div>
 <button id="fab" aria-label="Neu" style="display:none"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
 <div id="sheets"></div><div id="toasts"></div>
@@ -3179,7 +3179,7 @@ Huelle.vorab();
 
 'use strict';
 /* ===== Familienplaner · Kern ===== */
-const APP_V = '2.24.0', APP_STAND = '01.01.2027 11:33', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
+const APP_V = '2.24.1', APP_STAND = '01.01.2027 11:43', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -33973,7 +33973,7 @@ const Kf = {
   fragt(g) { return g.e == null && /^(familie|fam\.?)\s/i.test(g.n || ''); },
   summe(f) { return this.gaeste(f).filter(g => g.s !== 'n').reduce((s, g) => { const p = this.pers(g); return { e: s.e + p.e, k: s.k + p.k }; }, { e: 0, k: 0 }); },
   /* „Familie Beispiel (2+2)“, „Lea (2)“ → Name und Personen. Eine einzelne Zahl bei einer Familie: zwei Große, der Rest Kinder */
-  lies(t) { const m = /^(.+?)\s*\(\s*(\d{1,2})\s*(?:\+\s*(\d{1,2})\s*)?[^()]*\)$/.exec(t); if (!m || !+m[2]) return { n: t }; const a = +m[2], fam = /^(familie|fam\.?)\s/i.test(m[1]); return m[3] != null ? { n: m[1], e: a, k: +m[3] || null } : fam && a > 2 ? { n: m[1], e: 2, k: a - 2 } : { n: m[1], e: a }; },
+  lies(t) { const m = /^(.+?)\s*\(\s*(\d{1,2})\s*(?:\+\s*(\d{1,2})\s*)?[^()]*\)$/.exec(t); if (!m || !+m[2] || +m[2] > 30) return { n: t }; const a = +m[2], fam = /^(familie|fam\.?)\s/i.test(m[1]); return m[3] != null ? { n: m[1], e: a, k: +m[3] || null } : fam && a > 2 ? { n: m[1], e: 2, k: a - 2 } : { n: m[1], e: a }; },
   gk(g) { return { gast: g.n, ge: g.ge || '', ihr: this.mehrere(g) }; },
   gaeste(f) { return Object.entries(f.g || {}).map(([id, g]) => ({ id, ...g })).filter(g => g && g.n).sort((a, b) => (a.at || 0) - (b.at || 0)); },
   zahl(f) { const G = this.gaeste(f); return { alle: G.length, j: G.filter(g => g.s === 'j').length, n: G.filter(g => g.s === 'n').length, o: G.filter(g => g.s !== 'j' && g.s !== 'n').length }; },
@@ -34017,7 +34017,7 @@ const Kf = {
     if (im) zeichen(E ? [[92, 606, 72], [988, 606, 72]] : [[74, 612, 78], [1006, 606, 82], [82, 1456, 78], [1000, 1460, 80]], E ? 8 : 20);
     const FT = (px, w, art) => (art === 2 ? 'italic ' : '') + w + ' ' + Math.max(8, px).toFixed(1) + 'px ' + (!art ? '' : E ? 'Georgia,"Noto Serif","Times New Roman",serif,' : '"Chalkboard SE","Comic Sans MS",casual,') + 'system-ui,-apple-system,"Segoe UI",Roboto,"Apple Color Emoji","Noto Color Emoji",sans-serif', max = B - (E ? 150 : 110), innen = HF - (E ? 136 : 110);
     const R = [], rein = (t, px, w, col, ab, art) => { if (t) R.push({ t: String(t), px, w, col, ab, art }); }, T = '#2b2d33';
-    const fakt = (z, t) => rein(z + '\u00a0\u00a0' + t, 42, 650, T, 14), du = ihr ? 'ihr' : 'du', warst = ihr ? 'wart' : 'warst';
+    const fest = t => String(t).replace(/ (?=\d)/g, '\u00a0'), fakt = (z, t) => rein(z + '\u00a0\u00a0' + t, 42, 650, T, 14), du = ihr ? 'ihr' : 'du', warst = ihr ? 'wart' : 'warst';
     if (o.danke) {
       if (!im && !E) rein(Z.slice(0, 3).join(' '), 66, 400, T, 20); rein(o.gast ? (E ? 'Für ' + o.gast : 'Hallo ' + o.gast + '!') : E ? '' : 'Hallo!', 50, 800, m[5], 14, 1); rein('Danke!', 104, 800, m[5], 40, 1);
       if (!wir || o.ge) rein('Über ' + (ihr ? 'euer' : 'dein') + ' Geschenk ' + (wir ? 'haben wir uns' : 'habe ich mich') + ' sehr gefreut' + (o.ge ? ': ' + o.ge + '!' : '.'), 46, 500, T, 22);
@@ -34026,8 +34026,8 @@ const Kf = {
       if (E) { rein('E\u2009I\u2009N\u2009L\u2009A\u2009D\u2009U\u2009N\u2009G', 34, 700, m[5], o.gast ? 6 : 22); rein(o.gast && 'für ' + o.gast, 46, 600, m[5], 20, 1); } else rein(o.gast ? 'Hallo ' + o.gast + '!' : 'Einladung', 50, 800, m[5], 12, 1);
       rein(wir ? nm : a ? nm + ' wird ' + a + (E ? '' : '!') : nm + (E ? ' feiert Geburtstag' : ' hat Geburtstag!'), E ? 86 : 92, 800, m[5], im || E ? 26 : 18, 1); if (!im && !E) rein(Z.slice(0, 3).join(' '), 62, 400, T, 26);
       const L = this.text(f, ihr); L.forEach((t, i) => rein(t, 44, 500, T, i === L.length - 1 ? 30 : 4, E ? 2 : 0)); R.push({ strich: 1, ab: 32 });
-      fakt('📅', Dt.fmt(f.d, 'dayLong')); if (this.hm(f.von)) fakt('🕒', this.hm(f.bis) ? f.von + ' bis ' + f.bis + ' Uhr' : 'ab ' + f.von + ' Uhr'); if (f.ort) fakt('📍', f.ort); if (E && !KF_OHNE.has(f.motto) && norm(m[1]) !== norm(nm)) fakt(Z[0], 'Motto: ' + m[1]);
-      if (f.rs || f.ko) rein('✉️\u00a0\u00a0' + (ihr ? 'Sagt' : 'Sag') + ' bitte' + (Hf.ok(f.rs) ? ' bis ' + +f.rs.slice(8) + '. ' + Dt.MON[+f.rs.slice(5, 7) - 1] : '') + ' Bescheid' + (f.ko ? ': ' + f.ko : ''), 38, 500, T, 14); R[R.length - 1].ab = 34;
+      fakt('📅', Dt.fmt(f.d, 'dayLong')); if (this.hm(f.von)) fakt('🕒', this.hm(f.bis) ? f.von + ' bis ' + f.bis + ' Uhr' : 'ab ' + f.von + ' Uhr'); if (f.ort) fakt('📍', fest(f.ort)); if (E && !KF_OHNE.has(f.motto) && norm(m[1]) !== norm(nm)) fakt(Z[0], 'Motto: ' + m[1]);
+      if (f.rs || f.ko) rein('✉️\u00a0\u00a0' + (ihr ? 'Sagt' : 'Sag') + ' bitte' + (Hf.ok(f.rs) ? ' bis ' + +f.rs.slice(8) + '. ' + Dt.MON[+f.rs.slice(5, 7) - 1] : '') + ' Bescheid' + (f.ko ? ': ' + fest(f.ko) : ''), 38, 500, T, 14); R[R.length - 1].ab = 34;
       rein((wir ? 'Wir freuen uns auf ' : 'Ich freue mich auf ') + euch + '!', 44, 800, m[5], wir && f.vo ? 6 : 0, 1); if (wir) rein(f.vo, 48, 800, m[5], 0, 1);
     }
     const satz = k => {
@@ -34180,10 +34180,11 @@ const Kf = {
       '<div data-b="person"><label class="lbl">Name auf der Karte<input class="inp" name="nk" maxlength="40" autocomplete="off" value="' + esc(src.nk || '') + '"></label><div data-b="alter">' + F.sw('az', f ? this.mitAlter(f) : false, '<span data-h="alter"></span>') + '</div></div><div data-b="wir"><label class="lbl">Wer lädt ein?<input class="inp" name="vo" maxlength="50" autocomplete="off" value="' + esc(f ? f.vo || '' : joinDe(M.parents().map(m => m.n))) + '"></label></div>' +
       '<div class="kf-rz"><label class="lbl">Rückmeldung bis<input class="inp" type="date" name="rs" value="' + (src.rs || '') + '"></label><label class="lbl">an<input class="inp" name="ko" maxlength="40" autocomplete="off" placeholder="z. B. Name, Telefon …" value="' + esc(src.ko || '') + '"></label></div>' +
       F.sw('dr', !!src.dr, 'Wir feiern auch draußen') + F.sw('kal', kal, 'Im Kalender eintragen') + '<div class="row end sticky">' + (f ? '<button type="button" class="btn danger" data-x="del">Löschen</button>' : '') + '<button type="button" class="btn ghost" data-x="0">Abbrechen</button><button class="btn pri">' + (f ? 'Speichern' : 'Anlegen') + '</button></div></form>' });
-    const fm = $('form', s.el), zeig = k => { for (const x of $$('[data-m]', fm)) x.setAttribute('aria-pressed', String(x.dataset.m === k)); }, wer = () => { const k = F.read(fm).kind || '_'; return { k, wir: k === '_', E: this.erw({ kind: k, d: fm.d.value || Dt.today() }), a: k === '_' ? null : this.alter({ kind: k, d: fm.d.value }) }; }, selbst = { zeit: !!f, nk: !!(f && f.nk), az: !!(f && f.az != null) }; let mo = eigen ? '' : src.motto;
+    const fm = $('form', s.el), zeig = k => { for (const x of $$('[data-m]', fm)) x.setAttribute('aria-pressed', String(x.dataset.m === k)); }, wer = () => { const k = F.read(fm).kind || '_'; return { k, wir: k === '_', E: this.erw({ kind: k, d: fm.d.value || Dt.today() }), a: k === '_' ? null : this.alter({ kind: k, d: fm.d.value }) }; }, selbst = { zeit: !!f, nk: !!(f && f.nk), az: !!(f && f.az != null) }; let mo = eigen ? '' : src.motto, letzte = src.kind;
     /* je nachdem, wer feiert: passende Felder, Mottos und Zeiten. Was schon selbst eingetragen wurde, bleibt stehen */
     const umbau = () => {
-      const q = wer(), b = { wir: q.wir, klein: !q.E, gross: q.E, person: q.E && !q.wir, alter: !!q.a }; for (const el of $$('[data-b]', fm)) el.hidden = !b[el.dataset.b];
+      const q = wer(); if (q.k !== letzte) { letzte = q.k; selbst.nk = selbst.az = false; }        // jemand anderes feiert: Name und Alter gehören nicht mehr dazu
+      const b = { wir: q.wir, klein: !q.E, gross: q.E, person: q.E && !q.wir, alter: !!q.a }; for (const el of $$('[data-b]', fm)) el.hidden = !b[el.dataset.b];
       $('[data-h="bis"]', fm).textContent = q.E ? 'bis (leer = offen)' : 'bis'; if (!selbst.zeit) [fm.von.value, fm.bis.value] = zeit(q.E); if (!fm.mo.value.trim() && !(q.E ? KF_E : KF_M).some(x => x[0] === mo)) { mo = q.E ? 'party' : 'bunt'; zeig(mo); }
       if (q.E && !q.wir) { if (!selbst.nk) fm.nk.value = M.name(q.k); if (q.a) { $('[data-h="alter"]', fm).textContent = 'Das Alter darf auf die Karte (' + M.name(q.k) + ' wird ' + q.a + ')'; if (!selbst.az) fm.az.checked = this.rund(q.a); } }
       const g = f || q.wir ? null : this.naechster(M.get(q.k)), w = g && Dt.dow(Dt.p(g.d)), T = !g ? [] : [[g.d, 'Am Geburtstag'], ...(w < 6 ? [[Dt.add(g.d, 6 - w), 'Samstag danach']] : [])]; $('[data-h="tage"]', fm).innerHTML = T.map(([d, t]) => '<button type="button" class="chip" data-d="' + d + '" aria-pressed="' + (fm.d.value === d) + '">' + t + ' · ' + Dt.fmt(d, 'day') + '</button>').join('');
