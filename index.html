@@ -635,6 +635,8 @@ body:not(.wide) .s3 .mp-c.set{flex-direction:column;align-items:flex-start;justi
 .nz-v{display:flex;align-items:flex-end;gap:2px;height:84px;padding:8px 8px 0;border-radius:14px 14px 0 0;background:var(--bg2);border-bottom:2px solid var(--line)}.nz-v i{flex:1;min-width:0;border-radius:2px 2px 0 0;background:#22A05A}.nz-v i[data-n="2"]{background:#D9822B}.nz-v i[data-n="1"]{background:#D23F36}.nz-v i.x{height:100%;background:repeating-linear-gradient(45deg,rgba(210,63,54,.55) 0 3px,rgba(210,63,54,.2) 3px 6px)}.nz-v i.l{height:2px;background:var(--line)}
 .nz-va{display:flex;justify-content:space-between;font-size:12px;color:var(--ink3);padding:4px 2px 0}.nz-va+.hint{margin-top:5px}
 .nz-al>div{padding:9px 2px;border-bottom:1px solid var(--line)}.nz-al>div:last-child{border:0}.nz-al b{display:block;font-size:15px}.nz-al small{color:var(--ink2);font-size:13.5px}
+.nz-alle{display:flex;align-items:center;gap:13px;width:100%;min-height:62px;margin:0 0 14px;padding:10px 14px;border-radius:18px;background:var(--card);box-shadow:var(--sh);text-align:left;color:var(--ink)}.nz-alle>i{font-style:normal;font-size:25px;line-height:1}.nz-alle>span{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}.nz-alle b{font-size:16.5px}.nz-alle small{font-size:14px;color:var(--ink2);line-height:1.35}.nz-alle .ic{width:19px;height:19px;flex:none;color:var(--ink3)}.nz-alle.bad{box-shadow:var(--sh),0 0 0 2px color-mix(in srgb,var(--warn) 75%,transparent)}
+.nz-ub{align-items:flex-start;gap:12px;margin:0 0 10px}.nz-ub p{flex:1;margin:0;font-size:15px;line-height:1.45;color:var(--ink2)}.nz-ub p b{color:var(--ink)}.nz-ub .btn{flex:none}.nz-rl{display:flex;flex-direction:column;gap:9px;margin-bottom:12px}.nz-r{display:flex;align-items:center;gap:14px;width:100%;padding:13px 14px;border-radius:18px;background:var(--bg2);box-shadow:inset 0 0 0 1px var(--line);text-align:left;color:var(--ink)}.nz-r>span:not(.nz-b):not(.nz-ka){flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.nz-r b{font-size:17px}.nz-r small{font-size:13.5px;line-height:1.35;color:var(--ink3)}.nz-r small.a{font-size:15px;color:var(--ink2);font-weight:600}.nz-r em{font-style:normal;font-size:14.5px;font-weight:700;color:var(--bad)}.nz-r .ic{width:18px;height:18px;flex:none;color:var(--ink3)}.nz-r .nz-b.gr{height:36px;gap:5px}.nz-r .nz-b.gr i{width:8px}.nz-r .nz-b.gr i:nth-child(1){height:11px}.nz-r .nz-b.gr i:nth-child(2){height:19px}.nz-r .nz-b.gr i:nth-child(3){height:28px}.nz-r .nz-b.gr i:nth-child(4){height:36px}.nz-r .nz-ka{font-size:26px}
 .nz-li{margin:12px 0}.nz-li>div{display:flex;align-items:center;gap:10px;min-height:46px;border-bottom:1px solid var(--line)}.nz-li>div>span{flex:1;font-weight:600}.nz-li b.bad{color:var(--bad)}.nz-li .sw{margin:0;padding:0;border:0}.nz-li small{color:var(--ink3)}
 .cd-nz{font-size:17px}
 
@@ -3139,7 +3141,7 @@ button.pty-q{border:0;background:none;padding:6px 2px;color:inherit;font-family:
 </style>
 </head>
 <body>
-<!-- Familienplaner · Version 2.27.1 · Stand 01.01.2027 18:38 -->
+<!-- Familienplaner · Version 2.27.2 · Stand 01.01.2027 19:08 -->
 <div class="app"><nav id="rail"></nav><div id="main"><header id="top"></header><section id="view"></section><nav id="tabs"></nav></div></div>
 <button id="fab" aria-label="Neu" style="display:none"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
 <div id="sheets"></div><div id="toasts"></div>
@@ -3262,7 +3264,7 @@ Huelle.vorab();
 
 'use strict';
 /* ===== Familienplaner · Kern ===== */
-const APP_V = '2.27.1', APP_STAND = '01.01.2027 18:38', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
+const APP_V = '2.27.2', APP_STAND = '01.01.2027 19:08', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -15045,9 +15047,9 @@ const HELP = [
   { g: 'haus', k: 'cam', e: '📷', t: 'Kameras (EZVIZ)',
     kw: 'kamera video live überwachung appkey appsecret verifizierungscode stream zeitraffer film garten jahr jahreszeiten täglich bild ton hören mikrofon audio leise stumm', to: ['Kameras', 'go', 'kameras'],
     b: '<p>Links im Menü unter <b>Kameras</b>. Einmal AppKey und AppSecret von der EZVIZ-Entwicklerplattform eintragen (Anleitung steht dort), dann erscheinen alle Kameras mit Standbild. Antippen = Live-Bild, es endet von selbst nach ein paar Minuten (einstellbar).</p><p>Verschlüsselte Kameras brauchen ihren Verifizierungscode (6 Großbuchstaben auf dem Aufkleber). <b>Achtung:</b> EZVIZ gibt den Entwickler-Zugang nur 120 Tage kostenlos.</p><p><b>🔊 Ton:</b> Im <b>Vollbild</b> geht der Ton von selbst an. In der kleinen Ansicht bleibt er aus, bis du unten links auf <b>Ton einschalten</b> tippst. Die Balken am Knopf zeigen, dass Ton ankommt. Bewegen sie sich und du hörst nichts, ist das Gerät leise gestellt. Kommt kein Ton, sieht die App nach, ob das Mikrofon der Kamera aus ist, und schaltet es auf Wunsch ein. Alle Kameras auf einen Blick: Kameras → ⚙️ → <b>🎙️ Mikrofone</b>. Dort lässt sich auch der Ton im Vollbild abschalten. Springt die Haustür am Tablet von allein auf, bleibt sie stumm, bis du den Ton antippst. Gespräche von anderen dürft ihr nur mit ihrem Einverständnis aufnehmen.</p><p><b>🎞️ Zeitraffer:</b> Unten auf der Kamera-Seite. Eine Kamera und eine Uhrzeit wählen (am besten mittags), dann holt eure Zwischenstation jeden Tag zur selben Zeit ein Bild, auch wenn kein Gerät an ist. Aus den Bildern wird ein Film mit Datum: abspielen, Tempo wählen, mit dem Regler zu einem Tag springen und als Video speichern. Die Bilder liegen im Fotospeicher der Familie. Einstellen können es nur die Eltern. Verschlüsselt eine Kamera ihr Bild, kommt keines an – dann in der EZVIZ-App die Bildverschlüsselung für diese Kamera ausschalten.</p>' },
-  { g: 'haus', k: 'camnetz', e: '📶', t: 'WLAN der Kameras – und warum ein Bild fehlt',
-    kw: 'wlan wifi wi-fi signal stärke empfang verbindung prozent offline kamera weg fehler grund ursache störung ausfall bricht ab ruckelt neustart neu starten akku speicherkarte router verstärker', to: ['Kameras', 'go', 'kameras'],
-    b: '<p>Jede Kamera zeigt ihre <b>WLAN-Stärke in Prozent</b>: in der Übersicht, im großen Bild oben rechts und unter Kameras → ⚙️. Den Wert nennt EZVIZ, die App misst beim Öffnen, danach jede Minute und sonst alle halbe Stunde. Ab etwa 50 % läuft das Bild ruhig, unter 30 % ruckelt es oder bricht ab (Richtwerte).</p><p><b>Tipp auf die Prozentzahl:</b> Dort stehen der Verlauf der letzten 24 Stunden, alle Ausfälle mit Uhrzeit und Dauer, Speicherkarte, Akku und Mikrofon.</p><p><b>Kein Bild?</b> Die App schreibt dazu, woran es liegt: WLAN war davor zu schwach, Strom weg oder aufgehängt, alle Kameras gleichzeitig weg (Router oder Internet), Akku leer, Linse zu, Code fehlt oder EZVIZ-Zugang abgelaufen. EZVIZ selbst meldet nur „offline“. Deshalb steht „wahrscheinlich“ dabei, wo die App es aus den letzten Messungen schließt.</p><p><b>🔄 Kamera neu starten:</b> Schickt eine erreichbare Kamera kein Bild, hilft meist ein Neustart. Das geht auf derselben Seite (Eltern). Sie ist dann etwa eine Minute weg.</p>' },
+  { g: 'haus', k: 'camnetz', e: '📶', t: 'Verbindung und Fehler der Kameras – alle auf einen Blick',
+    kw: 'antwortzeit langsam alle kameras übersicht zustand speicherkarte modell messen wlan wifi wi-fi signal stärke empfang verbindung prozent offline kamera weg fehler grund ursache störung ausfall bricht ab ruckelt neustart neu starten akku speicherkarte router verstärker', to: ['Kameras', 'netzAlle', ''],
+    b: '<p>Ganz oben auf der Kamera-Seite steht <b>📶 Verbindung und Fehler</b>, am Tablet der Knopf 📶 im Kamera-Band. Dort siehst du <b>alle Kameras auf einmal</b>: wie gut die Verbindung ist, ob eine weg ist und seit wann, wie oft das in den letzten sieben Tagen vorkam, die Speicherkarte und den Grund, wenn etwas nicht stimmt. Antippen zeigt eine Kamera einzeln, mit Verlauf und Neustart.</p><p><b>Viele Kameras melden EZVIZ keine WLAN-Stärke.</b> Dann misst die App, wie schnell die Kamera ein Bild schickt: bis 3 Sekunden ist alles gut, über 9 Sekunden ist das WLAN dort meist zu schwach. Gemessen wird alle halbe Stunde und wenn du auf „Messen“ tippst. Akku-Kameras weckt die App dafür nicht.</p><p>Meldet eine Kamera die Stärke, steht sie als <b>WLAN in Prozent</b> da: in der Übersicht, im großen Bild oben rechts und unter Kameras → ⚙️. Den Wert nennt EZVIZ, die App misst beim Öffnen, danach jede Minute und sonst alle halbe Stunde. Ab etwa 50 % läuft das Bild ruhig, unter 30 % ruckelt es oder bricht ab (Richtwerte).</p><p><b>Tipp auf die Prozentzahl:</b> Dort stehen der Verlauf der letzten 24 Stunden, alle Ausfälle mit Uhrzeit und Dauer, Speicherkarte, Akku und Mikrofon.</p><p><b>Kein Bild?</b> Die App schreibt dazu, woran es liegt: WLAN war davor zu schwach, Strom weg oder aufgehängt, alle Kameras gleichzeitig weg (Router oder Internet), Akku leer, Linse zu, Code fehlt oder EZVIZ-Zugang abgelaufen. EZVIZ selbst meldet nur „offline“. Deshalb steht „wahrscheinlich“ dabei, wo die App es aus den letzten Messungen schließt.</p><p><b>🔄 Kamera neu starten:</b> Schickt eine erreichbare Kamera kein Bild, hilft meist ein Neustart. Das geht auf derselben Seite (Eltern). Sie ist dann etwa eine Minute weg.</p>' },
   { g: 'haus', k: 'klingel', e: '🚪', t: 'Haustür – wer ist da?',
     kw: 'haustür türklingel bewegung besuch live bild springt auf verlauf klingeln gegensprechen sprechen reden mikrofon paketbote video aufnahme speicherkarte sd karte abspielen aufzeichnung mensch tier katze hund auto erkennt fehlalarm auge sofort löschen entfernen alle besuche', to: ['Kameras', 'go', 'kameras'],
     b: '<p>Kameras → <b>🚪 Haustür</b> → die Haustür-Kamera ankreuzen. Kommt jemand ins Bild, zeigt das Tablet das Live-Bild im Vollbild (auch nachts und im Kids-Modus) und schließt es von selbst wieder. Das Tablet fragt dafür alle 10 Sekunden bei EZVIZ nach – meist dauert es 5 bis 20 Sekunden. Schneller geht es nur im Bezahl-Tarif von EZVIZ (dort schickt EZVIZ die Meldung selbst).</p><p><b>Aufs Handy:</b> Unter „Auch als Mitteilung aufs Handy von …“ die Personen antippen. Auf deren Handy müssen die Mitteilungen des Familienplaners eingeschaltet sein (Mehr → Einstellungen → Mitteilungen). Antippen der Mitteilung öffnet gleich die Kamera. Ein Besuch gibt eine Mitteilung: Solange an der Tür weiter Bewegung gemeldet wird, kommt keine zweite.</p><p><b>🔔 Klingeln:</b> Eine normale Kamera merkt nicht, ob jemand klingelt. Dann steht überall „Jemand an der Tür“. „Es hat geklingelt“ gibt es nur mit einer Türklingel von EZVIZ, in der die Kamera steckt. Ihr Klingeln kommt immer durch, auch gleich nach einer anderen Meldung.</p><p><b>🎤 Sprechen:</b> Im Bild der Haustür (am Tablet und am Handy) auf <b>Sprechen</b> tippen – ihr hört die Tür und die Tür hört euch. Beim ersten Mal fragt das Gerät nach dem Mikrofon. <b>Beenden</b> legt auf; schließt ihr das Bild oder die App, geht das Mikrofon auch aus. Im Kids-Modus geht es nur mit der Eltern-PIN. Klappt es nicht: Haustür-Einstellungen → <b>🎤 Sprechen prüfen</b> zeigt jeden Schritt.</p><p><b>Weggeklickt bleibt weg:</b> Schließt du das Tür-Bild am Tablet von Hand, springt es für denselben Besuch nicht noch einmal auf (bis dort zwei Minuten Ruhe war, höchstens zehn Minuten). Ein Klingeln zeigt es trotzdem sofort. Schließt sich das Bild von selbst, gilt das nicht.</p><p>Mit „Probe“ testen, mit „🔎 Prüfen“ sehen, was EZVIZ meldet. Stempelt EZVIZ die Meldungen versetzt (Kamera-Uhr mit Sommerzeit), rechnet der Familienplaner das von selbst zurück.</p><p><b>Wer war an der Tür?</b> Auf der Kameras-Seite zeigt der Knopf die Besuche der letzten sieben Tage – mit dem Foto der Meldung, wenn EZVIZ eines mitliefert.</p><p><b>🗑️ Besuche löschen:</b> In der Liste auf <b>Löschen</b> tippen, die Besuche antippen (oder „Alle“) und unten bestätigen. Auch direkt im Video geht es. Der Besuch verschwindet bei euch allen, „Rückgängig“ holt ihn gleich wieder. Das Video selbst bleibt auf der Speicherkarte, bis die Kamera es überschreibt. <b>💾 Speicherkarte leeren</b> darunter löscht alle Videos auf einmal. Lässt EZVIZ das von hier nicht zu, zeigt die App den Weg in der EZVIZ-App.</p><p><b>🎬 Video zum Besuch:</b> Einen Besuch antippen – die Aufnahme spielt gleich ab. Sie kommt direkt von der <b>Speicherkarte der Kamera</b>, ohne Cloud-Abo. In der Liste steht, zu welchen Besuchen es ein Video gibt und wie lang es ist. Auf die Leiste tippen springt an eine Stelle, dazu Pause, Ton und Vollbild. Im Live-Bild steht eine halbe Stunde lang „🎬 Video von …“ für den letzten Besuch. Dafür muss die Karte in der EZVIZ-App eingerichtet und die Kamera online sein.</p><p><b>👁️ Das Tablet erkennt Menschen selbst:</b> Läuft am Wand-Tablet auf „Heute“ das Haustür-Bild mit, schaut es bei jeder Bewegung nach. Ist es ein <b>Mensch</b>, springt das Bild in etwa einer Sekunde auf und die Handys bekommen Bescheid, ohne auf EZVIZ zu warten. Oben rechts macht <b>HD</b> das Bild schärfer. Bei einem <b>Tier</b> oder <b>Auto</b> bleibt es still – in den Haustür-Einstellungen kannst du beides dazunehmen oder das Ganze ausschalten. Springt es bei Leuten auf der Straße auf, stell dort <b>„Wie nah?“</b> auf „direkt davor“. Eine Figur vor der Tür (zum Beispiel ein Weihnachtsmann) meldet es höchstens einmal: Bleibt sie fünf Minuten unverändert stehen, zählt sie nicht mehr. Ist sich das Tablet nicht sicher (weit weg, dunkel, verwischt), zählt wie bisher die Meldung von EZVIZ. Steht ihr auf „Wir sind weg“, wird nichts verschwiegen: Dann meldet auch EZVIZ weiter jede Bewegung. Unter „Wer war an der Tür?“ steht, was es gesehen hat, auch die Tiere und Autos. Das alles rechnet das Tablet selbst: kein Bild geht dafür ins Internet, es kostet nichts, und es erkennt nicht, <i>wer</i> es ist – nur, dass es ein Mensch ist.</p>' },
@@ -16203,7 +16205,7 @@ const Cam = {
     if (m.ok) { L.ok = true; L.off7 = false; L.nzErr = null; clearTimeout(L.wd); this.status(null); this.bar(); Netz.zeig(); const cc = this.get(L.id); if (cc && cc.on === 0) Store.set('cam/c/' + L.id + '/on', 1); }   // läuft → für alle Geräte „online“
     else if (m.err) this.playerErr(String(m.err), m.k, m.t);
     else if (m.ton || m.snd != null) Ton.msg(L.id, m, 'live');
-    else if (m.stall && L.ok) this.play(L.id, 'again');
+    else if (m.stall && L.ok) { Netz.hing(L.id); this.play(L.id, 'again'); }
     else if (m.st && !L.ok) this.status(m.st, m.p);
   },
   playerErr(msg, k, t) {
@@ -16295,7 +16297,7 @@ V.kameras = {
     if (!Cam.cfg()) return Cam.setupHtml();
     const l = Cam.list(), o = Cam.opt();
     if (!l.length) return '<div class="empty big">' + ic('cam') + '<p>' + (Cam._listing ? 'Kameras werden geladen …' : 'Keine Kameras gefunden. Sind sie im selben EZVIZ-Konto wie der Entwicklerzugang?') + '</p><div class="row"><button class="btn pri" data-act="camList">' + ic('refresh') + ' Kameraliste laden</button><button class="btn ghost" data-act="camSet">' + ic('gear') + ' Einstellen</button></div></div>';
-    return (typeof Weg !== 'undefined' ? Weg.banner() : '') + (typeof Bell !== 'undefined' ? Bell.chip() : '') + (typeof Weg !== 'undefined' && Weg.btn() ? '<div class="weg-row">' + Weg.btn('btn ghost') + '<small>Unterwegs? Dann melden alle Kameras aufs Handy.</small></div>' : '') + '<div class="camgrid' + (l.length === 1 ? ' one' : '') + '">' + l.map(c => Cam.tile(c)).join('') + '</div>' +
+    return (typeof Weg !== 'undefined' ? Weg.banner() : '') + (isCar() ? '' : Netz.karte()) + (typeof Bell !== 'undefined' ? Bell.chip() : '') + (typeof Weg !== 'undefined' && Weg.btn() ? '<div class="weg-row">' + Weg.btn('btn ghost') + '<small>Unterwegs? Dann melden alle Kameras aufs Handy.</small></div>' : '') + '<div class="camgrid' + (l.length === 1 ? ' one' : '') + '">' + l.map(c => Cam.tile(c)).join('') + '</div>' +
       (isCar() ? '<p class="hint c car-note">🚗 Im Auto: Live-Bilder gehen nur im Stand – während der Fahrt spielt das Auto keine Videos ab.</p>' : '') + (typeof Zr !== 'undefined' ? Zr.karte() : '') +
       '<p class="hint c">Antippen = Live-Bild' + (o.max ? ' · endet von selbst nach ' + o.max + ' Min.' : '') + ' · <button class="lnk" data-act="camApp">EZVIZ-App öffnen</button></p>';
   },
@@ -16349,7 +16351,7 @@ ACT.camSet = () => Lock.need('x', () => {
     '<label class="lbl">Einzelansicht automatisch beenden nach</label>' + F.seg('max', [[2, '2 Min.'], [5, '5 Min.'], [10, '10 Min.'], [30, '30 Min.'], [0, 'nie']], o.max) +
     '<label class="lbl">Bildqualität</label>' + F.seg('hd', [['1', 'HD'], ['0', 'Normal (lädt schneller)']], o.hd ? '1' : '0') +
     F.sw('tv', D.tonVoll !== 0, '🔊 Ton im Vollbild gleich an', 'Gilt an diesem Gerät, wenn du ein Bild selbst groß machst. Springt die Haustür von allein auf, bleibt sie stumm, bis du den Ton antippst') +
-    '<button type="button" class="btn ghost wide" data-act="tonListe">🎙️ Mikrofone: welche Kamera hat Ton?</button><h4>Kameras</h4><p class="hint">Tipp auf die WLAN-Zeile: Dort stehen Verlauf, Ausfälle und der Grund, wenn etwas nicht stimmt.</p><div class="camrows">' + l.map(row).join('') + '</div>' +
+    '<button type="button" class="btn ghost wide" data-act="tonListe">🎙️ Mikrofone: welche Kamera hat Ton?</button><button type="button" class="btn ghost wide" data-act="netzAlle">📶 Verbindung und Fehler: alle ansehen</button><h4>Kameras</h4><p class="hint">Tipp auf die Zeile mit den Balken: Dort stehen Verlauf, Ausfälle und der Grund, wenn etwas nicht stimmt.</p><div class="camrows">' + l.map(row).join('') + '</div>' +
     '<div class="row wrap"><button type="button" class="btn ghost" data-x="reload">' + ic('refresh') + ' Kameraliste neu laden</button><button type="button" class="btn ghost" data-x="off">EZVIZ trennen</button></div>' +
     '<div class="row end"><button type="button" class="btn pri" data-x="save">Speichern</button></div></div>', onData: p => { if (/^\/?cam\b/.test(String(p || ''))) zeil(); } }), zeil = () => $$('.nz-z', sh.el).forEach(b => { const h = Netz.zeile(b.dataset.id); if (b.innerHTML !== h) b.innerHTML = h; });
   (async () => { for (const c of l) { if (!sh.el.isConnected) return; if (!c.gone) { await Netz.hol(c.id); zeil(); } } })();
@@ -16495,11 +16497,13 @@ ACT.tonListe = () => Lock.need('x', () => Ton.liste());
 
 /* ===== 📶 Verbindung der Kameras: WLAN-Stärke und der Grund bei Störungen =====
    Gemessen wird über die Zwischenstation (/cam netz): beim Öffnen eines Bildes, danach jede Minute, solange es groß läuft, auf der Kamera-Seite und in den Einstellungen –
-   und von selbst alle halbe Stunde. Den Prozentwert nennt EZVIZ, die App rundet nichts.
+   und von selbst alle halbe Stunde. Den Prozentwert nennt EZVIZ, die App rundet nichts. Viele Kameras melden keinen: Dann zählt, wie schnell die Kamera ein Einzelbild schickt
+   (ms, NZ_TEMPO). Das steht überall dabei – eine WLAN-Stärke in Prozent wird daraus nicht gemacht.
+   Alle Kameras auf einen Blick: Netz.uebersicht (Karte oben auf der Kamera-Seite, Knopf 📶 im Band am Tablet).
    Daten: cam/net/<Kamera> letzte Messung · cam/nv/<Kamera> Verlauf je halbe Stunde · cam/aus/<Kamera> Ausfälle (Aufbau: siehe familie-worker.js).
    Der Grund (Netz.grund) wird aus dem geschlossen, was bekannt ist: Sind alle Kameras weg? Wie stark war das WLAN davor? Akku leer? Linse zu? EZVIZ selbst sagt nur „offline“ –
    deshalb steht „wahrscheinlich“ dabei, wo etwas geschlossen und nicht gemessen ist. */
-const NZ_STUFE = [[70, 4, 'sehr gut'], [50, 3, 'gut'], [30, 2, 'schwach'], [0, 1, 'sehr schwach']], NZ_KARTE = { 0: 'in Ordnung', 1: 'defekt', 2: 'nicht formatiert', 3: 'wird gerade formatiert', n: 'keine eingelegt' };
+const NZ_TEMPO = [[3000, 4, 'sehr gut'], [5000, 3, 'gut'], [9000, 2, 'langsam'], [1e9, 1, 'sehr langsam']], NZ_STUFE = [[70, 4, 'sehr gut'], [50, 3, 'gut'], [30, 2, 'schwach'], [0, 1, 'sehr schwach']], NZ_KARTE = { 0: 'in Ordnung', 1: 'defekt', 2: 'nicht formatiert', 3: 'wird gerade formatiert', n: 'keine eingelegt' };
 const Netz = {
   M: {}, L: {}, F: {}, _t: null,
   /* die jüngste Messung: aus der Datenbank oder eben selbst geholt */
@@ -16507,14 +16511,17 @@ const Netz = {
   lebt(id) { const t = CamDash.T[id]; return !!((Cam.live && Cam.live.id === id && Cam.live.ok) || (t && t.cur && t.cur.ok)); },
   da(c) { return !!c && !c.gone && (c.on !== 0 || this.lebt(c.id)); },
   stufe(sg) { return NZ_STUFE.find(([v]) => sg >= v) || NZ_STUFE[3]; },
-  /* { weg, kabel, sg, n: Balken 0–4, w: Wort, t: kurzer Text, at } */
+  tempo(ms) { return NZ_TEMPO.find(([v]) => ms <= v); },
+  sek(ms) { return (ms / 1000).toLocaleString('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' s'; },
+  /* { weg, kabel, sg, ms, mt, n: Balken 0–4, w: Wort, t: kurzer Text, at } */
   stand(id) {
     const c = Cam.get(id), r = this.roh(id), weg = !this.da(c), sg = r.sg != null ? +r.sg : null, s = sg == null ? null : this.stufe(sg);
+    if (!weg && !r.k && sg == null && (r.ms || r.mt)) { const q = r.mt ? NZ_TEMPO[3] : this.tempo(+r.ms); return { sg, ms: +r.ms || 0, mt: r.mt ? 1 : 0, n: q[1], w: r.mt ? 'antwortet nicht' : q[2], t: r.mt ? 'hängt' : q[2], at: +r.ma || r.at }; }
     return weg ? { weg: 1, sg, n: 0, w: 'offline', t: 'offline', at: r.at } : r.k ? { kabel: 1, sg, n: 4, w: 'Kabel', t: 'Kabel', at: r.at } : { sg, n: s ? s[1] : 0, w: s ? s[2] : '', t: sg == null ? '–' : sg + ' %', at: r.at };
   },
   balken(s, gross) { return '<span class="nz-b' + (gross ? ' gr' : '') + '" data-n="' + s.n + '"' + (s.weg ? ' data-weg="1"' : '') + ' aria-hidden="true"><i></i><i></i><i></i><i></i></span>'; },
   /* Inhalt des Schildchens im Bild; leer, solange noch nie gemessen wurde */
-  schild(id) { const s = this.stand(id); return s.weg ? this.balken(s) + '<b>offline</b>' : s.kabel ? '🔌 <b>Kabel</b>' : s.sg == null ? '' : this.balken(s) + '<b>' + s.t + '</b>'; },
+  schild(id) { const s = this.stand(id); return s.weg ? this.balken(s) + '<b>offline</b>' : s.kabel ? '🔌 <b>Kabel</b>' : s.sg == null && !s.ms && !s.mt ? '' : this.balken(s) + '<b>' + s.t + '</b>'; },
   zeit(t) { const d = new Date(+t), y = Dt.ymd(d); return y === Dt.today() ? Dt.hm(d) + ' Uhr' : (y === Dt.add(Dt.today(), -1) ? 'gestern' : Dt.fmt(y, 'dm')) + ', ' + Dt.hm(d) + ' Uhr'; },
   lang(ms) { const m = Math.max(1, Math.round(ms / 60000)), h = Math.floor(m / 60); return m < 60 ? m + ' Min.' : h < 48 ? h + ' Std.' + (m % 60 ? ' ' + m % 60 + ' Min.' : '') : plural(Math.round(h / 24), 'Tag', 'Tage'); },
 
@@ -16522,7 +16529,7 @@ const Netz = {
   async hol(id, o = {}) {
     const c = Cam.get(id), now = Date.now(); if (!c || !c.s || c.gone || !Cam.cfg() || !Push.worker()) return null; if (!o.jetzt && now - (this.L[id] || 0) < 40000) return this.roh(id); if (this.F[id] && this.F[id].lauf) return this.F[id].lauf;
     this.L[id] = now; const lauf = (async () => {
-      try { const j = await Cam.call('netz', { s: c.s, voll: o.voll ? 1 : undefined, live: this.lebt(id) ? 1 : undefined }); for (const x of Cam.list(true)) if (x.s === c.s && (j.on !== 0 || this.lebt(x.id))) this.M[x.id] = { ...j, at: Date.now() }; this.F[id] = { ok: 1 }; return j; }
+      try { const j = await Cam.call('netz', { s: c.s, ch: c.ch || 1, voll: o.voll ? 1 : undefined, bild: o.bild ? 1 : undefined, live: this.lebt(id) ? 1 : undefined }); for (const x of Cam.list(true)) if (x.s === c.s && (j.on !== 0 || this.lebt(x.id))) this.M[x.id] = { ...j, at: Date.now() }; this.F[id] = { ok: 1 }; return j; }
       catch (e) { this.F[id] = { err: /Unbekannte Aktion/.test(e.message) ? 'Die Zwischenstation ist noch nicht auf dem neuesten Stand' : e.message, code: e.code }; return null; }
       finally { if (this.F[id]) delete this.F[id].lauf; this.zeig(); }
     })(); this.F[id] = { lauf }; return lauf;
@@ -16544,8 +16551,8 @@ const Netz = {
     this.warum();
   },
   band() {
-    if (!CamDash.el || CamDash.el.hidden) return; for (const t of Object.values(CamDash.T)) { let b = $('.nz-t', t.el); const h = this.schild(t.id); if (!b) { b = document.createElement('span'); b.className = 'nz-t'; $('.cdt-n', t.el).appendChild(b); } if (b.innerHTML !== h) b.innerHTML = h; }
-    const k = $('[data-cd="netz"]', CamDash.el), id = CamDash.full && CamDash.sel; if (k) k.hidden = !id;
+    if (!CamDash.el || CamDash.el.hidden) return; for (const t of Object.values(CamDash.T)) { let b = $('.nz-t', t.el); const s = this.stand(t.id), h = s.ms || s.mt ? this.balken(s) : this.schild(t.id); if (!b) { b = document.createElement('span'); b.className = 'nz-t'; $('.cdt-n', t.el).appendChild(b); } if (b.innerHTML !== h) b.innerHTML = h; }
+    const k = $('[data-cd="netz"]', CamDash.el); if (k) k.hidden = Kids.on() || isCar();
   },
 
   /* ---------- warum kommt kein Bild? ---------- */
@@ -16562,6 +16569,8 @@ const Netz = {
       if (n.k) return G('kabel', 'Kabel oder Strom weg', s + 'Die Kamera hängt am Netzwerkkabel. Mit dem WLAN hat es nichts zu tun.', 'Stecker und Netzwerkkabel prüfen.');
       if (sg != null && sg < 35) return G('wlan', 'WLAN war zu schwach (' + P + ')', s + 'Davor hatte sie nur ' + P + ' WLAN. Wahrscheinlich ist die Verbindung abgerissen.', 'Router oder WLAN-Verstärker näher heranstellen. Oft hilft auch: die Kamera 30 Sekunden vom Strom nehmen.');
       if (sg != null) return G('strom', 'Strom weg oder aufgehängt', s + 'Das WLAN war davor in Ordnung (' + P + '), daran liegt es eher nicht. Wahrscheinlich hat sie keinen Strom oder hat sich aufgehängt.', 'Stecker prüfen und die Kamera 30 Sekunden vom Strom nehmen. Danach ist sie von selbst wieder da.');
+      if (+n.ms > 9000) return G('wlan', 'WLAN war wohl zu schwach', s + 'Davor hat sie schon sehr langsam geantwortet (' + this.sek(+n.ms) + '). Wahrscheinlich ist die Verbindung abgerissen.', 'Router oder WLAN-Verstärker näher heranstellen. Oft hilft auch: die Kamera 30 Sekunden vom Strom nehmen.');
+      if (+n.ms) return G('strom', 'Strom weg oder aufgehängt', s + 'Davor hat sie normal geantwortet (' + this.sek(+n.ms) + '), am WLAN liegt es eher nicht. Wahrscheinlich hat sie keinen Strom oder hat sich aufgehängt.', 'Stecker prüfen und die Kamera 30 Sekunden vom Strom nehmen. Danach ist sie von selbst wieder da.');
       return G('weg', 'Strom oder WLAN weg', s + 'Ob Strom oder WLAN fehlt, verrät EZVIZ nicht, und von davor gibt es noch keine Messung.', 'Stecker und Router prüfen, dann die Kamera 30 Sekunden vom Strom nehmen.');
     }
     if ((err && err.kind === 'code') || (c.enc && !String(c.code || '').trim())) return G('code', err && err.kind === 'code' && c.code ? 'Verifizierungscode passt nicht' : 'Verifizierungscode fehlt', 'Das Bild ist verschlüsselt. Ohne den richtigen Code lässt es sich nicht öffnen.', 'Den Code vom Aufkleber der Kamera eintragen.');
@@ -16569,10 +16578,11 @@ const Netz = {
     if (/gleichzeitig|simultaneous|viewers|limit/i.test(m)) return G('viele', 'zu viele schauen gleichzeitig zu', 'EZVIZ lässt nur wenige Live-Bilder gleichzeitig zu. Auch die in der EZVIZ-App zählen mit.', 'EZVIZ-App auf den Handys schließen oder unter Kameras → Einstellen weniger Bilder gleichzeitig zeigen.');
     if (/Abfragen|10007|10029/.test(m)) return G('bremse', 'EZVIZ bremst gerade', 'EZVIZ nimmt im kostenlosen Zugang nur eine begrenzte Zahl von Abfragen an.', 'Nichts zu tun, es geht von selbst weiter.');
     if (/EZVIZ hat gerade ein Problem|49999/.test(m)) return G('ezviz', 'Störung bei EZVIZ', 'Die Kamera ist online, aber EZVIZ liefert gerade kein Bild.', 'Nichts zu tun, die App versucht es weiter.');
+    if (sg == null && !n.k && (n.mt || +n.ms > 9000)) return G('schwach', n.mt ? 'antwortet nicht' : 'antwortet sehr langsam (' + this.sek(+n.ms) + ')', n.mt ? 'EZVIZ führt die Kamera als online, sie hat auf die letzte Anfrage aber kein Bild geschickt.' : 'Für ein einzelnes Bild hat die Kamera ' + this.sek(+n.ms) + ' gebraucht. Normal sind ein bis drei Sekunden. Meist ist dann das WLAN an der Stelle zu schwach.', n.mt ? 'In einer Minute noch einmal messen. Bleibt es so, die Kamera neu starten.' : 'Router oder WLAN-Verstärker näher heranstellen. Dicke Wände, Metall und Mikrowellen dazwischen stören am meisten.', n.mt ? 1 : 0);
     if (sg != null && !n.k && sg < (err ? 50 : 30)) return G('schwach', 'WLAN ' + this.stufe(sg)[2] + ' (' + P + ')', 'Die Kamera hat nur ' + P + ' WLAN. Dann ruckelt das Bild oder bricht ab.', 'Router oder WLAN-Verstärker näher heranstellen. Dicke Wände, Metall und Mikrowellen dazwischen stören am meisten.');
     if (!err) return null;
     if (n.sl) return G('schlaf', 'schläft gerade', 'Die Akku-Kamera schläft und braucht ein paar Sekunden zum Aufwachen.', 'Einfach noch einmal versuchen.');
-    return G('haengt', 'antwortet nicht', 'Die Kamera ist online' + (n.k ? ' und hängt am Kabel' : sg != null ? ' und hat genug WLAN (' + P + ')' : '') + ', schickt aber kein Bild. Wahrscheinlich hat sie sich aufgehängt.', 'Die Kamera neu starten, das geht gleich hier.', 1);
+    return G('haengt', 'antwortet nicht', 'Die Kamera ist online' + (n.k ? ' und hängt am Kabel' : sg != null ? ' und hat genug WLAN (' + P + ')' : n.ms ? ' und hat zuletzt nach ' + this.sek(+n.ms) + ' geantwortet' : '') + ', schickt aber kein Bild. Wahrscheinlich hat sie sich aufgehängt.', 'Die Kamera neu starten, das geht gleich hier.', 1);
   },
   /* hat zu Hause jemand Internet? Das Wand-Tablet meldet sich alle 2 bis 8 Minuten */
   zuhause() { const now = Date.now(), b = getP(S(), 'cam/bell') || {}; return isWall() && Store.status === 'live' || now - (+b.tp || 0) < 6 * 60000 || Zs.walls().some(d => now - (+d.seen || 0) < 9 * 60000); },
@@ -16591,30 +16601,37 @@ const Netz = {
     const v = getP(S(), 'cam/nv/' + id), jetzt = Math.floor(Date.now() / 18e5), out = Array(48).fill('.'); if (v && v.v) { const l = String(v.v).split(' '); l.forEach((x, i) => { const p = 47 - (jetzt - ((+v.z || 0) - (l.length - 1 - i))); if (p >= 0 && p < 48) out[p] = x; }); } return out;
   },
   verlaufHtml(id) {
-    const V = this.verlauf(id), Z = V.map((x, i) => [x, i]).filter(([x]) => /^\d/.test(x)); if (Z.length < 2) return '<p class="hint">Den Verlauf der letzten 24 Stunden füllt die App ab jetzt von selbst, alle halbe Stunde ein Wert.</p>';
+    const V = this.verlauf(id), Z = V.map((x, i) => [x, i]).filter(([x]) => /^\d/.test(x)); if (!Z.length && V.filter(x => /^m/.test(x)).length > 1) return this.verlaufMs(V); if (Z.length < 2) return '<p class="hint">Den Verlauf der letzten 24 Stunden füllt die App ab jetzt von selbst, alle halbe Stunde ein Wert.</p>';
     const t = i => new Date((Math.floor(Date.now() / 18e5) - 47 + i) * 18e5), mi = Z.reduce((a, b) => (+b[0] < +a[0] ? b : a)), mx = Z.reduce((a, b) => (+b[0] > +a[0] ? b : a)), weg = V.filter(x => x === 'x').length, ein = +mi[0] === +mx[0];
     return '<div class="nz-v" role="img" aria-label="WLAN-Stärke der letzten 24 Stunden">' + V.map(x => x === 'x' ? '<i class="x"></i>' : x === '.' ? '<i class="l"></i>' : '<i data-n="' + this.stufe(+x)[1] + '" style="height:' + Math.max(4, +x) + '%"></i>').join('') + '</div><div class="nz-va"><span>' + this.zeit(t(0)).replace(', ', ' ') + '</span><span>jetzt</span></div>' +
       '<p class="hint">' + (ein ? 'Durchgehend ' + mi[0] + ' %.' : 'Am schwächsten ' + mi[0] + ' % (' + this.zeit(t(mi[1])) + '), am stärksten ' + mx[0] + ' %.') + (weg ? ' Rot: nicht erreichbar.' : '') + '</p>';
   },
-  ausfaelle(id) { const A = getP(S(), 'cam/aus/' + id) || {}; return Object.entries(A).filter(([, e]) => e && (!e.e || Date.now() - e.e < 14 * 864e5)).map(([k, e]) => ({ b: +e.b || +k, e: +e.e || 0, sg: e.sg, bt: e.bt })).sort((a, b) => b.b - a.b); },
+  /* ohne WLAN-Wert: die Antwortzeiten – hoher Balken = schnelle Antwort */
+  verlaufMs(V) {
+    const t = i => new Date((Math.floor(Date.now() / 18e5) - 47 + i) * 18e5), Z = V.map((x, i) => [/^m\d/.test(x) ? +x.slice(1) * 100 : 0, i]).filter(([ms]) => ms), mi = Z.length && Z.reduce((a, b) => (b[0] > a[0] ? b : a)), mx = Z.length && Z.reduce((a, b) => (b[0] < a[0] ? b : a)), weg = V.includes('x'), nix = V.includes('mt');
+    return '<div class="nz-v" role="img" aria-label="Antwortzeiten der letzten 24 Stunden">' + V.map(x => x === 'x' ? '<i class="x"></i>' : x === 'mt' ? '<i data-n="1" style="height:10%"></i>' : /^m\d/.test(x) ? '<i data-n="' + this.tempo(+x.slice(1) * 100)[1] + '" style="height:' + Math.round(Math.max(12, Math.min(100, 112 - x.slice(1) * .95))) + '%"></i>' : '<i class="l"></i>').join('') + '</div><div class="nz-va"><span>' + this.zeit(t(0)).replace(', ', ' ') + '</span><span>jetzt</span></div>' +
+      '<p class="hint">' + (Z.length ? 'Am schnellsten ' + this.sek(mx[0]) + ', am langsamsten ' + this.sek(mi[0]) + ' (' + this.zeit(t(mi[1])) + ').' : '') + (nix ? ' Kurzer roter Balken: keine Antwort.' : '') + (weg ? ' Rot gestreift: nicht erreichbar.' : '') + '</p>';
+  },
+  ausfaelle(id) { const A = getP(S(), 'cam/aus/' + id) || {}; return Object.entries(A).filter(([, e]) => e && (!e.e || Date.now() - e.e < 14 * 864e5)).map(([k, e]) => ({ b: +e.b || +k, e: +e.e || 0, sg: e.sg, bt: e.bt, ms: +e.ms || 0 })).sort((a, b) => b.b - a.b); },
   /* Was war los? Fielen die anderen Kameras zur selben Zeit mit aus, lag es am Router, am Internet oder am Strom im Haus */
   warumAus(id, e) {
     const X = Cam.list(true).filter(c => c.id !== id && !c.gone), mit = X.filter(c => this.ausfaelle(c.id).some(o => Math.abs(o.b - e.b) < 8 * 60000)).length;
-    return X.length && mit === X.length ? 'alle Kameras gleichzeitig: Router, Internet oder Strom' : e.bt && e.bt <= 12 ? 'Akku war fast leer (' + e.bt + ' %)' : e.sg != null && e.sg < 35 ? 'WLAN war davor nur ' + e.sg + ' %' : e.sg != null ? 'WLAN war davor in Ordnung (' + e.sg + ' %), eher Strom oder die Kamera selbst' : 'davor keine Messung';
+    return X.length && mit === X.length ? 'alle Kameras gleichzeitig: Router, Internet oder Strom' : e.bt && e.bt <= 12 ? 'Akku war fast leer (' + e.bt + ' %)' : e.sg != null && e.sg < 35 ? 'WLAN war davor nur ' + e.sg + ' %' : e.sg != null ? 'WLAN war davor in Ordnung (' + e.sg + ' %), eher Strom oder die Kamera selbst' : e.ms > 9000 ? 'hat davor schon sehr langsam geantwortet (' + this.sek(e.ms) + '): WLAN zu schwach' : e.ms ? 'hat davor normal geantwortet (' + this.sek(e.ms) + '), eher Strom oder die Kamera selbst' : 'davor keine Messung';
   },
 
   /* ---------- das Blatt einer Kamera ---------- */
   blatt(id) {
     const c = Cam.get(id); if (!c) return '<p class="hint">Diese Kamera gibt es hier nicht mehr.</p>'; const s = this.stand(id), n = this.roh(id), F = this.F[id] || {}, g = this.grund(id, this._err && this._err.id === id ? this._err : null), A = this.ausfaelle(id), woche = A.filter(x => Date.now() - x.b < 7 * 864e5).length, eltern = !Kids.on() && !isCar();
     const gr = s.weg ? '<b class="nz-gz weg">offline</b><small>' + (this.seit(id) ? 'seit ' + this.zeit(this.seit(id)) + (s.sg != null && !n.k ? ' · davor ' + s.sg + ' % WLAN' : '') : s.sg != null && !n.k ? 'davor ' + s.sg + ' % WLAN' : 'nicht erreichbar') + '</small>'
-      : s.kabel ? '<b class="nz-gz">Netzwerkkabel</b><small>kein WLAN, die Verbindung ist stabil</small>' : s.sg == null ? '<b class="nz-gz">–</b><small>' + (F.lauf ? 'wird gemessen …' : F.err ? esc(F.err) : F.ok ? 'EZVIZ nennt für diese Kamera keine Stärke' : 'noch nicht gemessen') + '</small>'
+      : s.kabel ? '<b class="nz-gz">Netzwerkkabel</b><small>kein WLAN, die Verbindung ist stabil</small>' : s.mt ? '<b class="nz-gz weg">keine Antwort</b><small>auf die letzte Anfrage</small>' : s.ms ? '<b class="nz-gz">' + this.sek(s.ms) + '</b><small>Antwortzeit · ' + s.w + '</small>' : s.sg == null ? '<b class="nz-gz">–</b><small>' + (F.lauf ? 'wird gemessen …' : F.err ? esc(F.err) : F.ok ? (n.bt ? 'Akku-Kamera: zum Messen wird sie nicht geweckt' : 'EZVIZ nennt für diese Kamera keine Stärke') : 'noch nicht gemessen') + '</small>'
       : '<b class="nz-gz">' + s.sg + ' %</b><small>' + s.w + '</small>';
     return '<div class="nz-top" data-n="' + s.n + '">' + (s.kabel ? '<span class="nz-ka">🔌</span>' : this.balken(s, 1)) + '<div class="nz-tt">' + gr + '</div><button type="button" class="btn sm ghost" data-nz="jetzt"' + (F.lauf ? ' disabled' : '') + '>' + (F.lauf ? 'Misst …' : '🔄 Messen') + '</button></div>' +
       (n.at ? '<p class="hint nz-at">' + (s.weg ? 'Letzte Messung ' : 'Gemessen ') + (Date.now() - n.at < 90000 ? 'gerade eben' : Zs.ago(n.at)) + (F.err ? ' · ' + esc(F.err) : '') + '</p>' : '') +
-      (g ? '<div class="nz-gr" data-k="' + g.k + '"><b>' + (this.da(c) ? '⚠️ ' : '🔴 ') + esc(g.t[0].toUpperCase() + g.t.slice(1)) + '</b><p>' + esc(g.w) + '</p><p class="nz-tp">👉 ' + esc(g.tipp) + '</p></div>' : s.sg != null || s.kabel ? '<p class="nz-ok">✓ Keine Störung bekannt.</p>' : '') +
-      (n.k ? '' : '<h5 class="mh">WLAN in den letzten 24 Stunden</h5>' + this.verlaufHtml(id)) +
+      (g ? '<div class="nz-gr" data-k="' + g.k + '"><b>' + (this.da(c) ? '⚠️ ' : '🔴 ') + esc(g.t[0].toUpperCase() + g.t.slice(1)) + '</b><p>' + esc(g.w) + '</p><p class="nz-tp">👉 ' + esc(g.tipp) + '</p></div>' : s.sg != null || s.kabel || s.ms ? '<p class="nz-ok">✓ Keine Störung bekannt.</p>' : '') +
+      (s.ms || s.mt ? '<p class="hint nz-erk">EZVIZ nennt für diese Kamera keine WLAN-Stärke. Die App misst deshalb, wie schnell sie ein Bild schickt. Bis 3 Sekunden ist alles gut, über 9 Sekunden ist das WLAN dort meist zu schwach.</p>' : '') +
+      (n.k ? '' : '<h5 class="mh">' + (s.sg == null && (n.ms || n.mt) ? 'Antwortzeit' : 'WLAN') + ' in den letzten 24 Stunden</h5>' + this.verlaufHtml(id)) +
       '<h5 class="mh">Ausfälle</h5>' + (A.length ? '<div class="nz-al">' + A.slice(0, 6).map(e => '<div><b>' + this.zeit(e.b) + (e.e ? ' · ' + this.lang(e.e - e.b) : ' · dauert noch an') + '</b><small>' + esc(this.warumAus(id, e)) + '</small></div>').join('') + '</div>' + (woche > 1 ? '<p class="hint">' + woche + ' Ausfälle in den letzten 7 Tagen.</p>' : '') : '<p class="hint">Keiner, seit die App mitschreibt.</p>') +
-      '<div class="nz-li">' + (n.dk != null && NZ_KARTE[n.dk] ? '<div><span>💾 Speicherkarte</span><b class="' + (/^[12n]$/.test(n.dk) ? 'bad' : '') + '">' + NZ_KARTE[n.dk] + '</b></div>' : '') + (n.bt ? '<div><span>🔋 Akku</span><b class="' + (n.bt <= 20 ? 'bad' : '') + '">' + n.bt + ' %</b></div>' : '') +
+      '<div class="nz-li">' + this.bildZeile(id) + (n.dk != null && NZ_KARTE[n.dk] ? '<div><span>💾 Speicherkarte</span><b class="' + (/^[12n]$/.test(n.dk) ? 'bad' : '') + '">' + NZ_KARTE[n.dk] + '</b></div>' : '') + (n.bt ? '<div><span>🔋 Akku</span><b class="' + (n.bt <= 20 ? 'bad' : '') + '">' + n.bt + ' %</b></div>' : '') + (n.mo ? '<div><span>📷 Modell</span><small>' + esc(n.mo) + '</small></div>' : '') +
       (eltern ? '<div class="nz-mi"><span>🎙️ Mikrofon</span>' + (this._mic && this._mic.id === id ? (this._mic.on == null ? '<small>' + esc(this._mic.t || 'EZVIZ sagt dazu nichts') + '</small>' : '<label class="sw"><input type="checkbox" data-nz="mic"' + (this._mic.on ? ' checked' : '') + ' aria-label="Mikrofon"><i></i></label>') : '<small>wird geprüft …</small>') + '</div>' : '') + '</div>' +
       (eltern ? '<button type="button" class="btn ghost wide" data-nz="neu"' + (this.da(c) ? '' : ' disabled') + '>🔄 Kamera neu starten</button><p class="hint">' + (this.da(c) ? 'Hilft, wenn das Bild hängt. Sie ist dann etwa eine Minute weg.' : 'Geht erst wieder, wenn sie erreichbar ist. Bis dahin: Stecker 30 Sekunden ziehen.') + '</p>' : '');
   },
@@ -16632,13 +16649,41 @@ const Netz = {
       toast('🔄 ' + esc(c.n) + ' startet neu. Das Bild kommt von selbst zurück.', { ms: 7000, id: 'netz' }); this.L[id] = 0; const L = Cam.live; if (L && L.id === id) setTimeout(() => { if (Cam.live && Cam.live.id === id && (Cam.live.failed || Cam.live === L)) Cam.play(id, 'again'); }, 60000);
     });
   },
+  /* ---------- bleibt das Live-Bild hängen? ---------- gezählt am Wand-Tablet (dort läuft es den ganzen Tag): cam/hk/<Kamera> { d: Tag, n: wie oft, at } */
+  hing(id) { if (!isWall() || !Cam.get(id)) return; const td = Dt.today(), h = getP(S(), 'cam/hk/' + id) || {}; Store.set('cam/hk/' + id, { d: td, n: (h.d === td ? +h.n || 0 : 0) + 1, at: Date.now() }); },
+  haenger(id) { const h = getP(S(), 'cam/hk/' + id) || {}; return h.d === Dt.today() ? +h.n || 0 : 0; },
+  bildZeile(id) { const n = this.haenger(id), h = getP(S(), 'cam/hk/' + id) || {}; return n ? '<div><span>🎞️ Live-Bild</span><small>heute ' + n + '-mal hängen geblieben, zuletzt ' + this.zeit(h.at) + '</small></div>' : ''; },
+
+  /* ---------- alle Kameras auf einen Blick ---------- */
+  lage() { const L = Cam.list(true).filter(c => !c.gone).map(c => ({ c, s: this.stand(c.id), g: this.grund(c.id) })); return { L, x: L.filter(q => q.g), leer: L.every(q => !q.s.weg && !q.s.kabel && q.s.sg == null && !q.s.ms && !q.s.mt) }; },
+  /* Karte oben auf der Kamera-Seite: in einem Satz, ob etwas ist */
+  karte() {
+    if (Kids.on()) return ''; const o = this.lage(); if (!o.L.length) return ''; const n = o.x.length, t = n ? o.x.slice(0, 2).map(q => q.c.n + ': ' + q.g.t).join(' · ') + (n > 2 ? ' · und ' + (n - 2) + ' mehr' : '') : o.leer ? 'wird gleich gemessen' : o.L.length === 1 ? 'alles in Ordnung' : 'alle ' + o.L.length + ' Kameras in Ordnung';
+    return '<button type="button" class="nz-alle' + (n ? ' bad' : '') + '" data-act="netzAlle"><i>' + (n ? '⚠️' : '📶') + '</i><span><b>Verbindung und Fehler</b><small>' + esc(t) + '</small></span>' + ic('r') + '</button>';
+  },
+  reihe({ c, s, g }) {
+    const n = this.roh(c.id), F = this.F[c.id] || {}, A = this.ausfaelle(c.id), w = A.filter(x => Date.now() - x.b < 7 * 864e5).length, hk = this.haenger(c.id);
+    const a = F.lauf ? 'wird gemessen …' : s.weg ? 'offline' + (this.seit(c.id) ? ' seit ' + this.zeit(this.seit(c.id)) : '') : s.kabel ? 'Netzwerkkabel, stabil' : s.sg != null ? 'WLAN ' + s.sg + ' % · ' + s.w : s.mt ? 'antwortet gerade nicht' : s.ms ? 'antwortet in ' + this.sek(s.ms) + ' · ' + s.w : F.err ? F.err : 'noch nicht gemessen';
+    const b = [w ? plural(w, 'Ausfall', 'Ausfälle') + ' in 7 Tagen' : 'keine Ausfälle', hk ? 'Bild heute ' + hk + '-mal hängen geblieben' : '', n.dk === 'n' ? 'ohne Speicherkarte' : n.dk === '0' ? 'Karte in Ordnung' : n.dk != null && NZ_KARTE[n.dk] ? 'Karte ' + NZ_KARTE[n.dk] : '', n.bt ? 'Akku ' + n.bt + ' %' : ''].filter(Boolean).join(' · ');
+    return '<button type="button" class="nz-r" data-act="netzAuf" data-id="' + esc(c.id) + '">' + (s.kabel ? '<span class="nz-ka">🔌</span>' : this.balken(s, 1)) + '<span><b>' + esc(c.n) + '</b><small class="a">' + esc(a) + '</small><small>' + esc(b) + '</small>' + (g ? '<em>' + (s.weg ? '🔴 ' : '⚠️ ') + esc(g.t[0].toUpperCase() + g.t.slice(1)) + '</em>' : '') + '</span>' + ic('r') + '</button>';
+  },
+  uebersichtHtml() {
+    const o = this.lage(), mi = o.L.some(q => q.s.ms || q.s.mt); return '<div class="row nz-ub"><p>' + (o.x.length ? '<b>' + plural(o.x.length, 'Kamera braucht', 'Kameras brauchen') + ' Aufmerksamkeit.</b>' : o.leer ? 'Die Kameras werden gemessen.' : '<b>✓ Alles in Ordnung.</b>') + ' Antippen zeigt Verlauf, Ausfälle und den Grund.</p><button type="button" class="btn sm ghost" data-nz="alle"' + (this._mess ? ' disabled' : '') + '>' + (this._mess ? 'Misst …' : '🔄 Alle messen') + '</button></div><div class="nz-rl">' + o.L.map(q => this.reihe(q)).join('') + '</div>' +
+      (mi ? '<p class="hint">EZVIZ nennt bei diesen Kameras keine WLAN-Stärke. Die App misst deshalb, wie schnell sie ein Bild schicken: bis 3 Sekunden sehr gut, über 9 Sekunden meist zu wenig WLAN.</p>' : '');
+  },
+  uebersicht() {
+    if (Kids.on() || !Cam.cfg()) return; const neu = () => { if (s.el.isConnected) s.set(this.uebersichtHtml()); }, s = Sheet.open({ title: '📶 Verbindung und Fehler', cls: 'nzsheet', html: this.uebersichtHtml(), onData: p => { if (/^\/?cam\b/.test(String(p || 'cam')) || p === '/') neu(); } });
+    const messen = async alt => { if (this._mess) return; this._mess = 1; neu(); try { for (const c of Cam.list(true)) { if (!s.el.isConnected) break; if (c.gone || (alt && Date.now() - Math.max(+this.roh(c.id).ma || 0, this.roh(c.id).sg != null || this.roh(c.id).k ? +this.roh(c.id).at || 0 : 0) < alt)) continue; const p = this.hol(c.id, { bild: 1, jetzt: 1 }); neu(); await p; neu(); await new Promise(r => setTimeout(r, 300)); } } finally { this._mess = 0; neu(); } };
+    s.el.addEventListener('click', e => { if (e.target.closest('[data-nz="alle"]')) messen(0); }); messen(6 * 60000);
+  },
   /* eine Zeile je Kamera (Kameras → Einstellen) */
-  zeile(id) { const s = this.stand(id), g = this.grund(id); return (s.kabel ? '🔌' : this.balken(s)) + '<span>' + (s.weg ? 'Offline' + (this.seit(id) ? ' seit ' + this.zeit(this.seit(id)) : '') : s.kabel ? 'Netzwerkkabel' : s.sg == null ? 'WLAN' : 'WLAN ' + s.sg + ' % · ' + s.w) + (g ? '<small>' + esc(g.t) + '</small>' : '') + '</span>' + ic('r'); },
+  zeile(id) { const s = this.stand(id), g = this.grund(id); return (s.kabel ? '🔌' : this.balken(s)) + '<span>' + (s.weg ? 'Offline' + (this.seit(id) ? ' seit ' + this.zeit(this.seit(id)) : '') : s.kabel ? 'Netzwerkkabel' : s.mt ? 'Antwortet nicht' : s.ms ? 'Antwortet in ' + this.sek(s.ms) + ' · ' + s.w : s.sg == null ? 'Verbindung' : 'WLAN ' + s.sg + ' % · ' + s.w) + (g ? '<small>' + esc(g.t) + '</small>' : '') + '</span>' + ic('r'); },
   /* für „Zustand der App“: was länger nicht stimmt */
   sorgen() { return Cam.cfg() ? Cam.list(true).filter(c => !c.gone).map(c => ({ c, g: this.grund(c.id), t0: this.seit(c.id) })).filter(x => x.g && (x.g.k === 'schwach' || (!this.da(x.c) && x.t0 && Date.now() - x.t0 > 30 * 60000))) : []; }
 };
 ACT.netzAuf = a => Netz.auf(a.dataset.id || a.dataset.v);
 ACT.netzNeu = a => Netz.neustart(a.dataset.id);
+ACT.netzAlle = () => Netz.uebersicht();
 
 /* ===== Konten verbinden: Google (Kalender, Aufgaben, Termine aus E-Mails) & iCloud – je ein Knopf pro Person ===== */
 const Acc = {
@@ -16951,7 +16996,7 @@ const CamDash = {
   ensure() {
     if (this.el) return this.el;
     const el = this.el = document.createElement('div'); el.id = 'camdash'; el.hidden = true;
-    el.innerHTML = '<div class="cd-grid"></div><div class="cd-bar"><button type="button" class="cd-btn cd-nz" data-cd="netz" aria-label="Verbindung der Kamera" hidden>📶</button><button type="button" class="cd-btn cd-hd" data-cd="hd" aria-label="Schärferes Bild" hidden>HD</button><button type="button" class="cd-btn" data-cd="snd" aria-label="Ton">🔇</button><button type="button" class="cd-btn" data-cd="full" aria-label="Alle groß">' + ic('max') + '</button><button type="button" class="cd-btn" data-cd="close" aria-label="Schließen">' + ic('x') + '</button></div>';
+    el.innerHTML = '<div class="cd-grid"></div><div class="cd-bar"><button type="button" class="cd-btn cd-nz" data-cd="netz" aria-label="Verbindung und Fehler der Kameras">📶</button><button type="button" class="cd-btn cd-hd" data-cd="hd" aria-label="Schärferes Bild" hidden>HD</button><button type="button" class="cd-btn" data-cd="snd" aria-label="Ton">🔇</button><button type="button" class="cd-btn" data-cd="full" aria-label="Alle groß">' + ic('max') + '</button><button type="button" class="cd-btn" data-cd="close" aria-label="Schließen">' + ic('x') + '</button></div>';
     $('#main').insertBefore(el, $('#tabs'));
     el.addEventListener('click', e => this.click(e));
     return el;
@@ -17103,7 +17148,7 @@ const CamDash = {
       else if (m.md) { t.md = m.md; t.el.classList.toggle('md', m.md === 'ok'); }           // ⚡ am Namen: dieses Bild wird gerade ausgewertet
       else if (m.lv != null) { if (k === 'cur' && this.full && this.sel === t.id) $('[data-cd="snd"]', this.el).dataset.lv = m.lv; }
       else if (m.ton) { if (k === 'cur') Ton.msg(t.id, m, 'dash'); }
-      else if (m.stall && k === 'cur') this.renew(t, true);
+      else if (m.stall && k === 'cur') { Netz.hing(t.id); this.renew(t, true); }
       else if (m.err) this.fail(t, p, String(m.err));
       return;
     }
@@ -17115,7 +17160,7 @@ const CamDash = {
     if (b) {
       if (b.dataset.cd === 'full') { this.full = true; this.sel = ''; }
       else if (b.dataset.cd === 'snd') { this.mute = !this.mute; Ton.sitz(!this.mute); if (this.mute) Ton.zu(); }
-      else if (b.dataset.cd === 'netz') return void (this.sel && Netz.auf(this.sel));
+      else if (b.dataset.cd === 'netz') return void (this.full && this.sel ? Netz.auf(this.sel) : Netz.uebersicht());
       else if (b.dataset.cd === 'hd') return void this.hd(this.sel);
       else { this.full = false; this.sel = ''; if (typeof Bell !== 'undefined') Bell.dashEnd(true); }
       this.sound(); this.sync(); return;
