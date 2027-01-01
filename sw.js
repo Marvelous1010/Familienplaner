@@ -1,5 +1,5 @@
-/* Familienplaner · Offline-Speicher & Mitteilungen · Version 2.24.2 · Stand 01.01.2027 12:21 */
-const V = '2.24.2', C = 'fp-' + V, POST = 'post-1';
+/* Familienplaner · Offline-Speicher & Mitteilungen · Version 2.25.0 · Stand 01.01.2027 12:59 */
+const V = '2.25.0', C = 'fp-' + V, POST = 'post-1';
 const SHELL = ['./index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: 'no-cache' })))).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => (k.startsWith('fp-') && k !== C) || k === 'tierfotos-1').map(k => caches.delete(k)))).then(() => self.clients.claim())); });
@@ -25,7 +25,7 @@ async function seite(e, u) {
 self.addEventListener('fetch', e => {
   const r = e.request, u = new URL(r.url);
   /* Bilder der Fabelwesen und Welten (eigene Zeichnungen, Prüfzahl im Namen – ändert sich ein Bild, heißt es anders): bleiben im Gerät, auch über neue Fassungen der App hinweg */
-  if (r.method === 'GET' && u.origin === location.origin && /\/(fw|sz|szt|zn|ks)-[a-z0-9-]+\.[0-9a-f]{8}\.(svg|json|jpg|bin|woff)$/.test(u.pathname)) { e.respondWith(keep('tierwelt-1', r)); return; }
+  if (r.method === 'GET' && u.origin === location.origin && /\/(fw|sz|szt|zn|ks|fest)-[a-z0-9-]+\.[0-9a-f]{8}\.(svg|json|jpg|bin|woff)$/.test(u.pathname)) { e.respondWith(keep('tierwelt-1', r)); return; }
   /* Abspieler für die Kameras (feste Version, zwei Quellen): bleibt im Gerät, damit die Kameras auch laufen, wenn die Quelle ausfällt */
   if (r.method === 'GET' && (u.hostname === 'cdn.jsdelivr.net' || u.hostname === 'unpkg.com') && /\/ezuikit-js@\d/.test(u.pathname)) { e.respondWith(keep('kamera-1', r)); return; }
   if (r.method !== 'GET' || u.origin !== location.origin) return;
