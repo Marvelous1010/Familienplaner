@@ -533,6 +533,10 @@ body.kspeak .kh-b[data-act=kidsRead],body.kspeak .kh-b[data-act=khLies]{animatio
 @media (orientation:portrait){.kt-mi{grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(var(--n,1),minmax(0,1fr))}.kt-kommt{flex-wrap:wrap;gap:10px}.kt-el{flex:1 0 100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.kt-hi{flex:1 0 100%;justify-content:center;gap:24px}}
 @media (orientation:landscape) and (max-height:470px){.kt{gap:7px;padding-top:calc(5px + var(--safe-t));padding-bottom:calc(6px + var(--safe-b))}.kt-br{border-width:6px;padding:4px 8px 7px}.kt-ko{padding-bottom:3px}.kt-ko .av{width:32px!important;height:32px!important;font-size:17px!important}.kt-dat{display:flex;align-items:baseline;gap:12px}.kt-ev{padding:4px 10px 4px 7px}}
 @media (prefers-reduced-motion:reduce){.kh-wolken i,.kh-rauch circle,.kh-zz,.kh-w,.kt-frei i{animation:none}.kh-rauch circle{opacity:.5}}
+/* zweite Kopie außer Haus (Fenster „Sicherungen“) und Notfall-Zettel */
+.wt{margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}.wt h4{margin:0 0 6px;font-size:17px}.wt .row{margin-top:10px}.wt-l:not(:empty){margin-top:12px}.wt-l>.btn{margin-top:10px}.wt-z ol{padding-left:22px;margin:10px 0 16px}.wt-z li{margin:7px 0;line-height:1.45;overflow-wrap:anywhere}
+.wt-c{display:flex;flex-direction:column;gap:2px;padding:12px 16px;border:2px solid var(--ink);border-radius:14px;margin:0 0 10px}.wt-c small{font-size:13px;color:var(--ink2)}.wt-c b{font-size:30px;font-weight:800;letter-spacing:.08em;font-variant-numeric:tabular-nums}.wt-c.k b{font-size:17px;letter-spacing:0;overflow-wrap:anywhere}
+.su-weg{margin-top:20px;text-align:left}.su-weg summary{cursor:pointer;color:var(--acc);font-weight:700;padding:8px 0}.su-weg .btn{margin-top:10px}
 /* „Frag mich!“ */
 body.wide .sheet.kdask{width:780px}
 .ka{display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;padding-bottom:4px}
@@ -3214,7 +3218,7 @@ button.pty-q{border:0;background:none;padding:6px 2px;color:inherit;font-family:
 </style>
 </head>
 <body>
-<!-- Familienplaner · Version 2.32.0 · Stand 02.01.2027 00:52 -->
+<!-- Familienplaner · Version 2.33.0 · Stand 02.01.2027 01:11 -->
 <div class="app"><nav id="rail"></nav><div id="main"><header id="top"></header><section id="view"></section><nav id="tabs"></nav></div></div>
 <button id="fab" aria-label="Neu" style="display:none"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
 <div id="sheets"></div><div id="toasts"></div>
@@ -3337,7 +3341,7 @@ Huelle.vorab();
 
 'use strict';
 /* ===== Familienplaner · Kern ===== */
-const APP_V = '2.32.0', APP_STAND = '02.01.2027 00:52', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
+const APP_V = '2.33.0', APP_STAND = '02.01.2027 01:11', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -4919,6 +4923,7 @@ const UI = {
     if (typeof p === 'string' && /^\/?pt(\/|$)/.test(p)) { for (const s of Sheet.stack) s.onData && s.onData(p); return; }          // verbrauchte Spielzeit: sieht man nur in „Tablet steuern“ (zeichnet sich selbst) und im Einstell-Blatt
     /* im Chat mit Claude zeichnet die Seite sich selbst neu – Änderungen bei der Familie sollen nicht dazwischenfunken (außer es geht um Claude oder die Sperre) */
     if (this.cur === 'chat' && typeof p === 'string' && p !== '/' && !/^\/?set\/(ai|worker|pin|kids)(\/|$)/.test(p)) { for (const s of Sheet.stack) s.onData && s.onData(p); return; }
+    if (typeof p === 'string' && /^\/?set\/bw(\/|$)/.test(p)) { if (this.cur === 'zustand') this.refresh(); return; }      // Stand der zweiten Kopie: steht nur im Zustand und im Fenster „Sicherungen“
     if (typeof p === 'string' && /^\/?sh\/(zt|zl)(\/|$)/.test(p)) { if (this.cur === 'zplan') this.refresh(); return; }      // was der Zeitplan heute vorhat und getan hat: steht nur auf seiner Seite
     if (typeof p === 'string' && /^\/?sh(\/(st|ts|tc|tw)(\/|$)|$)/.test(p)) { if (this.cur === 'shelly' || (typeof Sh !== 'undefined' && Sh.sheet)) Sh.paint(); return; }   // Zustand der Shelly-Geräte: nur dort neu zeichnen, wo man ihn sieht
     this.refresh();
@@ -15613,8 +15618,8 @@ const HELP = [
     kw: 'push benachrichtigung notification kein ton nichts kommt test fehler mitteilung', to: ['Mitteilungen', 'go', 'set-meld'],
     b: '<p>Mehr → Einstellungen → Mitteilungen → <b>Test senden</b>. Der Test zeigt in vier Schritten, wo es hängt: Anmeldung, Test direkt auf dem Gerät, Test über die Zwischenstation und ob er angekommen ist. Darunter steht, was zu tun ist.</p><p>Abgelaufene Anmeldungen erneuert die App von selbst.</p>' },
   { g: 'hilf', k: 'sicherung', e: '🛟', t: 'Sicherung & Papierkorb',
-    kw: 'backup wiederherstellen gelöscht zurückholen daten weg sichern', to: ['Papierkorb', 'go', 'papierkorb'],
-    b: '<p><b>Automatische Sicherung:</b> Jede Nacht wird alles gesichert (ohne Fotos) – das Tablet an der Wand macht das ab 3 Uhr, sonst das erste Handy am Vormittag. Aufbewahrt werden 7 Tage – und aus jedem der letzten 12 Monate eine Monats-Sicherung. Unter Mehr → Einstellungen → Sicherung & Papierkorb → <b>🛟 Sicherungen ansehen</b> holst du einen Stand zurück: alles oder nur einen Bereich (z. B. nur die Rezepte). Vorher wird der jetzige Stand gesichert – du kannst also wieder zurück.</p><p><b>🗑️ Papierkorb:</b> Gelöschte Termine, Aufgaben, Listen, Rezepte, Erinnerungen, Wecker, Belohnungen und Personen bleiben 30 Tage im Papierkorb (Einstellungen → Sicherung & Papierkorb) und lassen sich mit einem Tipp zurückholen.</p>' },
+    kw: 'backup wiederherstellen gelöscht zurückholen daten weg sichern zweite kopie anderer anbieter außer haus verschlüsselt notfall zettel familiencode aufschreiben', to: ['Papierkorb', 'go', 'papierkorb'],
+    b: '<p><b>Automatische Sicherung:</b> Jede Nacht wird alles gesichert (ohne Fotos) – das Tablet an der Wand macht das ab 3 Uhr, sonst das erste Handy am Vormittag. Aufbewahrt werden 7 Tage – und aus jedem der letzten 12 Monate eine Monats-Sicherung. Unter Mehr → Einstellungen → Sicherung & Papierkorb → <b>🛟 Sicherungen ansehen</b> holst du einen Stand zurück: alles oder nur einen Bereich (z. B. nur die Rezepte). Vorher wird der jetzige Stand gesichert – du kannst also wieder zurück.</p><p><b>🏦 Zweite Kopie:</b> Jede Nacht geht dazu eine Kopie an einen anderen Anbieter, auch mit Fotos und Papieren. Fällt der eine aus, ist beim anderen noch alles da. Verschlüsselt wird auf eurem Gerät mit dem Familiencode, lesen kann sie sonst niemand. Im selben Fenster siehst du, wann die letzte entstanden ist, holst einen Stand zurück oder druckst den <b>Notfall-Zettel</b> mit Familiencode und Adresse. Mit diesem Zettel kommt ihr auch mit einem ganz neuen Handy wieder an alles heran: App öffnen → Mit meiner Familie verbinden → Code eintippen.</p><p><b>🗑️ Papierkorb:</b> Gelöschte Termine, Aufgaben, Listen, Rezepte, Erinnerungen, Wecker, Belohnungen und Personen bleiben 30 Tage im Papierkorb (Einstellungen → Sicherung & Papierkorb) und lassen sich mit einem Tipp zurückholen.</p>' },
   { g: 'hilf', k: 'offline', e: '📴', t: 'Offline',
     kw: 'kein internet wlan warten übertragen funkloch',
     b: '<p>Alles bleibt ohne Internet sichtbar. Änderungen werden gemerkt und automatisch übertragen, sobald wieder Internet da ist (oben/links steht dann „x warten“).</p>' },
@@ -30501,18 +30506,20 @@ const Bk = {
     const r = await fetch(this.url('h')); if (!r.ok) throw new Error('Sicherungen nicht erreichbar (' + r.status + ')');
     return Object.entries((await r.json()) || {}).map(([k, h]) => ({ k, ...(h || {}) })).sort((a, b) => (b.at || 0) - (a.at || 0));
   },
-  async load(key) { const r = await fetch(this.url('d/' + key)); if (!r.ok) throw new Error('Sicherung nicht erreichbar (' + r.status + ')'); const s = await r.json(); if (!s) throw new Error('Diese Sicherung ist leer'); return typeof s === 'string' ? JSON.parse(s) : s; },
+  /* „w:…“ = ein Stand aus der zweiten Kopie (86b_ausserhaus.js) */
+  async load(key) { if (String(key).startsWith('w:')) return Weit.load(key.slice(2)); const r = await fetch(this.url('d/' + key)); if (!r.ok) throw new Error('Sicherung nicht erreichbar (' + r.status + ')'); const s = await r.json(); if (!s) throw new Error('Diese Sicherung ist leer'); return typeof s === 'string' ? JSON.parse(s) : s; },
   /* aufbewahrt werden 7 Tage – Nächte genauso wie Sicherungen von Hand und „vor dem Zurückholen“.
      Dazu bleibt aus jedem der letzten 12 Monate die erste Nacht-Sicherung liegen (Monats-Sicherung): Fällt ein Fehler erst nach Wochen auf, gibt es noch einen Stand davor. */
   MONTHS: 12,
-  monthly(l) { const first = {}, from = Dt.addMonths(Dt.today(), -this.MONTHS).slice(0, 7); for (const b of l.slice().sort((x, y) => (x.at || 0) - (y.at || 0))) { if (b.why !== 'auto' || !b.at) continue; const m = Dt.ymd(new Date(b.at)).slice(0, 7); if (m >= from && !first[m]) first[m] = b.k; } return new Set(Object.values(first)); },
+  monthly(l, td = Dt.today()) { const first = {}, from = Dt.addMonths(td, -this.MONTHS).slice(0, 7); for (const b of l.slice().sort((x, y) => (x.at || 0) - (y.at || 0))) { if (b.why !== 'auto' || !b.at) continue; const m = Dt.ymd(new Date(b.at)).slice(0, 7); if (m >= from && !first[m]) first[m] = b.k; } return new Set(Object.values(first)); },
   async prune() {
-    try { const lim = Date.now() - this.KEEP * 864e5, l = await this.list(), keep = this.monthly(l); for (const b of l) if ((!b.at || b.at < lim) && !keep.has(b.k)) { await fetch(this.url('d/' + b.k), { method: 'DELETE' }); await fetch(this.url('h/' + b.k), { method: 'DELETE' }); } } catch (e) { }
+    /* die sieben neuesten Nacht-Sicherungen bleiben in jedem Fall: War das Tablet wochenlang aus oder geht seine Uhr falsch, wäre sonst auf einmal alles „alt“ */
+    try { const lim = Date.now() - this.KEEP * 864e5, l = await this.list(), keep = new Set([...this.monthly(l), ...l.filter(b => b.why === 'auto').slice(0, this.KEEP).map(b => b.k)]); for (const b of l) if ((!b.at || b.at < lim) && !keep.has(b.k)) { await fetch(this.url('d/' + b.k), { method: 'DELETE' }); await fetch(this.url('h/' + b.k), { method: 'DELETE' }); } } catch (e) { }
   },
   /* einmal pro Nacht: das Tablet an der Wand ab 3 Uhr, sonst das erste Handy ab 9 Uhr – wer zuerst kommt, trägt sich ein */
   async tick() {
     if (this.busy || !Store.ready || !D.pk || !navigator.onLine || setting('bkoff', false)) return;
-    const td = Dt.today(), h = new Date().getHours(), last = (setting('bk', null) || {}).d || '';
+    const td = Dt.today(), h = new Date().getHours(), bd = (setting('bk', null) || {}).d || '', last = bd > Dt.add(td, 1) ? '' : bd;      // ein Tag in der Zukunft kommt von einer falsch gehenden Uhr und zählt nicht
     if (isCar() || last >= td || h < (isWall() ? 3 : 9) || !Object.keys(S().mem || {}).length) return;    // das Auto sichert nicht (unterwegs zu viel Daten)
     this.busy = true;
     try { await this.save(td, 'auto'); Store.set('set/bk', { d: td, at: Date.now(), by: D.id || '' }); this.prune(); }
@@ -30529,10 +30536,10 @@ const BK_PARTS = [['cal', 'Termine, Erinnerungen, Wecker, Stundenplan', ['ev', '
    das Malbuch der Kinder, die Ständchen, das Verzeichnis der Zeitraffer-Bilder, die Ausmalbilder aus Fotos, die gemalten Freunde und die Fotos für den Bilder-Zettel (die Bilder selbst sind nicht in der Sicherung; so passt das Verzeichnis immer zu den Bildern) samt der Spielzeit von heute
    und der Aufzeichnung für den Eltern-Bericht */
 const BK_KEEP = ['dev', 'push', 'cam', 'act', 'tr', 'mal', 'pt', 'eb', 'vc', 'vcm', 'tim', 'fs', 'mv', 'gf', 'bz', 'ag', 'gs', 'zr'];
-ACT.bkNow = () => Lock.need('x', async () => { try { toast('Sichere …'); await Bk.save(Bk.key(), 'hand'); toast('Sicherung gespeichert ✓'); if (Sheet.stack.length) ACT.bkList(); } catch (e) { toast(esc(e.message), { bad: true }); } });
+ACT.bkNow = () => Lock.need('x', async () => { try { toast('Sichere …'); await Bk.save(Bk.key(), 'hand'); toast('Sicherung gespeichert ✓'); if (Sheet.stack.length) ACT.bkList(); } catch (e) { toast(esc(e.message), { bad: true }); } Weit.vonHand(); });
 ACT.bkList = () => Lock.need('x', async () => {
   Sheet.closeAll();
-  const sh = Sheet.open({ title: '🛟 Sicherungen', html: '<p class="hint">Jede Nacht wird automatisch gesichert (ohne Fotos). Aufbewahrt werden die letzten 7 Tage – und aus jedem der letzten 12 Monate eine Monats-Sicherung.</p><div class="bkl"><div class="empty sm">Lade …</div></div><div class="row end sticky"><button class="btn ghost" data-act="bkNow">Jetzt sichern</button></div>', wide: UI.wide });
+  const sh = Sheet.open({ title: '🛟 Sicherungen', html: '<p class="hint">Jede Nacht wird automatisch gesichert (ohne Fotos). Aufbewahrt werden die letzten 7 Tage – und aus jedem der letzten 12 Monate eine Monats-Sicherung.</p><div class="bkl"><div class="empty sm">Lade …</div></div><div class="row end"><button class="btn ghost" data-act="bkNow">Jetzt sichern</button></div>' + weitHtml(), wide: UI.wide }); weitKlick(sh);
   const box = $('.bkl', sh.el);
   try {
     const l = await Bk.list();
@@ -30553,7 +30560,7 @@ function bkRestore(key, label) {
       const data = await Bk.load(key); await Bk.save(Bk.key(), 'vor');
       const u = {}, roots = v.all ? [...new Set(Object.keys(S()).concat(Object.keys(data)))].filter(r => !BK_KEEP.includes(r)) : parts.flatMap(p => p[2]);
       for (const r of roots) u[r] = data[r] == null ? null : data[r];
-      if (u.set) u.set = { ...u.set, bk: setting('bk', null) };                        // der Merker „heute schon gesichert“ bleibt – sonst würde die Nacht-Sicherung von heute überschrieben
+      if (u.set) u.set = { ...u.set, bk: setting('bk', null), bw: setting('bw', null) };                        // die Merker „heute schon gesichert“ bleiben – sonst würde die Nacht-Sicherung von heute überschrieben
       Store.upd('', JSON.parse(JSON.stringify(u))); Sheet.closeAll(); Snd.ok(); toast('Zurückgeholt: ' + (v.all ? 'alles' : esc(joinDe(parts.map(p => p[1])))), { ms: 7000 }); Act.log('set', 'hat eine Sicherung zurückgeholt (' + label + ')');
     } catch (x) { toast(esc(x.message), { bad: true }); btn.disabled = false; btn.textContent = 'Zurückholen'; }
   };
@@ -30606,6 +30613,126 @@ V.papierkorb = {
 ACT.trBack = a => Lock.need('x', () => { const x = (S().tr || {})[a.dataset.id]; if (x && Trash.restore(a.dataset.id)) { Snd.ok(); toast('„' + esc(x.t || 'Eintrag') + '“ ist wieder da ✓'); } });
 ACT.trKill = a => Lock.need('x', async () => { const x = (S().tr || {})[a.dataset.id]; if (!x) return; if (await UI.confirm('„' + esc(x.t || 'Eintrag') + '“ endgültig löschen? Das lässt sich nicht rückgängig machen.', { ok: 'Endgültig löschen', danger: true })) Trash.purge([a.dataset.id]); });
 ACT.trEmpty = () => Lock.need('x', async () => { const l = Trash.all(); if (!l.length) return; if (await UI.confirm('Papierkorb leeren? ' + plural(l.length, 'Eintrag wird', 'Einträge werden') + ' endgültig gelöscht.', { ok: 'Leeren', danger: true })) { Trash.purge(l.map(x => x.id)); toast('Papierkorb geleert'); } });
+
+/* ===== Zweite Sicherung „außer Haus“: eine verschlüsselte Kopie bei einem anderen Anbieter =====
+   Die Familiendaten, die Fotos und auch die nächtlichen Sicherungen (86_sicherung.js) liegen beim selben Anbieter. Diese Kopie liegt im Speicher der Zwischenstation – fällt der eine aus, ist beim anderen noch alles da.
+   Verschlüsselt wird hier auf dem Gerät, mit einem Schlüssel aus dem Familiencode (absichtlich langsam gerechnet, damit Durchprobieren nicht lohnt). Der Anbieter sieht weder Inhalt noch Schlüssel. Wer den Familiencode hat, kommt an die Sicherung – auch mit einem ganz neuen Handy.
+   d/<Tag>-<Zufall> = ein Stand der Familiendaten (gepackt) · b/<Name> = ein Foto oder ein Papier (einmal, denn sie ändern sich nicht)
+   set/bw { d Tag, at, by, n Stände, f Fotos gesichert, o noch offen, e Fehler } = was zuletzt war. Aufbewahrt werden 7 Tage und aus jedem der letzten 12 Monate einer.
+   Aufbau eines Pakets: 1 Byte (1 = gepackt), 12 Byte Startwert, dann AES-GCM – der Name gehört mit zur Prüfsumme, so lässt sich nichts vertauschen. */
+const Weit = {
+  TEIL: 2000000, busy: false, _k: null,
+  on() { return !!Push.worker() && !!D.code && !setting('bwoff', false); },
+  st() { const s = setting('bw', null); return s && typeof s === 'object' ? s : {}; },
+  /* Schlüssel und Kennung aus dem Familiencode. Das Ergebnis merkt sich das Gerät – als Schlüssel, der sich nicht wieder auslesen lässt */
+  async schluessel(code = D.code) {
+    if (this._k && this._k.c === code) return this._k; const te = new TextEncoder(), n = 'weit_' + (await sha('familienplaner|weit|' + code)).slice(0, 12), da = code === D.code ? await IDB.get(n).catch(() => null) : null;
+    if (da && da.key && da.id) return this._k = { c: code, key: da.key, id: da.id };
+    const roh = await crypto.subtle.importKey('raw', te.encode('familienplaner|sicher|v1|' + code), 'PBKDF2', false, ['deriveBits']), b = new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: te.encode('familienplaner|ausser-haus|v1'), iterations: 600000 }, roh, 512));
+    const key = await crypto.subtle.importKey('raw', b.slice(0, 32), 'AES-GCM', false, ['encrypt', 'decrypt']), id = b64u(b.slice(32)); if (code === D.code) IDB.put(n, { key, id }).catch(() => { }); return this._k = { c: code, key, id };
+  },
+  async packen(u8, art) { const s = new Blob([u8]).stream().pipeThrough(art ? new CompressionStream('gzip') : new DecompressionStream('gzip')); return new Uint8Array(await new Response(s).arrayBuffer()); },
+  async zu(k, text) {
+    const K = await this.schluessel(), te = new TextEncoder(); let u = te.encode(text), g = 0; if (typeof CompressionStream !== 'undefined' && u.length > 2000) try { const p = await this.packen(u, 1); if (p.length < u.length) { u = p; g = 1; } } catch (e) { }
+    const iv = crypto.getRandomValues(new Uint8Array(12)), ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: te.encode(k) }, K.key, u)), o = new Uint8Array(13 + ct.length); o[0] = g; o.set(iv, 1); o.set(ct, 13); return o;
+  },
+  async auf(k, o, code) {
+    const K = await this.schluessel(code), u = new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: o.subarray(1, 13), additionalData: new TextEncoder().encode(k) }, K.key, o.subarray(13)));
+    return new TextDecoder().decode(o[0] ? await this.packen(u, 0) : u);
+  },
+  /* eine Anfrage: in der ersten Zeile die Angaben, dahinter die Bytes */
+  async ruf(m, bytes, o = {}) {
+    const w = o.w || Push.worker(); if (!w) throw new Error('Die Zwischenstation fehlt'); const K = await this.schluessel(o.code), f = o.fk || D.fk, kopf = JSON.stringify({ f, i: K.id, ...m }) + '\n', ctl = typeof AbortController !== 'undefined' ? new AbortController() : null, t = ctl && setTimeout(() => ctl.abort(), 60000);
+    try {
+      const r = await fetch(w + '/sicher', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: new Blob(bytes ? [kopf, bytes] : [kopf]), signal: ctl ? ctl.signal : undefined }); if (m.a === 'get' && r.ok) return { b: new Uint8Array(await r.arrayBuffer()), of: +r.headers.get('X-Teile') || 1 };
+      let j = {}; try { j = await r.json(); } catch (e) { } if (r.status === 403 && !o.neu) { await fetch(w + '/reg', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ f }) }); return this.ruf(m, bytes, { ...o, neu: 1 }); }      // noch nicht angemeldet: nachholen
+      if (!r.ok || j.err) throw Object.assign(new Error(j.err || 'Die zweite Sicherung antwortet nicht (' + r.status + ')'), { code: j.code }); return j;
+    } finally { t && clearTimeout(t); }
+  },
+  async put(k, text) { const p = await this.zu(k, text), of = Math.max(1, Math.ceil(p.length / this.TEIL)); let r; for (let n = 0; n < of; n++) r = await this.ruf({ a: 'put', k, n, of }, p.subarray(n * this.TEIL, (n + 1) * this.TEIL)); if (!r || r.sz !== p.length) throw new Error('Die Kopie kam nicht ganz an'); return p.length; },
+  async get(k, o = {}) { const a = await this.ruf({ a: 'get', k, n: 0 }, null, o), L = [a.b]; for (let n = 1; n < a.of; n++) L.push((await this.ruf({ a: 'get', k, n }, null, o)).b); const g = new Uint8Array(L.reduce((s, x) => s + x.length, 0)); let i = 0; for (const x of L) { g.set(x, i); i += x.length; } return this.auf(k, g, o.code); },
+  /* die Stände, neueste zuerst: [{ k, at, sz }] */
+  async list(o = {}) { const r = await this.ruf({ a: 'list' }, null, o); return Object.entries(r.l || {}).filter(([k]) => k.startsWith('d/')).map(([k, h]) => ({ k, at: h[0], sz: h[1], why: 'auto' })).sort((a, b) => b.at - a.at); },
+  async load(k, o) { return JSON.parse(await this.get(k, o)); },
+  /* ein Stand der Familiendaten: hinlegen, wieder holen, vergleichen – erst dann gilt er */
+  async stand() {
+    const txt = JSON.stringify(S()), k = 'd/' + Dt.today() + '-' + uid().replace(/[^A-Za-z0-9]/g, '').slice(-5); await this.put(k, txt); if (await this.get(k) !== txt) throw new Error('Die Kopie ließ sich nicht wieder lesen');
+    /* aufräumen nach der Uhr der Zwischenstation, nicht nach der des Geräts (geht die einmal falsch, wäre sonst alles „alt“). Die sieben neuesten bleiben in jedem Fall */
+    const L = await this.list(), um = L.length ? L[0].at : 0, keep = Bk.monthly(L, Dt.ymd(new Date(um))), alt = L.filter((b, i) => i >= 7 && b.at < um - 7 * 864e5 && !keep.has(b.k)).map(b => b.k); if (alt.length) await this.ruf({ a: 'del', ks: alt }); return L.length - alt.length;
+  },
+  /* Fotos und Papiere vergleichen. neu = noch nicht hier · fehlt = beim ersten Anbieter verschwunden, in den Daten aber noch gebraucht · fort = gelöscht und nirgends mehr gebraucht · doch = war als gelöscht gemerkt und ist wieder da.
+     Prospekte, Angebote und die Warenlisten der Läden kommen nicht mit: Die holt sich die App jede Woche neu */
+  async offen() {
+    const r = await fetch(DB_URL + '/k/' + D.pk + '/b.json?shallow=true'); if (!r.ok) throw new Error('Fotos nicht erreichbar (' + r.status + ')'); const d = S(), txt = JSON.stringify(d), kurz = JSON.stringify([d.ag, (d.bz || {}).r]), drin = (s, x) => s.includes('"' + x + '"') || /_\d+$/.test(x) && s.includes('"' + x.replace(/_\d+$/, '') + '"');
+    const alle = Object.keys((await r.json()) || {}), noch = new Set(alle), L = Object.entries((await this.ruf({ a: 'list', b: 1 })).l || {}).map(([k, h]) => [k.slice(2), h]), hat = new Set(L.map(x => x[0])), weg = L.filter(x => !noch.has(x[0]));
+    return { neu: alle.filter(x => /^[\w-]{1,60}$/.test(x) && !hat.has(x) && !drin(kurz, x)), fehlt: weg.filter(x => x[1][1] > 29 && drin(txt, x[0])).map(x => x[0]), fort: weg.filter(x => !drin(txt, x[0])).map(x => 'b/' + x[0]), doch: L.filter(x => x[1][3] && noch.has(x[0])).map(x => 'b/' + x[0]), hat: L.length };
+  },
+  /* so viele auf einmal: das Tablet an der Wand hat Zeit und WLAN, ein Handy macht nur wenig nebenbei und nichts über Mobilfunk */
+  menge() { const c = navigator.connection || {}; if (c.saveData || c.type === 'cellular') return 0; return isWall() ? 30 : 8; },
+  async fotos(max = this.menge(), tag) {
+    const o = await this.offen(); let n = 0, her = 0;
+    for (const id of o.fehlt.slice(0, max)) { const v = await this.get('b/' + id); if (v) { await Blobs.put(id, v); her++; } } if (her) Log.add('Zweite Kopie: ' + plural(her, 'Foto', 'Fotos') + ' zurückgeholt, im Familien-Speicher fehlte' + (her > 1 ? 'n sie' : ' es'));
+    for (const id of o.neu.slice(0, max)) { const r = await fetch(DB_URL + '/k/' + D.pk + '/b/' + id + '.json'); if (!r.ok) break; const v = await r.json(); if (typeof v === 'string') await this.put('b/' + id, /^(Angebote|Regal|Prospekt|Texte) \d\n/.test(v) ? '' : v); n++; if (document.visibilityState !== 'visible' && !isWall()) break; }
+    /* einmal am Tag: Gelöschtes merkt sich die Zwischenstation und wirft es erst weg, wenn es 60 Tage lang niemand gebraucht hat */
+    let w = 0; if (tag && o.fort.length) w = (await this.ruf({ a: 'fort', ks: o.fort.slice(0, 200) })).n || 0; if (o.doch.length) await this.ruf({ a: 'da', ks: o.doch.slice(0, 200) }); return { f: o.hat + n - w, o: Math.max(0, o.neu.length - n) + Math.max(0, o.fehlt.length - her), n, her };
+  },
+  /* einmal am Tag ein Stand, danach in Ruhe die Fotos: das Tablet an der Wand ab 3 Uhr, ohne laufendes Tablet das erste Handy der Eltern ab 9 Uhr */
+  async tick() {
+    if (this.busy || !this.on() || !Store.ready || !navigator.onLine || isCar() || Kids.on() && !isWall() || !Object.keys(S().mem || {}).length || Gast.ich()) return; const s = this.st(), td = Dt.today(), h = new Date().getHours(), wand = isWall() || !Object.values(S().dev || {}).some(d => d && d.ro === 'wall' && Date.now() - (+d.seen || 0) < 864e5), me = M.me();
+    if (!wand || !isWall() && !(me && me.r === 'p') || s.alt === APP_V) return; const sd = s.d > Dt.add(td, 1) ? '' : s.d || '', neu = sd < td && h >= (isWall() ? 3 : 9), rest = s.d && (s.o == null || s.o > 0) && Date.now() - (+s.ft || 0) > 8 * 60000; if (!neu && !rest) return; this.busy = true;
+    try { await this.lauf(neu); } catch (e) { Log.add('Zweite Sicherung: ' + (e.message || e)); Store.upd('set/bw', e.code === 'alt' ? { alt: APP_V } : { e: String(e.message || e).slice(0, 120), et: Date.now(), ft: Date.now() }); } this.busy = false;
+  },
+  async lauf(stand, max) { const u = { by: D.id || '', e: null, et: null, alt: null }; if (stand) { u.n = await this.stand(); u.d = Dt.today(); u.at = Date.now(); } const f = await this.fotos(max, stand); Object.assign(u, { f: f.f, o: f.o, ft: Date.now() }); if (!f.o) u.fa = Date.now(); Store.upd('set/bw', u); return u; },
+  /* alles auf einmal, wenn jemand auf „Jetzt sichern“ tippt */
+  async jetzt(sag) { if (this.busy) throw new Error('Die Sicherung läuft gerade schon'); this.busy = true; try { let u = await this.lauf(true, 25); for (let i = 0; i < 80 && u.o; i++) { sag && sag(u.o); u = await this.lauf(false, 25); } return u; } finally { this.busy = false; } },
+  /* derselbe Knopf wie für die erste Sicherung. Wie weit es ist, steht im Fenster, wenn es noch offen ist */
+  async vonHand() {
+    if (!this.on() || this.busy) return; const z = t => { const h = $('.wt > .hint'); if (h) h.textContent = t; };
+    try { z('Lege die zweite Kopie an …'); const u = await this.jetzt(o => z('Lege die zweite Kopie an … noch ' + plural(o, 'Foto', 'Fotos'))); toast('🏦 Zweite Kopie ist fertig' + (u.o ? ', ' + plural(u.o, 'Foto kommt', 'Fotos kommen') + ' noch' : ''), { ms: 5000 }); } catch (e) { toast(esc(e.message || String(e)), { bad: true, ms: 7000 }); } z(this.satz());
+  },
+  /* Fotos zurückholen, die beim ersten Anbieter fehlen und in den Daten noch vorkommen (das passiert auch jede Nacht von selbst) */
+  async fotosHer(sag) { const L = (await this.offen()).fehlt; let n = 0; for (const id of L) { const v = await this.get('b/' + id); if (v) { await Blobs.put(id, v); n++; } sag && sag(L.length - n); } return n; },
+  satz() {
+    const s = this.st(); if (!Push.worker()) return 'Dafür braucht es die Zwischenstation'; if (setting('bwoff', false)) return 'Ausgeschaltet'; if (s.alt) return 'Die Zwischenstation ist noch zu alt dafür'; if (!s.at) return s.e ? 'Hat noch nicht geklappt: ' + s.e : 'Die erste Kopie entsteht heute Nacht von selbst';
+    return 'Letzte Kopie: ' + Dt.fmt(Dt.ymd(new Date(s.at)), 'rel') + ', ' + Dt.hm(new Date(s.at)) + ' Uhr · ' + plural(s.f || 0, 'Foto und Papier', 'Fotos und Papiere') + (s.o ? ', ' + s.o + ' kommen noch' : '');
+  },
+  alt() { const s = this.st(); return !!s.at && Date.now() - s.at > 4 * 864e5; },
+  /* Die Adresse der Zwischenstation steht in den Familiendaten. Sind die weg, muss das Gerät sie noch kennen */
+  merk() { const w = Push.worker(); if (w && LS.get('fp_zs', '') !== w) LS.set('fp_zs', w); },
+  /* Verbunden, aber der Familien-Speicher ist leer (kein Name, keine Person)? Dann bietet das Gerät die zweite Kopie an */
+  async leer() {
+    if (!D.fk || !D.code || Gast.ich() || Store.status !== 'live' || !Store.ready || S().meta || Object.keys(S().mem || {}).length || $('#setup') || isCar()) return; if (await Store.exists(D.fk).catch(() => true)) return;
+    const k = { fk: D.fk, pk: D.pk }, x = await this.notfall(D.code, k).catch(() => null); if (x && !$('#setup')) { Log.add('Familien-Speicher ist leer, zweite Kopie gefunden'); Setup.rettung(D.code, k, x); }
+  },
+  init() { setTimeout(() => { this.merk(); this.tick(); }, 90000); setInterval(() => { this.merk(); this.tick(); this.leer(); }, 10 * 60000); setTimeout(() => this.leer(), 12000); setTimeout(() => this.merk(), 6000); }
+};
+/* Abschnitt im Fenster „Sicherungen“ */
+const weitHtml = () => '<div class="wt"><h4>🏦 Zweite Kopie bei einem anderen Anbieter</h4><p class="hint">' + esc(Weit.satz()) + '</p><p class="hint">Fällt der Speicher eurer Familie einmal ganz aus, ist hier noch alles da: Termine, Listen, Rezepte, Verträge, Fotos. Verschlüsselt mit eurem Familiencode, lesen kann sie sonst niemand. Der <b>Notfall-Zettel</b> gehört auf Papier: Damit kommt ihr auch mit einem ganz neuen Handy daran.</p>' +
+  (Push.worker() ? F.sw('wtan', !setting('bwoff', false), 'Zweite Kopie anlegen', 'jede Nacht, von selbst') + '<div class="row wrap"><button type="button" class="btn ghost" data-wt="zeig">Kopien ansehen</button><button type="button" class="btn ghost" data-wt="zettel">📄 Notfall-Zettel</button></div><div class="wt-l"></div>' : '') + '</div>';
+function weitKlick(sh) {
+  const box = () => $('.wt-l', sh.el);
+  sh.el.addEventListener('change', e => { if (e.target.name === 'wtan') Store.set('set/bwoff', e.target.checked ? null : true); });
+  sh.el.addEventListener('click', async e => {
+    const b = e.target.closest('[data-wt]'); if (!b) return; const w = b.dataset.wt;
+    if (w === 'zeig') { box().innerHTML = '<div class="empty sm">Lade …</div>'; try { const L = await Weit.list(); box().innerHTML = (L.length ? L.map(x => '<button type="button" class="mrow bkrow" data-w="' + esc(x.k) + '"><span class="te sm">🏦</span><div class="mrow-t"><b>' + Dt.fmt(Dt.ymd(new Date(x.at)), 'rel') + ', ' + Dt.hm(new Date(x.at)) + ' Uhr</b><small>' + Math.max(1, Math.round(x.sz / 1024)) + ' KB, verschlüsselt</small></div>' + ic('r') + '</button>').join('') : '<div class="empty sm">Noch keine Kopie.</div>') + (L.length ? '<button type="button" class="btn ghost" data-wt="her">Fehlende Fotos zurückholen</button>' : ''); } catch (x) { box().innerHTML = '<div class="empty sm">' + esc(x.message || String(x)) + '</div>'; } }
+    if (w === 'zettel') return weitZettel();
+    if (w === 'her') { b.disabled = true; try { const n = await Weit.fotosHer(o => { b.textContent = 'Noch ' + o + ' …'; }); toast(n ? '✓ ' + plural(n, 'Foto', 'Fotos') + ' zurückgeholt' : '✓ Es fehlt keins'); } catch (x) { toast(esc(x.message || String(x)), { bad: true }); } b.disabled = false; b.textContent = 'Fehlende Fotos zurückholen'; }
+  });
+  sh.el.addEventListener('click', e => { const r = e.target.closest('.wt-l .bkrow'); if (r) bkRestore('w:' + r.dataset.w, $('.mrow-t b', r).textContent); });
+}
+/* Notfall-Zettel: alles, was man braucht, wenn kein Gerät mehr da ist. Zum Ausdrucken oder Abschreiben, nicht zum Verschicken */
+function weitZettel() {
+  const adr = (location.origin + location.pathname.replace(/index\.html$/, '')).replace(/^https?:\/\//, '').replace(/\/$/, ''), st = Push.worker().replace(/^https:\/\//, ''), code = D.code.slice(0, 4) + '-' + D.code.slice(4);
+  const wie = ['Diese Seite öffnen: ' + adr, '„Mit meiner Familie verbinden“ antippen und den Familiencode eintippen.', 'Kennt die App den Code nicht mehr: „Der Code stimmt, aber die Daten sind weg?“ antippen und die Adresse der Zwischenstation eintragen.'], acht = 'Mit dem Familiencode kann jeder eure Daten lesen. Bewahrt den Zettel auf wie einen Hausschlüssel, zum Beispiel bei euren Papieren. Nicht fotografieren, nicht verschicken.';
+  const s = Sheet.open({ title: '📄 Notfall-Zettel', html: '<div class="wt-z"><p>Alle Geräte weg oder alle Daten weg? So kommt ihr wieder an alles heran:</p><ol>' + wie.map(x => '<li>' + esc(x) + '</li>').join('') + '</ol><div class="wt-c"><small>Familiencode</small><b>' + esc(code) + '</b></div><div class="wt-c k"><small>Zwischenstation</small><b>' + esc(st) + '</b></div><p class="hint">' + esc(acht) + '</p></div><div class="row end sticky"><button type="button" class="btn pri" data-x="d">🖨️ Ausdrucken</button></div>' });
+  $('[data-x="d"]', s.el).onclick = () => Prn.show([0], 0, { cvs: vtBlatt([{ t: 'Notfall-Zettel Familienplaner', h: 1 }, { g: 20 }, { t: 'Alle Geräte weg oder alle Daten weg? So kommt ihr wieder an alles heran:' }, { g: 10 }, ...wie.flatMap((x, i) => [{ t: (i + 1) + '. ' + x }, { g: 8 }]), { g: 26 }, { t: 'Familiencode: ' + code, h: 1 }, { g: 12 }, { t: 'Zwischenstation: ' + st, h: 1 }, { g: 32 }, { t: acht }], 'Notfall-Zettel · ' + tagLang(Dt.today())), name: 'Notfall-Zettel', hoch: 1 });
+}
+/* Notfall: Der Familiencode stimmt, aber beim ersten Anbieter ist nichts mehr. Dann aus der zweiten Kopie alles neu anlegen */
+Weit.notfall = async function (code, k, w = LS.get('fp_zs', '') || Push.worker()) { if (!w) return null; const o = { w, code, fk: k.fk }, L = await this.list(o); return L.length ? { o, L } : null; };
+Weit.aufbauen = async function (x, k, sag) {
+  sag('Hole die Daten …'); const d = await this.load(x.L[0].k, x.o); const r = await fetch(DB_URL + '/k/' + k.fk + '.json', { method: 'PUT', body: JSON.stringify(d) }); if (!r.ok) throw new Error('Der Speicher nimmt die Daten nicht an (' + r.status + ')');
+  const B = Object.keys((await this.ruf({ a: 'list', b: 1 }, null, x.o)).l || {}); let n = 0; let f = 0; for (const b of B) { sag('Hole Fotos … ' + ++n + ' von ' + B.length); try { const v = await this.get(b, x.o); if (v && !(await fetch(DB_URL + '/k/' + k.pk + '/b/' + b.slice(2) + '.json', { method: 'PUT', body: JSON.stringify(v) })).ok) f++; } catch (e) { f++; Log.add('Foto ' + b + ': ' + (e.message || e)); } } return f;      // was hier nicht ankam, holt die nächste Nacht nach
+};
 
 /* ===== Notfall- und Babysitter-Karte: Notrufnummern, unsere Adresse, wen man erreicht, was die Kinder brauchen, Gäste-WLAN =====
    Lesen darf jeder (dafür ist die Karte da), ändern nur die Eltern. Am Handy sind alle Nummern zum Antippen. */
@@ -37255,6 +37382,8 @@ const Zs = {
     else if (!bd) add('bk', 0, '🛟', 'Sicherung', 'Noch keine – die erste entsteht in der nächsten Nacht.');
     else if (age <= 2) add('bk', 0, '🛟', 'Sicherung', 'Zuletzt ' + (age === 0 ? 'heute' : age === 1 ? 'gestern' : 'vorgestern') + (bk.at ? ' um ' + Dt.hm(new Date(bk.at)) + ' Uhr' : '') + '. Aufbewahrt: 7 Tage und 12 Monats-Sicherungen.', { fix: ['Ansehen', 'bkList'] });
     else add('bk', age >= 4 ? 2 : 1, '🛟', 'Sicherung', 'Die letzte Sicherung ist ' + age + ' Tage alt. Sie läuft nachts am Wand-Tablet (sonst am ersten Handy des Tages) – ist das Tablet aus?', { fam: 1, fix: ['Jetzt sichern', 'bkNow'] });
+    /* zweite Kopie bei einem anderen Anbieter */
+    { const s = Weit.st(), tg = s.at ? Math.floor((now - s.at) / 864e5) : 0; if (w) add('bw', tg >= 14 ? 2 : s.at && Weit.alt() || !s.at && s.e || setting('bwoff', false) ? 1 : 0, '🏦', 'Zweite Kopie', tg >= 4 && !setting('bwoff', false) ? 'Die zweite Kopie ist ' + tg + ' Tage alt' + (s.e ? ' (' + s.e + ')' : '') + '. Ein Tipp auf „Ansehen“, dann auf „Jetzt sichern“.' : Weit.satz() + '.', { fix: ['Ansehen', 'bkList'], ...(tg >= 14 ? { fam: 1 } : {}) }); }
     /* kleiner Gerätespeicher */
     const use = this.lsUse(), pct = Math.round(use / ZS_LS_MAX * 100);
     if (this.lsFail && now - this.lsFail < 6 * 3600e3) add('mem', 2, '📱', 'Speicher auf diesem Gerät', 'Der kleine Gerätespeicher ist voll (' + pct + ' %). Die App läuft weiter, merkt sich aber nicht mehr alles für den Start ohne Netz.', { fix: ['Verbindung', 'syncInfo'] });
@@ -41427,25 +41556,40 @@ const Setup = {
     Store.init(); Store.set('', init); Store.ready = true;
     this.done(true);
   },
-  joinScreen(pre, err) {
-    const el = this.frame('<h2>Mit Familie verbinden</h2><p>Gib den Familiencode ein. Du findest ihn am Tablet unter <b>Mehr → Einstellungen → Handys verbinden</b>.</p><input class="inp huge code" id="jc" maxlength="9" placeholder="ABCD-2345" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" value="' + esc(pre ? pre.slice(0, 4) + '-' + pre.slice(4) : '') + '">' + (err ? '<p class="err">' + esc(err) + '</p>' : '') + '<div class="row end"><button class="btn ghost" data-x="back">Zurück</button><button class="btn pri" data-x="go">Verbinden</button></div>');
+  /* weg = zu diesem Code liegt beim Familien-Speicher nichts: Dann lässt sich auch nach der zweiten Kopie fragen */
+  joinScreen(pre, err, weg) {
+    const el = this.frame('<h2>Mit Familie verbinden</h2><p>Gib den Familiencode ein. Du findest ihn am Tablet unter <b>Mehr → Einstellungen → Handys verbinden</b>.</p><input class="inp huge code" id="jc" maxlength="9" placeholder="ABCD-2345" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" value="' + esc(pre ? pre.slice(0, 4) + '-' + pre.slice(4) : '') + '">' + (err ? '<p class="err">' + esc(err) + '</p>' : '') + '<div class="row end"><button class="btn ghost" data-x="back">Zurück</button><button class="btn pri" data-x="go">Verbinden</button></div>' +
+      (weg ? '<details class="su-weg"><summary>Der Code stimmt, aber die Daten sind weg?</summary><p>Dann hol sie aus eurer zweiten Kopie. Dafür braucht es die Adresse eurer Zwischenstation. Sie steht auf eurem Notfall-Zettel und endet meist auf <b>workers.dev</b>.</p><input class="inp" id="jw" placeholder="….workers.dev" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" value="' + esc(LS.get('fp_zs', '').replace(/^https:\/\//, '')) + '"><button class="btn ghost" data-x="weit">Zweite Kopie suchen</button></details>' : ''));
     const inp = $('#jc', el); setTimeout(() => inp.focus(), 100);
     inp.oninput = () => { const c = cleanCode(inp.value).slice(0, 8); inp.value = c.length > 4 ? c.slice(0, 4) + '-' + c.slice(4) : c; };
     inp.onkeydown = e => { if (e.key === 'Enter') $('[data-x="go"]', el).click(); };
-    el.onclick = e => { const x = e.target.closest('[data-x]'); if (!x) return; if (x.dataset.x === 'back') this.welcome(); if (x.dataset.x === 'go') this.join(cleanCode(inp.value), x); };
+    el.onclick = e => { const x = e.target.closest('[data-x]'); if (!x) return; if (x.dataset.x === 'back') this.welcome(); if (x.dataset.x === 'go') this.join(cleanCode(inp.value), x); if (x.dataset.x === 'weit') this.suche(cleanCode(inp.value), $('#jw', el).value, x); };
   },
   async join(code, btn) {
     if (code.length !== 8 || [...code].some(c => !ALPHA.includes(c))) { this.joinScreen(code, 'Der Code hat 8 Zeichen (Buchstaben und Ziffern, ohne 0, 1, I, L, O).'); return; }
     if (btn) { btn.disabled = true; btn.textContent = 'Verbinde …'; } else this.frame('<div class="su-logo">' + LOGO + '</div><h2>Verbinde mit deiner Familie …</h2><div class="spin"></div>');
     const k = await keysFor(code); let ok;
     try { ok = await Store.exists(k.fk); } catch (e) { this.joinScreen(code, 'Keine Verbindung zum Server. Bitte Internet prüfen und nochmal versuchen.'); return; }
-    if (!ok) { this.joinScreen(code, 'Diesen Familiencode gibt es nicht. Bitte nochmal vom Tablet abschreiben.'); return; }
+    if (!ok) { const x = await Weit.notfall(code, k).catch(() => null); if (x) return this.rettung(code, k, x); this.joinScreen(code, 'Diesen Familiencode gibt es nicht. Bitte nochmal vom Tablet abschreiben.', true); return; }
     if (D.fk && D.fk !== k.fk) { Store.close(); LS.del('fp_s_' + D.fk); LS.del('fp_q_' + D.fk); LS.del('fp_sbig_' + D.fk); IDB.del('st_' + D.fk); LS.del(Sym.KEY); }
     Object.assign(D, { code, fk: k.fk, pk: k.pk }); saveDev();
     Store.init(); Store.connect();
     for (let i = 0; i < 60 && !Store.ready; i++) await sleep(250);
     Sym.apply();                                                          // das Symbol der Familie gilt schon jetzt – bevor jemand „Zum Home-Bildschirm“ antippt
     this.who();
+  },
+  /* Notfall: Der Familien-Speicher ist leer. Mit Familiencode und Adresse der Zwischenstation die zweite Kopie suchen */
+  async suche(code, adr, btn) {
+    const w = 'https://' + String(adr || '').trim().replace(/^https?:\/\//i, '').replace(/\/.*$/, '').toLowerCase(); if (!/^https:\/\/[a-z0-9.-]+\.[a-z]{2,}$/.test(w)) return toast('Bitte die Adresse eintragen, zum Beispiel name.workers.dev', { bad: true }); btn.disabled = true; btn.textContent = 'Suche …';
+    try { const k = await keysFor(code), x = await Weit.notfall(code, k, w); if (x) { LS.set('fp_zs', w); return this.rettung(code, k, x); } toast('Zu diesem Code liegt dort keine Kopie. Bitte Code und Adresse prüfen.', { bad: true, ms: 7000 }); } catch (e) { toast(esc(e.message || String(e)), { bad: true, ms: 7000 }); } btn.disabled = false; btn.textContent = 'Zweite Kopie suchen';
+  },
+  rettung(code, k, x) {
+    const wann = b => Dt.fmt(Dt.ymd(new Date(b.at)), 'rel') + ', ' + Dt.hm(new Date(b.at)) + ' Uhr', el = this.frame('<div class="su-logo">' + LOGO + '</div><h2>Eure zweite Kopie ist da</h2><p>Im Familien-Speicher liegt zu diesem Code nichts mehr. In der zweiten Kopie ist noch alles, auch die Fotos.</p><label class="lbl">Welcher Stand?<select class="inp" id="rst">' + x.L.slice(0, 20).map((b, i) => '<option value="' + i + '">' + wann(b) + '</option>').join('') + '</select></label><p class="hint">Der neueste ist meistens richtig. Danach ist für alle Geräte wieder alles da.</p><div class="row end"><button class="btn ghost" data-x="back">Abbrechen</button><button class="btn pri" data-x="go">Wiederherstellen</button></div>');
+    el.onclick = async e => {
+      const b = e.target.closest('[data-x]'); if (!b) return; if (b.dataset.x === 'back') return D.fk === k.fk ? this.close() : this.joinScreen(code); b.disabled = true;
+      try { await Weit.aufbauen({ ...x, L: [x.L[+$('#rst', el).value || 0]] }, k, t => { b.textContent = t; }); if (D.fk === k.fk) { toast('✓ Alles ist wieder da', { ms: 7000 }); return setTimeout(() => location.reload(), 1500); } this.join(code); }
+      catch (err) { b.disabled = false; b.textContent = 'Wiederherstellen'; toast(esc(err.message || String(err)), { bad: true, ms: 8000 }); }
+    };
   },
   who() {
     /* im Browser eines Autos (Tesla) gibt es keine Auswahl: dort läuft immer die ruhige Auto-Ansicht */
@@ -41511,7 +41655,7 @@ function start() {
   Act.init(); AppleIn.init(); Cam.init(); Ton.init(); Netz.init(); Tts.init(); Acc.init(); CamDash.init(); Talk.init(); Rec.init(); Sym.init();
   const v = D.start || 'heute'; UI.go(v === 'einkauf' || V[v] ? v : 'heute'); Frisch.zurueck();
   Store.connect(); Store.watch(); Alerts.init(); Idle.init(); Wake.sync();
-  Sperre.init(); Voll.init(); Halt.init(); Kids.init(); Zoom.init(); Cmd.init(); Muell.init(); Bell.init(); Auge.init(); Ruf.init(); Gast.init(); Tim.init(); Fern.init(); Gf.init(); Mit.init(); Bk.init(); Wk.init(); Ang.init(); Frisch.init(); setTimeout(() => PlanEk.start(), 5000);
+  Sperre.init(); Voll.init(); Halt.init(); Kids.init(); Zoom.init(); Cmd.init(); Muell.init(); Bell.init(); Auge.init(); Ruf.init(); Gast.init(); Tim.init(); Fern.init(); Gf.init(); Mit.init(); Bk.init(); Weit.init(); Wk.init(); Ang.init(); Frisch.init(); setTimeout(() => PlanEk.start(), 5000);
   Store.on(p => { if (p && p[0] !== '#') { Push.sync(); if (p === '/' || /^cal/.test(p)) Ext.refresh(); } });
   setTimeout(() => { Wx.refresh(); Ext.refresh(); devBeat(true); Push.sync(true); if (Push.worker() && D.pushOn) Push.reg(); }, 1500);
   /* Mitteilungs-Anmeldung prüfen: nach dem Start und am Tablet alle 6 Stunden (abgelaufene Anmeldungen erneuern sich selbst) */
