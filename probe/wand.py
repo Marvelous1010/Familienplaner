@@ -140,5 +140,32 @@ s = adb('cat /data/data/%s/shared_prefs/lampen.xml' % PK); a = json.dumps(http('
 leer(); adb('kill -9 ' + adb('pidof ' + PK)); time.sleep(4); t = bis(vorn, 90, 3); time.sleep(16); n0 = {l['n']: l['anmeldungen'] for l in http('GET', st + '/stand')['l']}; d = wunsch('Leselampe', on=False); pruef('Lampen: nach einem Absturz ohne neues Passwort', d is not None and not lampe('Leselampe')['z']['device_on'], (t, d, n0)); w = http('GET', st + '/stand'); pruef('Lampen: keine falsche Nummer, kein Unsinn', not w['unsinn'] and 'FEHLER' not in json.dumps(w), [p for l in w['l'] for p in l['protokoll'] if p[0] == 'FEHLER'][:3] + w['unsinn'])
 http('PATCH', DB + '.json', {'set/tp': None}); http('DELETE', DB + '/sh.json'); time.sleep(12); z = versuch('Planer.stand()', 6); pruef('Lampen: am Handy getrennt, Konto auch hier weg', '"tapo":false' in str(z), str(z)[-80:]); [sag('   ', x[-170:]) for x in log().split('\n') if 'Lampe' in x or 'Such' in x][-12:]
 
+#@augen
+# ---- Kameras im WLAN testen: suchen, Code eintippen, Bild, Messwerte, Bewegung, falscher Code ----
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(sys.argv[0])))); import kamera, threading, http.server
+KB = os.path.join(os.path.dirname(os.path.abspath(sys.argv[0])), 'kamerabild'); kamera.start(KB, 8554, '264'); kamera.start(KB, 8555, '265', True)
+class O(http.server.BaseHTTPRequestHandler):
+    def do_POST(s): s.rfile.read(int(s.headers['Content-Length'])); b = b'<e:Envelope><e:Body><tds:GetSystemDateAndTimeResponse><tds:SystemDateAndTime/></tds:GetSystemDateAndTimeResponse></e:Body></e:Envelope>'; s.send_response(200); s.send_header('Content-Length', str(len(b))); s.end_headers(); s.wfile.write(b)
+    def log_message(s, *a): pass
+threading.Thread(target=http.server.ThreadingHTTPServer(('0.0.0.0', 8580), O).serve_forever, daemon=True).start()
+def baum(): adb('rm -f /sdcard/u.xml'); adb('uiautomator dump /sdcard/u.xml', 25); return adb('cat /sdcard/u.xml')
+def texte(): return ' | '.join(x for x in re.findall(r'text="([^"]+)"', baum()))
+def tipp(t, n=0):
+    for _ in range(3):
+        m = re.findall(r'(?:text|hint)="[^"]*%s[^"]*"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"' % t, baum())
+        if len(m) > n: a = [int(v) for v in m[n]]; adb('input tap %d %d' % ((a[0] + a[2]) // 2, (a[1] + a[3]) // 2)); time.sleep(1.5); return True
+        time.sleep(2)
+    sag('nicht gefunden:', t); return False
+def code(name, c):      # das Feld für den Code hat schon den Zeiger
+    time.sleep(1); adb('input text ' + c); adb('input keyevent 61' if False else 'input keyevent 0'); z = tipp('Verbinden') or tipp('VERBINDEN'); time.sleep(6); return z
+versuch("Planer.augen(JSON.stringify({ a: 'test', k: 'falsch' }))", 6); time.sleep(3); pruef('ohne Losungswort geht das Fenster nicht auf', 'im WLAN testen' not in texte())
+leer(); versuch("(Tp.losung().then(k => Planer.augen(JSON.stringify({ a: 'test', k }))), 1)", 6); t = bis(lambda: '10.0.2.2' in texte(), 60, 2); bild('20_gefunden'); z = texte(); pruef('findet die Kamera im Netz', t is not None and 'Code eingeben' in z, (t, z)); zeile(6)
+tipp('Antippen und Code'); bild('21_code'); code('', 'FALSCH'); z = texte(); bild('22_falsch'); pruef('falscher Code: verständlich gesagt und nur einmal versucht', 'Der Code passt nicht' in z and kamera.FALSCH.get(8554) == 1, (kamera.FALSCH, z)); time.sleep(8); pruef('versucht es nicht von selbst weiter', kamera.FALSCH.get(8554) == 1, kamera.FALSCH)
+tipp('Der Code passt nicht'); code('', 'probex'); t = bis(lambda: 'Erstes Bild nach' in texte(), 30, 2); time.sleep(6); z = texte(); bild('23_bild'); pruef('richtiger Code: das Bild läuft (H.264)', t is not None and '640 × 360' in z and 'H.264' in z, z); pruef('fragt nach Bewegung im WLAN und zweiter Linse', 'selbst im WLAN: ja' in z and 'einzeln: nein' in z, z); pruef('sieht Bewegung im Bild', 'Bewegung' in z and '⚡' in z or 'grün' in z, z[-300:])
+tipp('Adresse eintippen'); adb('input text 10.0.2.2:8555'); tipp('Weiter') or tipp('WEITER'); time.sleep(3); tipp('Antippen und Code'); code('', 'PROBEX'); t = bis(lambda: 'H.265' in texte(), 30, 2); time.sleep(7); z = texte(); bild('24_zwei'); pruef('zweite Kamera daneben (H.265, ohne Angaben vorab)', t is not None and z.count('Erstes Bild nach') == 2, z)
+tipp('flüssig'); time.sleep(12); z = texte(); bild('25_scharf'); pruef('scharfes Bild', z.count('1920 × 1080') == 2, z); q = adb('run-as %s cat shared_prefs/augen.xml' % PK); pruef('Codes liegen nur verschlossen auf dem Tablet', 'map' in q and 'PROBEX' not in q.upper().replace('PROBEX@', '') and '10.0.2.2' in q, q[:200])
+tipp('Schließen'); time.sleep(3); z = versuch('JSON.stringify([D.id, Store.ready])', 10); n = len(kamera.PROTOKOLL); time.sleep(6); pruef('geschlossen: der Planer ist wieder da, kein Strom mehr', 'true' in str(z) and 'im WLAN testen' not in texte() and len(kamera.PROTOKOLL) == n, z)
+versuch("(Tp.losung().then(k => Planer.augen(JSON.stringify({ a: 'test', k }))), 1)", 6); t = bis(lambda: 'Erstes Bild nach' in texte(), 60, 2); bild('26_wieder'); pruef('beim nächsten Mal ist der Code noch da', t is not None, (t, texte())); tipp('Schließen'); q = log(); sag(q[-2500:]); pruef('kein Absturz', 'FATAL' not in q); pruef('kein Code im Protokoll', 'PROBEX' not in sh('adb logcat -d').upper().replace('INPUT TEXT PROBEX', ''))
+
 #@ENDE
 r = sh('adb logcat -d -b crash'); pruef('auch danach kein Absturz', PK not in r, r[-900:] if PK in r else ''); sag('GUT %d, SCHLECHT %d %s' % (len(gut), len(schlecht), schlecht))

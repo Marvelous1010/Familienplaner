@@ -189,7 +189,7 @@ public class Haupt extends Activity {
   @Override protected void onStop() { super.onStop(); if (!gegangen && !bildschirm()) oben = true; if (!wachAn && !wand) { web.onPause(); web.pauseTimers(); } }
   @Override protected void onStart() { super.onStart(); an(); }
   private void an() { if (web != null) { web.resumeTimers(); web.onResume(); } }
-  @Override protected void onDestroy() { if (offen == this) offen = null; br.zu(); rahmen.removeAllViews(); web.destroy(); super.onDestroy(); }
+  @Override protected void onDestroy() { Augen.weg(); if (offen == this) offen = null; br.zu(); rahmen.removeAllViews(); web.destroy(); super.onDestroy(); }
 
   /** Zurück: schließt in der Seite das oberste Fenster. Aus dem Kids-Modus und am Tablet an der Wand führt der Knopf nicht hinaus */
   @Override public void onBackPressed() { zurueck(); }

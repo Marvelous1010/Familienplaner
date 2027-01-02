@@ -96,6 +96,9 @@ final class Bruecke {
   /** Tapo-Lampen im eigenen WLAN: ein Auftrag der Seite, { i Nummer, a: konto | suche | frage | weg, … }. Die Antwort kommt als PlanerApp('tapo', …) – was die Seite darf und was sie nie zu sehen bekommt, steht in Lampen.java */
   @JavascriptInterface public void tapo(String j) { Lampen.von(a).auftrag(a, j); }
 
+  /** Kameras direkt im eigenen WLAN: öffnet das Testfenster der App, die Codes bleiben dort (Augen.java) */
+  @JavascriptInterface public void augen(String j) { Augen.auftrag(a, j); }
+
   @JavascriptInterface public void wach(boolean an) { a.wach(an); }
   /** Haustür, Wecker, Timer: den Planer nach vorn holen und den Bildschirm einschalten. Gibt es nur am Tablet an der Wand. nurDunkel: nicht, wenn gerade jemand etwas anderes anschaut */
   @JavascriptInterface public void vor(String warum, boolean nurDunkel) { if (nurDunkel && a.bildschirm()) return; Wache.vor(a, String.valueOf(warum).replaceAll("[^\\wäöüÄÖÜß -]", "")); }
