@@ -62,7 +62,7 @@ raum = {'meta': {'name': 'Oma', 'v': 1, 'at': jetzt}, 'mem': {'papa': {'n': 'Pap
 http('PUT', DB + '.json', raum); tunnel(); sag(sh('adb install -r -t ' + sys.argv[2]))
 paket = base64.urlsafe_b64encode(json.dumps({'fp_dev': json.dumps({'id': 'omahandy', 'code': '', 'fk': OK, 'pk': 'P' * 43, 'ro': 'oma', 'm': 'oma', 'omOk': 1, 'v11': 1, 'idle': 0, 'theme': 'light'})}).encode()).decode().rstrip('='); leer()
 sag(adb("am start -a android.intent.action.VIEW -d 'familienplaner://umzug?d=%s' %s" % (paket, PK))); time.sleep(22); bild('1_umzug')
-z = versuch("JSON.stringify([D.id, D.ro, D.m, D.fk.length, Huelle.da, Gast.ich(), Ruf.can(), Huelle.nr, innerWidth, innerHeight, screen.width, screen.height, navigator.userAgent])"); pruef('umgezogen: In der App ist es dieselbe Oma', '"omahandy","oma","oma",43,true,true,true,6' in str(z), z)
+z = versuch("JSON.stringify([D.id, D.ro, D.m, D.fk.length, Huelle.da, Gast.ich(), Ruf.can(), Huelle.nr, innerWidth, innerHeight, screen.width, screen.height, navigator.userAgent])"); pruef('umgezogen: In der App ist es dieselbe Oma', '"omahandy","oma","oma",43,true,true,true,7' in str(z), z)
 z = versuch("(() => { const e = document.querySelector('.hu-voll'); return e ? e.innerText.replace(/\\s+/g, ' ') : 'kein Fenster'; })()", 8); pruef('Erlaubnisse in Omas Worten, ohne „Über anderen Apps“', 'Die App ist da' in str(z) and 'Handy' in str(z) and 'Über anderen Apps' not in str(z) and 'Tablet' not in str(z), str(z)[:400])
 z0 = versuch('Planer.stand()', 6); sag('Stand vorher', z0); voll0 = '"voll":true' in str(z0)
 for p in ('CAMERA', 'RECORD_AUDIO', 'POST_NOTIFICATIONS'): adb('pm grant %s android.permission.%s' % (PK, p))
@@ -76,9 +76,9 @@ z = versuch("document.querySelector('#view').innerText.replace(/\\s+/g, ' ')", 6
 d = None
 for _ in range(10):
     d = http('GET', DB + '/dev/omahandy.json') or {}
-    if d.get('hu') == 6 and (d.get('hz') or {}).get('an') == 1 and http('GET', DB + '/push/subs/omahandy.json') is None: break
+    if d.get('hu') == 7 and (d.get('hz') or {}).get('an') == 1 and http('GET', DB + '/push/subs/omahandy.json') is None: break
     time.sleep(2)
-pruef('in ihrem Bereich steht: Hier läuft die App (die Anmeldung des Browsers ist weg)', d.get('hu') == 6 and (d.get('hz') or {}).get('an') == 1 and not (d.get('hz') or {}).get('f') and http('GET', DB + '/push/subs/omahandy.json') is None, (d, http('GET', DB + '/push/subs.json')))
+pruef('in ihrem Bereich steht: Hier läuft die App (die Anmeldung des Browsers ist weg)', d.get('hu') == 7 and (d.get('hz') or {}).get('an') == 1 and not (d.get('hz') or {}).get('f') and http('GET', DB + '/push/subs/omahandy.json') is None, (d, http('GET', DB + '/push/subs.json')))
 z = sh("adb shell dumpsys window | grep -iE 'statusBars.*visible=|type=statusBars' | head -3"); sag('Leisten', z[:300])
 
 klingelt('4 App offen')

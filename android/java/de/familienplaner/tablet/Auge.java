@@ -3,6 +3,8 @@ package de.familienplaner.tablet;
 import android.graphics.Bitmap;
 import android.graphics.SurfaceTexture;
 import android.media.MediaCodec;
+import android.media.MediaCodecInfo;
+import android.media.MediaCodecList;
 import android.media.MediaFormat;
 import android.os.Build;
 import android.os.Handler;
@@ -13,6 +15,8 @@ import android.view.Surface;
 import android.view.TextureView;
 
 import java.nio.ByteBuffer;
+import java.util.ArrayList;
+import java.util.List;
 
 /** Ein Live-Bild einer Kamera aus dem eigenen WLAN: holen (Rtsp), entpacken lassen (das kann das Tablet selbst) und zeigen. Dazu sieht es nach, ob sich im Bild etwas bewegt */
 final class Auge implements Rtsp.Hoerer, TextureView.SurfaceTextureListener {
@@ -40,13 +44,20 @@ final class Auge implements Rtsp.Hoerer, TextureView.SurfaceTextureListener {
     int[] g = Rtsp.groesse(h265, sps); if (g == null || g[0] < 16 || g[1] < 16) g = new int[]{1920, 1080}; breite = g[0]; hoehe = g[1]; art = h265 ? "H.265" : "H.264";
     try {
       synchronized (this) {
-        if (zu) return; String mime = h265 ? "video/hevc" : "video/avc"; MediaFormat f = MediaFormat.createVideoFormat(mime, g[0], g[1]); f.setInteger(MediaFormat.KEY_MAX_INPUT_SIZE, Math.max(1 << 20, g[0] * g[1])); if (Build.VERSION.SDK_INT >= 30) f.setInteger(MediaFormat.KEY_LOW_LATENCY, 1); if (Build.VERSION.SDK_INT >= 23) f.setInteger(MediaFormat.KEY_PRIORITY, 0);
-        if (h265) f.setByteBuffer("csd-0", ByteBuffer.wrap(Krypto.zu(S, vps, S, sps, S, pps))); else { f.setByteBuffer("csd-0", ByteBuffer.wrap(Krypto.zu(S, sps))); f.setByteBuffer("csd-1", ByteBuffer.wrap(Krypto.zu(S, pps))); }
-        c = MediaCodec.createDecoderByType(mime); c.configure(f, flaeche, null, 0); c.start(); offen = true; wartet = false;
+        if (zu) return; String mime = h265 ? "video/hevc" : "video/avc"; Exception e = null;
+        for (String n : werke(mime)) for (int sparsam = 0; sparsam < 2 && c == null; sparsam++) {      // jedes Tablet hat andere Bausteine dafür: nehmen, was wirklich anläuft
+          MediaFormat f = MediaFormat.createVideoFormat(mime, g[0], g[1]); if (sparsam == 0) { f.setInteger(MediaFormat.KEY_MAX_INPUT_SIZE, Math.max(1 << 20, g[0] * g[1])); if (Build.VERSION.SDK_INT >= 30) f.setInteger(MediaFormat.KEY_LOW_LATENCY, 1); if (Build.VERSION.SDK_INT >= 23) f.setInteger(MediaFormat.KEY_PRIORITY, 0); }
+          if (h265) f.setByteBuffer("csd-0", ByteBuffer.wrap(Krypto.zu(S, vps, S, sps, S, pps))); else { f.setByteBuffer("csd-0", ByteBuffer.wrap(Krypto.zu(S, sps))); f.setByteBuffer("csd-1", ByteBuffer.wrap(Krypto.zu(S, pps))); }
+          MediaCodec y = null; try { y = n.isEmpty() ? MediaCodec.createDecoderByType(mime) : MediaCodec.createByCodecName(n); y.configure(f, flaeche, null, 0); y.start(); c = y; Log.i(Ein.TAG, "Auge: " + art + " mit " + y.getName()); } catch (Exception x) { e = x; Log.i(Ein.TAG, "Auge: " + n + "/" + sparsam + " geht nicht: " + x.getMessage()); if (y != null) y.release(); }
+        }
+        if (c == null) throw e == null ? new IllegalStateException("kein Baustein") : e; offen = true; wartet = false;
       }
       final MediaCodec x = c; aus = new Thread(() -> zeige(x), "planer-auge-bild"); aus.setDaemon(true); aus.start();
     } catch (Exception e) { Log.w(Ein.TAG, "Auge: " + e); fehler("nichtspielen"); r.zu(); }
   }
+
+  /** erst der übliche Baustein, dann alle anderen, die dieses Format können */
+  private static List<String> werke(String mime) { List<String> l = new ArrayList<>(); l.add(""); try { for (MediaCodecInfo i : new MediaCodecList(MediaCodecList.REGULAR_CODECS).getCodecInfos()) if (!i.isEncoder()) for (String t : i.getSupportedTypes()) if (t.equalsIgnoreCase(mime) && !i.getName().endsWith(".secure")) l.add(i.getName()); } catch (Exception e) { Log.i(Ein.TAG, "Auge: " + e); } return l; }
 
   @Override public void bild(byte[] b, long us, boolean voll) {
     MediaCodec x = c; if (x == null || !offen) return; if (wartet && !voll) return;
