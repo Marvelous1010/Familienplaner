@@ -76,9 +76,9 @@ z = versuch("document.querySelector('#view').innerText.replace(/\\s+/g, ' ')", 6
 d = None
 for _ in range(10):
     d = http('GET', DB + '/dev/omahandy.json') or {}
-    if d.get('hu') == 7 and (d.get('hz') or {}).get('an') == 1 and http('GET', DB + '/push/subs/omahandy.json') is None: break
+    if d.get('hu') == 8 and (d.get('hz') or {}).get('an') == 1 and http('GET', DB + '/push/subs/omahandy.json') is None: break
     time.sleep(2)
-pruef('in ihrem Bereich steht: Hier läuft die App (die Anmeldung des Browsers ist weg)', d.get('hu') == 7 and (d.get('hz') or {}).get('an') == 1 and not (d.get('hz') or {}).get('f') and http('GET', DB + '/push/subs/omahandy.json') is None, (d, http('GET', DB + '/push/subs.json')))
+pruef('in ihrem Bereich steht: Hier läuft die App (die Anmeldung des Browsers ist weg)', d.get('hu') == 8 and (d.get('hz') or {}).get('an') == 1 and not (d.get('hz') or {}).get('f') and http('GET', DB + '/push/subs/omahandy.json') is None, (d, http('GET', DB + '/push/subs.json')))
 z = sh("adb shell dumpsys window | grep -iE 'statusBars.*visible=|type=statusBars' | head -3"); sag('Leisten', z[:300])
 
 klingelt('4 App offen')
