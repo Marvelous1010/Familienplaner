@@ -62,11 +62,11 @@ final class Augen {
   private Button knopf(String s, Runnable r) { Button b = new Button(h); b.setText(s); b.setAllCaps(false); b.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16); b.setMinHeight(dp(52)); b.setPadding(dp(16), 0, dp(16), 0); b.setOnClickListener(v -> r.run()); return b; }
 
   private void auf() {
-    x = new Dialog(h, android.R.style.Theme_Material_Light_NoActionBar); LinearLayout l = new LinearLayout(h); l.setOrientation(LinearLayout.VERTICAL); l.setBackgroundColor(0xFFF6F2EC); l.setPadding(dp(18), dp(12), dp(18), dp(8)); l.setFitsSystemWindows(true);
+    x = new Dialog(h, android.R.style.Theme_Material_Light_NoActionBar); LinearLayout l = new LinearLayout(h); l.setOrientation(LinearLayout.VERTICAL); l.setBackgroundColor(0xFFF6F2EC); l.setPadding(dp(18), dp(12), dp(18), dp(8));
     LinearLayout k = new LinearLayout(h); k.setGravity(Gravity.CENTER_VERTICAL); TextView t = text("📷 Kameras im WLAN testen", 22, 0xFF1D1F24); t.setTypeface(Typeface.DEFAULT_BOLD); k.addView(t, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1)); k.addView(knopf("Schließen", () -> x.dismiss())); l.addView(k);
     oben = text("", 16, 0xFF5B5F68); oben.setPadding(0, dp(2), 0, dp(6)); l.addView(oben); ScrollView s = new ScrollView(h); liste = new LinearLayout(h); liste.setOrientation(LinearLayout.VERTICAL); s.addView(liste); l.addView(s, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
     LinearLayout u = new LinearLayout(h); suchen = knopf("🔎 Noch einmal suchen", this::suche); u.addView(suchen); u.addView(knopf("Adresse eintippen", this::adresse)); guete = knopf("", () -> { genau = !genau; gueteText(); for (Kachel q : da.values()) q.neuStart(); }); u.addView(guete); gueteText(); l.addView(u);
-    x.setContentView(l); Window w = x.getWindow(); if (w != null) { w.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT); w.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); }
+    FrameLayout aussen = new FrameLayout(h); aussen.setBackgroundColor(0xFFF6F2EC); aussen.setFitsSystemWindows(true); aussen.addView(l); x.setContentView(aussen); Window w = x.getWindow(); if (w != null) { w.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT); w.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); }
     x.setOnDismissListener(q -> { weg = true; ui.removeCallbacksAndMessages(null); for (Kachel c : da.values()) c.stopp(); if (offen == this) offen = null; if (h.web != null) h.web.requestFocus(); h.voll(); }); x.show(); suche(); ui.postDelayed(takt, 500);
   }
   private void gueteText() { guete.setText(genau ? "Bild: scharf" : "Bild: flüssig"); }
