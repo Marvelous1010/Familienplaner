@@ -240,6 +240,8 @@ public class Haupt extends Activity {
   static boolean unsere(Uri u) { Uri s = Uri.parse(BuildInfo.SEITE); return u != null && s.getScheme().equals(u.getScheme()) && s.getAuthority().equals(u.getAuthority()); }
 
   private class Seite extends WebViewClient {
+    /* das Live-Bild einer Kamera aus dem eigenen WLAN (Strom.java); alles andere lädt die Seite wie immer */
+    @Override public android.webkit.WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) { return Strom.fuer(Haupt.this, r); }
     @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
       if (Build.VERSION.SDK_INT >= 24 && !r.isForMainFrame()) return false; Uri u = r.getUrl(); if (unsere(u)) return false;
       if ("familienplaner".equals(u.getScheme())) { if ("trotzdem".equals(u.getHost())) { egal = true; getSharedPreferences("planer", MODE_PRIVATE).edit().putBoolean("egal", true).apply(); laden(""); } return true; }

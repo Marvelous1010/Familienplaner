@@ -43,8 +43,8 @@ final class Rtsp implements Runnable {
   @Override public void run() {
     try { verbinde(); String url = beschreibe(); spiele(url); lies(); }
     catch (Fehler e) { if (!zu) h.fehler(e.k); }
-    catch (SocketTimeoutException | EOFException e) { if (!zu) h.fehler(da ? "ende" : "weg"); }
-    catch (ConnectException e) { if (!zu) h.fehler(String.valueOf(e.getMessage()).toLowerCase(Locale.ROOT).contains("refused") ? "rtsp" : "weg"); }
+    catch (SocketTimeoutException e) { if (!zu) h.fehler(da ? "ende" : "weg"); }
+    catch (EOFException | java.net.SocketException e) { if (!zu) h.fehler(da ? "ende" : String.valueOf(e.getMessage()).toLowerCase(Locale.ROOT).contains("refused") ? "rtsp" : String.valueOf(e.getMessage()).contains("nreach") || e instanceof ConnectException || e instanceof java.net.NoRouteToHostException ? "weg" : "legtauf"); }
     catch (Exception e) { if (!zu) h.fehler(da ? "ende" : "weg"); }
     finally { zu(); }
   }
@@ -85,12 +85,15 @@ final class Rtsp implements Runnable {
 
   /** fragt; will die Kamera eine Anmeldung, dann einmal mit dem Code (und noch einmal nur, wenn allein ihre Nummer abgelaufen war) */
   private Antwort frage(String was, String url, String mehr) throws IOException {
-    boolean schon = digest || basic; schick(was, url, mehr); Antwort a = antwort(); if (a.code != 401) return a; boolean alt = false;
+    boolean schon = digest || basic; Antwort a; try { schick(was, url, mehr); a = antwort(); } catch (EOFException | java.net.SocketException e) { if (!was.equals("DESCRIBE") || zu || schon) throw e; zuUndNeu(); schick(was, url, mehr); a = antwort(); } if (a.code != 401) return a; boolean alt = false;
     String d = "", b = ""; for (String[] x : a.k) if (x[0].equalsIgnoreCase("WWW-Authenticate")) { if (x[1].toLowerCase(Locale.ROOT).startsWith("digest") && (d.isEmpty() || !wert(d, "algorithm").isEmpty() && !wert(d, "algorithm").equalsIgnoreCase("MD5"))) d = x[1]; else if (x[1].toLowerCase(Locale.ROOT).startsWith("basic")) b = x[1]; }
     if (!d.isEmpty()) { alt = "true".equalsIgnoreCase(wert(d, "stale")); realm = wert(d, "realm"); nonce = wert(d, "nonce"); opaque = wert(d, "opaque"); algo = wert(d, "algorithm"); qop = wert(d, "qop"); if (!algo.isEmpty() && !algo.equalsIgnoreCase("MD5")) throw new Fehler("format"); digest = true; basic = false; nc = 0; } else if (!b.isEmpty()) basic = true; else throw new Fehler("pw");
     if (schon && !alt || pass.isEmpty()) throw new Fehler("pw"); if ("close".equalsIgnoreCase(a.kopf("Connection"))) { zuUndNeu(); }
-    schick(was, url, mehr); a = antwort(); if (a.code == 401 || a.code == 403) throw new Fehler("pw"); return a;
+    if (was.equals("DESCRIBE") && aufgelegt()) zuUndNeu(); schick(was, url, mehr); a = antwort();      // manche Kameras legen nach der Frage nach dem Code auf. Der Code selbst geht nur ein einziges Mal hinaus: Zu viele Versuche sperren die Kamera
+    if (a.code == 401 || a.code == 403) throw new Fehler("pw"); return a;
   }
+  /** hat die Kamera inzwischen aufgelegt? */
+  private boolean aufgelegt() { try { s.setSoTimeout(60); in.mark(1); int c = in.read(); if (c < 0) return true; in.reset(); return false; } catch (SocketTimeoutException e) { return false; } catch (IOException e) { return true; } finally { try { s.setSoTimeout(8000); } catch (IOException e) { /* dann eben zu */ } } }
   private void zuUndNeu() throws IOException { try { s.close(); } catch (IOException e) { /* egal */ } verbinde(); }
 
   // ---------- Was sendet die Kamera? ----------
@@ -180,6 +183,12 @@ final class Rtsp implements Runnable {
       b.ue(); int t = b.ue(); if (t == 0) b.ue(); else if (t == 1) { b.weg(1); b.se(); b.se(); int n = b.ue(); for (int i = 0; i < n; i++) b.se(); } b.ue(); b.weg(1); w = 16 * (b.ue() + 1); h = b.ue() + 1; int ganz = b.f(1); h *= 16 * (2 - ganz); if (ganz == 0) b.weg(1); b.weg(1);
       if (b.f(1) == 1) { l = b.ue(); r = b.ue(); o = b.ue(); u = b.ue(); } int x = c == 1 || c == 2 ? 2 : 1, y = (c == 1 ? 2 : 1) * (2 - ganz); return new int[]{w - x * (l + r), h - y * (o + u)};
     } catch (RuntimeException e) { return null; }
+  }
+
+  /** wie der Abspieler der Webseite das Format nennt: avc1.64001f oder hev1.1.6.L93.B0 */
+  static String kennung(boolean h265, byte[] sps) {
+    if (!h265) return String.format(Locale.ROOT, "avc1.%02x%02x%02x", sps[1] & 255, sps[2] & 255, sps[3] & 255); byte[] b = new Bits(sps, 2).b; int p = b[1] & 255; long k = 0; for (int i = 0; i < 32; i++) if ((b[2 + i / 8] >> 7 - i % 8 & 1) != 0) k |= 1L << i;
+    StringBuilder s = new StringBuilder("hev1."); if (p >> 6 > 0) s.append((char) ('A' + (p >> 6) - 1)); s.append(p & 31).append('.').append(Long.toHexString(k).toUpperCase(Locale.ROOT)).append('.').append((p >> 5 & 1) != 0 ? 'H' : 'L').append(b[12] & 255); int n = 6; while (n > 0 && b[5 + n] == 0) n--; for (int i = 0; i < n; i++) s.append('.').append(Integer.toHexString(b[6 + i] & 255).toUpperCase(Locale.ROOT)); return s.toString();
   }
 
   // ---------- Base64 (das von Android gibt es am Rechner nicht, das von Java erst ab Android 8) ----------
