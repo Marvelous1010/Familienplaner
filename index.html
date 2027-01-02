@@ -537,6 +537,10 @@ body.kspeak .kh-b[data-act=kidsRead],body.kspeak .kh-b[data-act=khLies]{animatio
 .wt{margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}.wt h4{margin:0 0 6px;font-size:17px}.wt .row{margin-top:10px}.wt-l:not(:empty){margin-top:12px}.wt-l>.btn{margin-top:10px}.wt-z ol{padding-left:22px;margin:10px 0 16px}.wt-z li{margin:7px 0;line-height:1.45;overflow-wrap:anywhere}
 .wt-c{display:flex;flex-direction:column;gap:2px;padding:12px 16px;border:2px solid var(--ink);border-radius:14px;margin:0 0 10px}.wt-c small{font-size:13px;color:var(--ink2)}.wt-c b{font-size:30px;font-weight:800;letter-spacing:.08em;font-variant-numeric:tabular-nums}.wt-c.k b{font-size:17px;letter-spacing:0;overflow-wrap:anywhere}
 .su-weg{margin-top:20px;text-align:left}.su-weg summary{cursor:pointer;color:var(--acc);font-weight:700;padding:8px 0}.su-weg .btn{margin-top:10px}
+/* Handy verloren: aussperren (86c_umzug.js) */
+.uz .card.list{overflow:hidden}.uz-g{width:100%;text-align:left}.uz-g .ic{width:26px;height:26px;flex:none;color:var(--ink2)}.uz-g .te{flex:none}.uz-s{flex:none;font-size:14px;font-weight:700;color:var(--ink3)}.uz-g.zu{background:color-mix(in srgb,var(--bad,#D93B30) 9%,transparent)}.uz-g.zu .uz-s{color:var(--bad,#D93B30)}.uz .lbl{display:block;margin:16px 0 6px}.uz>.wt-c{margin:14px 0 4px}
+#umz{position:fixed;top:0;right:0;bottom:0;left:0;z-index:120;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:24px 16px}.uz-k{width:min(440px,100%);background:var(--card);border-radius:28px;box-shadow:var(--sh);padding:30px 26px;text-align:center}.uz-k h2{font-size:25px;margin:8px 0 18px}.uz-e{font-size:58px;line-height:1.2;text-align:center}
+.uz-k ol{list-style:none;margin:0 0 18px;padding:0;text-align:left}.uz-k li{position:relative;padding:9px 0 9px 40px;font-size:17px;color:var(--ink3);transition:color .3s}.uz-k li:before{content:"";position:absolute;left:4px;top:10px;width:22px;height:22px;border-radius:50%;border:3px solid var(--line)}.uz-k li.an{color:var(--ink);font-weight:700}.uz-k li.an:before{border-color:var(--acc);border-right-color:transparent;animation:uzdreh .9s linear infinite}.uz-k li.ok{color:var(--ink)}.uz-k li.ok:before{content:"✓";border-color:#2E9E5B;background:#2E9E5B;color:#fff;font-size:15px;font-weight:800;line-height:16px;text-align:center;width:22px;height:22px}@keyframes uzdreh{to{transform:rotate(360deg)}}
 /* „Frag mich!“ */
 body.wide .sheet.kdask{width:780px}
 .ka{display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;padding-bottom:4px}
@@ -3218,7 +3222,7 @@ button.pty-q{border:0;background:none;padding:6px 2px;color:inherit;font-family:
 </style>
 </head>
 <body>
-<!-- Familienplaner · Version 2.33.0 · Stand 02.01.2027 01:11 -->
+<!-- Familienplaner · Version 2.34.0 · Stand 02.01.2027 03:07 -->
 <div class="app"><nav id="rail"></nav><div id="main"><header id="top"></header><section id="view"></section><nav id="tabs"></nav></div></div>
 <button id="fab" aria-label="Neu" style="display:none"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
 <div id="sheets"></div><div id="toasts"></div>
@@ -3341,7 +3345,7 @@ Huelle.vorab();
 
 'use strict';
 /* ===== Familienplaner · Kern ===== */
-const APP_V = '2.33.0', APP_STAND = '02.01.2027 01:11', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
+const APP_V = '2.34.0', APP_STAND = '02.01.2027 03:07', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -3708,8 +3712,10 @@ const Store = {
   },
   neuHolen() { const n = Date.now(); if (!this.es || n - this.geholt < 60000) return; this.geholt = n; this.connect(); },
 
+  /* Zieht die Familie gerade um (86c_umzug.js), wartet alles hier, bis es in den neuen Bereich geht */
+  haltBis: 0,
   async flush() {
-    if (this.flushing || !D.fk) return; this.flushing = true;
+    if (this.flushing || !D.fk || Date.now() < this.haltBis) return; this.flushing = true;
     try {
       let skip = 0;                                                                      // wie viele Bilder in Folge sich gerade nicht vom Gerät lesen ließen
       while (this.q.length) {
@@ -3720,6 +3726,8 @@ const Store = {
              Die Grenze ist großzügig und wächst mit der Größe: Eine langsame Verbindung, die vorankommt, wird nicht abgewürgt. */
           const go = (url, o, ms) => { const c = typeof AbortController !== 'undefined' ? new AbortController() : null, t = setTimeout(() => { try { c && c.abort(); } catch (e) { } }, ms); return fetch(url, c ? { ...o, signal: c.signal } : o).finally(() => clearTimeout(t)); };
           const lim = body => 60000 + (body ? body.length / 5 : 0);                       // 1 Minute + 3 Minuten je Million Zeichen
+          /* noch nicht live verbunden: erst nachsehen, ob die Familie inzwischen umgezogen ist. Sonst landete eine Änderung, die offline gewartet hat, im alten Bereich und wäre verloren */
+          if (this.status !== 'live' && this.nachgesehen !== this.seit) { const x = await go(this.base() + '/neu.json', { cache: 'no-store' }, 20000); if (!x.ok) throw 0; const n = await x.json(); this.nachgesehen = this.seit; if (n && (Umz.sieh(n) || Date.now() < this.haltBis)) break; }
           if (op.m === 'blob') {
             let v = Blobs.pend.get(op.p);                                                // frisch Hochgeladenes liegt noch im Arbeitsspeicher – auch wenn der Gerätespeicher streikt
             if (!v) {
@@ -3736,7 +3744,7 @@ const Store = {
             r = await go(DB_URL + '/k/' + D.pk + '/b/' + op.p + '.json', { method: 'PUT', body }, lim(body));
             if (r.ok) Blobs.pend.delete(op.p);
           } else if (op.m === 'bdel') {
-            r = await go(DB_URL + '/k/' + D.pk + '/b/' + op.p + '.json', { method: 'DELETE' }, lim());
+            r = await go(DB_URL + '/k/' + D.pk + '/b/' + op.p + '.json', { method: 'DELETE' }, lim()); const ap = Umz.altPk(); if (r.ok && ap) r = await go(DB_URL + '/k/' + ap + '/b/' + op.p + '.json', { method: 'DELETE' }, lim());
           } else {
             const method = op.m === 'set' ? 'PUT' : op.m === 'upd' ? 'PATCH' : 'DELETE', body = method === 'DELETE' ? undefined : JSON.stringify(op.d); op.n = 1;
             r = await go(this.base() + (op.p ? '/' + op.p : '') + '.json', { method, body }, lim(body));
@@ -3767,6 +3775,8 @@ const Store = {
       this.lastMsg = Date.now();
       let msg; try { msg = JSON.parse(e.data); } catch (x) { return; }
       if (!msg) return;
+      /* Die Familie hat einen neuen Bereich: Der Stand hier bleibt, wie er ist, und das Gerät zieht mit um (oder ist ausgesperrt) */
+      const nu = type === 'put' && msg.data && typeof msg.data === 'object' ? /^\/?$/.test(msg.path || '') ? msg.data.neu : /^\/?neu$/.test(msg.path) ? msg.data : null : null; if (nu && Umz.sieh(nu)) return;
       const path = (msg.path || '/').replace(/^\/+/, ''), E = type === 'put' ? [[path, msg.data]] : Object.keys(msg.data || {}).map(k => [(path ? path + '/' : '') + k, msg.data[k]]); this.echo(E); const Q = this.wartet();
       const P = E.map(x => x[0]).concat(...Q.map(opPfade)); for (const x of P) Rest.vor(this.S, x);
       if (type === 'put') {
@@ -3848,7 +3858,7 @@ const Blobs = {
     if (this.mem.has(id)) return this.mem.get(id);
     let v = await IDB.get(id);
     if (!v && navigator.onLine && D.pk) {
-      try { const r = await fetch(DB_URL + '/k/' + D.pk + '/b/' + id + '.json'); if (r.ok) { v = await r.json(); if (v) IDB.put(id, v); } } catch (e) { }
+      try { const ap = Umz.altPk(); for (const k of ap ? [D.pk, ap] : [D.pk]) { const r = await fetch(DB_URL + '/k/' + k + '/b/' + id + '.json'); if (r.ok) v = await r.json(); if (v) break; } if (v) IDB.put(id, v); } catch (e) { }      // kurz nach einem Umzug liegen manche noch im alten Bereich
     }
     if (v) { if (this.mem.size > 80) this.mem.delete(this.mem.keys().next().value); this.mem.set(id, v); }
     return v || null;
@@ -4919,10 +4929,11 @@ const UI = {
     if (typeof p === 'string' && /^\/?(vc|tim|bz)(\/|$)/.test(p) || (typeof Ruf !== 'undefined' && Ruf.cur)) return;      // (Koch-Timer zeichnen sich selbst, Einkaufsbilder zeigt nur der Bilder-Zettel)
     if (typeof p === 'string' && /^\/?ag(\/|$)/.test(p) && this.cur === 'sparen') { Spar.mal(); return; }
     if (typeof p === 'string' && /^\/?ag(\/|$)/.test(p) && (this.cur !== 'listen' || !/^\/?ag\/[se]/.test(p)) && !(this.cur === 'heute' && /^\/?ag(\/rt|$)/.test(p))) return;       // Angebote sieht man nur auf der Liste, Rückrufe auch auf „Heute“
-    if (typeof p === 'string' && /^\/?(fs|dev\/[^/]+\/z)(\/|$)/.test(p) && !(this.cur === 'heute' && !isWall() && /^\/?fs\/[^/]+(\/s(\/|$)|$)/.test(p))) return;      // Tablet steuern: Die Seite zeichnet sich selbst, sonst ändert sich nirgends etwas (nur das Band „Tablet ist gesperrt“ auf Heute)
+    if (typeof p === 'string' && /^\/?(fs|dev\/[^/]+\/(z|pub))(\/|$)/.test(p) && !(this.cur === 'heute' && !isWall() && /^\/?fs\/[^/]+(\/s(\/|$)|$)/.test(p))) return;      // Tablet steuern: Die Seite zeichnet sich selbst, sonst ändert sich nirgends etwas (nur das Band „Tablet ist gesperrt“ auf Heute)
     if (typeof p === 'string' && /^\/?pt(\/|$)/.test(p)) { for (const s of Sheet.stack) s.onData && s.onData(p); return; }          // verbrauchte Spielzeit: sieht man nur in „Tablet steuern“ (zeichnet sich selbst) und im Einstell-Blatt
     /* im Chat mit Claude zeichnet die Seite sich selbst neu – Änderungen bei der Familie sollen nicht dazwischenfunken (außer es geht um Claude oder die Sperre) */
     if (this.cur === 'chat' && typeof p === 'string' && p !== '/' && !/^\/?set\/(ai|worker|pin|kids)(\/|$)/.test(p)) { for (const s of Sheet.stack) s.onData && s.onData(p); return; }
+    if (typeof p === 'string' && /^\/?(um|neu)(\/|$)/.test(p)) { if (this.cur === 'zustand') this.refresh(); return; }      // Umzug in einen neuen Bereich (86c_umzug.js)
     if (typeof p === 'string' && /^\/?set\/bw(\/|$)/.test(p)) { if (this.cur === 'zustand') this.refresh(); return; }      // Stand der zweiten Kopie: steht nur im Zustand und im Fenster „Sicherungen“
     if (typeof p === 'string' && /^\/?sh\/(zt|zl)(\/|$)/.test(p)) { if (this.cur === 'zplan') this.refresh(); return; }      // was der Zeitplan heute vorhat und getan hat: steht nur auf seiner Seite
     if (typeof p === 'string' && /^\/?sh(\/(st|ts|tc|tw)(\/|$)|$)/.test(p)) { if (this.cur === 'shelly' || (typeof Sh !== 'undefined' && Sh.sheet)) Sh.paint(); return; }   // Zustand der Shelly-Geräte: nur dort neu zeichnen, wo man ihn sieht
@@ -5095,10 +5106,11 @@ const Lock = {
     return false;
   },
   async need(perm, fn) { if (this.can(perm)) return fn(); if (await this.ask()) return fn(); },
-  ask() {
+  /* o: { pin: 1 = die eingetippte PIN zurückgeben statt nur „ja“, t = Hinweis darüber } */
+  ask(o = {}) {
     return new Promise(res => {
       let pin = '';
-      const s = Sheet.open({ title: 'Eltern-PIN', small: true, cls: 'pinsheet', onClose: () => res(false), html: '<p class="hint c">Dieser Bereich ist für Eltern.</p><div class="pindots"><i></i><i></i><i></i><i></i></div><div class="pinpad">' + [1, 2, 3, 4, 5, 6, 7, 8, 9, '', 0, '⌫'].map(k => k === '' ? '<span></span>' : '<button data-k="' + k + '">' + k + '</button>').join('') + '</div>' });
+      const s = Sheet.open({ title: 'Eltern-PIN', small: true, cls: 'pinsheet', onClose: () => res(false), html: '<p class="hint c">' + (o.t || 'Dieser Bereich ist für Eltern.') + '</p><div class="pindots"><i></i><i></i><i></i><i></i></div><div class="pinpad">' + [1, 2, 3, 4, 5, 6, 7, 8, 9, '', 0, '⌫'].map(k => k === '' ? '<span></span>' : '<button data-k="' + k + '">' + k + '</button>').join('') + '</div>' });
       const dots = $$('.pindots i', s.el);
       const draw = () => dots.forEach((d, i) => d.classList.toggle('on', i < pin.length));
       s.el.addEventListener('click', async e => {
@@ -5106,7 +5118,7 @@ const Lock = {
         const k = b.dataset.k; if (k === '⌫') pin = pin.slice(0, -1); else if (pin.length < 4) pin += k; draw();
         if (pin.length === 4) {
           const h = await sha(D.fk + ':' + pin);
-          if (h === setting('pin')) { this.until = Date.now() + 5 * 60000; this._shown = false; s.onClose = null; s.close(); UI.status(); UI.refresh(); res(true); }
+          if (h === setting('pin')) { this.until = Date.now() + 5 * 60000; this._shown = false; s.onClose = null; s.close(); UI.status(); UI.refresh(); res(o.pin ? pin : true); }
           else { $('.pindots', s.el).classList.add('shake'); setTimeout(() => { pin = ''; draw(); $('.pindots', s.el).classList.remove('shake'); }, 450); }
         }
       });
@@ -14920,7 +14932,7 @@ setInterval(() => Night.on && Night.draw(), 30000);
    deshalb regelmäßig und bei jeder Berührung nachfassen */
 const Wake = {
   lock: null, err: '', since: 0, asking: false,
-  want() { return document.visibilityState === 'visible' && ((typeof Ruf !== 'undefined' && Ruf.cur) || (typeof Talk !== 'undefined' && Talk.on()) || (typeof Rec !== 'undefined' && Rec.cur) || (typeof Koch !== 'undefined' && Koch.el) || (typeof LPlan !== 'undefined' && LPlan.auf > 0) || (typeof PlanW !== 'undefined' && PlanW.los) || (typeof Vs !== 'undefined' && Vs.kid) || (typeof Abt !== 'undefined' && Abt.el) || (typeof Hsu !== 'undefined' && Hsu.el) || (typeof Gb !== 'undefined' && Gb.el) || (typeof Gruss !== 'undefined' && Gruss.el) ? true : isWall() && D.keep !== false && !(Night.on && (D.night || {}).off)); },      // während eines Videoanrufs, beim Sprechen mit der Tür, beim Video zum Besuch und beim Kochen auch am Handy
+  want() { return document.visibilityState === 'visible' && ((typeof Umz !== 'undefined' && Umz.el) || (typeof Ruf !== 'undefined' && Ruf.cur) || (typeof Talk !== 'undefined' && Talk.on()) || (typeof Rec !== 'undefined' && Rec.cur) || (typeof Koch !== 'undefined' && Koch.el) || (typeof LPlan !== 'undefined' && LPlan.auf > 0) || (typeof PlanW !== 'undefined' && PlanW.los) || (typeof Vs !== 'undefined' && Vs.kid) || (typeof Abt !== 'undefined' && Abt.el) || (typeof Hsu !== 'undefined' && Hsu.el) || (typeof Gb !== 'undefined' && Gb.el) || (typeof Gruss !== 'undefined' && Gruss.el) ? true : isWall() && D.keep !== false && !(Night.on && (D.night || {}).off)); },      // während eines Videoanrufs, beim Sprechen mit der Tür, beim Video zum Besuch und beim Kochen auch am Handy
   async sync() {
     const want = this.want();
     if (want && !this.lock && !this.asking) {
@@ -15144,11 +15156,12 @@ V.handy = {
     const code = D.code || '', url = joinUrl(), devs = Object.entries(S().dev || {}).map(([id, v]) => ({ id, ...v })).sort((a, b) => (b.seen || 0) - (a.seen || 0));
     return '<div class="joinbox"><div class="qr">' + QR.svg(url) + '</div><div class="jtxt"><h3>Mit der Kamera scannen</h3><ol><li>iPhone-Kamera auf den Code richten und den Link antippen.</li><li>In Safari: <b>Teilen</b> ' + ic('share', 'xs') + ' → <b>Zum Home-Bildschirm</b>.</li><li>App öffnen, „Wer bist du?“ antippen – fertig. Alles ist automatisch verbunden.</li></ol><p>Oder in der App den Familiencode eingeben:</p><div class="fcode">' + esc(code.slice(0, 4) + '-' + code.slice(4)) + '</div><div class="row"><button class="btn ghost" data-act="shareJoin">' + ic('share') + ' Link senden</button></div></div></div>' +
       '<h4>Verbundene Geräte</h4><div class="card list">' + devs.map(d => '<div class="mrow">' + (d.ro === 'car' ? '<span class="hube">🚗</span>' : ic(d.ro === 'wall' ? 'tablet' : 'phone')) + '<div class="mrow-t"><b>' + esc(d.nm || (d.ro === 'wall' ? 'Tablet' : d.ro === 'car' ? 'Auto' : 'Handy')) + (d.id === D.id ? ' (dieses Gerät)' : '') + '</b><small>' + (d.ty && !String(d.nm || '').startsWith(d.ty) && d.ro !== 'wall' ? esc(d.ty) + ' · ' : '') + (d.m && M.get(d.m) ? esc(M.name(d.m)) + ' · ' : '') + (Date.now() - (d.seen || 0) < 6 * 60000 ? '🟢 gerade aktiv' : 'zuletzt ' + new Date(d.seen || 0).toLocaleString('de-DE', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })) + Frisch.stand(d.v) + (getP(S(), 'push/subs/' + d.id) ? ' · 🔔 Mitteilungen' : '') + '</small></div>' + (d.id !== D.id ? '<button class="ib" data-act="devDel" data-id="' + d.id + '">' + ic('trash') + '</button>' : '') + '</div>').join('') + '</div>' +
+      (isCar() || devs.length < 2 ? '' : '<button type="button" class="btn ghost wide" data-act="umzug">🔒 Handy verloren? Aussperren</button>') +
       '<p class="hint">✓ = neueste Version. Ein Gerät mit ⏳ holt sie sich von selbst, sobald es an ist und kurz niemand tippt.</p><p class="hint">Der Familiencode ist euer Schlüssel. Wer ihn kennt, sieht eure Daten – also nur an die Familie geben.</p>';
   }
 };
 ACT.shareJoin = () => { const url = joinUrl(); if (navigator.share) navigator.share({ title: 'Unser Familienplaner', text: 'Hier verbinden (Familiencode ' + D.code + '):', url }).catch(() => { }); else navigator.clipboard.writeText(url).then(() => toast('Link kopiert')); };
-ACT.devDel = a => Lock.need('x', async () => { if (await UI.confirm('Gerät aus der Liste entfernen? (Es kann sich mit dem Code wieder verbinden.)', { ok: 'Entfernen', danger: true })) { Store.del('dev/' + a.dataset.id); Store.del('push/subs/' + a.dataset.id); Store.del('fs/' + a.dataset.id); } });
+ACT.devDel = a => Lock.need('x', async () => { if (await UI.confirm('Gerät aus der Liste entfernen? Es kann sich mit dem Familiencode wieder verbinden. Ist es verloren gegangen, nimm lieber „Handy verloren? Aussperren“.', { ok: 'Entfernen', danger: true })) { Store.del('dev/' + a.dataset.id); Store.del('push/subs/' + a.dataset.id); Store.del('fs/' + a.dataset.id); } });
 
 ACT.sndTest = () => { Snd.ensure(); Snd.chime(); };
 ACT.fsToggle = () => { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen && document.documentElement.requestFullscreen().catch(() => toast('Vollbild nicht möglich')); };
@@ -15620,6 +15633,9 @@ const HELP = [
   { g: 'hilf', k: 'sicherung', e: '🛟', t: 'Sicherung & Papierkorb',
     kw: 'backup wiederherstellen gelöscht zurückholen daten weg sichern zweite kopie anderer anbieter außer haus verschlüsselt notfall zettel familiencode aufschreiben', to: ['Papierkorb', 'go', 'papierkorb'],
     b: '<p><b>Automatische Sicherung:</b> Jede Nacht wird alles gesichert (ohne Fotos) – das Tablet an der Wand macht das ab 3 Uhr, sonst das erste Handy am Vormittag. Aufbewahrt werden 7 Tage – und aus jedem der letzten 12 Monate eine Monats-Sicherung. Unter Mehr → Einstellungen → Sicherung & Papierkorb → <b>🛟 Sicherungen ansehen</b> holst du einen Stand zurück: alles oder nur einen Bereich (z. B. nur die Rezepte). Vorher wird der jetzige Stand gesichert – du kannst also wieder zurück.</p><p><b>🏦 Zweite Kopie:</b> Jede Nacht geht dazu eine Kopie an einen anderen Anbieter, auch mit Fotos und Papieren. Fällt der eine aus, ist beim anderen noch alles da. Verschlüsselt wird auf eurem Gerät mit dem Familiencode, lesen kann sie sonst niemand. Im selben Fenster siehst du, wann die letzte entstanden ist, holst einen Stand zurück oder druckst den <b>Notfall-Zettel</b> mit Familiencode und Adresse. Mit diesem Zettel kommt ihr auch mit einem ganz neuen Handy wieder an alles heran: App öffnen → Mit meiner Familie verbinden → Code eintippen.</p><p><b>🗑️ Papierkorb:</b> Gelöschte Termine, Aufgaben, Listen, Rezepte, Erinnerungen, Wecker, Belohnungen und Personen bleiben 30 Tage im Papierkorb (Einstellungen → Sicherung & Papierkorb) und lassen sich mit einem Tipp zurückholen.</p>' },
+  { g: 'hilf', k: 'verloren', e: '🔒', t: 'Handy verloren oder gestohlen – aussperren',
+    kw: 'geklaut weg diebstahl verloren sperren zugriff entziehen familiencode ändern neuer code gerät entfernen abmelden fernlöschen', to: ['Handys verbinden', 'go', 'handy'],
+    b: '<p>Mehr → Einstellungen → Handys verbinden → <b>🔒 Handy verloren? Aussperren</b>. Das geht von jedem anderen Eltern-Handy und vom Tablet an der Wand (mit Eltern-PIN). Tippe an, welches Gerät weg ist, dann <b>Aussperren</b>. Nach ungefähr einer halben Minute ist es draußen.</p><ul><li><b>Das verlorene Handy</b> kommt an nichts mehr heran und bekommt keine Mitteilungen mehr. Öffnet dort jemand die App, löscht sie alle Familiendaten von diesem Gerät. Ist das Handy ohne Internet, geschieht das erst, wenn es wieder welches hat.</li><li><b>Alle anderen Geräte</b> stellen sich von selbst um, sobald die App dort offen ist. Ihr müsst nichts neu verbinden.</li><li><b>Ihr bekommt einen neuen Familiencode.</b> Der alte gilt nicht mehr, auch nicht auf einem alten Notfall-Zettel. Habt ihr den Familienkalender im iPhone-Kalender abonniert, legt das Abo einmal neu an.</li><li><b>Fotos und Papiere</b> ziehen danach im Hintergrund um, am besten am Tablet an der Wand. Ansehen könnt ihr sie die ganze Zeit.</li></ul><p>Wieder gefunden? Auf dem Handy die App öffnen und den neuen Familiencode eintippen. Denkt bei einem gestohlenen Handy auch an die SIM-Karte und daran, es beim Hersteller als verloren zu melden.</p>' },
   { g: 'hilf', k: 'offline', e: '📴', t: 'Offline',
     kw: 'kein internet wlan warten übertragen funkloch',
     b: '<p>Alles bleibt ohne Internet sichtbar. Änderungen werden gemerkt und automatisch übertragen, sobald wieder Internet da ist (oben/links steht dann „x warten“).</p>' },
@@ -30544,7 +30560,7 @@ ACT.bkList = () => Lock.need('x', async () => {
   try {
     const l = await Bk.list();
     const old = Date.now() - Bk.KEEP * 864e5;
-    box.innerHTML = l.length ? l.map(b => { const n = b.n || {}, mon = b.why === 'auto' && b.at && b.at < old; return '<button class="mrow bkrow" data-k="' + esc(b.k) + '"><span class="te sm">' + (b.why === 'vor' ? '↩️' : b.why === 'hand' ? '✋' : mon ? '📅' : '🌙') + '</span><div class="mrow-t"><b>' + (b.at ? (mon ? Dt.fmt(Dt.ymd(new Date(b.at)), 'long') : Dt.fmt(Dt.ymd(new Date(b.at)), 'rel')) + ', ' + Dt.hm(new Date(b.at)) + ' Uhr' : esc(b.k)) + '</b><small>' + (b.why === 'vor' ? 'vor dem Zurückholen · ' : b.why === 'hand' ? 'von Hand · ' : mon ? 'Monats-Sicherung · ' : '') + [plural(n.ev || 0, 'Termin', 'Termine'), plural(n.tk || 0, 'Aufgabe', 'Aufgaben'), plural(n.ls || 0, 'Liste', 'Listen'), plural(n.rc || 0, 'Rezept', 'Rezepte')].join(' · ') + '</small></div>' + ic('r') + '</button>'; }).join('') : '<div class="empty sm">Noch keine Sicherung. Die erste entsteht heute Nacht – oder jetzt mit „Jetzt sichern“.</div>';
+    box.innerHTML = l.length ? l.map(b => { const n = b.n || {}, mon = b.why === 'auto' && b.at && b.at < old; return '<button class="mrow bkrow" data-k="' + esc(b.k) + '"><span class="te sm">' + (b.why === 'vor' ? '↩️' : b.why === 'um' ? '🔒' : b.why === 'hand' ? '✋' : mon ? '📅' : '🌙') + '</span><div class="mrow-t"><b>' + (b.at ? (mon ? Dt.fmt(Dt.ymd(new Date(b.at)), 'long') : Dt.fmt(Dt.ymd(new Date(b.at)), 'rel')) + ', ' + Dt.hm(new Date(b.at)) + ' Uhr' : esc(b.k)) + '</b><small>' + (b.why === 'vor' ? 'vor dem Zurückholen · ' : b.why === 'um' ? 'vor dem Aussperren · ' : b.why === 'hand' ? 'von Hand · ' : mon ? 'Monats-Sicherung · ' : '') + [plural(n.ev || 0, 'Termin', 'Termine'), plural(n.tk || 0, 'Aufgabe', 'Aufgaben'), plural(n.ls || 0, 'Liste', 'Listen'), plural(n.rc || 0, 'Rezept', 'Rezepte')].join(' · ') + '</small></div>' + ic('r') + '</button>'; }).join('') : '<div class="empty sm">Noch keine Sicherung. Die erste entsteht heute Nacht – oder jetzt mit „Jetzt sichern“.</div>';
   } catch (e) { box.innerHTML = '<div class="empty sm">' + esc(e.message) + '</div>'; }
   box.addEventListener('click', e => { const b = e.target.closest('.bkrow'); if (b) bkRestore(b.dataset.k, $('.mrow-t b', b).textContent); });
 });
@@ -30621,15 +30637,15 @@ ACT.trEmpty = () => Lock.need('x', async () => { const l = Trash.all(); if (!l.l
    set/bw { d Tag, at, by, n Stände, f Fotos gesichert, o noch offen, e Fehler } = was zuletzt war. Aufbewahrt werden 7 Tage und aus jedem der letzten 12 Monate einer.
    Aufbau eines Pakets: 1 Byte (1 = gepackt), 12 Byte Startwert, dann AES-GCM – der Name gehört mit zur Prüfsumme, so lässt sich nichts vertauschen. */
 const Weit = {
-  TEIL: 2000000, busy: false, _k: null,
+  TEIL: 2000000, busy: false, _k: {},
   on() { return !!Push.worker() && !!D.code && !setting('bwoff', false); },
   st() { const s = setting('bw', null); return s && typeof s === 'object' ? s : {}; },
   /* Schlüssel und Kennung aus dem Familiencode. Das Ergebnis merkt sich das Gerät – als Schlüssel, der sich nicht wieder auslesen lässt */
   async schluessel(code = D.code) {
-    if (this._k && this._k.c === code) return this._k; const te = new TextEncoder(), n = 'weit_' + (await sha('familienplaner|weit|' + code)).slice(0, 12), da = code === D.code ? await IDB.get(n).catch(() => null) : null;
-    if (da && da.key && da.id) return this._k = { c: code, key: da.key, id: da.id };
+    if (this._k[code]) return this._k[code]; const te = new TextEncoder(), n = 'weit_' + (await sha('familienplaner|weit|' + code)).slice(0, 12), da = code === D.code ? await IDB.get(n).catch(() => null) : null;
+    if (da && da.key && da.id) return this._k[code] = { key: da.key, id: da.id };
     const roh = await crypto.subtle.importKey('raw', te.encode('familienplaner|sicher|v1|' + code), 'PBKDF2', false, ['deriveBits']), b = new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: te.encode('familienplaner|ausser-haus|v1'), iterations: 600000 }, roh, 512));
-    const key = await crypto.subtle.importKey('raw', b.slice(0, 32), 'AES-GCM', false, ['encrypt', 'decrypt']), id = b64u(b.slice(32)); if (code === D.code) IDB.put(n, { key, id }).catch(() => { }); return this._k = { c: code, key, id };
+    const key = await crypto.subtle.importKey('raw', b.slice(0, 32), 'AES-GCM', false, ['encrypt', 'decrypt']), id = b64u(b.slice(32)); if (code === D.code) IDB.put(n, { key, id }).catch(() => { }); return this._k[code] = { key, id };
   },
   async packen(u8, art) { const s = new Blob([u8]).stream().pipeThrough(art ? new CompressionStream('gzip') : new DecompressionStream('gzip')); return new Uint8Array(await new Response(s).arrayBuffer()); },
   async zu(k, text) {
@@ -30649,7 +30665,8 @@ const Weit = {
       if (!r.ok || j.err) throw Object.assign(new Error(j.err || 'Die zweite Sicherung antwortet nicht (' + r.status + ')'), { code: j.code }); return j;
     } finally { t && clearTimeout(t); }
   },
-  async put(k, text) { const p = await this.zu(k, text), of = Math.max(1, Math.ceil(p.length / this.TEIL)); let r; for (let n = 0; n < of; n++) r = await this.ruf({ a: 'put', k, n, of }, p.subarray(n * this.TEIL, (n + 1) * this.TEIL)); if (!r || r.sz !== p.length) throw new Error('Die Kopie kam nicht ganz an'); return p.length; },
+  /* at = von wann der Stand ist, wenn er nicht von jetzt ist (beim Umzug in einen neuen Bereich) */
+  async put(k, text, at) { const p = await this.zu(k, text), of = Math.max(1, Math.ceil(p.length / this.TEIL)); let r; for (let n = 0; n < of; n++) r = await this.ruf({ a: 'put', k, n, of, ...(at ? { at } : {}) }, p.subarray(n * this.TEIL, (n + 1) * this.TEIL)); if (!r || r.sz !== p.length) throw new Error('Die Kopie kam nicht ganz an'); return p.length; },
   async get(k, o = {}) { const a = await this.ruf({ a: 'get', k, n: 0 }, null, o), L = [a.b]; for (let n = 1; n < a.of; n++) L.push((await this.ruf({ a: 'get', k, n }, null, o)).b); const g = new Uint8Array(L.reduce((s, x) => s + x.length, 0)); let i = 0; for (const x of L) { g.set(x, i); i += x.length; } return this.auf(k, g, o.code); },
   /* die Stände, neueste zuerst: [{ k, at, sz }] */
   async list(o = {}) { const r = await this.ruf({ a: 'list' }, null, o); return Object.entries(r.l || {}).filter(([k]) => k.startsWith('d/')).map(([k, h]) => ({ k, at: h[0], sz: h[1], why: 'auto' })).sort((a, b) => b.at - a.at); },
@@ -30668,7 +30685,7 @@ const Weit = {
     return { neu: alle.filter(x => /^[\w-]{1,60}$/.test(x) && !hat.has(x) && !drin(kurz, x)), fehlt: weg.filter(x => x[1][1] > 29 && drin(txt, x[0])).map(x => x[0]), fort: weg.filter(x => !drin(txt, x[0])).map(x => 'b/' + x[0]), doch: L.filter(x => x[1][3] && noch.has(x[0])).map(x => 'b/' + x[0]), hat: L.length };
   },
   /* so viele auf einmal: das Tablet an der Wand hat Zeit und WLAN, ein Handy macht nur wenig nebenbei und nichts über Mobilfunk */
-  menge() { const c = navigator.connection || {}; if (c.saveData || c.type === 'cellular') return 0; return isWall() ? 30 : 8; },
+  menge() { const c = navigator.connection || {}; if (c.saveData || c.type === 'cellular' || S().um) return 0; return isWall() ? 30 : 8; },
   async fotos(max = this.menge(), tag) {
     const o = await this.offen(); let n = 0, her = 0;
     for (const id of o.fehlt.slice(0, max)) { const v = await this.get('b/' + id); if (v) { await Blobs.put(id, v); her++; } } if (her) Log.add('Zweite Kopie: ' + plural(her, 'Foto', 'Fotos') + ' zurückgeholt, im Familien-Speicher fehlte' + (her > 1 ? 'n sie' : ' es'));
@@ -30701,7 +30718,7 @@ const Weit = {
   merk() { const w = Push.worker(); if (w && LS.get('fp_zs', '') !== w) LS.set('fp_zs', w); },
   /* Verbunden, aber der Familien-Speicher ist leer (kein Name, keine Person)? Dann bietet das Gerät die zweite Kopie an */
   async leer() {
-    if (!D.fk || !D.code || Gast.ich() || Store.status !== 'live' || !Store.ready || S().meta || Object.keys(S().mem || {}).length || $('#setup') || isCar()) return; if (await Store.exists(D.fk).catch(() => true)) return;
+    if (!D.fk || !D.code || Gast.ich() || Store.status !== 'live' || !Store.ready || S().meta || S().neu || Object.keys(S().mem || {}).length || $('#setup') || isCar()) return; if (await Store.exists(D.fk).catch(() => true)) return;
     const k = { fk: D.fk, pk: D.pk }, x = await this.notfall(D.code, k).catch(() => null); if (x && !$('#setup')) { Log.add('Familien-Speicher ist leer, zweite Kopie gefunden'); Setup.rettung(D.code, k, x); }
   },
   init() { setTimeout(() => { this.merk(); this.tick(); }, 90000); setInterval(() => { this.merk(); this.tick(); this.leer(); }, 10 * 60000); setTimeout(() => this.leer(), 12000); setTimeout(() => this.merk(), 6000); }
@@ -30733,6 +30750,244 @@ Weit.aufbauen = async function (x, k, sag) {
   sag('Hole die Daten …'); const d = await this.load(x.L[0].k, x.o); const r = await fetch(DB_URL + '/k/' + k.fk + '.json', { method: 'PUT', body: JSON.stringify(d) }); if (!r.ok) throw new Error('Der Speicher nimmt die Daten nicht an (' + r.status + ')');
   const B = Object.keys((await this.ruf({ a: 'list', b: 1 }, null, x.o)).l || {}); let n = 0; let f = 0; for (const b of B) { sag('Hole Fotos … ' + ++n + ' von ' + B.length); try { const v = await this.get(b, x.o); if (v && !(await fetch(DB_URL + '/k/' + k.pk + '/b/' + b.slice(2) + '.json', { method: 'PUT', body: JSON.stringify(v) })).ok) f++; } catch (e) { f++; Log.add('Foto ' + b + ': ' + (e.message || e)); } } return f;      // was hier nicht ankam, holt die nächste Nacht nach
 };
+
+/* ===== Handy verloren: aussperren =====
+   Auf jedem Gerät liegt der Familiencode. Ein verlorenes Handy auszusperren heißt darum: Die Familie zieht in einen neuen Bereich mit neuem Familiencode um und der alte wird geleert. Die anderen Geräte kommen von selbst nach.
+   1. Jedes Gerät hat ein eigenes Schlüsselpaar. Der öffentliche Teil steht in dev/<Gerät>/pub, der geheime verlässt das Gerät nie.
+   2. alter Bereich: neu { ph: 1, at, by } = „bitte kurz nichts schreiben“. Was solange geändert wird, wartet in der Schlange und zieht mit um.
+   3. Alles kopieren, zurücklesen, vergleichen. Kam inzwischen noch etwas dazu, noch einmal.
+   4. alter Bereich: nur noch neu { ph: 2, at, by, e, an: { <Gerät>: { i, c } }, hand: { <Gerät>: 1 } }. In an steht der neue Familiencode, für jedes Gerät einzeln verschlüsselt. Wer weder in an noch in hand vorkommt, ist ausgesperrt und löscht sich leer (raus = wurde angetippt; wer gar nicht vorkommt, stand nicht auf der Geräteliste).
+      hand = gehört dazu, kann ihn sich aber nicht selbst holen (noch eine alte Version): Dort den neuen Code einmal eintippen.
+   5. Nachzug im Hintergrund, am liebsten am Tablet an der Wand: zweite Kopie, Sicherungen, Fotos, Papiere, gesprochene Sätze. Solange steht im neuen Bereich
+      um { p alter Fotobereich, at, by, w { id, at } wer gerade umzieht, n noch übrig, r/s/k erledigte Schritte }. Danach ist der alte Bereich leer.
+   Bricht etwas ab, bevor Schritt 4 geschafft ist, bleibt alles beim Alten. */
+const UMZ_TXT = te => new TextEncoder().encode(te), UMZ_RUHT = 60 * 864e5;
+const Umz = {
+  el: null, zug: false, halt: 0, zieht: false, hand: null, WART: 5000,
+
+  /* ---------- Netz: jede Anfrage bis zu viermal, mit Zeitgrenze ---------- */
+  async netz(p, o = {}, ms = 120000) {
+    for (let i = 0; ; i++) {
+      const c = typeof AbortController !== 'undefined' ? new AbortController() : null, t = c && setTimeout(() => c.abort(), ms);
+      try { const r = await fetch(DB_URL + '/k/' + p, { cache: 'no-store', ...o, ...(c ? { signal: c.signal } : {}) }); if (!r.ok) throw new Error('Der Speicher antwortet nicht (' + r.status + ')'); return r.status === 204 ? null : await r.json(); }      // eine unlesbare Antwort ist ein Fehler und heißt nie „da liegt nichts“
+      catch (e) { if (i >= 3) throw e && /abort|fetch|load|network/i.test(e.name + e.message) ? new Error('Gerade keine Verbindung') : e; await sleep(1200 * (i + 1)); } finally { t && clearTimeout(t); }
+    }
+  },
+  hol(p) { return this.netz(p + '.json'); },
+  leg(p, v) { return this.netz(p + '.json?print=silent', { method: 'PUT', body: JSON.stringify(v) }); },
+  weg(p) { return this.netz(p + '.json', { method: 'DELETE' }); },
+
+  /* ---------- das eigene Schlüsselpaar ---------- */
+  async paar(neu) {
+    const r = await IDB.read('um_paar'); if (!r.ok) throw new Error('Der Gerätespeicher antwortet nicht'); if (r.v && r.v.p && r.v.o) return r.v; if (!neu) return null;
+    const g = await crypto.subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, false, ['deriveBits']), o = b64u(new Uint8Array(await crypto.subtle.exportKey('raw', g.publicKey))); await IDB.put('um_paar', { p: g.privateKey, o });
+    const n = await IDB.read('um_paar'); return n.ok && n.v && n.v.o === o ? n.v : null;                                    // nur wenn es wirklich liegen bleibt
+  },
+  /* den öffentlichen Teil bei der Familie hinterlegen, damit dieses Gerät bei einem Umzug von selbst mitkommt */
+  async melden() {
+    if (!D.fk || Gast.ich() || !Store.ready || Store.status !== 'live' || !(S().dev || {})[D.id] || typeof crypto === 'undefined' || !crypto.subtle) return;
+    try { const p = await this.paar(true); if (p && getP(S(), 'dev/' + D.id + '/pub') !== p.o) Store.set('dev/' + D.id + '/pub', p.o); } catch (e) { }
+  },
+  async bund(priv, pub, id) {
+    const P = await crypto.subtle.importKey('raw', b64uToU8(pub), { name: 'ECDH', namedCurve: 'P-256' }, false, []), b = new Uint8Array(await crypto.subtle.deriveBits({ name: 'ECDH', public: P }, priv, 256)), v = UMZ_TXT('familienplaner|umzug|v1|' + id + '|'), a = new Uint8Array(v.length + 32); a.set(v); a.set(b, v.length);
+    return crypto.subtle.importKey('raw', await crypto.subtle.digest('SHA-256', a), 'AES-GCM', false, ['encrypt', 'decrypt']);
+  },
+  async fuer(eph, pub, id, code) { const iv = crypto.getRandomValues(new Uint8Array(12)), c = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await this.bund(eph.privateKey, pub, id), UMZ_TXT(code)); return { i: b64u(iv), c: b64u(new Uint8Array(c)) }; },
+  async oeffne(e, x) {
+    const p = await this.paar(); if (!p) throw Object.assign(new Error('Schlüssel fehlt'), { ohne: 1 });
+    try { const c = new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64uToU8(x.i) }, await this.bund(p.p, e, D.id), b64uToU8(x.c))); if (c.length === 8 && [...c].every(z => ALPHA.includes(z))) return c; } catch (y) { }
+    throw Object.assign(new Error('Code lässt sich nicht öffnen'), { ohne: 1 });
+  },
+
+  /* ---------- auf den anderen Geräten ---------- */
+  /* neu im alten Bereich gesehen. true = Familie ist umgezogen, mit diesem Stand nichts mehr anfangen */
+  sieh(n) {
+    if (!n || typeof n !== 'object' || Gast.ich()) return false;
+    if (n.ph === 1) { if (n.by !== D.id && Date.now() - (+n.at || 0) < 15 * 60000 && this.halt !== n.at) { this.halt = n.at; Store.haltBis = Date.now() + 8 * 60000; setTimeout(() => { if (this.halt) this.weiterSchreiben(); }, 8 * 60000); } return false; }
+    if (n.ph !== 2) return false; this.folgen(n); return true;
+  },
+  weiterSchreiben() { this.halt = 0; if (this.zug) return; Store.haltBis = 0; Store.flush(); },
+  async folgen(n) {
+    if (this.zug) return; this.zug = true; Store.haltBis = Infinity; Store.close(); const da = (n.an || {})[D.id];
+    if (!da) { if ((n.hand || {})[D.id]) return this.vonHand(); return this.raus((n.raus || {})[D.id] ? 1 : 2); }
+    for (let i = 0; i < 120 && typeof Ruf !== 'undefined' && Ruf.cur; i++) await sleep(5000);                                // mitten im Videoanruf nicht
+    for (let i = 0; ; i++) {
+      try { const code = await this.oeffne(n.e, da), k = await keysFor(code); if (!await Store.exists(k.fk)) throw new Error('Der neue Bereich fehlt noch'); await this.hin(code, n.at); LS.set('fp_umda', n.at); return location.reload(); }
+      catch (e) { if (e && e.ohne) { Log.add('Umzug: ' + e.message); return this.vonHand(); } if (i === 4) Log.add('Umzug: ' + ((e && e.message) || e)); await sleep(Math.min(60000, 2500 * (i + 1))); }
+    }
+  },
+  /* auf diesem Gerät alles auf den neuen Bereich umstellen. Was noch nicht übertragen war, zieht mit */
+  async hin(code, at) {
+    const k = await keysFor(code), a = { code: D.code, fk: D.fk, pk: D.pk, at }; Store.close(); Store.haltBis = Infinity; Store.neu = false; LS.del('fp_s_' + a.fk);
+    for (const n of Object.keys(localStorage)) if (n.startsWith('fp_') && n.includes(a.fk) && !/^fp_(s|q|sbig)_/.test(n)) try { const v = localStorage.getItem(n); localStorage.removeItem(n); localStorage.setItem(n.replace(a.fk, k.fk), v); } catch (e) { }
+    if (LS.get('fp_pek', '') === a.fk) LS.set('fp_pek', k.fk);
+    Object.assign(D, { code, fk: k.fk, pk: k.pk, alt: a, uz: at }); const Z = { ...Store.S }; delete Z.neu; Store.S = Z; Store._for = k.fk; Store.big = false; Store.q = Store.q.filter(o => !o.f).map(({ n, e, k: x, ...o }) => o); Store.sichern(); if (Store.big) await IDB.put('st_' + k.fk, Z);
+    this.tot(a.code); saveDev(); LS.del('fp_q_' + a.fk); LS.del('fp_sbig_' + a.fk); await IDB.del('st_' + a.fk);
+    /* die eigenen Chats mit der KI liegen nur auf diesem Gerät, unter dem alten Namen */
+    const v = 'cl|' + a.fk.slice(0, 10) + '|'; for (const x of await IDB.keys()) if (typeof x === 'string' && x.startsWith(v)) { const w = await IDB.get(x); if (w != null) { await IDB.put('cl|' + k.fk.slice(0, 10) + '|' + x.slice(v.length), w); await IDB.del(x); } }
+  },
+  /* Codes, die nicht mehr gelten: Das App-Symbol auf dem iPhone trägt den alten noch in seiner Adresse (90_setup.js, boot) */
+  tot(c) { const l = LS.get('fp_tot', []); if (c && !l.includes(c)) LS.set('fp_tot', l.concat(c).slice(-12)); },
+  /* gehört dazu, kann sich den neuen Code aber nicht selbst holen */
+  vonHand() {
+    this.hand = { code: D.code, fk: D.fk, pk: D.pk }; try { Sheet.closeAll(); } catch (e) { } if (Kids.el) Kids.hide(); Setup.joinScreen('');
+  },
+  /* ausgesperrt: zuerst alles von diesem Gerät löschen, dann die Mitteilungen und das Klingeln der App abmelden (höchstens drei Sekunden) */
+  async raus(art) {
+    if (await Store.exists(D.fk).catch(() => false)) { Log.add('Umzug: Im alten Bereich liegt noch alles, hier bleibt alles, wie es ist'); return; }      // dann stimmt etwas nicht, und gelöscht wird lieber nichts
+    const id = D.id, leer = () => { for (const k of Object.keys(localStorage)) if (k.startsWith('fp_')) LS.del(k); for (const k of Object.keys(D)) delete D[k]; Store.S = {}; Store.q = []; Blobs.mem.clear(); Blobs.pend.clear(); };
+    leer(); try { sessionStorage.clear(); } catch (e) { } for (const k of await IDB.keys()) await IDB.del(k);
+    const ab = async () => { const r = await navigator.serviceWorker.getRegistration(), w = r && await r.pushManager.getSubscription(); if (w) await w.unsubscribe(); if (Huelle.da) { const k = Huelle.nr < 5 ? '' : await Tp.losung().catch(() => ''); Planer.einrichten(JSON.stringify({ db: DB_URL, fk: '', id, m: '', w: 0, an: 0, k })); } };
+    await Promise.race([ab().catch(() => { }), sleep(3000)]); leer(); LS.set('fp_raus', art); location.replace(location.pathname);
+  },
+
+  /* ---------- hier wird ausgesperrt ---------- */
+  geraete() { return Object.entries(S().dev || {}).filter(([id, d]) => d && id !== D.id).map(([id, d]) => ({ id, ...d })).sort((a, b) => (+b.seen || 0) - (+a.seen || 0)); },
+  name(d) { const m = d.m && M.get(d.m); return d.nm && !/^(Tablet|Auto)$/.test(d.nm) ? d.nm : d.ro === 'wall' ? 'Tablet an der Wand' : d.ro === 'car' ? 'Auto' : (d.ty || 'Handy') + (m ? ' ' + m.n : ''); },
+  /* der Stand für den neuen Bereich: ohne die ausgesperrten Geräte, mit neu berechneter PIN */
+  baum(T, raus, pin, alt, at) {
+    const B = JSON.parse(JSON.stringify(T)); delete B.neu; for (const id of raus) for (const p of ['dev', 'push/subs', 'fs', 'zs/to']) setP(B, p + '/' + id, null);
+    B.set = B.set || {}; if (pin) B.set.pin = pin; else delete B.set.pin; if (B.set.bw) B.set.bw = JSON.parse(JSON.stringify({ ...B.set.bw, f: 0, o: undefined, ft: undefined, fa: undefined })); B.um = { p: alt.pk, at, by: D.id }; return B;
+  },
+  async los(raus, pin, sag) {
+    if (navigator.onLine === false || Store.status !== 'live') throw new Error('Dieses Gerät ist gerade nicht verbunden. Bitte gleich noch einmal.'); if (S().um) throw new Error('Vom letzten Mal ziehen noch Fotos um. Bitte warte, bis das fertig ist.');
+    const n0 = S().neu; if (n0 && n0.by !== D.id && Date.now() - (+n0.at || 0) < 15 * 60000) throw new Error('Das läuft gerade schon auf einem anderen Gerät.');
+    this.zug = true; const alt = { code: D.code, fk: D.fk, pk: D.pk }, at = Date.now(); let k = null, code = '', fest = false, ph = '';
+    try {
+      sag(0); for (let i = 0; i < 90 && Store.q.length; i++) { Store.flush(); await sleep(500); } if (Store.q.length) throw new Error('Hier warten noch Änderungen auf die Übertragung. Bitte gleich noch einmal.');
+      for (let i = 0; i < 5 && !k; i++) { code = genCode(); const x = await keysFor(code); if (!await Store.exists(x.fk)) k = x; } if (!k) throw new Error('Kein freier Familiencode gefunden'); ph = pin ? await sha(k.fk + ':' + pin) : '';
+      Store.haltBis = Infinity; LS.set('fp_um', { code, at, raus }); await this.leg(alt.fk + '/neu', { ph: 1, at, by: D.id }); await sleep(this.WART);                     // was andere gerade noch schicken, kommt noch an
+      sag(1); let T = null; for (let i = 0; i < 6; i++) {
+        const X = await this.hol(alt.fk); if (!X || !X.mem || !X.meta) throw new Error('Die Familiendaten ließen sich nicht lesen'); if (T && kern(X) === kern(T)) break; T = X; const B = this.baum(T, raus, ph, alt, at); await this.leg(k.fk, B); sag(2);
+        if (kern(await this.hol(k.fk)) !== kern(B)) { if (i > 3) throw new Error('Die Kopie stimmt nicht mit dem Original überein'); T = null; }
+      }
+      sag(3); const g = await crypto.subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, false, ['deriveBits']), neu = { ph: 2, at, by: D.id, e: b64u(new Uint8Array(await crypto.subtle.exportKey('raw', g.publicKey))), an: {}, hand: {}, raus: {} };
+      for (const [id, d] of Object.entries(T.dev || {})) { if (!d || raus.includes(id)) continue; try { if (!d.pub) throw 0; neu.an[id] = await this.fuer(g, d.pub, id, code); } catch (e) { neu.hand[id] = 1; } }
+      for (const id of raus) neu.raus[id] = 1;
+      /* der alte Stand bleibt zusätzlich als Sicherung liegen (Sicherungen ansehen → „vor dem Aussperren“) */
+      const bk = 'v' + at + 'um'; await this.leg(k.pk + '/bk/d/' + bk, JSON.stringify(T)); await this.leg(k.pk + '/bk/h/' + bk, { at, v: APP_V, by: D.id, why: 'um', n: Bk.count(T) }); if (kern(JSON.parse(await this.hol(k.pk + '/bk/d/' + bk) || '{}')) !== kern(T)) throw new Error('Die Sicherung kam nicht an');
+      fest = true; await this.leg(alt.fk, { neu });
+    } catch (e) {
+      /* Ging es beim letzten Schritt schief, kann er trotzdem angekommen sein: nachsehen, bevor irgendetwas zurückgenommen wird */
+      if (fest) for (; ;) { try { const n = await this.hol(alt.fk + '/neu'); if (n && n.ph === 2) e = null; break; } catch (x) { sag(3, 'Gerade keine Verbindung. Ich versuche es weiter …'); await sleep(4000); } }
+      if (e) { await this.zurueck(alt, k, fest).catch(() => { }); throw e; }
+    }
+    sag(4); await this.ummelden(k.fk, alt.fk); const w = Push.worker(); if (w) LS.set('fp_zs', w); await this.hin(code, at); LS.del('fp_um'); return at;
+  },
+  /* Nichts hat sich geändert: den Hinweis im alten Bereich wieder wegnehmen. Die Kopie fliegt erst raus, wenn das Original sicher noch da ist – und nie, wenn der letzte Schritt schon unterwegs war (spaet), er könnte ja doch noch ankommen */
+  async zurueck(alt, k, spaet) {
+    this.zug = false; try { const n = await this.hol(alt.fk + '/neu'); if (n && n.ph === 2) return this.sieh(n); await this.weg(alt.fk + '/neu'); if (k && !spaet && await this.hol(alt.fk + '/meta') && await this.hol(alt.fk + '/mem')) { await this.weg(k.fk); await this.weg(k.pk); } if (!spaet) LS.del('fp_um'); } finally { if (!this.zug) { Store.haltBis = 0; Store.flush(); } }
+  },
+  /* die Zwischenstation kümmert sich ab jetzt um den neuen Bereich */
+  async ummelden(neu, alt) { const w = Push.worker(); if (!w) return; await fetch(w + '/reg', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ f: neu, alt }) }).catch(() => { }); },
+  /* Die App wurde mittendrin geschlossen. War der alte Bereich schon zu, kommt dieses Gerät wie alle anderen von selbst nach (folgen). Sonst aufräumen, es ist nichts passiert */
+  async nachAbbruch() {
+    const u = LS.get('fp_um', null); if (!u || this.zug || !D.fk) return;
+    try {
+      const k = await keysFor(u.code); if (D.fk === k.fk) return LS.del('fp_um'); const n = await this.hol(D.fk + '/neu'); if (n && n.ph === 2) return this.sieh(n);
+      /* eine Minute Abstand: Was beim Schließen der App noch unterwegs war, ist bis dahin angekommen oder verloren */
+      const w = u.at + 60000 - Date.now(); if (w > 0) return setTimeout(() => this.nachAbbruch(), Math.min(w, 60000)); await this.zurueck({ fk: D.fk }, k); if (!this.zug) toast('Das Aussperren wurde unterbrochen. Es ist nichts passiert, bitte noch einmal starten.', { bad: true, ms: 9000 });
+    } catch (e) { }
+  },
+
+  /* ---------- Nachzug: Sicherungen, Fotos, Papiere, gesprochene Sätze ---------- */
+  altPk() { const u = Store.S.um; return u && typeof u === 'object' && u.p && u.p !== D.pk ? u.p : ''; },
+  async nachzug() {
+    const u = S().um, now = Date.now(); if (!u || !u.p || !D.alt || D.alt.pk !== u.p || this.zieht || this.zug || navigator.onLine === false || isCar() || Gast.ich() || Store.status !== 'live' || Ruf.cur) return; const c = navigator.connection || {}; if (c.saveData || c.type === 'cellular') return;
+    if (u.w && u.w.id !== D.id && now - (+u.w.at || 0) < 3 * 60000) return; if (!isWall() && now - (+u.at || 0) < 864e5 && Object.values(S().dev || {}).some(d => d && d.ro === 'wall' && d.uz === u.at && now - (+d.seen || 0) < 8 * 60000)) return;      // das Tablet an der Wand macht das
+    this.zieht = true; const A = D.alt, meld = () => Store.set('um/w', { id: D.id, at: Date.now() }), iv = setInterval(meld, 60000); meld();
+    try {
+      if (!u.r) { await this.ummelden(D.fk, A.fk); const z = getP(S(), 'set/zr'); if (z && z.s) await Cam.call('zr', { s: z.s, ch: z.ch || 1, h: +z.h, n: z.n, pk: D.pk }).catch(() => { }); Store.set('um/r', 1); }
+      if (!u.s) { await this.kopien(A); Store.set('um/s', 1); }
+      if (!u.k) { await this.sicherungen(A); Store.set('um/k', 1); }
+      let rest = await this.bilder(A); rest += await this.saetze(A); rest += await this.uebrig(A);
+      if (!rest && !(await this.namen(A.pk)).length) { await Weit.ruf({ a: 'weg' }, null, { code: A.code }).catch(() => { }); Store.set('um', null); Log.add('Umzug fertig: Im alten Bereich liegt nichts mehr'); } else Store.upd('um', { n: rest || 1, w: null });
+    } catch (e) { Log.add('Umzug der Fotos: ' + ((e && e.message) || e)); if (S().um) Store.set('um/w', null); } finally { clearInterval(iv); this.zieht = false; }
+  },
+  /* Zweite Kopie: die Stände mit dem neuen Schlüssel ablegen, die alten löschen. Mit dem alten Familiencode kommt dann niemand mehr daran */
+  async kopien(A) {
+    if (!Push.worker()) return; const o = { code: A.code }; let L; try { L = await Weit.list(o); } catch (e) { if (e.code === 'alt') return; throw e; } if (!L.length) return;
+    if (Weit.on()) { const da = new Set((await Weit.list()).map(x => x.k)); for (const x of L.slice().reverse()) if (!da.has(x.k)) try { await Weit.put(x.k, await Weit.get(x.k, o), x.at); } catch (e) { Log.add('Zweite Kopie ' + x.k + ': ' + (e.message || e)); } }
+    await Weit.ruf({ a: 'del', ks: L.map(x => x.k) }, null, o);
+  },
+  async sicherungen(A) {
+    const H = (await this.hol(A.pk + '/bk/h')) || {}; for (const [k, h] of Object.entries(H)) { const d = await this.hol(A.pk + '/bk/d/' + k); if (d != null) { await this.leg(D.pk + '/bk/d/' + k, d); if (kern(await this.hol(D.pk + '/bk/d/' + k)) !== kern(d)) throw new Error('Eine Sicherung kam nicht richtig an'); await this.leg(D.pk + '/bk/h/' + k, h); } await this.netz(A.pk + '/bk.json', { method: 'PATCH', body: JSON.stringify({ ['d/' + k]: null, ['h/' + k]: null }) }); }
+    await this.weg(A.pk + '/bk');
+  },
+  namen(p) { return this.netz(p + '.json?shallow=true').then(x => Object.keys(x && typeof x === 'object' ? x : {})); },
+  /* immer drei auf einmal; fn gibt zurück, ob es geklappt hat. Ergebnis: wie viele noch übrig sind */
+  async drei(L, fn) { let i = 0, aus = 0, n = L.length; const t = debounce(() => { if (S().um) Store.set('um/n', n); }, 4000), eins = async () => { while (i < L.length && navigator.onLine !== false) { const x = L[i++]; try { await fn(x); n--; t(); } catch (e) { if (++aus > 12) return; } } }; await Promise.all([eins(), eins(), eins()]); return n; },
+  /* ein Bild hinüberbringen: lesen, neu ablegen (Papiere mit dem neuen Schlüssel), vergleichen, dann erst drüben löschen */
+  async bilder(A) {
+    const L = await this.namen(A.pk + '/b'); if (!L.length) return 0; const da = new Set(await this.namen(D.pk + '/b'));
+    return this.drei(L, async id => {
+      if (!da.has(id)) { let v = await this.hol(A.pk + '/b/' + id); if (v != null) { if (typeof v === 'string' && v.startsWith('x1:')) try { v = await Tres.zu(await Tres.auf(v, A.code)); } catch (e) { } const r = await this.netz(D.pk + '/b/' + id + '.json', { method: 'PUT', body: JSON.stringify(v) }); if (r !== v && kern(r) !== kern(v)) throw new Error('Bild kam nicht richtig an'); } }
+      await this.weg(A.pk + '/b/' + id);
+    });
+  },
+  /* gesprochene Sätze: haben einmal etwas gekostet, also kommen sie mit. Immer zwanzig auf einmal */
+  async saetze(A) {
+    let rest = 0; for (const v of await this.namen(A.pk + '/v')) { const K = await this.namen(A.pk + '/v/' + v), G = []; for (let i = 0; i < K.length; i += 20) G.push(K.slice(i, i + 20));
+      rest += await this.drei(G, async g => { const u = {}, w = {}; for (const k of g) { u['v/' + v + '/' + k] = await this.hol(A.pk + '/v/' + v + '/' + k); w['v/' + v + '/' + k] = null; } await this.netz(D.pk + '.json?print=silent', { method: 'PATCH', body: JSON.stringify(u) }); await this.netz(A.pk + '.json?print=silent', { method: 'PATCH', body: JSON.stringify(w) }); }); }
+    for (const v of await this.namen(A.pk + '/vi')) { const x = await this.hol(A.pk + '/vi/' + v); if (x && typeof x === 'object') await this.netz(D.pk + '/vi/' + v + '.json?print=silent', { method: 'PATCH', body: JSON.stringify(x) }); await this.weg(A.pk + '/vi/' + v); } return rest;
+  },
+  /* falls dort noch etwas liegt, das diese Version nicht kennt */
+  async uebrig(A) { let n = 0; for (const k of await this.namen(A.pk)) { if (/^(b|v|vi)$/.test(k)) { n++; continue; } const x = await this.hol(A.pk + '/' + k); if (x != null) { const y = await this.hol(D.pk + '/' + k), m = y == null ? x : typeof x === 'object' && typeof y === 'object' ? { ...x, ...y } : y; await this.leg(D.pk + '/' + k, m); await this.weg(A.pk + '/' + k); } } return n; },
+
+  /* ---------- Takt ---------- */
+  schau(p) {
+    if (typeof p !== 'string' || p[0] === '#') return; if (this.halt && !S().neu) this.weiterSchreiben(); if (S().um && !S().um.p && Store.status === 'live') Store.set('um', null);      // ein Rest ohne Inhalt
+    if (D.alt && !this.zug && Store.status === 'live' && Store.ready && !S().um && (S().dev || {})[D.id]) { const a = D.alt; delete D.alt; saveDev(); sha('familienplaner|weit|' + a.code).then(h => IDB.del('weit_' + h.slice(0, 12))); }
+    if (this.fsh && /^\/?(dev|um|$)/.test(p)) this.fsh();
+  },
+  init() {
+    if (Gast.ich()) return; Store.on(p => this.schau(p)); setTimeout(() => this.melden(), 7000); setInterval(() => this.melden(), 30 * 60000); setTimeout(() => this.nachAbbruch(), 3000); setTimeout(() => this.nachzug(), 20000); setInterval(() => this.nachzug(), 2 * 60000);
+    /* gerade umgezogen: sagen, dass dieses Gerät angekommen ist */
+    const da = () => { if (!D.uz) return; if (Store.status !== 'live' || !(S().dev || {})[D.id]) return setTimeout(da, 1500); if (getP(S(), 'dev/' + D.id + '/uz') !== D.uz) Store.set('dev/' + D.id + '/uz', D.uz); }; setTimeout(da, 1500);
+    if (LS.get('fp_umda', 0)) { LS.del('fp_umda'); const m = M.me(); if (m && m.r === 'p' && !isShared()) setTimeout(() => toast('🔒 Ein Gerät wurde ausgesperrt. Eure Familie hat einen neuen Familiencode, hier ist schon alles umgestellt.', { ms: 9000 }), 1500); }
+    if (LS.get('fp_umf', null)) setTimeout(() => umzFertig(), 900);
+  }
+};
+
+/* ---------- Auswählen, bestätigen, zusehen ---------- */
+ACT.umzug = () => Lock.need('x', () => {
+  if (isCar() || Gast.ich()) return; const L = Umz.geraete(); if (S().um) return toast('Vom letzten Mal ziehen noch Fotos um. Bitte warte, bis das fertig ist.', { bad: true, ms: 7000 });
+  if (!L.length) return toast('Außer diesem ist gerade kein Gerät verbunden.'); const ruht = d => Date.now() - (+d.seen || 0) > UMZ_RUHT, weg = new Set(L.filter(ruht).map(d => d.id)); let sel = false;
+  const wann = d => Date.now() - (+d.seen || 0) < 6 * 60000 ? 'gerade aktiv' : 'zuletzt ' + new Date(+d.seen || 0).toLocaleString('de-DE', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  const html = () => {
+    const z = d => '<button type="button" class="mrow uz-g' + (weg.has(d.id) ? ' zu' : '') + '" data-g="' + esc(d.id) + '" aria-pressed="' + weg.has(d.id) + '">' + (d.ro === 'car' ? '<span class="te sm">🚗</span>' : ic(d.ro === 'wall' || /tablet|ipad|fire/i.test((d.ty || '') + (d.nm || '')) ? 'tablet' : 'phone')) + '<div class="mrow-t"><b>' + esc(Umz.name(d)) + '</b><small>' + wann(d) + (d.pub || weg.has(d.id) ? '' : ' · danach einmal den neuen Code eintippen') + '</small></div><span class="uz-s">' + (weg.has(d.id) ? '🔒 gesperrt' : 'bleibt') + '</span></button>', A = L.filter(d => !ruht(d)), B = L.filter(ruht), N = L.filter(d => weg.has(d.id) && !ruht(d));
+    return '<p>Tippe das Gerät an, das weg ist. Es verliert sofort den Zugriff. Öffnet dort jemand die App, löscht sie sich leer.</p><div class="card list">' + A.map(z).join('') + '</div>' + (B.length ? '<label class="lbl">Seit über zwei Monaten nicht benutzt</label><div class="card list">' + B.map(z).join('') + '</div><p class="hint">Die sperre ich gleich mit. Braucht ihr eins doch noch, tippt dort den neuen Familiencode ein.</p>' : '') +
+      '<p class="hint">Alles andere läuft weiter: Die übrigen Geräte stellen sich von selbst um. Ihr bekommt dabei einen neuen Familiencode.</p><div class="row end sticky"><button type="button" class="btn ghost" data-x="0">Abbrechen</button><button type="button" class="btn danger" data-x="1"' + (weg.size ? '' : ' disabled') + '>' + (N.length === 1 ? esc(Umz.name(N[0])) + ' aussperren' : weg.size ? plural(weg.size, 'Gerät', 'Geräte') + ' aussperren' : 'Aussperren') + '</button></div>';
+  };
+  const sh = Sheet.open({ title: '🔒 Handy verloren', html: '<div class="uz">' + html() + '</div>' }), box = $('.uz', sh.el);
+  sh.el.addEventListener('click', async e => {
+    const g = e.target.closest('[data-g]'), x = e.target.closest('[data-x]');
+    if (g) { const id = g.dataset.g, d = L.find(y => y.id === id), zu = !weg.has(id); zu ? weg.add(id) : weg.delete(id);
+      /* dasselbe Handy steht oft zweimal da (App und Browser): beim ersten Antippen beide nehmen */
+      if (zu && !sel && d.m) for (const y of L) if (y.id !== id && y.m === d.m && y.ty === d.ty && y.ro === d.ro) weg.add(y.id); sel = true; const s = box.closest('.sh-body') || box, t = s.scrollTop; box.innerHTML = html(); s.scrollTop = t; return; }
+    if (!x) return; if (x.dataset.x === '0') return sh.close(); if (!weg.size) return; const N = L.filter(d => weg.has(d.id));
+    if (!await UI.confirm('<b>' + esc(joinDe(N.map(d => Umz.name(d)))) + '</b> ' + (N.length > 1 ? 'werden' : 'wird') + ' ausgesperrt. Das dauert ungefähr eine halbe Minute. Lass die App solange offen.', { title: 'Wirklich aussperren?', ok: 'Aussperren', danger: true })) return;
+    let pin = ''; if (setting('pin', null)) { pin = await Lock.ask({ pin: 1, t: 'Einmal eure Eltern-PIN, damit sie danach weiter gilt.' }); if (!pin) { const me = M.me(); if (isShared() || !me || me.r !== 'p' || !await UI.confirm('Ohne PIN geht es auch. Dann ist die Eltern-PIN danach aus und du legst sie neu fest.', { title: 'PIN vergessen?', ok: 'Ohne PIN weiter' })) return; } }
+    sh.close(); umzLos(N, pin);
+  });
+});
+async function umzLos(N, pin) {
+  const Z = ['Letzte Änderungen übertragen', 'Alles kopieren', 'Kopie prüfen', 'Alten Zugang schließen', 'Dieses Gerät umstellen'], el = document.createElement('div'); el.id = 'umz'; el.innerHTML = '<div class="uz-k"><span class="uz-e">🔒</span><h2>Ich sperre aus …</h2><ol>' + Z.map(x => '<li>' + x + '</li>').join('') + '</ol><p class="hint">Bitte die App offen lassen.</p></div>'; document.body.appendChild(el); Umz.el = el; try { Sheet.closeAll(); } catch (e) { } if (typeof Wake !== 'undefined') Wake.sync();
+  const sag = (i, t) => { $$('li', el).forEach((l, j) => { l.className = j < i ? 'ok' : j === i ? 'an' : ''; }); if (t) $('.hint', el).textContent = t; }, alle = Umz.geraete(), raus = N.map(d => d.id);
+  try {
+    const ohne = setting('pin', null) && !pin ? 1 : 0, at = await Umz.los(raus, pin, sag); sag(5);
+    LS.set('fp_umf', { at, raus: N.map(d => Umz.name(d)), g: alle.filter(d => !raus.includes(d.id)).map(d => ({ id: d.id, n: Umz.name(d), h: d.pub ? 0 : 1 })), pin: ohne }); Act.log('set', 'hat ein Gerät ausgesperrt (' + joinDe(N.map(d => Umz.name(d))) + ')'); Store.sichern(); await sleep(500); location.reload();
+  } catch (e) { Umz.el = null; Umz.zug = false; el.remove(); if (typeof Wake !== 'undefined') Wake.sync(); Log.add('Aussperren: ' + ((e && e.message) || e)); UI.choose('Das hat nicht geklappt', [{ t: 'Gut', v: 1, pri: 1 }], { msg: esc((e && e.message) || String(e)) + '<br><br>Es ist nichts passiert, alles ist noch wie vorher.' }); }
+}
+/* danach: was ausgesperrt ist, der neue Code und welche Geräte schon umgestellt sind. Bleibt stehen, bis jemand auf „Fertig“ tippt */
+function umzFertig() {
+  const u = LS.get('fp_umf', null); if (!u || !D.fk) return; if (Store.status !== 'live') return setTimeout(umzFertig, 1500); const c = D.code.slice(0, 4) + '-' + D.code.slice(4), da = g => getP(S(), 'dev/' + g.id + '/uz') === u.at;
+  const liste = () => (u.g || []).map(g => '<div class="mrow uz-g"><span class="te sm">' + (da(g) ? '✅' : g.h ? '✋' : '⏳') + '</span><div class="mrow-t"><b>' + esc(g.n) + '</b><small>' + (da(g) ? 'umgestellt' : g.h ? 'hier einmal den neuen Code eintippen' : 'stellt sich um, sobald die App dort offen ist') + '</small></div></div>').join(''), rest = () => { const x = S().um; return x ? 'Fotos und Papiere ziehen noch im Hintergrund um' + (+x.n ? ', noch ' + x.n : '') + '. Am besten macht das das Tablet an der Wand, solange es an ist.' : 'Auch Fotos und Papiere sind umgezogen. Im alten Bereich liegt nichts mehr.'; };
+  const s = Sheet.open({ title: '✓ Ausgesperrt', html: '<div class="uz"><p><b>' + esc(joinDe(u.raus || [])) + '</b> ' + ((u.raus || []).length > 1 ? 'kommen' : 'kommt') + ' nicht mehr an eure Daten. Öffnet dort jemand die App, löscht sie sich leer.</p><div class="wt-c"><small>Euer neuer Familiencode</small><b>' + esc(c) + '</b></div>' + ((u.g || []).length ? '<label class="lbl">Die anderen Geräte</label><div class="card list uz-l">' + liste() + '</div>' : '') + '<p class="hint uz-r">' + rest() + '</p>' +
+    '<p class="hint">' + (u.pin ? 'Die Eltern-PIN ist jetzt aus, leg sie am besten gleich neu fest (Mehr → Einstellungen). ' : '') + 'Der alte Familiencode gilt nicht mehr. Habt ihr ihn irgendwo aufgeschrieben, schreibt den neuen auf. Und beim Handy selbst: SIM-Karte sperren lassen und es beim Hersteller als verloren melden (iPhone: „Wo ist?“, Android: „Mein Gerät finden“).</p></div><div class="row end sticky">' + (Push.worker() ? '<button type="button" class="btn ghost" data-x="z">📄 Notfall-Zettel</button>' : '') + '<button type="button" class="btn pri" data-x="f">Fertig</button></div>', onClose: () => { Umz.fsh = null; LS.del('fp_umf'); } });
+  Umz.fsh = () => { const l = $('.uz-l', s.el), h = l && liste(); if (l && l.innerHTML !== h) l.innerHTML = h; const r = $('.uz-r', s.el); if (r) r.textContent = rest(); };
+  s.el.addEventListener('click', e => { const x = e.target.closest('[data-x]'); if (!x) return; if (x.dataset.x === 'z') return weitZettel(); s.close(); });
+}
 
 /* ===== Notfall- und Babysitter-Karte: Notrufnummern, unsere Adresse, wen man erreicht, was die Kinder brauchen, Gäste-WLAN =====
    Lesen darf jeder (dafür ist die Karte da), ändern nur die Eltern. Am Handy sind alle Nummern zum Antippen. */
@@ -37384,6 +37639,8 @@ const Zs = {
     else add('bk', age >= 4 ? 2 : 1, '🛟', 'Sicherung', 'Die letzte Sicherung ist ' + age + ' Tage alt. Sie läuft nachts am Wand-Tablet (sonst am ersten Handy des Tages) – ist das Tablet aus?', { fam: 1, fix: ['Jetzt sichern', 'bkNow'] });
     /* zweite Kopie bei einem anderen Anbieter */
     { const s = Weit.st(), tg = s.at ? Math.floor((now - s.at) / 864e5) : 0; if (w) add('bw', tg >= 14 ? 2 : s.at && Weit.alt() || !s.at && s.e || setting('bwoff', false) ? 1 : 0, '🏦', 'Zweite Kopie', tg >= 4 && !setting('bwoff', false) ? 'Die zweite Kopie ist ' + tg + ' Tage alt' + (s.e ? ' (' + s.e + ')' : '') + '. Ein Tipp auf „Ansehen“, dann auf „Jetzt sichern“.' : Weit.satz() + '.', { fix: ['Ansehen', 'bkList'], ...(tg >= 14 ? { fam: 1 } : {}) }); }
+    /* nach dem Aussperren eines Handys: Was noch im alten Bereich liegt */
+    { const u = S().um; if (u) { const tg = Math.floor((now - (+u.at || now)) / 864e5); add('um', tg >= 4 ? 2 : 1, '🚚', 'Umzug in den neuen Bereich', 'Fotos und Papiere ziehen noch um' + (+u.n ? ', noch ' + u.n : '') + '.' + (tg >= 4 ? ' Das dauert schon ' + tg + ' Tage. Bitte die App am Tablet an der Wand eine Weile offen lassen.' : ' Das macht die App im Hintergrund, am liebsten am Tablet an der Wand.'), tg >= 4 ? { fam: 1 } : null); } }
     /* kleiner Gerätespeicher */
     const use = this.lsUse(), pct = Math.round(use / ZS_LS_MAX * 100);
     if (this.lsFail && now - this.lsFail < 6 * 3600e3) add('mem', 2, '📱', 'Speicher auf diesem Gerät', 'Der kleine Gerätespeicher ist voll (' + pct + ' %). Die App läuft weiter, merkt sich aber nicht mehr alles für den Start ohne Netz.', { fix: ['Verbindung', 'syncInfo'] });
@@ -37519,7 +37776,7 @@ const Nacht = {
     if (!isWall() || !D.fk) return false; const now = new Date(), h = now.getHours() + now.getMinutes() / 60;
     if (h < 3.33 || h >= 5 || Date.now() - this.t0 < 6 * 3600e3 || LS.get('fp_nreload', '') === Dt.today() || LS.get('fp_nreload_off', '')) return false;
     if ((typeof Alerts !== 'undefined' && Alerts.open) || Sheet.stack.length || Date.now() - Idle.last < 10 * 60000 || (typeof Ruf !== 'undefined' && Ruf.cur)) return false;
-    if ((typeof Bk !== 'undefined' && Bk.busy) || Store.q.length || Blobs.pend.size || (typeof phBusy !== 'undefined' && phBusy)) return false;
+    if ((typeof Bk !== 'undefined' && Bk.busy) || Umz.el || Umz.zieht || Store.q.length || Blobs.pend.size || (typeof phBusy !== 'undefined' && phBusy)) return false;
     /* nur wenn die Seite sicher wiederkommt: Netz da, Familien-Speicher verbunden und die App liegt im Gerät (Offline-Speicher) – sonst bliebe bei einem
        Ausfall genau in dieser Sekunde eine Fehlerseite stehen. Und nur, wenn der Bildschirm ohnehin an bleibt (sonst schläft das Tablet gerade). */
     if (navigator.onLine === false || Store.status !== 'live' || !this.cached() || document.visibilityState !== 'visible') return false;
@@ -37880,13 +38137,18 @@ Vt.form = function (v, vor, seiten) {
 /* Verschlüsselte Ablage: Die Scans liegen in der Datenbank nur verschlüsselt. Der Schlüssel entsteht aus dem Familiencode auf den Geräten und wird nirgends gespeichert.
    Format: x1:<Art>:<base64 aus 12 Byte Startwert + verschlüsselten Daten> */
 const Tres = {
-  key() { if (this._c !== D.code || !this._k) { this._c = D.code; this._k = crypto.subtle.digest('SHA-256', new TextEncoder().encode('familienplaner|tresor|v1|' + D.code)).then(h => crypto.subtle.importKey('raw', h, 'AES-GCM', false, ['encrypt', 'decrypt'])); } return this._k; },
+  _k: {},
+  key(c = D.code) { return this._k[c] || (this._k[c] = crypto.subtle.digest('SHA-256', new TextEncoder().encode('familienplaner|tresor|v1|' + c)).then(h => crypto.subtle.importKey('raw', h, 'AES-GCM', false, ['encrypt', 'decrypt']))); },
   b64(u8) { return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1] || ''); r.onerror = () => rej(new Error('nicht lesbar')); r.readAsDataURL(new Blob([u8])); }); },
   u8(b) { const s = atob(b), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; },
   async zu(url) { const m = /^data:([a-z]+\/[a-z0-9.+-]+);base64,/i.exec(url); if (!m) throw new Error('unbekanntes Format'); const iv = crypto.getRandomValues(new Uint8Array(12)), ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await this.key(), this.u8(url.slice(m[0].length)))), a = new Uint8Array(12 + ct.length); a.set(iv); a.set(ct, 12); return 'x1:' + m[1] + ':' + await this.b64(a); },
-  async auf(s) { const i = s.indexOf(':', 3), a = this.u8(s.slice(i + 1)), pt = new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: a.subarray(0, 12) }, await this.key(), a.subarray(12))); return 'data:' + s.slice(3, i) + ';base64,' + await this.b64(pt); },
+  async auf(s, c) { const i = s.indexOf(':', 3), a = this.u8(s.slice(i + 1)), pt = new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: a.subarray(0, 12) }, await this.key(c), a.subarray(12))); return 'data:' + s.slice(3, i) + ';base64,' + await this.b64(pt); },
   async put(id, url) { return Blobs.put(id, await this.zu(url)); },
-  async get(id) { const s = await Blobs.get(id); if (!s) return null; try { return s.startsWith('x1:') ? await this.auf(s) : s; } catch (e) { Log.add('Scan ' + id + ' ließ sich nicht entschlüsseln'); return null; } }
+  /* Nach einem Umzug liegt auf dem Gerät noch die Fassung mit dem alten Schlüssel: Geht sie weder mit dem neuen noch mit dem alten Code auf, wird sie einmal frisch geholt */
+  async get(id) {
+    let s = await Blobs.get(id); for (let i = 0; i < 2 && s; i++) { if (!s.startsWith('x1:')) return s; for (const c of [D.code, (D.alt || {}).code]) if (c) try { return await this.auf(s, c); } catch (e) { } if (i || navigator.onLine === false) break; Blobs.mem.delete(id); await IDB.del(id); s = await Blobs.get(id); }
+    if (s) Log.add('Scan ' + id + ' ließ sich nicht entschlüsseln'); return null;
+  }
 };
 const Scan = {
   MAX: 12,
@@ -41351,7 +41613,7 @@ const Frisch = {
   spiel() { return Lern.el || Mal.el || Mix.el || Knips.el || Xt.el || $('.mit-pop') ? 2 : PetRoom.isOpen() || PetPark.el ? 1 : 0; },
   /* Anruf, Sprechen, Aufnahme, Alarm, Hochladen, Kochen, Vorlesen, ein offenes Fenster oder angefangener Text: dann später */
   frei() {
-    if (Ruf.cur || Ruf._sch || Talk.on() || Rec.cur || Alerts.open || Pick.busy() || phBusy || Blobs.pend.size || Bk.busy || Koch.el || Tim.box || Say.on || Vs.kid || Hsu.el || Gb.el || Abt.el || Gruss.el || PlanW.los || Sheet.stack.length || $('#setup') || document.body.classList.contains('prn-on')) return false;
+    if (Umz.el || Umz.zug || Ruf.cur || Ruf._sch || Talk.on() || Rec.cur || Alerts.open || Pick.busy() || phBusy || Blobs.pend.size || Bk.busy || Koch.el || Tim.box || Say.on || Vs.kid || Hsu.el || Gb.el || Abt.el || Gruss.el || PlanW.los || Sheet.stack.length || $('#setup') || document.body.classList.contains('prn-on')) return false;
     if (Cam.live && !Cam.live.paused && !Cam.live.failed && Date.now() - Idle.last < 5 * 60000) return false; const e = document.activeElement; if (e && /^(INPUT|TEXTAREA)$/.test(e.tagName) && e.value) return false;
     try { if (Say.busy()) return false; } catch (x) { } return true;
   },
@@ -41509,6 +41771,11 @@ const Setup = {
       '<button class="btn ghost big wide" data-su="join">Mit meiner Familie verbinden</button><small class="su-hint">Mit dem Familiencode oder QR-Code vom Tablet</small>');
     el.onclick = e => { const b = e.target.closest('[data-su]'); if (!b) return; if (b.dataset.su === 'new') this.step1(); else this.joinScreen(); };
   },
+  /* dieses Gerät wurde von der Familie ausgesperrt (86c_umzug.js) */
+  gesperrt() {
+    const el = this.frame('<div class="su-logo uz-e">🔒</div>' + (LS.get('fp_raus', 1) === 2 ? '<h2>Nicht mehr verbunden</h2><p>Eure Familie hat inzwischen einen neuen Familiencode, und dieses Gerät stand nicht auf der Geräteliste. Zur Sicherheit sind die Familiendaten hier gelöscht.</p><p class="hint">Mit dem neuen Familiencode verbindest du es wieder. Er steht auf jedem anderen Gerät unter Mehr → Einstellungen → Handys verbinden.</p>' : '<h2>Dieses Gerät ist ausgesperrt</h2><p>Die Familie hat es als verloren gemeldet. Alle Familiendaten auf diesem Gerät sind gelöscht.</p><p class="hint">Wieder gefunden? Mit dem neuen Familiencode lässt es sich jederzeit wieder verbinden.</p>') + '<button class="btn ghost big wide" data-x="join">Familiencode eingeben</button>');
+    el.onclick = e => { if (e.target.closest('[data-x]')) this.joinScreen(); };
+  },
   /* Schritt 1: Familie & Personen */
   step1() {
     if (!this.mem.length) this.mem = [{ id: uid(), n: '', r: 'p', c: COLORS[0], e: '' }, { id: uid() + 'b', n: '', r: 'p', c: COLORS[4], e: '' }, { id: uid() + 'c', n: '', r: 'k', c: COLORS[2], e: '' }];
@@ -41558,7 +41825,7 @@ const Setup = {
   },
   /* weg = zu diesem Code liegt beim Familien-Speicher nichts: Dann lässt sich auch nach der zweiten Kopie fragen */
   joinScreen(pre, err, weg) {
-    const el = this.frame('<h2>Mit Familie verbinden</h2><p>Gib den Familiencode ein. Du findest ihn am Tablet unter <b>Mehr → Einstellungen → Handys verbinden</b>.</p><input class="inp huge code" id="jc" maxlength="9" placeholder="ABCD-2345" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" value="' + esc(pre ? pre.slice(0, 4) + '-' + pre.slice(4) : '') + '">' + (err ? '<p class="err">' + esc(err) + '</p>' : '') + '<div class="row end"><button class="btn ghost" data-x="back">Zurück</button><button class="btn pri" data-x="go">Verbinden</button></div>' +
+    const um = Umz.hand, el = this.frame((um ? '<h2>Neuer Familiencode</h2><p>Ein Gerät eurer Familie wurde ausgesperrt. Seitdem gilt ein neuer Familiencode. Er steht auf jedem anderen Gerät unter <b>Mehr → Einstellungen → Handys verbinden</b>.</p>' : '<h2>Mit Familie verbinden</h2><p>Gib den Familiencode ein. Du findest ihn am Tablet unter <b>Mehr → Einstellungen → Handys verbinden</b>.</p>') + '<input class="inp huge code" id="jc" maxlength="9" placeholder="ABCD-2345" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" value="' + esc(pre ? pre.slice(0, 4) + '-' + pre.slice(4) : '') + '">' + (err ? '<p class="err">' + esc(err) + '</p>' : '') + '<div class="row end">' + (um ? '' : '<button class="btn ghost" data-x="back">Zurück</button>') + '<button class="btn pri" data-x="go">Verbinden</button></div>' +
       (weg ? '<details class="su-weg"><summary>Der Code stimmt, aber die Daten sind weg?</summary><p>Dann hol sie aus eurer zweiten Kopie. Dafür braucht es die Adresse eurer Zwischenstation. Sie steht auf eurem Notfall-Zettel und endet meist auf <b>workers.dev</b>.</p><input class="inp" id="jw" placeholder="….workers.dev" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" value="' + esc(LS.get('fp_zs', '').replace(/^https:\/\//, '')) + '"><button class="btn ghost" data-x="weit">Zweite Kopie suchen</button></details>' : ''));
     const inp = $('#jc', el); setTimeout(() => inp.focus(), 100);
     inp.oninput = () => { const c = cleanCode(inp.value).slice(0, 8); inp.value = c.length > 4 ? c.slice(0, 4) + '-' + c.slice(4) : c; };
@@ -41570,9 +41837,10 @@ const Setup = {
     if (btn) { btn.disabled = true; btn.textContent = 'Verbinde …'; } else this.frame('<div class="su-logo">' + LOGO + '</div><h2>Verbinde mit deiner Familie …</h2><div class="spin"></div>');
     const k = await keysFor(code); let ok;
     try { ok = await Store.exists(k.fk); } catch (e) { this.joinScreen(code, 'Keine Verbindung zum Server. Bitte Internet prüfen und nochmal versuchen.'); return; }
+    if (!ok && await fetch(DB_URL + '/k/' + k.fk + '/neu.json', { cache: 'no-store' }).then(r => r.json()).then(n => !!n && n.ph === 2).catch(() => false)) { Umz.tot(code); this.joinScreen(code, 'Dieser Familiencode gilt nicht mehr. Eure Familie hat einen neuen. Er steht auf jedem verbundenen Gerät unter Mehr → Einstellungen → Handys verbinden.'); return; }
     if (!ok) { const x = await Weit.notfall(code, k).catch(() => null); if (x) return this.rettung(code, k, x); this.joinScreen(code, 'Diesen Familiencode gibt es nicht. Bitte nochmal vom Tablet abschreiben.', true); return; }
     if (D.fk && D.fk !== k.fk) { Store.close(); LS.del('fp_s_' + D.fk); LS.del('fp_q_' + D.fk); LS.del('fp_sbig_' + D.fk); IDB.del('st_' + D.fk); LS.del(Sym.KEY); }
-    Object.assign(D, { code, fk: k.fk, pk: k.pk }); saveDev();
+    LS.del('fp_raus'); Object.assign(D, { code, fk: k.fk, pk: k.pk }); const vor = Umz.hand; if (vor && vor.fk !== k.fk) { D.alt = vor; Umz.tot(vor.code); } Umz.hand = null; Umz.zug = false; Store.haltBis = 0; saveDev();
     Store.init(); Store.connect();
     for (let i = 0; i < 60 && !Store.ready; i++) await sleep(250);
     Sym.apply();                                                          // das Symbol der Familie gilt schon jetzt – bevor jemand „Zum Home-Bildschirm“ antippt
@@ -41655,7 +41923,7 @@ function start() {
   Act.init(); AppleIn.init(); Cam.init(); Ton.init(); Netz.init(); Tts.init(); Acc.init(); CamDash.init(); Talk.init(); Rec.init(); Sym.init();
   const v = D.start || 'heute'; UI.go(v === 'einkauf' || V[v] ? v : 'heute'); Frisch.zurueck();
   Store.connect(); Store.watch(); Alerts.init(); Idle.init(); Wake.sync();
-  Sperre.init(); Voll.init(); Halt.init(); Kids.init(); Zoom.init(); Cmd.init(); Muell.init(); Bell.init(); Auge.init(); Ruf.init(); Gast.init(); Tim.init(); Fern.init(); Gf.init(); Mit.init(); Bk.init(); Weit.init(); Wk.init(); Ang.init(); Frisch.init(); setTimeout(() => PlanEk.start(), 5000);
+  Sperre.init(); Voll.init(); Halt.init(); Kids.init(); Zoom.init(); Cmd.init(); Muell.init(); Bell.init(); Auge.init(); Ruf.init(); Gast.init(); Tim.init(); Fern.init(); Gf.init(); Mit.init(); Bk.init(); Weit.init(); Umz.init(); Wk.init(); Ang.init(); Frisch.init(); setTimeout(() => PlanEk.start(), 5000);
   Store.on(p => { if (p && p[0] !== '#') { Push.sync(); if (p === '/' || /^cal/.test(p)) Ext.refresh(); } });
   setTimeout(() => { Wx.refresh(); Ext.refresh(); devBeat(true); Push.sync(true); if (Push.worker() && D.pushOn) Push.reg(); }, 1500);
   /* Mitteilungs-Anmeldung prüfen: nach dem Start und am Tablet alle 6 Stunden (abgelaufene Anmeldungen erneuern sich selbst) */
@@ -41703,8 +41971,9 @@ function boot() {
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(e => Log.add('Offline-Speicher: ' + e.message));
   const om = GAST_LINK.exec(location.hash); if (om) { Gast.komm(om[1]); return; }
   const jc = cleanCode(new URLSearchParams(location.search).get('join'));
-  if (jc && jc !== D.code) { Setup.join(jc); return; }
-  if (!D.fk) { Setup.welcome(); return; }
+  /* Das App-Symbol auf dem iPhone trägt den Familiencode von damals in seiner Adresse. Ist die Familie inzwischen umgezogen, zählt der nicht mehr */
+  if (jc && jc !== D.code && !(D.fk && LS.get('fp_tot', []).includes(jc))) { Setup.join(jc); return; }
+  if (!D.fk) { if (LS.get('fp_raus', 0)) Setup.gesperrt(); else Setup.welcome(); return; }
   start();
   /* iPhone in Safari mit dem Verbinden-Link, obwohl schon verbunden: Hier will jemand die App (neu) auf den Home-Bildschirm holen – etwa wegen eines neuen Symbols */
   if (jc && isIOS && !isStandalone() && !isShared()) Setup.a2hs();
