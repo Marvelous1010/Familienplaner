@@ -3222,7 +3222,7 @@ button.pty-q{border:0;background:none;padding:6px 2px;color:inherit;font-family:
 </style>
 </head>
 <body>
-<!-- Familienplaner · Version 2.34.0 · Stand 02.01.2027 03:07 -->
+<!-- Familienplaner · Version 2.35.0 · Stand 02.01.2027 07:10 -->
 <div class="app"><nav id="rail"></nav><div id="main"><header id="top"></header><section id="view"></section><nav id="tabs"></nav></div></div>
 <button id="fab" aria-label="Neu" style="display:none"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
 <div id="sheets"></div><div id="toasts"></div>
@@ -3271,7 +3271,7 @@ button.pty-q{border:0;background:none;padding:6px 2px;color:inherit;font-family:
    Vom Browser in die App zieht ein Tablet mit einem Tipp um: Es nimmt seinen Eintrag (D) mit und bleibt für die Familie dasselbe Gerät. dev/<Gerät>/hu = Nummer der App – der Browser weiß dann, dass er dort abgelöst ist –, …/hz = was ihr noch fehlt.
    Ab Fassung 6 auch auf dem Handy der Oma (89ra_gast.js): Dort klingelt sie mit dem Klingelton des Handys statt über den Wecker, lässt die Leisten des Handys stehen und meldet verpasste Anrufe selbst.
    Diese Datei kommt als erste dran: Der Umzug muss fertig sein, bevor der Kern liest, wer dieses Gerät ist. */
-const HU_NR = 6, HU_DATEI = 'planer-tablet-6.apk', HU_PAKET = 'de.familienplaner.tablet';
+const HU_NR = 7, HU_DATEI = 'planer-tablet-7.apk', HU_PAKET = 'de.familienplaner.tablet';
 /* so neu muss die App mindestens sein, sonst bietet der Planer die neue Fassung an: Am Tablet der Kinder reicht die erste, an der Wand braucht es die zweite, auf Omas Handy die sechste */
 const HU_MIN = { k: 1, w: 2, g: 6 };
 const Huelle = {
@@ -3345,7 +3345,7 @@ Huelle.vorab();
 
 'use strict';
 /* ===== Familienplaner · Kern ===== */
-const APP_V = '2.34.0', APP_STAND = '02.01.2027 03:07', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
+const APP_V = '2.35.0', APP_STAND = '02.01.2027 07:10', DB_URL = 'https://katalog-6f6bf-default-rtdb.europe-west1.firebasedatabase.app';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -15586,8 +15586,8 @@ const HELP = [
     kw: 'urlaub verreist verreisen anwesenheit anwesenheitssimulation einbrecher einbruch simulation licht abends automatisch von selbst rollläden zeitplan dämmerung sonnenuntergang weg zeitschaltuhr', to: ['Urlaubs-Schein', 'shuOpen', ''],
     b: '<p>Mehr → <b>💡 Licht &amp; Rollläden</b> → oben <b>🏝️ Urlaubs-Schein</b> (nur für Eltern). Seid ihr verreist, gehen abends die gewählten Lichter an und aus, und die Rollläden fahren morgens hoch und abends herunter – als wäre jemand zu Hause.</p><ul><li><b>Wann:</b> einschalten und – wenn ihr mögt – <b>Von</b> und <b>Bis</b> eintragen. Einen Urlaub aus dem Kalender übernehmt ihr mit einem Tipp. Nach dem letzten Tag schaltet er sich von selbst aus. Oder: <b>Auch immer, wenn „Wir sind weg“ an ist</b>.</li><li><b>Lichter:</b> welche mitmachen, welches das Hauptlicht ist, ab wann (bei Dämmerung oder zu einer festen Uhrzeit), bis wann und wie viel los sein soll (ruhig, normal, lebhaft).</li><li><b>Rollläden:</b> welche mitmachen, morgens hoch und abends runter – mit Uhrzeit oder bei Dämmerung.</li><li><b>So sieht ein Abend aus:</b> Der Zeitstrahl zeigt ein Beispiel. Läuft der Schein, steht dort der echte Plan von heute. Jeder Abend fällt etwas anders aus.</li><li><b>Lichter kurz testen:</b> Die gewählten Lichter gehen zehn Sekunden an.</li></ul><p>Steckdosen und Markisen machen nie mit. Geschaltet wird von der Zwischenstation aus – auch wenn Tablet und Handys aus sind. Nur für Tapo-Lampen muss das Tablet an der Wand an sein, denn das schaltet sie. Wer zu Hause von Hand schaltet, wird nicht überstimmt. Schaltet ihr den Schein aus, gehen die Lichter aus, die er eingeschaltet hat; tippt ihr „Wir sind wieder da“, bleibt das Licht an. Erreicht er ein Gerät nicht, bekommen die Eltern eine Mitteilung (höchstens eine am Tag). Unter <b>Was der Urlaubs-Schein getan hat</b> steht der Verlauf.</p>' },
   { g: 'haus', k: 'cam', e: '📷', t: 'Kameras (EZVIZ)',
-    kw: 'kamera video live überwachung appkey appsecret verifizierungscode stream zeitraffer film garten jahr jahreszeiten täglich bild ton hören mikrofon audio leise stumm', to: ['Kameras', 'go', 'kameras'],
-    b: '<p>Links im Menü unter <b>Kameras</b>. Einmal AppKey und AppSecret von der EZVIZ-Entwicklerplattform eintragen (Anleitung steht dort), dann erscheinen alle Kameras mit Standbild. Antippen = Live-Bild, es endet von selbst nach ein paar Minuten (einstellbar).</p><p>Verschlüsselte Kameras brauchen ihren Verifizierungscode (6 Großbuchstaben auf dem Aufkleber). <b>Achtung:</b> EZVIZ gibt den Entwickler-Zugang nur 120 Tage kostenlos.</p><p><b>🔊 Ton:</b> Im <b>Vollbild</b> geht der Ton von selbst an. In der kleinen Ansicht bleibt er aus, bis du unten links auf <b>Ton einschalten</b> tippst. Die Balken am Knopf zeigen, dass Ton ankommt. Bewegen sie sich und du hörst nichts, ist das Gerät leise gestellt. Kommt kein Ton, sieht die App nach, ob das Mikrofon der Kamera aus ist, und schaltet es auf Wunsch ein. Alle Kameras auf einen Blick: Kameras → ⚙️ → <b>🎙️ Mikrofone</b>. Dort lässt sich auch der Ton im Vollbild abschalten. Springt die Haustür am Tablet von allein auf, bleibt sie stumm, bis du den Ton antippst. Gespräche von anderen dürft ihr nur mit ihrem Einverständnis aufnehmen.</p><p><b>🎞️ Zeitraffer:</b> Unten auf der Kamera-Seite. Eine Kamera und eine Uhrzeit wählen (am besten mittags), dann holt eure Zwischenstation jeden Tag zur selben Zeit ein Bild, auch wenn kein Gerät an ist. Aus den Bildern wird ein Film mit Datum: abspielen, Tempo wählen, mit dem Regler zu einem Tag springen und als Video speichern. Die Bilder liegen im Fotospeicher der Familie. Einstellen können es nur die Eltern. Verschlüsselt eine Kamera ihr Bild, kommt keines an – dann in der EZVIZ-App die Bildverschlüsselung für diese Kamera ausschalten.</p>' },
+    kw: 'kamera video live überwachung appkey appsecret verifizierungscode stream zeitraffer film garten jahr jahreszeiten täglich bild ton hören mikrofon audio leise stumm rtsp wlan direkt test schneller', to: ['Kameras', 'go', 'kameras'],
+    b: '<p>Links im Menü unter <b>Kameras</b>. Einmal AppKey und AppSecret von der EZVIZ-Entwicklerplattform eintragen (Anleitung steht dort), dann erscheinen alle Kameras mit Standbild. Antippen = Live-Bild, es endet von selbst nach ein paar Minuten (einstellbar).</p><p>Verschlüsselte Kameras brauchen ihren Verifizierungscode (6 Großbuchstaben auf dem Aufkleber). <b>Achtung:</b> EZVIZ gibt den Entwickler-Zugang nur 120 Tage kostenlos.</p><p><b>📡 Ohne Umweg testen:</b> Am Tablet an der Wand unter Kameras → ⚙️ → <b>Kameras im WLAN testen</b>. Das Tablet holt das Bild dann direkt aus eurem WLAN und zeigt, wie schnell es kommt. In der EZVIZ-App muss dafür <b>RTSP</b> an sein. Der Code der Kamera bleibt auf dem Tablet. An den normalen Kamerabildern ändert der Test nichts.</p><p><b>🔊 Ton:</b> Im <b>Vollbild</b> geht der Ton von selbst an. In der kleinen Ansicht bleibt er aus, bis du unten links auf <b>Ton einschalten</b> tippst. Die Balken am Knopf zeigen, dass Ton ankommt. Bewegen sie sich und du hörst nichts, ist das Gerät leise gestellt. Kommt kein Ton, sieht die App nach, ob das Mikrofon der Kamera aus ist, und schaltet es auf Wunsch ein. Alle Kameras auf einen Blick: Kameras → ⚙️ → <b>🎙️ Mikrofone</b>. Dort lässt sich auch der Ton im Vollbild abschalten. Springt die Haustür am Tablet von allein auf, bleibt sie stumm, bis du den Ton antippst. Gespräche von anderen dürft ihr nur mit ihrem Einverständnis aufnehmen.</p><p><b>🎞️ Zeitraffer:</b> Unten auf der Kamera-Seite. Eine Kamera und eine Uhrzeit wählen (am besten mittags), dann holt eure Zwischenstation jeden Tag zur selben Zeit ein Bild, auch wenn kein Gerät an ist. Aus den Bildern wird ein Film mit Datum: abspielen, Tempo wählen, mit dem Regler zu einem Tag springen und als Video speichern. Die Bilder liegen im Fotospeicher der Familie. Einstellen können es nur die Eltern. Verschlüsselt eine Kamera ihr Bild, kommt keines an – dann in der EZVIZ-App die Bildverschlüsselung für diese Kamera ausschalten.</p>' },
   { g: 'haus', k: 'camnetz', e: '📶', t: 'Verbindung und Fehler der Kameras – alle auf einen Blick',
     kw: 'antwortzeit langsam alle kameras übersicht zustand speicherkarte modell messen wlan wifi wi-fi signal stärke empfang verbindung prozent offline kamera weg fehler grund ursache störung ausfall bricht ab ruckelt neustart neu starten akku speicherkarte router verstärker', to: ['Kameras', 'netzAlle', ''],
     b: '<p>Ganz oben auf der Kamera-Seite steht <b>📶 Verbindung und Fehler</b>, am Tablet der Knopf 📶 im Kamera-Band. Dort siehst du <b>alle Kameras auf einmal</b>: wie gut die Verbindung ist, ob eine weg ist und seit wann, wie oft das in den letzten sieben Tagen vorkam, die Speicherkarte und den Grund, wenn etwas nicht stimmt. Antippen zeigt eine Kamera einzeln, mit Verlauf und Neustart.</p><p><b>Viele Kameras melden EZVIZ keine WLAN-Stärke.</b> Dann misst die App, wie schnell die Kamera ein Bild schickt: bis 3 Sekunden ist alles gut, über 9 Sekunden ist das WLAN dort meist zu schwach. Gemessen wird alle halbe Stunde und wenn du auf „Messen“ tippst. Akku-Kameras weckt die App dafür nicht.</p><p>Meldet eine Kamera die Stärke, steht sie als <b>WLAN in Prozent</b> da: in der Übersicht, im großen Bild oben rechts und unter Kameras → ⚙️. Den Wert nennt EZVIZ, die App misst beim Öffnen, danach jede Minute und sonst alle halbe Stunde. Ab etwa 50 % läuft das Bild ruhig, unter 30 % ruckelt es oder bricht ab (Richtwerte).</p><p><b>Tipp auf die Prozentzahl:</b> Dort stehen der Verlauf der letzten 24 Stunden, alle Ausfälle mit Uhrzeit und Dauer, Speicherkarte, Akku und Mikrofon.</p><p><b>Kein Bild?</b> Die App schreibt dazu, woran es liegt: WLAN war davor zu schwach, Strom weg oder aufgehängt, alle Kameras gleichzeitig weg (Router oder Internet), Akku leer, Linse zu, Code fehlt oder EZVIZ-Zugang abgelaufen. EZVIZ selbst meldet nur „offline“. Deshalb steht „wahrscheinlich“ dabei, wo die App es aus den letzten Messungen schließt.</p><p><b>🔄 Kamera neu starten:</b> Schickt eine erreichbare Kamera kein Bild, hilft meist ein Neustart. Das geht auf derselben Seite (Eltern). Sie ist dann etwa eine Minute weg.</p>' },
@@ -16895,7 +16895,7 @@ ACT.camSet = () => Lock.need('x', () => {
     '<label class="lbl">Einzelansicht automatisch beenden nach</label>' + F.seg('max', [[2, '2 Min.'], [5, '5 Min.'], [10, '10 Min.'], [30, '30 Min.'], [0, 'nie']], o.max) +
     '<label class="lbl">Bildqualität</label>' + F.seg('hd', [['1', 'HD'], ['0', 'Normal (lädt schneller)']], o.hd ? '1' : '0') +
     F.sw('tv', D.tonVoll !== 0, '🔊 Ton im Vollbild gleich an', 'Gilt an diesem Gerät, wenn du ein Bild selbst groß machst. Springt die Haustür von allein auf, bleibt sie stumm, bis du den Ton antippst') +
-    '<button type="button" class="btn ghost wide" data-act="tonListe">🎙️ Mikrofone: welche Kamera hat Ton?</button><button type="button" class="btn ghost wide" data-act="netzAlle">📶 Verbindung und Fehler: alle ansehen</button><h4>Kameras</h4><p class="hint">Tipp auf die Zeile mit den Balken: Dort stehen Verlauf, Ausfälle und der Grund, wenn etwas nicht stimmt.</p><div class="camrows">' + l.map(row).join('') + '</div>' +
+    '<button type="button" class="btn ghost wide" data-act="tonListe">🎙️ Mikrofone: welche Kamera hat Ton?</button><button type="button" class="btn ghost wide" data-act="netzAlle">📶 Verbindung und Fehler: alle ansehen</button>' + Wl.knopf() + '<h4>Kameras</h4><p class="hint">Tipp auf die Zeile mit den Balken: Dort stehen Verlauf, Ausfälle und der Grund, wenn etwas nicht stimmt.</p><div class="camrows">' + l.map(row).join('') + '</div>' +
     '<div class="row wrap"><button type="button" class="btn ghost" data-x="reload">' + ic('refresh') + ' Kameraliste neu laden</button><button type="button" class="btn ghost" data-x="off">EZVIZ trennen</button></div>' +
     '<div class="row end"><button type="button" class="btn pri" data-x="save">Speichern</button></div></div>', onData: p => { if (/^\/?cam\b/.test(String(p || ''))) zeil(); } }), zeil = () => $$('.nz-z', sh.el).forEach(b => { const h = Netz.zeile(b.dataset.id); if (b.innerHTML !== h) b.innerHTML = h; });
   (async () => { for (const c of l) { if (!sh.el.isConnected) return; if (!c.gone) { await Netz.hol(c.id); zeil(); } } })();
@@ -22546,7 +22546,7 @@ const LVR = {
   },
 
   /* ---------- Verhalten ---------- */
-  setMode(R, m, t) { const L = R.lv; if (!L) return; L.mode = m; L.modeT = 0; if (t != null) L.idleT = t; const P = L.P; if (P) { P.arrive = null; P.faceLock = false; P.headFree = true; P.leanT = 0; P.rollT = 0; P.pose = null; P.leanP = null; if (m !== 'sleep' && m !== 'nap') P.lieT = 0; } },
+  setMode(R, m, t) { const L = R.lv; if (!L) return; if (L.game === 'swim' && m !== 'swim' && m !== 'toswim') this.ausWasser(R); L.mode = m; L.modeT = 0; if (t != null) L.idleT = t; const P = L.P; if (P) { P.arrive = null; P.faceLock = false; P.headFree = true; P.leanT = 0; P.rollT = 0; P.pose = null; P.leanP = null; if (m !== 'sleep' && m !== 'nap') P.lieT = 0; } },
   /* Abstand Füße → Maul in Bodeneinheiten (zum Hinstellen vor Ball oder Futter) */
   mouthOff(P) { return Math.abs(P.R.P(P.rig.mouth)[0] - P.R.P(P.rig.foot)[0]) * P.k0() * P.size; },
   home(R) { const L = R.lv, S = L.S; return S.clampLawn(S.unproj(S.vcx() + PetScene.rnd(-.08, .08) * S.vW(), S.yn - 4).X, S.Zmax * .05, L.P.mg()); },
@@ -22813,7 +22813,7 @@ const LVR = {
     /* Ball aus der Leiste ziehen und werfen */
     const bar = $('.pr-acts', R.el); if (!bar || bar._lvb) return; bar._lvb = 1;
     bar.addEventListener('pointerdown', e => {
-      const L = R.lv, b = e.target.closest('[data-x="ball"]'); if (!b || !L || !L.P || R.night() || R.info().egg || L.game) return;
+      const L = R.lv, b = e.target.closest('[data-x="ball"]'); if (!b || !L || !L.P || R.night() || R.info().egg) return; this.ende(R);
       const p = pt(e); L.B.st = 'hand'; L.B.sx = p.x; L.B.sy = p.y; L.ballDrag = { pts: [p], id: e.pointerId, at: Date.now() };
       const mv = ev => { if (!L.ballDrag || ev.pointerId !== L.ballDrag.id) return; const q = pt(ev); L.ballDrag.pts.push(q); if (L.ballDrag.pts.length > 8) L.ballDrag.pts.shift(); L.B.sx = q.x; L.B.sy = q.y; L.P && L.P.lookAt(q.x, q.y, .6); };
       const fin = ev => {
@@ -22826,6 +22826,10 @@ const LVR = {
       window.addEventListener('pointermove', mv, true); window.addEventListener('pointerup', fin, true); window.addEventListener('pointercancel', fin, true);
     });
   },
+  /* Kommt beim Baden etwas dazwischen, ist das Baden zu Ende. Sonst bliebe „badet gerade“ für immer stehen, und kein Knopf ginge mehr */
+  ausWasser(R) { const L = R.lv, P = L.P; L.sw = null; if (L.game === 'swim') L.game = null; if (!P) return; const q = L.S.clampLawn(P.X, P.Z, 0); P.halt(); P.X = q.X; P.Z = q.Z; P.noClamp = false; P.dipT = 0; },
+  /* Tippt ein Kind mitten im Baden, Schlafen oder Spielen auf etwas anderes, hört das hier still auf, und das Neue fängt sofort an */
+  ende(R) { const L = R.lv; if (!L || !L.game) return; if (L.game === 'swim') this.setMode(R, 'idle', 1); else if (L.game === 'nap') this.wake(R, true, true); else if (L.aus) L.aus(); },
   eggHit(R, p) { const E = R.lv.egg; if (!E) return false; const s = E.screen(), [w, h] = E.size(s.s); return Math.abs(p.x - s.x) < w * .6 && p.y < s.y + 10 && p.y > s.y - h * 1.1; },
   tap(R, p, z, e) {
     const L = R.lv, P = L.P, i = R.info(), now = Date.now();
@@ -22951,16 +22955,16 @@ const LVR = {
   bath(R) {
     const L = R.lv; if (!L.P) return; const c = this.center(R, .15);
     for (let j = 0; j < 10; j++) setTimeout(() => R.isOpen() && R.fx('💧', c.x + Math.random() * 160 - 80, c.y - 90, { cls: 'crumb', dx: Math.random() * 30 - 15, dy: 120 + Math.random() * 60, ms: 900 }), 200 + j * 130);
-    setTimeout(() => { if (!R.lv || !L.P) return; this.setMode(R, 'shake'); PetSnd.shake(); const m = this.center(R, .45); for (let j = 0; j < 10; j++) R.fx('💦', m.x, m.y, { dx: (j % 2 ? 1 : -1) * (80 + Math.random() * 120), dy: -40 + Math.random() * 60, ms: 900 }); }, 2650);
+    setTimeout(() => { if (R.lv !== L || !L.P || L.game) return; this.setMode(R, 'shake'); PetSnd.shake(); const m = this.center(R, .45); for (let j = 0; j < 10; j++) R.fx('💦', m.x, m.y, { dx: (j % 2 ? 1 : -1) * (80 + Math.random() * 120), dy: -40 + Math.random() * 60, ms: 900 }); }, 2650);
   },
   bubbles(R) {
     if (R.night()) return R.say('Psst … morgen spielen wir!', false);
-    const L = R.lv; if (L.game) return; L.game = 'bub';
+    const L = R.lv; if (L.game) return; L.game = 'bub'; L.aus = () => end(true);
     const st = $('.pr-stage', R.el), lay = document.createElement('div'); lay.className = 'pf-game'; st.appendChild(lay); if (L.S.vw) { lay.style.left = L.S.vx + 'px'; lay.style.right = 'auto'; lay.style.width = L.S.vw + 'px'; }
     let popped = 0; const N = 12;
-    const end = () => {
-      if (L.game !== 'bub') return; L.game = null; clearTimeout(L.gt); lay.remove(); if (!R.isOpen()) return;
-      PetLife.add(R.kid, 'f', Math.min(16, 4 + popped)); R.needBar(); L.P && L.P.jump(.2); PetSnd.happy();
+    const end = still => {
+      if (L.game !== 'bub') return; L.game = null; clearTimeout(L.gt); lay.remove(); if (!R.isOpen() || still === true && !popped) return;
+      PetLife.add(R.kid, 'f', Math.min(16, 4 + popped)); R.needBar(); L.P && L.P.jump(.2); PetSnd.happy(); if (still === true) return;
       R.say(popped ? 'Du hast ' + plural(popped, 'Seifenblase', 'Seifenblasen') + ' platzen lassen! ' + (popped >= 8 ? 'Super!' : 'Toll!') : 'Die Blasen sind alle weggeflogen!');
     };
     for (let j = 0; j < N; j++) setTimeout(() => {
@@ -22976,13 +22980,13 @@ const LVR = {
       b.addEventListener('animationend', ev => { if (ev.target === b && !b.classList.contains('pop')) b.remove(); });
       lay.appendChild(b); if (j % 3 === 0 && L.P) { const r = L.root.getBoundingClientRect(); L.P.lookAt(L.S.vx + (parseFloat(b.style.left) / 100) * L.S.vW(), r.height * .3, .8); if (Math.random() < .5) L.P.jump(.18); }
     }, j * 650 + Math.random() * 250);
-    L.gt = setTimeout(end, N * 650 + 9000);
+    L.gt = setTimeout(() => end(), N * 650 + 9000);
     R.say(pick(['Seifenblasen! Tipp sie an, dann platzen sie!', 'Schnell, lass die Blasen platzen!']));
   },
   /* Suchspiel: Licht aus, das Tier läuft weg – mit der Taschenlampe suchen */
   hide(R) {
     if (R.night()) return R.say('Psst … es ist schon dunkel!', false);
-    const L = R.lv, P = L.P; if (L.game || !P) return; L.game = 'hide';
+    const L = R.lv, P = L.P; if (L.game || !P) return; L.game = 'hide'; L.aus = () => fin(false, true);
     const st = $('.pr-stage', R.el), S = L.S, r0 = L.root.getBoundingClientRect();
     const dk = document.createElement('div'); dk.className = 'pf-dark'; st.appendChild(dk); PetSnd.dark();
     const set = (x, y) => { dk.style.setProperty('--fx', x + 'px'); dk.style.setProperty('--fy', y + 'px'); };
@@ -22990,10 +22994,10 @@ const LVR = {
     set(S.vx + (here.x < S.vcx() ? .88 : .12) * S.vW(), S.H * .4);
     setTimeout(() => { if (!R.lv || L.game !== 'hide') return; this.setMode(R, 'hide'); P.go(q.X, q.Z, true); }, 250);
     let inside = false, it = null, done = false;
-    const fin = found => {
+    const fin = (found, still) => {
       if (done) return; done = true; L.game = null; clearTimeout(L.gt); clearTimeout(it); dk.classList.add('out'); setTimeout(() => dk.remove(), 600); if (!R.isOpen() || !R.lv) return;
       this.setMode(R, 'idle', 2);
-      if (found) { PetSnd.grow(); const c = this.center(R, .3); confetti(c.x, c.y, [M.get(R.kid).c, '#F2A93B', '#ffffff']); P.jump(.3); P.wag = 2; PetLife.add(R.kid, 'f', 12); R.needBar(); R.say(pick(['Gefunden! Du hast mich entdeckt!', 'Juhu, du hast mich gefunden!'])); }
+      if (still) return; if (found) { PetSnd.grow(); const c = this.center(R, .3); confetti(c.x, c.y, [M.get(R.kid).c, '#F2A93B', '#ffffff']); P.jump(.3); P.wag = 2; PetLife.add(R.kid, 'f', 12); R.needBar(); R.say(pick(['Gefunden! Du hast mich entdeckt!', 'Juhu, du hast mich gefunden!'])); }
       else { P.jump(.2); R.say('Hier bin ich! Nochmal?'); }
     };
     const mv = e => {
@@ -23005,7 +23009,7 @@ const LVR = {
     dk.addEventListener('pointerdown', e => { e.preventDefault(); try { dk.setPointerCapture(e.pointerId); } catch (x) { } mv(e); });
     dk.addEventListener('pointermove', mv);
     L.gt = setTimeout(() => fin(false), 40000);
-    setTimeout(() => R.isOpen() && R.say('Licht aus! Wo bin ich? Wisch mit der Taschenlampe über den Bildschirm!'), 300);
+    setTimeout(() => R.isOpen() && L.game === 'hide' && R.say('Licht aus! Wo bin ich? Wisch mit der Taschenlampe über den Bildschirm!'), 300);
   },
   sing(R) {
     const L = R.lv, i = R.info();
@@ -23042,8 +23046,8 @@ const LVR = {
     const P = L.P; if (!P || L.game) return; const S = L.S, st = $('.pr-stage', R.el), hand = document.createElement('i'); hand.className = 'pf-hand'; hand.textContent = '✋'; st.appendChild(hand);
     const g = S.proj(P.X, P.Z), dir = g.x < S.vcx() ? 1 : -1, b = P.bounds(), hx = clamp(dir > 0 ? b.right + 30 : b.left - 30, S.vx + 50, S.vx + S.vW() - 50), hy = clamp(b.top + (b.bottom - b.top) * .35, S.top + 90, S.yn - 60);
     hand.style.left = hx + 'px'; hand.style.top = hy + 'px'; L.hand = { x: hx, y: hy }; P.faceT = dir; this.setMode(R, 'five'); R.busy = Date.now() + 2200;
-    setTimeout(() => { if (!R.isOpen() || !R.lv) return; PetSnd.clap(); hand.classList.add('hit'); const r = L.root.getBoundingClientRect(); for (let j = 0; j < 6; j++) R.fx(pick(['✨', '⭐', '💥']), r.left + hx - 20 + Math.random() * 40, r.top + hy - 20 + Math.random() * 40, { dx: Math.random() * 160 - 80, dy: -60 - Math.random() * 80, ms: 900 }); }, 900);
-    setTimeout(() => { hand.remove(); L.hand = null; if (!R.isOpen() || !R.lv) return; this.setMode(R, 'idle', 2); PetLife.add(R.kid, 'f', 5); R.needBar(); R.say(pick(['Gib mir fünf! Klatsch!', 'High five! Wir sind ein Team!', 'Abgeklatscht!'])); }, 1750);
+    setTimeout(() => { if (!R.isOpen() || R.lv !== L || L.mode !== 'five') return; PetSnd.clap(); hand.classList.add('hit'); const r = L.root.getBoundingClientRect(); for (let j = 0; j < 6; j++) R.fx(pick(['✨', '⭐', '💥']), r.left + hx - 20 + Math.random() * 40, r.top + hy - 20 + Math.random() * 40, { dx: Math.random() * 160 - 80, dy: -60 - Math.random() * 80, ms: 900 }); }, 900);
+    setTimeout(() => { hand.remove(); L.hand = null; if (!R.isOpen() || R.lv !== L || L.mode !== 'five') return; this.setMode(R, 'idle', 2); PetLife.add(R.kid, 'f', 5); R.needBar(); R.say(pick(['Gib mir fünf! Klatsch!', 'High five! Wir sind ein Team!', 'Abgeklatscht!'])); }, 1750);
   },
   fact(R) {
     const i = R.info(), e = i.p.e, D0 = PetLive.data(e) || {}, l = D0.facts || []; if (!l.length) return;
@@ -23069,12 +23073,12 @@ const LVR = {
     R.say(pick(['Gute Nacht! Ich mache ein kleines Nickerchen.', 'Zudecken … ich bin so müde.']), true);
     L.gt = setTimeout(() => this.wake(R), 12000);
   },
-  wake(R, early) {
+  wake(R, early, still) {
     const L = R.lv; if (!L || L.game !== 'nap') return; clearTimeout(L.gt);
     L.game = null; R.lvNap = false; if (L.P) { L.P.blanket = null; L.P.lieT = 0; }
     if (!R.isOpen()) return; this.setMode(R, 'idle', 2); R.draw(); PetSnd.yawn(); if (L.P) { L.P.angT.head = -.3; setTimeout(() => { if (L.P) L.P.angT.head = 0; }, 900); }
     if (!early) { PetLife.add(R.kid, 'l', 6); R.needBar(); }
-    R.say(early ? pick(['Huch, schon wach!', 'Uaaah … du hast mich geweckt!']) : pick(['Ausgeschlafen! Danke fürs Zudecken!', 'Uaaah … das war ein schönes Nickerchen!']));
+    if (!still) R.say(early ? pick(['Huch, schon wach!', 'Uaaah … du hast mich geweckt!']) : pick(['Ausgeschlafen! Danke fürs Zudecken!', 'Uaaah … das war ein schönes Nickerchen!']));
   },
   /* Tricks und alles, was das Zimmer sonst als CSS-Bewegung kennt */
   anim(R, cls, ms) {
@@ -23162,8 +23166,7 @@ const LVR = {
     const b = e.target.closest('[data-x]');
     if (b && LVR.on(this)) {
       const x = b.dataset.x, L = this.lv; this.touch();
-      if (x !== 'close' && L.game === 'nap') return LVR.wake(this, true);
-      if (x !== 'close' && L.game) return;
+      if (x !== 'close' && L.game) { const dasselbe = { nap: 'nap', bath: 'swim', bubbles: 'bub', hide: 'hide' }[x] === L.game; if (x === 'nap' && dasselbe) return LVR.wake(this, true); if (dasselbe) return; LVR.ende(this); }
       if (x === 'cuddle') { LVR.cuddle(this, true); return setTimeout(() => this.lv && LVR.cuddle(this, false), 2800); }
       if (['drink', 'bubbles', 'hide', 'sing', 'photo', 'five', 'fact', 'talk', 'nap'].includes(x)) return LVR[x](this);
       if (x === 'ball') return this.ball();
@@ -23178,7 +23181,7 @@ const LVR = {
     const bar = $('.pr-food', this.el); if (!bar) return;
     bar.addEventListener('pointerdown', e => {
       if (!LVR.on(this)) return; const b = e.target.closest('.pr-fd'); if (!b) return;
-      const L = this.lv, i = this.info(), f = PetLife.food(this.kid), n = PetLife.needs(this.kid);
+      const L = this.lv, i = this.info(), f = PetLife.food(this.kid), n = PetLife.needs(this.kid); LVR.ende(this);
       if (i.egg || this.night() || !f.left || n.h >= 96 || this.lvNap || !L.P || L.game) return;   // das sagt das Zimmer selbst (feed)
       e.stopImmediatePropagation(); e.preventDefault(); this.touch(); $$('.pr-drag').forEach(x => x.remove());
       const r = L.root.getBoundingClientRect(), id = e.pointerId; L.drag = { id }; L.dragPt = { x: e.clientX - r.left, y: e.clientY - r.top };
@@ -23659,7 +23662,7 @@ function lnSheet(kid0) {
   document.addEventListener('click', e => {
     const b = e.target.closest && e.target.closest('#petroom .pr-a[data-x="learn"]'); if (!b) return;
     const R = PetRoom; if (!R.kid) return;
-    if ((R.lv && R.lv.game) || (R.pf && R.pf.game)) return;     // mitten im Suchspiel oder Nickerchen entscheidet das Zimmer (wie bei den anderen Knöpfen)
+    if (R.pf && R.pf.game) return; if (R.lv) LVR.ende(R);
     e.stopPropagation(); e.preventDefault(); R.touch();
     if (R.night()) return R.say('Psst … morgen lernen wir wieder.', false);
     Lern.open(R.kid);
@@ -24739,7 +24742,7 @@ const Gn = {
   document.addEventListener('click', e => {
     const b = e.target.closest && e.target.closest('#petroom .pr-a[data-x="malen"], #petroom .pr-a[data-x="extra"]'); if (!b) return;
     const R = PetRoom; if (!R.kid) return;
-    if ((R.lv && R.lv.game) || (R.pf && R.pf.game)) return;
+    if (R.pf && R.pf.game) return; if (R.lv) LVR.ende(R);
     e.stopPropagation(); e.preventDefault(); R.touch();
     if (b.dataset.x === 'extra') return Xt.menu(R.kid);
     if (R.night()) return R.say('Psst … morgen malen wir wieder.', false);
@@ -34685,6 +34688,24 @@ const Hp = {
   init() { setInterval(() => { try { this.takt(); } catch (e) { Log.add('Heiz-Plan: ' + e.message); } }, 20000); }
 };
 Hp.init();
+
+'use strict';
+/* Kameras direkt im eigenen WLAN (Test): Das Fenster dafür gehört zur App auf dem Tablet an der Wand (ab Fassung 7). Dort tippt man die Codes ein – diese Seite, die Familiendaten und die Zwischenstation bekommen sie nie. */
+const Wl = {
+  ab: 7,
+  async auf() {
+    if (Huelle.nr < this.ab) { LS.set('fp_wlneu', Date.now()); Huelle.neuere('Für die Kameras im WLAN braucht dieses Tablet die neue Fassung seiner App.'); return; }
+    LS.del('fp_wlneu'); try { const k = await Tp.losung(); window.Planer.augen(JSON.stringify({ a: 'test', k })); } catch (e) { toast('Die App antwortet gerade nicht. Bitte noch einmal antippen.', { bad: true }); }
+  },
+  anderswo() {
+    const sh = Sheet.open({ title: '📡 Kameras im WLAN testen', small: true, html: '<p>Das geht nur am Tablet an der Wand, denn es holt die Bilder ohne Umweg direkt aus eurem WLAN.</p><ol class="cc-help"><li>In der EZVIZ-App <b>RTSP</b> einschalten: LAN-Live-Ansicht → Kamera → Zahnrad → Lokale Dienst-Einstellungen → Speichern.</li><li>Am Tablet an der Wand: <b>Kameras → Einstellen → Kameras im WLAN testen</b>.</li></ol><div class="row end"><button type="button" class="btn pri" data-x="0">Alles klar</button></div>' });
+    sh.el.addEventListener('click', e => { if (e.target.closest('[data-x="0"]')) sh.close(); });
+  },
+  knopf() { return isCar() || isShared() && !isWall() ? '' : '<button type="button" class="btn ghost wide" data-act="wlTest">📡 Kameras im WLAN testen</button>'; },
+  init() { const t = LS.get('fp_wlneu', 0); if (!t || !Huelle.da || Huelle.nr < this.ab) return; LS.del('fp_wlneu'); if (Date.now() - t < 6 * 36e5) setTimeout(() => { if (Store.ready && isWall() && !Sheet.stack.length) { UI.go('kameras'); ACT.wlTest(); } }, 4000); }      // nach dem Einspielen der neuen Fassung gleich weiter
+};
+ACT.wlTest = () => Url.gate(() => { if (isWall() && Huelle.da) { Sheet.closeAll(); Wl.auf(); } else Wl.anderswo(); });
+Wl.init();
 
 
 /* ===== Claude unter „Mehr“: ein richtiger Chat – Text, Foto/Scan, PDF, auf Wunsch mit Internet-Suche. =====
