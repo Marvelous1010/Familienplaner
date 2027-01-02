@@ -49,7 +49,7 @@ import java.util.concurrent.TimeUnit;
  * Den Code jeder Kamera tippt man hier ein, in einem Fenster der App. Er bleibt verschlossen auf diesem Tablet und geht nur an diese eine Kamera – die Webseite, die Familiendaten und das Internet sehen ihn nie.
  */
 final class Augen {
-  private static final String AL = "planer-augen"; private static final int PORT = BuildInfo.PROBE ? 8554 : 554; private static Augen offen;
+  private static final String AL = "planer-augen"; private static final int PORT = BuildInfo.PROBE ? 8654 : 554; private static Augen offen;
   private final Haupt h; private final SharedPreferences sp; private final Handler ui = new Handler(Looper.getMainLooper()); private final float d; private Dialog x; private LinearLayout liste; private TextView oben; private Button suchen, guete; private boolean genau, sucht, weg; private final Map<String, Kachel> da = new LinkedHashMap<>();
 
   /** Auftrag der Seite: { k: Losungswort (siehe Lampen.java), a: "test" } */
