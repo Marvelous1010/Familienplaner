@@ -86,9 +86,11 @@ final class Augen {
   private static int ende(String ip) { try { String[] t = ip.split("\\."); return Integer.parseInt(t[2]) * 256 + Integer.parseInt(t[3]); } catch (Exception e) { return 0; } }
   private void hinweis(String s) { int n = da.size(); oben.setText(!s.isEmpty() ? s : n == 0 ? "Keine Kamera gefunden. In der EZVIZ-App muss RTSP an sein: LAN-Live-Ansicht → Kamera → Zahnrad → Lokale Dienst-Einstellungen → RTSP → Speichern." : (n == 1 ? "1 Gerät" : n + " Geräte") + " gefunden. Tipp auf ein Feld und gib den Code dieser Kamera ein. Läuft das Bild, geh oder wink davor: Der Rahmen wird grün, sobald das Tablet die Bewegung sieht."); }
 
+  /** der Anfang, den alle Geräte zu Hause gemeinsam haben, steht schon da */
+  private static String anfang() { for (InterfaceAddress a : netze()) return a.getAddress().getHostAddress().replaceAll("\\d+$", ""); return ""; }
   private void adresse() {
-    final EditText e = new EditText(h); e.setHint("192.168.178.…"); e.setInputType(InputType.TYPE_CLASS_PHONE); e.setSingleLine(true); e.setText(""); FrameLayout f = new FrameLayout(h); f.setPadding(dp(22), dp(8), dp(22), 0); f.addView(e);
-    new AlertDialog.Builder(h, android.R.style.Theme_DeviceDefault_Light_Dialog_Alert).setTitle("Adresse der Kamera").setMessage("Steht in der FRITZ!Box unter Heimnetz → Netzwerk.").setView(f).setNegativeButton("Abbrechen", null).setPositiveButton("Weiter", (q, w) -> { String[] t = e.getText().toString().trim().split(":"); if (!Lampe.daheim(t[0])) { hinweis("Das ist keine Adresse aus eurem WLAN."); return; } neu(Collections.singletonList(t[0]), t.length > 1 && t[1].matches("\\d{2,5}") ? Integer.parseInt(t[1]) : PORT); hinweis(""); }).show();
+    final EditText e = new EditText(h); e.setHint("192.168.178.…"); e.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI); e.setSingleLine(true); e.setText(anfang()); FrameLayout f = new FrameLayout(h); f.setPadding(dp(22), dp(8), dp(22), 0); f.addView(e);
+    e.setSelection(e.length()); AlertDialog z = new AlertDialog.Builder(h, android.R.style.Theme_DeviceDefault_Light_Dialog_Alert).setTitle("Adresse der Kamera").setMessage("Steht in der FRITZ!Box unter Heimnetz → Netzwerk.").setView(f).setNegativeButton("Abbrechen", null).setPositiveButton("Weiter", (q, w) -> { String[] t = e.getText().toString().trim().split(":"); if (!Lampe.daheim(t[0])) { hinweis("Das ist keine Adresse aus eurem WLAN."); return; } neu(Collections.singletonList(t[0]), t.length > 1 && t[1].matches("\\d{2,5}") ? Integer.parseInt(t[1]) : PORT); hinweis(""); }).create(); if (z.getWindow() != null) z.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE | WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE); z.show(); e.requestFocus();
   }
   private void neu(List<String> l, int port) { List<Kachel> n = new ArrayList<>(); for (String ip : l) { String id = ip + ":" + port; if (da.containsKey(id)) continue; Kachel k = new Kachel(id, ip, port); da.put(id, k); n.add(k); } if (n.isEmpty()) return; ordne(); for (Kachel k : n) k.neuStart(); }
   /** zwei nebeneinander, auf schmalen Geräten eine */
@@ -114,11 +116,12 @@ final class Augen {
     void stopp() { if (a != null) a.aus(); a = null; if (flaeche != null) { bild.removeView(flaeche); flaeche = null; } }
     void neuStart() { stopp(); JSONObject o = gemerkt(); if (o == null) { zeig(); return; } flaeche = new TextureView(h); bild.addView(flaeche, 0, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)); a = new Auge(ip, port, o.optString("n"), o.optString("c"), genau, flaeche, q -> { if (q == a && "pw".equals(q.fehler)) sp.edit().remove(id).apply(); zeig(); }); a.an(); zeig(); }
 
+    private void setz(TextView t, String s) { if (!s.contentEquals(t.getText())) t.setText(s); }      // nur, wenn sich etwas geändert hat
     void zeig() {
-      boolean gruen = a != null && a.bewegt > 0 && SystemClock.elapsedRealtime() - a.bewegt < 2500; g.setStroke(dp(gruen ? 5 : 1), gruen ? 0xFF2E9E5B : 0xFFD8D2C8); kopf.setText((a != null && !a.name.isEmpty() ? a.name : "Gerät") + "  ·  " + ip + (gruen ? "   ⚡ Bewegung" : ""));
-      if (a == null) { mitte.setText("🔑 Antippen und Code eingeben"); unten.setText(""); return; } if (!a.fehler.isEmpty()) { mitte.setText(wort(a.fehler)); mitte.setBackgroundColor(0xCC22252B); unten.setText(""); return; } mitte.setBackground(null);
-      if (a.erstes < 0) { mitte.setText("Verbinde …"); return; } mitte.setText("");
-      unten.setText(String.format(Locale.GERMANY, "✅ Erstes Bild nach %.1f Sekunden\n%d × %d · %s · %.0f Bilder je Sekunde%s\n%s", a.erstes / 1000f, a.breite, a.hoehe, a.art, a.proSek, a.verloren > 0 ? " · " + a.verloren + " ausgelassen" : "", !a.geprueft ? "Ich frage nach, was sie noch kann …" : "Meldet Bewegung selbst im WLAN: " + (a.direkt ? "ja" : "nein") + " · zweite Linse einzeln: " + (a.linse2 ? "ja" : "nein")));
+      boolean gruen = a != null && a.bewegt > 0 && SystemClock.elapsedRealtime() - a.bewegt < 2500; g.setStroke(dp(gruen ? 5 : 1), gruen ? 0xFF2E9E5B : 0xFFD8D2C8); setz(kopf, (a != null && !a.name.isEmpty() ? a.name : "Gerät") + "  ·  " + ip + (gruen ? "   ⚡ Bewegung" : ""));
+      if (a == null) { setz(mitte, "🔑 Antippen und Code eingeben"); setz(unten, ""); return; } if (!a.fehler.isEmpty()) { setz(mitte, wort(a.fehler)); mitte.setBackgroundColor(0xCC22252B); setz(unten, ""); return; } mitte.setBackground(null);
+      if (a.erstes < 0) { setz(mitte, "Verbinde …"); return; } setz(mitte, "");
+      setz(unten, String.format(Locale.GERMANY, "✅ Erstes Bild nach %.1f Sekunden\n%d × %d · %s · %.0f Bilder je Sekunde%s\n%s", a.erstes / 1000f, a.breite, a.hoehe, a.art, a.proSek, a.verloren > 0 ? " · " + a.verloren + " ausgelassen" : "", !a.geprueft ? "Ich frage nach, was sie noch kann …" : "Meldet Bewegung selbst im WLAN: " + (a.direkt ? "ja" : "nein") + " · zweite Linse einzeln: " + (a.linse2 ? "ja" : "nein")));
     }
 
     private void code() {
